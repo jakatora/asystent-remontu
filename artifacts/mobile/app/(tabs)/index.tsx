@@ -65,6 +65,10 @@ export default function HomeScreen() {
         </TouchableOpacity>
       </View>
 
+      <TouchableOpacity onPress={() => router.push('/renovation')} accessibilityRole="button" accessibilityLabel="Panel całego remontu" testID="renovation-panel-entry" style={{marginHorizontal:20,marginBottom:16,padding:18,borderRadius:16,backgroundColor:Colors.primaryDark,flexDirection:'row',alignItems:'center',gap:14}}>
+        <Feather name="layout" size={26} color="#fff" />
+        <View style={{flex:1}}><Txt w="bold" style={{fontSize:17,color:'#fff'}}>Panel całego remontu</Txt><Txt style={{fontSize:13,lineHeight:20,color:'#FED7AA',marginTop:4}}>Budżet, plan prac, zakupy i odbiory w jednym miejscu</Txt></View><Feather name="chevron-right" size={22} color="#fff" />
+      </TouchableOpacity>
       {/* ── Continue active project (priority) ─────────────────────────────── */}
       {activeProject && (
         <TouchableOpacity

@@ -173,7 +173,7 @@ workflows:
           failure: true
 
   ios-release-ipa:
-    name: Remont Asystent 1.2.0 — iOS Store Build
+    name: Remont Asystent — iOS Store Build
     max_build_duration: 90
     instance_type: mac_mini_m2
     environment:
@@ -200,7 +200,8 @@ workflows:
       - name: Validate mobile TypeScript
         script: |
           cd "$CM_BUILD_DIR"
-          pnpm exec tsc --build lib/pricing-service/tsconfig.json
+          test -z "$REMONT_EXPECTED_COMMIT" || test "$(git rev-parse HEAD)" = "$REMONT_EXPECTED_COMMIT" || exit 1
+          pnpm exec tsc --build lib/pricing-service/tsconfig.json lib/renovation-core/tsconfig.json
           pnpm --filter @workspace/mobile typecheck
       - name: Generate native iOS project
         script: |
@@ -307,6 +308,7 @@ workflows:
       - native-screens/*.png
       - native-smoke.xml
       - native-wizard-ux.xml
+      - native-panel-smoke.xml
       - native-photo-smoke.xml
       - native-backup-share.xml
       - native-backup-share-verification.json
@@ -417,11 +419,13 @@ workflows:
             fi
           fi
           maestro test --format junit --output android-wizard-ux.xml scripts/ci/android-wizard-ux.yaml || smoke_status=$?
+          maestro test --format junit --output android-panel-smoke.xml scripts/ci/android-panel-smoke.yaml || smoke_status=$?
           exit "$smoke_status"
     artifacts:
       - native-screens/*.png
       - android-native-smoke.xml
       - android-wizard-ux.xml
+      - android-panel-smoke.xml
       - android-photo-smoke.xml
       - android-backup-share.xml
       - android-backup-restore.xml
@@ -591,5 +595,6 @@ workflows:
       - native-backup-restore-verification.json
       - simulator-reuse-proof.json
       - native-wizard-ux.xml
+      - native-panel-smoke.xml
       - native-welcome-retry.xml
       - ~/.maestro/tests/**

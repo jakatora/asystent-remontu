@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import express from 'express';
+import {createPanelService} from '../src/renovation-panel';
+import {emptyPanel} from '@workspace/renovation-core/model';
+
+test('HTTP: izolacja remontów, role, zaproszenie adresowane, konflikty i idempotencja',async t=>{
+  const db=new DatabaseSync(':memory:');
+  const app=express();
+  app.use('/panel',createPanelService({db,firebaseProject:'test',firebaseApiKey:'test',verifyUser:async token=>{if(!['owner','editor','worker','viewer','stranger'].includes(token))throw Error('invalid');return {uid:token,email:token+'@example.invalid',verified:true,authTime:Date.now()/1000};}}).router);
+  const server=app.listen(0,'127.0.0.1');await new Promise<void>(r=>server.once('listening',r));const address=server.address() as {port:number};
+  t.after(()=>{server.close();db.close();});
+  const call=async(user:string,path:string,body?:unknown,method=body?'POST':'GET')=>{const r=await fetch(`http://127.0.0.1:${address.port}/panel${path}`,{method,headers:{Authorization:'Bearer '+user,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});return {status:r.status,data:await r.json() as any};};
+  assert.equal((await call('owner','/workspaces',{operationId:'create-0001',panel:emptyPanel('local')})).status,428);
+  for(const user of ['owner','editor','worker','viewer','stranger'])assert.equal((await call(user,'/terms',{version:'2026-11-30',accepted:true})).status,200);
+  const created=await call('owner','/workspaces',{operationId:'create-0001',panel:emptyPanel('local')});assert.equal(created.status,201);const id=created.data.panel.id;
+  assert.equal((await call('owner','/workspaces',{operationId:'create-0001',panel:emptyPanel('local')})).data.panel.id,id);
+  assert.equal((await call('stranger',`/workspaces/${id}`)).status,404);
+  assert.equal((await call('stranger','/workspaces')).data.workspaces.length,0);
+  for(const [user,role] of [['editor','editor'],['worker','contractor'],['viewer','viewer']]){
+    const invite=await call('owner',`/workspaces/${id}/invites`,{email:user+'@example.invalid',role});assert.equal(invite.status,201);
+    assert.equal((await call('stranger','/invites/accept',{token:invite.data.token})).status,404);
+    assert.equal((await call(user,'/invites/accept',{token:invite.data.token})).data.role,role);
+  }
+  const cmd={operationId:'change-0001',expectedRevision:0,command:{type:'settings',budget:100000}};
+  assert.equal((await call('viewer',`/workspaces/${id}/commands`,cmd)).status,403);
+  assert.equal((await call('worker',`/workspaces/${id}/commands`,cmd)).status,403);
+  const updated=await call('editor',`/workspaces/${id}/commands`,cmd);assert.equal(updated.status,200);assert.equal(updated.data.panel.budget,100000);
+  const retried=await call('editor',`/workspaces/${id}/commands`,cmd);assert.equal(retried.data.panel.revision,1);
+  assert.equal((await call('owner',`/workspaces/${id}/commands`,{...cmd,operationId:'change-0002'})).status,409);
+  const change={id:'extra-work',createdAt:'2026-11-30T12:00:00.000Z',title:'Poprawka',amount:15000,delayDays:1,status:'approved',author:'owner'};
+  const proposed=await call('worker',`/workspaces/${id}/commands`,{operationId:'proposal-0001',expectedRevision:1,command:{type:'put',collection:'changes',value:change}});
+  assert.equal(proposed.data.panel.changes[0].status,'proposed');
+  const decision={operationId:'decision-0001',expectedRevision:2,command:{type:'decide',id:change.id,decision:'approved'}};
+  assert.equal((await call('editor',`/workspaces/${id}/commands`,decision)).status,403);
+  const approved=await call('owner',`/workspaces/${id}/commands`,decision);assert.equal(approved.data.panel.expenses.length,1);
+  assert.equal((await call('owner',`/workspaces/${id}/commands`,decision)).data.panel.expenses.length,1);
+  assert.equal((await call('editor',`/workspaces/${id}/members`)).status,200);
+  const report=await call('viewer',`/workspaces/${id}/reports`,{details:'Test zgłoszenia niewłaściwej treści'});assert.equal(report.status,201);assert.equal(db.prepare('SELECT status FROM remont_reports WHERE id=?').get(report.data.id)?.status,'open');
+  assert.equal((await call('stranger',`/workspaces/${id}/reports`,{details:'Test spoza remontu'})).status,404);
+  assert.equal((await call('editor',`/workspaces/${id}/block`,{uid:'owner'})).data.left,true);
+  assert.equal((await call('editor',`/workspaces/${id}`)).status,404);
+  const blockedInvite=await call('owner',`/workspaces/${id}/invites`,{email:'editor@example.invalid',role:'editor'});
+  assert.equal((await call('editor','/invites/accept',{token:blockedInvite.data.token})).status,403);
+  assert.equal((await call('editor','/blocks/owner',undefined,'DELETE')).status,200);
+  assert.equal((await call('editor','/invites/accept',{token:blockedInvite.data.token})).status,200);
+  assert.equal((await call('editor',`/workspaces/${id}/leave`,{})).status,200);
+  assert.equal((await call('owner',`/workspaces/${id}/leave`,{})).status,403);
+  assert.equal((await call('owner',`/workspaces/${id}/members/worker`,undefined,'DELETE')).status,200);
+  assert.equal((await call('worker',`/workspaces/${id}`)).status,404);
+  assert.equal((await call('owner','/account',undefined,'DELETE')).status,200);
+  assert.equal((await call('viewer',`/workspaces/${id}`)).status,404);
+});

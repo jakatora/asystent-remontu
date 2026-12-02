@@ -1,0 +1,64 @@
+appId: app.replit.remontasystent
+---
+- openLink: remont://renovation
+- tapOn:
+    text: '^Open$'
+    optional: true
+- extendedWaitUntil:
+    visible: Twój remont
+    timeout: 30000
+- takeScreenshot: native-screens/20-panel-overview
+- scrollUntilVisible:
+    element:
+      id: panel-section-expenses
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: panel-section-expenses
+- tapOn: Dodaj pozycję
+- tapOn:
+    id: panel-field-title
+- eraseText
+- inputText: Kontrola budzetu 130
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: panel-field-amount
+    direction: DOWN
+- tapOn:
+    id: panel-field-amount
+- eraseText
+- inputText: '123.45'
+- hideKeyboard
+- takeScreenshot: native-screens/21-panel-expense-form
+- scrollUntilVisible:
+    element:
+      id: panel-save
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: panel-save
+- extendedWaitUntil:
+    visible: Kontrola budzetu 130
+    timeout: 30000
+- takeScreenshot: native-screens/22-panel-expense-saved
+- stopApp
+- launchApp:
+    clearState: false
+- openLink: remont://renovation
+- tapOn:
+    text: '^Open$'
+    optional: true
+- extendedWaitUntil:
+    visible: Twój remont
+    timeout: 30000
+- assertVisible: '.*123,45.*'
+- takeScreenshot: native-screens/23-panel-persisted-budget
+- scrollUntilVisible:
+    element:
+      id: panel-section-tasks
+    direction: DOWN
+- tapOn:
+    id: panel-section-tasks
+- assertVisible: Dodaj pozycję
+- takeScreenshot: native-screens/24-panel-tasks

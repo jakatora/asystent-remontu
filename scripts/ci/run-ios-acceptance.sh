@@ -30,4 +30,5 @@ if [ "${REMONT_TEST_BACKUP_RESTORE:-0}" = "1" ]; then
   python3 scripts/ci/verify-ios-backup-restore.py "$REMONT_SIM_UDID" remont-qa-ios-import.json > native-backup-restore-verification.json
 fi
 maestro --device "$REMONT_SIM_UDID" test --format junit --output native-wizard-ux.xml scripts/ci/ios-wizard-ux.yaml || smoke_status=$?
+maestro --device "$REMONT_SIM_UDID" test --format junit --output native-panel-smoke.xml scripts/ci/ios-panel-smoke.yaml || smoke_status=$?
 exit "$smoke_status"

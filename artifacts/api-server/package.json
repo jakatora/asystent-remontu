@@ -26,7 +26,8 @@
     "pg": "^8.20.0",
     "pino": "^9",
     "pino-http": "^10",
-    "zod": "catalog:"
+    "zod": "catalog:",
+    "@workspace/renovation-core": "workspace:*"
   },
   "devDependencies": {
     "@types/cookie-parser": "^1.4.10",

@@ -35,6 +35,7 @@ import { WASHBASIN_CHOICE_PREFIX, parseWashbasinChoices, type WashbasinChoice } 
 import { TILE_CHOICE_PREFIX, parseTileChoices, type TileChoice } from '@/features/pricing/tileChoice';
 import { TILE_ADHESIVE_CHOICE_PREFIX, parseTileAdhesiveChoices, type TileAdhesiveChoice } from '@/features/pricing/tileAdhesiveChoice';
 import type { MaterialStockEntry } from '@/features/pricing/materialStock';
+import {BasketPlanButton} from '@/features/renovation/BasketPlanButton';
 import { readMaterialStock } from '@/features/pricing/materialStockStorage';
 
 export default function RenovationBasketScreen() {
@@ -164,6 +165,7 @@ export default function RenovationBasketScreen() {
         <Txt style={{ color: Colors.textSecondary, lineHeight: 22 }}>{pl ? 'Wybierz prace i pomieszczenia. Zsumujemy potrzebne materiały, dobierzemy opakowania raz i porównamy cały zestaw z dostawami.' : 'Choose works and rooms. We combine material requirements, round to packs once and compare the complete basket including deliveries.'}</Txt>
       </View>
       {hasBasket && <PurchaseOverview snapshot={lastPurchase?.scope===purchaseScope?lastPurchase.snapshot:null} includesTools={toolPurchases.length>0} omissions={pendingTools+unpricedTools.length+rentedTools.length} onDetails={()=>scrollRef.current?.scrollTo({y:comparisonY.current,animated:false})}/>}
+      {hasBasket && <BasketPlanButton snapshot={lastPurchase?.scope===purchaseScope?lastPurchase.snapshot:null}/>}
       {!loaded ? <ActivityIndicator color={Colors.primary} /> : <View style={{ gap: 8, padding:14, borderRadius:16, borderWidth:1, borderColor:Colors.border, backgroundColor:Colors.surface }}>
         <View style={{flexDirection:'row',alignItems:'center',gap:12}}>
           <Txt w="semibold" accessibilityLabel={pl?`Wybrane prace: ${selectedProjects.length}`:`Selected works: ${selectedProjects.length}`} style={{flex:1,fontSize:14,lineHeight:20}}>{pl ? `Prace: ${selectedProjects.length}` : `Works: ${selectedProjects.length}`}</Txt>
