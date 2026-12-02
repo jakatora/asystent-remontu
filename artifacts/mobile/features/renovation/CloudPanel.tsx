@@ -1,4 +1,4 @@
-import React,{useEffect,useState} from 'react';
+import React,{useEffect,useState,useRef} from 'react';
 import {View,Share,Platform,Linking} from 'react-native';
 import {APP_CONFIG} from '@/config/contact';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -14,10 +14,11 @@ export function CloudPanel({panel,active,role,onShared,onLocal}:Props){
   const auth=usePanelAuth(),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[register,setRegister]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState('');
   const [workspaces,setWorkspaces]=useState<{id:string;name:string;role:Role}[]>([]),[members,setMembers]=useState<{uid:string;email:string;role:Role}[]>([]),[inviteEmail,setInviteEmail]=useState(''),[inviteRole,setInviteRole]=useState('editor'),[code,setCode]=useState(''),[invite,setInvite]=useState<{token:string;expiresAt:string}|null>(null),[deleting,setDeleting]=useState(false);
   const [terms,setTerms]=useState<{version:string;accepted:boolean}|null>(null),[agree,setAgree]=useState(false),[blocks,setBlocks]=useState<{uid:string;email:string}[]>([]),[report,setReport]=useState(''),[reportOpen,setReportOpen]=useState(false),[blockTarget,setBlockTarget]=useState<{uid:string;email:string}|null>(null);
-  const run=async(action:()=>Promise<unknown>,message='Gotowe.')=>{setBusy(true);setError('');setMessage('');try{await action();setMessage(message);}catch(e){setError(e instanceof Error?e.message:'Nie udało się połączyć.');}finally{setBusy(false);}};
-  const list=async()=>{const result=await cloudRequest('/workspaces');setWorkspaces(result.workspaces);setTerms(await cloudRequest('/terms'));setBlocks((await cloudRequest('/blocks')).blocks);};
-  const listMembers=async()=>{if(active){const data=await cloudRequest(`/workspaces/${active.id}/members`);setMembers(data.members);}else setMembers([]);};
-  useEffect(()=>{setInvite(null);setMembers([]);setAgree(false);setBlockTarget(null);setReport('');setReportOpen(false);if(auth.session)void run(async()=>{await list();await listMembers();},'');else{setWorkspaces([]);setTerms(null);setBlocks([]);}},[auth.session?.uid,active?.id,role]);
+  const generation=useRef(0);
+  const run=async(action:()=>Promise<unknown>,message='Gotowe.')=>{const current=generation.current;setBusy(true);setError('');setMessage('');try{await action();if(current===generation.current)setMessage(message);}catch(e){if(current===generation.current)setError(e instanceof Error?e.message:'Nie udało się połączyć.');}finally{if(current===generation.current)setBusy(false);}};
+  const list=async()=>{const current=generation.current;const [result,rules,blocked]=await Promise.all([cloudRequest('/workspaces'),cloudRequest('/terms'),cloudRequest('/blocks')]);if(current!==generation.current)return;setWorkspaces(result.workspaces);setTerms(rules);setBlocks(blocked.blocks);};
+  const listMembers=async()=>{const current=generation.current;if(active){const data=await cloudRequest(`/workspaces/${active.id}/members`);if(current===generation.current)setMembers(data.members);}else setMembers([]);};
+  useEffect(()=>{generation.current++;setError('');setInvite(null);setMembers([]);setAgree(false);setBlockTarget(null);setReport('');setReportOpen(false);if(auth.session)void run(async()=>{await list();await listMembers();},'');else{setBusy(false);setWorkspaces([]);setTerms(null);setBlocks([]);}return()=>{generation.current++;};},[auth.session?.uid,active?.id,role]);
   const card={padding:18,gap:12,borderRadius:16,borderWidth:1,borderColor:'#E2E8F0',backgroundColor:'#fff'} as const;
   const text={fontSize:15,lineHeight:23,color:'#0F172A'} as const;
   return <View style={{gap:18}}>

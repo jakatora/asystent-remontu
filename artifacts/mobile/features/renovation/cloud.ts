@@ -43,8 +43,11 @@ export async function sendVerification(){return firebaseAction('sendOobCode',{re
 export async function resetPassword(email:string){if(!z.string().email().safeParse(email.trim()).success)throw Error('Wpisz poprawny adres e-mail.');await firebaseAction('sendOobCode',{requestType:'PASSWORD_RESET',email:email.trim()});}
 export class CloudError extends Error{constructor(public status:number,public code:string,message:string){super(message);}}
 export async function cloudRequest(path:string,body?:object,method=body?'POST':'GET'){
-  const r=await fetch(panelApiUrl+path,{method,headers:{Authorization:'Bearer '+await sessionToken(),'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(path==='/receipt'?75000:20000)});
+  const epoch=authEpoch,token=await sessionToken();
+  const ensureSession=()=>{if(epoch!==authEpoch)throw new CloudError(409,'session_changed','Sesja została zmieniona.');};ensureSession();
+  const r=await fetch(panelApiUrl+path,{method,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(path==='/receipt'?75000:20000)});
   let data:any;try{data=await r.json();}catch{throw new CloudError(r.status,'network','Serwer nie potwierdził operacji. Odśwież dane przed ponowieniem.');}
+  ensureSession();
   if(!r.ok)throw new CloudError(r.status,data.code??'network',data.message??'Nie udało się potwierdzić operacji.');return data;
 }
 export type SharedPanel={panel:Panel;role:Role};
