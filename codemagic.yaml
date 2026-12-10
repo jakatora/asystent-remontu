@@ -402,6 +402,11 @@ workflows:
           export PATH="$HOME/.maestro/bin:$PATH"
           mkdir -p native-screens
           smoke_status=0
+          if [[ "${REMONT_TEST_PANEL_ONLY:-0}" == 1 ]]; then
+            maestro test --format junit --output android-welcome-retry.xml scripts/ci/android-native/01-welcome.yaml
+            maestro test --format junit --output android-panel-smoke.xml scripts/ci/android-panel-smoke.yaml
+            exit 0
+          fi
           maestro test --config scripts/ci/android-native/config.yaml --format junit --output android-native-smoke.xml scripts/ci/android-native || smoke_status=$?
           if [[ "${REMONT_TEST_MANAGED_PHOTO:-}" == 1 ]]; then
             maestro test --format junit --output android-photo-smoke.xml scripts/ci/android-managed-photo.yaml

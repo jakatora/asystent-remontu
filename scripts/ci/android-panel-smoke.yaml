@@ -45,10 +45,12 @@ appId: pl.asystentremontu.app
 - stopApp
 - launchApp:
     clearState: false
-- openLink: remont://renovation
-- tapOn:
-    text: '^Open$'
-    optional: true
+# Wait for the cold start before interacting. An immediate second VIEW intent
+# races ReactHost initialization and is dropped before JavaScript is ready.
+- extendedWaitUntil:
+    visible: Panel całego remontu
+    timeout: 30000
+- tapOn: Panel całego remontu
 - extendedWaitUntil:
     visible: Twój remont
     timeout: 30000
