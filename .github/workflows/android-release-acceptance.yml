@@ -24,6 +24,8 @@ jobs:
       REMONT_TEST_MANAGED_PHOTO: '1'
       REMONT_TEST_BACKUP_SHARE: '1'
       REMONT_TEST_HOUSE_BACKUP: '1'
+      ANDROID_USER_HOME: ${{ runner.temp }}/remont-android-user
+      ANDROID_AVD_HOME: ${{ runner.temp }}/remont-android-user/avd
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -37,6 +39,7 @@ jobs:
         run: |
           test -c /dev/kvm
           sudo chmod 666 /dev/kvm
+          mkdir -p "$ANDROID_USER_HOME" "$ANDROID_AVD_HOME"
           python3 -m venv "$RUNNER_TEMP/qa-python"
           "$RUNNER_TEMP/qa-python/bin/pip" install PyYAML Pillow
           echo "$RUNNER_TEMP/qa-python/bin" >> "$GITHUB_PATH"
@@ -45,6 +48,7 @@ jobs:
           echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
           "$ANDROID_HOME/platform-tools/adb" version
       - name: Run existing signed APK acceptance without rebuilding it
+        timeout-minutes: 25
         env:
           CM_BUILD_DIR: ${{ github.workspace }}
         run: |
@@ -57,7 +61,7 @@ jobs:
           (root/'android-source-proof.json').write_text(json.dumps({'applicationSourceCommit':'159ef14b0aedb53dceded187be5f170d298331d2','qaCommit':os.environ['GITHUB_SHA'],'version':'1.3.0','versionCode':15,'apkSha256':os.environ['REMONT_NATIVE_APK_SHA256']}))
           for step in workflow['scripts']:
               print('::group::'+step['name'],flush=True)
-              subprocess.run(['bash','-e','-o','pipefail','-c',step['script']],check=True)
+              subprocess.run(['bash','-e','-o','pipefail','-c',step['script']],check=True,timeout=1200)
               print('::endgroup::',flush=True)
           PY
       - uses: actions/upload-artifact@v7.0.2
