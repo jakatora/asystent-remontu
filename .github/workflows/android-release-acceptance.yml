@@ -40,6 +40,7 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/qa-python"
           "$RUNNER_TEMP/qa-python/bin/pip" install PyYAML Pillow
           echo "$RUNNER_TEMP/qa-python/bin" >> "$GITHUB_PATH"
+          timeout 600s "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "emulator" "platform-tools"
       - name: Run existing signed APK acceptance without rebuilding it
         env:
           CM_BUILD_DIR: ${{ github.workspace }}
