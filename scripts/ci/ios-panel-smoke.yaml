@@ -20,7 +20,10 @@ appId: app.replit.remontasystent
     id: panel-field-title
 - eraseText
 - inputText: Kontrola budzetu 130
-- hideKeyboard
+# Maestro's iOS swipe-based hideKeyboard is unreliable for decimal keyboards.
+# Tap a non-interactive field label, as a user would, to dismiss the keyboard.
+# source: https://docs.maestro.dev/reference/commands-available/hidekeyboard
+- tapOn: '^Nazwa \*$'
 - scrollUntilVisible:
     element:
       id: panel-field-amount
@@ -29,7 +32,7 @@ appId: app.replit.remontasystent
     id: panel-field-amount
 - eraseText
 - inputText: '123.45'
-- hideKeyboard
+- tapOn: '^Całkowita kwota brutto \(zł\)$'
 - takeScreenshot: native-screens/21-panel-expense-form
 - scrollUntilVisible:
     element:
