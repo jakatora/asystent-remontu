@@ -24,8 +24,6 @@ jobs:
       REMONT_TEST_MANAGED_PHOTO: '1'
       REMONT_TEST_BACKUP_SHARE: '1'
       REMONT_TEST_HOUSE_BACKUP: '1'
-      ANDROID_USER_HOME: ${{ runner.temp }}/remont-android-user
-      ANDROID_AVD_HOME: ${{ runner.temp }}/remont-android-user/avd
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -39,6 +37,10 @@ jobs:
         run: |
           test -c /dev/kvm
           sudo chmod 666 /dev/kvm
+          export ANDROID_USER_HOME="$RUNNER_TEMP/remont-android-user"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          echo "ANDROID_USER_HOME=$ANDROID_USER_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
           mkdir -p "$ANDROID_USER_HOME" "$ANDROID_AVD_HOME"
           python3 -m venv "$RUNNER_TEMP/qa-python"
           "$RUNNER_TEMP/qa-python/bin/pip" install PyYAML Pillow
