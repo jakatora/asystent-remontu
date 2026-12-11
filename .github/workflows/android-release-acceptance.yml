@@ -25,6 +25,7 @@ jobs:
       REMONT_TEST_BACKUP_SHARE: '1'
       REMONT_TEST_HOUSE_BACKUP: '1'
       REMONT_TEST_PANEL_ONLY: '0'
+      REMONT_TEST_RETAIL_ONLY: '1'
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -64,7 +65,10 @@ jobs:
           (root/'android-source-proof.json').write_text(json.dumps({'applicationSourceCommit':'4b3a68fee4c546e0dcd6019f6ae36e78c6bc7b18','qaCommit':os.environ['GITHUB_SHA'],'version':'1.3.0','versionCode':18,'apkSha256':os.environ['REMONT_NATIVE_APK_SHA256']}))
           for step in workflow['scripts']:
               print('::group::'+step['name'],flush=True)
-              subprocess.run(['bash','-e','-o','pipefail','-c',step['script']],check=True,timeout=1200)
+              script=step['script']
+              if os.environ.get('REMONT_TEST_RETAIL_ONLY')=='1' and step['name']=='Native release project, real quotes and screenshots':
+                  script=(root/'scripts/ci/run-retail-visual.sh').read_text()
+              subprocess.run(['bash','-e','-o','pipefail','-c',script],check=True,timeout=1200)
               print('::endgroup::',flush=True)
           PY
       - uses: actions/upload-artifact@v7.0.2

@@ -1,0 +1,67 @@
+appId: pl.asystentremontu.app
+---
+- scrollUntilVisible:
+    element:
+      text: 'Usuń dodatkową pozycję.*Dulux.*'
+    direction: UP
+    timeout: 30000
+- tapOn:
+    text: 'Usuń dodatkową pozycję.*Dulux.*'
+- scrollUntilVisible:
+    element:
+      text: Dodaj produkt do koszyka
+    direction: DOWN
+    timeout: 30000
+- tapOn: Dodaj produkt do koszyka
+- scrollUntilVisible:
+    element:
+      text: Szukaj dodatkowego materiału w katalogu
+    direction: DOWN
+    timeout: 30000
+- tapOn: Szukaj dodatkowego materiału w katalogu
+- inputText: '5904617578714'
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      text: 'Przewód AKS Zielonka.*777098.*'
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    text: 'Przewód AKS Zielonka.*777098.*'
+- takeScreenshot: native-screens/34-bat-catalogue
+- scrollUntilVisible:
+    element:
+      text: Dodaj do porównania
+    direction: DOWN
+    timeout: 30000
+- tapOn: Dodaj do porównania
+- scrollUntilVisible:
+    element:
+      text: Twoje zakupy
+    direction: UP
+    timeout: 30000
+- extendedWaitUntil:
+    visible: 'Ceny produktów są dostępne. Do pełnej kwoty potrzebna jest potwierdzona dostawa.'
+    timeout: 180000
+- assertNotVisible: 'Materiały: .*dostawa 0,00 zł'
+- takeScreenshot: native-screens/35-bat-unknown-delivery
+- tapOn: Dostawa i szczegóły porównania
+- scrollUntilVisible:
+    element:
+      text: 'BAT · materiały 399,00 zł'
+    direction: DOWN
+    timeout: 30000
+- takeScreenshot: native-screens/36-bat-materials-only
+- scrollUntilVisible:
+    element:
+      text: 'Pokaż produkty: BAT.*'
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    text: 'Pokaż produkty: BAT.*'
+- scrollUntilVisible:
+    element:
+      text: '.*AKS.*3.*2,5.*'
+    direction: DOWN
+    timeout: 30000
+- takeScreenshot: native-screens/37-bat-product-photo
