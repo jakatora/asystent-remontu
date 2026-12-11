@@ -39,7 +39,7 @@ export function usePanel(){
   const restore=async(imported:Panel)=>{
     if(active)throw new Error('Przywróć kopię w trybie lokalnym. Zastąpienie całego współdzielonego remontu jest zablokowane.');
     if(!panel||lock.current)throw new Error('Poczekaj na zakończenie zapisu.');
-    lock.current=true;setBusy(true);try{const next={...imported,revision:panel.revision+1};await writePanel(await getDb(),next,panel.revision);setPanel(next);}finally{lock.current=false;setBusy(false);}
+    lock.current=true;setBusy(true);try{const next={...imported,revision:panel.revision+1};await writePanel(await getDb(),next,panel.revision);setPanel(next);return next;}finally{lock.current=false;setBusy(false);}
   };
   const openShared=async(id:string)=>{if(!uid)throw new Error('Zaloguj się.');const shared=await getSharedPanel(id),binding={uid,id};await cache(shared,binding);await AsyncStorage.setItem(bindingKey,JSON.stringify(binding));generation.current++;setActive(binding);setPanel(shared.panel);setRole(shared.role);setOffline(false);setError('');};
   const openLocal=async()=>{await AsyncStorage.removeItem(bindingKey);generation.current++;setActive(null);setPanel(await loadOrCreatePanel(await getDb()));setRole('owner');setOffline(false);setError('');};
