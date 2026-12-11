@@ -10,7 +10,7 @@ export interface ElmasCard{priceGrosze:number;nettoGrosze:number;maxPackages:num
 
 export function readElmasNativeCard(p:any,source:RetailSource):Omit<ElmasCard,'product'>{
   const item=confirmElmasSource(source);
-  if(p?._id!==source.retailerSku||p.name!==source.name||p.url!==new URL(source.url).pathname||p.manufacturer?.name!==source.brand||p.preorder!==false||p.personalization?.length!==0||(p.components?.length??0)!==0||p.type!==undefined&&p.type!=='normal')throw Error('product_identity_not_confirmed');
+  if(p?._id!==source.retailerSku||p.name!==source.name||p.url!==new URL(source.url).pathname||p.manufacturer?.name!==source.brand||p.mainCategory?.name!==item.mainCategory||p.preorder!==false||p.personalization?.length!==0||(p.components?.length??0)!==0||p.type!==undefined&&p.type!=='normal')throw Error('product_identity_not_confirmed');
   if([p.gtin13,p.gtin,p.ean].some(code=>code!==undefined&&code!==source.ean))throw Error('product_ean_not_confirmed');
   if(!Array.isArray(p.variants))throw Error('purchase_rules_changed');const v=one<any>(p.variants);
   if(v.hash!==ELMAS_VARIANT||v.weight!==item.weight||(p.price?.pricedUnit??1)!==1||(p.price?.quantityFactor??1)!==1||p.price?.unit!==undefined&&!['szt','szt.'].includes(p.price.unit))throw Error('retailer_unit_not_confirmed');

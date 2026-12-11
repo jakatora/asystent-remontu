@@ -43,7 +43,7 @@ export class AnonymousShop {
       const item=ELMAS_ITEMS.find(item=>item.source.id===line.sourceId);if(!item)throw Error('invalid_cart_action');seen.add(line.sourceId);
       materials+=line.count*line.priceGrosze;if(!Number.isSafeInteger(materials)||materials>2_000_000_000)throw Error('invalid_cart_action');
       const source=item.source,gross=line.priceGrosze/100,net=line.nettoGrosze/100;
-      return{variant:{'5e70dce30acac12465cf0ee1':'1'},product:{_id:source.retailerSku,mainImage:new URL(source.imageUrl!).pathname,name:source.name,url:new URL(source.url).pathname,mainCategory:'Taśmy montażowe',price:{brutto:gross,discountBrutto:gross,netto:net,discountNetto:net,old:gross,discount:0,vat:23,currency:'PLN'},weight:item.weight,variantHash:ELMAS_VARIANT,componentsHash:'',variantName:'',preorder:false,vars:{...item.vars}},quantity:line.count,max:line.stock};
+      return{variant:{'5e70dce30acac12465cf0ee1':'1'},product:{_id:source.retailerSku,mainImage:new URL(source.imageUrl!).pathname,name:source.name,url:new URL(source.url).pathname,mainCategory:item.mainCategory,price:{brutto:gross,discountBrutto:gross,netto:net,discountNetto:net,old:gross,discount:0,vat:23,currency:'PLN'},weight:item.weight,variantHash:ELMAS_VARIANT,componentsHash:'',variantName:'',preorder:false,vars:{...item.vars}},quantity:line.count,max:line.stock};
     });
     const body={step:args.selected?2:1,code:'',giftCardCode:'',currency:'PLN',basket,lang:'pl',deliveryCountry:'pl',total:(args.previousTotalGrosze??0)/100,init:!args.selected,...(args.selected?{selectedDeliveryId:ELMAS_HOME_CARRIER}:{})};
     return JSON.parse(await this.read('/api/public/order/form',JSON.stringify(body),true,false,true));
