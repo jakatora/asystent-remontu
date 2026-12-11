@@ -159,7 +159,7 @@ export default function RenovationBasketScreen() {
   const onPurchaseSnapshot=React.useCallback((snapshot:PurchaseSnapshot|null)=>setLastPurchase(snapshot?{scope:purchaseScope,snapshot}:null),[purchaseScope]);
   return <>
     <Stack.Screen options={{ headerShown: true, title: pl ? 'Koszyk całego remontu' : 'Whole renovation basket', headerBackTitle: pl ? 'Projekty' : 'Projects', headerStyle: { backgroundColor: Colors.background }, headerShadowVisible: false }} />
-    <ScrollView ref={scrollRef} keyboardShouldPersistTaps="handled" style={{ flex: 1, backgroundColor: Colors.background }} contentContainerStyle={{ width:'100%', maxWidth:960, alignSelf:'center', padding: 20, paddingBottom: 60, gap: 18 }}>
+    <ScrollView ref={scrollRef} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" style={{ flex: 1, backgroundColor: Colors.background }} contentContainerStyle={{ width:'100%', maxWidth:960, alignSelf:'center', padding: 20, paddingBottom: 60, gap: 18 }}>
       <View style={{ gap: 8 }}>
         <Txt w="bold" style={{ fontSize: 24 }}>{pl ? 'Kup razem do całego remontu' : 'Buy together for your renovation'}</Txt>
         <Txt style={{ color: Colors.textSecondary, lineHeight: 22 }}>{pl ? 'Wybierz prace i pomieszczenia. Zsumujemy potrzebne materiały, dobierzemy opakowania raz i porównamy cały zestaw z dostawami.' : 'Choose works and rooms. We combine material requirements, round to packs once and compare the complete basket including deliveries.'}</Txt>

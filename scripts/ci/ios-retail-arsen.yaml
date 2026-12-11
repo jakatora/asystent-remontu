@@ -22,7 +22,7 @@ appId: app.replit.remontasystent
     timeout: 30000
 - tapOn: Szukaj dodatkowego materiału w katalogu
 - inputText: '5904078198759'
-- tapOn: Znajdź produkt w katalogu
+- pressKey: enter
 - scrollUntilVisible:
     element:
       text: '.*Dulux EasyCare.*9 l.*'
@@ -44,7 +44,8 @@ appId: app.replit.remontasystent
     timeout: 30000
 - tapOn: Kod pocztowy dostawy
 - inputText: '00001'
-- tapOn: Twój kod pocztowy
+# The normal user drag must dismiss the numeric keyboard. Do not mask the app's
+# behaviour with Maestro hideKeyboard, which failed on the previous iOS build.
 - scrollUntilVisible:
     element:
       text: 'Materiały: 258,00.zł.*dostawa 0,00.zł'
@@ -53,6 +54,8 @@ appId: app.replit.remontasystent
     timeout: 180000
 - assertVisible: Arsen
 - assertVisible: 'Z dostawą do 00-001.*'
+- assertNotVisible:
+    id: 'UIKeyboardLayoutStar Preview'
 - takeScreenshot: native-screens/31-arsen-delivered-summary
 - tapOn: Dostawa i szczegóły porównania
 - scrollUntilVisible:
@@ -68,4 +71,6 @@ appId: app.replit.remontasystent
     centerElement: true
     timeout: 30000
 - assertVisible: '.*Dulux.*9.*'
+- assertNotVisible:
+    id: 'UIKeyboardLayoutStar Preview'
 - takeScreenshot: native-screens/33-arsen-product-photo

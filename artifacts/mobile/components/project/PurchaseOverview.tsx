@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Keyboard, View } from 'react-native';
 import { Txt } from '@/components/ui/Txt';
 import { Button } from '@/components/ui/Button';
 import { Colors } from '@/constants/colors';
@@ -13,6 +13,8 @@ export function PurchaseOverview({snapshot, includesTools=false, omissions=0, on
   const [now,setNow]=useState(Date.now);
   useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),15000);return()=>clearInterval(timer);},[]);
   const result=purchaseSummary(snapshot,Math.max(now,Date.now()));
+  // source: https://reactnative.dev/docs/0.81/keyboard#dismiss
+  const openDetails=()=>{Keyboard.dismiss();onDetails?.();};
   return <View style={{gap:8,padding:16,borderRadius:16,borderWidth:1,borderColor:Colors.primary,backgroundColor:Colors.primaryBg}} accessibilityLiveRegion="polite">
     <Txt w="bold" style={{fontSize:18}}>{pl?'Twoje zakupy':'Your purchases'}</Txt>
     {result.status==='complete'?<>
@@ -25,6 +27,6 @@ export function PurchaseOverview({snapshot, includesTools=false, omissions=0, on
       {result.separateOrders.length>0&&<Txt style={{fontSize:13,lineHeight:19}}>{pl?'Cena wymaga osobnych zamówień — podział w szczegółach.':'This price requires separate orders — see details.'}</Txt>}
     </>:<Txt style={{lineHeight:21}}>{result.status==='partial'?(pl?'Koszyk jest niepełny. Uzupełnij brakujące produkty lub ilości przed porównaniem pełnej ceny.':'The basket is incomplete. Confirm missing products or quantities first.'):result.status==='shipping_unknown'?(pl?'Ceny produktów są dostępne. Do pełnej kwoty potrzebna jest potwierdzona dostawa.':'Product prices are available. A confirmed delivery quote is needed for the full total.'):result.status==='expired'?(pl?'Wycena wygasła. Odśwież porównanie przed zakupem.':'The quote expired. Refresh the comparison before buying.'):result.status==='empty'?(pl?'Nie ma pozycji do dokupienia w tym porównaniu.':'No items remain to buy in this comparison.'):(pl?'Przygotowujemy porównanie. Wybierz produkty i podaj kod dostawy, aby zobaczyć pełną kwotę.':'Preparing the comparison. Select products and enter a delivery postcode to see the full total.')}</Txt>}
     {omissions>0&&<Txt accessibilityRole="alert" style={{lineHeight:20}}>{pl?`Poza kwotą: ${omissions} pozycji narzędzi do ustalenia lub wypożyczenia.`:`Excluded: ${omissions} tool items to confirm or rent.`}</Txt>}
-    {onDetails&&<Button label={pl?'Dostawa i szczegóły porównania':'Delivery and comparison details'} variant="outline" onPress={onDetails}/>}
+    {onDetails&&<Button label={pl?'Dostawa i szczegóły porównania':'Delivery and comparison details'} variant="outline" onPress={openDetails}/>}
   </View>;
 }
