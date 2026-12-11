@@ -91,3 +91,9 @@ Klamka Schaffner Lucy EAN 5907467760698: znaleziona fotografia innego sklepu dot
 695/695 testów aplikacji, 757/757 testów API, kontrola typów obu pakietów i kontrola legacy ID: PASS. Test EPN sprawdza teraz dokładny plik producenta dla każdego SKU zamiast nieaktualnego hosta HIPPER. Przy scaleniu najnowszego mobile i katalogu zaktualizowano też test Folnet: aktualne zdjęcie serwera ma pierwszeństwo, lokalne pozostaje zapasowe.
 
 Obejrzenie źródłowych fotografii nie zastępuje kontroli wyrenderowanego interfejsu. Ta korekta katalogu nie została jeszcze opublikowana ani sprawdzona w rzeczywistym UI. Osobny zamrożony kandydat Android 19 / iOS 18 (dcfd068) zawiera obsługę aktualnych zdjęć API i bezpiecznego fallbacku, lecz nie zawiera tych dziewięciu nowych adresów lokalnych.
+
+## Korekta po sprawdzeniu wdrożenia
+
+Pierwsze wdrożenie 40baef50-a2f4-46e3-8b50-40e9f56898e6 zakończyło się SUCCESS, ale test prawdziwego API ujawnił starsze imageUrl w zapisanych obserwacjach cen. Funkcja catalog() wybierała zdjęcie z obserwacji, ignorując zaktualizowaną fotografię w źródle. Poprawiono pierwszeństwo jawnie zweryfikowanego source.imageUrl, a zdjęcie wykryte w sklepie nadal służy jako fallback, gdy katalog nie definiuje własnego adresu. Nie zmieniono zapisanych obserwacji, cen ani dat sprawdzenia.
+
+Nowy test używa rzeczywistego endpointu HTTP oraz odtworzonego pliku cache: poprawka zdjęcia działa bez dostępu do sklepu, zachowuje drugie wykryte zdjęcie, łączną cenę, oryginalną datę i identyczny plik dowodów. 758/758 testów API, 1080/1080 wspólnego backendu i API typecheck PASS.

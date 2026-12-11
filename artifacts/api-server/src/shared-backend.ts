@@ -128,7 +128,9 @@ export function createRemontService(options: SharedPricingOptions = {}) {
         ean: retailComparableEan(source) || null, gtin: null, manufacturer: source.brand || null, brand: source.brand || null,
         category: source.category, subcategory: null, variant: null,
         packageSize: String(source.packageSize), packageUnit: source.unit, technicalParameters: null,
-        imageUrl: observation.imageUrl, productUrl: source.url,
+        // Reviewed photo corrections must also apply to previously cached prices.
+        // Keep the original observation and its price/timestamp evidence untouched.
+        imageUrl: source.imageUrl ?? observation.imageUrl, productUrl: source.url,
         createdAt: new Date(observation.observedAt), updatedAt: new Date(observation.observedAt),
       });
       offers.push({
