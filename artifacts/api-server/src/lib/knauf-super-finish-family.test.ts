@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
-import {test} from 'node:test';
+import {test,beforeEach} from 'node:test';
 import {readFileSync} from 'node:fs';
 import express from 'express';
 import {createRemontService} from '../shared-backend';
 import {KNAUF_FINISH_SOURCES} from './knauf-finishes';
 import {KNAUF_SUPER_FINISH_FAMILY,KNAUF_SUPER_FINISH_FAMILY_NAME} from '../../../../lib/pricing-service/src/reviewed-package-families';
 const fixture=(name:string)=>readFileSync(new URL('../../test/fixtures/knauf-finishes/'+name,import.meta.url),'utf8');
+// The captured ABUD promotion ends on 2026-11-30; keep its original deadline.
+beforeEach(t=>{assert.ok('mock'in t);t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-11-01T23:20:00Z')});});
 const cards=new Map([
  ['abud-knauf-superfinish-54kg',fixture('abud-superfinish-small.html')],
  ['abud-knauf-superfinish-28kg',fixture('abud-superfinish-28.html')],
