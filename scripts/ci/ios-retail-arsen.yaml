@@ -46,7 +46,8 @@ appId: app.replit.remontasystent
     timeout: 30000
 - tapOn: Kod pocztowy dostawy
 - inputText: '00001'
-- tapOn: Twój kod pocztowy
+# The iOS numeric keyboard has no Return key. Dismiss it before inspecting prices/photos.
+- hideKeyboard
 - scrollUntilVisible:
     element:
       text: 'Materiały: 258,00.zł.*dostawa 0,00.zł'

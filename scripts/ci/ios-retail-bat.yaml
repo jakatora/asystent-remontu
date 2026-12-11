@@ -54,11 +54,15 @@ appId: app.replit.remontasystent
 - takeScreenshot: native-screens/36-bat-materials-only
 - scrollUntilVisible:
     element:
-      text: 'Pokaż produkty: BAT.*'
+      text: '.*(Pokaż|Ukryj) produkty: BAT.*'
     direction: DOWN
     timeout: 30000
-- tapOn:
-    text: 'Pokaż produkty: BAT.*'
+- runFlow:
+    when:
+      visible: '.*Pokaż produkty: BAT.*'
+    commands:
+      - tapOn:
+          text: '.*Pokaż produkty: BAT.*'
 - scrollUntilVisible:
     element:
       text: 'Zdjęcie produktu: .*AKS.*'
