@@ -22,7 +22,9 @@ appId: app.replit.remontasystent
     timeout: 30000
 - tapOn: Szukaj dodatkowego materiału w katalogu
 - inputText: '5904078198759'
-- tapOn: Znajdź produkt w katalogu
+# Submit the single-line search input before scrolling; avoid taps through the iOS keyboard.
+# source: https://docs.maestro.dev/reference/commands-available/presskey
+- pressKey: enter
 - scrollUntilVisible:
     element:
       text: '.*Dulux EasyCare.*9 l.*'

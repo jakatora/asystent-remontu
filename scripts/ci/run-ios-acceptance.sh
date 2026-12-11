@@ -6,6 +6,12 @@ cd "$CM_BUILD_DIR"
 curl -fsSL https://get.maestro.mobile.dev | bash
 export PATH="$HOME/.maestro/bin:$PATH"
 mkdir -p native-screens
+if [ "${REMONT_TEST_RETAIL_ONLY:-0}" = "1" ]; then
+  maestro --device "$REMONT_SIM_UDID" test --format junit --output native-retail-welcome.xml scripts/ci/ios-native/01-welcome.yaml
+  maestro --device "$REMONT_SIM_UDID" test --format junit --output native-retail-arsen.xml scripts/ci/ios-retail-arsen.yaml
+  maestro --device "$REMONT_SIM_UDID" test --format junit --output native-retail-bat.xml scripts/ci/ios-retail-bat.yaml
+  exit 0
+fi
 if [ "${REMONT_TEST_PANEL_ONLY:-0}" = "1" ]; then
   maestro --device "$REMONT_SIM_UDID" test --format junit --output native-welcome-retry.xml scripts/ci/ios-native/01-welcome.yaml
   maestro --device "$REMONT_SIM_UDID" test --format junit --output native-panel-smoke.xml scripts/ci/ios-panel-smoke.yaml

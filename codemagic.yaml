@@ -519,7 +519,7 @@ workflows:
       - android-signing-proof.json
 
   ios-simulator-reuse:
-    name: Remont Asystent 1.3.0 — reuse verified iPhone binary for panel acceptance
+    name: Remont Asystent 1.3.0 — reuse verified iPhone binary for retail acceptance
     max_build_duration: 40
     instance_type: mac_mini_m2
     environment:
@@ -550,7 +550,7 @@ workflows:
             const response=await fetch(signed,{redirect:'error',signal:AbortSignal.timeout(60000)});
             assert(response.ok,'Archive download status '+response.status);
             const bytes=Buffer.from(await response.arrayBuffer());
-            assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),'a43a39a55979e200e04c5286f1521998e83375f3031fd45e26c1a98195bbaf52');
+            assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),'2b43da47ab1a0b43702d297e80244e9bd653e075ceaac77db001aa7e74fe5e22');
             fs.writeFileSync('frozen-simulator.zip',bytes);
             console.log('Exact frozen simulator archive verified. No credentials forwarded to storage.');
           })().catch(()=>{console.error('Frozen simulator download or integrity check failed.');process.exitCode=1;});
@@ -559,9 +559,9 @@ workflows:
           import zipfile,pathlib,hashlib,json
           with zipfile.ZipFile('frozen-simulator.zip') as z:
               source=json.loads(z.read('simulator-app-source.json'))
-              assert source=={'applicationSourceCommit':'159ef14b0aedb53dceded187be5f170d298331d2','version':'1.3.0','build':'14'}
+              assert source=={'applicationSourceCommit':'dcfd068af35282971a6e4e74b100436ea01f42cd','version':'1.3.0','build':'18'}
               b=z.read('simulator-app.tar.gz')
-              assert hashlib.sha256(b).hexdigest()=='bd202988fb1d8e2178a22851e0c58056113cca1ad346090f5b9a239e6ab01d49'
+              assert hashlib.sha256(b).hexdigest()=='b1f58156f8dd300b6cfdcdfcd90b6504922078cfec362d99a540700dee70fd0d'
               pathlib.Path('simulator-app.tar.gz').write_bytes(b)
           PY
           mkdir frozen-simulator
@@ -570,8 +570,8 @@ workflows:
           import pathlib,plistlib,json
           p=pathlib.Path('frozen-simulator/AsystentRemontu.app/Info.plist')
           d=plistlib.loads(p.read_bytes())
-          assert d['CFBundleShortVersionString']=='1.3.0' and d['CFBundleVersion']=='14'
-          pathlib.Path('simulator-reuse-proof.json').write_text(json.dumps({'originalBuildId':'6b10726b177636260dd1cc11','applicationSourceCommit':'159ef14b0aedb53dceded187be5f170d298331d2','version':'1.3.0','build':'14','originalArchiveSha256':'a43a39a55979e200e04c5286f1521998e83375f3031fd45e26c1a98195bbaf52','sameCompiledApplication':True}))
+          assert d['CFBundleShortVersionString']=='1.3.0' and d['CFBundleVersion']=='18'
+          pathlib.Path('simulator-reuse-proof.json').write_text(json.dumps({'originalBuildId':'6b1c711f510cb965516fea22','applicationSourceCommit':'dcfd068af35282971a6e4e74b100436ea01f42cd','version':'1.3.0','build':'18','originalArchiveSha256':'2b43da47ab1a0b43702d297e80244e9bd653e075ceaac77db001aa7e74fe5e22','sameCompiledApplication':True}))
           PY
       - name: Boot iPhone 14 Plus and seed only synthetic project data
         script: |

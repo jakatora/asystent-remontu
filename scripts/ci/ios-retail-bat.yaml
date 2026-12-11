@@ -20,7 +20,9 @@ appId: app.replit.remontasystent
     timeout: 30000
 - tapOn: Szukaj dodatkowego materiału w katalogu
 - inputText: '5904617578714'
-- tapOn: Znajdź produkt w katalogu
+# Submit the single-line search input before scrolling; avoid taps through the iOS keyboard.
+# source: https://docs.maestro.dev/reference/commands-available/presskey
+- pressKey: enter
 - scrollUntilVisible:
     element:
       text: 'Przewód AKS Zielonka.*777098.*'
