@@ -10,7 +10,7 @@ import {TOPBODEN_UNDERLAY_SOURCES} from './topboden-underlays';
 import {DECOWANT_SOURCES} from './decowant-supplies';
 import {ATLAS_WODER_E_SOURCES} from './atlas-woder-packs';
 import type { RetailSource } from './retail-pages';
-import {CERESIT_PRIMER_SOURCES,KOWALCZYK_PRIMER_SOURCES} from './ceresit-primers';
+import {CERESIT_PRIMER_SOURCES,KOWALCZYK_PRIMER_SOURCES,SEWERA_PRIMER_SOURCES} from './ceresit-primers';
 import {ELMAS_SOURCES} from './elmas-source';
 import {AKS_CABLE_SOURCES} from './aks-cables';
 import {DEKORK_SOURCES} from './dekork';
@@ -1449,6 +1449,7 @@ export const RETAIL_SOURCES: readonly RetailSource[] = [
   ...ETAK_SOURCES,
   ...KNAUF_PLASTER_SOURCES,
   ...CERESIT_PRIMER_SOURCES,
+  ...SEWERA_PRIMER_SOURCES,
   ...KOWALCZYK_PRIMER_SOURCES,
   ...ELMAS_SOURCES,
 ];
