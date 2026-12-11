@@ -30,3 +30,13 @@ Dowody i pełne odpowiedzi: `G:/Projekty/asystent-remontu-keyboard-release-20261
 ## Walidacja przed publikacją
 
 763/763 testy API,695/695 aplikacji i1080/1080 backendu PASS, bez pominięć. Typy API/mobile i legacyID PASS. Pierwsze uruchomienia wykryły oczekiwanie starej domeny zdjęcia25m i brak oddzielnego źródła tożsamości zdjęciaNorgips; uzupełniono oczekiwany BAT i identitySourceUrl HIPPER, po czym powtórzono pełne zestawy. Ostatni wygenerowany moduł identyczny z testowanym. Ceny z faktycznych kart, ilości z obmiarów, dostawa nieznana nie staje się0zł. Dowód działania po wdrożeniu i nativeUI pozostają oddzielnym etapem.
+
+## Wdrożenie i rzeczywiste API
+
+Źródło aplikacji87213d9ac4bf6a1d23e6c241da77ea95a388d685; backend6bd8ae3863fbe0ac72ad984e59d7a0b8c8cbc14f. Railwayc6b5a914-d91d-4305-ac3b-4a0ecdbcf603 SUCCESS2026-12-11T23:51:28.731Z. Kopia przed wdrożeniem backup-2026-12-11T23-45-26-711Z.db.enc,99295260B. Moduł SHA256bb7e20c0506a2093018279f7a5f89dd95153b49e2f99d7e7826bf803ce47c243.
+
+RealHTTP23:51:47UTC potwierdził139zł/25m i29.90zł/5m zBAT. Dwa pomieszczenia10+15m oraz2+3m: po jednej pełnej rolce,168.90zł zamiast337.80zł przy osobnym zakupie. Dostawa pozostaje nieznana; brak pełnego zwycięzcy i brak zastępczego0zł. Zapotrzebowanie26m przekraczające dostępnych5rolek po5m zostało odrzucone. Pierwsze obserwacje nie mają poprzedniej ceny — nie porównujemy ich zhistoryczną ceną innego sklepu.
+
+ZdjęcieNorgips dociera do zamrożonegoAPK20 zAPI; wszystkie pozostałe pola odpowiedzi dla tej pozycji identyczne zodczytem przedwdrożeniem. Livecoverage2026-12-11T23:52:01.963Z: 223/260referencji zpotwierdzonąceną,37bezoferty,63sklepy,247wiersze produktówAPI. Wzrost221→223; katalogłącznie400źródeł.
+
+NativeQA dokładnegoAPK20 wysłany doGitHub48901351431; przy zapisie statusin_progress. Obejrzane zdjęciaźródłowe nie są jeszcze dowodemwyglądu tych3pozycji w aplikacji. Artefakt android-1.3.0-20-short-roll-photos,3przebiegi i3powitania. Wynik należy sprawdzić oddzielnie.
