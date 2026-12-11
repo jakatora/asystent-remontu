@@ -36,7 +36,11 @@ export function readElmasProduct(raw:string,source:RetailSource):ElmasCard{
   if(!item.packageChecks.every(check=>check.test(descriptionText)))throw Error('product_package_not_confirmed');
   const regular=htmlText(one(htmlElements(primary,a=>cls(a,'regular'))));if(!/^\d+\.\d{2} PLN$/.test(regular)||parsePriceToGrosze(regular.replace(' PLN',''))!==priceGrosze)throw Error('retailer_gross_price_mismatch');
   const products=[...raw.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/g)].flatMap(m=>{const x=JSON.parse(m[1]);return Array.isArray(x['@graph'])?x['@graph']:[x];}).filter(x=>x['@type']==='Product'),schema=one<any>(products);
-  if(schema.name!==p.name||schema.mpn!==source.retailerSku||schema.brand?.name!==source.brand||schema.offers?.url!==source.url||schema.offers?.priceCurrency!=='PLN'||schema.offers?.availability!=='InStock'||money(schema.offers.price)!==priceGrosze||[schema.gtin13,schema.gtin,schema.ean].some(code=>code!==undefined&&code!==source.ean))throw Error('product_identity_not_confirmed');
+  // Current JSON-LD omits mpn; the native _id, primary data-p-id and visible
+  // EAN above still bind the offer to the exact reviewed roll. A conflicting
+  // mpn, when supplied, must continue to reject the card.
+  // source: https://sklep-elmas.pl/p/tasma-akustyczna-samoprzylepna-z-klejem-50x3x30
+  if(schema.name!==p.name||(schema.mpn!==undefined&&schema.mpn!==source.retailerSku)||schema.brand?.name!==source.brand||schema.offers?.url!==source.url||schema.offers?.priceCurrency!=='PLN'||schema.offers?.availability!=='InStock'||money(schema.offers.price)!==priceGrosze||[schema.gtin13,schema.gtin,schema.ean].some(code=>code!==undefined&&code!==source.ean))throw Error('product_identity_not_confirmed');
   if(schema.image!==imageUrl)throw Error('product_image_not_confirmed');
   return{priceGrosze,nettoGrosze,maxPackages,imageUrl,product:{'@type':'Product',name:item.catalogueName,brand:source.brand,gtin13:source.ean,image:imageUrl,description:item.description,offers:{'@type':'Offer',url:source.url,price:(priceGrosze/100).toFixed(2),priceCurrency:'PLN',availability:'https://schema.org/InStock'}}};
 }
