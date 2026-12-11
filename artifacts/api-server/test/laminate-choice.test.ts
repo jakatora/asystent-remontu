@@ -6,8 +6,9 @@ import type { RetailObservation } from '../src/lib/retail-pages';
 import { applyLaminateChoices, LAMINATE_PRODUCTS } from '../../mobile/features/pricing/laminateChoice';
 import observations from '../../../deploy/shared-backend/verified-offers.json' with { type: 'json' };
 
-test('real HTTP reprices explicitly chosen flooring using shared raw area, physical packs and the chosen SKU only', async () => {
+test('real HTTP reprices explicitly chosen flooring using shared raw area, physical packs and the chosen SKU only', async (t) => {
   const niasa = observations.find(row => row.sourceId === 'liderzy-classen-niasa-1973m2')!;
+  t.mock.timers.enable({apis:['Date'],now:Date.parse(niasa.observedAt)});
   const service = createRemontService({ initialObservations: [niasa] as RetailObservation[], background: false });
   const api = express(); api.use(express.json()); api.use(service.router);
   const server = api.listen(0, '127.0.0.1'); await new Promise<void>(resolve => server.once('listening', resolve));

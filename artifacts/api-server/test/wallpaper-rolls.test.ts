@@ -25,7 +25,8 @@ test('native roll offer binds one25m roll, exactEAN/width/SKU and227.90gross, ne
   for (const mutate of [(v: any) => v.ean = '4002790333364', (v: any) => v.unit.floating_point = true, (v: any) => v.description = v.description.replaceAll('25.00m * 0.75m', '25.00m * 1.06m'), (v: any) => v.price.gross.final_float++]) await assert.rejects(readRetailSource(source, replay('read:' + source.id, mutate).fetcher));
 });
 
-test('actual ExpressHTTP combines physical strips across two walls into one native retailer roll/cart quote', async () => {
+test('actual ExpressHTTP combines physical strips across two walls into one native retailer roll/cart quote', async (t) => {
+  t.mock.timers.enable({apis:['Date'],now:Date.parse(fixture.checkedAt)});
   const native = replay('quote:roll'); let calls = 0;
   const quoter = createRetailerQuoter(native.fetcher);
   const service = createRemontService({ initialObservations: seed as RetailObservation[], background: false, basketQuoter: async (basket, postcode) => { calls++; assert.equal(basket.lines[0].packages[0].count, 1); return quoter(basket, postcode); } });

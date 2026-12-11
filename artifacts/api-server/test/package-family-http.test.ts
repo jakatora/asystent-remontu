@@ -8,7 +8,8 @@ import { calculatorEngine } from '../../mobile/features/calculator/engine';
 import { getJobById } from '../../mobile/features/content/registry';
 import { toPricingStageInput } from '../../mobile/features/pricing/pricingApi';
 
-test('real Express HTTP carries the mobile family through schema, exact EAN resolution, mixed packages and native-cart identities',async()=>{
+test('real Express HTTP carries the mobile family through schema, exact EAN resolution, mixed packages and native-cart identities',async(t)=>{
+  t.mock.timers.enable({apis:['Date'],now:Math.max(...seed.filter(o=>o.sourceId.startsWith('rabdom-v33-easy-kitchen-white-')).map(o=>Date.parse(o.observedAt)))});
   const calls:any[]=[];
   const service=createRemontService({initialObservations:seed.filter(o=>o.sourceId.startsWith('rabdom-v33-easy-kitchen-white-'))as RetailObservation[],background:false,basketQuoter:async(order,postalCode)=>{
     calls.push(structuredClone(order));assert.equal(postalCode,'00-001');assert.equal(order.store,'Rab-Dom');assert.ok(order.lines.every(l=>/^remont-3153895149/.test(l.product.id)));

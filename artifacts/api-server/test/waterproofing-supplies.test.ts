@@ -24,7 +24,8 @@ test('seven native hydro offers bind the exact whole pack, gross amount, litre/k
     for(const change of [(v:any)=>v.ean='5900000000000',(v:any)=>v.unit.floating_point=true,(v:any)=>v.price.gross.final_float++])await assert.rejects(readRetailSource(source,replay('read:'+source.id,change).fetcher));
   }
 });
-test('actual Express HTTP prices a complete seven-product waterproofing basket from native per-store carts',async()=>{
+test('actual Express HTTP prices a complete seven-product waterproofing basket from native per-store carts',async(t)=>{
+  t.mock.timers.enable({apis:['Date'],now:Date.parse(fixture.checkedAt)});
   const winbud=replay('quote:full-winbud'),primer=replay('quote:primer5'),qw=createRetailerQuoter(winbud.fetcher),qp=createRetailerQuoter(primer.fetcher);
   const service=createRemontService({initialObservations:seed.filter(o=>fixture.sources.some(s=>s.id===o.sourceId)) as RetailObservation[],background:false,basketQuoter:(basket,postcode)=>basket.store==='WinBud'?qw(basket,postcode):basket.store==='Rab-Dom'?qp(basket,postcode):Promise.resolve({reason:'quote_unavailable'})});
   const app=express();app.use(express.json());app.use(service.router);const server=app.listen(0,'127.0.0.1');await new Promise<void>(r=>server.once('listening',r));

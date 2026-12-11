@@ -78,7 +78,8 @@ test('real HTTP sums raw grams across four rooms before buying one pack per adhe
   } finally { service.close(); await new Promise<void>(r => server.close(() => r())); }
 });
 
-test('HTTP sums measured wallpaper tape before whole50m rolls and keeps a confirmed retailer selection', async () => {
+test('HTTP sums measured wallpaper tape before whole50m rolls and keeps a confirmed retailer selection', async (t) => {
+  t.mock.timers.enable({apis:['Date'],now:Date.parse(fixture.checkedAt)});
   let calls = 0;
   const quote: BasketQuoter = async basket => {
     calls++;

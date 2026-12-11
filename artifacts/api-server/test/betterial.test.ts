@@ -47,7 +47,8 @@ test('Betterial changed lot size, missing stock and conflicting gross prices inv
   }
 });
 
-test('Betterial reads only the product page; a transport quote is explicitly unavailable without creating another basket', async () => {
+test('Betterial reads only the product page; a transport quote is explicitly unavailable without creating another basket', async t => {
+  t.mock.timers.enable({apis:['Date'],now});
   let calls = 0;
   const observation = await readRetailSource(source, async (url, options) => {
     calls++; assert.equal(String(url), source.url); assert.ok(!options?.method || options.method === 'GET');
@@ -58,7 +59,8 @@ test('Betterial reads only the product page; a transport quote is explicitly una
   assert.deepEqual(result, { reason: 'retailer_transport_quote_required' });
 });
 
-test('actual HTTP consolidates Betterial lots, preserves unknown shipping, and excludes unarranged pickup', async () => {
+test('actual HTTP consolidates Betterial lots, preserves unknown shipping, and excludes unarranged pickup', async t => {
+  t.mock.timers.enable({apis:['Date'],now});
   const service = createRemontService({ initialObservations: [{ ...read(), observedAt: new Date().toISOString() }], background: false });
   const app = express(); app.use(express.json()); app.use(service.router);
   const server = app.listen(0, '127.0.0.1'); await new Promise<void>(resolve => server.once('listening', resolve));
@@ -86,4 +88,9 @@ test('actual HTTP consolidates Betterial lots, preserves unknown shipping, and e
     assert.equal(pickup.stages[0].lines[0].reason, 'no-offer');
     assert.equal(pickup.deliveryComparison.best, null);
   } finally { await new Promise<void>(resolve => server.close(() => resolve())); service.close(); }
+});
+
+test('the historical Betterial promotion is rejected after its real end date',async t=>{
+  t.mock.timers.enable({apis:['Date'],now:new Date('2026-11-10T00:00:00Z')});
+  await assert.rejects(readRetailSource(source,async()=>new Response(betterialPage,{headers:{'content-type':'text/html'}})),/no_confirmed_online_pln_offer/);
 });

@@ -4,6 +4,7 @@ import fixture from './fixtures/dekork-shopify.json' with {type:'json'};
 import {DEKORK_SOURCES,confirmDekorkProduct,readDekorkProduct} from '../src/lib/dekork';
 import {createRetailerQuoter,retailerDeliveryCapabilities} from '../src/lib/retailer-delivery';
 import type {DeliveredStoreBasket} from '../../../lib/pricing-service/src/delivery';
+import {createRetailerConnectionGuard} from '../src/lib/retailer-connection';
 const sources=DEKORK_SOURCES;
 const normalize=(entries:number[][])=>JSON.stringify([...entries].sort((a,b)=>a[0]-b[0]));
 function network(mutate?:(kind:string,data:any)=>void):typeof fetch{
@@ -50,10 +51,13 @@ test('changed cart quantities, units, currency, subtotal or absent/unexpected ra
 
 test('simultaneous variant observations share one public card; private cart operations keep a separate session',async()=>{
  const native=network(),calls:{path:string;method:string;cookie:string}[]=[],transport:typeof fetch=async(input,init)=>{calls.push({path:new URL(String(input)).pathname,method:init?.method??'GET',cookie:new Headers(init?.headers).get('cookie')??''});return native(input,init);};
- const rows=await Promise.all(sources.filter(s=>s.ean==='3067088472737').map(s=>readDekorkProduct(s,transport)));assert.equal(rows.length,10);assert.equal(new Set(rows.map(row=>row.observedAt)).size,1);assert.equal(calls.length,3);assert.equal(calls.filter(c=>c.path.endsWith('.js')&&c.path.includes('/products/')).length,1);
- const result=await createRetailerQuoter(transport)(basket([[57433631392075,1]]),'30-001');assert.ok('quote'in result);assert.equal(result.quote.costGrosze,1799);assert.equal(calls.filter(c=>c.path.startsWith('/products/')).length,2);assert.equal(calls.find(c=>c.path==='/cart/add.js')?.cookie,'');
+ // Match createRemontService: price reads and basket quotes share the same
+ // guarded transport, while AnonymousShop gives each private cart its cookies.
+ const connections=createRetailerConnectionGuard(transport,sources.map(s=>s.url));
+ const rows=await Promise.all(sources.filter(s=>s.ean==='3067088472737').map(s=>readDekorkProduct(s,connections.fetch)));assert.equal(rows.length,10);assert.equal(new Set(rows.map(row=>row.observedAt)).size,1);assert.equal(calls.length,3);assert.equal(calls.filter(c=>c.path.endsWith('.js')&&c.path.includes('/products/')).length,1);
+ const result=await createRetailerQuoter(connections.fetch,connections)(basket([[57433631392075,1]]),'30-001');assert.ok('quote'in result);assert.equal(result.quote.costGrosze,1799);assert.equal(calls.filter(c=>c.path.startsWith('/products/')).length,2);assert.equal(calls.find(c=>c.path==='/cart/add.js')?.cookie,'');
 });
 
 test('a native 429 removes the failed public card and respects Retry-After without sending another immediate request',async()=>{
- let calls=0;const transport:typeof fetch=async()=>{calls++;return new Response('rate limited',{status:429,headers:{'retry-after':'30'}});};await assert.rejects(readDekorkProduct(sources[0],transport),/retailer_rate_limited/);await assert.rejects(readDekorkProduct(sources[1],transport),/retailer_rate_limited/);assert.deepEqual(await createRetailerQuoter(transport)(basket([[57433631392075,1]]),'30-001'),{reason:'retailer_rate_limited'});assert.equal(calls,1);
+ let calls=0;const transport:typeof fetch=async()=>{calls++;return new Response('rate limited',{status:429,headers:{'retry-after':'30'}});};const connections=createRetailerConnectionGuard(transport,sources.map(s=>s.url));await assert.rejects(readDekorkProduct(sources[0],connections.fetch),/retailer_rate_limited/);await assert.rejects(readDekorkProduct(sources[1],connections.fetch),/retailer_rate_limited/);assert.deepEqual(await createRetailerQuoter(connections.fetch,connections)(basket([[57433631392075,1]]),'30-001'),{reason:'retailer_rate_limited'});assert.equal(calls,1);
 });

@@ -17,6 +17,9 @@
 # Typecheck (required after every change)
 pnpm --filter ./artifacts/mobile typecheck
 
+# API + shared backend regression tests (Node 24; run from repo root)
+node scripts/test-api.cjs
+
 # Start mobile dev server
 pnpm --filter ./artifacts/mobile expo start
 
@@ -25,7 +28,10 @@ bash scripts/validate-sources.sh <file>   # verifies // source: URL comments
 bash scripts/check-legacy-ids.sh          # verifies job IDs unchanged
 ```
 
-No test runner is configured yet (`state.json: setup_tests_done: false`).
+API tests use Node's isolated test runner and a test-only TypeScript adapter.
+See [test/README.md](artifacts/api-server/test/README.md) for targeted runs and
+captured retailer fixtures. The old API `tsx --test` package script cannot load
+all cross-workspace Expo imports; use the command above.
 
 ## Key Paths
 

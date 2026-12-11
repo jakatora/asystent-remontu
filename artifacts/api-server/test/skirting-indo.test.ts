@@ -11,7 +11,8 @@ import {calculatorEngine} from '../../mobile/features/calculator/engine';
 import {getJobById} from '../../mobile/features/content/registry';
 import {toPricingStageInput} from '../../mobile/features/pricing/pricingApi';
 function replay(context:string,mutate?:(v:any,i:number)=>any){const rows=fixture.records.filter(r=>r.context===context);let i=0;const fetcher:typeof fetch=async(input,init)=>{const u=new URL(String(input)),r=rows[i++];assert.ok(r,context);assert.equal(init?.method??'GET','GET');assert.equal(u.origin,r.origin);assert.equal(u.pathname+u.search,r.path);let v=structuredClone(r.response);v=mutate?.(v,i-1)??v;return typeof v==='string'?new Response(v,{status:r.status}):Response.json(v,{status:r.status})};return{fetcher,done:()=>assert.equal(i,rows.length)}}
-test('Strongman is one300ml cartridge at the ordinary gross amount; optional coupons never become an unconfirmed price',async()=>{
+test('Strongman is one300ml cartridge at the ordinary gross amount; optional coupons never become an unconfirmed price',async(t)=>{
+ t.mock.timers.enable({apis:['Date'],now:Date.parse(fixture.checkedAt)});
  const s=RETAIL_SOURCES.find(s=>s.id==='topboden-strongman-300ml')!,r=replay('read:'+s.id),o=await readRetailSource(s,r.fetcher);r.done();assert.equal(o.priceGrosze,3189);assert.ok(o.imageUrl?.includes(s.ean));
  for(const patch of [{packageSize:1},{unit:'kg'},{apiPurchaseUnit:'ml'}])await assert.rejects(readRetailSource({...s,...patch},replay('read:'+s.id).fetcher));
  for(const change of [(v:any)=>({...v,promotionCode:{...v.promotionCode,freeProductsMessage:'Requires bundle'}}),(v:any)=>({...v,promotionCode:{...v.promotionCode,code:'CHANGED'}}),(v:any)=>({...v,price:{...v.price,isDiscount:true,discountPackageGrossPrice:2551}}),(v:any)=>({...v,price:{...v.price,packageGrossPrice:2551}})])await assert.rejects(readRetailSource(s,replay('read:'+s.id,(v,i)=>i===0?change(v):v).fetcher));

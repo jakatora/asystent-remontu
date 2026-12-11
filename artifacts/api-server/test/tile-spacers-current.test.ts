@@ -21,7 +21,8 @@ test('current primary retailer HTML confirms exact widths, gross bag prices and 
  });
 });
 
-test('real HTTP combines same-width demand across rooms and never combines 3mm/150 with 4mm/100 or prices an unreviewed width',async()=>{
+test('real HTTP combines same-width demand across rooms and never combines 3mm/150 with 4mm/100 or prices an unreviewed width',async(t)=>{
+ t.mock.timers.enable({apis:['Date'],now:Math.max(...fixtures.map(fixture=>Date.parse(fixture.capturedAt)))});
  const service=createRemontService({initialObservations:fixtures.map((fixture,index)=>parseRetailPage(fixture.html,sources[index],new Date(fixture.capturedAt))),background:false}),api=express();api.use(express.json());api.use(service.router);
  const server=api.listen(0,'127.0.0.1');await new Promise<void>(resolve=>server.once('listening',resolve));
  const job=(id:string,ean:string,quantity:number)=>({jobId:id,materials:[{material:{id:'tile-crosses',name:'Krzyżyki',category:'tile-spacer',unit:'szt',ean},quantity}]});

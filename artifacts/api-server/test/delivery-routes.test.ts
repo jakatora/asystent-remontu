@@ -5,7 +5,8 @@ import { RETAIL_SOURCES } from '../src/lib/retail-catalog';
 import { createRemontService } from '../src/shared-backend';
 
 test('actual delivery HTTP contract: entered fees, unknown fees, validation and new products', async () => {
-  const initialObservations = RETAIL_SOURCES.map((source, index) => ({ sourceId: source.id, ean: source.ean, name: source.name,
+  const sourceIds = ['sewera-sniezka-5l', 'sewera-atlas-unigrunt-5kg', 'sewera-dulux-9l', 'sewera-atlas-gta-18kg', 'sewera-acrylputz-st10-20kg'];
+  const initialObservations = sourceIds.map(id => RETAIL_SOURCES.find(source => source.id === id)!).map((source, index) => ({ sourceId: source.id, ean: source.ean, name: source.name,
     imageUrl: null, priceGrosze: 1000 + index * 100, currency: 'PLN' as const, availability: 'in_stock' as const,
     observedAt: new Date().toISOString(), sourceUrl: source.url, evidenceSha256: 'a'.repeat(64) }));
   const service = createRemontService({ initialObservations, background: false, fetchImpl: async () => new Response('', { status: 503 }) });
@@ -14,8 +15,8 @@ test('actual delivery HTTP contract: entered fees, unknown fees, validation and 
   await new Promise<void>(resolve => server.once('listening', resolve));
   const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
   const jobs = [{ jobId: 'painting', materials: [
-    { material: { id: 'paint', name: 'Farba lateksowa Śnieżka Barwy Natury biała 5 l', unit: 'l', category: 'paint' }, quantity: 8.5 },
-    { material: { id: 'primer', name: 'Grunt uniwersalny Knauf 5 l', unit: 'l', category: 'primer' }, quantity: 4.1 },
+    { material: { id: 'paint', name: 'Farba lateksowa Śnieżka Barwy Natury biała 5 l', unit: 'l', category: 'paint', ean: '5903973139188' }, quantity: 8.5 },
+    { material: { id: 'primer', name: 'Atlas Uni-Grunt 5 kg', unit: 'kg', category: 'primer', ean: '5905400520026' }, quantity: 4.1 },
   ] }];
   const post = (options: unknown, input = jobs) => fetch(base + '/pricing/project', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jobs: input, options }) });
   try {
@@ -33,9 +34,9 @@ test('actual delivery HTTP contract: entered fees, unknown fees, validation and 
     assert.equal(best.stores[0].lines.length, 2); assert.equal(best.stores.length, 1);
     for (const fee of [-1, 1.1, 10_000_001, '19,90']) assert.equal((await post({ delivery: { mode: 'shipping', costsGrosze: { Castorama: fee } } })).status, 400);
     const extraJobs = [{ jobId: 'products', materials: [
-      { material: { id: 'dulux', name: 'Farba lateksowa Dulux EasyCare Nieskazitelna Biel 9 l', unit: 'l', category: 'paint' }, quantity: 8.5 },
-      { material: { id: 'atlas', name: 'Gotowa gładź polimerowa Atlas GTA 18 kg', unit: 'kg', category: 'skim-coat' }, quantity: 20 },
-      { material: { id: 'start', name: 'Gładź gipsowa startowa Acryl-Putz ST10 START 20 kg', unit: 'kg', category: 'skim-coat' }, quantity: 20 },
+      { material: { id: 'dulux', name: 'Farba lateksowa Dulux EasyCare Nieskazitelna Biel 9 l', unit: 'l', category: 'paint', ean: '5904078198759' }, quantity: 8.5 },
+      { material: { id: 'atlas', name: 'Gotowa gładź polimerowa Atlas GTA 18 kg', unit: 'kg', category: 'skim-coat', ean: '5905400542509' }, quantity: 20 },
+      { material: { id: 'start', name: 'Gładź gipsowa startowa Acryl-Putz ST10 START 20 kg', unit: 'kg', category: 'skim-coat', ean: '5903973104421' }, quantity: 20 },
     ] }];
     const expanded = await (await post({ delivery: { mode: 'pickup' } }, extraJobs)).json();
     assert.equal(expanded.stages[0].unresolvedCount, 0); assert.equal(expanded.deliveryComparison.productCount, 3);

@@ -8,15 +8,16 @@ import { mkdtempSync, writeFileSync, unlinkSync, rmdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+const basicSourceIds = ['castorama-sniezka-5l', 'obi-sniezka-5l', 'castorama-knauf-5l'];
 function observations(observedAt = new Date().toISOString()) {
-  return RETAIL_SOURCES.slice(0, 3).map((source, index) => ({ sourceId: source.id, ean: source.ean, name: source.name,
+  return basicSourceIds.map(id => RETAIL_SOURCES.find(source => source.id === id)!).map((source, index) => ({ sourceId: source.id, ean: source.ean, name: source.name,
     imageUrl: null, priceGrosze: [11800, 10999, 3548][index], currency: 'PLN' as const, availability: 'in_stock' as const,
     observedAt, sourceUrl: source.url, evidenceSha256: 'a'.repeat(64),
   }));
 }
 
 test('one estimate accepts the full 103-item catalogue and the shared 200-item boundary without truncation',async()=>{
- const source=RETAIL_SOURCES[0],service=createRemontService({initialObservations:observations(),background:false});
+ const source=RETAIL_SOURCES.find(source=>source.id===basicSourceIds[0])!,service=createRemontService({initialObservations:observations(),background:false});
  const app=express();app.use(express.json());app.use(service.router);const server=app.listen(0,'127.0.0.1');await new Promise<void>(resolve=>server.once('listening',resolve));
  try{
   const root='http://127.0.0.1:'+(server.address() as {port:number}).port;
@@ -90,7 +91,7 @@ test('shared backend actual HTTP: comparable packs, missing items, validation an
 });
 
 test('full painting list compares all four products without promoting an incomplete store basket', async () => {
-  const all = [...observations(), ...RETAIL_SOURCES.slice(3, 7).map((source, index) => ({
+  const all = [...observations(), ...['sewera-sniezka-5l', 'sewera-tape-30mm', 'sewera-film-20m2', 'realbud-knauf-5l'].map(id => RETAIL_SOURCES.find(source => source.id === id)!).map((source, index) => ({
     sourceId: source.id, ean: source.ean, name: source.name, imageUrl: null,
     priceGrosze: [9850, 1472, 845, 4392][index], currency: 'PLN' as const, availability: 'in_stock' as const,
     observedAt: new Date().toISOString(), sourceUrl: source.url, evidenceSha256: 'b'.repeat(64),
