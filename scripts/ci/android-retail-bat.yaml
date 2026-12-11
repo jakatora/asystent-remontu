@@ -43,12 +43,12 @@ appId: pl.asystentremontu.app
 - extendedWaitUntil:
     visible: 'Ceny produktów są dostępne. Do pełnej kwoty potrzebna jest potwierdzona dostawa.'
     timeout: 180000
-- assertNotVisible: 'Materiały: .*dostawa 0,00 zł'
+- assertNotVisible: 'Materiały: .*dostawa 0,00.zł'
 - takeScreenshot: native-screens/35-bat-unknown-delivery
 - tapOn: Dostawa i szczegóły porównania
 - scrollUntilVisible:
     element:
-      text: 'BAT · materiały 399,00 zł'
+      text: 'BAT · materiały 399,00.zł'
     direction: DOWN
     timeout: 30000
 - takeScreenshot: native-screens/36-bat-materials-only

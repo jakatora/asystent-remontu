@@ -48,7 +48,7 @@ appId: pl.asystentremontu.app
     direction: UP
     timeout: 30000
 - extendedWaitUntil:
-    visible: 'Materiały: 258,00 zł.*dostawa 0,00 zł'
+    visible: 'Materiały: 258,00.zł.*dostawa 0,00.zł'
     timeout: 180000
 - assertVisible: Arsen
 - assertVisible: 'Z dostawą do 00-001.*'
@@ -56,7 +56,7 @@ appId: pl.asystentremontu.app
 - tapOn: Dostawa i szczegóły porównania
 - scrollUntilVisible:
     element:
-      text: 'Arsen · 258,00 zł'
+      text: 'Arsen · 258,00.zł'
     direction: DOWN
     timeout: 30000
 - takeScreenshot: native-screens/32-arsen-delivery

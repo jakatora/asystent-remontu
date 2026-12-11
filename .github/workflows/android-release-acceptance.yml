@@ -66,6 +66,14 @@ jobs:
           for step in workflow['scripts']:
               print('::group::'+step['name'],flush=True)
               script=step['script']
+              if os.environ.get('REMONT_TEST_RETAIL_ONLY')=='1' and 'seed-android-smoke.py' in script:
+                  # This test creates its basket through the UI on a clean install.
+                  # No seeded project database/photo and no root reconnect are needed.
+                  assert script.count('seed-android-smoke.py')==2
+                  assert script.count('adb root\n')==1
+                  script=script.replace('adb root\n','')
+                  seed_start=script.index('if [[ "${REMONT_TEST_MANAGED_PHOTO:-}" == 1 ]]; then')
+                  script=script[:seed_start]
               if os.environ.get('REMONT_TEST_RETAIL_ONLY')=='1' and step['name']=='Native release project, real quotes and screenshots':
                   script=(root/'scripts/ci/run-retail-visual.sh').read_text()
               subprocess.run(['bash','-e','-o','pipefail','-c',script],check=True,timeout=1200)
