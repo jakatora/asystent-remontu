@@ -2,6 +2,7 @@ import {KOWALCZYK_PLASTER_REVIEWS} from './kowalczyk-plasters';
 import {KOWALCZYK_PRIMER_REVIEWS} from './ceresit-primers';
 import { UNIMET_ORIGIN, UNIMET_AJAX_PATH, UNIMET_PRODUCTS, UNIMET_HOME_CARRIERS } from './unimet-purchase';
 import {FUGI_SOURCES} from './fugi-sources';
+import {ARSEN_ORIGIN,ARSEN_DULUX,ARSEN_COURIER} from './arsen-source';
 import { DELIVERY_LIMITS } from '../../../../lib/pricing-service/src/delivery-limits';
 import {ELMAS_ORIGIN,ELMAS_ITEMS,ELMAS_VARIANT,ELMAS_HOME_CARRIER} from './elmas-source';
 export interface ElmasCartLine{sourceId:string;count:number;priceGrosze:number;nettoGrosze:number;stock:number}
@@ -20,7 +21,7 @@ export class AnonymousShop {
   private cookies = new Map<string, string>();
   private calls = 0;
   private storeCartToken: string | null = null;
-  private fugiCartNonce: string | null = null;
+  private storeCartNonce: string | null = null;
   private skyshopCartId: string | null = null;
   private magentoCartId: string | null = null;
   constructor(private origin: string, private fetchImpl: typeof fetch, private signal: AbortSignal, private maxCalls = 30, private encoding: 'utf-8' | 'iso-8859-2' = 'utf-8') {
@@ -227,7 +228,15 @@ export class AnonymousShop {
    * Reviewed cart reads/additions, IRBUD/Pati/Budshop country+postcode and courier selection
    * only. Contact/address lines, checkout and order routes remain forbidden. */
   async cartJson(path: string, body?: object): Promise<any> {
-    const courierId=this.origin==='https://irbudsklep.pl'?'flexible_shipping_single:3':this.origin==='https://patiartstudio.pl'?'flexible_shipping_single:7':null;
+    if(this.origin===ARSEN_ORIGIN){
+      const read=path==='/wp-json/wc/store/v1/cart'&&body===undefined;
+      const add=path==='/wp-json/wc/store/v1/cart/add-item'&&body&&Object.keys(body).sort().join(',')==='id,quantity'&&(body as any).id===ARSEN_DULUX.productId&&Number.isSafeInteger((body as any).quantity)&&(body as any).quantity>=1&&(body as any).quantity<=MAX_RETAIL_PACKAGES;
+      const address=(body as any)?.shipping_address;
+      const destination=path==='/wp-json/wc/store/v1/cart/update-customer'&&body&&Object.keys(body).join(',')==='shipping_address'&&address&&typeof address==='object'&&Object.keys(address).sort().join(',')==='country,postcode'&&address.country==='PL'&&typeof address.postcode==='string'&&/^\d{2}-\d{3}$/.test(address.postcode);
+      const select=path==='/wp-json/wc/store/v1/cart/select-shipping-rate'&&body&&Object.keys(body).sort().join(',')==='package_id,rate_id'&&(body as any).package_id===0&&(body as any).rate_id===ARSEN_COURIER;
+      if(!read&&!add&&!destination&&!select)throw Error('invalid_cart_route');
+    }
+    const courierId=this.origin==='https://irbudsklep.pl'?'flexible_shipping_single:3':this.origin==='https://patiartstudio.pl'?'flexible_shipping_single:7':this.origin===ARSEN_ORIGIN?ARSEN_COURIER:null;
     const budshopRate=(body as any)?.rate_id;
     const multi=typeof budshopRate==='string'&&budshopRate.startsWith('wsds_simple_dimensional:3:multi_')
       ?budshopRate.slice('wsds_simple_dimensional:3:multi_'.length):'';
@@ -245,7 +254,7 @@ export class AnonymousShop {
     const destination=path==='/wp-json/wc/store/v1/cart/update-customer'&&(courierId||this.origin==='https://budshop24.pl'||this.origin==='https://fugi.pl')&&body&&Object.keys(body).join(',')==='shipping_address'
       &&address&&typeof address==='object'&&Object.keys(address).sort().join(',')==='country,postcode'&&address.country==='PL'&&typeof address.postcode==='string'&&/^\d{2}-\d{3}$/.test(address.postcode);
     if (!['/wp-json/wc/store/v1/cart','/wp-json/wc/store/v1/cart/add-item'].includes(path)&&!shipping&&!destination) throw Error('invalid_cart_route');
-    if (body && (!this.storeCartToken||this.origin==='https://fugi.pl'&&!this.fugiCartNonce)) throw Error('cart_session_not_confirmed');
+    if (body && (!this.storeCartToken||(this.origin==='https://fugi.pl'||this.origin===ARSEN_ORIGIN)&&!this.storeCartNonce)) throw Error('cart_session_not_confirmed');
     const raw=await this.read(path,body?JSON.stringify(body):undefined,true,true);
     if (!this.storeCartToken) throw Error('cart_session_not_confirmed');
     return JSON.parse(raw);
@@ -378,6 +387,11 @@ export class AnonymousShop {
         const write = method === 'POST' && unimetAction && ['/koszyk', UNIMET_AJAX_PATH].includes(url.pathname + url.search);
         if (!read && !write) throw Error('invalid_cart_route');
       }
+      if(this.origin===ARSEN_ORIGIN){
+        const read=method==='GET'&&([ARSEN_DULUX.url,ARSEN_ORIGIN+'/wp-json/wc/store/v1/products/'+ARSEN_DULUX.productId].includes(url.href)||storeCart&&url.href===ARSEN_ORIGIN+'/wp-json/wc/store/v1/cart');
+        const write=method==='POST'&&json&&storeCart&&['/wp-json/wc/store/v1/cart/add-item','/wp-json/wc/store/v1/cart/update-customer','/wp-json/wc/store/v1/cart/select-shipping-rate'].includes(url.pathname)&&!url.search;
+        if(!read&&!write)throw Error('invalid_cart_route');
+      }
       if(this.origin==='https://fugi.pl'){
         const read=method==='GET'&&(FUGI_SOURCES.some(s=>url.href===s.url||url.href==='https://fugi.pl/wp-json/wc/store/v1/products/'+s.productId)||storeCart&&url.href==='https://fugi.pl/wp-json/wc/store/v1/cart');
         const write=method==='POST'&&json&&storeCart&&['/wp-json/wc/store/v1/cart/add-item','/wp-json/wc/store/v1/cart/update-customer','/wp-json/wc/store/v1/cart/select-shipping-rate'].includes(url.pathname)&&!url.search;
@@ -401,7 +415,7 @@ export class AnonymousShop {
         headers: { 'User-Agent': 'AsystentRemontu/1.0', Accept: json ? 'application/json' : htmlOnly ? 'text/html' : 'text/html, application/json', Cookie: cookie,
           ...(this.origin==='https://izosystems.pl'?{'Accept-Language':'pl-PL'}:{}),
           ...(storeCart&&this.storeCartToken?{'Cart-Token':this.storeCartToken}:{}),
-          ...(storeCart&&this.origin==='https://fugi.pl'&&this.fugiCartNonce?{Nonce:this.fugiCartNonce}:{}),
+          ...(storeCart&&(this.origin==='https://fugi.pl'||this.origin===ARSEN_ORIGIN)&&this.storeCartNonce?{Nonce:this.storeCartNonce}:{}),
           ...(modnaCsrf ? {'X-CSRF-Token':modnaCsrf,'X-Requested-With':'XMLHttpRequest',Origin:this.origin,Referer:this.origin+'/'} : {}),
           ...(payload || forcePost ? { 'Content-Type': storeCart||rawJson?'application/json':'application/x-www-form-urlencoded' } : {}) } });
       for (const entry of r.headers.getSetCookie()) {
@@ -418,7 +432,7 @@ export class AnonymousShop {
       if (!r.ok && !(magentoErrors && this.origin === 'https://sklep-kowalczyk.pl' && r.status === 400)) { await r.body?.cancel(); throw Error('retailer_unavailable'); }
       if (json && !r.headers.get('content-type')?.includes('json')) { await r.body?.cancel(); throw Error('invalid_response'); }
       if (storeCart) {
-        if(this.origin==='https://fugi.pl'){const nonce=r.headers.get('Nonce');if(nonce!==null){if(!/^[a-f0-9]{10}$/.test(nonce)){await r.body?.cancel();throw Error('invalid_cart_session');}this.fugiCartNonce=nonce;}}
+        if(this.origin==='https://fugi.pl'||this.origin===ARSEN_ORIGIN){const nonce=r.headers.get('Nonce');if(nonce!==null){if(!/^[a-f0-9]{10}$/.test(nonce)){await r.body?.cancel();throw Error('invalid_cart_session');}this.storeCartNonce=nonce;}}
         const token=r.headers.get('Cart-Token');
         if (token) {
           if (token.length>4096 || !/^[A-Za-z0-9._~-]+$/.test(token)) { await r.body?.cancel(); throw Error('invalid_cart_session'); }

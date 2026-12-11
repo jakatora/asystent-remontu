@@ -1,6 +1,8 @@
 import {ceresitVivaStock} from './ceresit-viva';
 import {confirmBatSource} from './bat-sources';
 import {readBatProduct} from './bat-product';
+import {readArsenProduct} from './arsen';
+import {confirmArsenSource} from './arsen-source';
 import {confirmRigipsCorner} from './rigips-corners';
 import {confirmDecowantSource,confirmDecowantPurchase} from './decowant-supplies';
 import {confirmAtlasWoderSource,confirmAtlasWoderPurchase} from './atlas-woder-packs';
@@ -88,7 +90,7 @@ export interface RetailSource {
   unit: string;
   store: string;
   url: string;
-  format?: 'bat' | 'ewinyl' | 'jsonld' | 'sewera' | 'realbud' | 'shoper' | 'buduj24' | 'shoper-api' | 'unimet' | 'shopify-api' | 'idosell' | 'fixero' | 'rodimax' | 'woocommerce' | 'topboden-api' | 'prestashop' | 'abstore' | 'certusoft' | 'modna' | 'betterial' | 'folnet' | 'kronosfera' | 'skyshop' | 'qshop' | 'irbud-woo' | 'pati-woo' | 'budshop-woo' | 'kowalczyk-magento' | 'izosystems' | 'krasny' | 'bmb' | 'integra' | 'mlazienka' | 'dekorator' | 'elmas' | 'alnar' | 'fugi-woo';
+  format?: 'arsen-woo' | 'bat' | 'ewinyl' | 'jsonld' | 'sewera' | 'realbud' | 'shoper' | 'buduj24' | 'shoper-api' | 'unimet' | 'shopify-api' | 'idosell' | 'fixero' | 'rodimax' | 'woocommerce' | 'topboden-api' | 'prestashop' | 'abstore' | 'certusoft' | 'modna' | 'betterial' | 'folnet' | 'kronosfera' | 'skyshop' | 'qshop' | 'irbud-woo' | 'pati-woo' | 'budshop-woo' | 'kowalczyk-magento' | 'izosystems' | 'krasny' | 'bmb' | 'integra' | 'mlazienka' | 'dekorator' | 'elmas' | 'alnar' | 'fugi-woo';
   /** Reviewed photograph for this exact EAN; may use another public product card. */
   imageUrl?: string;
   variant?: readonly string[];
@@ -270,6 +272,7 @@ export function retailPriceIsValid(validUntil: unknown, now: Date): boolean {
 }
 
 export async function readRetailSource(source: RetailSource, fetchImpl: typeof fetch = fetch): Promise<RetailObservation> {
+  confirmArsenSource(source);
   confirmBatSource(source);
   confirmFugiSource(source);
   confirmAlnarSource(source);
@@ -341,6 +344,10 @@ export async function readRetailSource(source: RetailSource, fetchImpl: typeof f
   if(source.format==='fugi-woo'){
     const p=await readFugiProduct(source,fetchImpl),html=`<script type="application/ld+json">${JSON.stringify(p.product)}</script>`;
     return{...parseRetailPage(html,{...source,format:'jsonld'},new Date()),evidenceSha256:p.evidenceSha256};
+  }
+  if(source.format==='arsen-woo'){
+    const p=await readArsenProduct(source,fetchImpl),html=`<script type="application/ld+json">${JSON.stringify(p.product)}</script>`;
+    return{...parseRetailPage(html,{...source,format:'jsonld'},new Date()),stockPackages:p.stockPackages,evidenceSha256:p.evidenceSha256};
   }
   if (source.format==='woocommerce') {
     const product=await readWooProduct(source,fetchImpl);

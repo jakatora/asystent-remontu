@@ -1,5 +1,6 @@
 import {BRUSH_SOURCES} from './brush-sources';
 import {BAT_SOURCES} from './bat-sources';
+import {ARSEN_SOURCES} from './arsen-source';
 import {HAND_TOOL_SOURCES} from './hand-tool-sources';
 import {CERESIT_VIVA_SOURCES} from './ceresit-viva';
 import {RIGIPS_CORNER_SOURCES} from './rigips-corners';
@@ -38,6 +39,7 @@ export const RETAIL_SOURCES: readonly RetailSource[] = [
   ...RIGIPS_CORNER_SOURCES,
   ...HIPPER_PAINT_SOURCES,
   ...BAT_SOURCES,
+  ...ARSEN_SOURCES,
   ...KOWALCZYK_PLASTER_SOURCES,
   ...FUGI_SOURCES,
   ...ALNAR_SOURCES,
