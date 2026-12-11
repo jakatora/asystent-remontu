@@ -111,9 +111,11 @@ export const PRODUCT_PHOTOS: readonly ProductPhoto[] = [
   // source: https://www.abud.pl/product-pol-6883-Przewod-elektryczny-AKS-ZIELONKA-YDYP-3x1-5-25m.html
   {"ids":["mat-wire-aks-777094-3x15-25m"],"ean":"5904617578769","sourceUrl":"https://www.abud.pl/product-pol-6883-Przewod-elektryczny-AKS-ZIELONKA-YDYP-3x1-5-25m.html","imageUrl":"https://www.abud.pl/hpeciai/bcfc678d2850d9367066872793a3a3c5/pol_pl_Przewod-elektryczny-AKS-ZIELONKA-YDYP-3x1-5-25m-6883_1.webp"},
   // source: https://www.abud.pl/product-pol-6892-Przewod-elektryczny-AKS-ZIELONKA-YDYP-3x1-5-50m.html
-  {"ids":["mat-wire-aks-777095-3x15-50m"],"ean":"5904617578752","sourceUrl":"https://www.abud.pl/product-pol-6892-Przewod-elektryczny-AKS-ZIELONKA-YDYP-3x1-5-50m.html","imageUrl":"https://www.abud.pl/hpeciai/9fd121fd92bb72bcfba1d4ceec771ec1/pol_pl_Przewod-elektryczny-AKS-ZIELONKA-YDYP-3x1-5-50m-6892_1.webp"},
+  // source: https://bat.pl/Przewod-YDYp-3x1.5-50m/777095
+  {"ids":["mat-wire-aks-777095-3x15-50m"],"ean":"5904617578752","sourceUrl":"https://www.abud.pl/product-pol-6892-Przewod-elektryczny-AKS-ZIELONKA-YDYP-3x1-5-50m.html","imageUrl":"https://bat.pl/media/e8/48/4d/1701344199/Przew%C3%B3d-YDYp-3x1.5---50m_0.webp"},
   // source: https://www.abud.pl/product-pol-6901-Przewod-elektryczny-AKS-ZIELONKA-YDYP-3x2-5-50m.html
-  {"ids":["mat-wire-aks-777098-3x25-50m"],"ean":"5904617578714","sourceUrl":"https://www.abud.pl/product-pol-6901-Przewod-elektryczny-AKS-ZIELONKA-YDYP-3x2-5-50m.html","imageUrl":"https://www.abud.pl/hpeciai/d3d307ba59aa44efa2b3239811226cfb/pol_pl_Przewod-elektryczny-AKS-ZIELONKA-YDYP-3x2-5-50m-6901_1.webp"},
+  // source: https://www.obi.pl/p/5538087/aks-zielonka-przewod-ydyp-3x2-5-mm2-450-750-v-50-m
+  {"ids":["mat-wire-aks-777098-3x25-50m"],"ean":"5904617578714","sourceUrl":"https://www.abud.pl/product-pol-6901-Przewod-elektryczny-AKS-ZIELONKA-YDYP-3x2-5-50m.html","imageUrl":"https://bilder.obi.pl/1ff7fd8a-dbec-49cd-b032-83a0d31720df/prZZ1500/image.jpeg"},
   // source: https://www.abud.pl/product-pol-65390-Przewod-elektryczny-3x2-5-YDYP-5m-AKS-Zielonka.html
   {"ids":["mat-wire-aks-777215-3x25-5m"],"ean":"5901602190951","sourceUrl":"https://www.abud.pl/product-pol-65390-Przewod-elektryczny-3x2-5-YDYP-5m-AKS-Zielonka.html","imageUrl":"https://www.abud.pl/hpeciai/21360f35f8acdf8abb8099bb8922d9ad/pol_pl_Przewod-elektryczny-3x2-5-YDYP-5m-AKS-Zielonka-65390_1.webp"},
 
@@ -643,10 +645,10 @@ export const PRODUCT_PHOTOS: readonly ProductPhoto[] = [
   {"ids":["mat-atlas-hydroband-external-piece"],"ean":"4260112880761","sourceUrl":"https://www.sklepdecowant.pl/pl/p/ATLAS-HYDROBAND-3G-NAROZNIK-ZEWNETRZNY/319","imageUrl":"https://www.sklepdecowant.pl/environment/cache/images/productGfx_954_500_500/ATLAS-HYDROBAND-3G-NAROZNIK-ZEWNETRZNY.jpg"},
 ];
 
-export function getProductPhoto(product: {
+export function getProductPhotoCandidates(product: {
   id?: string; ean?: string | null; imageUrl?: string | null; sourceUrl?: string;
   shopPrices?: readonly { url: string }[];
-}): string | undefined {
+}): string[] {
   const { ean, id } = product;
   const urls = [product.sourceUrl, ...(product.shopPrices?.map(price => price.url) ?? [])];
   // A stale link or local ID must not override the explicitly selected EAN.
@@ -657,5 +659,23 @@ export function getProductPhoto(product: {
       (photo.ean && id === `remont-${photo.ean}`) ||
       Object.values(photo.merchantProductIds ?? {}).includes(id),
     ) : undefined) ?? PRODUCT_PHOTOS.find(photo => urls.includes(photo.sourceUrl));
-  return reviewed?.imageUrl ?? (product.imageUrl?.startsWith('https://') ? product.imageUrl : undefined);
+  const currentImage = product.imageUrl?.startsWith('https://') ? product.imageUrl : undefined;
+  // A verified server product can receive a corrected photograph after this
+  // app was built. Accept that correction only for the same canonical identity;
+  // a stale local ID/shop link must still never override an explicit EAN.
+  const currentServerIdentity = reviewed && (ean
+    ? id === `remont-${ean}`
+    : Boolean(reviewed.ean && id === `remont-${reviewed.ean}`) ||
+      Boolean(id && Object.values(reviewed.merchantProductIds ?? {}).includes(id)));
+  // Only photographs for this exact identity can be fallback candidates.
+  // In particular, never retry a conflicting server image after the selected
+  // EAN's reviewed photo fails to load.
+  const candidates = currentServerIdentity
+    ? [currentImage, reviewed?.imageUrl]
+    : [reviewed?.imageUrl ?? currentImage];
+  return [...new Set(candidates.filter((uri): uri is string => Boolean(uri)))];
+}
+
+export function getProductPhoto(product: Parameters<typeof getProductPhotoCandidates>[0]): string | undefined {
+  return getProductPhotoCandidates(product)[0];
 }

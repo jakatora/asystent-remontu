@@ -11,7 +11,7 @@ import { pendingDeliveryPlan, deliveryRefreshDelay } from '@/features/pricing/pe
 import {availableStoreBasket} from '@/features/pricing/availableStoreBasket';
 import { ProductImage } from './ProductImage';
 import { PriceVerificationNotice } from './PriceVerificationNotice';
-import { getProductPhoto } from '@/data/products/photos';
+import { getProductPhotoCandidates } from '@/data/products/photos';
 import { PriceChangeBadge } from './PriceChangeNotice';
 import { PurchaseListActions } from './PurchaseListActions';
 import { displayProductName } from '@/features/pricing/productDisplay';
@@ -231,7 +231,7 @@ export function DeliveryComparisonSection({ comparison, missingItemCount, settin
         <Txt w="semibold" style={{flex:1,color:Colors.primary}}>{tr(`${expanded?'Ukryj':'Pokaż'} produkty: ${store.store} (${store.lines.length})`, `${expanded?'Hide':'Show'} products: ${store.store} (${store.lines.length})`)}</Txt>
       </Pressable>
       {expanded && store.lines.map(line => <View key={line.product.id} style={{ gap: 6 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><ProductImage uri={getProductPhoto(line.product)} name={displayProductName(line.product)} size={56} /><Txt w="medium" style={{ flex: 1, fontSize: 14 }}>{displayProductName(line.product)}</Txt></View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><ProductImage uris={getProductPhotoCandidates(line.product)} name={displayProductName(line.product)} size={56} /><Txt w="medium" style={{ flex: 1, fontSize: 14 }}>{displayProductName(line.product)}</Txt></View>
         {line.packages.map((pack,packIndex) => <View key={`${pack.offerId}:${packIndex}`} style={{ gap: 2 }}>
           <Txt>{formatPurchase(pack,line.unit,language)} · {formatGrosze(pack.lineCostGrosze)}</Txt>
           {pack.cutRoll?.cutLengthsMm&&<Txt style={{fontSize:12,lineHeight:18,color:Colors.textSecondary}}>{tr('Po dostawie podziel ten odcinek według planów pomieszczeń: ','After delivery, cut this piece to the room plans: ')}{pack.cutRoll.cutLengthsMm.map(n=>formatPackageSize(n/1000,language)+' m').join(' + ')}. {tr('Docinka przy ścianach jest już uwzględniona.','Wall trimming is already included.')}</Txt>}
@@ -278,7 +278,7 @@ export function DeliveryComparisonSection({ comparison, missingItemCount, settin
               {store.quote!.orders!.map((part,partIndex) => <Txt key={partIndex} style={{fontSize:13,lineHeight:19}}>{tr('Zamówienie','Order')} {partIndex+1}: {part.lines.map(line=>`${displayProductName(line.product)} (${line.packages.map(pack=>formatPurchase(pack,line.unit,language)).join(' + ')})`).join(', ')}. {tr('Dostawa','Delivery')}: {formatGrosze(part.quote.costGrosze)}.{part.quote.dispatchFrom && ` ${tr('Wysyłka z', 'Dispatched from')}: ${part.quote.dispatchFrom}.`}</Txt>)}
             </View>}
             {store.lines.map(line => <View key={line.product.id} style={{gap:4}}>
-              <View style={{flexDirection:'row',alignItems:'center',gap:10}}><ProductImage uri={getProductPhoto(line.product)} name={displayProductName(line.product)} size={48}/><Txt w="medium" style={{flex:1,fontSize:14,lineHeight:20}}>{displayProductName(line.product)}</Txt></View>
+              <View style={{flexDirection:'row',alignItems:'center',gap:10}}><ProductImage uris={getProductPhotoCandidates(line.product)} name={displayProductName(line.product)} size={48}/><Txt w="medium" style={{flex:1,fontSize:14,lineHeight:20}}>{displayProductName(line.product)}</Txt></View>
               {line.packages.map((pack,packIndex) => <View key={`${pack.offerId}:${packIndex}`} style={{paddingLeft:58,gap:2}}>
                 <Txt style={{fontSize:13}}>{formatPurchase(pack,line.unit,language)} · {formatGrosze(pack.lineCostGrosze)}</Txt>
                 <PriceChangeBadge basketPack={pack} />

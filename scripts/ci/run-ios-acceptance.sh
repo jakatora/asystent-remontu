@@ -36,4 +36,18 @@ if [ "${REMONT_TEST_BACKUP_RESTORE:-0}" = "1" ]; then
 fi
 maestro --device "$REMONT_SIM_UDID" test --format junit --output native-wizard-ux.xml scripts/ci/ios-wizard-ux.yaml || smoke_status=$?
 maestro --device "$REMONT_SIM_UDID" test --format junit --output native-panel-smoke.xml scripts/ci/ios-panel-smoke.yaml || smoke_status=$?
+if [ "${REMONT_TEST_RETAIL:-0}" = "1" ]; then
+  # This is the disposable simulator created above, with synthetic fixtures only.
+  # Keep the earlier backup/restore evidence; use a clean app for live retail UI.
+  test -n "$REMONT_SIM_UDID"
+  test -d simulator-build/Build/Products/Release-iphonesimulator/AsystentRemontu.app
+  xcrun simctl uninstall "$REMONT_SIM_UDID" app.replit.remontasystent
+  xcrun simctl install "$REMONT_SIM_UDID" simulator-build/Build/Products/Release-iphonesimulator/AsystentRemontu.app
+  maestro --device "$REMONT_SIM_UDID" test --format junit --output native-retail-welcome.xml scripts/ci/ios-native/01-welcome.yaml
+  if maestro --device "$REMONT_SIM_UDID" test --format junit --output native-retail-arsen.xml scripts/ci/ios-retail-arsen.yaml; then
+    maestro --device "$REMONT_SIM_UDID" test --format junit --output native-retail-bat.xml scripts/ci/ios-retail-bat.yaml || smoke_status=$?
+  else
+    smoke_status=$?
+  fi
+fi
 exit "$smoke_status"

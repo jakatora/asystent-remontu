@@ -309,6 +309,7 @@ workflows:
       - native-smoke.xml
       - native-wizard-ux.xml
       - native-panel-smoke.xml
+      - native-retail-*.xml
       - native-photo-smoke.xml
       - native-backup-share.xml
       - native-backup-share-verification.json
@@ -602,5 +603,6 @@ workflows:
       - simulator-reuse-proof.json
       - native-wizard-ux.xml
       - native-panel-smoke.xml
+      - native-retail-*.xml
       - native-welcome-retry.xml
       - ~/.maestro/tests/**

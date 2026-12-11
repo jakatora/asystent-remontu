@@ -1,0 +1,71 @@
+appId: app.replit.remontasystent
+---
+# Release iPhone simulator app, production API, ordinary user actions only.
+# No injected offers, prices, deliveries, cart data or app-state database writes.
+- openLink: remont://renovation-basket
+- tapOn:
+    text: '^Open$'
+    optional: true
+- extendedWaitUntil:
+    visible: Kup razem do całego remontu
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      text: Dodaj produkt do koszyka
+    direction: DOWN
+    timeout: 30000
+- tapOn: Dodaj produkt do koszyka
+- scrollUntilVisible:
+    element:
+      text: Szukaj dodatkowego materiału w katalogu
+    direction: DOWN
+    timeout: 30000
+- tapOn: Szukaj dodatkowego materiału w katalogu
+- inputText: '5904078198759'
+- tapOn: Znajdź produkt w katalogu
+- scrollUntilVisible:
+    element:
+      text: '.*Dulux EasyCare.*9 l.*'
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    text: '.*Dulux EasyCare.*9 l.*'
+- takeScreenshot: native-screens/30-dulux-catalogue
+- scrollUntilVisible:
+    element:
+      text: Dodaj do porównania
+    direction: DOWN
+    timeout: 30000
+- tapOn: Dodaj do porównania
+- scrollUntilVisible:
+    element:
+      text: Kod pocztowy dostawy
+    direction: DOWN
+    timeout: 30000
+- tapOn: Kod pocztowy dostawy
+- inputText: '00001'
+- tapOn: Twój kod pocztowy
+- scrollUntilVisible:
+    element:
+      text: 'Materiały: 258,00.zł.*dostawa 0,00.zł'
+    direction: UP
+    centerElement: true
+    timeout: 180000
+- assertVisible: Arsen
+- assertVisible: 'Z dostawą do 00-001.*'
+- takeScreenshot: native-screens/31-arsen-delivered-summary
+- tapOn: Dostawa i szczegóły porównania
+- scrollUntilVisible:
+    element:
+      text: 'Arsen · 258,00.zł'
+    direction: DOWN
+    timeout: 30000
+- takeScreenshot: native-screens/32-arsen-delivery
+- scrollUntilVisible:
+    element:
+      text: 'Zdjęcie produktu: .*Dulux.*'
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- assertVisible: '.*Dulux.*9.*'
+- takeScreenshot: native-screens/33-arsen-product-photo

@@ -25,7 +25,7 @@ import {CABINET_JOB} from '@/features/calculator/cabinetPainting';
 import { ProductImage } from './ProductImage';
 import {formatPackageSize,formatPackageUnit,formatPurchase} from '@/features/pricing/packageDisplay';
 import { PriceVerificationNotice } from './PriceVerificationNotice';
-import { getProductPhoto } from '@/data/products/photos';
+import { getProductPhotoCandidates } from '@/data/products/photos';
 import { DeliveryComparisonSection } from './DeliveryComparisonSection';
 import { MaterialStockSection } from './MaterialStockSection';
 import { useMaterialStock } from '@/features/pricing/useMaterialStock';
@@ -707,7 +707,7 @@ function ResolvedLineCard({ line }: { line: SerializedLine }) {
         gap: 6,
       }}
     >
-      <ProductImage uri={getProductPhoto(product ?? {})} name={product?.name ?? ""} size={64} />
+      <ProductImage uris={getProductPhotoCandidates(product ?? {})} name={product?.name ?? ""} size={64} />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
         <Txt w="semibold" style={{ flex: 1, fontSize: 14, color: Colors.text }}>
           {product?.name ?? line.query.normalizedName ?? '—'}
@@ -1252,7 +1252,7 @@ function ConsolidatedLineCard({ line, offers, stockUnconfirmed }: { line: Serial
         gap: 6,
       }}
     >
-      <ProductImage uri={getProductPhoto(line.product ?? {})} name={line.product?.name ?? ""} size={64} />
+      <ProductImage uris={getProductPhotoCandidates(line.product ?? {})} name={line.product?.name ?? ""} size={64} />
       {line.wallpaperCutPlan && <WallpaperCutNotice plan={line.wallpaperCutPlan} />}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
         <Txt w="semibold" style={{ flex: 1, fontSize: 14, color: Colors.text }}>{line.product.name}</Txt>
