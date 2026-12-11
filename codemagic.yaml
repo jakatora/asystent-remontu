@@ -549,7 +549,7 @@ workflows:
             const response=await fetch(signed,{redirect:'error',signal:AbortSignal.timeout(60000)});
             assert(response.ok,'Archive download status '+response.status);
             const bytes=Buffer.from(await response.arrayBuffer());
-            assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),'a43a39a55979e200e04c5286f1521998e83375f3031fd45e26c1a98195bbaf52');
+            assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),'38fc00455835f1eb21127a671ec007598f50002f8e2cb5316994472e8c4cd4c6');
             fs.writeFileSync('frozen-simulator.zip',bytes);
             console.log('Exact frozen simulator archive verified. No credentials forwarded to storage.');
           })().catch(()=>{console.error('Frozen simulator download or integrity check failed.');process.exitCode=1;});
@@ -558,9 +558,9 @@ workflows:
           import zipfile,pathlib,hashlib,json
           with zipfile.ZipFile('frozen-simulator.zip') as z:
               source=json.loads(z.read('simulator-app-source.json'))
-              assert source=={'applicationSourceCommit':'159ef14b0aedb53dceded187be5f170d298331d2','version':'1.3.0','build':'14'}
+              assert source=={'applicationSourceCommit':'c2a24fb667d1d3f26ff136a74775b384b7951fad','version':'1.3.0','build':'15'}
               b=z.read('simulator-app.tar.gz')
-              assert hashlib.sha256(b).hexdigest()=='bd202988fb1d8e2178a22851e0c58056113cca1ad346090f5b9a239e6ab01d49'
+              assert hashlib.sha256(b).hexdigest()=='0e21c587fff3f63f11df14951bde573d73a4da551dc310287d1c33375029d6b0'
               pathlib.Path('simulator-app.tar.gz').write_bytes(b)
           PY
           mkdir frozen-simulator
@@ -569,8 +569,8 @@ workflows:
           import pathlib,plistlib,json
           p=pathlib.Path('frozen-simulator/AsystentRemontu.app/Info.plist')
           d=plistlib.loads(p.read_bytes())
-          assert d['CFBundleShortVersionString']=='1.3.0' and d['CFBundleVersion']=='14'
-          pathlib.Path('simulator-reuse-proof.json').write_text(json.dumps({'originalBuildId':'6b10726b177636260dd1cc11','applicationSourceCommit':'159ef14b0aedb53dceded187be5f170d298331d2','version':'1.3.0','build':'14','originalArchiveSha256':'a43a39a55979e200e04c5286f1521998e83375f3031fd45e26c1a98195bbaf52','sameCompiledApplication':True}))
+          assert d['CFBundleShortVersionString']=='1.3.0' and d['CFBundleVersion']=='15'
+          pathlib.Path('simulator-reuse-proof.json').write_text(json.dumps({'originalBuildId':'6b1c28cbf3ae5cf9037f34b2','applicationSourceCommit':'c2a24fb667d1d3f26ff136a74775b384b7951fad','version':'1.3.0','build':'15','originalArchiveSha256':'38fc00455835f1eb21127a671ec007598f50002f8e2cb5316994472e8c4cd4c6','sameCompiledApplication':True}))
           PY
       - name: Boot iPhone 14 Plus and seed only synthetic project data
         script: |

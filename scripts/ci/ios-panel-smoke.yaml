@@ -73,7 +73,7 @@ appId: app.replit.remontasystent
     id: panel-field-name
 - eraseText
 - inputText: Kontrola ustawien 131
-- tapOn: '^Nazwa remontu \\*$'
+- tapOn: '^Nazwa remontu \*$'
 - scrollUntilVisible:
     element:
       id: panel-field-budget
@@ -82,7 +82,7 @@ appId: app.replit.remontasystent
     id: panel-field-budget
 - eraseText
 - inputText: '1000.50'
-- tapOn: '^Maksymalny budżet \\(zł\\)$'
+- tapOn: '^Maksymalny budżet \(zł\)$'
 - scrollUntilVisible:
     element:
       id: panel-field-reserve
@@ -91,7 +91,7 @@ appId: app.replit.remontasystent
     id: panel-field-reserve
 - eraseText
 - inputText: '100.25'
-- tapOn: '^Rezerwa na nieprzewidziane koszty \\(zł\\)$'
+- tapOn: '^Rezerwa na nieprzewidziane koszty \(zł\)$'
 - scrollUntilVisible:
     element: Zapisz ustawienia
     direction: DOWN
