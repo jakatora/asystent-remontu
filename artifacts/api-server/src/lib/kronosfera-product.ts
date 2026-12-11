@@ -44,7 +44,10 @@ export function inspectKronosferaProduct(html: string, source: RetailSource) {
     htmlText(one(htmlElements(row,a=>hasClass(a,'product-params__value')),'product_variant_mismatch')),
   ]));
   for (const [key,value] of Object.entries({'Kolor listwy':'biały','Długość listwy (mm)':'2400','Wysokość listwy (mm)':'100','Grubość listwy (mm)':'14'})) if(params.get(key)!==value)throw Error('product_variant_mismatch');
-  if (!/Produkt z oferty Kronospan KO Sp\. z\.o\.o\./.test(htmlText(form))) throw Error('product_manufacturer_not_confirmed');
+  // The storefront changed the seller label on 2026-12-11. The reviewed
+  // supplier must still match; a marketplace seller is not interchangeable.
+  // source: https://kronosfera.pl/k/listwa-przypodlogowa-lk100f24-9002,2068
+  if (!/(?:Produkt z oferty|Sprzedaje i realizuje) Kronospan KO Sp\. z\.o\.o\./.test(htmlText(form))) throw Error('product_manufacturer_not_confirmed');
   const token=attr(one(htmlElements(form,a=>a.name==='_token'),'anonymous_form_not_confirmed'),'value');
   if (!token || !/^[A-Za-z0-9]{40}$/.test(token)) throw Error('anonymous_form_not_confirmed');
   return { amount, token, product: {...product,gtin13:source.ean,offers:{...offer,url:source.url}} };
