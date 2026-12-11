@@ -115,7 +115,7 @@ export const PRODUCT_PHOTOS: readonly ProductPhoto[] = [
   {"ids":["mat-epn-pk60-lux-0206-51"],"ean":"5907569154098","sourceUrl":"https://hipper.pl/puszka-podtynkowa-60-mm-lux-z-wkretami-elektro-plast-956340465","imageUrl":"https://elektro-plast.com.pl/pic/upload/1438122972_0206-51_red.jpg"},
 
   // source: https://www.abud.pl/product-pol-6883-Przewod-elektryczny-AKS-ZIELONKA-YDYP-3x1-5-25m.html
-  {"ids":["mat-wire-aks-777094-3x15-25m"],"ean":"5904617578769","sourceUrl":"https://www.abud.pl/product-pol-6883-Przewod-elektryczny-AKS-ZIELONKA-YDYP-3x1-5-25m.html","imageUrl":"https://www.abud.pl/hpeciai/bcfc678d2850d9367066872793a3a3c5/pol_pl_Przewod-elektryczny-AKS-ZIELONKA-YDYP-3x1-5-25m-6883_1.webp"},
+  {"ids":["mat-wire-aks-777094-3x15-25m"],"ean":"5904617578769","sourceUrl":"https://bat.pl/Przewod-YDYp-3x1.5-25m/777094","imageUrl":"https://bat.pl/media/d4/a5/a7/1704190922/Przew%C3%B3d-YDYP-3x1.5mm2-25mb-5904617578769.webp"},
   // source: https://www.abud.pl/product-pol-6892-Przewod-elektryczny-AKS-ZIELONKA-YDYP-3x1-5-50m.html
   // source: https://bat.pl/Przewod-YDYp-3x1.5-50m/777095
   {"ids":["mat-wire-aks-777095-3x15-50m"],"ean":"5904617578752","sourceUrl":"https://www.abud.pl/product-pol-6892-Przewod-elektryczny-AKS-ZIELONKA-YDYP-3x1-5-50m.html","imageUrl":"https://bat.pl/media/e8/48/4d/1701344199/Przew%C3%B3d-YDYp-3x1.5---50m_0.webp"},
@@ -190,7 +190,7 @@ export const PRODUCT_PHOTOS: readonly ProductPhoto[] = [
   {"ids":["mat-profile-cd60-irbud-3m"],"merchantProductIds":{"mat-profile-cd60-irbud-3m":"remont-sku-irbud-10911"},"sourceUrl":"https://irbudsklep.pl/produkt/profil-glowny-sufitowy-cd60-3-mb-06/","imageUrl":"https://irbudsklep.pl/wp-content/uploads/2023/11/Zrzut-ekranu-2025-09-05-114945.png"},
 
   // source: https://hipper.pl/lacznik-krzyzowy-60-x-145-mm-100-szt-norgips-3071669325
-  {"ids":["mat-gypsum-cross-norgips-100"],"ean":"5907651696468","sourceUrl":"https://hipper.pl/lacznik-krzyzowy-60-x-145-mm-100-szt-norgips-3071669325","imageUrl":"https://hipper.pl/api/attachment/get/C3095A86-0FCB-46FF-A52A-63855FB53DDB/ImageIdent/csPhotos%7CPhotoMed%7C9794D2D8-F401-4DEA-BF8D-D0FF361306EE%7C1/%C5%81%C4%85cznik%20krzy%C5%BCowy%2060%20x%20145%20mm%20100%20szt.%20Norgips.webp"},
+  {"ids":["mat-gypsum-cross-norgips-100"],"ean":"5907651696468","sourceUrl":"https://allegro.pl/produkt/lacznik-krzyzowy-norgips-100-szt-f65ea73a-f936-4760-9d40-9dde977d2c47","imageUrl":"https://a.allegroimg.com/s720/1132d4/de622c274706abf370c22469524a/Lacznik-krzyzowy-Norgips-100-szt","identitySourceUrl":"https://hipper.pl/lacznik-krzyzowy-60-x-145-mm-100-szt-norgips-3071669325"},
   // source: https://ebardo.pl/pl/p/Lacznik-krzyzowy-GK-do-profil-CD60-100szt-BUDMAT-0%2C8mm/138
   {"ids":["mat-gypsum-cross-budmat-100"],"ean":"5901323043369","sourceUrl":"https://ebardo.pl/pl/p/Lacznik-krzyzowy-GK-do-profil-CD60-100szt-BUDMAT-0%2C8mm/138","imageUrl":"https://ebardo.pl/environment/cache/images/productGfx_2897_500_500/Lacznik-krzyzowy-GK-do-profil-CD60-100szt-BUDMAT-0%2C8mm.jpg"},
 

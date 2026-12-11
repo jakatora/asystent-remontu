@@ -2,12 +2,17 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import express from 'express';
 import fixture from './fixtures/bat-cables-20261211.json' with {type:'json'};
-import {BAT_SOURCES} from '../src/lib/bat-sources';
+import {BAT_SOURCES as ALL_BAT_SOURCES} from '../src/lib/bat-sources';
 import {parseRetailPage,readRetailSource} from '../src/lib/retail-pages';
 import {createRemontService} from '../src/shared-backend';
 import {createRetailerQuoter,knownUnavailableRetailers,retailerDeliveryCapabilities} from '../src/lib/retailer-delivery';
 import type {DeliveredStoreBasket} from '../../../lib/pricing-service/src/delivery';
 
+// This captured fixture covers the original two 50 m rolls. Other lengths have
+// separate captured cards and stock/rounding checks in bat-short-cables.test.ts.
+const BAT_SOURCES=['bat-aks-ydyp-3x15-50m','bat-aks-ydyp-3x25-50m'].map(id=>{
+  const source=ALL_BAT_SOURCES.find(s=>s.id===id);assert(source);return source;
+});
 const card=(index:number)=>fixture.cards[index].html;
 const replace=(html:string,from:string,to:string)=>{assert(html.includes(from),from);return html.replaceAll(from,to);};
 

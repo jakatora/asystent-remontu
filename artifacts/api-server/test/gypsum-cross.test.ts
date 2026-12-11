@@ -16,6 +16,7 @@ const order=(s=hipper,price=8999):DeliveredStoreBasket=>({store:s.store,material
 
 test('HIPPER carton price and stock mean 100 pieces and 3 whole cartons, never one connector or 300 cartons',()=>{
  const o=parseRetailPage(productPage(),hipper,new Date());assert.equal(o.priceGrosze,8999);assert.equal(o.stockPackages,3);assert.equal(hipper.packageSize,100);
+ assert.equal(o.imageUrl,hipper.imageUrl);assert.match(o.imageUrl!,/^https:\/\/a\.allegroimg\.com\/.*Lacznik-krzyzowy-Norgips-100-szt$/);
  for(const patch of [{packageSize:1},{packageSize:50},{apiPurchaseUnit:'opak'},{retailerUnitId:3071669325},{ean:'5907651699612'},{purchaseMultiple:100},{variant:['krzyżowy']}])assert.throws(()=>readCertusoftProduct(productPage(),{...hipper,...patch}));
  const state=clone(fixture.hipper.state);state.csAppWindowsUtils.csAppWindows.csB2BItemCard.dataSets.itemCard.rows[0].quantityUnits=100;assert.throws(()=>readCertusoftProduct(page(state,fixture.hipper.primary),hipper),/purchase_rules/);
 });
