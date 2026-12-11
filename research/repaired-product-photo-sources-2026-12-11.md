@@ -90,10 +90,20 @@ Klamka Schaffner Lucy EAN 5907467760698: znaleziona fotografia innego sklepu dot
 
 695/695 testów aplikacji, 757/757 testów API, kontrola typów obu pakietów i kontrola legacy ID: PASS. Test EPN sprawdza teraz dokładny plik producenta dla każdego SKU zamiast nieaktualnego hosta HIPPER. Przy scaleniu najnowszego mobile i katalogu zaktualizowano też test Folnet: aktualne zdjęcie serwera ma pierwszeństwo, lokalne pozostaje zapasowe.
 
-Obejrzenie źródłowych fotografii nie zastępuje kontroli wyrenderowanego interfejsu. Ta korekta katalogu nie została jeszcze opublikowana ani sprawdzona w rzeczywistym UI. Osobny zamrożony kandydat Android 19 / iOS 18 (dcfd068) zawiera obsługę aktualnych zdjęć API i bezpiecznego fallbacku, lecz nie zawiera tych dziewięciu nowych adresów lokalnych.
+Obejrzenie źródłowych fotografii nie zastępuje kontroli wyrenderowanego interfejsu. Osobny zamrożony kandydat Android 19 / iOS 18 (dcfd068) zawiera obsługę aktualnych zdjęć API i bezpiecznego fallbacku, lecz nie zawiera tych dziewięciu nowych adresów lokalnych. Publikację serwera i późniejszą kontrolę natywnego widoku opisano poniżej.
 
 ## Korekta po sprawdzeniu wdrożenia
 
 Pierwsze wdrożenie 40baef50-a2f4-46e3-8b50-40e9f56898e6 zakończyło się SUCCESS, ale test prawdziwego API ujawnił starsze imageUrl w zapisanych obserwacjach cen. Funkcja catalog() wybierała zdjęcie z obserwacji, ignorując zaktualizowaną fotografię w źródle. Poprawiono pierwszeństwo jawnie zweryfikowanego source.imageUrl, a zdjęcie wykryte w sklepie nadal służy jako fallback, gdy katalog nie definiuje własnego adresu. Nie zmieniono zapisanych obserwacji, cen ani dat sprawdzenia.
 
 Nowy test używa rzeczywistego endpointu HTTP oraz odtworzonego pliku cache: poprawka zdjęcia działa bez dostępu do sklepu, zachowuje drugie wykryte zdjęcie, łączną cenę, oryginalną datę i identyczny plik dowodów. 758/758 testów API, 1080/1080 wspólnego backendu i API typecheck PASS.
+
+## Potwierdzenie wdrożenia i rzeczywistego widoku — 2026-12-11
+
+Backend 7c87091f670ed7974951af7343b8ba89b8e3f0b2 opublikowano przez Railway, deployment 63f10a7d-4397-4a84-a781-07acb28a106e. Prawdziwy endpoint pricing/project zwrócił wszystkie dziewięć nowych fotografii; istniejący kod APK 19 wybrał je przed lokalnymi adresami. Kontrola żądań obrazów z nagłówkiem Range dała prawidłowe odpowiedzi image/* HTTP 206.
+
+Natywny test GitHub Actions 48890758574 zakończył się SUCCESS: dziewięć nowych koszyków wypełnionych przez interfejs i dziewięć przejść powitania, łącznie 18/18 przypadków. Test użył tego samego podpisanego APK 1.3.0 (19), SHA256 a6d9baf1e8654ede58c48069fcf44d3b4edae997995206ae93e0012a9e071527, bez podmiany aplikacji, wstrzykiwania cen ani atrap serwera. QA commit: 38cb2d02f171891f15b9a818f08c6ac7a64b5d31.
+
+Obejrzano wszystkie dziewięć zrzutów z emulatora Android 36, 1080×2400, strony pamięci 16 KB. Zdjęcia są widoczne obok właściwych nazw i opakowań; ceny i tekst pozostają czytelne, bez nieoczekiwanych nałożeń. Niepotwierdzona dostawa ma osobny komunikat i nie jest przedstawiana jako bezpłatna. To kontrola widoku porównania po wycenie z produkcyjnego API, nie test fizycznego telefonu ani potwierdzenie poprawy lokalnych miniaturek katalogu w opublikowanym pakiecie.
+
+Archiwum QA SHA256 7ce872a0494cfad28dd852c2f385f82492ffd7ac5d5352b225261f4f67fb1f1b. Dowody lokalne: G:/Projekty/asystent-remontu-photo-release-20261211/catalogue-photo-qa-result.json oraz catalogue-photo-contact-1.jpg do catalogue-photo-contact-3.jpg. Aktualizacja sklepowa pozostaje osobnym, niedokończonym krokiem.
