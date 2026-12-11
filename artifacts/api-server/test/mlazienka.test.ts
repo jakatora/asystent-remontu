@@ -1,16 +1,18 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import fixture from './fixtures/mlazienka.json' with {type:'json'};
+import lastStock from './fixtures/mlazienka-last-stock-20261211.json' with {type:'json'};
 import {AnonymousShop} from '../src/lib/retailer-http';
 import {RETAIL_SOURCES} from '../src/lib/retail-catalog';
 import {parseRetailPage,readRetailSource} from '../src/lib/retail-pages';
 import {confirmMlazienkaCard,confirmMlazienkaCart,quoteMlazienka} from '../src/lib/mlazienka';
+import {htmlElements} from '../src/lib/retail-microdata';
 import {createRetailerQuoter,retailerDeliveryCapabilities,knownUnavailableRetailers} from '../src/lib/retailer-delivery';
 import type {DeliveredStoreBasket} from '../../../lib/pricing-service/src/delivery';
 
 const source=RETAIL_SOURCES.find(s=>s.id==='mlazienka-cersanit-ovida-50')!;
 const order=():DeliveredStoreBasket=>({store:source.store,materialsGrosze:25700,deliveryGrosze:null,deliveryMinimumGrosze:0,totalGrosze:null,source:'unknown',lines:[{product:{id:'remont-'+source.ean,name:source.name,imageUrl:null},unit:'szt',packages:[{offerId:source.id,store:source.store,url:source.url,packageSize:1,count:1,unitPriceGrosze:25700,lineCostGrosze:25700}]}]});
-function http(overrides:{card?:string;cart?:string;updated?:any;policy?:string}={}){
+function http(overrides:{card?:string;cart?:string;selectedCart?:string;updated?:any;policy?:string}={}){
  const calls:{path:string;method:string;form:URLSearchParams}[]=[];
  const fetchImpl=(async(input:any,init:any)=>{
   const url=new URL(input),form=new URLSearchParams(init.body);assert.equal(url.origin,'https://www.mlazienka.pl');
@@ -23,7 +25,7 @@ function http(overrides:{card?:string;cart?:string;updated?:any;policy?:string}=
    assert.equal(init.method,'POST');assert.deepEqual(Object.fromEntries(form),{'items[785642]':'1',shipment:'1',payment:'15','selected-payment':'15',section:'summary'});return Response.json(overrides.updated??fixture.updated);
   }
   assert.equal(init.method,'GET');assert.equal(init.body,undefined);
-  if(url.pathname==='/koszyk.html')return new Response(overrides.cart??fixture.cart);
+  if(url.pathname==='/koszyk.html')return new Response(calls.some(c=>c.path==='/koszyk,zapiszV2.html')?(overrides.selectedCart??overrides.cart??fixture.cart):(overrides.cart??fixture.cart));
   assert.equal(url.pathname,'/koszty-dostawy');return new Response(overrides.policy??fixture.policy);
  }) as typeof fetch;
  return{calls,fetchImpl};
@@ -61,4 +63,28 @@ test('mŁazienka transport exposes only bounded pinned additions and shipping/pa
  for(const n of [0,-1,1.5,100,Number.MAX_SAFE_INTEGER])await assert.rejects(()=>new AnonymousShop('https://www.mlazienka.pl',f,AbortSignal.timeout(500)).mlazienka('add',n),/invalid_cart_action/);
  await assert.rejects(()=>new AnonymousShop('https://other.example',f,AbortSignal.timeout(500)).mlazienka('add',1),/invalid_cart_action/);
  await assert.rejects(()=>new AnonymousShop('https://www.mlazienka.pl',f,AbortSignal.timeout(500)).mlazienka('checkout' as any,1),/invalid_cart_action/);assert.equal(calls,0);
+});
+
+test('mŁazienka keeps the last available basin purchasable with its native selected delivery',async()=>{
+ assert.deepEqual(confirmMlazienkaCart(lastStock.cart,1,25700),{stock:1});
+ assert.deepEqual(confirmMlazienkaCart(lastStock.selectedCart,1,25700,true),{stock:1,costGrosze:0});
+ const observed=await readRetailSource(source,http({cart:lastStock.cart}).fetchImpl);
+ assert.equal(observed.stockPackages,1);assert.equal(observed.priceGrosze,25700);
+ const result=await quoteMlazienka(order(),http({cart:lastStock.cart,selectedCart:lastStock.selectedCart,updated:lastStock.updated}).fetchImpl);
+ assert.ok('quote'in result);if('quote'in result)assert.equal(result.quote.costGrosze,0);
+});
+
+test('mŁazienka last-item availability cannot satisfy a two-item basket',()=>{
+ const price=htmlElements(lastStock.cart,a=>a.id==='value-785642')[0];assert.ok(price);
+ const cart=lastStock.cart.replace('data-total-items="1"','data-total-items="2"').replace('value="1" data-product_id="785642"','value="2" data-product_id="785642"').replace('data-current-quantity="1"','data-current-quantity="2"').replace(price,price.replaceAll('257','514'));
+ assert.notEqual(cart,lastStock.cart);
+ assert.throws(()=>confirmMlazienkaCart(cart,2,25700),/insufficient_stock/);
+});
+
+test('mŁazienka does not interpret unknown stock wording as unlimited availability',()=>{
+ for(const hint of ['0 sztuka!','2 sztuka!','Sprawdź dostępność u sprzedawcy']){
+  const cart=lastStock.cart.replace('1 sztuka!',hint);
+  assert.notEqual(cart,lastStock.cart);
+  assert.throws(()=>confirmMlazienkaCart(cart,1,25700),/insufficient_stock/);
+ }
 });

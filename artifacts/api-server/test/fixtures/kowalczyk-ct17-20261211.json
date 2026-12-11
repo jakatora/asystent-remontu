@@ -1,0 +1,2212 @@
+{
+  "capturedAt": "2026-12-11T18:28:06.731Z",
+  "scope": "Anonymous public product and exact guest cart responses. HTML reduced to identity, gross price and gallery fragments; guest and quote IDs masked. No customer data or order submission.",
+  "pricesGrosze": [
+    6688,
+    2155
+  ],
+  "records": [
+    {
+      "context": "read:kowalczyk-ceresit-ct17-profi-5l",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/ceresit-ct-17-grunt-gleboko-penetrujacy-5l-op-2003777.html",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": "<link rel=\"canonical\" href=\"https://sklep-kowalczyk.pl/ceresit-ct-17-grunt-gleboko-penetrujacy-5l-op-2003777.html\" />\n<link rel='canonical' href='https://sklep-kowalczyk.pl/ceresit-ct-17-grunt-gleboko-penetrujacy-5l-op-2003777.html' />\n<h1            class=\"page-title text-3xl&#x20;font-semibold&#x20;mb-8&#x20;text-center&#x20;md&#x3A;sr-only\"\n            itemprop=name            data-ui-id=\"page-title-wrapper\"\n        >\n            Ceresit CT 17 Grunt głęboko penetrujący bezrozpuszczalnikowy 5l (2003777)        </h1>\n<form method=\"post\"\n          action=\"https://sklep-kowalczyk.pl/checkout/cart/add/uenc/aHR0cHM6Ly9za2xlcC1rb3dhbGN6eWsucGwvY2VyZXNpdC1jdC0xNy1ncnVudC1nbGVib2tvLXBlbmV0cnVqYWN5LTVsLW9wLTIwMDM3NzcuaHRtbA~~/product/35872/\"\n          class=\"mb-6\"\n          id=\"product_addtocart_form\"\n          x-data=\"addToCartForm\"\n          @submit.prevent=\"submitForm\"\n                                                                      data-sku=\"5900089617050\"\n                            ></form>\n<span id=\"product-price-35872\"\n                      class=\"price-wrapper\">\n                    <span class=\"price\" x-html=\"getFormattedFinalPrice()\">\n                        66,88 zł                    </span>\n                </span>\n<span id=\"product-price-35872\"\n                  class=\"price-wrapper\">\n                <span class=\"price\" x-html=\"hyva.formatPrice(activeProductsPriceData[regularPriceKey].amount + getCustomOptionPrice())\"></span>\n            </span>\n<span id=\"product-price-35872\"\n                  class=\"price-wrapper\">\n                <span class=\"price\" x-html=\"getFormattedFinalPrice()\"></span>\n            </span>\n<script>\n    function initPrice35872() {\n\n                const regularPriceInclTaxKey = 'oldPrice',\n              regularPriceExclTaxKey = 'baseOldPrice',\n              finalPriceInclTaxKey = 'finalPrice',\n              finalPriceExclTaxKey = 'basePrice';\n\n        function calculateCustomOptionPrices(activeCustomOptions, customOptionPrices) {\n            return activeCustomOptions.reduce((priceAccumulator, activeCustomOptionId) => {\n                const customOptionPrice = customOptionPrices[activeCustomOptionId];\n                if (customOptionPrice) {\n                    return Number.parseFloat(priceAccumulator) + Number.parseFloat(customOptionPrice);\n                }\n                return priceAccumulator;\n            }, 0);\n        }\n\n        return {\n            regularPriceKey: regularPriceInclTaxKey,\n            finalPriceKey: finalPriceInclTaxKey,\n            activeProductsPriceData: false,\n            initialFinalPrice: 66.88,\n            calculatedFinalPrice: false,\n            calculatedFinalPriceWithCustomOptions: false,\n            initialTierPrices: [],\n            showRegularPriceLabel: false,\n            customOptionPrices: [],\n                        activeCustomOptions: [],\n            qty: 1,\n            updateCustomOptionActive(data) {\n                let activeCustomOptions = this.activeCustomOptions;\n                const customOptionId = data.customOptionId;\n\n                if (data.active) {\n                    if (!activeCustomOptions.includes(customOptionId)) {\n                        activeCustomOptions.push(data.customOptionId);\n                    }\n                } else {\n                    if (customOptionId && activeCustomOptions.includes(customOptionId)) {\n                        let index = activeCustomOptions.indexOf(customOptionId);\n                        activeCustomOptions.splice(index, 1);\n                    }\n                }\n                this.calculateFinalPriceWithCustomOptions()\n            },\n            updateCustomOptionPrices(prices, basePrices) {\n                if (prices) {\n                    this.customOptionPrices = prices;\n                }\n\n                \n                this.calculateFinalPriceWithCustomOptions();\n            },\n            calculateFinalPrice() {\n\n                                                                const getOptionTierPrice = (tierPrice, withTax) => {\n                                        return tierPrice[withTax ? 'price' : 'basePrice'];\n                                    }\n\n                const findApplicableTierPrice = (initialPrice, withTax) => {\n                    if (this.activeProductsPriceData && this.activeProductsPriceData.tierPrices) {\n                        return this.activeProductsPriceData.tierPrices.reduce((acc, tierPrice) => {\n                            const tierPriceCandidate = getOptionTierPrice(tierPrice, withTax);\n                            if (this.qty >= tierPrice.qty && tierPriceCandidate < acc) {\n                                return tierPriceCandidate;\n                            }\n                            return acc;\n                        }, this.activeProductsPriceData[withTax ? finalPriceInclTaxKey : finalPriceExclTaxKey].amount);\n\n                    } else {\n                        const key = withTax ? 'price_incl_tax' : 'price_excl_tax';\n                        return Object.values(this.initialTierPrices).reduce((acc, tierPrice) => {\n                            if (this.qty >= tierPrice.price_qty && tierPrice[key] < acc) {\n                                return tierPrice[key];\n                            }\n                            return acc;\n                        }, initialPrice);\n\n                    }\n                }\n\n                this.calculatedFinalPrice = findApplicableTierPrice(this.initialFinalPrice, true);\n                window.dispatchEvent(new CustomEvent(\"update-product-final-price\", {detail: this.calculatedFinalPrice}));\n\n                            },\n            calculatePriceLabelVisibility() {\n                this.showRegularPriceLabel =\n                    (this.calculatedFinalPrice === this.activeProductsPriceData[this.regularPriceKey].amount) &&\n                    this.activeProductsPriceData.isMinimalPrice;\n            },\n            calculateFinalPriceWithCustomOptions() {\n                const finalPrice = this.calculatedFinalPrice || this.initialFinalPrice;\n                this.calculatedFinalPriceWithCustomOptions = finalPrice + this.getCustomOptionPrice();\n                            },\n            getCustomOptionPrice() {\n                return calculateCustomOptionPrices(this.activeCustomOptions, this.customOptionPrices);\n            },\n                        getFormattedFinalPrice() {\n                return hyva.formatPrice(\n                    this.calculatedFinalPriceWithCustomOptions ||\n                    this.calculatedFinalPrice ||\n                    this.initialFinalPrice\n                )\n            },\n                        isPriceHidden() {\n                const finalPrice = this.calculatedFinalPriceWithCustomOptions ||\n                    this.calculatedFinalPrice ||\n                    this.initialFinalPrice;\n                return false && finalPrice === 0;\n            },\n            eventListeners: {\n                ['@update-prices-35872.window'](event) {\n                    this.activeProductsPriceData = event.detail;\n\n                    this.calculateFinalPrice();\n                    this.calculateFinalPriceWithCustomOptions();\n                    this.calculatePriceLabelVisibility();\n                },\n                ['@update-qty-35872.window'](event) {\n                    this.qty = event.detail;\n                    this.calculateFinalPrice();\n                    this.calculateFinalPriceWithCustomOptions();\n                },\n                ['@update-custom-option-active.window'](event) {\n                    this.updateCustomOptionActive(event.detail);\n                },\n                ['@update-custom-option-prices.window'](event) {\n                    this.updateCustomOptionPrices(event.detail);\n                },\n                            }\n        }\n    }\n</script>\n<script>var projectedNativeGallery=[{\"img\":\"https:\\/\\/sklep-kowalczyk.pl\\/media\\/catalog\\/product\\/cache\\/d24a34bded6d2df740ef66d66d2112c9\\/5\\/9\\/5900089617050.png\"},{\"full\":\"https:\\/\\/sklep-kowalczyk.pl\\/media\\/catalog\\/product\\/cache\\/74c1057f7991b4edb2bc7bdaa94de933\\/5\\/9\\/5900089617050.png\"},{\"img\":\"https:\\/\\/sklep-kowalczyk.pl\\/media\\/catalog\\/product\\/cache\\/d24a34bded6d2df740ef66d66d2112c9\\/5\\/9\\/5900089617050.png\"},{\"full\":\"https:\\/\\/sklep-kowalczyk.pl\\/media\\/catalog\\/product\\/cache\\/74c1057f7991b4edb2bc7bdaa94de933\\/5\\/9\\/5900089617050.png\"}];</script>"
+    },
+    {
+      "context": "read:kowalczyk-ceresit-ct17-profi-5l",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts",
+      "method": "POST",
+      "body": {},
+      "status": 200,
+      "response": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "context": "read:kowalczyk-ceresit-ct17-profi-5l",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/items",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": []
+    },
+    {
+      "context": "read:kowalczyk-ceresit-ct17-profi-5l",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/items",
+      "method": "POST",
+      "body": {
+        "cartItem": {
+          "sku": "5900089617050",
+          "qty": 1,
+          "quote_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "status": 200,
+      "response": {
+        "item_id": 114103,
+        "sku": "5900089617050",
+        "qty": 1,
+        "name": "Ceresit CT 17 Grunt głęboko penetrujący bezrozpuszczalnikowy 5l (2003777)",
+        "price": 54.37,
+        "product_type": "simple",
+        "quote_id": "1"
+      }
+    },
+    {
+      "context": "read:kowalczyk-ceresit-ct17-profi-5l",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/items",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": [
+        {
+          "item_id": 114103,
+          "sku": "5900089617050",
+          "qty": 1,
+          "name": "Ceresit CT 17 Grunt głęboko penetrujący bezrozpuszczalnikowy 5l (2003777)",
+          "price": 54.37,
+          "product_type": "simple",
+          "quote_id": "1"
+        }
+      ]
+    },
+    {
+      "context": "read:kowalczyk-ceresit-ct17-profi-5l",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/totals",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": {
+        "grand_total": 66.88,
+        "base_grand_total": 66.88,
+        "subtotal": 54.37,
+        "base_subtotal": 54.37,
+        "discount_amount": 0,
+        "base_discount_amount": 0,
+        "subtotal_with_discount": 54.37,
+        "base_subtotal_with_discount": 54.37,
+        "shipping_amount": 0,
+        "base_shipping_amount": 0,
+        "shipping_discount_amount": 0,
+        "base_shipping_discount_amount": 0,
+        "tax_amount": 12.51,
+        "base_tax_amount": 12.51,
+        "weee_tax_applied_amount": null,
+        "shipping_tax_amount": 0,
+        "base_shipping_tax_amount": 0,
+        "subtotal_incl_tax": 66.88,
+        "shipping_incl_tax": 0,
+        "base_shipping_incl_tax": 0,
+        "base_currency_code": "PLN",
+        "quote_currency_code": "PLN",
+        "items_qty": 1,
+        "items": [
+          {
+            "item_id": 114103,
+            "price": 54.37,
+            "base_price": 54.37,
+            "qty": 1,
+            "row_total": 54.37,
+            "base_row_total": 54.37,
+            "row_total_with_discount": 0,
+            "tax_amount": 12.51,
+            "base_tax_amount": 12.51,
+            "tax_percent": 23,
+            "discount_amount": 0,
+            "base_discount_amount": 0,
+            "discount_percent": 0,
+            "price_incl_tax": 66.88,
+            "base_price_incl_tax": 66.88,
+            "row_total_incl_tax": 66.88,
+            "base_row_total_incl_tax": 66.88,
+            "options": "[]",
+            "weee_tax_applied_amount": null,
+            "weee_tax_applied": null,
+            "name": "Ceresit CT 17 Grunt głęboko penetrujący bezrozpuszczalnikowy 5l (2003777)"
+          }
+        ],
+        "total_segments": [
+          {
+            "code": "subtotal",
+            "title": "Suma częściowa",
+            "value": 66.88
+          },
+          {
+            "code": "shipping",
+            "title": "Wysyłka i obsługa",
+            "value": 0
+          },
+          {
+            "code": "tax",
+            "title": "Podatek",
+            "value": 12.51,
+            "extension_attributes": {
+              "tax_grandtotal_details": [
+                {
+                  "amount": 12.51,
+                  "rates": [
+                    {
+                      "percent": "23",
+                      "title": "VAT_23"
+                    }
+                  ],
+                  "group_id": 1
+                }
+              ]
+            }
+          },
+          {
+            "code": "grand_total",
+            "title": "Łącznie",
+            "value": 66.88,
+            "area": "footer"
+          }
+        ]
+      }
+    },
+    {
+      "context": "read:kowalczyk-knauf-goldband-10kg",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/knauf-goldband-gipsowa-zaprawa-tynkarska-10-kg-94713-52454-52454.html",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": "<link rel=\"canonical\" href=\"https://sklep-kowalczyk.pl/knauf-goldband-gipsowa-zaprawa-tynkarska-10-kg-94713-52454-52454.html\" />\n<link rel='canonical' href='https://sklep-kowalczyk.pl/knauf-goldband-gipsowa-zaprawa-tynkarska-10-kg-94713-52454-52454.html' />\n<h1            class=\"page-title text-3xl&#x20;font-semibold&#x20;mb-8&#x20;text-center&#x20;md&#x3A;sr-only\"\n            itemprop=name            data-ui-id=\"page-title-wrapper\"\n        >\n            KNAUF Goldband Gipsowa Zaprawa Tynkarska 10kg (94713)        </h1>\n<form method=\"post\"\n          action=\"https://sklep-kowalczyk.pl/checkout/cart/add/uenc/aHR0cHM6Ly9za2xlcC1rb3dhbGN6eWsucGwva25hdWYtZ29sZGJhbmQtZ2lwc293YS16YXByYXdhLXR5bmthcnNrYS0xMC1rZy05NDcxMy01MjQ1NC01MjQ1NC5odG1s/product/33873/\"\n          class=\"mb-6\"\n          id=\"product_addtocart_form\"\n          x-data=\"addToCartForm\"\n          @submit.prevent=\"submitForm\"\n                                                                      data-sku=\"5901793351162\"\n                            ></form>\n<span id=\"product-price-33873\"\n                      class=\"price-wrapper\">\n                    <span class=\"price\" x-html=\"getFormattedFinalPrice()\">\n                        21,55 zł                    </span>\n                </span>\n<span id=\"product-price-33873\"\n                  class=\"price-wrapper\">\n                <span class=\"price\" x-html=\"hyva.formatPrice(activeProductsPriceData[regularPriceKey].amount + getCustomOptionPrice())\"></span>\n            </span>\n<span id=\"product-price-33873\"\n                  class=\"price-wrapper\">\n                <span class=\"price\" x-html=\"getFormattedFinalPrice()\"></span>\n            </span>\n<script>\n    function initPrice33873() {\n\n                const regularPriceInclTaxKey = 'oldPrice',\n              regularPriceExclTaxKey = 'baseOldPrice',\n              finalPriceInclTaxKey = 'finalPrice',\n              finalPriceExclTaxKey = 'basePrice';\n\n        function calculateCustomOptionPrices(activeCustomOptions, customOptionPrices) {\n            return activeCustomOptions.reduce((priceAccumulator, activeCustomOptionId) => {\n                const customOptionPrice = customOptionPrices[activeCustomOptionId];\n                if (customOptionPrice) {\n                    return Number.parseFloat(priceAccumulator) + Number.parseFloat(customOptionPrice);\n                }\n                return priceAccumulator;\n            }, 0);\n        }\n\n        return {\n            regularPriceKey: regularPriceInclTaxKey,\n            finalPriceKey: finalPriceInclTaxKey,\n            activeProductsPriceData: false,\n            initialFinalPrice: 21.55,\n            calculatedFinalPrice: false,\n            calculatedFinalPriceWithCustomOptions: false,\n            initialTierPrices: [],\n            showRegularPriceLabel: false,\n            customOptionPrices: [],\n                        activeCustomOptions: [],\n            qty: 1,\n            updateCustomOptionActive(data) {\n                let activeCustomOptions = this.activeCustomOptions;\n                const customOptionId = data.customOptionId;\n\n                if (data.active) {\n                    if (!activeCustomOptions.includes(customOptionId)) {\n                        activeCustomOptions.push(data.customOptionId);\n                    }\n                } else {\n                    if (customOptionId && activeCustomOptions.includes(customOptionId)) {\n                        let index = activeCustomOptions.indexOf(customOptionId);\n                        activeCustomOptions.splice(index, 1);\n                    }\n                }\n                this.calculateFinalPriceWithCustomOptions()\n            },\n            updateCustomOptionPrices(prices, basePrices) {\n                if (prices) {\n                    this.customOptionPrices = prices;\n                }\n\n                \n                this.calculateFinalPriceWithCustomOptions();\n            },\n            calculateFinalPrice() {\n\n                                                                const getOptionTierPrice = (tierPrice, withTax) => {\n                                        return tierPrice[withTax ? 'price' : 'basePrice'];\n                                    }\n\n                const findApplicableTierPrice = (initialPrice, withTax) => {\n                    if (this.activeProductsPriceData && this.activeProductsPriceData.tierPrices) {\n                        return this.activeProductsPriceData.tierPrices.reduce((acc, tierPrice) => {\n                            const tierPriceCandidate = getOptionTierPrice(tierPrice, withTax);\n                            if (this.qty >= tierPrice.qty && tierPriceCandidate < acc) {\n                                return tierPriceCandidate;\n                            }\n                            return acc;\n                        }, this.activeProductsPriceData[withTax ? finalPriceInclTaxKey : finalPriceExclTaxKey].amount);\n\n                    } else {\n                        const key = withTax ? 'price_incl_tax' : 'price_excl_tax';\n                        return Object.values(this.initialTierPrices).reduce((acc, tierPrice) => {\n                            if (this.qty >= tierPrice.price_qty && tierPrice[key] < acc) {\n                                return tierPrice[key];\n                            }\n                            return acc;\n                        }, initialPrice);\n\n                    }\n                }\n\n                this.calculatedFinalPrice = findApplicableTierPrice(this.initialFinalPrice, true);\n                window.dispatchEvent(new CustomEvent(\"update-product-final-price\", {detail: this.calculatedFinalPrice}));\n\n                            },\n            calculatePriceLabelVisibility() {\n                this.showRegularPriceLabel =\n                    (this.calculatedFinalPrice === this.activeProductsPriceData[this.regularPriceKey].amount) &&\n                    this.activeProductsPriceData.isMinimalPrice;\n            },\n            calculateFinalPriceWithCustomOptions() {\n                const finalPrice = this.calculatedFinalPrice || this.initialFinalPrice;\n                this.calculatedFinalPriceWithCustomOptions = finalPrice + this.getCustomOptionPrice();\n                            },\n            getCustomOptionPrice() {\n                return calculateCustomOptionPrices(this.activeCustomOptions, this.customOptionPrices);\n            },\n                        getFormattedFinalPrice() {\n                return hyva.formatPrice(\n                    this.calculatedFinalPriceWithCustomOptions ||\n                    this.calculatedFinalPrice ||\n                    this.initialFinalPrice\n                )\n            },\n                        isPriceHidden() {\n                const finalPrice = this.calculatedFinalPriceWithCustomOptions ||\n                    this.calculatedFinalPrice ||\n                    this.initialFinalPrice;\n                return false && finalPrice === 0;\n            },\n            eventListeners: {\n                ['@update-prices-33873.window'](event) {\n                    this.activeProductsPriceData = event.detail;\n\n                    this.calculateFinalPrice();\n                    this.calculateFinalPriceWithCustomOptions();\n                    this.calculatePriceLabelVisibility();\n                },\n                ['@update-qty-33873.window'](event) {\n                    this.qty = event.detail;\n                    this.calculateFinalPrice();\n                    this.calculateFinalPriceWithCustomOptions();\n                },\n                ['@update-custom-option-active.window'](event) {\n                    this.updateCustomOptionActive(event.detail);\n                },\n                ['@update-custom-option-prices.window'](event) {\n                    this.updateCustomOptionPrices(event.detail);\n                },\n                            }\n        }\n    }\n</script>\n<script>var projectedNativeGallery=[{\"img\":\"https:\\/\\/sklep-kowalczyk.pl\\/media\\/catalog\\/product\\/cache\\/d24a34bded6d2df740ef66d66d2112c9\\/5\\/9\\/5901793351162.png\"},{\"full\":\"https:\\/\\/sklep-kowalczyk.pl\\/media\\/catalog\\/product\\/cache\\/74c1057f7991b4edb2bc7bdaa94de933\\/5\\/9\\/5901793351162.png\"},{\"img\":\"https:\\/\\/sklep-kowalczyk.pl\\/media\\/catalog\\/product\\/cache\\/d24a34bded6d2df740ef66d66d2112c9\\/5\\/9\\/5901793351162.png\"},{\"full\":\"https:\\/\\/sklep-kowalczyk.pl\\/media\\/catalog\\/product\\/cache\\/74c1057f7991b4edb2bc7bdaa94de933\\/5\\/9\\/5901793351162.png\"}];</script>"
+    },
+    {
+      "context": "read:kowalczyk-knauf-goldband-10kg",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts",
+      "method": "POST",
+      "body": {},
+      "status": 200,
+      "response": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "context": "read:kowalczyk-knauf-goldband-10kg",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/items",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": []
+    },
+    {
+      "context": "read:kowalczyk-knauf-goldband-10kg",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/items",
+      "method": "POST",
+      "body": {
+        "cartItem": {
+          "sku": "5901793351162",
+          "qty": 1,
+          "quote_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "status": 200,
+      "response": {
+        "item_id": 114104,
+        "sku": "5901793351162",
+        "qty": 1,
+        "name": "KNAUF Goldband Gipsowa Zaprawa Tynkarska 10kg (94713)",
+        "price": 17.52,
+        "product_type": "simple",
+        "quote_id": "1"
+      }
+    },
+    {
+      "context": "read:kowalczyk-knauf-goldband-10kg",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/items",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": [
+        {
+          "item_id": 114104,
+          "sku": "5901793351162",
+          "qty": 1,
+          "name": "KNAUF Goldband Gipsowa Zaprawa Tynkarska 10kg (94713)",
+          "price": 17.52,
+          "product_type": "simple",
+          "quote_id": "1"
+        }
+      ]
+    },
+    {
+      "context": "read:kowalczyk-knauf-goldband-10kg",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/totals",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": {
+        "grand_total": 21.55,
+        "base_grand_total": 21.55,
+        "subtotal": 17.52,
+        "base_subtotal": 17.52,
+        "discount_amount": 0,
+        "base_discount_amount": 0,
+        "subtotal_with_discount": 17.52,
+        "base_subtotal_with_discount": 17.52,
+        "shipping_amount": 0,
+        "base_shipping_amount": 0,
+        "shipping_discount_amount": 0,
+        "base_shipping_discount_amount": 0,
+        "tax_amount": 4.03,
+        "base_tax_amount": 4.03,
+        "weee_tax_applied_amount": null,
+        "shipping_tax_amount": 0,
+        "base_shipping_tax_amount": 0,
+        "subtotal_incl_tax": 21.55,
+        "shipping_incl_tax": 0,
+        "base_shipping_incl_tax": 0,
+        "base_currency_code": "PLN",
+        "quote_currency_code": "PLN",
+        "items_qty": 1,
+        "items": [
+          {
+            "item_id": 114104,
+            "price": 17.52,
+            "base_price": 17.52,
+            "qty": 1,
+            "row_total": 17.52,
+            "base_row_total": 17.52,
+            "row_total_with_discount": 0,
+            "tax_amount": 4.03,
+            "base_tax_amount": 4.03,
+            "tax_percent": 23,
+            "discount_amount": 0,
+            "base_discount_amount": 0,
+            "discount_percent": 0,
+            "price_incl_tax": 21.55,
+            "base_price_incl_tax": 21.55,
+            "row_total_incl_tax": 21.55,
+            "base_row_total_incl_tax": 21.55,
+            "options": "[]",
+            "weee_tax_applied_amount": null,
+            "weee_tax_applied": null,
+            "name": "KNAUF Goldband Gipsowa Zaprawa Tynkarska 10kg (94713)"
+          }
+        ],
+        "total_segments": [
+          {
+            "code": "subtotal",
+            "title": "Suma częściowa",
+            "value": 21.55
+          },
+          {
+            "code": "shipping",
+            "title": "Wysyłka i obsługa",
+            "value": 0
+          },
+          {
+            "code": "tax",
+            "title": "Podatek",
+            "value": 4.03,
+            "extension_attributes": {
+              "tax_grandtotal_details": [
+                {
+                  "amount": 4.03,
+                  "rates": [
+                    {
+                      "percent": "23",
+                      "title": "VAT_23"
+                    }
+                  ],
+                  "group_id": 1
+                }
+              ]
+            }
+          },
+          {
+            "code": "grand_total",
+            "title": "Łącznie",
+            "value": 21.55,
+            "area": "footer"
+          }
+        ]
+      }
+    },
+    {
+      "context": "quote:single",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/ceresit-ct-17-grunt-gleboko-penetrujacy-5l-op-2003777.html",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": "<link rel=\"canonical\" href=\"https://sklep-kowalczyk.pl/ceresit-ct-17-grunt-gleboko-penetrujacy-5l-op-2003777.html\" />\n<link rel='canonical' href='https://sklep-kowalczyk.pl/ceresit-ct-17-grunt-gleboko-penetrujacy-5l-op-2003777.html' />\n<h1            class=\"page-title text-3xl&#x20;font-semibold&#x20;mb-8&#x20;text-center&#x20;md&#x3A;sr-only\"\n            itemprop=name            data-ui-id=\"page-title-wrapper\"\n        >\n            Ceresit CT 17 Grunt głęboko penetrujący bezrozpuszczalnikowy 5l (2003777)        </h1>\n<form method=\"post\"\n          action=\"https://sklep-kowalczyk.pl/checkout/cart/add/uenc/aHR0cHM6Ly9za2xlcC1rb3dhbGN6eWsucGwvY2VyZXNpdC1jdC0xNy1ncnVudC1nbGVib2tvLXBlbmV0cnVqYWN5LTVsLW9wLTIwMDM3NzcuaHRtbA~~/product/35872/\"\n          class=\"mb-6\"\n          id=\"product_addtocart_form\"\n          x-data=\"addToCartForm\"\n          @submit.prevent=\"submitForm\"\n                                                                      data-sku=\"5900089617050\"\n                            ></form>\n<span id=\"product-price-35872\"\n                      class=\"price-wrapper\">\n                    <span class=\"price\" x-html=\"getFormattedFinalPrice()\">\n                        66,88 zł                    </span>\n                </span>\n<span id=\"product-price-35872\"\n                  class=\"price-wrapper\">\n                <span class=\"price\" x-html=\"hyva.formatPrice(activeProductsPriceData[regularPriceKey].amount + getCustomOptionPrice())\"></span>\n            </span>\n<span id=\"product-price-35872\"\n                  class=\"price-wrapper\">\n                <span class=\"price\" x-html=\"getFormattedFinalPrice()\"></span>\n            </span>\n<script>\n    function initPrice35872() {\n\n                const regularPriceInclTaxKey = 'oldPrice',\n              regularPriceExclTaxKey = 'baseOldPrice',\n              finalPriceInclTaxKey = 'finalPrice',\n              finalPriceExclTaxKey = 'basePrice';\n\n        function calculateCustomOptionPrices(activeCustomOptions, customOptionPrices) {\n            return activeCustomOptions.reduce((priceAccumulator, activeCustomOptionId) => {\n                const customOptionPrice = customOptionPrices[activeCustomOptionId];\n                if (customOptionPrice) {\n                    return Number.parseFloat(priceAccumulator) + Number.parseFloat(customOptionPrice);\n                }\n                return priceAccumulator;\n            }, 0);\n        }\n\n        return {\n            regularPriceKey: regularPriceInclTaxKey,\n            finalPriceKey: finalPriceInclTaxKey,\n            activeProductsPriceData: false,\n            initialFinalPrice: 66.88,\n            calculatedFinalPrice: false,\n            calculatedFinalPriceWithCustomOptions: false,\n            initialTierPrices: [],\n            showRegularPriceLabel: false,\n            customOptionPrices: [],\n                        activeCustomOptions: [],\n            qty: 1,\n            updateCustomOptionActive(data) {\n                let activeCustomOptions = this.activeCustomOptions;\n                const customOptionId = data.customOptionId;\n\n                if (data.active) {\n                    if (!activeCustomOptions.includes(customOptionId)) {\n                        activeCustomOptions.push(data.customOptionId);\n                    }\n                } else {\n                    if (customOptionId && activeCustomOptions.includes(customOptionId)) {\n                        let index = activeCustomOptions.indexOf(customOptionId);\n                        activeCustomOptions.splice(index, 1);\n                    }\n                }\n                this.calculateFinalPriceWithCustomOptions()\n            },\n            updateCustomOptionPrices(prices, basePrices) {\n                if (prices) {\n                    this.customOptionPrices = prices;\n                }\n\n                \n                this.calculateFinalPriceWithCustomOptions();\n            },\n            calculateFinalPrice() {\n\n                                                                const getOptionTierPrice = (tierPrice, withTax) => {\n                                        return tierPrice[withTax ? 'price' : 'basePrice'];\n                                    }\n\n                const findApplicableTierPrice = (initialPrice, withTax) => {\n                    if (this.activeProductsPriceData && this.activeProductsPriceData.tierPrices) {\n                        return this.activeProductsPriceData.tierPrices.reduce((acc, tierPrice) => {\n                            const tierPriceCandidate = getOptionTierPrice(tierPrice, withTax);\n                            if (this.qty >= tierPrice.qty && tierPriceCandidate < acc) {\n                                return tierPriceCandidate;\n                            }\n                            return acc;\n                        }, this.activeProductsPriceData[withTax ? finalPriceInclTaxKey : finalPriceExclTaxKey].amount);\n\n                    } else {\n                        const key = withTax ? 'price_incl_tax' : 'price_excl_tax';\n                        return Object.values(this.initialTierPrices).reduce((acc, tierPrice) => {\n                            if (this.qty >= tierPrice.price_qty && tierPrice[key] < acc) {\n                                return tierPrice[key];\n                            }\n                            return acc;\n                        }, initialPrice);\n\n                    }\n                }\n\n                this.calculatedFinalPrice = findApplicableTierPrice(this.initialFinalPrice, true);\n                window.dispatchEvent(new CustomEvent(\"update-product-final-price\", {detail: this.calculatedFinalPrice}));\n\n                            },\n            calculatePriceLabelVisibility() {\n                this.showRegularPriceLabel =\n                    (this.calculatedFinalPrice === this.activeProductsPriceData[this.regularPriceKey].amount) &&\n                    this.activeProductsPriceData.isMinimalPrice;\n            },\n            calculateFinalPriceWithCustomOptions() {\n                const finalPrice = this.calculatedFinalPrice || this.initialFinalPrice;\n                this.calculatedFinalPriceWithCustomOptions = finalPrice + this.getCustomOptionPrice();\n                            },\n            getCustomOptionPrice() {\n                return calculateCustomOptionPrices(this.activeCustomOptions, this.customOptionPrices);\n            },\n                        getFormattedFinalPrice() {\n                return hyva.formatPrice(\n                    this.calculatedFinalPriceWithCustomOptions ||\n                    this.calculatedFinalPrice ||\n                    this.initialFinalPrice\n                )\n            },\n                        isPriceHidden() {\n                const finalPrice = this.calculatedFinalPriceWithCustomOptions ||\n                    this.calculatedFinalPrice ||\n                    this.initialFinalPrice;\n                return false && finalPrice === 0;\n            },\n            eventListeners: {\n                ['@update-prices-35872.window'](event) {\n                    this.activeProductsPriceData = event.detail;\n\n                    this.calculateFinalPrice();\n                    this.calculateFinalPriceWithCustomOptions();\n                    this.calculatePriceLabelVisibility();\n                },\n                ['@update-qty-35872.window'](event) {\n                    this.qty = event.detail;\n                    this.calculateFinalPrice();\n                    this.calculateFinalPriceWithCustomOptions();\n                },\n                ['@update-custom-option-active.window'](event) {\n                    this.updateCustomOptionActive(event.detail);\n                },\n                ['@update-custom-option-prices.window'](event) {\n                    this.updateCustomOptionPrices(event.detail);\n                },\n                            }\n        }\n    }\n</script>\n<script>var projectedNativeGallery=[{\"img\":\"https:\\/\\/sklep-kowalczyk.pl\\/media\\/catalog\\/product\\/cache\\/d24a34bded6d2df740ef66d66d2112c9\\/5\\/9\\/5900089617050.png\"},{\"full\":\"https:\\/\\/sklep-kowalczyk.pl\\/media\\/catalog\\/product\\/cache\\/74c1057f7991b4edb2bc7bdaa94de933\\/5\\/9\\/5900089617050.png\"},{\"img\":\"https:\\/\\/sklep-kowalczyk.pl\\/media\\/catalog\\/product\\/cache\\/d24a34bded6d2df740ef66d66d2112c9\\/5\\/9\\/5900089617050.png\"},{\"full\":\"https:\\/\\/sklep-kowalczyk.pl\\/media\\/catalog\\/product\\/cache\\/74c1057f7991b4edb2bc7bdaa94de933\\/5\\/9\\/5900089617050.png\"}];</script>"
+    },
+    {
+      "context": "quote:single",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts",
+      "method": "POST",
+      "body": {},
+      "status": 200,
+      "response": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "context": "quote:single",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/items",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": []
+    },
+    {
+      "context": "quote:single",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/items",
+      "method": "POST",
+      "body": {
+        "cartItem": {
+          "sku": "5900089617050",
+          "qty": 1,
+          "quote_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "status": 200,
+      "response": {
+        "item_id": 114105,
+        "sku": "5900089617050",
+        "qty": 1,
+        "name": "Ceresit CT 17 Grunt głęboko penetrujący bezrozpuszczalnikowy 5l (2003777)",
+        "price": 54.37,
+        "product_type": "simple",
+        "quote_id": "1"
+      }
+    },
+    {
+      "context": "quote:single",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/items",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": [
+        {
+          "item_id": 114105,
+          "sku": "5900089617050",
+          "qty": 1,
+          "name": "Ceresit CT 17 Grunt głęboko penetrujący bezrozpuszczalnikowy 5l (2003777)",
+          "price": 54.37,
+          "product_type": "simple",
+          "quote_id": "1"
+        }
+      ]
+    },
+    {
+      "context": "quote:single",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/totals",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": {
+        "grand_total": 66.88,
+        "base_grand_total": 66.88,
+        "subtotal": 54.37,
+        "base_subtotal": 54.37,
+        "discount_amount": 0,
+        "base_discount_amount": 0,
+        "subtotal_with_discount": 54.37,
+        "base_subtotal_with_discount": 54.37,
+        "shipping_amount": 0,
+        "base_shipping_amount": 0,
+        "shipping_discount_amount": 0,
+        "base_shipping_discount_amount": 0,
+        "tax_amount": 12.51,
+        "base_tax_amount": 12.51,
+        "weee_tax_applied_amount": null,
+        "shipping_tax_amount": 0,
+        "base_shipping_tax_amount": 0,
+        "subtotal_incl_tax": 66.88,
+        "shipping_incl_tax": 0,
+        "base_shipping_incl_tax": 0,
+        "base_currency_code": "PLN",
+        "quote_currency_code": "PLN",
+        "items_qty": 1,
+        "items": [
+          {
+            "item_id": 114105,
+            "price": 54.37,
+            "base_price": 54.37,
+            "qty": 1,
+            "row_total": 54.37,
+            "base_row_total": 54.37,
+            "row_total_with_discount": 0,
+            "tax_amount": 12.51,
+            "base_tax_amount": 12.51,
+            "tax_percent": 23,
+            "discount_amount": 0,
+            "base_discount_amount": 0,
+            "discount_percent": 0,
+            "price_incl_tax": 66.88,
+            "base_price_incl_tax": 66.88,
+            "row_total_incl_tax": 66.88,
+            "base_row_total_incl_tax": 66.88,
+            "options": "[]",
+            "weee_tax_applied_amount": null,
+            "weee_tax_applied": null,
+            "name": "Ceresit CT 17 Grunt głęboko penetrujący bezrozpuszczalnikowy 5l (2003777)"
+          }
+        ],
+        "total_segments": [
+          {
+            "code": "subtotal",
+            "title": "Suma częściowa",
+            "value": 66.88
+          },
+          {
+            "code": "shipping",
+            "title": "Wysyłka i obsługa",
+            "value": 0
+          },
+          {
+            "code": "tax",
+            "title": "Podatek",
+            "value": 12.51,
+            "extension_attributes": {
+              "tax_grandtotal_details": [
+                {
+                  "amount": 12.51,
+                  "rates": [
+                    {
+                      "percent": "23",
+                      "title": "VAT_23"
+                    }
+                  ],
+                  "group_id": 1
+                }
+              ]
+            }
+          },
+          {
+            "code": "grand_total",
+            "title": "Łącznie",
+            "value": 66.88,
+            "area": "footer"
+          }
+        ]
+      }
+    },
+    {
+      "context": "quote:single",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/payment-methods",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": [
+        {
+          "code": "checkmo",
+          "title": "Przedpłata (przelew tradycyjny)"
+        },
+        {
+          "code": "purchaseorder",
+          "title": "Płatność przy odbiorze"
+        },
+        {
+          "code": "cashondelivery",
+          "title": "Zapłać po wycenie transportu"
+        },
+        {
+          "code": "axepta_paywall",
+          "title": "Axepta"
+        },
+        {
+          "code": "payu_gateway",
+          "title": "PayU"
+        },
+        {
+          "code": "payu_gateway_card",
+          "title": "PayU"
+        }
+      ]
+    },
+    {
+      "context": "quote:single",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/estimate-shipping-methods",
+      "method": "POST",
+      "body": {
+        "address": {
+          "country_id": "PL",
+          "postcode": "30-001"
+        }
+      },
+      "status": 200,
+      "response": [
+        {
+          "carrier_code": "freeshipping",
+          "method_code": "freeshipping",
+          "carrier_title": "Odbiór osobisty",
+          "method_title": "Odbiór osobisty",
+          "amount": 0,
+          "base_amount": 0,
+          "available": true,
+          "error_message": "",
+          "price_excl_tax": 0,
+          "price_incl_tax": 0
+        },
+        {
+          "carrier_code": "kurier",
+          "method_code": "kurier",
+          "carrier_title": "Wycena",
+          "method_title": "Usługa transportowa",
+          "amount": 0,
+          "base_amount": 0,
+          "available": true,
+          "error_message": "",
+          "price_excl_tax": 0,
+          "price_incl_tax": 0
+        },
+        {
+          "carrier_code": "inpostlocker",
+          "method_code": "standard",
+          "carrier_title": "InPost Paczkomaty",
+          "method_title": "InPost Paczkomat® 24/7",
+          "amount": 14.99,
+          "base_amount": 14.99,
+          "available": true,
+          "error_message": "",
+          "price_excl_tax": 12.19,
+          "price_incl_tax": 14.99
+        },
+        {
+          "carrier_code": "inpostcourier",
+          "method_code": "standard",
+          "carrier_title": "InPost Kurier",
+          "method_title": "Kurier",
+          "amount": 16.99,
+          "base_amount": 16.99,
+          "available": true,
+          "error_message": "",
+          "price_excl_tax": 13.81,
+          "price_incl_tax": 16.99
+        },
+        {
+          "carrier_code": "inpostcourier",
+          "method_code": "standardcod",
+          "carrier_title": "InPost Kurier",
+          "method_title": "Kurier - płatność przy odbiorze",
+          "amount": 24.99,
+          "base_amount": 24.99,
+          "available": true,
+          "error_message": "",
+          "price_excl_tax": 20.32,
+          "price_incl_tax": 24.99
+        }
+      ]
+    },
+    {
+      "context": "quote:single",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/totals-information",
+      "method": "POST",
+      "body": {
+        "addressInformation": {
+          "address": {
+            "country_id": "PL",
+            "postcode": "30-001"
+          },
+          "shipping_carrier_code": "inpostcourier",
+          "shipping_method_code": "standard"
+        }
+      },
+      "status": 200,
+      "response": {
+        "grand_total": 83.87,
+        "base_grand_total": 83.87,
+        "subtotal": 54.37,
+        "base_subtotal": 54.37,
+        "discount_amount": 0,
+        "base_discount_amount": 0,
+        "subtotal_with_discount": 54.37,
+        "base_subtotal_with_discount": 54.37,
+        "shipping_amount": 13.81,
+        "base_shipping_amount": 13.81,
+        "shipping_discount_amount": 0,
+        "base_shipping_discount_amount": 0,
+        "tax_amount": 15.69,
+        "base_tax_amount": 15.69,
+        "weee_tax_applied_amount": null,
+        "shipping_tax_amount": 3.18,
+        "base_shipping_tax_amount": 3.18,
+        "subtotal_incl_tax": 66.88,
+        "base_subtotal_incl_tax": 66.88,
+        "shipping_incl_tax": 16.99,
+        "base_shipping_incl_tax": 16.99,
+        "base_currency_code": "PLN",
+        "quote_currency_code": "PLN",
+        "coupon_code": "",
+        "items_qty": 1,
+        "items": [
+          {
+            "item_id": 114105,
+            "price": 54.37,
+            "base_price": 54.37,
+            "qty": 1,
+            "row_total": 54.37,
+            "base_row_total": 54.37,
+            "row_total_with_discount": 0,
+            "tax_amount": 12.51,
+            "base_tax_amount": 12.51,
+            "tax_percent": 23,
+            "discount_amount": 0,
+            "base_discount_amount": 0,
+            "discount_percent": 0,
+            "price_incl_tax": 66.88,
+            "base_price_incl_tax": 66.88,
+            "row_total_incl_tax": 66.88,
+            "base_row_total_incl_tax": 66.88,
+            "options": "[]",
+            "weee_tax_applied_amount": null,
+            "weee_tax_applied": null,
+            "name": "Ceresit CT 17 Grunt głęboko penetrujący bezrozpuszczalnikowy 5l (2003777)"
+          }
+        ],
+        "total_segments": [
+          {
+            "code": "subtotal",
+            "title": "Suma częściowa",
+            "value": 66.88
+          },
+          {
+            "code": "shipping",
+            "title": "Wysyłka i obsługa (InPost Kurier - Kurier)",
+            "value": 13.81
+          },
+          {
+            "code": "tax",
+            "title": "Podatek",
+            "value": 15.69,
+            "extension_attributes": {
+              "tax_grandtotal_details": [
+                {
+                  "amount": 15.69,
+                  "rates": [
+                    {
+                      "percent": "23",
+                      "title": "VAT_23"
+                    }
+                  ],
+                  "group_id": 1
+                }
+              ]
+            }
+          },
+          {
+            "code": "grand_total",
+            "title": "Łącznie",
+            "value": 83.87,
+            "area": "footer"
+          }
+        ]
+      }
+    },
+    {
+      "context": "quote:single",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/selected-payment-method",
+      "method": "PUT",
+      "body": {
+        "method": {
+          "method": "checkmo"
+        }
+      },
+      "status": 200,
+      "response": "25634"
+    },
+    {
+      "context": "quote:single",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/selected-payment-method",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": {
+        "method": "checkmo"
+      }
+    },
+    {
+      "context": "quote:single",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/totals-information",
+      "method": "POST",
+      "body": {
+        "addressInformation": {
+          "address": {
+            "country_id": "PL",
+            "postcode": "30-001"
+          },
+          "shipping_carrier_code": "inpostcourier",
+          "shipping_method_code": "standard"
+        }
+      },
+      "status": 200,
+      "response": {
+        "grand_total": 83.87,
+        "base_grand_total": 83.87,
+        "subtotal": 54.37,
+        "base_subtotal": 54.37,
+        "discount_amount": 0,
+        "base_discount_amount": 0,
+        "subtotal_with_discount": 54.37,
+        "base_subtotal_with_discount": 54.37,
+        "shipping_amount": 13.81,
+        "base_shipping_amount": 13.81,
+        "shipping_discount_amount": 0,
+        "base_shipping_discount_amount": 0,
+        "tax_amount": 15.69,
+        "base_tax_amount": 15.69,
+        "weee_tax_applied_amount": null,
+        "shipping_tax_amount": 3.18,
+        "base_shipping_tax_amount": 3.18,
+        "subtotal_incl_tax": 66.88,
+        "base_subtotal_incl_tax": 66.88,
+        "shipping_incl_tax": 16.99,
+        "base_shipping_incl_tax": 16.99,
+        "base_currency_code": "PLN",
+        "quote_currency_code": "PLN",
+        "coupon_code": "",
+        "items_qty": 1,
+        "items": [
+          {
+            "item_id": 114105,
+            "price": 54.37,
+            "base_price": 54.37,
+            "qty": 1,
+            "row_total": 54.37,
+            "base_row_total": 54.37,
+            "row_total_with_discount": 0,
+            "tax_amount": 12.51,
+            "base_tax_amount": 12.51,
+            "tax_percent": 23,
+            "discount_amount": 0,
+            "base_discount_amount": 0,
+            "discount_percent": 0,
+            "price_incl_tax": 66.88,
+            "base_price_incl_tax": 66.88,
+            "row_total_incl_tax": 66.88,
+            "base_row_total_incl_tax": 66.88,
+            "options": "[]",
+            "weee_tax_applied_amount": null,
+            "weee_tax_applied": null,
+            "name": "Ceresit CT 17 Grunt głęboko penetrujący bezrozpuszczalnikowy 5l (2003777)"
+          }
+        ],
+        "total_segments": [
+          {
+            "code": "subtotal",
+            "title": "Suma częściowa",
+            "value": 66.88
+          },
+          {
+            "code": "shipping",
+            "title": "Wysyłka i obsługa (InPost Kurier - Kurier)",
+            "value": 13.81
+          },
+          {
+            "code": "tax",
+            "title": "Podatek",
+            "value": 15.69,
+            "extension_attributes": {
+              "tax_grandtotal_details": [
+                {
+                  "amount": 15.69,
+                  "rates": [
+                    {
+                      "percent": "23",
+                      "title": "VAT_23"
+                    }
+                  ],
+                  "group_id": 1
+                }
+              ]
+            }
+          },
+          {
+            "code": "grand_total",
+            "title": "Łącznie",
+            "value": 83.87,
+            "area": "footer"
+          }
+        ]
+      }
+    },
+    {
+      "context": "quote:two",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/ceresit-ct-17-grunt-gleboko-penetrujacy-5l-op-2003777.html",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": "<link rel=\"canonical\" href=\"https://sklep-kowalczyk.pl/ceresit-ct-17-grunt-gleboko-penetrujacy-5l-op-2003777.html\" />\n<link rel='canonical' href='https://sklep-kowalczyk.pl/ceresit-ct-17-grunt-gleboko-penetrujacy-5l-op-2003777.html' />\n<h1            class=\"page-title text-3xl&#x20;font-semibold&#x20;mb-8&#x20;text-center&#x20;md&#x3A;sr-only\"\n            itemprop=name            data-ui-id=\"page-title-wrapper\"\n        >\n            Ceresit CT 17 Grunt głęboko penetrujący bezrozpuszczalnikowy 5l (2003777)        </h1>\n<form method=\"post\"\n          action=\"https://sklep-kowalczyk.pl/checkout/cart/add/uenc/aHR0cHM6Ly9za2xlcC1rb3dhbGN6eWsucGwvY2VyZXNpdC1jdC0xNy1ncnVudC1nbGVib2tvLXBlbmV0cnVqYWN5LTVsLW9wLTIwMDM3NzcuaHRtbA~~/product/35872/\"\n          class=\"mb-6\"\n          id=\"product_addtocart_form\"\n          x-data=\"addToCartForm\"\n          @submit.prevent=\"submitForm\"\n                                                                      data-sku=\"5900089617050\"\n                            ></form>\n<span id=\"product-price-35872\"\n                      class=\"price-wrapper\">\n                    <span class=\"price\" x-html=\"getFormattedFinalPrice()\">\n                        66,88 zł                    </span>\n                </span>\n<span id=\"product-price-35872\"\n                  class=\"price-wrapper\">\n                <span class=\"price\" x-html=\"hyva.formatPrice(activeProductsPriceData[regularPriceKey].amount + getCustomOptionPrice())\"></span>\n            </span>\n<span id=\"product-price-35872\"\n                  class=\"price-wrapper\">\n                <span class=\"price\" x-html=\"getFormattedFinalPrice()\"></span>\n            </span>\n<script>\n    function initPrice35872() {\n\n                const regularPriceInclTaxKey = 'oldPrice',\n              regularPriceExclTaxKey = 'baseOldPrice',\n              finalPriceInclTaxKey = 'finalPrice',\n              finalPriceExclTaxKey = 'basePrice';\n\n        function calculateCustomOptionPrices(activeCustomOptions, customOptionPrices) {\n            return activeCustomOptions.reduce((priceAccumulator, activeCustomOptionId) => {\n                const customOptionPrice = customOptionPrices[activeCustomOptionId];\n                if (customOptionPrice) {\n                    return Number.parseFloat(priceAccumulator) + Number.parseFloat(customOptionPrice);\n                }\n                return priceAccumulator;\n            }, 0);\n        }\n\n        return {\n            regularPriceKey: regularPriceInclTaxKey,\n            finalPriceKey: finalPriceInclTaxKey,\n            activeProductsPriceData: false,\n            initialFinalPrice: 66.88,\n            calculatedFinalPrice: false,\n            calculatedFinalPriceWithCustomOptions: false,\n            initialTierPrices: [],\n            showRegularPriceLabel: false,\n            customOptionPrices: [],\n                        activeCustomOptions: [],\n            qty: 1,\n            updateCustomOptionActive(data) {\n                let activeCustomOptions = this.activeCustomOptions;\n                const customOptionId = data.customOptionId;\n\n                if (data.active) {\n                    if (!activeCustomOptions.includes(customOptionId)) {\n                        activeCustomOptions.push(data.customOptionId);\n                    }\n                } else {\n                    if (customOptionId && activeCustomOptions.includes(customOptionId)) {\n                        let index = activeCustomOptions.indexOf(customOptionId);\n                        activeCustomOptions.splice(index, 1);\n                    }\n                }\n                this.calculateFinalPriceWithCustomOptions()\n            },\n            updateCustomOptionPrices(prices, basePrices) {\n                if (prices) {\n                    this.customOptionPrices = prices;\n                }\n\n                \n                this.calculateFinalPriceWithCustomOptions();\n            },\n            calculateFinalPrice() {\n\n                                                                const getOptionTierPrice = (tierPrice, withTax) => {\n                                        return tierPrice[withTax ? 'price' : 'basePrice'];\n                                    }\n\n                const findApplicableTierPrice = (initialPrice, withTax) => {\n                    if (this.activeProductsPriceData && this.activeProductsPriceData.tierPrices) {\n                        return this.activeProductsPriceData.tierPrices.reduce((acc, tierPrice) => {\n                            const tierPriceCandidate = getOptionTierPrice(tierPrice, withTax);\n                            if (this.qty >= tierPrice.qty && tierPriceCandidate < acc) {\n                                return tierPriceCandidate;\n                            }\n                            return acc;\n                        }, this.activeProductsPriceData[withTax ? finalPriceInclTaxKey : finalPriceExclTaxKey].amount);\n\n                    } else {\n                        const key = withTax ? 'price_incl_tax' : 'price_excl_tax';\n                        return Object.values(this.initialTierPrices).reduce((acc, tierPrice) => {\n                            if (this.qty >= tierPrice.price_qty && tierPrice[key] < acc) {\n                                return tierPrice[key];\n                            }\n                            return acc;\n                        }, initialPrice);\n\n                    }\n                }\n\n                this.calculatedFinalPrice = findApplicableTierPrice(this.initialFinalPrice, true);\n                window.dispatchEvent(new CustomEvent(\"update-product-final-price\", {detail: this.calculatedFinalPrice}));\n\n                            },\n            calculatePriceLabelVisibility() {\n                this.showRegularPriceLabel =\n                    (this.calculatedFinalPrice === this.activeProductsPriceData[this.regularPriceKey].amount) &&\n                    this.activeProductsPriceData.isMinimalPrice;\n            },\n            calculateFinalPriceWithCustomOptions() {\n                const finalPrice = this.calculatedFinalPrice || this.initialFinalPrice;\n                this.calculatedFinalPriceWithCustomOptions = finalPrice + this.getCustomOptionPrice();\n                            },\n            getCustomOptionPrice() {\n                return calculateCustomOptionPrices(this.activeCustomOptions, this.customOptionPrices);\n            },\n                        getFormattedFinalPrice() {\n                return hyva.formatPrice(\n                    this.calculatedFinalPriceWithCustomOptions ||\n                    this.calculatedFinalPrice ||\n                    this.initialFinalPrice\n                )\n            },\n                        isPriceHidden() {\n                const finalPrice = this.calculatedFinalPriceWithCustomOptions ||\n                    this.calculatedFinalPrice ||\n                    this.initialFinalPrice;\n                return false && finalPrice === 0;\n            },\n            eventListeners: {\n                ['@update-prices-35872.window'](event) {\n                    this.activeProductsPriceData = event.detail;\n\n                    this.calculateFinalPrice();\n                    this.calculateFinalPriceWithCustomOptions();\n                    this.calculatePriceLabelVisibility();\n                },\n                ['@update-qty-35872.window'](event) {\n                    this.qty = event.detail;\n                    this.calculateFinalPrice();\n                    this.calculateFinalPriceWithCustomOptions();\n                },\n                ['@update-custom-option-active.window'](event) {\n                    this.updateCustomOptionActive(event.detail);\n                },\n                ['@update-custom-option-prices.window'](event) {\n                    this.updateCustomOptionPrices(event.detail);\n                },\n                            }\n        }\n    }\n</script>\n<script>var projectedNativeGallery=[{\"img\":\"https:\\/\\/sklep-kowalczyk.pl\\/media\\/catalog\\/product\\/cache\\/d24a34bded6d2df740ef66d66d2112c9\\/5\\/9\\/5900089617050.png\"},{\"full\":\"https:\\/\\/sklep-kowalczyk.pl\\/media\\/catalog\\/product\\/cache\\/74c1057f7991b4edb2bc7bdaa94de933\\/5\\/9\\/5900089617050.png\"},{\"img\":\"https:\\/\\/sklep-kowalczyk.pl\\/media\\/catalog\\/product\\/cache\\/d24a34bded6d2df740ef66d66d2112c9\\/5\\/9\\/5900089617050.png\"},{\"full\":\"https:\\/\\/sklep-kowalczyk.pl\\/media\\/catalog\\/product\\/cache\\/74c1057f7991b4edb2bc7bdaa94de933\\/5\\/9\\/5900089617050.png\"}];</script>"
+    },
+    {
+      "context": "quote:two",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts",
+      "method": "POST",
+      "body": {},
+      "status": 200,
+      "response": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "context": "quote:two",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/items",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": []
+    },
+    {
+      "context": "quote:two",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/items",
+      "method": "POST",
+      "body": {
+        "cartItem": {
+          "sku": "5900089617050",
+          "qty": 2,
+          "quote_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "status": 200,
+      "response": {
+        "item_id": 114106,
+        "sku": "5900089617050",
+        "qty": 2,
+        "name": "Ceresit CT 17 Grunt głęboko penetrujący bezrozpuszczalnikowy 5l (2003777)",
+        "price": 54.37,
+        "product_type": "simple",
+        "quote_id": "1"
+      }
+    },
+    {
+      "context": "quote:two",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/items",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": [
+        {
+          "item_id": 114106,
+          "sku": "5900089617050",
+          "qty": 2,
+          "name": "Ceresit CT 17 Grunt głęboko penetrujący bezrozpuszczalnikowy 5l (2003777)",
+          "price": 54.37,
+          "product_type": "simple",
+          "quote_id": "1"
+        }
+      ]
+    },
+    {
+      "context": "quote:two",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/totals",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": {
+        "grand_total": 133.76,
+        "base_grand_total": 133.76,
+        "subtotal": 108.74,
+        "base_subtotal": 108.74,
+        "discount_amount": 0,
+        "base_discount_amount": 0,
+        "subtotal_with_discount": 108.74,
+        "base_subtotal_with_discount": 108.74,
+        "shipping_amount": 0,
+        "base_shipping_amount": 0,
+        "shipping_discount_amount": 0,
+        "base_shipping_discount_amount": 0,
+        "tax_amount": 25.02,
+        "base_tax_amount": 25.02,
+        "weee_tax_applied_amount": null,
+        "shipping_tax_amount": 0,
+        "base_shipping_tax_amount": 0,
+        "subtotal_incl_tax": 133.76,
+        "shipping_incl_tax": 0,
+        "base_shipping_incl_tax": 0,
+        "base_currency_code": "PLN",
+        "quote_currency_code": "PLN",
+        "items_qty": 2,
+        "items": [
+          {
+            "item_id": 114106,
+            "price": 54.37,
+            "base_price": 54.37,
+            "qty": 2,
+            "row_total": 108.74,
+            "base_row_total": 108.74,
+            "row_total_with_discount": 0,
+            "tax_amount": 25.02,
+            "base_tax_amount": 25.02,
+            "tax_percent": 23,
+            "discount_amount": 0,
+            "base_discount_amount": 0,
+            "discount_percent": 0,
+            "price_incl_tax": 66.88,
+            "base_price_incl_tax": 66.88,
+            "row_total_incl_tax": 133.76,
+            "base_row_total_incl_tax": 133.76,
+            "options": "[]",
+            "weee_tax_applied_amount": null,
+            "weee_tax_applied": null,
+            "name": "Ceresit CT 17 Grunt głęboko penetrujący bezrozpuszczalnikowy 5l (2003777)"
+          }
+        ],
+        "total_segments": [
+          {
+            "code": "subtotal",
+            "title": "Suma częściowa",
+            "value": 133.76
+          },
+          {
+            "code": "shipping",
+            "title": "Wysyłka i obsługa",
+            "value": 0
+          },
+          {
+            "code": "tax",
+            "title": "Podatek",
+            "value": 25.02,
+            "extension_attributes": {
+              "tax_grandtotal_details": [
+                {
+                  "amount": 25.02,
+                  "rates": [
+                    {
+                      "percent": "23",
+                      "title": "VAT_23"
+                    }
+                  ],
+                  "group_id": 1
+                }
+              ]
+            }
+          },
+          {
+            "code": "grand_total",
+            "title": "Łącznie",
+            "value": 133.76,
+            "area": "footer"
+          }
+        ]
+      }
+    },
+    {
+      "context": "quote:two",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/payment-methods",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": [
+        {
+          "code": "checkmo",
+          "title": "Przedpłata (przelew tradycyjny)"
+        },
+        {
+          "code": "purchaseorder",
+          "title": "Płatność przy odbiorze"
+        },
+        {
+          "code": "cashondelivery",
+          "title": "Zapłać po wycenie transportu"
+        },
+        {
+          "code": "axepta_paywall",
+          "title": "Axepta"
+        },
+        {
+          "code": "payu_gateway",
+          "title": "PayU"
+        },
+        {
+          "code": "payu_gateway_card",
+          "title": "PayU"
+        }
+      ]
+    },
+    {
+      "context": "quote:two",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/estimate-shipping-methods",
+      "method": "POST",
+      "body": {
+        "address": {
+          "country_id": "PL",
+          "postcode": "00-001"
+        }
+      },
+      "status": 200,
+      "response": [
+        {
+          "carrier_code": "freeshipping",
+          "method_code": "freeshipping",
+          "carrier_title": "Odbiór osobisty",
+          "method_title": "Odbiór osobisty",
+          "amount": 0,
+          "base_amount": 0,
+          "available": true,
+          "error_message": "",
+          "price_excl_tax": 0,
+          "price_incl_tax": 0
+        },
+        {
+          "carrier_code": "kurier",
+          "method_code": "kurier",
+          "carrier_title": "Wycena",
+          "method_title": "Usługa transportowa",
+          "amount": 0,
+          "base_amount": 0,
+          "available": true,
+          "error_message": "",
+          "price_excl_tax": 0,
+          "price_incl_tax": 0
+        },
+        {
+          "carrier_code": "inpostlocker",
+          "method_code": "standard",
+          "carrier_title": "InPost Paczkomaty",
+          "method_title": "InPost Paczkomat® 24/7",
+          "amount": 14.99,
+          "base_amount": 14.99,
+          "available": true,
+          "error_message": "",
+          "price_excl_tax": 12.19,
+          "price_incl_tax": 14.99
+        },
+        {
+          "carrier_code": "inpostcourier",
+          "method_code": "standard",
+          "carrier_title": "InPost Kurier",
+          "method_title": "Kurier",
+          "amount": 16.99,
+          "base_amount": 16.99,
+          "available": true,
+          "error_message": "",
+          "price_excl_tax": 13.81,
+          "price_incl_tax": 16.99
+        },
+        {
+          "carrier_code": "inpostcourier",
+          "method_code": "standardcod",
+          "carrier_title": "InPost Kurier",
+          "method_title": "Kurier - płatność przy odbiorze",
+          "amount": 24.99,
+          "base_amount": 24.99,
+          "available": true,
+          "error_message": "",
+          "price_excl_tax": 20.32,
+          "price_incl_tax": 24.99
+        }
+      ]
+    },
+    {
+      "context": "quote:two",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/totals-information",
+      "method": "POST",
+      "body": {
+        "addressInformation": {
+          "address": {
+            "country_id": "PL",
+            "postcode": "00-001"
+          },
+          "shipping_carrier_code": "inpostcourier",
+          "shipping_method_code": "standard"
+        }
+      },
+      "status": 200,
+      "response": {
+        "grand_total": 150.75,
+        "base_grand_total": 150.75,
+        "subtotal": 108.74,
+        "base_subtotal": 108.74,
+        "discount_amount": 0,
+        "base_discount_amount": 0,
+        "subtotal_with_discount": 108.74,
+        "base_subtotal_with_discount": 108.74,
+        "shipping_amount": 13.81,
+        "base_shipping_amount": 13.81,
+        "shipping_discount_amount": 0,
+        "base_shipping_discount_amount": 0,
+        "tax_amount": 28.2,
+        "base_tax_amount": 28.2,
+        "weee_tax_applied_amount": null,
+        "shipping_tax_amount": 3.18,
+        "base_shipping_tax_amount": 3.18,
+        "subtotal_incl_tax": 133.76,
+        "base_subtotal_incl_tax": 133.76,
+        "shipping_incl_tax": 16.99,
+        "base_shipping_incl_tax": 16.99,
+        "base_currency_code": "PLN",
+        "quote_currency_code": "PLN",
+        "coupon_code": "",
+        "items_qty": 2,
+        "items": [
+          {
+            "item_id": 114106,
+            "price": 54.37,
+            "base_price": 54.37,
+            "qty": 2,
+            "row_total": 108.74,
+            "base_row_total": 108.74,
+            "row_total_with_discount": 0,
+            "tax_amount": 25.02,
+            "base_tax_amount": 25.02,
+            "tax_percent": 23,
+            "discount_amount": 0,
+            "base_discount_amount": 0,
+            "discount_percent": 0,
+            "price_incl_tax": 66.88,
+            "base_price_incl_tax": 66.88,
+            "row_total_incl_tax": 133.76,
+            "base_row_total_incl_tax": 133.76,
+            "options": "[]",
+            "weee_tax_applied_amount": null,
+            "weee_tax_applied": null,
+            "name": "Ceresit CT 17 Grunt głęboko penetrujący bezrozpuszczalnikowy 5l (2003777)"
+          }
+        ],
+        "total_segments": [
+          {
+            "code": "subtotal",
+            "title": "Suma częściowa",
+            "value": 133.76
+          },
+          {
+            "code": "shipping",
+            "title": "Wysyłka i obsługa (InPost Kurier - Kurier)",
+            "value": 13.81
+          },
+          {
+            "code": "tax",
+            "title": "Podatek",
+            "value": 28.2,
+            "extension_attributes": {
+              "tax_grandtotal_details": [
+                {
+                  "amount": 28.2,
+                  "rates": [
+                    {
+                      "percent": "23",
+                      "title": "VAT_23"
+                    }
+                  ],
+                  "group_id": 1
+                }
+              ]
+            }
+          },
+          {
+            "code": "grand_total",
+            "title": "Łącznie",
+            "value": 150.75,
+            "area": "footer"
+          }
+        ]
+      }
+    },
+    {
+      "context": "quote:two",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/selected-payment-method",
+      "method": "PUT",
+      "body": {
+        "method": {
+          "method": "checkmo"
+        }
+      },
+      "status": 200,
+      "response": "25635"
+    },
+    {
+      "context": "quote:two",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/selected-payment-method",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": {
+        "method": "checkmo"
+      }
+    },
+    {
+      "context": "quote:two",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/totals-information",
+      "method": "POST",
+      "body": {
+        "addressInformation": {
+          "address": {
+            "country_id": "PL",
+            "postcode": "00-001"
+          },
+          "shipping_carrier_code": "inpostcourier",
+          "shipping_method_code": "standard"
+        }
+      },
+      "status": 200,
+      "response": {
+        "grand_total": 150.75,
+        "base_grand_total": 150.75,
+        "subtotal": 108.74,
+        "base_subtotal": 108.74,
+        "discount_amount": 0,
+        "base_discount_amount": 0,
+        "subtotal_with_discount": 108.74,
+        "base_subtotal_with_discount": 108.74,
+        "shipping_amount": 13.81,
+        "base_shipping_amount": 13.81,
+        "shipping_discount_amount": 0,
+        "base_shipping_discount_amount": 0,
+        "tax_amount": 28.2,
+        "base_tax_amount": 28.2,
+        "weee_tax_applied_amount": null,
+        "shipping_tax_amount": 3.18,
+        "base_shipping_tax_amount": 3.18,
+        "subtotal_incl_tax": 133.76,
+        "base_subtotal_incl_tax": 133.76,
+        "shipping_incl_tax": 16.99,
+        "base_shipping_incl_tax": 16.99,
+        "base_currency_code": "PLN",
+        "quote_currency_code": "PLN",
+        "coupon_code": "",
+        "items_qty": 2,
+        "items": [
+          {
+            "item_id": 114106,
+            "price": 54.37,
+            "base_price": 54.37,
+            "qty": 2,
+            "row_total": 108.74,
+            "base_row_total": 108.74,
+            "row_total_with_discount": 0,
+            "tax_amount": 25.02,
+            "base_tax_amount": 25.02,
+            "tax_percent": 23,
+            "discount_amount": 0,
+            "base_discount_amount": 0,
+            "discount_percent": 0,
+            "price_incl_tax": 66.88,
+            "base_price_incl_tax": 66.88,
+            "row_total_incl_tax": 133.76,
+            "base_row_total_incl_tax": 133.76,
+            "options": "[]",
+            "weee_tax_applied_amount": null,
+            "weee_tax_applied": null,
+            "name": "Ceresit CT 17 Grunt głęboko penetrujący bezrozpuszczalnikowy 5l (2003777)"
+          }
+        ],
+        "total_segments": [
+          {
+            "code": "subtotal",
+            "title": "Suma częściowa",
+            "value": 133.76
+          },
+          {
+            "code": "shipping",
+            "title": "Wysyłka i obsługa (InPost Kurier - Kurier)",
+            "value": 13.81
+          },
+          {
+            "code": "tax",
+            "title": "Podatek",
+            "value": 28.2,
+            "extension_attributes": {
+              "tax_grandtotal_details": [
+                {
+                  "amount": 28.2,
+                  "rates": [
+                    {
+                      "percent": "23",
+                      "title": "VAT_23"
+                    }
+                  ],
+                  "group_id": 1
+                }
+              ]
+            }
+          },
+          {
+            "code": "grand_total",
+            "title": "Łącznie",
+            "value": 150.75,
+            "area": "footer"
+          }
+        ]
+      }
+    },
+    {
+      "context": "quote:mixed",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/ceresit-ct-17-grunt-gleboko-penetrujacy-5l-op-2003777.html",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": "<link rel=\"canonical\" href=\"https://sklep-kowalczyk.pl/ceresit-ct-17-grunt-gleboko-penetrujacy-5l-op-2003777.html\" />\n<link rel='canonical' href='https://sklep-kowalczyk.pl/ceresit-ct-17-grunt-gleboko-penetrujacy-5l-op-2003777.html' />\n<h1            class=\"page-title text-3xl&#x20;font-semibold&#x20;mb-8&#x20;text-center&#x20;md&#x3A;sr-only\"\n            itemprop=name            data-ui-id=\"page-title-wrapper\"\n        >\n            Ceresit CT 17 Grunt głęboko penetrujący bezrozpuszczalnikowy 5l (2003777)        </h1>\n<form method=\"post\"\n          action=\"https://sklep-kowalczyk.pl/checkout/cart/add/uenc/aHR0cHM6Ly9za2xlcC1rb3dhbGN6eWsucGwvY2VyZXNpdC1jdC0xNy1ncnVudC1nbGVib2tvLXBlbmV0cnVqYWN5LTVsLW9wLTIwMDM3NzcuaHRtbA~~/product/35872/\"\n          class=\"mb-6\"\n          id=\"product_addtocart_form\"\n          x-data=\"addToCartForm\"\n          @submit.prevent=\"submitForm\"\n                                                                      data-sku=\"5900089617050\"\n                            ></form>\n<span id=\"product-price-35872\"\n                      class=\"price-wrapper\">\n                    <span class=\"price\" x-html=\"getFormattedFinalPrice()\">\n                        66,88 zł                    </span>\n                </span>\n<span id=\"product-price-35872\"\n                  class=\"price-wrapper\">\n                <span class=\"price\" x-html=\"hyva.formatPrice(activeProductsPriceData[regularPriceKey].amount + getCustomOptionPrice())\"></span>\n            </span>\n<span id=\"product-price-35872\"\n                  class=\"price-wrapper\">\n                <span class=\"price\" x-html=\"getFormattedFinalPrice()\"></span>\n            </span>\n<script>\n    function initPrice35872() {\n\n                const regularPriceInclTaxKey = 'oldPrice',\n              regularPriceExclTaxKey = 'baseOldPrice',\n              finalPriceInclTaxKey = 'finalPrice',\n              finalPriceExclTaxKey = 'basePrice';\n\n        function calculateCustomOptionPrices(activeCustomOptions, customOptionPrices) {\n            return activeCustomOptions.reduce((priceAccumulator, activeCustomOptionId) => {\n                const customOptionPrice = customOptionPrices[activeCustomOptionId];\n                if (customOptionPrice) {\n                    return Number.parseFloat(priceAccumulator) + Number.parseFloat(customOptionPrice);\n                }\n                return priceAccumulator;\n            }, 0);\n        }\n\n        return {\n            regularPriceKey: regularPriceInclTaxKey,\n            finalPriceKey: finalPriceInclTaxKey,\n            activeProductsPriceData: false,\n            initialFinalPrice: 66.88,\n            calculatedFinalPrice: false,\n            calculatedFinalPriceWithCustomOptions: false,\n            initialTierPrices: [],\n            showRegularPriceLabel: false,\n            customOptionPrices: [],\n                        activeCustomOptions: [],\n            qty: 1,\n            updateCustomOptionActive(data) {\n                let activeCustomOptions = this.activeCustomOptions;\n                const customOptionId = data.customOptionId;\n\n                if (data.active) {\n                    if (!activeCustomOptions.includes(customOptionId)) {\n                        activeCustomOptions.push(data.customOptionId);\n                    }\n                } else {\n                    if (customOptionId && activeCustomOptions.includes(customOptionId)) {\n                        let index = activeCustomOptions.indexOf(customOptionId);\n                        activeCustomOptions.splice(index, 1);\n                    }\n                }\n                this.calculateFinalPriceWithCustomOptions()\n            },\n            updateCustomOptionPrices(prices, basePrices) {\n                if (prices) {\n                    this.customOptionPrices = prices;\n                }\n\n                \n                this.calculateFinalPriceWithCustomOptions();\n            },\n            calculateFinalPrice() {\n\n                                                                const getOptionTierPrice = (tierPrice, withTax) => {\n                                        return tierPrice[withTax ? 'price' : 'basePrice'];\n                                    }\n\n                const findApplicableTierPrice = (initialPrice, withTax) => {\n                    if (this.activeProductsPriceData && this.activeProductsPriceData.tierPrices) {\n                        return this.activeProductsPriceData.tierPrices.reduce((acc, tierPrice) => {\n                            const tierPriceCandidate = getOptionTierPrice(tierPrice, withTax);\n                            if (this.qty >= tierPrice.qty && tierPriceCandidate < acc) {\n                                return tierPriceCandidate;\n                            }\n                            return acc;\n                        }, this.activeProductsPriceData[withTax ? finalPriceInclTaxKey : finalPriceExclTaxKey].amount);\n\n                    } else {\n                        const key = withTax ? 'price_incl_tax' : 'price_excl_tax';\n                        return Object.values(this.initialTierPrices).reduce((acc, tierPrice) => {\n                            if (this.qty >= tierPrice.price_qty && tierPrice[key] < acc) {\n                                return tierPrice[key];\n                            }\n                            return acc;\n                        }, initialPrice);\n\n                    }\n                }\n\n                this.calculatedFinalPrice = findApplicableTierPrice(this.initialFinalPrice, true);\n                window.dispatchEvent(new CustomEvent(\"update-product-final-price\", {detail: this.calculatedFinalPrice}));\n\n                            },\n            calculatePriceLabelVisibility() {\n                this.showRegularPriceLabel =\n                    (this.calculatedFinalPrice === this.activeProductsPriceData[this.regularPriceKey].amount) &&\n                    this.activeProductsPriceData.isMinimalPrice;\n            },\n            calculateFinalPriceWithCustomOptions() {\n                const finalPrice = this.calculatedFinalPrice || this.initialFinalPrice;\n                this.calculatedFinalPriceWithCustomOptions = finalPrice + this.getCustomOptionPrice();\n                            },\n            getCustomOptionPrice() {\n                return calculateCustomOptionPrices(this.activeCustomOptions, this.customOptionPrices);\n            },\n                        getFormattedFinalPrice() {\n                return hyva.formatPrice(\n                    this.calculatedFinalPriceWithCustomOptions ||\n                    this.calculatedFinalPrice ||\n                    this.initialFinalPrice\n                )\n            },\n                        isPriceHidden() {\n                const finalPrice = this.calculatedFinalPriceWithCustomOptions ||\n                    this.calculatedFinalPrice ||\n                    this.initialFinalPrice;\n                return false && finalPrice === 0;\n            },\n            eventListeners: {\n                ['@update-prices-35872.window'](event) {\n                    this.activeProductsPriceData = event.detail;\n\n                    this.calculateFinalPrice();\n                    this.calculateFinalPriceWithCustomOptions();\n                    this.calculatePriceLabelVisibility();\n                },\n                ['@update-qty-35872.window'](event) {\n                    this.qty = event.detail;\n                    this.calculateFinalPrice();\n                    this.calculateFinalPriceWithCustomOptions();\n                },\n                ['@update-custom-option-active.window'](event) {\n                    this.updateCustomOptionActive(event.detail);\n                },\n                ['@update-custom-option-prices.window'](event) {\n                    this.updateCustomOptionPrices(event.detail);\n                },\n                            }\n        }\n    }\n</script>\n<script>var projectedNativeGallery=[{\"img\":\"https:\\/\\/sklep-kowalczyk.pl\\/media\\/catalog\\/product\\/cache\\/d24a34bded6d2df740ef66d66d2112c9\\/5\\/9\\/5900089617050.png\"},{\"full\":\"https:\\/\\/sklep-kowalczyk.pl\\/media\\/catalog\\/product\\/cache\\/74c1057f7991b4edb2bc7bdaa94de933\\/5\\/9\\/5900089617050.png\"},{\"img\":\"https:\\/\\/sklep-kowalczyk.pl\\/media\\/catalog\\/product\\/cache\\/d24a34bded6d2df740ef66d66d2112c9\\/5\\/9\\/5900089617050.png\"},{\"full\":\"https:\\/\\/sklep-kowalczyk.pl\\/media\\/catalog\\/product\\/cache\\/74c1057f7991b4edb2bc7bdaa94de933\\/5\\/9\\/5900089617050.png\"}];</script>"
+    },
+    {
+      "context": "quote:mixed",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/knauf-goldband-gipsowa-zaprawa-tynkarska-10-kg-94713-52454-52454.html",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": "<link rel=\"canonical\" href=\"https://sklep-kowalczyk.pl/knauf-goldband-gipsowa-zaprawa-tynkarska-10-kg-94713-52454-52454.html\" />\n<link rel='canonical' href='https://sklep-kowalczyk.pl/knauf-goldband-gipsowa-zaprawa-tynkarska-10-kg-94713-52454-52454.html' />\n<h1            class=\"page-title text-3xl&#x20;font-semibold&#x20;mb-8&#x20;text-center&#x20;md&#x3A;sr-only\"\n            itemprop=name            data-ui-id=\"page-title-wrapper\"\n        >\n            KNAUF Goldband Gipsowa Zaprawa Tynkarska 10kg (94713)        </h1>\n<form method=\"post\"\n          action=\"https://sklep-kowalczyk.pl/checkout/cart/add/uenc/aHR0cHM6Ly9za2xlcC1rb3dhbGN6eWsucGwva25hdWYtZ29sZGJhbmQtZ2lwc293YS16YXByYXdhLXR5bmthcnNrYS0xMC1rZy05NDcxMy01MjQ1NC01MjQ1NC5odG1s/product/33873/\"\n          class=\"mb-6\"\n          id=\"product_addtocart_form\"\n          x-data=\"addToCartForm\"\n          @submit.prevent=\"submitForm\"\n                                                                      data-sku=\"5901793351162\"\n                            ></form>\n<span id=\"product-price-33873\"\n                      class=\"price-wrapper\">\n                    <span class=\"price\" x-html=\"getFormattedFinalPrice()\">\n                        21,55 zł                    </span>\n                </span>\n<span id=\"product-price-33873\"\n                  class=\"price-wrapper\">\n                <span class=\"price\" x-html=\"hyva.formatPrice(activeProductsPriceData[regularPriceKey].amount + getCustomOptionPrice())\"></span>\n            </span>\n<span id=\"product-price-33873\"\n                  class=\"price-wrapper\">\n                <span class=\"price\" x-html=\"getFormattedFinalPrice()\"></span>\n            </span>\n<script>\n    function initPrice33873() {\n\n                const regularPriceInclTaxKey = 'oldPrice',\n              regularPriceExclTaxKey = 'baseOldPrice',\n              finalPriceInclTaxKey = 'finalPrice',\n              finalPriceExclTaxKey = 'basePrice';\n\n        function calculateCustomOptionPrices(activeCustomOptions, customOptionPrices) {\n            return activeCustomOptions.reduce((priceAccumulator, activeCustomOptionId) => {\n                const customOptionPrice = customOptionPrices[activeCustomOptionId];\n                if (customOptionPrice) {\n                    return Number.parseFloat(priceAccumulator) + Number.parseFloat(customOptionPrice);\n                }\n                return priceAccumulator;\n            }, 0);\n        }\n\n        return {\n            regularPriceKey: regularPriceInclTaxKey,\n            finalPriceKey: finalPriceInclTaxKey,\n            activeProductsPriceData: false,\n            initialFinalPrice: 21.55,\n            calculatedFinalPrice: false,\n            calculatedFinalPriceWithCustomOptions: false,\n            initialTierPrices: [],\n            showRegularPriceLabel: false,\n            customOptionPrices: [],\n                        activeCustomOptions: [],\n            qty: 1,\n            updateCustomOptionActive(data) {\n                let activeCustomOptions = this.activeCustomOptions;\n                const customOptionId = data.customOptionId;\n\n                if (data.active) {\n                    if (!activeCustomOptions.includes(customOptionId)) {\n                        activeCustomOptions.push(data.customOptionId);\n                    }\n                } else {\n                    if (customOptionId && activeCustomOptions.includes(customOptionId)) {\n                        let index = activeCustomOptions.indexOf(customOptionId);\n                        activeCustomOptions.splice(index, 1);\n                    }\n                }\n                this.calculateFinalPriceWithCustomOptions()\n            },\n            updateCustomOptionPrices(prices, basePrices) {\n                if (prices) {\n                    this.customOptionPrices = prices;\n                }\n\n                \n                this.calculateFinalPriceWithCustomOptions();\n            },\n            calculateFinalPrice() {\n\n                                                                const getOptionTierPrice = (tierPrice, withTax) => {\n                                        return tierPrice[withTax ? 'price' : 'basePrice'];\n                                    }\n\n                const findApplicableTierPrice = (initialPrice, withTax) => {\n                    if (this.activeProductsPriceData && this.activeProductsPriceData.tierPrices) {\n                        return this.activeProductsPriceData.tierPrices.reduce((acc, tierPrice) => {\n                            const tierPriceCandidate = getOptionTierPrice(tierPrice, withTax);\n                            if (this.qty >= tierPrice.qty && tierPriceCandidate < acc) {\n                                return tierPriceCandidate;\n                            }\n                            return acc;\n                        }, this.activeProductsPriceData[withTax ? finalPriceInclTaxKey : finalPriceExclTaxKey].amount);\n\n                    } else {\n                        const key = withTax ? 'price_incl_tax' : 'price_excl_tax';\n                        return Object.values(this.initialTierPrices).reduce((acc, tierPrice) => {\n                            if (this.qty >= tierPrice.price_qty && tierPrice[key] < acc) {\n                                return tierPrice[key];\n                            }\n                            return acc;\n                        }, initialPrice);\n\n                    }\n                }\n\n                this.calculatedFinalPrice = findApplicableTierPrice(this.initialFinalPrice, true);\n                window.dispatchEvent(new CustomEvent(\"update-product-final-price\", {detail: this.calculatedFinalPrice}));\n\n                            },\n            calculatePriceLabelVisibility() {\n                this.showRegularPriceLabel =\n                    (this.calculatedFinalPrice === this.activeProductsPriceData[this.regularPriceKey].amount) &&\n                    this.activeProductsPriceData.isMinimalPrice;\n            },\n            calculateFinalPriceWithCustomOptions() {\n                const finalPrice = this.calculatedFinalPrice || this.initialFinalPrice;\n                this.calculatedFinalPriceWithCustomOptions = finalPrice + this.getCustomOptionPrice();\n                            },\n            getCustomOptionPrice() {\n                return calculateCustomOptionPrices(this.activeCustomOptions, this.customOptionPrices);\n            },\n                        getFormattedFinalPrice() {\n                return hyva.formatPrice(\n                    this.calculatedFinalPriceWithCustomOptions ||\n                    this.calculatedFinalPrice ||\n                    this.initialFinalPrice\n                )\n            },\n                        isPriceHidden() {\n                const finalPrice = this.calculatedFinalPriceWithCustomOptions ||\n                    this.calculatedFinalPrice ||\n                    this.initialFinalPrice;\n                return false && finalPrice === 0;\n            },\n            eventListeners: {\n                ['@update-prices-33873.window'](event) {\n                    this.activeProductsPriceData = event.detail;\n\n                    this.calculateFinalPrice();\n                    this.calculateFinalPriceWithCustomOptions();\n                    this.calculatePriceLabelVisibility();\n                },\n                ['@update-qty-33873.window'](event) {\n                    this.qty = event.detail;\n                    this.calculateFinalPrice();\n                    this.calculateFinalPriceWithCustomOptions();\n                },\n                ['@update-custom-option-active.window'](event) {\n                    this.updateCustomOptionActive(event.detail);\n                },\n                ['@update-custom-option-prices.window'](event) {\n                    this.updateCustomOptionPrices(event.detail);\n                },\n                            }\n        }\n    }\n</script>\n<script>var projectedNativeGallery=[{\"img\":\"https:\\/\\/sklep-kowalczyk.pl\\/media\\/catalog\\/product\\/cache\\/d24a34bded6d2df740ef66d66d2112c9\\/5\\/9\\/5901793351162.png\"},{\"full\":\"https:\\/\\/sklep-kowalczyk.pl\\/media\\/catalog\\/product\\/cache\\/74c1057f7991b4edb2bc7bdaa94de933\\/5\\/9\\/5901793351162.png\"},{\"img\":\"https:\\/\\/sklep-kowalczyk.pl\\/media\\/catalog\\/product\\/cache\\/d24a34bded6d2df740ef66d66d2112c9\\/5\\/9\\/5901793351162.png\"},{\"full\":\"https:\\/\\/sklep-kowalczyk.pl\\/media\\/catalog\\/product\\/cache\\/74c1057f7991b4edb2bc7bdaa94de933\\/5\\/9\\/5901793351162.png\"}];</script>"
+    },
+    {
+      "context": "quote:mixed",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts",
+      "method": "POST",
+      "body": {},
+      "status": 200,
+      "response": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "context": "quote:mixed",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/items",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": []
+    },
+    {
+      "context": "quote:mixed",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/items",
+      "method": "POST",
+      "body": {
+        "cartItem": {
+          "sku": "5900089617050",
+          "qty": 2,
+          "quote_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "status": 200,
+      "response": {
+        "item_id": 114107,
+        "sku": "5900089617050",
+        "qty": 2,
+        "name": "Ceresit CT 17 Grunt głęboko penetrujący bezrozpuszczalnikowy 5l (2003777)",
+        "price": 54.37,
+        "product_type": "simple",
+        "quote_id": "1"
+      }
+    },
+    {
+      "context": "quote:mixed",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/items",
+      "method": "POST",
+      "body": {
+        "cartItem": {
+          "sku": "5901793351162",
+          "qty": 1,
+          "quote_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "status": 200,
+      "response": {
+        "item_id": 114108,
+        "sku": "5901793351162",
+        "qty": 1,
+        "name": "KNAUF Goldband Gipsowa Zaprawa Tynkarska 10kg (94713)",
+        "price": 17.52,
+        "product_type": "simple",
+        "quote_id": "1"
+      }
+    },
+    {
+      "context": "quote:mixed",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/items",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": [
+        {
+          "item_id": 114107,
+          "sku": "5900089617050",
+          "qty": 2,
+          "name": "Ceresit CT 17 Grunt głęboko penetrujący bezrozpuszczalnikowy 5l (2003777)",
+          "price": 54.37,
+          "product_type": "simple",
+          "quote_id": "1"
+        },
+        {
+          "item_id": 114108,
+          "sku": "5901793351162",
+          "qty": 1,
+          "name": "KNAUF Goldband Gipsowa Zaprawa Tynkarska 10kg (94713)",
+          "price": 17.52,
+          "product_type": "simple",
+          "quote_id": "1"
+        }
+      ]
+    },
+    {
+      "context": "quote:mixed",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/totals",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": {
+        "grand_total": 155.31,
+        "base_grand_total": 155.31,
+        "subtotal": 126.26,
+        "base_subtotal": 126.26,
+        "discount_amount": 0,
+        "base_discount_amount": 0,
+        "subtotal_with_discount": 126.26,
+        "base_subtotal_with_discount": 126.26,
+        "shipping_amount": 0,
+        "base_shipping_amount": 0,
+        "shipping_discount_amount": 0,
+        "base_shipping_discount_amount": 0,
+        "tax_amount": 29.05,
+        "base_tax_amount": 29.05,
+        "weee_tax_applied_amount": null,
+        "shipping_tax_amount": 0,
+        "base_shipping_tax_amount": 0,
+        "subtotal_incl_tax": 155.31,
+        "shipping_incl_tax": 0,
+        "base_shipping_incl_tax": 0,
+        "base_currency_code": "PLN",
+        "quote_currency_code": "PLN",
+        "items_qty": 3,
+        "items": [
+          {
+            "item_id": 114107,
+            "price": 54.37,
+            "base_price": 54.37,
+            "qty": 2,
+            "row_total": 108.74,
+            "base_row_total": 108.74,
+            "row_total_with_discount": 0,
+            "tax_amount": 25.02,
+            "base_tax_amount": 25.02,
+            "tax_percent": 23,
+            "discount_amount": 0,
+            "base_discount_amount": 0,
+            "discount_percent": 0,
+            "price_incl_tax": 66.88,
+            "base_price_incl_tax": 66.88,
+            "row_total_incl_tax": 133.76,
+            "base_row_total_incl_tax": 133.76,
+            "options": "[]",
+            "weee_tax_applied_amount": null,
+            "weee_tax_applied": null,
+            "name": "Ceresit CT 17 Grunt głęboko penetrujący bezrozpuszczalnikowy 5l (2003777)"
+          },
+          {
+            "item_id": 114108,
+            "price": 17.52,
+            "base_price": 17.52,
+            "qty": 1,
+            "row_total": 17.52,
+            "base_row_total": 17.52,
+            "row_total_with_discount": 0,
+            "tax_amount": 4.03,
+            "base_tax_amount": 4.03,
+            "tax_percent": 23,
+            "discount_amount": 0,
+            "base_discount_amount": 0,
+            "discount_percent": 0,
+            "price_incl_tax": 21.55,
+            "base_price_incl_tax": 21.55,
+            "row_total_incl_tax": 21.55,
+            "base_row_total_incl_tax": 21.55,
+            "options": "[]",
+            "weee_tax_applied_amount": null,
+            "weee_tax_applied": null,
+            "name": "KNAUF Goldband Gipsowa Zaprawa Tynkarska 10kg (94713)"
+          }
+        ],
+        "total_segments": [
+          {
+            "code": "subtotal",
+            "title": "Suma częściowa",
+            "value": 155.31
+          },
+          {
+            "code": "shipping",
+            "title": "Wysyłka i obsługa",
+            "value": 0
+          },
+          {
+            "code": "tax",
+            "title": "Podatek",
+            "value": 29.05,
+            "extension_attributes": {
+              "tax_grandtotal_details": [
+                {
+                  "amount": 29.05,
+                  "rates": [
+                    {
+                      "percent": "23",
+                      "title": "VAT_23"
+                    }
+                  ],
+                  "group_id": 1
+                }
+              ]
+            }
+          },
+          {
+            "code": "grand_total",
+            "title": "Łącznie",
+            "value": 155.31,
+            "area": "footer"
+          }
+        ]
+      }
+    },
+    {
+      "context": "quote:mixed",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/payment-methods",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": [
+        {
+          "code": "checkmo",
+          "title": "Przedpłata (przelew tradycyjny)"
+        },
+        {
+          "code": "purchaseorder",
+          "title": "Płatność przy odbiorze"
+        },
+        {
+          "code": "cashondelivery",
+          "title": "Zapłać po wycenie transportu"
+        },
+        {
+          "code": "axepta_paywall",
+          "title": "Axepta"
+        },
+        {
+          "code": "payu_gateway",
+          "title": "PayU"
+        },
+        {
+          "code": "payu_gateway_card",
+          "title": "PayU"
+        }
+      ]
+    },
+    {
+      "context": "quote:mixed",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/estimate-shipping-methods",
+      "method": "POST",
+      "body": {
+        "address": {
+          "country_id": "PL",
+          "postcode": "30-001"
+        }
+      },
+      "status": 200,
+      "response": [
+        {
+          "carrier_code": "freeshipping",
+          "method_code": "freeshipping",
+          "carrier_title": "Odbiór osobisty",
+          "method_title": "Odbiór osobisty",
+          "amount": 0,
+          "base_amount": 0,
+          "available": true,
+          "error_message": "",
+          "price_excl_tax": 0,
+          "price_incl_tax": 0
+        },
+        {
+          "carrier_code": "kurier",
+          "method_code": "kurier",
+          "carrier_title": "Wycena",
+          "method_title": "Usługa transportowa",
+          "amount": 0,
+          "base_amount": 0,
+          "available": true,
+          "error_message": "",
+          "price_excl_tax": 0,
+          "price_incl_tax": 0
+        },
+        {
+          "carrier_code": "inpostlocker",
+          "method_code": "standard",
+          "carrier_title": "InPost Paczkomaty",
+          "method_title": "InPost Paczkomat® 24/7",
+          "amount": 14.99,
+          "base_amount": 14.99,
+          "available": true,
+          "error_message": "",
+          "price_excl_tax": 12.19,
+          "price_incl_tax": 14.99
+        },
+        {
+          "carrier_code": "inpostcourier",
+          "method_code": "standard",
+          "carrier_title": "InPost Kurier",
+          "method_title": "Kurier",
+          "amount": 16.99,
+          "base_amount": 16.99,
+          "available": true,
+          "error_message": "",
+          "price_excl_tax": 13.81,
+          "price_incl_tax": 16.99
+        },
+        {
+          "carrier_code": "inpostcourier",
+          "method_code": "standardcod",
+          "carrier_title": "InPost Kurier",
+          "method_title": "Kurier - płatność przy odbiorze",
+          "amount": 24.99,
+          "base_amount": 24.99,
+          "available": true,
+          "error_message": "",
+          "price_excl_tax": 20.32,
+          "price_incl_tax": 24.99
+        }
+      ]
+    },
+    {
+      "context": "quote:mixed",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/totals-information",
+      "method": "POST",
+      "body": {
+        "addressInformation": {
+          "address": {
+            "country_id": "PL",
+            "postcode": "30-001"
+          },
+          "shipping_carrier_code": "inpostcourier",
+          "shipping_method_code": "standard"
+        }
+      },
+      "status": 200,
+      "response": {
+        "grand_total": 172.3,
+        "base_grand_total": 172.3,
+        "subtotal": 126.26,
+        "base_subtotal": 126.26,
+        "discount_amount": 0,
+        "base_discount_amount": 0,
+        "subtotal_with_discount": 126.26,
+        "base_subtotal_with_discount": 126.26,
+        "shipping_amount": 13.81,
+        "base_shipping_amount": 13.81,
+        "shipping_discount_amount": 0,
+        "base_shipping_discount_amount": 0,
+        "tax_amount": 32.23,
+        "base_tax_amount": 32.23,
+        "weee_tax_applied_amount": null,
+        "shipping_tax_amount": 3.18,
+        "base_shipping_tax_amount": 3.18,
+        "subtotal_incl_tax": 155.31,
+        "base_subtotal_incl_tax": 155.31,
+        "shipping_incl_tax": 16.99,
+        "base_shipping_incl_tax": 16.99,
+        "base_currency_code": "PLN",
+        "quote_currency_code": "PLN",
+        "coupon_code": "",
+        "items_qty": 3,
+        "items": [
+          {
+            "item_id": 114107,
+            "price": 54.37,
+            "base_price": 54.37,
+            "qty": 2,
+            "row_total": 108.74,
+            "base_row_total": 108.74,
+            "row_total_with_discount": 0,
+            "tax_amount": 25.02,
+            "base_tax_amount": 25.02,
+            "tax_percent": 23,
+            "discount_amount": 0,
+            "base_discount_amount": 0,
+            "discount_percent": 0,
+            "price_incl_tax": 66.88,
+            "base_price_incl_tax": 66.88,
+            "row_total_incl_tax": 133.76,
+            "base_row_total_incl_tax": 133.76,
+            "options": "[]",
+            "weee_tax_applied_amount": null,
+            "weee_tax_applied": null,
+            "name": "Ceresit CT 17 Grunt głęboko penetrujący bezrozpuszczalnikowy 5l (2003777)"
+          },
+          {
+            "item_id": 114108,
+            "price": 17.52,
+            "base_price": 17.52,
+            "qty": 1,
+            "row_total": 17.52,
+            "base_row_total": 17.52,
+            "row_total_with_discount": 0,
+            "tax_amount": 4.03,
+            "base_tax_amount": 4.03,
+            "tax_percent": 23,
+            "discount_amount": 0,
+            "base_discount_amount": 0,
+            "discount_percent": 0,
+            "price_incl_tax": 21.55,
+            "base_price_incl_tax": 21.55,
+            "row_total_incl_tax": 21.55,
+            "base_row_total_incl_tax": 21.55,
+            "options": "[]",
+            "weee_tax_applied_amount": null,
+            "weee_tax_applied": null,
+            "name": "KNAUF Goldband Gipsowa Zaprawa Tynkarska 10kg (94713)"
+          }
+        ],
+        "total_segments": [
+          {
+            "code": "subtotal",
+            "title": "Suma częściowa",
+            "value": 155.31
+          },
+          {
+            "code": "shipping",
+            "title": "Wysyłka i obsługa (InPost Kurier - Kurier)",
+            "value": 13.81
+          },
+          {
+            "code": "tax",
+            "title": "Podatek",
+            "value": 32.23,
+            "extension_attributes": {
+              "tax_grandtotal_details": [
+                {
+                  "amount": 32.23,
+                  "rates": [
+                    {
+                      "percent": "23",
+                      "title": "VAT_23"
+                    }
+                  ],
+                  "group_id": 1
+                }
+              ]
+            }
+          },
+          {
+            "code": "grand_total",
+            "title": "Łącznie",
+            "value": 172.3,
+            "area": "footer"
+          }
+        ]
+      }
+    },
+    {
+      "context": "quote:mixed",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/selected-payment-method",
+      "method": "PUT",
+      "body": {
+        "method": {
+          "method": "checkmo"
+        }
+      },
+      "status": 200,
+      "response": "25636"
+    },
+    {
+      "context": "quote:mixed",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/selected-payment-method",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": {
+        "method": "checkmo"
+      }
+    },
+    {
+      "context": "quote:mixed",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/totals-information",
+      "method": "POST",
+      "body": {
+        "addressInformation": {
+          "address": {
+            "country_id": "PL",
+            "postcode": "30-001"
+          },
+          "shipping_carrier_code": "inpostcourier",
+          "shipping_method_code": "standard"
+        }
+      },
+      "status": 200,
+      "response": {
+        "grand_total": 172.3,
+        "base_grand_total": 172.3,
+        "subtotal": 126.26,
+        "base_subtotal": 126.26,
+        "discount_amount": 0,
+        "base_discount_amount": 0,
+        "subtotal_with_discount": 126.26,
+        "base_subtotal_with_discount": 126.26,
+        "shipping_amount": 13.81,
+        "base_shipping_amount": 13.81,
+        "shipping_discount_amount": 0,
+        "base_shipping_discount_amount": 0,
+        "tax_amount": 32.23,
+        "base_tax_amount": 32.23,
+        "weee_tax_applied_amount": null,
+        "shipping_tax_amount": 3.18,
+        "base_shipping_tax_amount": 3.18,
+        "subtotal_incl_tax": 155.31,
+        "base_subtotal_incl_tax": 155.31,
+        "shipping_incl_tax": 16.99,
+        "base_shipping_incl_tax": 16.99,
+        "base_currency_code": "PLN",
+        "quote_currency_code": "PLN",
+        "coupon_code": "",
+        "items_qty": 3,
+        "items": [
+          {
+            "item_id": 114107,
+            "price": 54.37,
+            "base_price": 54.37,
+            "qty": 2,
+            "row_total": 108.74,
+            "base_row_total": 108.74,
+            "row_total_with_discount": 0,
+            "tax_amount": 25.02,
+            "base_tax_amount": 25.02,
+            "tax_percent": 23,
+            "discount_amount": 0,
+            "base_discount_amount": 0,
+            "discount_percent": 0,
+            "price_incl_tax": 66.88,
+            "base_price_incl_tax": 66.88,
+            "row_total_incl_tax": 133.76,
+            "base_row_total_incl_tax": 133.76,
+            "options": "[]",
+            "weee_tax_applied_amount": null,
+            "weee_tax_applied": null,
+            "name": "Ceresit CT 17 Grunt głęboko penetrujący bezrozpuszczalnikowy 5l (2003777)"
+          },
+          {
+            "item_id": 114108,
+            "price": 17.52,
+            "base_price": 17.52,
+            "qty": 1,
+            "row_total": 17.52,
+            "base_row_total": 17.52,
+            "row_total_with_discount": 0,
+            "tax_amount": 4.03,
+            "base_tax_amount": 4.03,
+            "tax_percent": 23,
+            "discount_amount": 0,
+            "base_discount_amount": 0,
+            "discount_percent": 0,
+            "price_incl_tax": 21.55,
+            "base_price_incl_tax": 21.55,
+            "row_total_incl_tax": 21.55,
+            "base_row_total_incl_tax": 21.55,
+            "options": "[]",
+            "weee_tax_applied_amount": null,
+            "weee_tax_applied": null,
+            "name": "KNAUF Goldband Gipsowa Zaprawa Tynkarska 10kg (94713)"
+          }
+        ],
+        "total_segments": [
+          {
+            "code": "subtotal",
+            "title": "Suma częściowa",
+            "value": 155.31
+          },
+          {
+            "code": "shipping",
+            "title": "Wysyłka i obsługa (InPost Kurier - Kurier)",
+            "value": 13.81
+          },
+          {
+            "code": "tax",
+            "title": "Podatek",
+            "value": 32.23,
+            "extension_attributes": {
+              "tax_grandtotal_details": [
+                {
+                  "amount": 32.23,
+                  "rates": [
+                    {
+                      "percent": "23",
+                      "title": "VAT_23"
+                    }
+                  ],
+                  "group_id": 1
+                }
+              ]
+            }
+          },
+          {
+            "code": "grand_total",
+            "title": "Łącznie",
+            "value": 172.3,
+            "area": "footer"
+          }
+        ]
+      }
+    },
+    {
+      "context": "quote:heavy",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/ceresit-ct-17-grunt-gleboko-penetrujacy-5l-op-2003777.html",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": "<link rel=\"canonical\" href=\"https://sklep-kowalczyk.pl/ceresit-ct-17-grunt-gleboko-penetrujacy-5l-op-2003777.html\" />\n<link rel='canonical' href='https://sklep-kowalczyk.pl/ceresit-ct-17-grunt-gleboko-penetrujacy-5l-op-2003777.html' />\n<h1            class=\"page-title text-3xl&#x20;font-semibold&#x20;mb-8&#x20;text-center&#x20;md&#x3A;sr-only\"\n            itemprop=name            data-ui-id=\"page-title-wrapper\"\n        >\n            Ceresit CT 17 Grunt głęboko penetrujący bezrozpuszczalnikowy 5l (2003777)        </h1>\n<form method=\"post\"\n          action=\"https://sklep-kowalczyk.pl/checkout/cart/add/uenc/aHR0cHM6Ly9za2xlcC1rb3dhbGN6eWsucGwvY2VyZXNpdC1jdC0xNy1ncnVudC1nbGVib2tvLXBlbmV0cnVqYWN5LTVsLW9wLTIwMDM3NzcuaHRtbA~~/product/35872/\"\n          class=\"mb-6\"\n          id=\"product_addtocart_form\"\n          x-data=\"addToCartForm\"\n          @submit.prevent=\"submitForm\"\n                                                                      data-sku=\"5900089617050\"\n                            ></form>\n<span id=\"product-price-35872\"\n                      class=\"price-wrapper\">\n                    <span class=\"price\" x-html=\"getFormattedFinalPrice()\">\n                        66,88 zł                    </span>\n                </span>\n<span id=\"product-price-35872\"\n                  class=\"price-wrapper\">\n                <span class=\"price\" x-html=\"hyva.formatPrice(activeProductsPriceData[regularPriceKey].amount + getCustomOptionPrice())\"></span>\n            </span>\n<span id=\"product-price-35872\"\n                  class=\"price-wrapper\">\n                <span class=\"price\" x-html=\"getFormattedFinalPrice()\"></span>\n            </span>\n<script>\n    function initPrice35872() {\n\n                const regularPriceInclTaxKey = 'oldPrice',\n              regularPriceExclTaxKey = 'baseOldPrice',\n              finalPriceInclTaxKey = 'finalPrice',\n              finalPriceExclTaxKey = 'basePrice';\n\n        function calculateCustomOptionPrices(activeCustomOptions, customOptionPrices) {\n            return activeCustomOptions.reduce((priceAccumulator, activeCustomOptionId) => {\n                const customOptionPrice = customOptionPrices[activeCustomOptionId];\n                if (customOptionPrice) {\n                    return Number.parseFloat(priceAccumulator) + Number.parseFloat(customOptionPrice);\n                }\n                return priceAccumulator;\n            }, 0);\n        }\n\n        return {\n            regularPriceKey: regularPriceInclTaxKey,\n            finalPriceKey: finalPriceInclTaxKey,\n            activeProductsPriceData: false,\n            initialFinalPrice: 66.88,\n            calculatedFinalPrice: false,\n            calculatedFinalPriceWithCustomOptions: false,\n            initialTierPrices: [],\n            showRegularPriceLabel: false,\n            customOptionPrices: [],\n                        activeCustomOptions: [],\n            qty: 1,\n            updateCustomOptionActive(data) {\n                let activeCustomOptions = this.activeCustomOptions;\n                const customOptionId = data.customOptionId;\n\n                if (data.active) {\n                    if (!activeCustomOptions.includes(customOptionId)) {\n                        activeCustomOptions.push(data.customOptionId);\n                    }\n                } else {\n                    if (customOptionId && activeCustomOptions.includes(customOptionId)) {\n                        let index = activeCustomOptions.indexOf(customOptionId);\n                        activeCustomOptions.splice(index, 1);\n                    }\n                }\n                this.calculateFinalPriceWithCustomOptions()\n            },\n            updateCustomOptionPrices(prices, basePrices) {\n                if (prices) {\n                    this.customOptionPrices = prices;\n                }\n\n                \n                this.calculateFinalPriceWithCustomOptions();\n            },\n            calculateFinalPrice() {\n\n                                                                const getOptionTierPrice = (tierPrice, withTax) => {\n                                        return tierPrice[withTax ? 'price' : 'basePrice'];\n                                    }\n\n                const findApplicableTierPrice = (initialPrice, withTax) => {\n                    if (this.activeProductsPriceData && this.activeProductsPriceData.tierPrices) {\n                        return this.activeProductsPriceData.tierPrices.reduce((acc, tierPrice) => {\n                            const tierPriceCandidate = getOptionTierPrice(tierPrice, withTax);\n                            if (this.qty >= tierPrice.qty && tierPriceCandidate < acc) {\n                                return tierPriceCandidate;\n                            }\n                            return acc;\n                        }, this.activeProductsPriceData[withTax ? finalPriceInclTaxKey : finalPriceExclTaxKey].amount);\n\n                    } else {\n                        const key = withTax ? 'price_incl_tax' : 'price_excl_tax';\n                        return Object.values(this.initialTierPrices).reduce((acc, tierPrice) => {\n                            if (this.qty >= tierPrice.price_qty && tierPrice[key] < acc) {\n                                return tierPrice[key];\n                            }\n                            return acc;\n                        }, initialPrice);\n\n                    }\n                }\n\n                this.calculatedFinalPrice = findApplicableTierPrice(this.initialFinalPrice, true);\n                window.dispatchEvent(new CustomEvent(\"update-product-final-price\", {detail: this.calculatedFinalPrice}));\n\n                            },\n            calculatePriceLabelVisibility() {\n                this.showRegularPriceLabel =\n                    (this.calculatedFinalPrice === this.activeProductsPriceData[this.regularPriceKey].amount) &&\n                    this.activeProductsPriceData.isMinimalPrice;\n            },\n            calculateFinalPriceWithCustomOptions() {\n                const finalPrice = this.calculatedFinalPrice || this.initialFinalPrice;\n                this.calculatedFinalPriceWithCustomOptions = finalPrice + this.getCustomOptionPrice();\n                            },\n            getCustomOptionPrice() {\n                return calculateCustomOptionPrices(this.activeCustomOptions, this.customOptionPrices);\n            },\n                        getFormattedFinalPrice() {\n                return hyva.formatPrice(\n                    this.calculatedFinalPriceWithCustomOptions ||\n                    this.calculatedFinalPrice ||\n                    this.initialFinalPrice\n                )\n            },\n                        isPriceHidden() {\n                const finalPrice = this.calculatedFinalPriceWithCustomOptions ||\n                    this.calculatedFinalPrice ||\n                    this.initialFinalPrice;\n                return false && finalPrice === 0;\n            },\n            eventListeners: {\n                ['@update-prices-35872.window'](event) {\n                    this.activeProductsPriceData = event.detail;\n\n                    this.calculateFinalPrice();\n                    this.calculateFinalPriceWithCustomOptions();\n                    this.calculatePriceLabelVisibility();\n                },\n                ['@update-qty-35872.window'](event) {\n                    this.qty = event.detail;\n                    this.calculateFinalPrice();\n                    this.calculateFinalPriceWithCustomOptions();\n                },\n                ['@update-custom-option-active.window'](event) {\n                    this.updateCustomOptionActive(event.detail);\n                },\n                ['@update-custom-option-prices.window'](event) {\n                    this.updateCustomOptionPrices(event.detail);\n                },\n                            }\n        }\n    }\n</script>\n<script>var projectedNativeGallery=[{\"img\":\"https:\\/\\/sklep-kowalczyk.pl\\/media\\/catalog\\/product\\/cache\\/d24a34bded6d2df740ef66d66d2112c9\\/5\\/9\\/5900089617050.png\"},{\"full\":\"https:\\/\\/sklep-kowalczyk.pl\\/media\\/catalog\\/product\\/cache\\/74c1057f7991b4edb2bc7bdaa94de933\\/5\\/9\\/5900089617050.png\"},{\"img\":\"https:\\/\\/sklep-kowalczyk.pl\\/media\\/catalog\\/product\\/cache\\/d24a34bded6d2df740ef66d66d2112c9\\/5\\/9\\/5900089617050.png\"},{\"full\":\"https:\\/\\/sklep-kowalczyk.pl\\/media\\/catalog\\/product\\/cache\\/74c1057f7991b4edb2bc7bdaa94de933\\/5\\/9\\/5900089617050.png\"}];</script>"
+    },
+    {
+      "context": "quote:heavy",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts",
+      "method": "POST",
+      "body": {},
+      "status": 200,
+      "response": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "context": "quote:heavy",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/items",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": []
+    },
+    {
+      "context": "quote:heavy",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/items",
+      "method": "POST",
+      "body": {
+        "cartItem": {
+          "sku": "5900089617050",
+          "qty": 7,
+          "quote_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "status": 200,
+      "response": {
+        "item_id": 114109,
+        "sku": "5900089617050",
+        "qty": 7,
+        "name": "Ceresit CT 17 Grunt głęboko penetrujący bezrozpuszczalnikowy 5l (2003777)",
+        "price": 54.37,
+        "product_type": "simple",
+        "quote_id": "1"
+      }
+    },
+    {
+      "context": "quote:heavy",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/items",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": [
+        {
+          "item_id": 114109,
+          "sku": "5900089617050",
+          "qty": 7,
+          "name": "Ceresit CT 17 Grunt głęboko penetrujący bezrozpuszczalnikowy 5l (2003777)",
+          "price": 54.37,
+          "product_type": "simple",
+          "quote_id": "1"
+        }
+      ]
+    },
+    {
+      "context": "quote:heavy",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/totals",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": {
+        "grand_total": 468.16,
+        "base_grand_total": 468.16,
+        "subtotal": 380.59,
+        "base_subtotal": 380.59,
+        "discount_amount": 0,
+        "base_discount_amount": 0,
+        "subtotal_with_discount": 380.59,
+        "base_subtotal_with_discount": 380.59,
+        "shipping_amount": 0,
+        "base_shipping_amount": 0,
+        "shipping_discount_amount": 0,
+        "base_shipping_discount_amount": 0,
+        "tax_amount": 87.57,
+        "base_tax_amount": 87.57,
+        "weee_tax_applied_amount": null,
+        "shipping_tax_amount": 0,
+        "base_shipping_tax_amount": 0,
+        "subtotal_incl_tax": 468.16,
+        "shipping_incl_tax": 0,
+        "base_shipping_incl_tax": 0,
+        "base_currency_code": "PLN",
+        "quote_currency_code": "PLN",
+        "items_qty": 7,
+        "items": [
+          {
+            "item_id": 114109,
+            "price": 54.37,
+            "base_price": 54.37,
+            "qty": 7,
+            "row_total": 380.59,
+            "base_row_total": 380.59,
+            "row_total_with_discount": 0,
+            "tax_amount": 87.57,
+            "base_tax_amount": 87.57,
+            "tax_percent": 23,
+            "discount_amount": 0,
+            "base_discount_amount": 0,
+            "discount_percent": 0,
+            "price_incl_tax": 66.88,
+            "base_price_incl_tax": 66.88,
+            "row_total_incl_tax": 468.16,
+            "base_row_total_incl_tax": 468.16,
+            "options": "[]",
+            "weee_tax_applied_amount": null,
+            "weee_tax_applied": null,
+            "name": "Ceresit CT 17 Grunt głęboko penetrujący bezrozpuszczalnikowy 5l (2003777)"
+          }
+        ],
+        "total_segments": [
+          {
+            "code": "subtotal",
+            "title": "Suma częściowa",
+            "value": 468.16
+          },
+          {
+            "code": "shipping",
+            "title": "Wysyłka i obsługa",
+            "value": 0
+          },
+          {
+            "code": "tax",
+            "title": "Podatek",
+            "value": 87.57,
+            "extension_attributes": {
+              "tax_grandtotal_details": [
+                {
+                  "amount": 87.57,
+                  "rates": [
+                    {
+                      "percent": "23",
+                      "title": "VAT_23"
+                    }
+                  ],
+                  "group_id": 1
+                }
+              ]
+            }
+          },
+          {
+            "code": "grand_total",
+            "title": "Łącznie",
+            "value": 468.16,
+            "area": "footer"
+          }
+        ]
+      }
+    },
+    {
+      "context": "quote:heavy",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/payment-methods",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": [
+        {
+          "code": "checkmo",
+          "title": "Przedpłata (przelew tradycyjny)"
+        },
+        {
+          "code": "purchaseorder",
+          "title": "Płatność przy odbiorze"
+        },
+        {
+          "code": "cashondelivery",
+          "title": "Zapłać po wycenie transportu"
+        },
+        {
+          "code": "axepta_paywall",
+          "title": "Axepta"
+        },
+        {
+          "code": "payu_gateway",
+          "title": "PayU"
+        },
+        {
+          "code": "payu_gateway_card",
+          "title": "PayU"
+        }
+      ]
+    },
+    {
+      "context": "quote:heavy",
+      "origin": "https://sklep-kowalczyk.pl",
+      "path": "/rest/V1/guest-carts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/estimate-shipping-methods",
+      "method": "POST",
+      "body": {
+        "address": {
+          "country_id": "PL",
+          "postcode": "30-001"
+        }
+      },
+      "status": 200,
+      "response": [
+        {
+          "carrier_code": "freeshipping",
+          "method_code": "freeshipping",
+          "carrier_title": "Odbiór osobisty",
+          "method_title": "Odbiór osobisty",
+          "amount": 0,
+          "base_amount": 0,
+          "available": true,
+          "error_message": "",
+          "price_excl_tax": 0,
+          "price_incl_tax": 0
+        },
+        {
+          "carrier_code": "kurier",
+          "method_code": "kurier",
+          "carrier_title": "Wycena",
+          "method_title": "Usługa transportowa",
+          "amount": 0,
+          "base_amount": 0,
+          "available": true,
+          "error_message": "",
+          "price_excl_tax": 0,
+          "price_incl_tax": 0
+        }
+      ]
+    }
+  ]
+}

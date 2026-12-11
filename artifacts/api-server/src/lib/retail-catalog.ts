@@ -1,4 +1,6 @@
 import {BRUSH_SOURCES} from './brush-sources';
+import {BAT_SOURCES} from './bat-sources';
+import {ARSEN_SOURCES} from './arsen-source';
 import {HAND_TOOL_SOURCES} from './hand-tool-sources';
 import {CERESIT_VIVA_SOURCES} from './ceresit-viva';
 import {RIGIPS_CORNER_SOURCES} from './rigips-corners';
@@ -10,7 +12,7 @@ import {TOPBODEN_UNDERLAY_SOURCES} from './topboden-underlays';
 import {DECOWANT_SOURCES} from './decowant-supplies';
 import {ATLAS_WODER_E_SOURCES} from './atlas-woder-packs';
 import type { RetailSource } from './retail-pages';
-import {CERESIT_PRIMER_SOURCES} from './ceresit-primers';
+import {CERESIT_PRIMER_SOURCES,KOWALCZYK_PRIMER_SOURCES,SEWERA_PRIMER_SOURCES} from './ceresit-primers';
 import {ELMAS_SOURCES} from './elmas-source';
 import {AKS_CABLE_SOURCES} from './aks-cables';
 import {DEKORK_SOURCES} from './dekork';
@@ -36,6 +38,8 @@ export const RETAIL_SOURCES: readonly RetailSource[] = [
   ...CERESIT_VIVA_SOURCES,
   ...RIGIPS_CORNER_SOURCES,
   ...HIPPER_PAINT_SOURCES,
+  ...BAT_SOURCES,
+  ...ARSEN_SOURCES,
   ...KOWALCZYK_PLASTER_SOURCES,
   ...FUGI_SOURCES,
   ...ALNAR_SOURCES,
@@ -836,7 +840,7 @@ export const RETAIL_SOURCES: readonly RetailSource[] = [
     "format": "sewera",
     "url": "https://sklep.sewera.pl/soudal-akryl-bialy-280ml-p10680"
   },
-  // source: https://www.unimet.pl/uszczelniacze-58/259045-uszczelniacz-hybrydowy-fix-all-high-tack-bialy-290ml-5411183045620.html
+  // source: https://www.unimet.pl/uszczelniacze-59/259045-uszczelniacz-hybrydowy-fix-all-high-tack-bialy-290ml-5411183045620.html
   {
     "id": "unimet-fixall-290ml",
     "ean": "5411183045620",
@@ -847,7 +851,7 @@ export const RETAIL_SOURCES: readonly RetailSource[] = [
     "unit": "ml",
     "store": "Unimet",
     "format": "unimet",
-    "url": "https://www.unimet.pl/uszczelniacze-58/259045-uszczelniacz-hybrydowy-fix-all-high-tack-bialy-290ml-5411183045620.html"
+    "url": "https://www.unimet.pl/uszczelniacze-59/259045-uszczelniacz-hybrydowy-fix-all-high-tack-bialy-290ml-5411183045620.html"
   },
   // source: https://www.unimet.pl/pozostale-18/3744291-zestaw-przylaczeniowo-mocujacy-wc-5901095514395.html
   {
@@ -1275,7 +1279,9 @@ export const RETAIL_SOURCES: readonly RetailSource[] = [
   // source: https://hipper.pl/metylan-plyn-do-usuwania-tapet-0-5-l-956213124
   {"id":"hipper-metylan-remover-500ml","ean":"9000100222969","name":"Metylan Płyn do usuwania tapet 0,5 l","brand":"Metylan","category":"wallpaper-remover","packageSize":500,"unit":"ml","store":"HIPPER","format":"certusoft","productId":956213124,"retailerUnitId":956370273,"apiPurchaseUnit":"szt","variant":["0,5 l"],"url":"https://hipper.pl/metylan-plyn-do-usuwania-tapet-0-5-l-956213124","imageUrl":"https://hipper.pl/api/attachment/get/C3095A86-0FCB-46FF-A52A-63855FB53DDB/ImageIdent/csPhotos|PhotoMed|2948D411-51EF-432E-69FC-B6D536F816EC|2/Metylan%20P%C5%82yn%20do%20usuwania%20tapet%200,5%20l.webp","pickupRequiresConfirmation":true},
   // source: https://www.mensura.pl/zestaw-do-ukladania-paneli-wolfcraft-6931000
-  {"id":"mensura-wolfcraft-6931000-kit","ean":"4006885693104","name":"WOLFCRAFT Zestaw do układania paneli podłogowych 22 el. 6931000","brand":"Wolfcraft","category":"laminate-installation-kit","packageSize":1,"unit":"szt","store":"Mensura","format":"shoper-api","productId":17167,"retailerSku":"WF6931000","apiPurchaseUnit":"szt","variant":["6931000"],"packageDescription":"20 x kliny dylatacyjne","url":"https://www.mensura.pl/zestaw-do-ukladania-paneli-wolfcraft-6931000","imageUrl":"https://www.mensura.pl/environment/cache/images/productGfx_102546_0_0/Zestaw-do-ukladania-paneli-22el.-Wolfcraft-6931000.jpg","pickupRequiresConfirmation":true},
+  // Reviewed 2026-12-11: the primary card and native API now use WF6931000_.
+  // Model 6931000, EAN, product/stock IDs and all 22 kit parts are unchanged.
+  {"id":"mensura-wolfcraft-6931000-kit","ean":"4006885693104","name":"WOLFCRAFT Zestaw do układania paneli podłogowych 22 el. 6931000","brand":"Wolfcraft","category":"laminate-installation-kit","packageSize":1,"unit":"szt","store":"Mensura","format":"shoper-api","productId":17167,"retailerSku":"WF6931000_","apiPurchaseUnit":"szt","variant":["6931000"],"packageDescription":"20 x kliny dylatacyjne","url":"https://www.mensura.pl/zestaw-do-ukladania-paneli-wolfcraft-6931000","imageUrl":"https://www.mensura.pl/environment/cache/images/productGfx_102546_0_0/Zestaw-do-ukladania-paneli-22el.-Wolfcraft-6931000.jpg","pickupRequiresConfirmation":true},
   // source: https://liderzycen.pl/pl/p/Tasma-aluminiowa-do-laczenia-podkladow-Arbiton-Izo-Floor-Tape-25-m/31334
   {"id":"liderzy-arbiton-izo-floor-tape-25m","ean":"5905167698778","name":"Taśma aluminiowa do łączenia podkładów Arbiton Izo Floor Tape 25 m","brand":"Arbiton","category":"underlay-joint-tape","packageSize":25,"unit":"m","store":"LiderzyCen","format":"shoper-api","productId":31334,"retailerSku":"ctma_5905167698778","apiPurchaseUnit":"szt.","variant":["25 m"],"packageDescription":"Wymiary produktu: dł. 25 m","url":"https://liderzycen.pl/pl/p/Tasma-aluminiowa-do-laczenia-podkladow-Arbiton-Izo-Floor-Tape-25-m/31334","imageUrl":"https://liderzycen.pl/environment/cache/images/productGfx_51949_500_500/7eb856643e33613605516b295006cacd.jpg","pickupRequiresConfirmation":true},
   // source: https://ebardo.pl/pl/p/Folia-paroizolacyjna-Conpar-0%2C2mm-2mx50m/86
@@ -1447,6 +1453,8 @@ export const RETAIL_SOURCES: readonly RetailSource[] = [
   ...ETAK_SOURCES,
   ...KNAUF_PLASTER_SOURCES,
   ...CERESIT_PRIMER_SOURCES,
+  ...SEWERA_PRIMER_SOURCES,
+  ...KOWALCZYK_PRIMER_SOURCES,
   ...ELMAS_SOURCES,
 ];
 

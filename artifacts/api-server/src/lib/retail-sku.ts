@@ -31,6 +31,15 @@ export function isReviewedSkuSource(source: RetailSource): boolean {
  * merchant card or branch must be reviewed before checkout uses it. */
 export function isReviewedSeweraDispatchSource(source: RetailSource): boolean {
   if (isReviewedSkuSource(source)) return true;
+  // The actual branch card and cart are rechecked for every quote.
+  // source: https://sklep.sewera.pl/grunt-gleboko-penetrujacy-ct17-transparent-10l-ceresit-p19739
+  if (source.id === 'sewera-ceresit-ct17-transparent-10l') return source.ean === '5900089218677'
+    && source.skuIdentity === undefined && source.store === 'Sewera' && source.format === 'sewera' && source.retailUnit === 'SZT'
+    && source.url === 'https://sklep.sewera.pl/grunt-gleboko-penetrujacy-ct17-transparent-10l-ceresit-p19739'
+    && source.name === 'Grunt głęboko penetrujący CT17 Transparent 10l Ceresit'
+    && source.brand === 'Ceresit' && source.category === 'primer' && source.packageSize === 10 && source.unit === 'l'
+    && source.variant?.join('|') === '10l' && (source.purchaseMultiple ?? 1) === 1 && (source.minimumPackages ?? 1) === 1
+    && source.dispatchDepartment?.id === '4' && source.dispatchDepartment.name === 'Tarnowskie Góry';
   // Native branch cards on 2026-10-31: 6 buckets in Tarnowskie Góry;
   // Katowice/Sosnowiec/Gliwice had none. Retail SZT is one sealed 4 kg bucket.
   // source: https://sklep.sewera.pl/klej-do-wykladzin-osakryl-uniwersalny-4kg-tytan-p21233

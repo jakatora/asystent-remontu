@@ -27,7 +27,7 @@ function reviewedLines(order:DeliveredStoreBasket){
   return lines;
 }
 
-/** Only the two reviewed complete-roll products. A confirmed quote from this
+/** Only the reviewed complete-roll products. A confirmed quote from this
  * calculator covers country PL and has no postcode input. Other merchants and
  * unreviewed/altered baskets cannot use its national cache identity.
  * source: https://sklep-elmas.pl/api/public/order/form */

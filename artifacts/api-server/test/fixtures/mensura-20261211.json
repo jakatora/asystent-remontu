@@ -1,0 +1,401 @@
+{
+  "checkedAt": "2026-12-11T18:15:30.199Z",
+  "sourceId": "mensura-wolfcraft-6931000-kit",
+  "sourceUrl": "https://www.mensura.pl/zestaw-do-ukladania-paneli-wolfcraft-6931000",
+  "scope": "Public product and anonymous basket price/fulfilment fields only; no session, customer or checkout fields.",
+  "product": {
+    "id": 17167,
+    "name": "WOLFCRAFT Zestaw do układania paneli podłogowych 22 el. 6931000",
+    "can_buy": true,
+    "ean": "4006885693104",
+    "code": "WF6931000_",
+    "package": "0",
+    "unit": {
+      "name": "szt",
+      "floating_point": false
+    },
+    "stockId": 19590,
+    "url": "https://www.mensura.pl/zestaw-do-ukladania-paneli-wolfcraft-6931000",
+    "availability": {
+      "name": "W magazynie"
+    },
+    "price": {
+      "gross": {
+        "base": "97,35 zł",
+        "base_float": 97.35,
+        "promo": "52,20 zł",
+        "promo_float": 52.2,
+        "final": "52,20 zł",
+        "final_float": 52.2,
+        "historical_lowest_price": "52,20 zł",
+        "historical_lowest_price_float": 52.2
+      },
+      "net": {
+        "base": "79,15 zł",
+        "base_float": 79.15,
+        "promo": "42,44 zł",
+        "promo_float": 42.44,
+        "final": "42,44 zł",
+        "final_float": 42.44,
+        "historical_lowest_price": "42,44 zł",
+        "historical_lowest_price_float": 42.44
+      }
+    },
+    "weight": {
+      "weight_float": 1,
+      "weight": "1 kg"
+    },
+    "producer": {
+      "name": "Wolfcraft",
+      "id": 112,
+      "img": "https://www.mensura.pl/userdata/public/producers/112.jpg"
+    },
+    "description": "<h2><span style=\"font-family: arial, helvetica, sans-serif; font-size: 12pt;\">Opis zestawu do układania paneli Wolfcraft</span></h2>\r\n<p style=\"text-align: justify;\"><span style=\"font-family: arial, helvetica, sans-serif; font-size: 12pt;\">Ten przystępny cenowo zestaw to praktyczne i niezbędne narzędzia do montażu paneli laminowanych, podłóg korkowych oraz parkietu. W skład zestawu wchodzi drewniany dobijak, łyżka dociągająca oraz kliny dystansowe, które ułatwiają precyzyjne układanie paneli lub parkietu, zapewniając gładką, jednolitą powierzchnię bez widocznych łączeń. Dobijak ma specjalnie zaprojektowany profil wzdłużny, który chroni pióro i wpust paneli przed uszkodzeniem podczas ich montażu, niezależnie od grubości. Łyżka dociągająca świetnie sprawdza się przy układaniu paneli wzdłuż ścian, pozwalając na precyzyjne wykończenie podłogi przy krawędziach pomieszczenia i wsunięcie paneli pod futrynę drzwi. Zestaw uzupełnia 20 plastikowych klinów dystansowych do tworzenia szczelin dylatacyjnych. Dzięki temu zestawowi, możemy bez problemu przystąpić do każdego projektu związanego z układaniem podłóg.</span></p>\r\n<h2><span style=\"font-family: arial, helvetica, sans-serif; font-size: 12pt;\">Dane techniczne</span></h2>\r\n<ul>\r\n<li><span style=\"font-family: arial, helvetica, sans-serif; font-size: 12pt;\"><strong>Liczba elementów z zestawie</strong>: 22</span></li>\r\n<li><span style=\"font-family: arial, helvetica, sans-serif; font-size: 12pt;\">1 x łyżka dociągająca</span></li>\r\n<li><span style=\"font-family: arial, helvetica, sans-serif; font-size: 12pt;\">1 x dobijak drewniany</span></li>\r\n<li><span style=\"font-family: arial, helvetica, sans-serif; font-size: 12pt;\">20 x kliny dylatacyjne (tworzywo sztuczne)</span></li>\r\n</ul>\r\n<h2><span style=\"font-family: arial, helvetica, sans-serif; font-size: 12pt;\">W dostawie</span></h2>\r\n<ul>\r\n<li><span style=\"font-family: arial, helvetica, sans-serif; font-size: 12pt;\">Zestaw do układania paneli 22el. Wolfcraft 6931000</span></li>\r\n</ul>"
+  },
+  "cart": {
+    "shippings": [
+      {
+        "shipping_id": 46,
+        "selected": false,
+        "title": "ORLEN Paczka",
+        "description": "",
+        "cost": "0,00 zł",
+        "cost_float": 0,
+        "engine": "",
+        "payments": [
+          {
+            "payment_id": 2
+          },
+          {
+            "payment_id": 15
+          },
+          {
+            "payment_id": 23
+          },
+          {
+            "payment_id": 25
+          }
+        ],
+        "countries": [
+          {
+            "id": 179,
+            "cost": "0,00 zł",
+            "cost_float": 0
+          }
+        ]
+      },
+      {
+        "shipping_id": 29,
+        "selected": false,
+        "title": "InPost Paczkomaty 24/7",
+        "description": "Przewidywany czas dostawy: 1 dzień roboczy",
+        "cost": "15,00 zł",
+        "cost_float": 15,
+        "engine": "inpost",
+        "payments": [
+          {
+            "payment_id": 2
+          },
+          {
+            "payment_id": 3,
+            "additional_cost": "5,00 zł",
+            "additional_cost_float": 5
+          },
+          {
+            "payment_id": 15
+          },
+          {
+            "payment_id": 23
+          },
+          {
+            "payment_id": 25
+          }
+        ],
+        "countries": [
+          {
+            "id": 179,
+            "cost": "15,00 zł",
+            "cost_float": 15
+          }
+        ]
+      },
+      {
+        "shipping_id": 40,
+        "selected": false,
+        "title": "DPD Pick-up",
+        "description": "Automaty paczkowe DPD Pickup",
+        "cost": "10,90 zł",
+        "cost_float": 10.9,
+        "engine": "",
+        "payments": [
+          {
+            "payment_id": 2
+          },
+          {
+            "payment_id": 15
+          },
+          {
+            "payment_id": 23
+          },
+          {
+            "payment_id": 25
+          }
+        ],
+        "countries": [
+          {
+            "id": 179,
+            "cost": "10,90 zł",
+            "cost_float": 10.9
+          }
+        ]
+      },
+      {
+        "shipping_id": 39,
+        "selected": false,
+        "title": "Punkt odbioru GLS",
+        "description": "Kurier GLS punkty",
+        "cost": "10,90 zł",
+        "cost_float": 10.9,
+        "engine": "",
+        "payments": [
+          {
+            "payment_id": 2
+          },
+          {
+            "payment_id": 15
+          },
+          {
+            "payment_id": 23
+          },
+          {
+            "payment_id": 25
+          }
+        ],
+        "countries": [
+          {
+            "id": 179,
+            "cost": "10,90 zł",
+            "cost_float": 10.9
+          }
+        ]
+      },
+      {
+        "shipping_id": 41,
+        "selected": false,
+        "title": "Odbiór w punkcie DHL",
+        "description": "",
+        "cost": "12,00 zł",
+        "cost_float": 12,
+        "engine": "",
+        "payments": [
+          {
+            "payment_id": 2
+          },
+          {
+            "payment_id": 15
+          },
+          {
+            "payment_id": 23
+          },
+          {
+            "payment_id": 25
+          }
+        ],
+        "countries": [
+          {
+            "id": 179,
+            "cost": "12,00 zł",
+            "cost_float": 12
+          }
+        ]
+      },
+      {
+        "shipping_id": 38,
+        "selected": true,
+        "title": "Kurier GLS",
+        "description": "",
+        "cost": "13,99 zł",
+        "cost_float": 13.99,
+        "engine": "",
+        "payments": [
+          {
+            "payment_id": 2
+          },
+          {
+            "payment_id": 3,
+            "additional_cost": "7,00 zł",
+            "additional_cost_float": 7
+          },
+          {
+            "payment_id": 15
+          },
+          {
+            "payment_id": 23
+          },
+          {
+            "payment_id": 25
+          }
+        ],
+        "countries": [
+          {
+            "id": 179,
+            "cost": "13,99 zł",
+            "cost_float": 13.99
+          }
+        ]
+      },
+      {
+        "shipping_id": 4,
+        "selected": false,
+        "title": "Kurier DPD",
+        "description": "",
+        "cost": "24,99 zł",
+        "cost_float": 24.99,
+        "engine": "",
+        "payments": [
+          {
+            "payment_id": 2
+          },
+          {
+            "payment_id": 3,
+            "additional_cost": "5,00 zł",
+            "additional_cost_float": 5
+          },
+          {
+            "payment_id": 15
+          },
+          {
+            "payment_id": 23
+          },
+          {
+            "payment_id": 25
+          }
+        ],
+        "countries": [
+          {
+            "id": 179,
+            "cost": "24,99 zł",
+            "cost_float": 24.99
+          }
+        ]
+      },
+      {
+        "shipping_id": 1,
+        "selected": false,
+        "title": "Odbiór osobisty",
+        "description": "",
+        "cost": "0,00 zł",
+        "cost_float": 0,
+        "engine": "personal",
+        "payments": [
+          {
+            "payment_id": 1
+          },
+          {
+            "payment_id": 2
+          },
+          {
+            "payment_id": 15
+          },
+          {
+            "payment_id": 23
+          },
+          {
+            "payment_id": 25
+          }
+        ],
+        "countries": [
+          {
+            "id": 179,
+            "cost": "0,00 zł",
+            "cost_float": 0
+          }
+        ]
+      }
+    ],
+    "payments": [
+      {
+        "payment_id": 23,
+        "selected": true,
+        "name": "external",
+        "title": "LeaseLink",
+        "description": "(finansowanie dla firm)"
+      },
+      {
+        "payment_id": 15,
+        "selected": false,
+        "name": "onlinePayment",
+        "title": "Autopay",
+        "description": ""
+      },
+      {
+        "payment_id": 1,
+        "selected": false,
+        "name": "cash",
+        "title": "Gotówka",
+        "description": ""
+      },
+      {
+        "payment_id": 3,
+        "selected": false,
+        "name": "cod",
+        "title": "Pobranie",
+        "description": "(płatność gotówką u kuriera)"
+      },
+      {
+        "payment_id": 2,
+        "selected": false,
+        "name": "transfer",
+        "title": "Przelew ",
+        "description": "(przedpłata na konto)"
+      },
+      {
+        "payment_id": 25,
+        "selected": false,
+        "name": "external",
+        "title": "PayPo",
+        "description": ""
+      }
+    ],
+    "countries": [
+      {
+        "id": 179,
+        "name": "Polska",
+        "selected": true
+      }
+    ],
+    "basket": {
+      "count": 1,
+      "sum": "66,19 zł",
+      "sum_float": 66.19,
+      "sum_products": "52,20 zł",
+      "sum_products_float": 52.2,
+      "sum_no_shipping": "52,20 zł",
+      "sum_no_shipping_float": 52.2,
+      "loyalty_points": 0
+    },
+    "_flash_messenger": {
+      "error": [],
+      "warning": [],
+      "info": [],
+      "success": []
+    },
+    "products": [
+      {
+        "stock_id": 19590,
+        "product_id": 17167,
+        "name": "WOLFCRAFT Zestaw do układania paneli podłogowych 22 el. 6931000",
+        "quantity": 1,
+        "unit": {
+          "name": "szt",
+          "floating_point": false
+        },
+        "price_float": 52.2,
+        "price": "52,20 zł",
+        "sum_float": 52.2,
+        "sum": "52,20 zł",
+        "url": "https://www.mensura.pl/zestaw-do-ukladania-paneli-wolfcraft-6931000"
+      }
+    ]
+  }
+}

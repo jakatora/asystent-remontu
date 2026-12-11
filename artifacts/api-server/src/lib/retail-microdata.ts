@@ -53,7 +53,7 @@ export function readRetailMicrodata(html: string, format: 'sewera' | 'realbud' |
   }).filter((value): value is string => Boolean(value));
   const image = images[0] ? new URL(decodeURIComponent(images[0]), url).href : null;
   if (format === 'unimet') {
-    // source: https://www.unimet.pl/uszczelniacze-58/259045-uszczelniacz-hybrydowy-fix-all-high-tack-bialy-290ml-5411183045620.html
+    // source: https://www.unimet.pl/uszczelniacze-59/259045-uszczelniacz-hybrydowy-fix-all-high-tack-bialy-290ml-5411183045620.html
     const visible = text(one(elements(offer, a => a.itemprop === 'price'), 'retailer_gross_price_not_confirmed'));
     const grossLabel = text(one(elements(product, a => a.class === 'tax-shipping-delivery-label'), 'retailer_gross_price_not_confirmed'));
     if (grossLabel !== 'SZT Brutto' || Number(visible.replace(/\s|zł/g,'').replace(',','.')) !== Number(price)) throw Error('retailer_gross_price_mismatch');

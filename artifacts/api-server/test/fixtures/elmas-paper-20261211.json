@@ -1,0 +1,4877 @@
+{
+  "capturedAt": "2026-12-11T20:27:31.597Z",
+  "scope": "Actual Elmas anonymous primary cards, native products and national PL courier calculator, no order/contact submission; only consumed HTML sections retained.",
+  "observations": [
+    {
+      "sourceId": "elmas-norgips-paper-50x75",
+      "ean": "5907651699933",
+      "name": "Taśma spoinowa papierowa NORGIPS 50x75mb g-k",
+      "stockPackages": 40,
+      "imageUrl": "https://sklep-elmas.pl/upload/b8fe9ebe4a529f14e90fb4a85db1.jpg",
+      "priceGrosze": 2900,
+      "currency": "PLN",
+      "availability": "in_stock",
+      "observedAt": "2026-12-11T20:27:30.500Z",
+      "sourceUrl": "https://sklep-elmas.pl/p/tasma-spoinowa-papierowa-norgips-50x75mb-g-k",
+      "evidenceSha256": "1f023b43178554345e084766797e56c6dbf7203273fdb76cdd630f89e1a6f42b",
+      "validUntil": null
+    },
+    {
+      "sourceId": "elmas-norgips-acoustic-50x30",
+      "ean": "5907651698004",
+      "name": "TAŚMA AKUSTYCZNA SAMOPRZYLEPNA Z KLEJEM 50x3x30",
+      "stockPackages": 173,
+      "imageUrl": "https://sklep-elmas.pl/upload/6b89e6014d62a9e7cb888fdfa8ba.jpg",
+      "priceGrosze": 2289,
+      "currency": "PLN",
+      "availability": "in_stock",
+      "observedAt": "2026-12-11T20:27:30.587Z",
+      "sourceUrl": "https://sklep-elmas.pl/p/tasma-akustyczna-samoprzylepna-z-klejem-50x3x30",
+      "evidenceSha256": "57c5e7c2088224034da3ad81a5319cea26420077568f4bbffe36bbe038b1b864",
+      "validUntil": null
+    },
+    {
+      "sourceId": "elmas-norgips-acoustic-75x30",
+      "ean": "5907651698011",
+      "name": "Taśma akustyczna Norgips 75 mm x 3 mm x 30 m",
+      "stockPackages": 7,
+      "imageUrl": "https://sklep-elmas.pl/upload/2890a51b478292855b3e5e15866f.jpg",
+      "priceGrosze": 3200,
+      "currency": "PLN",
+      "availability": "in_stock",
+      "observedAt": "2026-12-11T20:27:30.654Z",
+      "sourceUrl": "https://sklep-elmas.pl/p/tasma-akustyczna-norgips-3-mm-x-0075-m",
+      "evidenceSha256": "80a96c1c5065a704b6992ab3ada9ef24b0ff93de234bbc9b92b06010bb7ef48d",
+      "validUntil": null
+    }
+  ],
+  "results": [
+    {
+      "name": "paper:1",
+      "order": {
+        "store": "Elmas",
+        "materialsGrosze": 2900,
+        "deliveryGrosze": null,
+        "deliveryMinimumGrosze": 0,
+        "totalGrosze": null,
+        "source": "unknown",
+        "lines": [
+          {
+            "product": {
+              "id": "remont-5907651699933",
+              "name": "Taśma spoinowa papierowa NORGIPS 50x75mb g-k",
+              "imageUrl": "https://sklep-elmas.pl/upload/b8fe9ebe4a529f14e90fb4a85db1.jpg"
+            },
+            "unit": "m",
+            "packages": [
+              {
+                "offerId": "elmas-norgips-paper-50x75",
+                "store": "Elmas",
+                "url": "https://sklep-elmas.pl/p/tasma-spoinowa-papierowa-norgips-50x75mb-g-k",
+                "packageSize": 75,
+                "count": 1,
+                "unitPriceGrosze": 2900,
+                "lineCostGrosze": 2900
+              }
+            ]
+          }
+        ]
+      },
+      "result": {
+        "quote": {
+          "costGrosze": 5000,
+          "carrier": "InPost Kurier",
+          "payment": "Przelewy24",
+          "checkedAt": "2026-12-11T20:27:30.895Z",
+          "expiresAt": "2026-12-11T20:37:30.895Z",
+          "sourceUrl": "https://sklep-elmas.pl/order/form",
+          "basis": "retailer_basket_national",
+          "destinationScope": "PL",
+          "evidenceSha256": "190a492cffb3339f20f17023011c981b71360af5a6b23010471a9b25c6d23e7e"
+        }
+      }
+    },
+    {
+      "name": "paper:7",
+      "order": {
+        "store": "Elmas",
+        "materialsGrosze": 20300,
+        "deliveryGrosze": null,
+        "deliveryMinimumGrosze": 0,
+        "totalGrosze": null,
+        "source": "unknown",
+        "lines": [
+          {
+            "product": {
+              "id": "remont-5907651699933",
+              "name": "Taśma spoinowa papierowa NORGIPS 50x75mb g-k",
+              "imageUrl": "https://sklep-elmas.pl/upload/b8fe9ebe4a529f14e90fb4a85db1.jpg"
+            },
+            "unit": "m",
+            "packages": [
+              {
+                "offerId": "elmas-norgips-paper-50x75",
+                "store": "Elmas",
+                "url": "https://sklep-elmas.pl/p/tasma-spoinowa-papierowa-norgips-50x75mb-g-k",
+                "packageSize": 75,
+                "count": 7,
+                "unitPriceGrosze": 2900,
+                "lineCostGrosze": 20300
+              }
+            ]
+          }
+        ]
+      },
+      "result": {
+        "quote": {
+          "costGrosze": 0,
+          "carrier": "InPost Kurier",
+          "payment": "Przelewy24",
+          "checkedAt": "2026-12-11T20:27:31.094Z",
+          "expiresAt": "2026-12-11T20:37:31.094Z",
+          "sourceUrl": "https://sklep-elmas.pl/order/form",
+          "basis": "retailer_basket_national",
+          "destinationScope": "PL",
+          "evidenceSha256": "368bb4272583de0e3ed04a997b1df0bb75eeb6eb924621e1ee6e196aab1114db"
+        }
+      }
+    },
+    {
+      "name": "mixed:1+1+1",
+      "order": {
+        "store": "Elmas",
+        "materialsGrosze": 8389,
+        "deliveryGrosze": null,
+        "deliveryMinimumGrosze": 0,
+        "totalGrosze": null,
+        "source": "unknown",
+        "lines": [
+          {
+            "product": {
+              "id": "remont-5907651699933",
+              "name": "Taśma spoinowa papierowa NORGIPS 50x75mb g-k",
+              "imageUrl": "https://sklep-elmas.pl/upload/b8fe9ebe4a529f14e90fb4a85db1.jpg"
+            },
+            "unit": "m",
+            "packages": [
+              {
+                "offerId": "elmas-norgips-paper-50x75",
+                "store": "Elmas",
+                "url": "https://sklep-elmas.pl/p/tasma-spoinowa-papierowa-norgips-50x75mb-g-k",
+                "packageSize": 75,
+                "count": 1,
+                "unitPriceGrosze": 2900,
+                "lineCostGrosze": 2900
+              }
+            ]
+          },
+          {
+            "product": {
+              "id": "remont-5907651698004",
+              "name": "TAŚMA AKUSTYCZNA SAMOPRZYLEPNA Z KLEJEM 50x3x30",
+              "imageUrl": "https://sklep-elmas.pl/upload/6b89e6014d62a9e7cb888fdfa8ba.jpg"
+            },
+            "unit": "m",
+            "packages": [
+              {
+                "offerId": "elmas-norgips-acoustic-50x30",
+                "store": "Elmas",
+                "url": "https://sklep-elmas.pl/p/tasma-akustyczna-samoprzylepna-z-klejem-50x3x30",
+                "packageSize": 30,
+                "count": 1,
+                "unitPriceGrosze": 2289,
+                "lineCostGrosze": 2289
+              }
+            ]
+          },
+          {
+            "product": {
+              "id": "remont-5907651698011",
+              "name": "Taśma akustyczna Norgips 3 mm x 0,075 m",
+              "imageUrl": "https://sklep-elmas.pl/upload/2890a51b478292855b3e5e15866f.jpg"
+            },
+            "unit": "m",
+            "packages": [
+              {
+                "offerId": "elmas-norgips-acoustic-75x30",
+                "store": "Elmas",
+                "url": "https://sklep-elmas.pl/p/tasma-akustyczna-norgips-3-mm-x-0075-m",
+                "packageSize": 30,
+                "count": 1,
+                "unitPriceGrosze": 3200,
+                "lineCostGrosze": 3200
+              }
+            ]
+          }
+        ]
+      },
+      "result": {
+        "quote": {
+          "costGrosze": 5000,
+          "carrier": "InPost Kurier",
+          "payment": "Przelewy24",
+          "checkedAt": "2026-12-11T20:27:31.547Z",
+          "expiresAt": "2026-12-11T20:37:31.547Z",
+          "sourceUrl": "https://sklep-elmas.pl/order/form",
+          "basis": "retailer_basket_national",
+          "destinationScope": "PL",
+          "evidenceSha256": "43fb89c1a0120192a07bb6fa9ec974272f6636add113dac1a14971e6109e521e"
+        }
+      }
+    }
+  ],
+  "records": [
+    {
+      "context": "card:elmas-norgips-paper-50x75",
+      "url": "https://sklep-elmas.pl/p/tasma-spoinowa-papierowa-norgips-50x75mb-g-k",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": "<div id=\"sr-0\" class=\"product-conf  \" style=\"--mb: 8px; --mmb: 40px;\" data-p-id=\"6a69c663869b9bc4c79538f1\"><div class=\"categories\"><a href=\"/c/wszystkie-produkty\">Wszystkie Produkty</a><span>, </span><a href=\"/c/dom-i-ogrod\">Dom i Ogród</a><span>, </span><a href=\"/c/budownictwo-i-akcesoria\">Budownictwo i Akcesoria</a><span>, </span><a href=\"/c/sciany-i-elewacje\">Ściany i elewacje</a></div><h1 class=\"name\">Taśma spoinowa papierowa NORGIPS 50x75mb g-k</h1><div class=\"code\"><span>Kod produktu: </span>5907651699933</div><div class=\"producer\"><span>Producent: </span><a href=\"/m/undefined\">Norgips</a></div><div class=\"price\" v-scope=\"ProductPrice({store, tmpl: 'brutto'})\" @vue:mounted=\"mounted($el)\"><div class=\"discount hidden\"><span>29.00</span> PLN </div><div class=\"regular \" v-effect=\"store.productConf, store.modalProductConf, update()\"><span>29.00</span> PLN </div><div class=\"disclaimer hidden\">Najniższa cena z 30 dni poprzedzających obniżkę: <span></span> PLN  </div></div><div class=\"variants\" v-cloak v-scope=\"ProductVariantPicker({store, noneAttr: '5e70dce30acac12465cf0ee1', updateUrl: false})\" @vue:mounted=\"mounted($el)\"></div><div class=\"product-buttons\" v-cloak v-scope=\"ProductButton({store})\" @vue:mounted=\"mounted($el)\"></div></div>\n<div class=\"product-description editor borderless\" id=\"sb-0\"><p>TAŚMY ZBROJĄCE NA POŁĄCZENIA PŁYT GIPSOWO - KARTONOWYCH</p> <h1>Taśma papierowa 50 mm</h1> <p>Taśma papierowa do wzmacniania połączeń z płyt gipsowo-kartonowych</p> <p>Taśma papierowa NORGIPS wzmacniająca&nbsp;<b>do zbrojenia połączeń płyt gipsowo-kartonowych.</b></p> <p>Zastosowanie wewnątrz pomieszczeń do wzmocnienia połączeń płyt g-k w systemach suchej zabudowy. Polecana do wykonywania połączeń oryginalnych (podłużnych) jaki i ciętych (poprzecznych).</p> <p>Taśmę należy wtapiać we wcześniej naniesioną na połączenie płyt gk systemową konstrukcyjną masę szpachlową.</p> <p>Szerokość <b>50 mm</b></p> <p>Długość <b>75 m</b></p> <p><b>Zalety:</b></p> <p>- <b>Wzmacnia połączenia płyt g-k</b> i zapobiega tworzeniu się pęknięć.</p><p><b>Materiał:</b></p> <p>Celuloza</p> <p><b>Szerokość [mm]:</b></p> <p>50</p> <p><b>Kolor:</b></p> <p>Biała</p> <p><b>Temperatura montażu [°C]:</b></p> <p>5 do 40</p></div>\n<div class=\"product-conf\" v-if=\"product && showConf[product._id]\"><div class=\"variants\" v-scope=\"ProductVariantPicker({store, modal: true, noneAttr: '5e70dce30acac12465cf0ee1'})\" @vue:mounted=\"mounted($el)\"></div><div class=\"personalization\" v-if=\"product && product.personalization.length > 0\" v-scope=\"ProductPersonalization({store, modal: true})\" @vue:mounted=\"mounted($el)\"></div></div>\n<div class=\"product-conf\" v-if=\"showConf[comp._id]\"><div class=\"variants\" v-scope=\"ProductVariantPicker({store, modal: true, noneAttr: '5e70dce30acac12465cf0ee1', compId: comp._id})\" @vue:mounted=\"mounted($el)\"></div><div class=\"personalization\" v-if=\"comp.personalization.length > 0\" v-scope=\"ProductPersonalization({store, modal: true, compId: comp._id})\" @vue:mounted=\"mounted($el)\"></div></div>\n<script>__state__={\"product\":{\"_id\":\"6a69c663869b9bc4c79538f1\",\"name\":\"Taśma spoinowa papierowa NORGIPS 50x75mb g-k\",\"url\":\"/p/tasma-spoinowa-papierowa-norgips-50x75mb-g-k\",\"mainImage\":{\"url\":\"/upload/b8fe9ebe4a529f14e90fb4a85db1.jpg\",\"r\":0.7506,\"alt\":\"Taśma spoinowa papierowa NORGIPS 50x75mb g-k\",\"webp\":\"/upload/b8fe9ebe4a529f14e90fb4a85db1.webp\",\"id\":0},\"mainCategory\":{\"name\":\"Ściany i elewacje\",\"url\":\"/c/sciany-i-elewacje\",\"_id\":\"6a6ca22be75e1f7f3bd437a8\"},\"manufacturer\":{\"name\":\"Norgips\",\"url\":\"/m/undefined\"},\"images\":[{\"url\":\"/upload/b8fe9ebe4a529f14e90fb4a85db1.jpg\",\"r\":0.7506,\"alt\":\"Taśma spoinowa papierowa NORGIPS 50x75mb g-k\",\"webp\":\"/upload/b8fe9ebe4a529f14e90fb4a85db1.webp\",\"id\":0},{\"url\":\"/upload/a0b739d14269b5609b857fe13da4.jpg\",\"r\":0.8,\"alt\":\"Taśma spoinowa papierowa NORGIPS 50x75mb g-k\",\"webp\":\"/upload/a0b739d14269b5609b857fe13da4.webp\",\"id\":1}],\"videos\":{},\"price\":{\"brutto\":29,\"discountBrutto\":29,\"netto\":23.58,\"discount\":0,\"discountNetto\":23.58,\"old\":29,\"vat\":23,\"currency\":\"PLN\"},\"badges\":[],\"attributes\":[],\"personalization\":[],\"options\":{},\"variants\":[{\"hash\":\"5e70dce30acac12465cf0ee1;1\",\"count\":40,\"alert\":20,\"locked\":0,\"images\":[],\"price\":{\"brutto\":29,\"discountBrutto\":29,\"discount\":0,\"netto\":23.58,\"discountNetto\":23.58,\"old\":29}}],\"preorder\":false,\"defs\":{\"attrs\":{\"5e70dce30acac12465cf0ee1\":{\"type\":\"text\",\"productType\":\"list\",\"name\":\"none\",\"idx\":0,\"values\":{\"1\":{\"text\":\"none\",\"image\":false,\"idx\":0}}}}}}}</script>\n<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Strona główna\",\"item\":\"https://sklep-elmas.pl/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Wszystkie Produkty\",\"item\":\"https://sklep-elmas.pl/c/wszystkie-produkty\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Dom i Ogród\",\"item\":\"https://sklep-elmas.pl/c/dom-i-ogrod\"},{\"@type\":\"ListItem\",\"position\":4,\"name\":\"Budownictwo i Akcesoria\",\"item\":\"https://sklep-elmas.pl/c/budownictwo-i-akcesoria\"},{\"@type\":\"ListItem\",\"position\":5,\"name\":\"Ściany i elewacje\",\"item\":\"https://sklep-elmas.pl/c/sciany-i-elewacje\"},{\"@type\":\"ListItem\",\"position\":6,\"name\":\"Taśma spoinowa papierowa NORGIPS 50x75mb g-k\",\"item\":\"https://sklep-elmas.pl/p/tasma-spoinowa-papierowa-norgips-50x75mb-g-k\"}]},{\"@type\":\"Product\",\"name\":\"Taśma spoinowa papierowa NORGIPS 50x75mb g-k\",\"description\":\"\",\"offers\":{\"@type\":\"Offer\",\"price\":29,\"priceCurrency\":\"PLN\",\"availability\":\"InStock\",\"itemCondition\":\"NewCondition\",\"url\":\"https://sklep-elmas.pl/p/tasma-spoinowa-papierowa-norgips-50x75mb-g-k\"},\"image\":\"https://sklep-elmas.pl/upload/b8fe9ebe4a529f14e90fb4a85db1.jpg\",\"brand\":{\"@type\":\"Brand\",\"name\":\"Norgips\"}}]}</script>"
+    },
+    {
+      "context": "card:elmas-norgips-acoustic-50x30",
+      "url": "https://sklep-elmas.pl/p/tasma-akustyczna-samoprzylepna-z-klejem-50x3x30",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": "<div id=\"sr-0\" class=\"product-conf  \" style=\"--mb: 8px; --mmb: 40px;\" data-p-id=\"6a69c6cc869b9bc4c7953c25\"><div class=\"categories\"><a href=\"/c/wszystkie-produkty\">Wszystkie Produkty</a><span>, </span><a href=\"/c/dom-i-ogrod\">Dom i Ogród</a><span>, </span><a href=\"/c/budownictwo-i-akcesoria\">Budownictwo i Akcesoria</a><span>, </span><a href=\"/c/sprzet-i-akcesoria-budowlane\">Sprzęt i akcesoria budowlane</a><span>, </span><a href=\"/c/tasmy-montazowe\">Taśmy montażowe</a></div><h1 class=\"name\">TAŚMA AKUSTYCZNA SAMOPRZYLEPNA Z KLEJEM 50x3x30</h1><div class=\"code\"><span>Kod produktu: </span>5907651698004</div><div class=\"producer\"><span>Producent: </span><a href=\"/m/undefined\">Norgips</a></div><div class=\"product-attributes\"><div data-id=\"6a69ca5e869b9bc4c7953c50\">Długość: <span>0.05</span></div><div data-id=\"6a69ca5e869b9bc4c7953c2f\">Rodzaj: <span>inny</span></div><div data-id=\"6a69ca5e869b9bc4c7953c91\">Szerokość: <span>1</span></div></div><div class=\"price\" v-scope=\"ProductPrice({store, tmpl: 'brutto'})\" @vue:mounted=\"mounted($el)\"><div class=\"discount hidden\"><span>22.89</span> PLN </div><div class=\"regular \" v-effect=\"store.productConf, store.modalProductConf, update()\"><span>22.89</span> PLN </div><div class=\"disclaimer hidden\">Najniższa cena z 30 dni poprzedzających obniżkę: <span></span> PLN  </div></div><div class=\"variants\" v-cloak v-scope=\"ProductVariantPicker({store, noneAttr: '5e70dce30acac12465cf0ee1', updateUrl: false})\" @vue:mounted=\"mounted($el)\"></div><div class=\"product-buttons\" v-cloak v-scope=\"ProductButton({store})\" @vue:mounted=\"mounted($el)\"></div></div>\n<div class=\"product-description editor borderless\" id=\"sb-0\"><h1>Samoprzylepna TAŚMA USZCZELNIAJĄCA NORGIPS 50mm x 3mm x 30m</h1><h2>Opis produktu:</h2><p>Taśmy uszczelniające (akustyczne) o szerokości dostosowanej do profili UD 30, CW i UW 50, CW i UW 75 oraz CW i UW 100. Wykorzystywane szczególnie w przegrodach, którym stawiane są wymogi akustyczne. Taśmy mogą służyć również do mocowania wieszaków ES lub kapeluszowych.</p><p>Stosowana jest w celu zwiększenia izolacyjności akustycznej ścian działowych i osłonowych z płyt gipsowo-kartonowych.</p><p>Uszczelnia połączenia ognioochronnych przegród budowlanych (ściany działowe i osłonowe) stykających się z istniejącymi elementami budynku.</p><p>Taśmę uszczelniającą przykleja się do profili UW orazj skrajnych profili CW, które montowane są do istniejących elementów budynku.</p><p>PRODUKT POLSKI</p></div>\n<div class=\"product-conf\" v-if=\"product && showConf[product._id]\"><div class=\"variants\" v-scope=\"ProductVariantPicker({store, modal: true, noneAttr: '5e70dce30acac12465cf0ee1'})\" @vue:mounted=\"mounted($el)\"></div><div class=\"personalization\" v-if=\"product && product.personalization.length > 0\" v-scope=\"ProductPersonalization({store, modal: true})\" @vue:mounted=\"mounted($el)\"></div></div>\n<div class=\"product-conf\" v-if=\"showConf[comp._id]\"><div class=\"variants\" v-scope=\"ProductVariantPicker({store, modal: true, noneAttr: '5e70dce30acac12465cf0ee1', compId: comp._id})\" @vue:mounted=\"mounted($el)\"></div><div class=\"personalization\" v-if=\"comp.personalization.length > 0\" v-scope=\"ProductPersonalization({store, modal: true, compId: comp._id})\" @vue:mounted=\"mounted($el)\"></div></div>\n<script>__state__={\"product\":{\"_id\":\"6a69c6cc869b9bc4c7953c25\",\"name\":\"TAŚMA AKUSTYCZNA SAMOPRZYLEPNA Z KLEJEM 50x3x30\",\"url\":\"/p/tasma-akustyczna-samoprzylepna-z-klejem-50x3x30\",\"mainImage\":{\"url\":\"/upload/6b89e6014d62a9e7cb888fdfa8ba.jpg\",\"r\":1.125,\"alt\":\"TAŚMA AKUSTYCZNA SAMOPRZYLEPNA Z KLEJEM 50x3x30\",\"webp\":\"/upload/6b89e6014d62a9e7cb888fdfa8ba.webp\",\"id\":0},\"mainCategory\":{\"name\":\"Taśmy montażowe\",\"url\":\"/c/tasmy-montazowe\",\"_id\":\"6a6ca22be75e1f7f3bd437b9\"},\"manufacturer\":{\"name\":\"Norgips\",\"url\":\"/m/undefined\"},\"images\":[{\"url\":\"/upload/6b89e6014d62a9e7cb888fdfa8ba.jpg\",\"r\":1.125,\"alt\":\"TAŚMA AKUSTYCZNA SAMOPRZYLEPNA Z KLEJEM 50x3x30\",\"webp\":\"/upload/6b89e6014d62a9e7cb888fdfa8ba.webp\",\"id\":0}],\"videos\":{},\"price\":{\"brutto\":22.89,\"discountBrutto\":22.89,\"netto\":18.61,\"discount\":0,\"discountNetto\":18.61,\"old\":22.89,\"vat\":23,\"currency\":\"PLN\"},\"badges\":[],\"attributes\":[{\"id\":\"6a69ca5e869b9bc4c7953c50\",\"value\":62},{\"id\":\"6a69ca5e869b9bc4c7953c2f\",\"value\":59},{\"id\":\"6a69ca5e869b9bc4c7953c91\",\"value\":2}],\"personalization\":[],\"options\":{},\"variants\":[{\"hash\":\"5e70dce30acac12465cf0ee1;1\",\"count\":173,\"alert\":20,\"locked\":0,\"images\":[],\"weight\":0.3,\"price\":{\"brutto\":22.89,\"discountBrutto\":22.89,\"discount\":0,\"netto\":18.61,\"discountNetto\":18.61,\"old\":22.89}}],\"preorder\":false,\"defs\":{\"attrs\":{\"6a69ca5e869b9bc4c7953c50\":{\"type\":\"text\",\"productType\":\"list\",\"name\":\"Długość\",\"idx\":0,\"values\":{\"62\":{\"text\":\"0.05\",\"image\":false,\"idx\":61}}},\"6a69ca5e869b9bc4c7953c2f\":{\"type\":\"text\",\"productType\":\"list\",\"name\":\"Rodzaj\",\"idx\":0,\"values\":{\"59\":{\"text\":\"inny\",\"image\":false,\"idx\":58}}},\"6a69ca5e869b9bc4c7953c91\":{\"type\":\"text\",\"productType\":\"list\",\"name\":\"Szerokość\",\"idx\":0,\"values\":{\"2\":{\"text\":\"1\",\"image\":false,\"idx\":1}}},\"5e70dce30acac12465cf0ee1\":{\"type\":\"text\",\"productType\":\"list\",\"name\":\"none\",\"idx\":0,\"values\":{\"1\":{\"text\":\"none\",\"image\":false,\"idx\":0}}}}}}}</script>\n<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Strona główna\",\"item\":\"https://sklep-elmas.pl/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Wszystkie Produkty\",\"item\":\"https://sklep-elmas.pl/c/wszystkie-produkty\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Dom i Ogród\",\"item\":\"https://sklep-elmas.pl/c/dom-i-ogrod\"},{\"@type\":\"ListItem\",\"position\":4,\"name\":\"Budownictwo i Akcesoria\",\"item\":\"https://sklep-elmas.pl/c/budownictwo-i-akcesoria\"},{\"@type\":\"ListItem\",\"position\":5,\"name\":\"Sprzęt i akcesoria budowlane\",\"item\":\"https://sklep-elmas.pl/c/sprzet-i-akcesoria-budowlane\"},{\"@type\":\"ListItem\",\"position\":6,\"name\":\"Taśmy montażowe\",\"item\":\"https://sklep-elmas.pl/c/tasmy-montazowe\"},{\"@type\":\"ListItem\",\"position\":7,\"name\":\"TAŚMA AKUSTYCZNA SAMOPRZYLEPNA Z KLEJEM 50x3x30\",\"item\":\"https://sklep-elmas.pl/p/tasma-akustyczna-samoprzylepna-z-klejem-50x3x30\"}]},{\"@type\":\"Product\",\"name\":\"TAŚMA AKUSTYCZNA SAMOPRZYLEPNA Z KLEJEM 50x3x30\",\"description\":\"\",\"offers\":{\"@type\":\"Offer\",\"price\":22.89,\"priceCurrency\":\"PLN\",\"availability\":\"InStock\",\"itemCondition\":\"NewCondition\",\"url\":\"https://sklep-elmas.pl/p/tasma-akustyczna-samoprzylepna-z-klejem-50x3x30\"},\"image\":\"https://sklep-elmas.pl/upload/6b89e6014d62a9e7cb888fdfa8ba.jpg\",\"brand\":{\"@type\":\"Brand\",\"name\":\"Norgips\"}}]}</script>"
+    },
+    {
+      "context": "card:elmas-norgips-acoustic-75x30",
+      "url": "https://sklep-elmas.pl/p/tasma-akustyczna-norgips-3-mm-x-0075-m",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": "<div id=\"sr-0\" class=\"product-conf  \" style=\"--mb: 8px; --mmb: 40px;\" data-p-id=\"6a69c65d869b9bc4c79538c6\"><div class=\"categories\"><a href=\"/c/wszystkie-produkty\">Wszystkie Produkty</a><span>, </span><a href=\"/c/dom-i-ogrod\">Dom i Ogród</a><span>, </span><a href=\"/c/budownictwo-i-akcesoria\">Budownictwo i Akcesoria</a><span>, </span><a href=\"/c/sprzet-i-akcesoria-budowlane\">Sprzęt i akcesoria budowlane</a><span>, </span><a href=\"/c/tasmy-montazowe\">Taśmy montażowe</a></div><h1 class=\"name\">Taśma akustyczna Norgips 3 mm x 0,075 m</h1><div class=\"code\"><span>Kod produktu: </span>5907651698011</div><div class=\"producer\"><span>Producent: </span><a href=\"/m/undefined\">Norgips</a></div><div class=\"product-attributes\"><div data-id=\"6a69ca5e869b9bc4c7953c50\">Długość: <span>0.075</span></div><div data-id=\"6a69ca5e869b9bc4c7953c2f\">Rodzaj: <span>taśma akustyczna</span></div><div data-id=\"6a69ca5e869b9bc4c7953c91\">Szerokość: <span>75</span></div><div data-id=\"6a69ca5e869b9bc4c7953c4f\">Grubość: <span>3</span></div></div><div class=\"price\" v-scope=\"ProductPrice({store, tmpl: 'brutto'})\" @vue:mounted=\"mounted($el)\"><div class=\"discount hidden\"><span>32.00</span> PLN </div><div class=\"regular \" v-effect=\"store.productConf, store.modalProductConf, update()\"><span>32.00</span> PLN </div><div class=\"disclaimer hidden\">Najniższa cena z 30 dni poprzedzających obniżkę: <span></span> PLN  </div></div><div class=\"variants\" v-cloak v-scope=\"ProductVariantPicker({store, noneAttr: '5e70dce30acac12465cf0ee1', updateUrl: false})\" @vue:mounted=\"mounted($el)\"></div><div class=\"product-buttons\" v-cloak v-scope=\"ProductButton({store})\" @vue:mounted=\"mounted($el)\"></div></div>\n<div class=\"product-description editor borderless\" id=\"sb-0\"><h1>TAŚMA PIANKOWA AKUSTYCZNA</h1><p>Parametry :</p><p>Długość - <b>30 metrów</b></p><p>Szerokość - 7<b>5 mm</b></p><p>Grubość - <b>3 mm</b></p><ul><li>Pozwala na polepszenie izolacji akustycznej wykonanej z płyt gipsowo-kartonowych.</li><li>Przyklejana do profili montowanych na ścianach , sufitach lub podłogach sprawia że pomieszczenie staję się maksymalnie wygłuszone.</li><li>Izoluje dźwięk oraz drgania przenoszące się z konstrukcji płyt na ich podłoża lub otaczające ściany nośne</li></ul><p>– podklejanie stalowych profili w systemach suchej zabudowy,</p><p>– uszczelnianie styków płyt warstwowych, kołnierzy kanałów wentylacyjnych,</p><p>– uszczelnienia podszybowe,</p><p>– dylatacje w podłogach i ścianach,</p><p>– izolacja zaworów, kształtek oraz łączników otulin,</p><p>– uszczelnianie membran i folii na kontrłatach.</p></div>\n<div class=\"product-conf\" v-if=\"product && showConf[product._id]\"><div class=\"variants\" v-scope=\"ProductVariantPicker({store, modal: true, noneAttr: '5e70dce30acac12465cf0ee1'})\" @vue:mounted=\"mounted($el)\"></div><div class=\"personalization\" v-if=\"product && product.personalization.length > 0\" v-scope=\"ProductPersonalization({store, modal: true})\" @vue:mounted=\"mounted($el)\"></div></div>\n<div class=\"product-conf\" v-if=\"showConf[comp._id]\"><div class=\"variants\" v-scope=\"ProductVariantPicker({store, modal: true, noneAttr: '5e70dce30acac12465cf0ee1', compId: comp._id})\" @vue:mounted=\"mounted($el)\"></div><div class=\"personalization\" v-if=\"comp.personalization.length > 0\" v-scope=\"ProductPersonalization({store, modal: true, compId: comp._id})\" @vue:mounted=\"mounted($el)\"></div></div>\n<script>__state__={\"product\":{\"_id\":\"6a69c65d869b9bc4c79538c6\",\"name\":\"Taśma akustyczna Norgips 3 mm x 0,075 m\",\"url\":\"/p/tasma-akustyczna-norgips-3-mm-x-0075-m\",\"mainImage\":{\"url\":\"/upload/2890a51b478292855b3e5e15866f.jpg\",\"r\":1,\"alt\":\"Taśma akustyczna Norgips 3 mm x 0,075 m\",\"webp\":\"/upload/2890a51b478292855b3e5e15866f.webp\",\"id\":0},\"mainCategory\":{\"name\":\"Taśmy montażowe\",\"url\":\"/c/tasmy-montazowe\",\"_id\":\"6a6ca22be75e1f7f3bd437b9\"},\"manufacturer\":{\"name\":\"Norgips\",\"url\":\"/m/undefined\"},\"images\":[{\"url\":\"/upload/2890a51b478292855b3e5e15866f.jpg\",\"r\":1,\"alt\":\"Taśma akustyczna Norgips 3 mm x 0,075 m\",\"webp\":\"/upload/2890a51b478292855b3e5e15866f.webp\",\"id\":0}],\"videos\":{},\"price\":{\"brutto\":32,\"discountBrutto\":32,\"netto\":26.02,\"discount\":0,\"discountNetto\":26.02,\"old\":32,\"vat\":23,\"currency\":\"PLN\"},\"badges\":[],\"attributes\":[{\"id\":\"6a69ca5e869b9bc4c7953c50\",\"value\":64},{\"id\":\"6a69ca5e869b9bc4c7953c2f\",\"value\":87},{\"id\":\"6a69ca5e869b9bc4c7953c91\",\"value\":25},{\"id\":\"6a69ca5e869b9bc4c7953c4f\",\"value\":4}],\"personalization\":[],\"options\":{},\"variants\":[{\"hash\":\"5e70dce30acac12465cf0ee1;1\",\"count\":7,\"alert\":20,\"locked\":0,\"images\":[],\"weight\":0.4,\"price\":{\"brutto\":32,\"discountBrutto\":32,\"discount\":0,\"netto\":26.02,\"discountNetto\":26.02,\"old\":32}}],\"preorder\":false,\"defs\":{\"attrs\":{\"6a69ca5e869b9bc4c7953c50\":{\"type\":\"text\",\"productType\":\"list\",\"name\":\"Długość\",\"idx\":0,\"values\":{\"64\":{\"text\":\"0.075\",\"image\":false,\"idx\":63}}},\"6a69ca5e869b9bc4c7953c2f\":{\"type\":\"text\",\"productType\":\"list\",\"name\":\"Rodzaj\",\"idx\":0,\"values\":{\"87\":{\"text\":\"taśma akustyczna\",\"image\":false,\"idx\":86}}},\"6a69ca5e869b9bc4c7953c91\":{\"type\":\"text\",\"productType\":\"list\",\"name\":\"Szerokość\",\"idx\":0,\"values\":{\"25\":{\"text\":\"75\",\"image\":false,\"idx\":24}}},\"6a69ca5e869b9bc4c7953c4f\":{\"type\":\"text\",\"productType\":\"list\",\"name\":\"Grubość\",\"idx\":0,\"values\":{\"4\":{\"text\":\"3\",\"image\":false,\"idx\":3}}},\"5e70dce30acac12465cf0ee1\":{\"type\":\"text\",\"productType\":\"list\",\"name\":\"none\",\"idx\":0,\"values\":{\"1\":{\"text\":\"none\",\"image\":false,\"idx\":0}}}}}}}</script>\n<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Strona główna\",\"item\":\"https://sklep-elmas.pl/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Wszystkie Produkty\",\"item\":\"https://sklep-elmas.pl/c/wszystkie-produkty\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Dom i Ogród\",\"item\":\"https://sklep-elmas.pl/c/dom-i-ogrod\"},{\"@type\":\"ListItem\",\"position\":4,\"name\":\"Budownictwo i Akcesoria\",\"item\":\"https://sklep-elmas.pl/c/budownictwo-i-akcesoria\"},{\"@type\":\"ListItem\",\"position\":5,\"name\":\"Sprzęt i akcesoria budowlane\",\"item\":\"https://sklep-elmas.pl/c/sprzet-i-akcesoria-budowlane\"},{\"@type\":\"ListItem\",\"position\":6,\"name\":\"Taśmy montażowe\",\"item\":\"https://sklep-elmas.pl/c/tasmy-montazowe\"},{\"@type\":\"ListItem\",\"position\":7,\"name\":\"Taśma akustyczna Norgips 3 mm x 0,075 m\",\"item\":\"https://sklep-elmas.pl/p/tasma-akustyczna-norgips-3-mm-x-0075-m\"}]},{\"@type\":\"Product\",\"name\":\"Taśma akustyczna Norgips 3 mm x 0,075 m\",\"description\":\"\",\"offers\":{\"@type\":\"Offer\",\"price\":32,\"priceCurrency\":\"PLN\",\"availability\":\"InStock\",\"itemCondition\":\"NewCondition\",\"url\":\"https://sklep-elmas.pl/p/tasma-akustyczna-norgips-3-mm-x-0075-m\"},\"image\":\"https://sklep-elmas.pl/upload/2890a51b478292855b3e5e15866f.jpg\",\"brand\":{\"@type\":\"Brand\",\"name\":\"Norgips\"}}]}</script>"
+    },
+    {
+      "context": "paper:1",
+      "url": "https://sklep-elmas.pl/p/tasma-spoinowa-papierowa-norgips-50x75mb-g-k",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": "<div id=\"sr-0\" class=\"product-conf  \" style=\"--mb: 8px; --mmb: 40px;\" data-p-id=\"6a69c663869b9bc4c79538f1\"><div class=\"categories\"><a href=\"/c/wszystkie-produkty\">Wszystkie Produkty</a><span>, </span><a href=\"/c/dom-i-ogrod\">Dom i Ogród</a><span>, </span><a href=\"/c/budownictwo-i-akcesoria\">Budownictwo i Akcesoria</a><span>, </span><a href=\"/c/sciany-i-elewacje\">Ściany i elewacje</a></div><h1 class=\"name\">Taśma spoinowa papierowa NORGIPS 50x75mb g-k</h1><div class=\"code\"><span>Kod produktu: </span>5907651699933</div><div class=\"producer\"><span>Producent: </span><a href=\"/m/undefined\">Norgips</a></div><div class=\"price\" v-scope=\"ProductPrice({store, tmpl: 'brutto'})\" @vue:mounted=\"mounted($el)\"><div class=\"discount hidden\"><span>29.00</span> PLN </div><div class=\"regular \" v-effect=\"store.productConf, store.modalProductConf, update()\"><span>29.00</span> PLN </div><div class=\"disclaimer hidden\">Najniższa cena z 30 dni poprzedzających obniżkę: <span></span> PLN  </div></div><div class=\"variants\" v-cloak v-scope=\"ProductVariantPicker({store, noneAttr: '5e70dce30acac12465cf0ee1', updateUrl: false})\" @vue:mounted=\"mounted($el)\"></div><div class=\"product-buttons\" v-cloak v-scope=\"ProductButton({store})\" @vue:mounted=\"mounted($el)\"></div></div>\n<div class=\"product-description editor borderless\" id=\"sb-0\"><p>TAŚMY ZBROJĄCE NA POŁĄCZENIA PŁYT GIPSOWO - KARTONOWYCH</p> <h1>Taśma papierowa 50 mm</h1> <p>Taśma papierowa do wzmacniania połączeń z płyt gipsowo-kartonowych</p> <p>Taśma papierowa NORGIPS wzmacniająca&nbsp;<b>do zbrojenia połączeń płyt gipsowo-kartonowych.</b></p> <p>Zastosowanie wewnątrz pomieszczeń do wzmocnienia połączeń płyt g-k w systemach suchej zabudowy. Polecana do wykonywania połączeń oryginalnych (podłużnych) jaki i ciętych (poprzecznych).</p> <p>Taśmę należy wtapiać we wcześniej naniesioną na połączenie płyt gk systemową konstrukcyjną masę szpachlową.</p> <p>Szerokość <b>50 mm</b></p> <p>Długość <b>75 m</b></p> <p><b>Zalety:</b></p> <p>- <b>Wzmacnia połączenia płyt g-k</b> i zapobiega tworzeniu się pęknięć.</p><p><b>Materiał:</b></p> <p>Celuloza</p> <p><b>Szerokość [mm]:</b></p> <p>50</p> <p><b>Kolor:</b></p> <p>Biała</p> <p><b>Temperatura montażu [°C]:</b></p> <p>5 do 40</p></div>\n<div class=\"product-conf\" v-if=\"product && showConf[product._id]\"><div class=\"variants\" v-scope=\"ProductVariantPicker({store, modal: true, noneAttr: '5e70dce30acac12465cf0ee1'})\" @vue:mounted=\"mounted($el)\"></div><div class=\"personalization\" v-if=\"product && product.personalization.length > 0\" v-scope=\"ProductPersonalization({store, modal: true})\" @vue:mounted=\"mounted($el)\"></div></div>\n<div class=\"product-conf\" v-if=\"showConf[comp._id]\"><div class=\"variants\" v-scope=\"ProductVariantPicker({store, modal: true, noneAttr: '5e70dce30acac12465cf0ee1', compId: comp._id})\" @vue:mounted=\"mounted($el)\"></div><div class=\"personalization\" v-if=\"comp.personalization.length > 0\" v-scope=\"ProductPersonalization({store, modal: true, compId: comp._id})\" @vue:mounted=\"mounted($el)\"></div></div>\n<script>__state__={\"product\":{\"_id\":\"6a69c663869b9bc4c79538f1\",\"name\":\"Taśma spoinowa papierowa NORGIPS 50x75mb g-k\",\"url\":\"/p/tasma-spoinowa-papierowa-norgips-50x75mb-g-k\",\"mainImage\":{\"url\":\"/upload/b8fe9ebe4a529f14e90fb4a85db1.jpg\",\"r\":0.7506,\"alt\":\"Taśma spoinowa papierowa NORGIPS 50x75mb g-k\",\"webp\":\"/upload/b8fe9ebe4a529f14e90fb4a85db1.webp\",\"id\":0},\"mainCategory\":{\"name\":\"Ściany i elewacje\",\"url\":\"/c/sciany-i-elewacje\",\"_id\":\"6a6ca22be75e1f7f3bd437a8\"},\"manufacturer\":{\"name\":\"Norgips\",\"url\":\"/m/undefined\"},\"images\":[{\"url\":\"/upload/b8fe9ebe4a529f14e90fb4a85db1.jpg\",\"r\":0.7506,\"alt\":\"Taśma spoinowa papierowa NORGIPS 50x75mb g-k\",\"webp\":\"/upload/b8fe9ebe4a529f14e90fb4a85db1.webp\",\"id\":0},{\"url\":\"/upload/a0b739d14269b5609b857fe13da4.jpg\",\"r\":0.8,\"alt\":\"Taśma spoinowa papierowa NORGIPS 50x75mb g-k\",\"webp\":\"/upload/a0b739d14269b5609b857fe13da4.webp\",\"id\":1}],\"videos\":{},\"price\":{\"brutto\":29,\"discountBrutto\":29,\"netto\":23.58,\"discount\":0,\"discountNetto\":23.58,\"old\":29,\"vat\":23,\"currency\":\"PLN\"},\"badges\":[],\"attributes\":[],\"personalization\":[],\"options\":{},\"variants\":[{\"hash\":\"5e70dce30acac12465cf0ee1;1\",\"count\":40,\"alert\":20,\"locked\":0,\"images\":[],\"price\":{\"brutto\":29,\"discountBrutto\":29,\"discount\":0,\"netto\":23.58,\"discountNetto\":23.58,\"old\":29}}],\"preorder\":false,\"defs\":{\"attrs\":{\"5e70dce30acac12465cf0ee1\":{\"type\":\"text\",\"productType\":\"list\",\"name\":\"none\",\"idx\":0,\"values\":{\"1\":{\"text\":\"none\",\"image\":false,\"idx\":0}}}}}}}</script>\n<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Strona główna\",\"item\":\"https://sklep-elmas.pl/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Wszystkie Produkty\",\"item\":\"https://sklep-elmas.pl/c/wszystkie-produkty\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Dom i Ogród\",\"item\":\"https://sklep-elmas.pl/c/dom-i-ogrod\"},{\"@type\":\"ListItem\",\"position\":4,\"name\":\"Budownictwo i Akcesoria\",\"item\":\"https://sklep-elmas.pl/c/budownictwo-i-akcesoria\"},{\"@type\":\"ListItem\",\"position\":5,\"name\":\"Ściany i elewacje\",\"item\":\"https://sklep-elmas.pl/c/sciany-i-elewacje\"},{\"@type\":\"ListItem\",\"position\":6,\"name\":\"Taśma spoinowa papierowa NORGIPS 50x75mb g-k\",\"item\":\"https://sklep-elmas.pl/p/tasma-spoinowa-papierowa-norgips-50x75mb-g-k\"}]},{\"@type\":\"Product\",\"name\":\"Taśma spoinowa papierowa NORGIPS 50x75mb g-k\",\"description\":\"\",\"offers\":{\"@type\":\"Offer\",\"price\":29,\"priceCurrency\":\"PLN\",\"availability\":\"InStock\",\"itemCondition\":\"NewCondition\",\"url\":\"https://sklep-elmas.pl/p/tasma-spoinowa-papierowa-norgips-50x75mb-g-k\"},\"image\":\"https://sklep-elmas.pl/upload/b8fe9ebe4a529f14e90fb4a85db1.jpg\",\"brand\":{\"@type\":\"Brand\",\"name\":\"Norgips\"}}]}</script>"
+    },
+    {
+      "context": "paper:1",
+      "url": "https://sklep-elmas.pl/api/public/p/6a69c663869b9bc4c79538f1?lang=pl&id=1",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": {
+        "_id": "6a69c663869b9bc4c79538f1",
+        "name": "Taśma spoinowa papierowa NORGIPS 50x75mb g-k",
+        "url": "/p/tasma-spoinowa-papierowa-norgips-50x75mb-g-k",
+        "mainImage": {
+          "url": "/upload/b8fe9ebe4a529f14e90fb4a85db1.jpg",
+          "r": 0.7506,
+          "alt": "Taśma spoinowa papierowa NORGIPS 50x75mb g-k",
+          "webp": "/upload/b8fe9ebe4a529f14e90fb4a85db1.webp",
+          "id": 0
+        },
+        "mainCategory": {
+          "name": "Ściany i elewacje",
+          "url": "/c/sciany-i-elewacje",
+          "_id": "6a6ca22be75e1f7f3bd437a8"
+        },
+        "manufacturer": {
+          "name": "Norgips",
+          "url": "/m/undefined"
+        },
+        "images": [
+          {
+            "url": "/upload/b8fe9ebe4a529f14e90fb4a85db1.jpg",
+            "r": 0.7506,
+            "alt": "Taśma spoinowa papierowa NORGIPS 50x75mb g-k",
+            "webp": "/upload/b8fe9ebe4a529f14e90fb4a85db1.webp",
+            "id": 0
+          },
+          {
+            "url": "/upload/a0b739d14269b5609b857fe13da4.jpg",
+            "r": 0.8,
+            "alt": "Taśma spoinowa papierowa NORGIPS 50x75mb g-k",
+            "webp": "/upload/a0b739d14269b5609b857fe13da4.webp",
+            "id": 1
+          }
+        ],
+        "videos": {},
+        "price": {
+          "brutto": 29,
+          "discountBrutto": 29,
+          "netto": 23.58,
+          "discount": 0,
+          "discountNetto": 23.58,
+          "old": 29,
+          "vat": 23,
+          "currency": "PLN"
+        },
+        "badges": [],
+        "attributes": [],
+        "personalization": [],
+        "options": {},
+        "variants": [
+          {
+            "hash": "5e70dce30acac12465cf0ee1;1",
+            "count": 40,
+            "alert": 20,
+            "locked": 0,
+            "images": [],
+            "price": {
+              "brutto": 29,
+              "discountBrutto": 29,
+              "discount": 0,
+              "netto": 23.58,
+              "discountNetto": 23.58,
+              "old": 29
+            }
+          }
+        ],
+        "preorder": false,
+        "defs": {
+          "attrs": {
+            "5e70dce30acac12465cf0ee1": {
+              "type": "text",
+              "productType": "list",
+              "name": "none",
+              "idx": 0,
+              "values": {
+                "1": {
+                  "text": "none",
+                  "image": false,
+                  "idx": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "context": "paper:1",
+      "url": "https://sklep-elmas.pl/api/public/order/form",
+      "method": "POST",
+      "body": {
+        "step": 1,
+        "code": "",
+        "giftCardCode": "",
+        "currency": "PLN",
+        "basket": [
+          {
+            "variant": {
+              "5e70dce30acac12465cf0ee1": "1"
+            },
+            "product": {
+              "_id": "6a69c663869b9bc4c79538f1",
+              "mainImage": "/upload/b8fe9ebe4a529f14e90fb4a85db1.jpg",
+              "name": "Taśma spoinowa papierowa NORGIPS 50x75mb g-k",
+              "url": "/p/tasma-spoinowa-papierowa-norgips-50x75mb-g-k",
+              "mainCategory": "Ściany i elewacje",
+              "price": {
+                "brutto": 29,
+                "discountBrutto": 29,
+                "netto": 23.58,
+                "discountNetto": 23.58,
+                "old": 29,
+                "discount": 0,
+                "vat": 23,
+                "currency": "PLN"
+              },
+              "variantHash": "5e70dce30acac12465cf0ee1;1",
+              "componentsHash": "",
+              "variantName": "",
+              "preorder": false,
+              "vars": {
+                "5e70dce30acac12465cf0ee1": "none"
+              }
+            },
+            "quantity": 1,
+            "max": 40
+          }
+        ],
+        "lang": "pl",
+        "deliveryCountry": "pl",
+        "total": 0,
+        "init": true
+      },
+      "status": 200,
+      "response": {
+        "deliveryOptions": [
+          {
+            "id": 1785749580375,
+            "name": "InPost Paczkomat",
+            "type": "inpost_locker",
+            "subtype": "",
+            "details": "Darmowa od 199PLN",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": true,
+            "price": {
+              "brutto": 40,
+              "vat": 23
+            },
+            "mapType": "inpost",
+            "icon": "/images/inpost.png",
+            "mapCod": false
+          },
+          {
+            "id": 1785758420504,
+            "name": "Orlen Paczka",
+            "type": "orlen_locker",
+            "subtype": "",
+            "details": "Darmowa od 199PLN",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 40,
+              "vat": 23
+            },
+            "mapType": "orlen",
+            "icon": "/images/orlen.png",
+            "mapCod": false
+          },
+          {
+            "id": 1785758437021,
+            "name": "DPD Automat",
+            "type": "dpd_locker",
+            "subtype": "",
+            "details": "Darmowa od 199PLN",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 40,
+              "vat": 23
+            },
+            "mapType": "dpd",
+            "icon": "/images/dpd.png",
+            "mapCod": false
+          },
+          {
+            "id": 1785759636513,
+            "name": "InPost Kurier",
+            "type": "inpost_courier",
+            "subtype": "",
+            "details": "Darmowa od 199PLN",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 50,
+              "vat": 23
+            },
+            "icon": "/images/inpost.png",
+            "mapCod": false
+          },
+          {
+            "id": 1785759679461,
+            "name": "DPD Kurier",
+            "type": "dpd_courier",
+            "subtype": "",
+            "details": "Darmowa od 199PLN",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 50,
+              "vat": 23
+            },
+            "icon": "/images/dpd.png",
+            "mapCod": false
+          },
+          {
+            "id": 1785760251232,
+            "name": "DHL Kurier",
+            "type": "default",
+            "subtype": "",
+            "details": "Darmowa od 199PLN",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 50,
+              "vat": 23
+            },
+            "icon": "/upload/dhl.png",
+            "mapCod": false
+          },
+          {
+            "id": 1785760330067,
+            "name": "Półpaleta",
+            "type": "default",
+            "subtype": "",
+            "details": "do 300kg",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 150,
+              "vat": 23
+            },
+            "mapCod": false
+          },
+          {
+            "id": 1785760354510,
+            "name": "Paleta",
+            "type": "default",
+            "subtype": "",
+            "details": "do 900kg",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 250,
+              "vat": 23
+            },
+            "mapCod": false
+          }
+        ],
+        "paymentOptions": [
+          {
+            "key": "p24;blik",
+            "text": "blik",
+            "type": "p24",
+            "subType": "blik",
+            "disabled": false,
+            "error": "",
+            "info": ""
+          },
+          {
+            "key": "p24",
+            "text": "Przelewy24",
+            "type": "p24",
+            "disabled": false,
+            "error": "",
+            "info": ""
+          },
+          {
+            "key": "p24;googlePay",
+            "text": "Google Pay",
+            "type": "p24",
+            "subType": "googlePay",
+            "disabled": false,
+            "error": "",
+            "info": ""
+          },
+          {
+            "key": "p24;applePay",
+            "text": "Apple Pay",
+            "type": "p24",
+            "subType": "applePay",
+            "disabled": false,
+            "error": "",
+            "info": ""
+          },
+          {
+            "key": "p24;goPay",
+            "text": "GoPay",
+            "type": "p24",
+            "subType": "goPay",
+            "disabled": false,
+            "error": "",
+            "info": ""
+          }
+        ],
+        "options": {
+          "loyaltyEnabled": false,
+          "countries": [
+            {
+              "value": "au",
+              "text": "Australia"
+            },
+            {
+              "value": "at",
+              "text": "Austria"
+            },
+            {
+              "value": "by",
+              "text": "Białoruś"
+            },
+            {
+              "value": "be",
+              "text": "Belgia"
+            },
+            {
+              "value": "ba",
+              "text": "Bośnia i Hercegowina"
+            },
+            {
+              "value": "bg",
+              "text": "Bułgaria"
+            },
+            {
+              "value": "ca",
+              "text": "Kanada"
+            },
+            {
+              "value": "cn",
+              "text": "Chiny"
+            },
+            {
+              "value": "hr",
+              "text": "Chorwacja"
+            },
+            {
+              "value": "cy",
+              "text": "Cypr"
+            },
+            {
+              "value": "cz",
+              "text": "Czechy"
+            },
+            {
+              "value": "dk",
+              "text": "Dania"
+            },
+            {
+              "value": "ee",
+              "text": "Estonia"
+            },
+            {
+              "value": "fi",
+              "text": "Finlandia"
+            },
+            {
+              "value": "fr",
+              "text": "Francja"
+            },
+            {
+              "value": "ge",
+              "text": "Gruzja"
+            },
+            {
+              "value": "de",
+              "text": "Niemcy"
+            },
+            {
+              "value": "gi",
+              "text": "Gibraltar"
+            },
+            {
+              "value": "gr",
+              "text": "Grecja"
+            },
+            {
+              "value": "hu",
+              "text": "Węgry"
+            },
+            {
+              "value": "is",
+              "text": "Islandia"
+            },
+            {
+              "value": "ie",
+              "text": "Irlandia"
+            },
+            {
+              "value": "it",
+              "text": "Włochy"
+            },
+            {
+              "value": "lv",
+              "text": "Łotwa"
+            },
+            {
+              "value": "li",
+              "text": "Liechtenstein"
+            },
+            {
+              "value": "lt",
+              "text": "Litwa"
+            },
+            {
+              "value": "lu",
+              "text": "Luksemburg"
+            },
+            {
+              "value": "mt",
+              "text": "Malta"
+            },
+            {
+              "value": "md",
+              "text": "Mołdawia"
+            },
+            {
+              "value": "mc",
+              "text": "Monako"
+            },
+            {
+              "value": "nl",
+              "text": "Holandia"
+            },
+            {
+              "value": "nz",
+              "text": "Nowa Zelandia"
+            },
+            {
+              "value": "no",
+              "text": "Norwegia"
+            },
+            {
+              "value": "pl",
+              "text": "Polska"
+            },
+            {
+              "value": "pt",
+              "text": "Portugalia"
+            },
+            {
+              "value": "ro",
+              "text": "Rumunia"
+            },
+            {
+              "value": "ru",
+              "text": "Rosja"
+            },
+            {
+              "value": "sk",
+              "text": "Słowacja"
+            },
+            {
+              "value": "si",
+              "text": "Słowenia"
+            },
+            {
+              "value": "es",
+              "text": "Hiszpania"
+            },
+            {
+              "value": "se",
+              "text": "Szwecja"
+            },
+            {
+              "value": "ch",
+              "text": "Szwajcaria"
+            },
+            {
+              "value": "ua",
+              "text": "Ukraina"
+            },
+            {
+              "value": "gb",
+              "text": "Wielka Brytania"
+            },
+            {
+              "value": "us",
+              "text": "Stany Zjednoczone"
+            },
+            {
+              "value": "me",
+              "text": "Czarnogóra"
+            },
+            {
+              "value": "rs",
+              "text": "Serbia"
+            },
+            {
+              "value": "ae",
+              "text": "Zjednoczone Emiraty Arabskie"
+            },
+            {
+              "value": "kw",
+              "text": "Kuwejt"
+            },
+            {
+              "value": "kz",
+              "text": "Kazachstan"
+            },
+            {
+              "value": "am",
+              "text": "Armenia"
+            },
+            {
+              "value": "az",
+              "text": "Azerbejdżan"
+            },
+            {
+              "value": "tr",
+              "text": "Turcja"
+            }
+          ],
+          "phoneCodes": {
+            "au": [
+              {
+                "code": "au",
+                "value": "+61"
+              }
+            ],
+            "at": [
+              {
+                "code": "at",
+                "value": "+43"
+              }
+            ],
+            "by": [
+              {
+                "code": "by",
+                "value": "+375"
+              }
+            ],
+            "be": [
+              {
+                "code": "be",
+                "value": "+32"
+              }
+            ],
+            "ba": [
+              {
+                "code": "ba",
+                "value": "+387"
+              }
+            ],
+            "bg": [
+              {
+                "code": "bg",
+                "value": "+359"
+              }
+            ],
+            "ca": [
+              {
+                "code": "ca",
+                "value": "+1"
+              }
+            ],
+            "cn": [
+              {
+                "code": "cn",
+                "value": "+86"
+              }
+            ],
+            "hr": [
+              {
+                "code": "hr",
+                "value": "+385"
+              }
+            ],
+            "cy": [
+              {
+                "code": "cy",
+                "value": "+357"
+              }
+            ],
+            "cz": [
+              {
+                "code": "cz",
+                "value": "+420"
+              }
+            ],
+            "dk": [
+              {
+                "code": "dk",
+                "value": "+45"
+              }
+            ],
+            "ee": [
+              {
+                "code": "ee",
+                "value": "+372"
+              }
+            ],
+            "fi": [
+              {
+                "code": "fi",
+                "value": "+358"
+              }
+            ],
+            "fr": [
+              {
+                "code": "fr",
+                "value": "+33"
+              }
+            ],
+            "ge": [
+              {
+                "code": "ge",
+                "value": "+995"
+              }
+            ],
+            "de": [
+              {
+                "code": "de",
+                "value": "+49"
+              }
+            ],
+            "gi": [
+              {
+                "code": "gi",
+                "value": "+350"
+              }
+            ],
+            "gr": [
+              {
+                "code": "gr",
+                "value": "+30"
+              }
+            ],
+            "hu": [
+              {
+                "code": "hu",
+                "value": "+36"
+              }
+            ],
+            "is": [
+              {
+                "code": "is",
+                "value": "+354"
+              }
+            ],
+            "ie": [
+              {
+                "code": "ie",
+                "value": "+353"
+              }
+            ],
+            "it": [
+              {
+                "code": "it",
+                "value": "+39"
+              }
+            ],
+            "lv": [
+              {
+                "code": "lv",
+                "value": "+371"
+              }
+            ],
+            "li": [
+              {
+                "code": "li",
+                "value": "+423"
+              }
+            ],
+            "lt": [
+              {
+                "code": "lt",
+                "value": "+370"
+              }
+            ],
+            "lu": [
+              {
+                "code": "lu",
+                "value": "+352"
+              }
+            ],
+            "mt": [
+              {
+                "code": "mt",
+                "value": "+356"
+              }
+            ],
+            "md": [
+              {
+                "code": "md",
+                "value": "+373"
+              }
+            ],
+            "mc": [
+              {
+                "code": "mc",
+                "value": "+377"
+              }
+            ],
+            "nl": [
+              {
+                "code": "nl",
+                "value": "+31"
+              }
+            ],
+            "nz": [
+              {
+                "code": "nz",
+                "value": "+64"
+              }
+            ],
+            "no": [
+              {
+                "code": "no",
+                "value": "+47"
+              }
+            ],
+            "pl": [
+              {
+                "code": "pl",
+                "value": "+48"
+              }
+            ],
+            "pt": [
+              {
+                "code": "pt",
+                "value": "+351"
+              }
+            ],
+            "ro": [
+              {
+                "code": "ro",
+                "value": "+40"
+              }
+            ],
+            "ru": [
+              {
+                "code": "ru",
+                "value": "+7"
+              }
+            ],
+            "sk": [
+              {
+                "code": "sk",
+                "value": "+421"
+              }
+            ],
+            "si": [
+              {
+                "code": "si",
+                "value": "+386"
+              }
+            ],
+            "es": [
+              {
+                "code": "es",
+                "value": "+34"
+              }
+            ],
+            "se": [
+              {
+                "code": "se",
+                "value": "+46"
+              }
+            ],
+            "ch": [
+              {
+                "code": "ch",
+                "value": "+41"
+              }
+            ],
+            "ua": [
+              {
+                "code": "ua",
+                "value": "+380"
+              }
+            ],
+            "gb": [
+              {
+                "code": "gb",
+                "value": "+44"
+              }
+            ],
+            "us": [
+              {
+                "code": "us",
+                "value": "+1"
+              }
+            ],
+            "me": [
+              {
+                "code": "me",
+                "value": "+382"
+              }
+            ],
+            "rs": [
+              {
+                "code": "rs",
+                "value": "+381"
+              }
+            ],
+            "ae": [
+              {
+                "code": "ae"
+              }
+            ],
+            "kw": [
+              {
+                "code": "kw"
+              }
+            ],
+            "kz": [
+              {
+                "code": "kz"
+              }
+            ],
+            "am": [
+              {
+                "code": "am"
+              }
+            ],
+            "az": [
+              {
+                "code": "az"
+              }
+            ],
+            "tr": [
+              {
+                "code": "tr",
+                "value": "+90"
+              }
+            ]
+          },
+          "integrations": {}
+        },
+        "selectedDelivery": {
+          "price": 40,
+          "id": 1785749580375,
+          "name": "InPost Paczkomat",
+          "mapType": "inpost"
+        }
+      }
+    },
+    {
+      "context": "paper:1",
+      "url": "https://sklep-elmas.pl/api/public/order/form",
+      "method": "POST",
+      "body": {
+        "step": 2,
+        "code": "",
+        "giftCardCode": "",
+        "currency": "PLN",
+        "basket": [
+          {
+            "variant": {
+              "5e70dce30acac12465cf0ee1": "1"
+            },
+            "product": {
+              "_id": "6a69c663869b9bc4c79538f1",
+              "mainImage": "/upload/b8fe9ebe4a529f14e90fb4a85db1.jpg",
+              "name": "Taśma spoinowa papierowa NORGIPS 50x75mb g-k",
+              "url": "/p/tasma-spoinowa-papierowa-norgips-50x75mb-g-k",
+              "mainCategory": "Ściany i elewacje",
+              "price": {
+                "brutto": 29,
+                "discountBrutto": 29,
+                "netto": 23.58,
+                "discountNetto": 23.58,
+                "old": 29,
+                "discount": 0,
+                "vat": 23,
+                "currency": "PLN"
+              },
+              "variantHash": "5e70dce30acac12465cf0ee1;1",
+              "componentsHash": "",
+              "variantName": "",
+              "preorder": false,
+              "vars": {
+                "5e70dce30acac12465cf0ee1": "none"
+              }
+            },
+            "quantity": 1,
+            "max": 40
+          }
+        ],
+        "lang": "pl",
+        "deliveryCountry": "pl",
+        "total": 69,
+        "init": false,
+        "selectedDeliveryId": 1785759636513
+      },
+      "status": 200,
+      "response": {
+        "deliveryOptions": [
+          {
+            "id": 1785749580375,
+            "name": "InPost Paczkomat",
+            "type": "inpost_locker",
+            "subtype": "",
+            "details": "Darmowa od 199PLN",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": true,
+            "price": {
+              "brutto": 40,
+              "vat": 23
+            },
+            "mapType": "inpost",
+            "icon": "/images/inpost.png",
+            "mapCod": false
+          },
+          {
+            "id": 1785758420504,
+            "name": "Orlen Paczka",
+            "type": "orlen_locker",
+            "subtype": "",
+            "details": "Darmowa od 199PLN",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 40,
+              "vat": 23
+            },
+            "mapType": "orlen",
+            "icon": "/images/orlen.png",
+            "mapCod": false
+          },
+          {
+            "id": 1785758437021,
+            "name": "DPD Automat",
+            "type": "dpd_locker",
+            "subtype": "",
+            "details": "Darmowa od 199PLN",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 40,
+              "vat": 23
+            },
+            "mapType": "dpd",
+            "icon": "/images/dpd.png",
+            "mapCod": false
+          },
+          {
+            "id": 1785759636513,
+            "name": "InPost Kurier",
+            "type": "inpost_courier",
+            "subtype": "",
+            "details": "Darmowa od 199PLN",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 50,
+              "vat": 23
+            },
+            "icon": "/images/inpost.png",
+            "mapCod": false
+          },
+          {
+            "id": 1785759679461,
+            "name": "DPD Kurier",
+            "type": "dpd_courier",
+            "subtype": "",
+            "details": "Darmowa od 199PLN",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 50,
+              "vat": 23
+            },
+            "icon": "/images/dpd.png",
+            "mapCod": false
+          },
+          {
+            "id": 1785760251232,
+            "name": "DHL Kurier",
+            "type": "default",
+            "subtype": "",
+            "details": "Darmowa od 199PLN",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 50,
+              "vat": 23
+            },
+            "icon": "/upload/dhl.png",
+            "mapCod": false
+          },
+          {
+            "id": 1785760330067,
+            "name": "Półpaleta",
+            "type": "default",
+            "subtype": "",
+            "details": "do 300kg",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 150,
+              "vat": 23
+            },
+            "mapCod": false
+          },
+          {
+            "id": 1785760354510,
+            "name": "Paleta",
+            "type": "default",
+            "subtype": "",
+            "details": "do 900kg",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 250,
+              "vat": 23
+            },
+            "mapCod": false
+          }
+        ],
+        "paymentOptions": [
+          {
+            "key": "p24;blik",
+            "text": "blik",
+            "type": "p24",
+            "subType": "blik",
+            "disabled": false,
+            "error": "",
+            "info": ""
+          },
+          {
+            "key": "p24",
+            "text": "Przelewy24",
+            "type": "p24",
+            "disabled": false,
+            "error": "",
+            "info": ""
+          },
+          {
+            "key": "p24;googlePay",
+            "text": "Google Pay",
+            "type": "p24",
+            "subType": "googlePay",
+            "disabled": false,
+            "error": "",
+            "info": ""
+          },
+          {
+            "key": "p24;applePay",
+            "text": "Apple Pay",
+            "type": "p24",
+            "subType": "applePay",
+            "disabled": false,
+            "error": "",
+            "info": ""
+          },
+          {
+            "key": "p24;goPay",
+            "text": "GoPay",
+            "type": "p24",
+            "subType": "goPay",
+            "disabled": false,
+            "error": "",
+            "info": ""
+          }
+        ],
+        "selectedDelivery": {
+          "price": 50,
+          "id": 1785759636513,
+          "name": "InPost Kurier"
+        }
+      }
+    },
+    {
+      "context": "paper:7",
+      "url": "https://sklep-elmas.pl/p/tasma-spoinowa-papierowa-norgips-50x75mb-g-k",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": "<div id=\"sr-0\" class=\"product-conf  \" style=\"--mb: 8px; --mmb: 40px;\" data-p-id=\"6a69c663869b9bc4c79538f1\"><div class=\"categories\"><a href=\"/c/wszystkie-produkty\">Wszystkie Produkty</a><span>, </span><a href=\"/c/dom-i-ogrod\">Dom i Ogród</a><span>, </span><a href=\"/c/budownictwo-i-akcesoria\">Budownictwo i Akcesoria</a><span>, </span><a href=\"/c/sciany-i-elewacje\">Ściany i elewacje</a></div><h1 class=\"name\">Taśma spoinowa papierowa NORGIPS 50x75mb g-k</h1><div class=\"code\"><span>Kod produktu: </span>5907651699933</div><div class=\"producer\"><span>Producent: </span><a href=\"/m/undefined\">Norgips</a></div><div class=\"price\" v-scope=\"ProductPrice({store, tmpl: 'brutto'})\" @vue:mounted=\"mounted($el)\"><div class=\"discount hidden\"><span>29.00</span> PLN </div><div class=\"regular \" v-effect=\"store.productConf, store.modalProductConf, update()\"><span>29.00</span> PLN </div><div class=\"disclaimer hidden\">Najniższa cena z 30 dni poprzedzających obniżkę: <span></span> PLN  </div></div><div class=\"variants\" v-cloak v-scope=\"ProductVariantPicker({store, noneAttr: '5e70dce30acac12465cf0ee1', updateUrl: false})\" @vue:mounted=\"mounted($el)\"></div><div class=\"product-buttons\" v-cloak v-scope=\"ProductButton({store})\" @vue:mounted=\"mounted($el)\"></div></div>\n<div class=\"product-description editor borderless\" id=\"sb-0\"><p>TAŚMY ZBROJĄCE NA POŁĄCZENIA PŁYT GIPSOWO - KARTONOWYCH</p> <h1>Taśma papierowa 50 mm</h1> <p>Taśma papierowa do wzmacniania połączeń z płyt gipsowo-kartonowych</p> <p>Taśma papierowa NORGIPS wzmacniająca&nbsp;<b>do zbrojenia połączeń płyt gipsowo-kartonowych.</b></p> <p>Zastosowanie wewnątrz pomieszczeń do wzmocnienia połączeń płyt g-k w systemach suchej zabudowy. Polecana do wykonywania połączeń oryginalnych (podłużnych) jaki i ciętych (poprzecznych).</p> <p>Taśmę należy wtapiać we wcześniej naniesioną na połączenie płyt gk systemową konstrukcyjną masę szpachlową.</p> <p>Szerokość <b>50 mm</b></p> <p>Długość <b>75 m</b></p> <p><b>Zalety:</b></p> <p>- <b>Wzmacnia połączenia płyt g-k</b> i zapobiega tworzeniu się pęknięć.</p><p><b>Materiał:</b></p> <p>Celuloza</p> <p><b>Szerokość [mm]:</b></p> <p>50</p> <p><b>Kolor:</b></p> <p>Biała</p> <p><b>Temperatura montażu [°C]:</b></p> <p>5 do 40</p></div>\n<div class=\"product-conf\" v-if=\"product && showConf[product._id]\"><div class=\"variants\" v-scope=\"ProductVariantPicker({store, modal: true, noneAttr: '5e70dce30acac12465cf0ee1'})\" @vue:mounted=\"mounted($el)\"></div><div class=\"personalization\" v-if=\"product && product.personalization.length > 0\" v-scope=\"ProductPersonalization({store, modal: true})\" @vue:mounted=\"mounted($el)\"></div></div>\n<div class=\"product-conf\" v-if=\"showConf[comp._id]\"><div class=\"variants\" v-scope=\"ProductVariantPicker({store, modal: true, noneAttr: '5e70dce30acac12465cf0ee1', compId: comp._id})\" @vue:mounted=\"mounted($el)\"></div><div class=\"personalization\" v-if=\"comp.personalization.length > 0\" v-scope=\"ProductPersonalization({store, modal: true, compId: comp._id})\" @vue:mounted=\"mounted($el)\"></div></div>\n<script>__state__={\"product\":{\"_id\":\"6a69c663869b9bc4c79538f1\",\"name\":\"Taśma spoinowa papierowa NORGIPS 50x75mb g-k\",\"url\":\"/p/tasma-spoinowa-papierowa-norgips-50x75mb-g-k\",\"mainImage\":{\"url\":\"/upload/b8fe9ebe4a529f14e90fb4a85db1.jpg\",\"r\":0.7506,\"alt\":\"Taśma spoinowa papierowa NORGIPS 50x75mb g-k\",\"webp\":\"/upload/b8fe9ebe4a529f14e90fb4a85db1.webp\",\"id\":0},\"mainCategory\":{\"name\":\"Ściany i elewacje\",\"url\":\"/c/sciany-i-elewacje\",\"_id\":\"6a6ca22be75e1f7f3bd437a8\"},\"manufacturer\":{\"name\":\"Norgips\",\"url\":\"/m/undefined\"},\"images\":[{\"url\":\"/upload/b8fe9ebe4a529f14e90fb4a85db1.jpg\",\"r\":0.7506,\"alt\":\"Taśma spoinowa papierowa NORGIPS 50x75mb g-k\",\"webp\":\"/upload/b8fe9ebe4a529f14e90fb4a85db1.webp\",\"id\":0},{\"url\":\"/upload/a0b739d14269b5609b857fe13da4.jpg\",\"r\":0.8,\"alt\":\"Taśma spoinowa papierowa NORGIPS 50x75mb g-k\",\"webp\":\"/upload/a0b739d14269b5609b857fe13da4.webp\",\"id\":1}],\"videos\":{},\"price\":{\"brutto\":29,\"discountBrutto\":29,\"netto\":23.58,\"discount\":0,\"discountNetto\":23.58,\"old\":29,\"vat\":23,\"currency\":\"PLN\"},\"badges\":[],\"attributes\":[],\"personalization\":[],\"options\":{},\"variants\":[{\"hash\":\"5e70dce30acac12465cf0ee1;1\",\"count\":40,\"alert\":20,\"locked\":0,\"images\":[],\"price\":{\"brutto\":29,\"discountBrutto\":29,\"discount\":0,\"netto\":23.58,\"discountNetto\":23.58,\"old\":29}}],\"preorder\":false,\"defs\":{\"attrs\":{\"5e70dce30acac12465cf0ee1\":{\"type\":\"text\",\"productType\":\"list\",\"name\":\"none\",\"idx\":0,\"values\":{\"1\":{\"text\":\"none\",\"image\":false,\"idx\":0}}}}}}}</script>\n<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Strona główna\",\"item\":\"https://sklep-elmas.pl/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Wszystkie Produkty\",\"item\":\"https://sklep-elmas.pl/c/wszystkie-produkty\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Dom i Ogród\",\"item\":\"https://sklep-elmas.pl/c/dom-i-ogrod\"},{\"@type\":\"ListItem\",\"position\":4,\"name\":\"Budownictwo i Akcesoria\",\"item\":\"https://sklep-elmas.pl/c/budownictwo-i-akcesoria\"},{\"@type\":\"ListItem\",\"position\":5,\"name\":\"Ściany i elewacje\",\"item\":\"https://sklep-elmas.pl/c/sciany-i-elewacje\"},{\"@type\":\"ListItem\",\"position\":6,\"name\":\"Taśma spoinowa papierowa NORGIPS 50x75mb g-k\",\"item\":\"https://sklep-elmas.pl/p/tasma-spoinowa-papierowa-norgips-50x75mb-g-k\"}]},{\"@type\":\"Product\",\"name\":\"Taśma spoinowa papierowa NORGIPS 50x75mb g-k\",\"description\":\"\",\"offers\":{\"@type\":\"Offer\",\"price\":29,\"priceCurrency\":\"PLN\",\"availability\":\"InStock\",\"itemCondition\":\"NewCondition\",\"url\":\"https://sklep-elmas.pl/p/tasma-spoinowa-papierowa-norgips-50x75mb-g-k\"},\"image\":\"https://sklep-elmas.pl/upload/b8fe9ebe4a529f14e90fb4a85db1.jpg\",\"brand\":{\"@type\":\"Brand\",\"name\":\"Norgips\"}}]}</script>"
+    },
+    {
+      "context": "paper:7",
+      "url": "https://sklep-elmas.pl/api/public/p/6a69c663869b9bc4c79538f1?lang=pl&id=1",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": {
+        "_id": "6a69c663869b9bc4c79538f1",
+        "name": "Taśma spoinowa papierowa NORGIPS 50x75mb g-k",
+        "url": "/p/tasma-spoinowa-papierowa-norgips-50x75mb-g-k",
+        "mainImage": {
+          "url": "/upload/b8fe9ebe4a529f14e90fb4a85db1.jpg",
+          "r": 0.7506,
+          "alt": "Taśma spoinowa papierowa NORGIPS 50x75mb g-k",
+          "webp": "/upload/b8fe9ebe4a529f14e90fb4a85db1.webp",
+          "id": 0
+        },
+        "mainCategory": {
+          "name": "Ściany i elewacje",
+          "url": "/c/sciany-i-elewacje",
+          "_id": "6a6ca22be75e1f7f3bd437a8"
+        },
+        "manufacturer": {
+          "name": "Norgips",
+          "url": "/m/undefined"
+        },
+        "images": [
+          {
+            "url": "/upload/b8fe9ebe4a529f14e90fb4a85db1.jpg",
+            "r": 0.7506,
+            "alt": "Taśma spoinowa papierowa NORGIPS 50x75mb g-k",
+            "webp": "/upload/b8fe9ebe4a529f14e90fb4a85db1.webp",
+            "id": 0
+          },
+          {
+            "url": "/upload/a0b739d14269b5609b857fe13da4.jpg",
+            "r": 0.8,
+            "alt": "Taśma spoinowa papierowa NORGIPS 50x75mb g-k",
+            "webp": "/upload/a0b739d14269b5609b857fe13da4.webp",
+            "id": 1
+          }
+        ],
+        "videos": {},
+        "price": {
+          "brutto": 29,
+          "discountBrutto": 29,
+          "netto": 23.58,
+          "discount": 0,
+          "discountNetto": 23.58,
+          "old": 29,
+          "vat": 23,
+          "currency": "PLN"
+        },
+        "badges": [],
+        "attributes": [],
+        "personalization": [],
+        "options": {},
+        "variants": [
+          {
+            "hash": "5e70dce30acac12465cf0ee1;1",
+            "count": 40,
+            "alert": 20,
+            "locked": 0,
+            "images": [],
+            "price": {
+              "brutto": 29,
+              "discountBrutto": 29,
+              "discount": 0,
+              "netto": 23.58,
+              "discountNetto": 23.58,
+              "old": 29
+            }
+          }
+        ],
+        "preorder": false,
+        "defs": {
+          "attrs": {
+            "5e70dce30acac12465cf0ee1": {
+              "type": "text",
+              "productType": "list",
+              "name": "none",
+              "idx": 0,
+              "values": {
+                "1": {
+                  "text": "none",
+                  "image": false,
+                  "idx": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "context": "paper:7",
+      "url": "https://sklep-elmas.pl/api/public/order/form",
+      "method": "POST",
+      "body": {
+        "step": 1,
+        "code": "",
+        "giftCardCode": "",
+        "currency": "PLN",
+        "basket": [
+          {
+            "variant": {
+              "5e70dce30acac12465cf0ee1": "1"
+            },
+            "product": {
+              "_id": "6a69c663869b9bc4c79538f1",
+              "mainImage": "/upload/b8fe9ebe4a529f14e90fb4a85db1.jpg",
+              "name": "Taśma spoinowa papierowa NORGIPS 50x75mb g-k",
+              "url": "/p/tasma-spoinowa-papierowa-norgips-50x75mb-g-k",
+              "mainCategory": "Ściany i elewacje",
+              "price": {
+                "brutto": 29,
+                "discountBrutto": 29,
+                "netto": 23.58,
+                "discountNetto": 23.58,
+                "old": 29,
+                "discount": 0,
+                "vat": 23,
+                "currency": "PLN"
+              },
+              "variantHash": "5e70dce30acac12465cf0ee1;1",
+              "componentsHash": "",
+              "variantName": "",
+              "preorder": false,
+              "vars": {
+                "5e70dce30acac12465cf0ee1": "none"
+              }
+            },
+            "quantity": 7,
+            "max": 40
+          }
+        ],
+        "lang": "pl",
+        "deliveryCountry": "pl",
+        "total": 0,
+        "init": true
+      },
+      "status": 200,
+      "response": {
+        "deliveryOptions": [
+          {
+            "id": 1785749580375,
+            "name": "InPost Paczkomat",
+            "type": "inpost_locker",
+            "subtype": "",
+            "details": "Darmowa od 199PLN",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": true,
+            "price": {
+              "brutto": 0,
+              "vat": 23
+            },
+            "mapType": "inpost",
+            "icon": "/images/inpost.png",
+            "mapCod": false
+          },
+          {
+            "id": 1785758420504,
+            "name": "Orlen Paczka",
+            "type": "orlen_locker",
+            "subtype": "",
+            "details": "Darmowa od 199PLN",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 0,
+              "vat": 23
+            },
+            "mapType": "orlen",
+            "icon": "/images/orlen.png",
+            "mapCod": false
+          },
+          {
+            "id": 1785758437021,
+            "name": "DPD Automat",
+            "type": "dpd_locker",
+            "subtype": "",
+            "details": "Darmowa od 199PLN",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 0,
+              "vat": 23
+            },
+            "mapType": "dpd",
+            "icon": "/images/dpd.png",
+            "mapCod": false
+          },
+          {
+            "id": 1785759636513,
+            "name": "InPost Kurier",
+            "type": "inpost_courier",
+            "subtype": "",
+            "details": "Darmowa od 199PLN",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 0,
+              "vat": 23
+            },
+            "icon": "/images/inpost.png",
+            "mapCod": false
+          },
+          {
+            "id": 1785759679461,
+            "name": "DPD Kurier",
+            "type": "dpd_courier",
+            "subtype": "",
+            "details": "Darmowa od 199PLN",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 0,
+              "vat": 23
+            },
+            "icon": "/images/dpd.png",
+            "mapCod": false
+          },
+          {
+            "id": 1785760251232,
+            "name": "DHL Kurier",
+            "type": "default",
+            "subtype": "",
+            "details": "Darmowa od 199PLN",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 0,
+              "vat": 23
+            },
+            "icon": "/upload/dhl.png",
+            "mapCod": false
+          },
+          {
+            "id": 1785760330067,
+            "name": "Półpaleta",
+            "type": "default",
+            "subtype": "",
+            "details": "do 300kg",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 300,
+              "vat": 23
+            },
+            "mapCod": false
+          },
+          {
+            "id": 1785760354510,
+            "name": "Paleta",
+            "type": "default",
+            "subtype": "",
+            "details": "do 900kg",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 250,
+              "vat": 23
+            },
+            "mapCod": false
+          }
+        ],
+        "paymentOptions": [
+          {
+            "key": "p24;blik",
+            "text": "blik",
+            "type": "p24",
+            "subType": "blik",
+            "disabled": false,
+            "error": "",
+            "info": ""
+          },
+          {
+            "key": "p24",
+            "text": "Przelewy24",
+            "type": "p24",
+            "disabled": false,
+            "error": "",
+            "info": ""
+          },
+          {
+            "key": "p24;googlePay",
+            "text": "Google Pay",
+            "type": "p24",
+            "subType": "googlePay",
+            "disabled": false,
+            "error": "",
+            "info": ""
+          },
+          {
+            "key": "p24;applePay",
+            "text": "Apple Pay",
+            "type": "p24",
+            "subType": "applePay",
+            "disabled": false,
+            "error": "",
+            "info": ""
+          },
+          {
+            "key": "p24;goPay",
+            "text": "GoPay",
+            "type": "p24",
+            "subType": "goPay",
+            "disabled": false,
+            "error": "",
+            "info": ""
+          }
+        ],
+        "options": {
+          "loyaltyEnabled": false,
+          "countries": [
+            {
+              "value": "au",
+              "text": "Australia"
+            },
+            {
+              "value": "at",
+              "text": "Austria"
+            },
+            {
+              "value": "by",
+              "text": "Białoruś"
+            },
+            {
+              "value": "be",
+              "text": "Belgia"
+            },
+            {
+              "value": "ba",
+              "text": "Bośnia i Hercegowina"
+            },
+            {
+              "value": "bg",
+              "text": "Bułgaria"
+            },
+            {
+              "value": "ca",
+              "text": "Kanada"
+            },
+            {
+              "value": "cn",
+              "text": "Chiny"
+            },
+            {
+              "value": "hr",
+              "text": "Chorwacja"
+            },
+            {
+              "value": "cy",
+              "text": "Cypr"
+            },
+            {
+              "value": "cz",
+              "text": "Czechy"
+            },
+            {
+              "value": "dk",
+              "text": "Dania"
+            },
+            {
+              "value": "ee",
+              "text": "Estonia"
+            },
+            {
+              "value": "fi",
+              "text": "Finlandia"
+            },
+            {
+              "value": "fr",
+              "text": "Francja"
+            },
+            {
+              "value": "ge",
+              "text": "Gruzja"
+            },
+            {
+              "value": "de",
+              "text": "Niemcy"
+            },
+            {
+              "value": "gi",
+              "text": "Gibraltar"
+            },
+            {
+              "value": "gr",
+              "text": "Grecja"
+            },
+            {
+              "value": "hu",
+              "text": "Węgry"
+            },
+            {
+              "value": "is",
+              "text": "Islandia"
+            },
+            {
+              "value": "ie",
+              "text": "Irlandia"
+            },
+            {
+              "value": "it",
+              "text": "Włochy"
+            },
+            {
+              "value": "lv",
+              "text": "Łotwa"
+            },
+            {
+              "value": "li",
+              "text": "Liechtenstein"
+            },
+            {
+              "value": "lt",
+              "text": "Litwa"
+            },
+            {
+              "value": "lu",
+              "text": "Luksemburg"
+            },
+            {
+              "value": "mt",
+              "text": "Malta"
+            },
+            {
+              "value": "md",
+              "text": "Mołdawia"
+            },
+            {
+              "value": "mc",
+              "text": "Monako"
+            },
+            {
+              "value": "nl",
+              "text": "Holandia"
+            },
+            {
+              "value": "nz",
+              "text": "Nowa Zelandia"
+            },
+            {
+              "value": "no",
+              "text": "Norwegia"
+            },
+            {
+              "value": "pl",
+              "text": "Polska"
+            },
+            {
+              "value": "pt",
+              "text": "Portugalia"
+            },
+            {
+              "value": "ro",
+              "text": "Rumunia"
+            },
+            {
+              "value": "ru",
+              "text": "Rosja"
+            },
+            {
+              "value": "sk",
+              "text": "Słowacja"
+            },
+            {
+              "value": "si",
+              "text": "Słowenia"
+            },
+            {
+              "value": "es",
+              "text": "Hiszpania"
+            },
+            {
+              "value": "se",
+              "text": "Szwecja"
+            },
+            {
+              "value": "ch",
+              "text": "Szwajcaria"
+            },
+            {
+              "value": "ua",
+              "text": "Ukraina"
+            },
+            {
+              "value": "gb",
+              "text": "Wielka Brytania"
+            },
+            {
+              "value": "us",
+              "text": "Stany Zjednoczone"
+            },
+            {
+              "value": "me",
+              "text": "Czarnogóra"
+            },
+            {
+              "value": "rs",
+              "text": "Serbia"
+            },
+            {
+              "value": "ae",
+              "text": "Zjednoczone Emiraty Arabskie"
+            },
+            {
+              "value": "kw",
+              "text": "Kuwejt"
+            },
+            {
+              "value": "kz",
+              "text": "Kazachstan"
+            },
+            {
+              "value": "am",
+              "text": "Armenia"
+            },
+            {
+              "value": "az",
+              "text": "Azerbejdżan"
+            },
+            {
+              "value": "tr",
+              "text": "Turcja"
+            }
+          ],
+          "phoneCodes": {
+            "au": [
+              {
+                "code": "au",
+                "value": "+61"
+              }
+            ],
+            "at": [
+              {
+                "code": "at",
+                "value": "+43"
+              }
+            ],
+            "by": [
+              {
+                "code": "by",
+                "value": "+375"
+              }
+            ],
+            "be": [
+              {
+                "code": "be",
+                "value": "+32"
+              }
+            ],
+            "ba": [
+              {
+                "code": "ba",
+                "value": "+387"
+              }
+            ],
+            "bg": [
+              {
+                "code": "bg",
+                "value": "+359"
+              }
+            ],
+            "ca": [
+              {
+                "code": "ca",
+                "value": "+1"
+              }
+            ],
+            "cn": [
+              {
+                "code": "cn",
+                "value": "+86"
+              }
+            ],
+            "hr": [
+              {
+                "code": "hr",
+                "value": "+385"
+              }
+            ],
+            "cy": [
+              {
+                "code": "cy",
+                "value": "+357"
+              }
+            ],
+            "cz": [
+              {
+                "code": "cz",
+                "value": "+420"
+              }
+            ],
+            "dk": [
+              {
+                "code": "dk",
+                "value": "+45"
+              }
+            ],
+            "ee": [
+              {
+                "code": "ee",
+                "value": "+372"
+              }
+            ],
+            "fi": [
+              {
+                "code": "fi",
+                "value": "+358"
+              }
+            ],
+            "fr": [
+              {
+                "code": "fr",
+                "value": "+33"
+              }
+            ],
+            "ge": [
+              {
+                "code": "ge",
+                "value": "+995"
+              }
+            ],
+            "de": [
+              {
+                "code": "de",
+                "value": "+49"
+              }
+            ],
+            "gi": [
+              {
+                "code": "gi",
+                "value": "+350"
+              }
+            ],
+            "gr": [
+              {
+                "code": "gr",
+                "value": "+30"
+              }
+            ],
+            "hu": [
+              {
+                "code": "hu",
+                "value": "+36"
+              }
+            ],
+            "is": [
+              {
+                "code": "is",
+                "value": "+354"
+              }
+            ],
+            "ie": [
+              {
+                "code": "ie",
+                "value": "+353"
+              }
+            ],
+            "it": [
+              {
+                "code": "it",
+                "value": "+39"
+              }
+            ],
+            "lv": [
+              {
+                "code": "lv",
+                "value": "+371"
+              }
+            ],
+            "li": [
+              {
+                "code": "li",
+                "value": "+423"
+              }
+            ],
+            "lt": [
+              {
+                "code": "lt",
+                "value": "+370"
+              }
+            ],
+            "lu": [
+              {
+                "code": "lu",
+                "value": "+352"
+              }
+            ],
+            "mt": [
+              {
+                "code": "mt",
+                "value": "+356"
+              }
+            ],
+            "md": [
+              {
+                "code": "md",
+                "value": "+373"
+              }
+            ],
+            "mc": [
+              {
+                "code": "mc",
+                "value": "+377"
+              }
+            ],
+            "nl": [
+              {
+                "code": "nl",
+                "value": "+31"
+              }
+            ],
+            "nz": [
+              {
+                "code": "nz",
+                "value": "+64"
+              }
+            ],
+            "no": [
+              {
+                "code": "no",
+                "value": "+47"
+              }
+            ],
+            "pl": [
+              {
+                "code": "pl",
+                "value": "+48"
+              }
+            ],
+            "pt": [
+              {
+                "code": "pt",
+                "value": "+351"
+              }
+            ],
+            "ro": [
+              {
+                "code": "ro",
+                "value": "+40"
+              }
+            ],
+            "ru": [
+              {
+                "code": "ru",
+                "value": "+7"
+              }
+            ],
+            "sk": [
+              {
+                "code": "sk",
+                "value": "+421"
+              }
+            ],
+            "si": [
+              {
+                "code": "si",
+                "value": "+386"
+              }
+            ],
+            "es": [
+              {
+                "code": "es",
+                "value": "+34"
+              }
+            ],
+            "se": [
+              {
+                "code": "se",
+                "value": "+46"
+              }
+            ],
+            "ch": [
+              {
+                "code": "ch",
+                "value": "+41"
+              }
+            ],
+            "ua": [
+              {
+                "code": "ua",
+                "value": "+380"
+              }
+            ],
+            "gb": [
+              {
+                "code": "gb",
+                "value": "+44"
+              }
+            ],
+            "us": [
+              {
+                "code": "us",
+                "value": "+1"
+              }
+            ],
+            "me": [
+              {
+                "code": "me",
+                "value": "+382"
+              }
+            ],
+            "rs": [
+              {
+                "code": "rs",
+                "value": "+381"
+              }
+            ],
+            "ae": [
+              {
+                "code": "ae"
+              }
+            ],
+            "kw": [
+              {
+                "code": "kw"
+              }
+            ],
+            "kz": [
+              {
+                "code": "kz"
+              }
+            ],
+            "am": [
+              {
+                "code": "am"
+              }
+            ],
+            "az": [
+              {
+                "code": "az"
+              }
+            ],
+            "tr": [
+              {
+                "code": "tr",
+                "value": "+90"
+              }
+            ]
+          },
+          "integrations": {}
+        },
+        "selectedDelivery": {
+          "price": 0,
+          "id": 1785749580375,
+          "name": "InPost Paczkomat",
+          "mapType": "inpost"
+        }
+      }
+    },
+    {
+      "context": "paper:7",
+      "url": "https://sklep-elmas.pl/api/public/order/form",
+      "method": "POST",
+      "body": {
+        "step": 2,
+        "code": "",
+        "giftCardCode": "",
+        "currency": "PLN",
+        "basket": [
+          {
+            "variant": {
+              "5e70dce30acac12465cf0ee1": "1"
+            },
+            "product": {
+              "_id": "6a69c663869b9bc4c79538f1",
+              "mainImage": "/upload/b8fe9ebe4a529f14e90fb4a85db1.jpg",
+              "name": "Taśma spoinowa papierowa NORGIPS 50x75mb g-k",
+              "url": "/p/tasma-spoinowa-papierowa-norgips-50x75mb-g-k",
+              "mainCategory": "Ściany i elewacje",
+              "price": {
+                "brutto": 29,
+                "discountBrutto": 29,
+                "netto": 23.58,
+                "discountNetto": 23.58,
+                "old": 29,
+                "discount": 0,
+                "vat": 23,
+                "currency": "PLN"
+              },
+              "variantHash": "5e70dce30acac12465cf0ee1;1",
+              "componentsHash": "",
+              "variantName": "",
+              "preorder": false,
+              "vars": {
+                "5e70dce30acac12465cf0ee1": "none"
+              }
+            },
+            "quantity": 7,
+            "max": 40
+          }
+        ],
+        "lang": "pl",
+        "deliveryCountry": "pl",
+        "total": 203,
+        "init": false,
+        "selectedDeliveryId": 1785759636513
+      },
+      "status": 200,
+      "response": {
+        "deliveryOptions": [
+          {
+            "id": 1785749580375,
+            "name": "InPost Paczkomat",
+            "type": "inpost_locker",
+            "subtype": "",
+            "details": "Darmowa od 199PLN",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": true,
+            "price": {
+              "brutto": 0,
+              "vat": 23
+            },
+            "mapType": "inpost",
+            "icon": "/images/inpost.png",
+            "mapCod": false
+          },
+          {
+            "id": 1785758420504,
+            "name": "Orlen Paczka",
+            "type": "orlen_locker",
+            "subtype": "",
+            "details": "Darmowa od 199PLN",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 0,
+              "vat": 23
+            },
+            "mapType": "orlen",
+            "icon": "/images/orlen.png",
+            "mapCod": false
+          },
+          {
+            "id": 1785758437021,
+            "name": "DPD Automat",
+            "type": "dpd_locker",
+            "subtype": "",
+            "details": "Darmowa od 199PLN",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 0,
+              "vat": 23
+            },
+            "mapType": "dpd",
+            "icon": "/images/dpd.png",
+            "mapCod": false
+          },
+          {
+            "id": 1785759636513,
+            "name": "InPost Kurier",
+            "type": "inpost_courier",
+            "subtype": "",
+            "details": "Darmowa od 199PLN",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 0,
+              "vat": 23
+            },
+            "icon": "/images/inpost.png",
+            "mapCod": false
+          },
+          {
+            "id": 1785759679461,
+            "name": "DPD Kurier",
+            "type": "dpd_courier",
+            "subtype": "",
+            "details": "Darmowa od 199PLN",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 0,
+              "vat": 23
+            },
+            "icon": "/images/dpd.png",
+            "mapCod": false
+          },
+          {
+            "id": 1785760251232,
+            "name": "DHL Kurier",
+            "type": "default",
+            "subtype": "",
+            "details": "Darmowa od 199PLN",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 0,
+              "vat": 23
+            },
+            "icon": "/upload/dhl.png",
+            "mapCod": false
+          },
+          {
+            "id": 1785760330067,
+            "name": "Półpaleta",
+            "type": "default",
+            "subtype": "",
+            "details": "do 300kg",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 300,
+              "vat": 23
+            },
+            "mapCod": false
+          },
+          {
+            "id": 1785760354510,
+            "name": "Paleta",
+            "type": "default",
+            "subtype": "",
+            "details": "do 900kg",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 250,
+              "vat": 23
+            },
+            "mapCod": false
+          }
+        ],
+        "paymentOptions": [
+          {
+            "key": "p24;blik",
+            "text": "blik",
+            "type": "p24",
+            "subType": "blik",
+            "disabled": false,
+            "error": "",
+            "info": ""
+          },
+          {
+            "key": "p24",
+            "text": "Przelewy24",
+            "type": "p24",
+            "disabled": false,
+            "error": "",
+            "info": ""
+          },
+          {
+            "key": "p24;googlePay",
+            "text": "Google Pay",
+            "type": "p24",
+            "subType": "googlePay",
+            "disabled": false,
+            "error": "",
+            "info": ""
+          },
+          {
+            "key": "p24;applePay",
+            "text": "Apple Pay",
+            "type": "p24",
+            "subType": "applePay",
+            "disabled": false,
+            "error": "",
+            "info": ""
+          },
+          {
+            "key": "p24;goPay",
+            "text": "GoPay",
+            "type": "p24",
+            "subType": "goPay",
+            "disabled": false,
+            "error": "",
+            "info": ""
+          }
+        ],
+        "selectedDelivery": {
+          "price": 0,
+          "id": 1785759636513,
+          "name": "InPost Kurier"
+        }
+      }
+    },
+    {
+      "context": "mixed:1+1+1",
+      "url": "https://sklep-elmas.pl/p/tasma-spoinowa-papierowa-norgips-50x75mb-g-k",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": "<div id=\"sr-0\" class=\"product-conf  \" style=\"--mb: 8px; --mmb: 40px;\" data-p-id=\"6a69c663869b9bc4c79538f1\"><div class=\"categories\"><a href=\"/c/wszystkie-produkty\">Wszystkie Produkty</a><span>, </span><a href=\"/c/dom-i-ogrod\">Dom i Ogród</a><span>, </span><a href=\"/c/budownictwo-i-akcesoria\">Budownictwo i Akcesoria</a><span>, </span><a href=\"/c/sciany-i-elewacje\">Ściany i elewacje</a></div><h1 class=\"name\">Taśma spoinowa papierowa NORGIPS 50x75mb g-k</h1><div class=\"code\"><span>Kod produktu: </span>5907651699933</div><div class=\"producer\"><span>Producent: </span><a href=\"/m/undefined\">Norgips</a></div><div class=\"price\" v-scope=\"ProductPrice({store, tmpl: 'brutto'})\" @vue:mounted=\"mounted($el)\"><div class=\"discount hidden\"><span>29.00</span> PLN </div><div class=\"regular \" v-effect=\"store.productConf, store.modalProductConf, update()\"><span>29.00</span> PLN </div><div class=\"disclaimer hidden\">Najniższa cena z 30 dni poprzedzających obniżkę: <span></span> PLN  </div></div><div class=\"variants\" v-cloak v-scope=\"ProductVariantPicker({store, noneAttr: '5e70dce30acac12465cf0ee1', updateUrl: false})\" @vue:mounted=\"mounted($el)\"></div><div class=\"product-buttons\" v-cloak v-scope=\"ProductButton({store})\" @vue:mounted=\"mounted($el)\"></div></div>\n<div class=\"product-description editor borderless\" id=\"sb-0\"><p>TAŚMY ZBROJĄCE NA POŁĄCZENIA PŁYT GIPSOWO - KARTONOWYCH</p> <h1>Taśma papierowa 50 mm</h1> <p>Taśma papierowa do wzmacniania połączeń z płyt gipsowo-kartonowych</p> <p>Taśma papierowa NORGIPS wzmacniająca&nbsp;<b>do zbrojenia połączeń płyt gipsowo-kartonowych.</b></p> <p>Zastosowanie wewnątrz pomieszczeń do wzmocnienia połączeń płyt g-k w systemach suchej zabudowy. Polecana do wykonywania połączeń oryginalnych (podłużnych) jaki i ciętych (poprzecznych).</p> <p>Taśmę należy wtapiać we wcześniej naniesioną na połączenie płyt gk systemową konstrukcyjną masę szpachlową.</p> <p>Szerokość <b>50 mm</b></p> <p>Długość <b>75 m</b></p> <p><b>Zalety:</b></p> <p>- <b>Wzmacnia połączenia płyt g-k</b> i zapobiega tworzeniu się pęknięć.</p><p><b>Materiał:</b></p> <p>Celuloza</p> <p><b>Szerokość [mm]:</b></p> <p>50</p> <p><b>Kolor:</b></p> <p>Biała</p> <p><b>Temperatura montażu [°C]:</b></p> <p>5 do 40</p></div>\n<div class=\"product-conf\" v-if=\"product && showConf[product._id]\"><div class=\"variants\" v-scope=\"ProductVariantPicker({store, modal: true, noneAttr: '5e70dce30acac12465cf0ee1'})\" @vue:mounted=\"mounted($el)\"></div><div class=\"personalization\" v-if=\"product && product.personalization.length > 0\" v-scope=\"ProductPersonalization({store, modal: true})\" @vue:mounted=\"mounted($el)\"></div></div>\n<div class=\"product-conf\" v-if=\"showConf[comp._id]\"><div class=\"variants\" v-scope=\"ProductVariantPicker({store, modal: true, noneAttr: '5e70dce30acac12465cf0ee1', compId: comp._id})\" @vue:mounted=\"mounted($el)\"></div><div class=\"personalization\" v-if=\"comp.personalization.length > 0\" v-scope=\"ProductPersonalization({store, modal: true, compId: comp._id})\" @vue:mounted=\"mounted($el)\"></div></div>\n<script>__state__={\"product\":{\"_id\":\"6a69c663869b9bc4c79538f1\",\"name\":\"Taśma spoinowa papierowa NORGIPS 50x75mb g-k\",\"url\":\"/p/tasma-spoinowa-papierowa-norgips-50x75mb-g-k\",\"mainImage\":{\"url\":\"/upload/b8fe9ebe4a529f14e90fb4a85db1.jpg\",\"r\":0.7506,\"alt\":\"Taśma spoinowa papierowa NORGIPS 50x75mb g-k\",\"webp\":\"/upload/b8fe9ebe4a529f14e90fb4a85db1.webp\",\"id\":0},\"mainCategory\":{\"name\":\"Ściany i elewacje\",\"url\":\"/c/sciany-i-elewacje\",\"_id\":\"6a6ca22be75e1f7f3bd437a8\"},\"manufacturer\":{\"name\":\"Norgips\",\"url\":\"/m/undefined\"},\"images\":[{\"url\":\"/upload/b8fe9ebe4a529f14e90fb4a85db1.jpg\",\"r\":0.7506,\"alt\":\"Taśma spoinowa papierowa NORGIPS 50x75mb g-k\",\"webp\":\"/upload/b8fe9ebe4a529f14e90fb4a85db1.webp\",\"id\":0},{\"url\":\"/upload/a0b739d14269b5609b857fe13da4.jpg\",\"r\":0.8,\"alt\":\"Taśma spoinowa papierowa NORGIPS 50x75mb g-k\",\"webp\":\"/upload/a0b739d14269b5609b857fe13da4.webp\",\"id\":1}],\"videos\":{},\"price\":{\"brutto\":29,\"discountBrutto\":29,\"netto\":23.58,\"discount\":0,\"discountNetto\":23.58,\"old\":29,\"vat\":23,\"currency\":\"PLN\"},\"badges\":[],\"attributes\":[],\"personalization\":[],\"options\":{},\"variants\":[{\"hash\":\"5e70dce30acac12465cf0ee1;1\",\"count\":40,\"alert\":20,\"locked\":0,\"images\":[],\"price\":{\"brutto\":29,\"discountBrutto\":29,\"discount\":0,\"netto\":23.58,\"discountNetto\":23.58,\"old\":29}}],\"preorder\":false,\"defs\":{\"attrs\":{\"5e70dce30acac12465cf0ee1\":{\"type\":\"text\",\"productType\":\"list\",\"name\":\"none\",\"idx\":0,\"values\":{\"1\":{\"text\":\"none\",\"image\":false,\"idx\":0}}}}}}}</script>\n<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Strona główna\",\"item\":\"https://sklep-elmas.pl/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Wszystkie Produkty\",\"item\":\"https://sklep-elmas.pl/c/wszystkie-produkty\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Dom i Ogród\",\"item\":\"https://sklep-elmas.pl/c/dom-i-ogrod\"},{\"@type\":\"ListItem\",\"position\":4,\"name\":\"Budownictwo i Akcesoria\",\"item\":\"https://sklep-elmas.pl/c/budownictwo-i-akcesoria\"},{\"@type\":\"ListItem\",\"position\":5,\"name\":\"Ściany i elewacje\",\"item\":\"https://sklep-elmas.pl/c/sciany-i-elewacje\"},{\"@type\":\"ListItem\",\"position\":6,\"name\":\"Taśma spoinowa papierowa NORGIPS 50x75mb g-k\",\"item\":\"https://sklep-elmas.pl/p/tasma-spoinowa-papierowa-norgips-50x75mb-g-k\"}]},{\"@type\":\"Product\",\"name\":\"Taśma spoinowa papierowa NORGIPS 50x75mb g-k\",\"description\":\"\",\"offers\":{\"@type\":\"Offer\",\"price\":29,\"priceCurrency\":\"PLN\",\"availability\":\"InStock\",\"itemCondition\":\"NewCondition\",\"url\":\"https://sklep-elmas.pl/p/tasma-spoinowa-papierowa-norgips-50x75mb-g-k\"},\"image\":\"https://sklep-elmas.pl/upload/b8fe9ebe4a529f14e90fb4a85db1.jpg\",\"brand\":{\"@type\":\"Brand\",\"name\":\"Norgips\"}}]}</script>"
+    },
+    {
+      "context": "mixed:1+1+1",
+      "url": "https://sklep-elmas.pl/api/public/p/6a69c663869b9bc4c79538f1?lang=pl&id=1",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": {
+        "_id": "6a69c663869b9bc4c79538f1",
+        "name": "Taśma spoinowa papierowa NORGIPS 50x75mb g-k",
+        "url": "/p/tasma-spoinowa-papierowa-norgips-50x75mb-g-k",
+        "mainImage": {
+          "url": "/upload/b8fe9ebe4a529f14e90fb4a85db1.jpg",
+          "r": 0.7506,
+          "alt": "Taśma spoinowa papierowa NORGIPS 50x75mb g-k",
+          "webp": "/upload/b8fe9ebe4a529f14e90fb4a85db1.webp",
+          "id": 0
+        },
+        "mainCategory": {
+          "name": "Ściany i elewacje",
+          "url": "/c/sciany-i-elewacje",
+          "_id": "6a6ca22be75e1f7f3bd437a8"
+        },
+        "manufacturer": {
+          "name": "Norgips",
+          "url": "/m/undefined"
+        },
+        "images": [
+          {
+            "url": "/upload/b8fe9ebe4a529f14e90fb4a85db1.jpg",
+            "r": 0.7506,
+            "alt": "Taśma spoinowa papierowa NORGIPS 50x75mb g-k",
+            "webp": "/upload/b8fe9ebe4a529f14e90fb4a85db1.webp",
+            "id": 0
+          },
+          {
+            "url": "/upload/a0b739d14269b5609b857fe13da4.jpg",
+            "r": 0.8,
+            "alt": "Taśma spoinowa papierowa NORGIPS 50x75mb g-k",
+            "webp": "/upload/a0b739d14269b5609b857fe13da4.webp",
+            "id": 1
+          }
+        ],
+        "videos": {},
+        "price": {
+          "brutto": 29,
+          "discountBrutto": 29,
+          "netto": 23.58,
+          "discount": 0,
+          "discountNetto": 23.58,
+          "old": 29,
+          "vat": 23,
+          "currency": "PLN"
+        },
+        "badges": [],
+        "attributes": [],
+        "personalization": [],
+        "options": {},
+        "variants": [
+          {
+            "hash": "5e70dce30acac12465cf0ee1;1",
+            "count": 40,
+            "alert": 20,
+            "locked": 0,
+            "images": [],
+            "price": {
+              "brutto": 29,
+              "discountBrutto": 29,
+              "discount": 0,
+              "netto": 23.58,
+              "discountNetto": 23.58,
+              "old": 29
+            }
+          }
+        ],
+        "preorder": false,
+        "defs": {
+          "attrs": {
+            "5e70dce30acac12465cf0ee1": {
+              "type": "text",
+              "productType": "list",
+              "name": "none",
+              "idx": 0,
+              "values": {
+                "1": {
+                  "text": "none",
+                  "image": false,
+                  "idx": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "context": "mixed:1+1+1",
+      "url": "https://sklep-elmas.pl/p/tasma-akustyczna-samoprzylepna-z-klejem-50x3x30",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": "<div id=\"sr-0\" class=\"product-conf  \" style=\"--mb: 8px; --mmb: 40px;\" data-p-id=\"6a69c6cc869b9bc4c7953c25\"><div class=\"categories\"><a href=\"/c/wszystkie-produkty\">Wszystkie Produkty</a><span>, </span><a href=\"/c/dom-i-ogrod\">Dom i Ogród</a><span>, </span><a href=\"/c/budownictwo-i-akcesoria\">Budownictwo i Akcesoria</a><span>, </span><a href=\"/c/sprzet-i-akcesoria-budowlane\">Sprzęt i akcesoria budowlane</a><span>, </span><a href=\"/c/tasmy-montazowe\">Taśmy montażowe</a></div><h1 class=\"name\">TAŚMA AKUSTYCZNA SAMOPRZYLEPNA Z KLEJEM 50x3x30</h1><div class=\"code\"><span>Kod produktu: </span>5907651698004</div><div class=\"producer\"><span>Producent: </span><a href=\"/m/undefined\">Norgips</a></div><div class=\"product-attributes\"><div data-id=\"6a69ca5e869b9bc4c7953c50\">Długość: <span>0.05</span></div><div data-id=\"6a69ca5e869b9bc4c7953c2f\">Rodzaj: <span>inny</span></div><div data-id=\"6a69ca5e869b9bc4c7953c91\">Szerokość: <span>1</span></div></div><div class=\"price\" v-scope=\"ProductPrice({store, tmpl: 'brutto'})\" @vue:mounted=\"mounted($el)\"><div class=\"discount hidden\"><span>22.89</span> PLN </div><div class=\"regular \" v-effect=\"store.productConf, store.modalProductConf, update()\"><span>22.89</span> PLN </div><div class=\"disclaimer hidden\">Najniższa cena z 30 dni poprzedzających obniżkę: <span></span> PLN  </div></div><div class=\"variants\" v-cloak v-scope=\"ProductVariantPicker({store, noneAttr: '5e70dce30acac12465cf0ee1', updateUrl: false})\" @vue:mounted=\"mounted($el)\"></div><div class=\"product-buttons\" v-cloak v-scope=\"ProductButton({store})\" @vue:mounted=\"mounted($el)\"></div></div>\n<div class=\"product-description editor borderless\" id=\"sb-0\"><h1>Samoprzylepna TAŚMA USZCZELNIAJĄCA NORGIPS 50mm x 3mm x 30m</h1><h2>Opis produktu:</h2><p>Taśmy uszczelniające (akustyczne) o szerokości dostosowanej do profili UD 30, CW i UW 50, CW i UW 75 oraz CW i UW 100. Wykorzystywane szczególnie w przegrodach, którym stawiane są wymogi akustyczne. Taśmy mogą służyć również do mocowania wieszaków ES lub kapeluszowych.</p><p>Stosowana jest w celu zwiększenia izolacyjności akustycznej ścian działowych i osłonowych z płyt gipsowo-kartonowych.</p><p>Uszczelnia połączenia ognioochronnych przegród budowlanych (ściany działowe i osłonowe) stykających się z istniejącymi elementami budynku.</p><p>Taśmę uszczelniającą przykleja się do profili UW orazj skrajnych profili CW, które montowane są do istniejących elementów budynku.</p><p>PRODUKT POLSKI</p></div>\n<div class=\"product-conf\" v-if=\"product && showConf[product._id]\"><div class=\"variants\" v-scope=\"ProductVariantPicker({store, modal: true, noneAttr: '5e70dce30acac12465cf0ee1'})\" @vue:mounted=\"mounted($el)\"></div><div class=\"personalization\" v-if=\"product && product.personalization.length > 0\" v-scope=\"ProductPersonalization({store, modal: true})\" @vue:mounted=\"mounted($el)\"></div></div>\n<div class=\"product-conf\" v-if=\"showConf[comp._id]\"><div class=\"variants\" v-scope=\"ProductVariantPicker({store, modal: true, noneAttr: '5e70dce30acac12465cf0ee1', compId: comp._id})\" @vue:mounted=\"mounted($el)\"></div><div class=\"personalization\" v-if=\"comp.personalization.length > 0\" v-scope=\"ProductPersonalization({store, modal: true, compId: comp._id})\" @vue:mounted=\"mounted($el)\"></div></div>\n<script>__state__={\"product\":{\"_id\":\"6a69c6cc869b9bc4c7953c25\",\"name\":\"TAŚMA AKUSTYCZNA SAMOPRZYLEPNA Z KLEJEM 50x3x30\",\"url\":\"/p/tasma-akustyczna-samoprzylepna-z-klejem-50x3x30\",\"mainImage\":{\"url\":\"/upload/6b89e6014d62a9e7cb888fdfa8ba.jpg\",\"r\":1.125,\"alt\":\"TAŚMA AKUSTYCZNA SAMOPRZYLEPNA Z KLEJEM 50x3x30\",\"webp\":\"/upload/6b89e6014d62a9e7cb888fdfa8ba.webp\",\"id\":0},\"mainCategory\":{\"name\":\"Taśmy montażowe\",\"url\":\"/c/tasmy-montazowe\",\"_id\":\"6a6ca22be75e1f7f3bd437b9\"},\"manufacturer\":{\"name\":\"Norgips\",\"url\":\"/m/undefined\"},\"images\":[{\"url\":\"/upload/6b89e6014d62a9e7cb888fdfa8ba.jpg\",\"r\":1.125,\"alt\":\"TAŚMA AKUSTYCZNA SAMOPRZYLEPNA Z KLEJEM 50x3x30\",\"webp\":\"/upload/6b89e6014d62a9e7cb888fdfa8ba.webp\",\"id\":0}],\"videos\":{},\"price\":{\"brutto\":22.89,\"discountBrutto\":22.89,\"netto\":18.61,\"discount\":0,\"discountNetto\":18.61,\"old\":22.89,\"vat\":23,\"currency\":\"PLN\"},\"badges\":[],\"attributes\":[{\"id\":\"6a69ca5e869b9bc4c7953c50\",\"value\":62},{\"id\":\"6a69ca5e869b9bc4c7953c2f\",\"value\":59},{\"id\":\"6a69ca5e869b9bc4c7953c91\",\"value\":2}],\"personalization\":[],\"options\":{},\"variants\":[{\"hash\":\"5e70dce30acac12465cf0ee1;1\",\"count\":173,\"alert\":20,\"locked\":0,\"images\":[],\"weight\":0.3,\"price\":{\"brutto\":22.89,\"discountBrutto\":22.89,\"discount\":0,\"netto\":18.61,\"discountNetto\":18.61,\"old\":22.89}}],\"preorder\":false,\"defs\":{\"attrs\":{\"6a69ca5e869b9bc4c7953c50\":{\"type\":\"text\",\"productType\":\"list\",\"name\":\"Długość\",\"idx\":0,\"values\":{\"62\":{\"text\":\"0.05\",\"image\":false,\"idx\":61}}},\"6a69ca5e869b9bc4c7953c2f\":{\"type\":\"text\",\"productType\":\"list\",\"name\":\"Rodzaj\",\"idx\":0,\"values\":{\"59\":{\"text\":\"inny\",\"image\":false,\"idx\":58}}},\"6a69ca5e869b9bc4c7953c91\":{\"type\":\"text\",\"productType\":\"list\",\"name\":\"Szerokość\",\"idx\":0,\"values\":{\"2\":{\"text\":\"1\",\"image\":false,\"idx\":1}}},\"5e70dce30acac12465cf0ee1\":{\"type\":\"text\",\"productType\":\"list\",\"name\":\"none\",\"idx\":0,\"values\":{\"1\":{\"text\":\"none\",\"image\":false,\"idx\":0}}}}}}}</script>\n<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Strona główna\",\"item\":\"https://sklep-elmas.pl/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Wszystkie Produkty\",\"item\":\"https://sklep-elmas.pl/c/wszystkie-produkty\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Dom i Ogród\",\"item\":\"https://sklep-elmas.pl/c/dom-i-ogrod\"},{\"@type\":\"ListItem\",\"position\":4,\"name\":\"Budownictwo i Akcesoria\",\"item\":\"https://sklep-elmas.pl/c/budownictwo-i-akcesoria\"},{\"@type\":\"ListItem\",\"position\":5,\"name\":\"Sprzęt i akcesoria budowlane\",\"item\":\"https://sklep-elmas.pl/c/sprzet-i-akcesoria-budowlane\"},{\"@type\":\"ListItem\",\"position\":6,\"name\":\"Taśmy montażowe\",\"item\":\"https://sklep-elmas.pl/c/tasmy-montazowe\"},{\"@type\":\"ListItem\",\"position\":7,\"name\":\"TAŚMA AKUSTYCZNA SAMOPRZYLEPNA Z KLEJEM 50x3x30\",\"item\":\"https://sklep-elmas.pl/p/tasma-akustyczna-samoprzylepna-z-klejem-50x3x30\"}]},{\"@type\":\"Product\",\"name\":\"TAŚMA AKUSTYCZNA SAMOPRZYLEPNA Z KLEJEM 50x3x30\",\"description\":\"\",\"offers\":{\"@type\":\"Offer\",\"price\":22.89,\"priceCurrency\":\"PLN\",\"availability\":\"InStock\",\"itemCondition\":\"NewCondition\",\"url\":\"https://sklep-elmas.pl/p/tasma-akustyczna-samoprzylepna-z-klejem-50x3x30\"},\"image\":\"https://sklep-elmas.pl/upload/6b89e6014d62a9e7cb888fdfa8ba.jpg\",\"brand\":{\"@type\":\"Brand\",\"name\":\"Norgips\"}}]}</script>"
+    },
+    {
+      "context": "mixed:1+1+1",
+      "url": "https://sklep-elmas.pl/api/public/p/6a69c6cc869b9bc4c7953c25?lang=pl&id=1",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": {
+        "_id": "6a69c6cc869b9bc4c7953c25",
+        "name": "TAŚMA AKUSTYCZNA SAMOPRZYLEPNA Z KLEJEM 50x3x30",
+        "url": "/p/tasma-akustyczna-samoprzylepna-z-klejem-50x3x30",
+        "mainImage": {
+          "url": "/upload/6b89e6014d62a9e7cb888fdfa8ba.jpg",
+          "r": 1.125,
+          "alt": "TAŚMA AKUSTYCZNA SAMOPRZYLEPNA Z KLEJEM 50x3x30",
+          "webp": "/upload/6b89e6014d62a9e7cb888fdfa8ba.webp",
+          "id": 0
+        },
+        "mainCategory": {
+          "name": "Taśmy montażowe",
+          "url": "/c/tasmy-montazowe",
+          "_id": "6a6ca22be75e1f7f3bd437b9"
+        },
+        "manufacturer": {
+          "name": "Norgips",
+          "url": "/m/undefined"
+        },
+        "images": [
+          {
+            "url": "/upload/6b89e6014d62a9e7cb888fdfa8ba.jpg",
+            "r": 1.125,
+            "alt": "TAŚMA AKUSTYCZNA SAMOPRZYLEPNA Z KLEJEM 50x3x30",
+            "webp": "/upload/6b89e6014d62a9e7cb888fdfa8ba.webp",
+            "id": 0
+          }
+        ],
+        "videos": {},
+        "price": {
+          "brutto": 22.89,
+          "discountBrutto": 22.89,
+          "netto": 18.61,
+          "discount": 0,
+          "discountNetto": 18.61,
+          "old": 22.89,
+          "vat": 23,
+          "currency": "PLN"
+        },
+        "badges": [],
+        "attributes": [
+          {
+            "id": "6a69ca5e869b9bc4c7953c50",
+            "value": 62
+          },
+          {
+            "id": "6a69ca5e869b9bc4c7953c2f",
+            "value": 59
+          },
+          {
+            "id": "6a69ca5e869b9bc4c7953c91",
+            "value": 2
+          }
+        ],
+        "personalization": [],
+        "options": {},
+        "variants": [
+          {
+            "hash": "5e70dce30acac12465cf0ee1;1",
+            "count": 173,
+            "alert": 20,
+            "locked": 0,
+            "images": [],
+            "weight": 0.3,
+            "price": {
+              "brutto": 22.89,
+              "discountBrutto": 22.89,
+              "discount": 0,
+              "netto": 18.61,
+              "discountNetto": 18.61,
+              "old": 22.89
+            }
+          }
+        ],
+        "preorder": false,
+        "defs": {
+          "attrs": {
+            "6a69ca5e869b9bc4c7953c50": {
+              "type": "text",
+              "productType": "list",
+              "name": "Długość",
+              "idx": 0,
+              "values": {
+                "62": {
+                  "text": "0.05",
+                  "image": false,
+                  "idx": 61
+                }
+              }
+            },
+            "6a69ca5e869b9bc4c7953c2f": {
+              "type": "text",
+              "productType": "list",
+              "name": "Rodzaj",
+              "idx": 0,
+              "values": {
+                "59": {
+                  "text": "inny",
+                  "image": false,
+                  "idx": 58
+                }
+              }
+            },
+            "6a69ca5e869b9bc4c7953c91": {
+              "type": "text",
+              "productType": "list",
+              "name": "Szerokość",
+              "idx": 0,
+              "values": {
+                "2": {
+                  "text": "1",
+                  "image": false,
+                  "idx": 1
+                }
+              }
+            },
+            "5e70dce30acac12465cf0ee1": {
+              "type": "text",
+              "productType": "list",
+              "name": "none",
+              "idx": 0,
+              "values": {
+                "1": {
+                  "text": "none",
+                  "image": false,
+                  "idx": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "context": "mixed:1+1+1",
+      "url": "https://sklep-elmas.pl/p/tasma-akustyczna-norgips-3-mm-x-0075-m",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": "<div id=\"sr-0\" class=\"product-conf  \" style=\"--mb: 8px; --mmb: 40px;\" data-p-id=\"6a69c65d869b9bc4c79538c6\"><div class=\"categories\"><a href=\"/c/wszystkie-produkty\">Wszystkie Produkty</a><span>, </span><a href=\"/c/dom-i-ogrod\">Dom i Ogród</a><span>, </span><a href=\"/c/budownictwo-i-akcesoria\">Budownictwo i Akcesoria</a><span>, </span><a href=\"/c/sprzet-i-akcesoria-budowlane\">Sprzęt i akcesoria budowlane</a><span>, </span><a href=\"/c/tasmy-montazowe\">Taśmy montażowe</a></div><h1 class=\"name\">Taśma akustyczna Norgips 3 mm x 0,075 m</h1><div class=\"code\"><span>Kod produktu: </span>5907651698011</div><div class=\"producer\"><span>Producent: </span><a href=\"/m/undefined\">Norgips</a></div><div class=\"product-attributes\"><div data-id=\"6a69ca5e869b9bc4c7953c50\">Długość: <span>0.075</span></div><div data-id=\"6a69ca5e869b9bc4c7953c2f\">Rodzaj: <span>taśma akustyczna</span></div><div data-id=\"6a69ca5e869b9bc4c7953c91\">Szerokość: <span>75</span></div><div data-id=\"6a69ca5e869b9bc4c7953c4f\">Grubość: <span>3</span></div></div><div class=\"price\" v-scope=\"ProductPrice({store, tmpl: 'brutto'})\" @vue:mounted=\"mounted($el)\"><div class=\"discount hidden\"><span>32.00</span> PLN </div><div class=\"regular \" v-effect=\"store.productConf, store.modalProductConf, update()\"><span>32.00</span> PLN </div><div class=\"disclaimer hidden\">Najniższa cena z 30 dni poprzedzających obniżkę: <span></span> PLN  </div></div><div class=\"variants\" v-cloak v-scope=\"ProductVariantPicker({store, noneAttr: '5e70dce30acac12465cf0ee1', updateUrl: false})\" @vue:mounted=\"mounted($el)\"></div><div class=\"product-buttons\" v-cloak v-scope=\"ProductButton({store})\" @vue:mounted=\"mounted($el)\"></div></div>\n<div class=\"product-description editor borderless\" id=\"sb-0\"><h1>TAŚMA PIANKOWA AKUSTYCZNA</h1><p>Parametry :</p><p>Długość - <b>30 metrów</b></p><p>Szerokość - 7<b>5 mm</b></p><p>Grubość - <b>3 mm</b></p><ul><li>Pozwala na polepszenie izolacji akustycznej wykonanej z płyt gipsowo-kartonowych.</li><li>Przyklejana do profili montowanych na ścianach , sufitach lub podłogach sprawia że pomieszczenie staję się maksymalnie wygłuszone.</li><li>Izoluje dźwięk oraz drgania przenoszące się z konstrukcji płyt na ich podłoża lub otaczające ściany nośne</li></ul><p>– podklejanie stalowych profili w systemach suchej zabudowy,</p><p>– uszczelnianie styków płyt warstwowych, kołnierzy kanałów wentylacyjnych,</p><p>– uszczelnienia podszybowe,</p><p>– dylatacje w podłogach i ścianach,</p><p>– izolacja zaworów, kształtek oraz łączników otulin,</p><p>– uszczelnianie membran i folii na kontrłatach.</p></div>\n<div class=\"product-conf\" v-if=\"product && showConf[product._id]\"><div class=\"variants\" v-scope=\"ProductVariantPicker({store, modal: true, noneAttr: '5e70dce30acac12465cf0ee1'})\" @vue:mounted=\"mounted($el)\"></div><div class=\"personalization\" v-if=\"product && product.personalization.length > 0\" v-scope=\"ProductPersonalization({store, modal: true})\" @vue:mounted=\"mounted($el)\"></div></div>\n<div class=\"product-conf\" v-if=\"showConf[comp._id]\"><div class=\"variants\" v-scope=\"ProductVariantPicker({store, modal: true, noneAttr: '5e70dce30acac12465cf0ee1', compId: comp._id})\" @vue:mounted=\"mounted($el)\"></div><div class=\"personalization\" v-if=\"comp.personalization.length > 0\" v-scope=\"ProductPersonalization({store, modal: true, compId: comp._id})\" @vue:mounted=\"mounted($el)\"></div></div>\n<script>__state__={\"product\":{\"_id\":\"6a69c65d869b9bc4c79538c6\",\"name\":\"Taśma akustyczna Norgips 3 mm x 0,075 m\",\"url\":\"/p/tasma-akustyczna-norgips-3-mm-x-0075-m\",\"mainImage\":{\"url\":\"/upload/2890a51b478292855b3e5e15866f.jpg\",\"r\":1,\"alt\":\"Taśma akustyczna Norgips 3 mm x 0,075 m\",\"webp\":\"/upload/2890a51b478292855b3e5e15866f.webp\",\"id\":0},\"mainCategory\":{\"name\":\"Taśmy montażowe\",\"url\":\"/c/tasmy-montazowe\",\"_id\":\"6a6ca22be75e1f7f3bd437b9\"},\"manufacturer\":{\"name\":\"Norgips\",\"url\":\"/m/undefined\"},\"images\":[{\"url\":\"/upload/2890a51b478292855b3e5e15866f.jpg\",\"r\":1,\"alt\":\"Taśma akustyczna Norgips 3 mm x 0,075 m\",\"webp\":\"/upload/2890a51b478292855b3e5e15866f.webp\",\"id\":0}],\"videos\":{},\"price\":{\"brutto\":32,\"discountBrutto\":32,\"netto\":26.02,\"discount\":0,\"discountNetto\":26.02,\"old\":32,\"vat\":23,\"currency\":\"PLN\"},\"badges\":[],\"attributes\":[{\"id\":\"6a69ca5e869b9bc4c7953c50\",\"value\":64},{\"id\":\"6a69ca5e869b9bc4c7953c2f\",\"value\":87},{\"id\":\"6a69ca5e869b9bc4c7953c91\",\"value\":25},{\"id\":\"6a69ca5e869b9bc4c7953c4f\",\"value\":4}],\"personalization\":[],\"options\":{},\"variants\":[{\"hash\":\"5e70dce30acac12465cf0ee1;1\",\"count\":7,\"alert\":20,\"locked\":0,\"images\":[],\"weight\":0.4,\"price\":{\"brutto\":32,\"discountBrutto\":32,\"discount\":0,\"netto\":26.02,\"discountNetto\":26.02,\"old\":32}}],\"preorder\":false,\"defs\":{\"attrs\":{\"6a69ca5e869b9bc4c7953c50\":{\"type\":\"text\",\"productType\":\"list\",\"name\":\"Długość\",\"idx\":0,\"values\":{\"64\":{\"text\":\"0.075\",\"image\":false,\"idx\":63}}},\"6a69ca5e869b9bc4c7953c2f\":{\"type\":\"text\",\"productType\":\"list\",\"name\":\"Rodzaj\",\"idx\":0,\"values\":{\"87\":{\"text\":\"taśma akustyczna\",\"image\":false,\"idx\":86}}},\"6a69ca5e869b9bc4c7953c91\":{\"type\":\"text\",\"productType\":\"list\",\"name\":\"Szerokość\",\"idx\":0,\"values\":{\"25\":{\"text\":\"75\",\"image\":false,\"idx\":24}}},\"6a69ca5e869b9bc4c7953c4f\":{\"type\":\"text\",\"productType\":\"list\",\"name\":\"Grubość\",\"idx\":0,\"values\":{\"4\":{\"text\":\"3\",\"image\":false,\"idx\":3}}},\"5e70dce30acac12465cf0ee1\":{\"type\":\"text\",\"productType\":\"list\",\"name\":\"none\",\"idx\":0,\"values\":{\"1\":{\"text\":\"none\",\"image\":false,\"idx\":0}}}}}}}</script>\n<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Strona główna\",\"item\":\"https://sklep-elmas.pl/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Wszystkie Produkty\",\"item\":\"https://sklep-elmas.pl/c/wszystkie-produkty\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Dom i Ogród\",\"item\":\"https://sklep-elmas.pl/c/dom-i-ogrod\"},{\"@type\":\"ListItem\",\"position\":4,\"name\":\"Budownictwo i Akcesoria\",\"item\":\"https://sklep-elmas.pl/c/budownictwo-i-akcesoria\"},{\"@type\":\"ListItem\",\"position\":5,\"name\":\"Sprzęt i akcesoria budowlane\",\"item\":\"https://sklep-elmas.pl/c/sprzet-i-akcesoria-budowlane\"},{\"@type\":\"ListItem\",\"position\":6,\"name\":\"Taśmy montażowe\",\"item\":\"https://sklep-elmas.pl/c/tasmy-montazowe\"},{\"@type\":\"ListItem\",\"position\":7,\"name\":\"Taśma akustyczna Norgips 3 mm x 0,075 m\",\"item\":\"https://sklep-elmas.pl/p/tasma-akustyczna-norgips-3-mm-x-0075-m\"}]},{\"@type\":\"Product\",\"name\":\"Taśma akustyczna Norgips 3 mm x 0,075 m\",\"description\":\"\",\"offers\":{\"@type\":\"Offer\",\"price\":32,\"priceCurrency\":\"PLN\",\"availability\":\"InStock\",\"itemCondition\":\"NewCondition\",\"url\":\"https://sklep-elmas.pl/p/tasma-akustyczna-norgips-3-mm-x-0075-m\"},\"image\":\"https://sklep-elmas.pl/upload/2890a51b478292855b3e5e15866f.jpg\",\"brand\":{\"@type\":\"Brand\",\"name\":\"Norgips\"}}]}</script>"
+    },
+    {
+      "context": "mixed:1+1+1",
+      "url": "https://sklep-elmas.pl/api/public/p/6a69c65d869b9bc4c79538c6?lang=pl&id=1",
+      "method": "GET",
+      "body": null,
+      "status": 200,
+      "response": {
+        "_id": "6a69c65d869b9bc4c79538c6",
+        "name": "Taśma akustyczna Norgips 3 mm x 0,075 m",
+        "url": "/p/tasma-akustyczna-norgips-3-mm-x-0075-m",
+        "mainImage": {
+          "url": "/upload/2890a51b478292855b3e5e15866f.jpg",
+          "r": 1,
+          "alt": "Taśma akustyczna Norgips 3 mm x 0,075 m",
+          "webp": "/upload/2890a51b478292855b3e5e15866f.webp",
+          "id": 0
+        },
+        "mainCategory": {
+          "name": "Taśmy montażowe",
+          "url": "/c/tasmy-montazowe",
+          "_id": "6a6ca22be75e1f7f3bd437b9"
+        },
+        "manufacturer": {
+          "name": "Norgips",
+          "url": "/m/undefined"
+        },
+        "images": [
+          {
+            "url": "/upload/2890a51b478292855b3e5e15866f.jpg",
+            "r": 1,
+            "alt": "Taśma akustyczna Norgips 3 mm x 0,075 m",
+            "webp": "/upload/2890a51b478292855b3e5e15866f.webp",
+            "id": 0
+          }
+        ],
+        "videos": {},
+        "price": {
+          "brutto": 32,
+          "discountBrutto": 32,
+          "netto": 26.02,
+          "discount": 0,
+          "discountNetto": 26.02,
+          "old": 32,
+          "vat": 23,
+          "currency": "PLN"
+        },
+        "badges": [],
+        "attributes": [
+          {
+            "id": "6a69ca5e869b9bc4c7953c50",
+            "value": 64
+          },
+          {
+            "id": "6a69ca5e869b9bc4c7953c2f",
+            "value": 87
+          },
+          {
+            "id": "6a69ca5e869b9bc4c7953c91",
+            "value": 25
+          },
+          {
+            "id": "6a69ca5e869b9bc4c7953c4f",
+            "value": 4
+          }
+        ],
+        "personalization": [],
+        "options": {},
+        "variants": [
+          {
+            "hash": "5e70dce30acac12465cf0ee1;1",
+            "count": 7,
+            "alert": 20,
+            "locked": 0,
+            "images": [],
+            "weight": 0.4,
+            "price": {
+              "brutto": 32,
+              "discountBrutto": 32,
+              "discount": 0,
+              "netto": 26.02,
+              "discountNetto": 26.02,
+              "old": 32
+            }
+          }
+        ],
+        "preorder": false,
+        "defs": {
+          "attrs": {
+            "6a69ca5e869b9bc4c7953c50": {
+              "type": "text",
+              "productType": "list",
+              "name": "Długość",
+              "idx": 0,
+              "values": {
+                "64": {
+                  "text": "0.075",
+                  "image": false,
+                  "idx": 63
+                }
+              }
+            },
+            "6a69ca5e869b9bc4c7953c2f": {
+              "type": "text",
+              "productType": "list",
+              "name": "Rodzaj",
+              "idx": 0,
+              "values": {
+                "87": {
+                  "text": "taśma akustyczna",
+                  "image": false,
+                  "idx": 86
+                }
+              }
+            },
+            "6a69ca5e869b9bc4c7953c91": {
+              "type": "text",
+              "productType": "list",
+              "name": "Szerokość",
+              "idx": 0,
+              "values": {
+                "25": {
+                  "text": "75",
+                  "image": false,
+                  "idx": 24
+                }
+              }
+            },
+            "6a69ca5e869b9bc4c7953c4f": {
+              "type": "text",
+              "productType": "list",
+              "name": "Grubość",
+              "idx": 0,
+              "values": {
+                "4": {
+                  "text": "3",
+                  "image": false,
+                  "idx": 3
+                }
+              }
+            },
+            "5e70dce30acac12465cf0ee1": {
+              "type": "text",
+              "productType": "list",
+              "name": "none",
+              "idx": 0,
+              "values": {
+                "1": {
+                  "text": "none",
+                  "image": false,
+                  "idx": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "context": "mixed:1+1+1",
+      "url": "https://sklep-elmas.pl/api/public/order/form",
+      "method": "POST",
+      "body": {
+        "step": 1,
+        "code": "",
+        "giftCardCode": "",
+        "currency": "PLN",
+        "basket": [
+          {
+            "variant": {
+              "5e70dce30acac12465cf0ee1": "1"
+            },
+            "product": {
+              "_id": "6a69c663869b9bc4c79538f1",
+              "mainImage": "/upload/b8fe9ebe4a529f14e90fb4a85db1.jpg",
+              "name": "Taśma spoinowa papierowa NORGIPS 50x75mb g-k",
+              "url": "/p/tasma-spoinowa-papierowa-norgips-50x75mb-g-k",
+              "mainCategory": "Ściany i elewacje",
+              "price": {
+                "brutto": 29,
+                "discountBrutto": 29,
+                "netto": 23.58,
+                "discountNetto": 23.58,
+                "old": 29,
+                "discount": 0,
+                "vat": 23,
+                "currency": "PLN"
+              },
+              "variantHash": "5e70dce30acac12465cf0ee1;1",
+              "componentsHash": "",
+              "variantName": "",
+              "preorder": false,
+              "vars": {
+                "5e70dce30acac12465cf0ee1": "none"
+              }
+            },
+            "quantity": 1,
+            "max": 40
+          },
+          {
+            "variant": {
+              "5e70dce30acac12465cf0ee1": "1"
+            },
+            "product": {
+              "_id": "6a69c6cc869b9bc4c7953c25",
+              "mainImage": "/upload/6b89e6014d62a9e7cb888fdfa8ba.jpg",
+              "name": "TAŚMA AKUSTYCZNA SAMOPRZYLEPNA Z KLEJEM 50x3x30",
+              "url": "/p/tasma-akustyczna-samoprzylepna-z-klejem-50x3x30",
+              "mainCategory": "Taśmy montażowe",
+              "price": {
+                "brutto": 22.89,
+                "discountBrutto": 22.89,
+                "netto": 18.61,
+                "discountNetto": 18.61,
+                "old": 22.89,
+                "discount": 0,
+                "vat": 23,
+                "currency": "PLN"
+              },
+              "weight": 0.3,
+              "variantHash": "5e70dce30acac12465cf0ee1;1",
+              "componentsHash": "",
+              "variantName": "",
+              "preorder": false,
+              "vars": {
+                "6a69ca5e869b9bc4c7953c50": "0.05",
+                "6a69ca5e869b9bc4c7953c2f": "inny",
+                "6a69ca5e869b9bc4c7953c91": "1",
+                "5e70dce30acac12465cf0ee1": "none"
+              }
+            },
+            "quantity": 1,
+            "max": 173
+          },
+          {
+            "variant": {
+              "5e70dce30acac12465cf0ee1": "1"
+            },
+            "product": {
+              "_id": "6a69c65d869b9bc4c79538c6",
+              "mainImage": "/upload/2890a51b478292855b3e5e15866f.jpg",
+              "name": "Taśma akustyczna Norgips 3 mm x 0,075 m",
+              "url": "/p/tasma-akustyczna-norgips-3-mm-x-0075-m",
+              "mainCategory": "Taśmy montażowe",
+              "price": {
+                "brutto": 32,
+                "discountBrutto": 32,
+                "netto": 26.02,
+                "discountNetto": 26.02,
+                "old": 32,
+                "discount": 0,
+                "vat": 23,
+                "currency": "PLN"
+              },
+              "weight": 0.4,
+              "variantHash": "5e70dce30acac12465cf0ee1;1",
+              "componentsHash": "",
+              "variantName": "",
+              "preorder": false,
+              "vars": {
+                "6a69ca5e869b9bc4c7953c50": "0.075",
+                "6a69ca5e869b9bc4c7953c2f": "taśma akustyczna",
+                "6a69ca5e869b9bc4c7953c91": "75",
+                "6a69ca5e869b9bc4c7953c4f": "3",
+                "5e70dce30acac12465cf0ee1": "none"
+              }
+            },
+            "quantity": 1,
+            "max": 7
+          }
+        ],
+        "lang": "pl",
+        "deliveryCountry": "pl",
+        "total": 0,
+        "init": true
+      },
+      "status": 200,
+      "response": {
+        "deliveryOptions": [
+          {
+            "id": 1785749580375,
+            "name": "InPost Paczkomat",
+            "type": "inpost_locker",
+            "subtype": "",
+            "details": "Darmowa od 199PLN",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": true,
+            "price": {
+              "brutto": 40,
+              "vat": 23
+            },
+            "mapType": "inpost",
+            "icon": "/images/inpost.png",
+            "mapCod": false
+          },
+          {
+            "id": 1785758420504,
+            "name": "Orlen Paczka",
+            "type": "orlen_locker",
+            "subtype": "",
+            "details": "Darmowa od 199PLN",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 40,
+              "vat": 23
+            },
+            "mapType": "orlen",
+            "icon": "/images/orlen.png",
+            "mapCod": false
+          },
+          {
+            "id": 1785758437021,
+            "name": "DPD Automat",
+            "type": "dpd_locker",
+            "subtype": "",
+            "details": "Darmowa od 199PLN",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 40,
+              "vat": 23
+            },
+            "mapType": "dpd",
+            "icon": "/images/dpd.png",
+            "mapCod": false
+          },
+          {
+            "id": 1785759636513,
+            "name": "InPost Kurier",
+            "type": "inpost_courier",
+            "subtype": "",
+            "details": "Darmowa od 199PLN",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 50,
+              "vat": 23
+            },
+            "icon": "/images/inpost.png",
+            "mapCod": false
+          },
+          {
+            "id": 1785759679461,
+            "name": "DPD Kurier",
+            "type": "dpd_courier",
+            "subtype": "",
+            "details": "Darmowa od 199PLN",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 50,
+              "vat": 23
+            },
+            "icon": "/images/dpd.png",
+            "mapCod": false
+          },
+          {
+            "id": 1785760251232,
+            "name": "DHL Kurier",
+            "type": "default",
+            "subtype": "",
+            "details": "Darmowa od 199PLN",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 50,
+              "vat": 23
+            },
+            "icon": "/upload/dhl.png",
+            "mapCod": false
+          },
+          {
+            "id": 1785760330067,
+            "name": "Półpaleta",
+            "type": "default",
+            "subtype": "",
+            "details": "do 300kg",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 150,
+              "vat": 23
+            },
+            "mapCod": false
+          },
+          {
+            "id": 1785760354510,
+            "name": "Paleta",
+            "type": "default",
+            "subtype": "",
+            "details": "do 900kg",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 250,
+              "vat": 23
+            },
+            "mapCod": false
+          }
+        ],
+        "paymentOptions": [
+          {
+            "key": "p24;blik",
+            "text": "blik",
+            "type": "p24",
+            "subType": "blik",
+            "disabled": false,
+            "error": "",
+            "info": ""
+          },
+          {
+            "key": "p24",
+            "text": "Przelewy24",
+            "type": "p24",
+            "disabled": false,
+            "error": "",
+            "info": ""
+          },
+          {
+            "key": "p24;googlePay",
+            "text": "Google Pay",
+            "type": "p24",
+            "subType": "googlePay",
+            "disabled": false,
+            "error": "",
+            "info": ""
+          },
+          {
+            "key": "p24;applePay",
+            "text": "Apple Pay",
+            "type": "p24",
+            "subType": "applePay",
+            "disabled": false,
+            "error": "",
+            "info": ""
+          },
+          {
+            "key": "p24;goPay",
+            "text": "GoPay",
+            "type": "p24",
+            "subType": "goPay",
+            "disabled": false,
+            "error": "",
+            "info": ""
+          }
+        ],
+        "options": {
+          "loyaltyEnabled": false,
+          "countries": [
+            {
+              "value": "au",
+              "text": "Australia"
+            },
+            {
+              "value": "at",
+              "text": "Austria"
+            },
+            {
+              "value": "by",
+              "text": "Białoruś"
+            },
+            {
+              "value": "be",
+              "text": "Belgia"
+            },
+            {
+              "value": "ba",
+              "text": "Bośnia i Hercegowina"
+            },
+            {
+              "value": "bg",
+              "text": "Bułgaria"
+            },
+            {
+              "value": "ca",
+              "text": "Kanada"
+            },
+            {
+              "value": "cn",
+              "text": "Chiny"
+            },
+            {
+              "value": "hr",
+              "text": "Chorwacja"
+            },
+            {
+              "value": "cy",
+              "text": "Cypr"
+            },
+            {
+              "value": "cz",
+              "text": "Czechy"
+            },
+            {
+              "value": "dk",
+              "text": "Dania"
+            },
+            {
+              "value": "ee",
+              "text": "Estonia"
+            },
+            {
+              "value": "fi",
+              "text": "Finlandia"
+            },
+            {
+              "value": "fr",
+              "text": "Francja"
+            },
+            {
+              "value": "ge",
+              "text": "Gruzja"
+            },
+            {
+              "value": "de",
+              "text": "Niemcy"
+            },
+            {
+              "value": "gi",
+              "text": "Gibraltar"
+            },
+            {
+              "value": "gr",
+              "text": "Grecja"
+            },
+            {
+              "value": "hu",
+              "text": "Węgry"
+            },
+            {
+              "value": "is",
+              "text": "Islandia"
+            },
+            {
+              "value": "ie",
+              "text": "Irlandia"
+            },
+            {
+              "value": "it",
+              "text": "Włochy"
+            },
+            {
+              "value": "lv",
+              "text": "Łotwa"
+            },
+            {
+              "value": "li",
+              "text": "Liechtenstein"
+            },
+            {
+              "value": "lt",
+              "text": "Litwa"
+            },
+            {
+              "value": "lu",
+              "text": "Luksemburg"
+            },
+            {
+              "value": "mt",
+              "text": "Malta"
+            },
+            {
+              "value": "md",
+              "text": "Mołdawia"
+            },
+            {
+              "value": "mc",
+              "text": "Monako"
+            },
+            {
+              "value": "nl",
+              "text": "Holandia"
+            },
+            {
+              "value": "nz",
+              "text": "Nowa Zelandia"
+            },
+            {
+              "value": "no",
+              "text": "Norwegia"
+            },
+            {
+              "value": "pl",
+              "text": "Polska"
+            },
+            {
+              "value": "pt",
+              "text": "Portugalia"
+            },
+            {
+              "value": "ro",
+              "text": "Rumunia"
+            },
+            {
+              "value": "ru",
+              "text": "Rosja"
+            },
+            {
+              "value": "sk",
+              "text": "Słowacja"
+            },
+            {
+              "value": "si",
+              "text": "Słowenia"
+            },
+            {
+              "value": "es",
+              "text": "Hiszpania"
+            },
+            {
+              "value": "se",
+              "text": "Szwecja"
+            },
+            {
+              "value": "ch",
+              "text": "Szwajcaria"
+            },
+            {
+              "value": "ua",
+              "text": "Ukraina"
+            },
+            {
+              "value": "gb",
+              "text": "Wielka Brytania"
+            },
+            {
+              "value": "us",
+              "text": "Stany Zjednoczone"
+            },
+            {
+              "value": "me",
+              "text": "Czarnogóra"
+            },
+            {
+              "value": "rs",
+              "text": "Serbia"
+            },
+            {
+              "value": "ae",
+              "text": "Zjednoczone Emiraty Arabskie"
+            },
+            {
+              "value": "kw",
+              "text": "Kuwejt"
+            },
+            {
+              "value": "kz",
+              "text": "Kazachstan"
+            },
+            {
+              "value": "am",
+              "text": "Armenia"
+            },
+            {
+              "value": "az",
+              "text": "Azerbejdżan"
+            },
+            {
+              "value": "tr",
+              "text": "Turcja"
+            }
+          ],
+          "phoneCodes": {
+            "au": [
+              {
+                "code": "au",
+                "value": "+61"
+              }
+            ],
+            "at": [
+              {
+                "code": "at",
+                "value": "+43"
+              }
+            ],
+            "by": [
+              {
+                "code": "by",
+                "value": "+375"
+              }
+            ],
+            "be": [
+              {
+                "code": "be",
+                "value": "+32"
+              }
+            ],
+            "ba": [
+              {
+                "code": "ba",
+                "value": "+387"
+              }
+            ],
+            "bg": [
+              {
+                "code": "bg",
+                "value": "+359"
+              }
+            ],
+            "ca": [
+              {
+                "code": "ca",
+                "value": "+1"
+              }
+            ],
+            "cn": [
+              {
+                "code": "cn",
+                "value": "+86"
+              }
+            ],
+            "hr": [
+              {
+                "code": "hr",
+                "value": "+385"
+              }
+            ],
+            "cy": [
+              {
+                "code": "cy",
+                "value": "+357"
+              }
+            ],
+            "cz": [
+              {
+                "code": "cz",
+                "value": "+420"
+              }
+            ],
+            "dk": [
+              {
+                "code": "dk",
+                "value": "+45"
+              }
+            ],
+            "ee": [
+              {
+                "code": "ee",
+                "value": "+372"
+              }
+            ],
+            "fi": [
+              {
+                "code": "fi",
+                "value": "+358"
+              }
+            ],
+            "fr": [
+              {
+                "code": "fr",
+                "value": "+33"
+              }
+            ],
+            "ge": [
+              {
+                "code": "ge",
+                "value": "+995"
+              }
+            ],
+            "de": [
+              {
+                "code": "de",
+                "value": "+49"
+              }
+            ],
+            "gi": [
+              {
+                "code": "gi",
+                "value": "+350"
+              }
+            ],
+            "gr": [
+              {
+                "code": "gr",
+                "value": "+30"
+              }
+            ],
+            "hu": [
+              {
+                "code": "hu",
+                "value": "+36"
+              }
+            ],
+            "is": [
+              {
+                "code": "is",
+                "value": "+354"
+              }
+            ],
+            "ie": [
+              {
+                "code": "ie",
+                "value": "+353"
+              }
+            ],
+            "it": [
+              {
+                "code": "it",
+                "value": "+39"
+              }
+            ],
+            "lv": [
+              {
+                "code": "lv",
+                "value": "+371"
+              }
+            ],
+            "li": [
+              {
+                "code": "li",
+                "value": "+423"
+              }
+            ],
+            "lt": [
+              {
+                "code": "lt",
+                "value": "+370"
+              }
+            ],
+            "lu": [
+              {
+                "code": "lu",
+                "value": "+352"
+              }
+            ],
+            "mt": [
+              {
+                "code": "mt",
+                "value": "+356"
+              }
+            ],
+            "md": [
+              {
+                "code": "md",
+                "value": "+373"
+              }
+            ],
+            "mc": [
+              {
+                "code": "mc",
+                "value": "+377"
+              }
+            ],
+            "nl": [
+              {
+                "code": "nl",
+                "value": "+31"
+              }
+            ],
+            "nz": [
+              {
+                "code": "nz",
+                "value": "+64"
+              }
+            ],
+            "no": [
+              {
+                "code": "no",
+                "value": "+47"
+              }
+            ],
+            "pl": [
+              {
+                "code": "pl",
+                "value": "+48"
+              }
+            ],
+            "pt": [
+              {
+                "code": "pt",
+                "value": "+351"
+              }
+            ],
+            "ro": [
+              {
+                "code": "ro",
+                "value": "+40"
+              }
+            ],
+            "ru": [
+              {
+                "code": "ru",
+                "value": "+7"
+              }
+            ],
+            "sk": [
+              {
+                "code": "sk",
+                "value": "+421"
+              }
+            ],
+            "si": [
+              {
+                "code": "si",
+                "value": "+386"
+              }
+            ],
+            "es": [
+              {
+                "code": "es",
+                "value": "+34"
+              }
+            ],
+            "se": [
+              {
+                "code": "se",
+                "value": "+46"
+              }
+            ],
+            "ch": [
+              {
+                "code": "ch",
+                "value": "+41"
+              }
+            ],
+            "ua": [
+              {
+                "code": "ua",
+                "value": "+380"
+              }
+            ],
+            "gb": [
+              {
+                "code": "gb",
+                "value": "+44"
+              }
+            ],
+            "us": [
+              {
+                "code": "us",
+                "value": "+1"
+              }
+            ],
+            "me": [
+              {
+                "code": "me",
+                "value": "+382"
+              }
+            ],
+            "rs": [
+              {
+                "code": "rs",
+                "value": "+381"
+              }
+            ],
+            "ae": [
+              {
+                "code": "ae"
+              }
+            ],
+            "kw": [
+              {
+                "code": "kw"
+              }
+            ],
+            "kz": [
+              {
+                "code": "kz"
+              }
+            ],
+            "am": [
+              {
+                "code": "am"
+              }
+            ],
+            "az": [
+              {
+                "code": "az"
+              }
+            ],
+            "tr": [
+              {
+                "code": "tr",
+                "value": "+90"
+              }
+            ]
+          },
+          "integrations": {}
+        },
+        "selectedDelivery": {
+          "price": 40,
+          "id": 1785749580375,
+          "name": "InPost Paczkomat",
+          "mapType": "inpost"
+        }
+      }
+    },
+    {
+      "context": "mixed:1+1+1",
+      "url": "https://sklep-elmas.pl/api/public/order/form",
+      "method": "POST",
+      "body": {
+        "step": 2,
+        "code": "",
+        "giftCardCode": "",
+        "currency": "PLN",
+        "basket": [
+          {
+            "variant": {
+              "5e70dce30acac12465cf0ee1": "1"
+            },
+            "product": {
+              "_id": "6a69c663869b9bc4c79538f1",
+              "mainImage": "/upload/b8fe9ebe4a529f14e90fb4a85db1.jpg",
+              "name": "Taśma spoinowa papierowa NORGIPS 50x75mb g-k",
+              "url": "/p/tasma-spoinowa-papierowa-norgips-50x75mb-g-k",
+              "mainCategory": "Ściany i elewacje",
+              "price": {
+                "brutto": 29,
+                "discountBrutto": 29,
+                "netto": 23.58,
+                "discountNetto": 23.58,
+                "old": 29,
+                "discount": 0,
+                "vat": 23,
+                "currency": "PLN"
+              },
+              "variantHash": "5e70dce30acac12465cf0ee1;1",
+              "componentsHash": "",
+              "variantName": "",
+              "preorder": false,
+              "vars": {
+                "5e70dce30acac12465cf0ee1": "none"
+              }
+            },
+            "quantity": 1,
+            "max": 40
+          },
+          {
+            "variant": {
+              "5e70dce30acac12465cf0ee1": "1"
+            },
+            "product": {
+              "_id": "6a69c6cc869b9bc4c7953c25",
+              "mainImage": "/upload/6b89e6014d62a9e7cb888fdfa8ba.jpg",
+              "name": "TAŚMA AKUSTYCZNA SAMOPRZYLEPNA Z KLEJEM 50x3x30",
+              "url": "/p/tasma-akustyczna-samoprzylepna-z-klejem-50x3x30",
+              "mainCategory": "Taśmy montażowe",
+              "price": {
+                "brutto": 22.89,
+                "discountBrutto": 22.89,
+                "netto": 18.61,
+                "discountNetto": 18.61,
+                "old": 22.89,
+                "discount": 0,
+                "vat": 23,
+                "currency": "PLN"
+              },
+              "weight": 0.3,
+              "variantHash": "5e70dce30acac12465cf0ee1;1",
+              "componentsHash": "",
+              "variantName": "",
+              "preorder": false,
+              "vars": {
+                "6a69ca5e869b9bc4c7953c50": "0.05",
+                "6a69ca5e869b9bc4c7953c2f": "inny",
+                "6a69ca5e869b9bc4c7953c91": "1",
+                "5e70dce30acac12465cf0ee1": "none"
+              }
+            },
+            "quantity": 1,
+            "max": 173
+          },
+          {
+            "variant": {
+              "5e70dce30acac12465cf0ee1": "1"
+            },
+            "product": {
+              "_id": "6a69c65d869b9bc4c79538c6",
+              "mainImage": "/upload/2890a51b478292855b3e5e15866f.jpg",
+              "name": "Taśma akustyczna Norgips 3 mm x 0,075 m",
+              "url": "/p/tasma-akustyczna-norgips-3-mm-x-0075-m",
+              "mainCategory": "Taśmy montażowe",
+              "price": {
+                "brutto": 32,
+                "discountBrutto": 32,
+                "netto": 26.02,
+                "discountNetto": 26.02,
+                "old": 32,
+                "discount": 0,
+                "vat": 23,
+                "currency": "PLN"
+              },
+              "weight": 0.4,
+              "variantHash": "5e70dce30acac12465cf0ee1;1",
+              "componentsHash": "",
+              "variantName": "",
+              "preorder": false,
+              "vars": {
+                "6a69ca5e869b9bc4c7953c50": "0.075",
+                "6a69ca5e869b9bc4c7953c2f": "taśma akustyczna",
+                "6a69ca5e869b9bc4c7953c91": "75",
+                "6a69ca5e869b9bc4c7953c4f": "3",
+                "5e70dce30acac12465cf0ee1": "none"
+              }
+            },
+            "quantity": 1,
+            "max": 7
+          }
+        ],
+        "lang": "pl",
+        "deliveryCountry": "pl",
+        "total": 123.89,
+        "init": false,
+        "selectedDeliveryId": 1785759636513
+      },
+      "status": 200,
+      "response": {
+        "deliveryOptions": [
+          {
+            "id": 1785749580375,
+            "name": "InPost Paczkomat",
+            "type": "inpost_locker",
+            "subtype": "",
+            "details": "Darmowa od 199PLN",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": true,
+            "price": {
+              "brutto": 40,
+              "vat": 23
+            },
+            "mapType": "inpost",
+            "icon": "/images/inpost.png",
+            "mapCod": false
+          },
+          {
+            "id": 1785758420504,
+            "name": "Orlen Paczka",
+            "type": "orlen_locker",
+            "subtype": "",
+            "details": "Darmowa od 199PLN",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 40,
+              "vat": 23
+            },
+            "mapType": "orlen",
+            "icon": "/images/orlen.png",
+            "mapCod": false
+          },
+          {
+            "id": 1785758437021,
+            "name": "DPD Automat",
+            "type": "dpd_locker",
+            "subtype": "",
+            "details": "Darmowa od 199PLN",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 40,
+              "vat": 23
+            },
+            "mapType": "dpd",
+            "icon": "/images/dpd.png",
+            "mapCod": false
+          },
+          {
+            "id": 1785759636513,
+            "name": "InPost Kurier",
+            "type": "inpost_courier",
+            "subtype": "",
+            "details": "Darmowa od 199PLN",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 50,
+              "vat": 23
+            },
+            "icon": "/images/inpost.png",
+            "mapCod": false
+          },
+          {
+            "id": 1785759679461,
+            "name": "DPD Kurier",
+            "type": "dpd_courier",
+            "subtype": "",
+            "details": "Darmowa od 199PLN",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 50,
+              "vat": 23
+            },
+            "icon": "/images/dpd.png",
+            "mapCod": false
+          },
+          {
+            "id": 1785760251232,
+            "name": "DHL Kurier",
+            "type": "default",
+            "subtype": "",
+            "details": "Darmowa od 199PLN",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 50,
+              "vat": 23
+            },
+            "icon": "/upload/dhl.png",
+            "mapCod": false
+          },
+          {
+            "id": 1785760330067,
+            "name": "Półpaleta",
+            "type": "default",
+            "subtype": "",
+            "details": "do 300kg",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 150,
+              "vat": 23
+            },
+            "mapCod": false
+          },
+          {
+            "id": 1785760354510,
+            "name": "Paleta",
+            "type": "default",
+            "subtype": "",
+            "details": "do 900kg",
+            "paymentType": {
+              "p24": true,
+              "p24;googlePay": true,
+              "p24;goPay": true,
+              "p24;blik": true,
+              "p24;applePay": true
+            },
+            "paymentsOrder": [
+              "p24;blik",
+              "p24",
+              "p24;googlePay",
+              "p24;applePay",
+              "p24;goPay",
+              "transfer",
+              "cashOnDelivery",
+              "proform",
+              "delayedPayment",
+              "p24;payPo",
+              "p24;card"
+            ],
+            "default": false,
+            "price": {
+              "brutto": 250,
+              "vat": 23
+            },
+            "mapCod": false
+          }
+        ],
+        "paymentOptions": [
+          {
+            "key": "p24;blik",
+            "text": "blik",
+            "type": "p24",
+            "subType": "blik",
+            "disabled": false,
+            "error": "",
+            "info": ""
+          },
+          {
+            "key": "p24",
+            "text": "Przelewy24",
+            "type": "p24",
+            "disabled": false,
+            "error": "",
+            "info": ""
+          },
+          {
+            "key": "p24;googlePay",
+            "text": "Google Pay",
+            "type": "p24",
+            "subType": "googlePay",
+            "disabled": false,
+            "error": "",
+            "info": ""
+          },
+          {
+            "key": "p24;applePay",
+            "text": "Apple Pay",
+            "type": "p24",
+            "subType": "applePay",
+            "disabled": false,
+            "error": "",
+            "info": ""
+          },
+          {
+            "key": "p24;goPay",
+            "text": "GoPay",
+            "type": "p24",
+            "subType": "goPay",
+            "disabled": false,
+            "error": "",
+            "info": ""
+          }
+        ],
+        "selectedDelivery": {
+          "price": 50,
+          "id": 1785759636513,
+          "name": "InPost Kurier"
+        }
+      }
+    }
+  ]
+}

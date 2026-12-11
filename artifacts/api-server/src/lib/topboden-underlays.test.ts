@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
-import {test} from 'node:test';
+import {test,beforeEach} from 'node:test';
 import fixture from '../../test/fixtures/topboden-optima.json' with {type:'json'};
 import {TOPBODEN_UNDERLAY_SOURCES,confirmTopbodenUnderlaySource} from './topboden-underlays';
 import {confirmTopbodenProduct} from './topboden-product';
 import {readRetailSource} from './retail-pages';
 import {createRetailerQuoter} from './retailer-delivery';
 import type {DeliveredStoreBasket} from '../../../../lib/pricing-service/src/delivery';
+
+beforeEach(t=>{assert.ok('mock'in t);t.mock.timers.enable({apis:['Date'],now:Date.parse(fixture.capturedAt)});});
 
 function replay(change?:(value:any,url:URL)=>void){
  const calls:string[]=[];

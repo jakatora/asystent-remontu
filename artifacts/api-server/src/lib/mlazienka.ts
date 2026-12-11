@@ -64,7 +64,10 @@ export function confirmMlazienkaCart(raw:string,count:number,price:number,select
  if(product.id!==785642||product.producer!=='Cersanit'||product.name!==source.name||htmlText(link)!==source.name||attrs(link).href!==source.url)throw Error('basket_not_confirmed');
  if(product.availability!=='w magazynie'||product.GA4availability!=='w magazynie'||htmlText(one(htmlElements(row,a=>cls(a,'product-availability'))))!=='Dostępność: 24h!')throw Error('insufficient_stock');
  if(money(product.price)!==price||amount(element(row,'value-785642'))!==count*price)throw Error('price_changed');
- const alerts=htmlElements(row,a=>cls(a,'hurry-alert')),stock=alerts.length?Number(htmlText(one(alerts)).match(/^Pospiesz się, zostały tylko (\d+) sztuki!$/)?.[1]):undefined;
+ const alerts=htmlElements(row,a=>cls(a,'hurry-alert')),stockText=alerts.length?htmlText(one(alerts)):undefined;
+ // The native last-item message uses singular Polish wording; it still caps the basket at one.
+ // source: https://www.mlazienka.pl/umywalka-505x40-cm-polokragla-scienna-bialy-polysk-k36031-cersanit-ovida-785642.html
+ const stock=stockText===undefined?undefined:stockText==='Pospiesz się, została tylko 1 sztuka!'?1:Number(stockText.match(/^Pospiesz się, zostały tylko (\d+) sztuki!$/)?.[1]);
  if(stock!==undefined&&(!Number.isSafeInteger(stock)||stock<count))throw Error('insufficient_stock');
  if(!selected)return{stock};
  const checked=(name:string)=>{

@@ -6,10 +6,16 @@ Z katalogu głównego repozytorium:
 ```sh
 node scripts/test-api.cjs
 node scripts/test-api.cjs artifacts/api-server/test/delivery-routes.test.ts
+node scripts/test-api.cjs artifacts/api-server/src/lib/retailer-connection-guard.test.ts
 ```
 
-Runner uruchamia wszystkie `*.test.ts`, także w podkatalogach. Każdy plik ma
-osobny proces Node; jednocześnie działają najwyżej cztery. Adapter korzysta
+Runner uruchamia wszystkie `*.test.ts` z `artifacts/api-server/test` oraz
+`artifacts/api-server/src`, także w podkatalogach. Drugi katalog zawiera
+testy dostaw, łączenia koszyków, odświeżania cen i połączeń ze sklepami;
+nie wolno pomijać go w pełnej kontroli. Na początku runner podaje liczbę
+uruchamianych plików z każdego katalogu. Ścieżki podane w argumentach
+wybierają testy z obu katalogów; powtórzona ścieżka uruchamia się raz.
+Każdy plik ma osobny proces Node; jednocześnie działają najwyżej cztery. Adapter korzysta
 z TypeScript już obecnego w repozytorium, obsługuje importy modułów Expo,
 alias `@/`, adresy `file:` i `import.meta.url`. Nie zmienia konfiguracji
 modułów ani kompilacji produkcyjnej. Tymczasowe pliki powstają w ignorowanym

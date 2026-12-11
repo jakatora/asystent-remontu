@@ -7,7 +7,7 @@ import { parseRetailPage, readRetailSource } from '../src/lib/retail-pages';
 import { quoteFolnet, selectFolnetHomeRate } from '../src/lib/folnet-delivery';
 import { createRetailerQuoter } from '../src/lib/retailer-delivery';
 import { createRemontService } from '../src/shared-backend';
-import { getProductPhoto } from '../../mobile/data/products/photos';
+import { getProductPhoto, getProductPhotoCandidates } from '../../mobile/data/products/photos';
 import type { DeliveredStoreBasket } from '../../../lib/pricing-service/src/delivery';
 
 const source = RETAIL_SOURCES.find(row => row.id === 'folnet-soudal-low-expansion-winter-750ml')!;
@@ -43,7 +43,8 @@ test('Folnet binds winter foam barcode, native SKU, 750 ml can and actual gross 
   assert.equal(source.packageSize, 750); assert.equal(source.unit, 'ml');
   const backup = getProductPhoto({ id: 'remont-' + source.ean, imageUrl: null });
   assert.ok(backup?.includes(source.ean)); assert.match(backup!, /media2.castorama.pl/);
-  assert.equal(getProductPhoto({ id: 'remont-' + source.ean, imageUrl: result.imageUrl }), backup);
+  assert.equal(getProductPhoto({ id: 'remont-' + source.ean, imageUrl: result.imageUrl }), result.imageUrl);
+  assert.deepEqual(getProductPhotoCandidates({ id: 'remont-' + source.ean, imageUrl: result.imageUrl }), [result.imageUrl, backup]);
   assert.equal(getProductPhoto({ id: 'unknown-product', imageUrl: null }), undefined);
 });
 
