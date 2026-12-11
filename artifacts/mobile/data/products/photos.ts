@@ -94,19 +94,25 @@ export const PRODUCT_PHOTOS: readonly ProductPhoto[] = [
 
   // source: https://hipper.pl/tasma-papierowa-z-wkladka-metalowa-50-mm-norgips-2682508803
   // source: https://norgips.pl/media/repository/0/306/47772594ab104a20ab31ac3f7ea22975/NORGIPS_PL_KT_akcesoria_tasma_papierow_784Tcv5.pdf
-  {"ids":["mat-gypsum-norgips-metal-paper-50x30"],"ean":"5907651699940","sourceUrl":"https://hipper.pl/tasma-papierowa-z-wkladka-metalowa-50-mm-norgips-2682508803","imageUrl":"https://hipper.pl/api/attachment/get/C3095A86-0FCB-46FF-A52A-63855FB53DDB/ImageIdent/csPhotos|PhotoMed|F2DBF33D-6B74-4EA1-96C8-6B552C5E2730|1/Taśma papierowa z wkładką metalową 50 mm Norgips.webp"},
+  // source: https://norgips.pl/produkty/tasma-papierowa-z-wkladka-metalowa-151.html (photograph reviewed 2026-12-11)
+  {"ids":["mat-gypsum-norgips-metal-paper-50x30"],"ean":"5907651699940","sourceUrl":"https://hipper.pl/tasma-papierowa-z-wkladka-metalowa-50-mm-norgips-2682508803","imageUrl":"https://norgips.pl/media/cache/5e/82/5e8204bc60c604d3d4d7996e4272e79c/tasma-papierowa-z-wkladka-metalowa.png"},
   // source: https://hipper.pl/tasma-samoprzylepna-z-wlokna-szklanego-45-mm-norgips-2682509844
   // source: https://norgips.pl/media/repository/0/302/821d0d1d23d644d2b9e7ec418df53b90/NORGIPS_PL_KT_akcesoria_tasma_samoprzy_iKwHTWR.pdf
-  {"ids":["mat-gypsum-norgips-mesh-45x153"],"ean":"5907651699995","sourceUrl":"https://hipper.pl/tasma-samoprzylepna-z-wlokna-szklanego-45-mm-norgips-2682509844","imageUrl":"https://hipper.pl/api/attachment/get/C3095A86-0FCB-46FF-A52A-63855FB53DDB/ImageIdent/csPhotos|PhotoMed|9837026A-D482-48CC-9F75-C4F4177FF3E5|1/Taśma samoprzylepna z włókna szklanego 45 mm Norgips.webp"},
+  // source: https://www.leroymerlin.pl/produkty/tasma-samoprzylepna-z-wlokna-szklanego-45mm-153mb-norgips-43912673.html (photograph reviewed 2026-12-11)
+  {"ids":["mat-gypsum-norgips-mesh-45x153"],"ean":"5907651699995","sourceUrl":"https://hipper.pl/tasma-samoprzylepna-z-wlokna-szklanego-45-mm-norgips-2682509844","imageUrl":"https://media.adeo.com/media/2631603/media.jpg"},
 
   // source: https://hipper.pl/puszka-podtynkowa-laczeniowa-60-mm-pro-z-wkretami-elektro-plast-956340504
-  {"ids":["mat-epn-pk60-pro-0285-01"],"ean":"5901752632141","sourceUrl":"https://hipper.pl/puszka-podtynkowa-laczeniowa-60-mm-pro-z-wkretami-elektro-plast-956340504","imageUrl":"https://hipper.pl/api/attachment/get/C3095A86-0FCB-46FF-A52A-63855FB53DDB/ImageIdent/csPhotos|PhotoMed|2C8CF048-F501-47AA-A5F5-A63446185DB7|1/Puszka podtynkowa łączeniowa 60 mm Pro z wkrętami Elektro-Plast.webp"},
+  // source: https://elektro-plast.com.pl/katalog.php4?k=400 (photograph reviewed 2026-12-11)
+  {"ids":["mat-epn-pk60-pro-0285-01"],"ean":"5901752632141","sourceUrl":"https://hipper.pl/puszka-podtynkowa-laczeniowa-60-mm-pro-z-wkretami-elektro-plast-956340504","imageUrl":"https://elektro-plast.com.pl/pic/upload/1438122222_0285-01zesrubkami.jpg"},
   // source: https://hipper.pl/pierscien-dystansowy-do-puszki-60-x-12-mm-z-wkretami-elektro-plast-956230239
-  {"ids":["mat-epn-spacer-60x12-screws"],"ean":"5901752638945","sourceUrl":"https://hipper.pl/pierscien-dystansowy-do-puszki-60-x-12-mm-z-wkretami-elektro-plast-956230239","imageUrl":"https://hipper.pl/api/attachment/get/C3095A86-0FCB-46FF-A52A-63855FB53DDB/ImageIdent/csPhotos|PhotoMed|EAF8A7CF-F565-4356-BBF1-1E13C05FB229|1/Pierścień dystansowy do puszki 60 x 12 mm z wkrętami Elektro-Plast.webp"},
+  // source: https://elektro-plast.com.pl/szukaj.php4?k=&od=0&wyraz=028402 (photograph reviewed 2026-12-11)
+  {"ids":["mat-epn-spacer-60x12-screws"],"ean":"5901752638945","sourceUrl":"https://hipper.pl/pierscien-dystansowy-do-puszki-60-x-12-mm-z-wkretami-elektro-plast-956230239","imageUrl":"https://elektro-plast.com.pl/pic/upload/1550501647_028402-01.jpg"},
   // source: https://hipper.pl/pierscien-dystansowy-do-puszki-60-x-24-mm-z-wkretami-elektro-plast-956230245
-  {"ids":["mat-epn-spacer-60x24-screws"],"ean":"5901752638952","sourceUrl":"https://hipper.pl/pierscien-dystansowy-do-puszki-60-x-24-mm-z-wkretami-elektro-plast-956230245","imageUrl":"https://hipper.pl/api/attachment/get/C3095A86-0FCB-46FF-A52A-63855FB53DDB/ImageIdent/csPhotos|PhotoMed|8788C2AD-3486-4319-85C0-2E6E188E3F8C|1/Pierścień dystansowy do puszki 60 x 24 mm z wkrętami Elektro-Plast.webp"},
+  // source: https://elektro-plast.com.pl/szukaj.php4?k=&od=0&wyraz= (photograph reviewed 2026-12-11)
+  {"ids":["mat-epn-spacer-60x24-screws"],"ean":"5901752638952","sourceUrl":"https://hipper.pl/pierscien-dystansowy-do-puszki-60-x-24-mm-z-wkretami-elektro-plast-956230245","imageUrl":"https://elektro-plast.com.pl/pic/upload/1550501679_028403-01.jpg"},
   // source: https://hipper.pl/puszka-podtynkowa-60-mm-lux-z-wkretami-elektro-plast-956340465
-  {"ids":["mat-epn-pk60-lux-0206-51"],"ean":"5907569154098","sourceUrl":"https://hipper.pl/puszka-podtynkowa-60-mm-lux-z-wkretami-elektro-plast-956340465","imageUrl":"https://hipper.pl/api/attachment/get/C3095A86-0FCB-46FF-A52A-63855FB53DDB/ImageIdent/csPhotos|PhotoMed|69F8C3F5-15B6-4EA4-BABC-93A01D42043E|1/Puszka podtynkowa 60 mm LUX z wkrętami Elektro-Plast.webp"},
+  // source: https://elektro-plast.com.pl/szukaj.php4?k=&od=0&wyraz=0206-51 (photograph reviewed 2026-12-11)
+  {"ids":["mat-epn-pk60-lux-0206-51"],"ean":"5907569154098","sourceUrl":"https://hipper.pl/puszka-podtynkowa-60-mm-lux-z-wkretami-elektro-plast-956340465","imageUrl":"https://elektro-plast.com.pl/pic/upload/1438122972_0206-51_red.jpg"},
 
   // source: https://www.abud.pl/product-pol-6883-Przewod-elektryczny-AKS-ZIELONKA-YDYP-3x1-5-25m.html
   {"ids":["mat-wire-aks-777094-3x15-25m"],"ean":"5904617578769","sourceUrl":"https://www.abud.pl/product-pol-6883-Przewod-elektryczny-AKS-ZIELONKA-YDYP-3x1-5-25m.html","imageUrl":"https://www.abud.pl/hpeciai/bcfc678d2850d9367066872793a3a3c5/pol_pl_Przewod-elektryczny-AKS-ZIELONKA-YDYP-3x1-5-25m-6883_1.webp"},
@@ -197,7 +203,8 @@ export const PRODUCT_PHOTOS: readonly ProductPhoto[] = [
   {"ids":["mat-underlay-joint-tape-arbiton-izo-25m"],"ean":"5905167698778","sourceUrl":"https://liderzycen.pl/pl/p/Tasma-aluminiowa-do-laczenia-podkladow-Arbiton-Izo-Floor-Tape-25-m/31334","imageUrl":"https://liderzycen.pl/environment/cache/images/productGfx_51949_500_500/7eb856643e33613605516b295006cacd.jpg"},
 
   // source: https://hipper.pl/metylan-plyn-do-usuwania-tapet-0-5-l-956213124
-  {"ids":["mat-wallpaper-remover-metylan-500ml"],"ean":"9000100222969","sourceUrl":"https://hipper.pl/metylan-plyn-do-usuwania-tapet-0-5-l-956213124","imageUrl":"https://hipper.pl/api/attachment/get/C3095A86-0FCB-46FF-A52A-63855FB53DDB/ImageIdent/csPhotos|PhotoMed|2948D411-51EF-432E-69FC-B6D536F816EC|2/Metylan%20P%C5%82yn%20do%20usuwania%20tapet%200,5%20l.webp"},
+  // source: https://www.grupapsb.com.pl/produkt/plyn-do-usuwania-tapet-500-ml-metylan-9000100222969.html (photograph reviewed 2026-12-11)
+  {"ids":["mat-wallpaper-remover-metylan-500ml"],"ean":"9000100222969","sourceUrl":"https://hipper.pl/metylan-plyn-do-usuwania-tapet-0-5-l-956213124","imageUrl":"https://pliki.grupapsb.com.pl/files/InfoverProduct/ki/1n13l0hbr6cd/Photos/j2oe12u0mplqa7/Body_plyn-do-usuwania-tapet-500-ml-metylan_1.jpg"},
 
   // source: https://buduj24.pl/produkt/14398,koelner-wkret-fs-z-drobnym-gwintem-do-mocowania-plyt-gk-do-blach-3-5x25mm-1000szt-opak
   {"ids":["mat-gk-screws-koelner-fs3525-1000"],"ean":"5906675305127","sourceUrl":"https://buduj24.pl/produkt/14398,koelner-wkret-fs-z-drobnym-gwintem-do-mocowania-plyt-gk-do-blach-3-5x25mm-1000szt-opak","imageUrl":"https://buduj24.pl/files/_product/14398/5906675305127_1.webp"},
@@ -235,9 +242,11 @@ export const PRODUCT_PHOTOS: readonly ProductPhoto[] = [
   // source: https://www.leroymerlin.pl/produkty/wieszak-plaski-es-60-75-mm-norgips-43912435.html
   {"ids":["mat-gypsum-hanger-norgips-es6075"],"ean":"5907651699650","sourceUrl":"https://www.leroymerlin.pl/produkty/wieszak-plaski-es-60-75-mm-norgips-43912435.html","imageUrl":"https://media.adeo.com/media/2629673/media.jpg"},
   // source: https://hipper.pl/tasma-flizelinowa-z-wlokna-szklanego-50-mm-norgips-2682507570
-  {"ids":["mat-gypsum-fleece-norgips-50x25"],"ean":"5907651699926","sourceUrl":"https://hipper.pl/tasma-flizelinowa-z-wlokna-szklanego-50-mm-norgips-2682507570","imageUrl":"https://hipper.pl/api/attachment/get/C3095A86-0FCB-46FF-A52A-63855FB53DDB/ImageIdent/csPhotos|PhotoMed|1403C532-C046-4095-BC51-32C96B8A2610|1/Ta%C5%9Bma%20flizelinowa%20z%20w%C5%82%C3%B3kna%20szklanego%2050%20mm%20Norgips.webp"},
+  // source: https://norgips.pl/produkty/tasma-fizelinowa-150.html (photograph reviewed 2026-12-11)
+  {"ids":["mat-gypsum-fleece-norgips-50x25"],"ean":"5907651699926","sourceUrl":"https://hipper.pl/tasma-flizelinowa-z-wlokna-szklanego-50-mm-norgips-2682507570","imageUrl":"https://norgips.pl/media/cache/51/e0/51e071dc8eafe8d8970e670cc3c25f8b/tasma-fizelinowa-50-mm.png"},
   // source: https://hipper.pl/lacznik-wzdluzny-60-x-110-mm-1-szt-norgips-2682631077
-  {"ids":["mat-gypsum-longitudinal-norgips-cd60"],"ean":"5907651699674","sourceUrl":"https://hipper.pl/lacznik-wzdluzny-60-x-110-mm-1-szt-norgips-2682631077","imageUrl":"https://hipper.pl/api/attachment/get/C3095A86-0FCB-46FF-A52A-63855FB53DDB/ImageIdent/csPhotos|PhotoMed|D09C4503-BAF4-43AE-A75D-C7A89B98C9B0|1/%C5%81%C4%85cznik%20wzd%C5%82u%C5%BCny%20%2060%20x%20110%20mm%201%20szt.%20Norgips.webp"},
+  // source: https://norgips.pl/produkty/lacznik-wzdluzny-71.html (photograph reviewed 2026-12-11)
+  {"ids":["mat-gypsum-longitudinal-norgips-cd60"],"ean":"5907651699674","sourceUrl":"https://hipper.pl/lacznik-wzdluzny-60-x-110-mm-1-szt-norgips-2682631077","imageUrl":"https://norgips.pl/media/cache/97/bc/97bc211cca6cd024be338d89ea6146b5/lacznik-wzdluzny.png"},
 
   // source: https://marbet24.pl/gladzie/1288-norgips-gotowa-dwufunkcyjna-masa-szpachlowa-start-finish-20-kg-5907651699056.html
   {"ids":["mat-gypsum-norgips-start-finish-20kg"],"ean":"5907651699056","sourceUrl":"https://marbet24.pl/gladzie/1288-norgips-gotowa-dwufunkcyjna-masa-szpachlowa-start-finish-20-kg-5907651699056.html","imageUrl":"https://marbet24.pl/6085-home_default/norgips-gotowa-dwufunkcyjna-masa-szpachlowa-start-finish-20-kg.jpg"},

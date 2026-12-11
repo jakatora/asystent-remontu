@@ -5,8 +5,13 @@ import { PRODUCT_PHOTOS, getProductPhoto } from '@/data/products/photos';
 import { extraMaterial, searchBasketExtraReferences, withBasketExtras } from './basketExtras';
 
 test('EPN singles and spacers retain their exact SKU, piece demand and different functions', () => {
-  const rows = [['pk60-pro-0285-01', '5901752632141', 'flush-box'], ['spacer-60x12-screws', '5901752638945', 'electrical-box-spacer'], ['spacer-60x24-screws', '5901752638952', 'electrical-box-spacer'], ['pk60-lux-0206-51', '5907569154098', 'flush-box']];
-  const extras = rows.map(([suffix, ean, category], i) => {
+  const rows = [
+    ['pk60-pro-0285-01', '5901752632141', 'flush-box', '1438122222_0285-01zesrubkami.jpg'],
+    ['spacer-60x12-screws', '5901752638945', 'electrical-box-spacer', '1550501647_028402-01.jpg'],
+    ['spacer-60x24-screws', '5901752638952', 'electrical-box-spacer', '1550501679_028403-01.jpg'],
+    ['pk60-lux-0206-51', '5907569154098', 'flush-box', '1438122972_0206-51_red.jpg'],
+  ];
+  const extras = rows.map(([suffix, ean, category, photo], i) => {
     const found = searchBasketExtraReferences(ean);
     assert.equal(found.length, 1);
     const ref = found[0];
@@ -14,7 +19,8 @@ test('EPN singles and spacers retain their exact SKU, piece demand and different
     assert.equal(ref.materialType, category);
     assert.equal(ref.packageSize, 1, 'Factory cartons of 50/60 are not the retailer sale unit');
     assert.equal(ref.packageUnit, 'szt');
-    assert.ok(getProductPhoto(ref)?.startsWith('https://hipper.pl/api/attachment/'));
+    assert.equal(getProductPhoto(ref), 'https://elektro-plast.com.pl/pic/upload/' + photo,
+      'Each SKU keeps its own manufacturer photo, including spacer height and screws');
     return { id: 'epn-test-' + i, kind: 'catalogue' as const, referenceId: ref.id, quantity: i + 2 };
   });
   const stage = withBasketExtras([], extras)[0];
