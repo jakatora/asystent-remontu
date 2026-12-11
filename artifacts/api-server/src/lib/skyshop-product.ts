@@ -80,8 +80,13 @@ export function inspectSkyshopProduct(html:string,api:any,parameters:any,source:
  if(product.name!==review.name||product.brand?.name!==MATBUD_PRODUCER||['gtin','gtin13','gtin14'].some(key=>product[key]!==undefined&&product[key]!==source.ean))throw Error('product_identity_not_confirmed');
  if(offer?.['@type']!=='Offer'||offer.priceCurrency!=='PLN'||!/^https?:\/\/schema.org\/InStock$/.test(offer.availability))throw Error('retailer_out_of_stock');
  if(parsePriceToGrosze(offer.price)!==nativePriceGrosze)throw Error('retailer_gross_price_mismatch');
- const imageUrl=new URL(product.image,MATBUD_ORIGIN).href;
- if(new URL(imageUrl).origin!==MATBUD_ORIGIN||!imageUrl.includes(review.photo))throw Error('product_photo_not_confirmed');
+ // Current cards use schema.org ImageObject instead of a bare image URL.
+ // source: https://centrummatbud.pl/Styropian-elewacyjny-10-cm-Yetico-Gamma-Fasada-044-3m2-op-p96729
+ const imageValue=typeof product.image==='string'?product.image
+  :product.image?.['@type']==='ImageObject'&&typeof product.image.url==='string'?product.image.url:null;
+ if(!imageValue)throw Error('product_photo_not_confirmed');
+ const image=new URL(imageValue,MATBUD_ORIGIN),imageUrl=image.href;
+ if(image.origin!==MATBUD_ORIGIN||image.username||image.password||!image.pathname.includes(review.photo))throw Error('product_photo_not_confirmed');
  return{priceGrosze,nativePriceGrosze,stock:Math.floor(native.availability.amount/review.nativePerPack),imageUrl,product:{...product,gtin13:source.ean,image:imageUrl,offers:{...offer,price:(priceGrosze/100).toFixed(2),url:source.url}}};
 }
 

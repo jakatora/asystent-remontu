@@ -1,0 +1,343 @@
+{
+  "scope": "Actual public product data and selected identity/price/pack HTML elements, 2026-12-11; no cart/session/customer data",
+  "products": [
+    {
+      "checkedAt": "2026-12-11T17:27:51.916Z",
+      "sourceId": "matbud-yetico-gamma-fasada-044-10cm",
+      "url": "https://centrummatbud.pl/Styropian-elewacyjny-10-cm-Yetico-Gamma-Fasada-044-3m2-op-p96729",
+      "html": "<h1 id=\"product-name-information\" class=\"product-name sky-f-product-card-name mb-3\">Styropian elewacyjny 10 cm Yetico Gamma Fasada 044 3m2/op</h1>\n<input id=\"product_counter\" class=\"core_counterValue\" placeholder=\"Ilość\"\n                        data-productAmountStatus=\"deny\" autocomplete=\"off\"\n                        data-real-min=\"50\" value=\"50\"\n                        data-tick=\"1\" data-boxamount=\"1\" data-boxrestrict=\"1\"\n                        data-boxrestrict-whole=\"true\" data-min=\"50\"\n                        data-max=\"120\" >\n<div class=\"tab-panel fade active\" id=\"product_description\" role=\"tabpanel\" aria-labelledby=\"product_description\">\n            <section class=\"product-description-tab\">\n                                \n<h2 class=\"def\">Styropian elewacyjny 10 cm Gama Fasada</h2>\n<p class=\"def\">Styropian fasadowy o grubości 10 cm w kolorze białym. Płyty styropianu do izolacji cieplnej ścian zewnętrznych metodą lekką-mokrą, lekko-suchą; oraz wewnętrznych ścianek działowych. Izolacja termiczna pozioma lekkich stropów i dachów.</p>\n<p class=\"def\">Styropian Yetico Gama Fasada, <span class=\"def\">to styropian o podstawowych parametrach&nbsp;przewodzenia ciepła, które wynoszą</span> 0,044 <span class=\"def\">W/mK; oraz poziomem wytrzymałości na zgniatanie o wartości ≥ 50 kPa.</span></p>\n<p class=\"def\"><strong class=\"def\">Specyfikacja</strong></p>\n<ul class=\"def\">\n <li class=\"def\">skład: polistyren</li>\n <li class=\"def\">kolor: biały</li>\n <li class=\"def\">lambda: 0,044 W/mK</li>\n <li class=\"def\">grubość płyty: 10 cm</li>\n <li class=\"def\">wymiar płyty: 100 x 50 cm</li>\n <li class=\"def\">ilość płyt w opakowaniu: 6 szt</li>\n <li class=\"def\">objętość opakowania: 0,3 m3</li>\n <li class=\"def\">powierzchnia płyt: 3 m2</li>\n <li class=\"def\">Euroklasa: E</li>\n <li class=\"def\">krawędzie: proste / frezowane</li>\n <li class=\"def\">podana cena za 1m2</li>\n</ul>\n<p class=\"def\"><strong class=\"def\">Zastosowanie w izolacji cieplnej:</strong></p>\n<ul class=\"def\">\n <li class=\"def\">zewnętrznych ścian metodą lekko-mokrą</li>\n <li class=\"def\">zewnętrznych ścian metodą lekko-suchą</li>\n <li class=\"def\">wewnętrznych konstrukcji ścianek działowych</li>\n <li class=\"def\">poziomej stropów od spodu okładziną</li>\n <li class=\"def\">pomiędzy krokwiami</li>\n <li class=\"def\">stropodachów wentylowanych</li>\n <li class=\"def\">lekkich stropów szkieletowych</li>\n</ul>\n<p class=\"def\"><span style=\"color: rgb(53, 152, 219);\" class=\"def\"></span></p>\n<p style=\"text-align: center;\" class=\"def\"><span style=\"color: rgb(224, 62, 45); font-size: 14pt;\" class=\"def\">Cena transportu poniżej<strong class=\"def\">&nbsp;50 paczek</strong> na terenie Poznania i okolic ustalana indywidualnie.</span></p>\n<p style=\"text-align: center;\" class=\"def\"><span style=\"color: rgb(224, 62, 45); font-size: 14pt;\" class=\"def\">W przypadku chęci zakupu mniejszych ilośći prosimy o kontakt telefoniczny !</span></p>\n<p style=\"text-align: center;\" class=\"def\"><span style=\"font-size: 18pt; color: rgb(224, 62, 45);\" class=\"def\"><strong class=\"def\"><span class=\"def\">Wysyłka GRATIS od 50 paczek w każde dowolne miejsce Polski.</span></strong></span></p>\n\n                            </section>\n        </div>\n<button data-cy=\"addToCartButton\" aria-label=\"Dodaj do koszyka\" type=\"button\"\n                        data-ng-click=\"addToCart($event)\"\n                        data-ng-disabled=\"isParametersApiPending || isApiPending || false\"\n                        class=\"btn w-100 btn-primary d-flex align-items-center justify-content-center align-self-stretch\"\n                        data-product-id=\"96729\" data-redirect=\"1\"\n                        data-ng-switch=\"isParametersApiPending\">\n                        <span data-ng-switch-when=\"false\">\n                            <i aria-hidden=\"true\" class=\"icon-shipping_bag\"></i>\n                            Do koszyka\n                        </span>\n                        <span data-ng-cloak data-ng-switch-when=\"true\">\n                            <i aria-hidden=\"true\" class=\"icon-refresh spinner icon-20\"></i>\n                        </span>\n                    </button>\n<a href=\"/YETICO-PRODECENT-SYSTEMU-DOCIEPLEN/pr/982\">\n                    <span class=\"sr-only\">Nazwa producenta:\n                        YETICO - PRODECENT SYSTEMU DOCIEPLEŃ</span>\n                    <img src=\"/upload/bum/producers/logo_yetico.png\" alt=\"\">\n                </a>\n<script type=\"application/ld+json\">\n  {\"@context\":\"https:\\/\\/schema.org\",\"@type\":\"Product\",\"@id\":\"https:\\/\\/centrummatbud.pl\\/Styropian-elewacyjny-10-cm-Yetico-Gamma-Fasada-044-3m2-op-p96729\",\"url\":\"https:\\/\\/centrummatbud.pl\\/Styropian-elewacyjny-10-cm-Yetico-Gamma-Fasada-044-3m2-op-p96729\",\"description\":\"Yetico Gama Fasada 044 100 mm\",\"name\":\"Styropian elewacyjny 10 cm Yetico Gamma Fasada 044 3m2\\/op\",\"category\":\"styropian 044\",\"brand\":{\"@type\":\"Brand\",\"name\":\"YETICO - PRODECENT SYSTEMU DOCIEPLE\\u0143\"},\"image\":{\"@type\":\"ImageObject\",\"url\":\"https:\\/\\/centrummatbud.pl\\/images\\/bum\\/241000-242000\\/Styropian-Yetico-Gama-Fasada-044-100-mm_%5B241757%5D_1200.jpg\",\"caption\":\"styropian-elewacyjny-10-cm-044\"},\"mpn\":\"FASADA 044 10CM\",\"offers\":{\"@type\":\"Offer\",\"availability\":\"https:\\/\\/schema.org\\/InStock\",\"price\":\"69.74\",\"priceCurrency\":\"PLN\"},\"additionalProperty\":[{\"@type\":\"PropertyValue\",\"name\":\"UWAGA !!\",\"value\":\"Styropian DARMOWA WYSY\\u0141KA !, W celu ustalenia koszt\\u00f3w dostawy, poni\\u017cej 50op=15m3 KONIECZNIE skontaktuj si\\u0119 z nami. Gdy\\u017c, dostawa poni\\u017cej 50op nie spe\\u0142nia minimum logistycznego i jest dodatkowo p\\u0142atna indywidualnie dla ka\\u017cdego klienta !\"}]}\n</script>",
+      "product": {
+        "id": 96729,
+        "amount": {
+          "tick": 1,
+          "minAmount": 50,
+          "isBox": true,
+          "unit": "OP",
+          "availability": {
+            "type": "amount",
+            "textAvailability": null,
+            "amount": 120
+          }
+        },
+        "parameters": [
+          {
+            "id": 20,
+            "name": "UWAGA !!",
+            "type": "info",
+            "values": [
+              {
+                "id": 228,
+                "name": "Styropian DARMOWA WYSYŁKA !",
+                "color": "",
+                "imageUrl": null,
+                "changePrice": 0,
+                "changeWeight": 0,
+                "ean": null,
+                "symbol": null,
+                "barcode": null,
+                "amount": null,
+                "changeMainPhoto": null
+              },
+              {
+                "id": 214,
+                "name": "W celu ustalenia kosztów dostawy, poniżej 50op=15m3 KONIECZNIE skontaktuj się z nami. Gdyż, dostawa poniżej 50op nie spełnia minimum logistycznego i jest dodatkowo płatna indywidualnie dla każdego klienta !",
+                "color": "",
+                "imageUrl": null,
+                "changePrice": 0,
+                "changeWeight": 0,
+                "ean": null,
+                "symbol": null,
+                "barcode": null,
+                "amount": null,
+                "changeMainPhoto": null
+              }
+            ],
+            "required": false,
+            "present": "default",
+            "imgWidth": 80,
+            "length": 60
+          }
+        ],
+        "name": "Styropian elewacyjny 10 cm Yetico Gamma Fasada 044 3m2/op",
+        "url": "https://centrummatbud.pl/Styropian-elewacyjny-10-cm-Yetico-Gamma-Fasada-044-3m2-op-p96729",
+        "type": "product",
+        "price": {
+          "net": 56.7,
+          "netDisplay": "56,70",
+          "gross": 69.74,
+          "grossDisplay": "69,74",
+          "currency": "PLN",
+          "tax": {
+            "amount": 13.04,
+            "percent": 23,
+            "displayName": "23%"
+          }
+        },
+        "setItems": [],
+        "setOptions": {
+          "displayMode": null,
+          "amountMode": null,
+          "maxAmount": null,
+          "itemsOptionsApplyToPrice": null,
+          "itemsPriceSumAsPrice": null,
+          "itemsPriceSumAsOldPrice": null
+        },
+        "amountPrecision": 1,
+        "amountInSet": null,
+        "productMainPhoto": {
+          "id": 241757,
+          "url": "https://centrummatbud.pl/images/bum/241000-242000/Styropian-Yetico-Gama-Fasada-044-100-mm_%5B241757%5D_260.jpg",
+          "width": 260,
+          "height": 260
+        },
+        "ean": null,
+        "barCode": null,
+        "symbol": "FASADA 044 10CM"
+      },
+      "parameters": [
+        {
+          "productId": 96729,
+          "availability": {
+            "type": "amount",
+            "textAvailability": null,
+            "amount": 120
+          },
+          "parameters": [
+            {
+              "id": 20,
+              "name": "UWAGA !!",
+              "type": "info",
+              "required": false,
+              "values": [
+                {
+                  "id": 228,
+                  "name": "Styropian DARMOWA WYSYŁKA !",
+                  "price": {
+                    "net": 56.7,
+                    "netDisplay": "56,70",
+                    "gross": 69.74,
+                    "grossDisplay": "69,74",
+                    "currency": "PLN",
+                    "tax": {
+                      "amount": 13.04,
+                      "percent": 23,
+                      "displayName": "23%"
+                    }
+                  },
+                  "possible": true,
+                  "generallyPossible": true,
+                  "changePrice": 0,
+                  "changePriceDisplay": "0,00 zł",
+                  "changeWeight": 0,
+                  "color": "",
+                  "image": null,
+                  "changeMainPhoto": null
+                },
+                {
+                  "id": 214,
+                  "name": "W celu ustalenia kosztów dostawy, poniżej 50op=15m3 KONIECZNIE skontaktuj się z nami. Gdyż, dostawa poniżej 50op nie spełnia minimum logistycznego i jest dodatkowo płatna indywidualnie dla każdego klienta !",
+                  "price": {
+                    "net": 56.7,
+                    "netDisplay": "56,70",
+                    "gross": 69.74,
+                    "grossDisplay": "69,74",
+                    "currency": "PLN",
+                    "tax": {
+                      "amount": 13.04,
+                      "percent": 23,
+                      "displayName": "23%"
+                    }
+                  },
+                  "possible": true,
+                  "generallyPossible": true,
+                  "changePrice": 0,
+                  "changePriceDisplay": "0,00 zł",
+                  "changeWeight": 0,
+                  "color": "",
+                  "image": null,
+                  "changeMainPhoto": null
+                }
+              ],
+              "present": "default",
+              "imgWidth": 80,
+              "length": 60,
+              "isStock": false
+            }
+          ],
+          "ean": null,
+          "symbol": "FASADA 044 10CM",
+          "barCode": null
+        }
+      ]
+    },
+    {
+      "checkedAt": "2026-12-11T17:27:52.877Z",
+      "sourceId": "matbud-yetico-gamma-passive-033-15cm",
+      "url": "https://centrummatbud.pl/Styropian-grafitowy-15cm-Yetico-Gama-Passive-Fasada-033-p131345",
+      "html": "<h1 id=\"product-name-information\" class=\"product-name sky-f-product-card-name mb-3\">Styropian grafitowy 15cm Yetico Gama Passive Fasada 033</h1>\n<input id=\"product_counter\" class=\"core_counterValue\" placeholder=\"Ilość\"\n                        data-productAmountStatus=\"deny\" autocomplete=\"off\"\n                        data-real-min=\"100\" value=\"100\"\n                        data-tick=\"2\" data-boxamount=\"2\" data-boxrestrict=\"2\"\n                        data-boxrestrict-whole=\"true\" data-min=\"100\"\n                        data-max=\"360\" >\n<div class=\"tab-panel fade active\" id=\"product_description\" role=\"tabpanel\" aria-labelledby=\"product_description\">\n            <section class=\"product-description-tab\">\n                                \n<h2 class=\"def\">Styropian grafitowy 15 cm Gama Passive Fasada</h2>\n<p class=\"def\">Styropian elewacyjny o grubości 15 cm w kolorze grafitowym (szarym). Płyty styropianu do izolacji cieplnej ścian zewnętrznych metodą lekką-mokrą, lekko-suchą; oraz wewnętrznych ścianek działowych. Izolacja termiczna pozioma lekkich stropów i dachów.</p>\n<p class=\"def\">Styropian Yetico Gama Passive Fasada cechuję się znakomitym współczynnikiem przewodzenia ciepła 0,033 <span class=\"def\">W/mK; oraz poziomem wytrzymałości na zgniatanie o wartości ≥ 60 kPa.</span></p>\n<p class=\"def\"><span class=\"def\"><span class=\"def\">Styropian grafitowy jest koniecznym materiałem izolacyjnym do ociepleń w budowie budynków pasywnych.</span></span></p>\n<p class=\"def\">Specyfikacja</p>\n<ul class=\"def\">\n <li class=\"def\">skład: polistyren</li>\n <li class=\"def\">kolor: grafitowy</li>\n <li class=\"def\">lambda: 0,033 W/mK</li>\n <li class=\"def\">grubość płyty: 15 cm</li>\n <li class=\"def\">wymiar płyty: 100 x 50 cm</li>\n <li class=\"def\">ilość płyt w opakowaniu: 4 szt</li>\n <li class=\"def\">objętość opakowania: 0,3 m3</li>\n <li class=\"def\">powierzchnia płyt: 2 m2</li>\n <li class=\"def\">Euroklasa: E</li>\n <li class=\"def\">krawędzie: proste / frezowane</li>\n <li class=\"def\">podana cena za 1m2</li>\n</ul>\n<p class=\"def\">Zastosowanie w izolacji cieplnej:</p>\n<ul class=\"def\">\n <li class=\"def\">zewnętrznych ścian metodą lekko-mokrą</li>\n <li class=\"def\">zewnętrznych ścian metodą lekko-suchą</li>\n <li class=\"def\">wewnętrznych konstrukcji ścianek działowych</li>\n <li class=\"def\">poziomej stropów od spodu okładziną</li>\n <li class=\"def\">pomiędzy krokwiami</li>\n <li class=\"def\">stropodachów wentylowanych</li>\n <li class=\"def\">lekkich stropów szkieletowych</li>\n</ul>\n<p class=\"def\"><span style=\"color: rgb(53, 152, 219);\" class=\"def\">Cena transportu na terenie Poznania i okolic ustalana indywidualnie.</span></p>\n<p class=\"def\"><span style=\"color: rgb(53, 152, 219);\" class=\"def\"><strong class=\"def\"><span class=\"def\">Wysyłka GRATIS od 50 paczek w każde dowolne miejsce Polski.</span></strong></span></p>\n\n                            </section>\n        </div>\n<button data-cy=\"addToCartButton\" aria-label=\"Dodaj do koszyka\" type=\"button\"\n                        data-ng-click=\"addToCart($event)\"\n                        data-ng-disabled=\"isParametersApiPending || isApiPending || false\"\n                        class=\"btn w-100 btn-primary d-flex align-items-center justify-content-center align-self-stretch\"\n                        data-product-id=\"131345\" data-redirect=\"1\"\n                        data-ng-switch=\"isParametersApiPending\">\n                        <span data-ng-switch-when=\"false\">\n                            <i aria-hidden=\"true\" class=\"icon-shipping_bag\"></i>\n                            Do koszyka\n                        </span>\n                        <span data-ng-cloak data-ng-switch-when=\"true\">\n                            <i aria-hidden=\"true\" class=\"icon-refresh spinner icon-20\"></i>\n                        </span>\n                    </button>\n<a href=\"/YETICO-PRODECENT-SYSTEMU-DOCIEPLEN/pr/982\">\n                    <span class=\"sr-only\">Nazwa producenta:\n                        YETICO - PRODECENT SYSTEMU DOCIEPLEŃ</span>\n                    <img src=\"/upload/bum/producers/logo_yetico.png\" alt=\"\">\n                </a>\n<script type=\"application/ld+json\">\n  {\"@context\":\"https:\\/\\/schema.org\",\"@type\":\"Product\",\"@id\":\"https:\\/\\/centrummatbud.pl\\/Styropian-grafitowy-15cm-Yetico-Gama-Passive-Fasada-033-p131345\",\"url\":\"https:\\/\\/centrummatbud.pl\\/Styropian-grafitowy-15cm-Yetico-Gama-Passive-Fasada-033-p131345\",\"description\":\"Styropian grafitowy 15 cm Yetico Gama Passive Fasada 033 150 mm\",\"name\":\"Styropian grafitowy 15cm Yetico Gama Passive Fasada 033\",\"category\":\"STYROPIAN FASADOWY\",\"brand\":{\"@type\":\"Brand\",\"name\":\"YETICO - PRODECENT SYSTEMU DOCIEPLE\\u0143\"},\"image\":{\"@type\":\"ImageObject\",\"url\":\"https:\\/\\/centrummatbud.pl\\/images\\/bum\\/307000-308000\\/Styropian-elewacyjny-grafitowy-15-cm-Yetico-Gama-Passive-Fasada-033_%5B307747%5D_1200.jpg\",\"caption\":\"styropian-grafitowy-15-cm-033\"},\"mpn\":\"FASADA 033 15CM\",\"offers\":{\"@type\":\"Offer\",\"availability\":\"https:\\/\\/schema.org\\/InStock\",\"price\":\"29.99\",\"priceCurrency\":\"PLN\"},\"additionalProperty\":[{\"@type\":\"PropertyValue\",\"name\":\"UWAGA !!\",\"value\":\"Styropian DARMOWA WYSY\\u0141KA !, W celu ustalenia koszt\\u00f3w dostawy, poni\\u017cej 50op=15m3 KONIECZNIE skontaktuj si\\u0119 z nami. Gdy\\u017c, dostawa poni\\u017cej 50op nie spe\\u0142nia minimum logistycznego i jest dodatkowo p\\u0142atna indywidualnie dla ka\\u017cdego klienta !\"}]}\n</script>",
+      "product": {
+        "id": 131345,
+        "amount": {
+          "tick": 2,
+          "minAmount": 100,
+          "isBox": true,
+          "unit": "M2",
+          "availability": {
+            "type": "amount",
+            "textAvailability": null,
+            "amount": 360
+          }
+        },
+        "parameters": [
+          {
+            "id": 20,
+            "name": "UWAGA !!",
+            "type": "info",
+            "values": [
+              {
+                "id": 228,
+                "name": "Styropian DARMOWA WYSYŁKA !",
+                "color": "",
+                "imageUrl": null,
+                "changePrice": 0,
+                "changeWeight": 0,
+                "ean": null,
+                "symbol": null,
+                "barcode": null,
+                "amount": null,
+                "changeMainPhoto": null
+              },
+              {
+                "id": 214,
+                "name": "W celu ustalenia kosztów dostawy, poniżej 50op=15m3 KONIECZNIE skontaktuj się z nami. Gdyż, dostawa poniżej 50op nie spełnia minimum logistycznego i jest dodatkowo płatna indywidualnie dla każdego klienta !",
+                "color": "",
+                "imageUrl": null,
+                "changePrice": 0,
+                "changeWeight": 0,
+                "ean": null,
+                "symbol": null,
+                "barcode": null,
+                "amount": null,
+                "changeMainPhoto": null
+              }
+            ],
+            "required": false,
+            "present": "default",
+            "imgWidth": 80,
+            "length": 60
+          }
+        ],
+        "name": "Styropian grafitowy 15cm Yetico Gama Passive Fasada 033",
+        "url": "https://centrummatbud.pl/Styropian-grafitowy-15cm-Yetico-Gama-Passive-Fasada-033-p131345",
+        "type": "product",
+        "price": {
+          "net": 24.38,
+          "netDisplay": "24,38",
+          "gross": 29.99,
+          "grossDisplay": "29,99",
+          "currency": "PLN",
+          "tax": {
+            "amount": 5.61,
+            "percent": 23,
+            "displayName": "23%"
+          }
+        },
+        "setItems": [],
+        "setOptions": {
+          "displayMode": null,
+          "amountMode": null,
+          "maxAmount": null,
+          "itemsOptionsApplyToPrice": null,
+          "itemsPriceSumAsPrice": null,
+          "itemsPriceSumAsOldPrice": null
+        },
+        "amountPrecision": 2,
+        "amountInSet": null,
+        "productMainPhoto": {
+          "id": 307747,
+          "url": "https://centrummatbud.pl/images/bum/307000-308000/Styropian-elewacyjny-grafitowy-15-cm-Yetico-Gama-Passive-Fasada-033_%5B307747%5D_260.jpg",
+          "width": 260,
+          "height": 260
+        },
+        "ean": null,
+        "barCode": null,
+        "symbol": "FASADA 033 15CM"
+      },
+      "parameters": [
+        {
+          "productId": 131345,
+          "availability": {
+            "type": "amount",
+            "textAvailability": null,
+            "amount": 360
+          },
+          "parameters": [
+            {
+              "id": 20,
+              "name": "UWAGA !!",
+              "type": "info",
+              "required": false,
+              "values": [
+                {
+                  "id": 228,
+                  "name": "Styropian DARMOWA WYSYŁKA !",
+                  "price": {
+                    "net": 24.38,
+                    "netDisplay": "24,38",
+                    "gross": 29.99,
+                    "grossDisplay": "29,99",
+                    "currency": "PLN",
+                    "tax": {
+                      "amount": 5.61,
+                      "percent": 23,
+                      "displayName": "23%"
+                    }
+                  },
+                  "possible": true,
+                  "generallyPossible": true,
+                  "changePrice": 0,
+                  "changePriceDisplay": "0,00 zł",
+                  "changeWeight": 0,
+                  "color": "",
+                  "image": null,
+                  "changeMainPhoto": null
+                },
+                {
+                  "id": 214,
+                  "name": "W celu ustalenia kosztów dostawy, poniżej 50op=15m3 KONIECZNIE skontaktuj się z nami. Gdyż, dostawa poniżej 50op nie spełnia minimum logistycznego i jest dodatkowo płatna indywidualnie dla każdego klienta !",
+                  "price": {
+                    "net": 24.38,
+                    "netDisplay": "24,38",
+                    "gross": 29.99,
+                    "grossDisplay": "29,99",
+                    "currency": "PLN",
+                    "tax": {
+                      "amount": 5.61,
+                      "percent": 23,
+                      "displayName": "23%"
+                    }
+                  },
+                  "possible": true,
+                  "generallyPossible": true,
+                  "changePrice": 0,
+                  "changePriceDisplay": "0,00 zł",
+                  "changeWeight": 0,
+                  "color": "",
+                  "image": null,
+                  "changeMainPhoto": null
+                }
+              ],
+              "present": "default",
+              "imgWidth": 80,
+              "length": 60,
+              "isStock": false
+            }
+          ],
+          "ean": null,
+          "symbol": "FASADA 033 15CM",
+          "barCode": null
+        }
+      ]
+    }
+  ]
+}

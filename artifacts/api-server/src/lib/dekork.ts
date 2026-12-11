@@ -165,14 +165,27 @@ export function isReviewedDekorkSource(source:RetailSource):boolean{
 export function confirmDekorkProduct(product:any,source:RetailSource):{variantId:number;priceGrosze:number;name:string;imageUrl:string}{
  if(!isReviewedDekorkSource(source))throw Error('product_source_not_reviewed');
  const reviewed=PRODUCTS.find(p=>p.id===source.productId)!,wanted=reviewed.variants.find(v=>v.id===source.variantId)!;
- if(product?.id!==reviewed.id||product.handle!==reviewed.handle||product.title!==reviewed.title||product.vendor!=='Dekork'||product.type!==(reviewed.key==='professional'?'Underlay':'')||!Array.isArray(product.variants))throw Error('product_id_not_confirmed');
+ // The retailer's localised taxonomy was observed on 2026-12-11. Exact IDs, model,
+ // barcode, bundle size and brand below still identify the reviewed product.
+ // source: https://dekork.pl/products/profesjonalny-podklad-lvt-1-5mm-wysoka-gestosc-6m2-do-60m2.js
+ const reviewedTypes=[reviewed.key==='professional'?'Underlay':'','Podkład podłogowy'];
+ if(product?.id!==reviewed.id||product.handle!==reviewed.handle||product.title!==reviewed.title||product.vendor!=='Dekork'||!reviewedTypes.includes(product.type)||!Array.isArray(product.variants))throw Error('product_id_not_confirmed');
  const primary=product.variants.filter((v:any)=>v.id===reviewed.variants[0].id),matches=product.variants.filter((v:any)=>v.id===wanted.id);
  if(primary.length!==1||primary[0].barcode!==reviewed.ean||matches.length!==1)throw Error('product_ean_not_confirmed');
  const v=matches[0];if(product.available!==true||v.available!==true)throw Error('retailer_out_of_stock');
  if(v.sku!==wanted.sku||v.barcode!==wanted.barcode||v.title!==wanted.title||v.requires_shipping!==true||v.taxable!==true||v.quantity_rule?.min!==1||v.quantity_rule?.increment!==1||v.quantity_rule.max!==null)throw Error('retailer_unit_not_confirmed');
  if(!Number.isSafeInteger(v.price)||v.price<=0)throw Error('invalid_money');
  const text=htmlText(String(product.description??'')).replace(/\s+/g,' ');
- if(!/1,5 mm/.test(text)||(reviewed.coverage===6?!/800 mm/.test(text)||!/500 mm/.test(text)||!/15 szt\./.test(text)||!/6[–-]60 m²/.test(text):!/Paczka:\s*10 m²/i.test(text)||!text.toLocaleLowerCase('pl').includes(reviewed.key==='silverlux'?'srebrna folia wilgocioochronna':'złota folia wilgocioochronna')))throw Error('product_package_not_confirmed');
+ const colour=reviewed.key==='silverlux'?'srebrna':'złota';
+ const legacyPack=reviewed.coverage===6
+  ?/800 mm/.test(text)&&/500 mm/.test(text)&&/15 szt\./.test(text)&&/6[–-]60 m²/.test(text)
+  :/Paczka:\s*10 m²/i.test(text)&&text.toLocaleLowerCase('pl').includes(colour+' folia wilgocioochronna');
+ // The current description gives the same physical pack with different labels
+ // and units; all dimensions, pack count/coverage and membrane colour must agree.
+ const currentPack=reviewed.coverage===6
+  ?text.includes('Wymiary płyty: 800 × 500 mm')&&text.includes('Ilość w paczce: 15 płyt (6 m²)')&&text.includes('zestawy od 6 do 60 m²')
+  :text.includes('Wymiary rolki: 1 × 10 m')&&text.includes('Pokrycie: 10 m²')&&text.toLocaleLowerCase('pl').includes('membrana: '+colour+' folia przeciwwilgociowa');
+ if(!/Grubość:\s*1,5 mm/.test(text)||!legacyPack&&!currentPack)throw Error('product_package_not_confirmed');
  return{variantId:v.id,priceGrosze:v.price,name:product.title+(wanted.packs>1?` — zestaw ${wanted.packs} paczek (${source.packageSize} m²)`:''),imageUrl:reviewed.image};
 }
 function confirmGross(html:string){

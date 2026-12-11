@@ -1,0 +1,926 @@
+{
+  "scope": "Actual public Shopify product API, 2026-12-11; no cart/session/customer data",
+  "products": [
+    {
+      "checkedAt": "2026-12-11T17:27:50.685Z",
+      "url": "https://dekork.pl/products/goldlux-podklad-lvt-1-5-mm-z-zlota-membrana-wysoka-gestosc-najwyzsza-jakosc?variant=57433623036235",
+      "product": {
+        "id": 15754505978187,
+        "title": "GoldLux Podkład LVT 1,5 mm z Złotą Membraną Wysoka Gęstość Najwyższa Jakość",
+        "handle": "goldlux-podklad-lvt-1-5-mm-z-zlota-membrana-wysoka-gestosc-najwyzsza-jakosc",
+        "description": "<p>Podkład LVT GoldLux 1,5 mm to cienki i twardy podkład XPS pod panele winylowe LVT i SPC, z wbudowaną złotą membraną przeciwwilgociową – najwyższa jakość w tej klasie. Rolka pokrywa 10 m².</p><h2>Najważniejsze cechy</h2><ul>\n<li>wytrzymałość na ściskanie 400 kPa – chroni zamki paneli</li>\n<li>wyciszenie 21 dB</li>\n<li>wbudowana bariera przeciwwilgociowa</li>\n<li>można stosować z ogrzewaniem podłogowym</li>\n</ul><h2>Specyfikacja</h2><ul>\n<li>\n<strong>Grubość:</strong> 1,5 mm</li>\n<li>\n<strong>Wymiary rolki:</strong> 1 × 10 m</li>\n<li>\n<strong>Pokrycie:</strong> 10 m²</li>\n<li>\n<strong>Wytrzymałość na ściskanie:</strong> 400 kPa</li>\n<li>\n<strong>Wyciszenie:</strong> 21 dB</li>\n<li>\n<strong>Membrana:</strong> złota folia przeciwwilgociowa</li>\n<li>\n<strong>Materiał:</strong> polistyren ekstrudowany (XPS)</li>\n</ul><h2>Zastosowanie</h2><p>Pod panele winylowe LVT i SPC, także na wylewce betonowej i z ogrzewaniem podłogowym. Zobacz wszystkie <a href=\"/collections/podklady-pod-winyl\">podkłady pod panele winylowe</a>.</p>",
+        "published_at": "2026-05-25T14:30:10+02:00",
+        "created_at": "2026-05-25T14:30:10+02:00",
+        "vendor": "Dekork",
+        "type": "Podkład podłogowy",
+        "tags": [],
+        "price": 16999,
+        "price_min": 16999,
+        "price_max": 16999,
+        "available": true,
+        "price_varies": false,
+        "compare_at_price": null,
+        "compare_at_price_min": 0,
+        "compare_at_price_max": 0,
+        "compare_at_price_varies": false,
+        "variants": [
+          {
+            "id": 57433623036235,
+            "title": "Default Title",
+            "option1": "Default Title",
+            "option2": null,
+            "option3": null,
+            "sku": "4006149126867",
+            "requires_shipping": true,
+            "taxable": true,
+            "featured_image": null,
+            "available": true,
+            "name": "GoldLux Podkład LVT 1,5 mm z Złotą Membraną Wysoka Gęstość Najwyższa Jakość",
+            "public_title": null,
+            "options": [
+              "Default Title"
+            ],
+            "price": 16999,
+            "weight": 0,
+            "compare_at_price": null,
+            "inventory_management": "shopify",
+            "barcode": "4006149126867",
+            "quantity_rule": {
+              "min": 1,
+              "max": null,
+              "increment": 1
+            },
+            "quantity_price_breaks": [],
+            "requires_selling_plan": false,
+            "selling_plan_allocations": []
+          }
+        ],
+        "images": [
+          "//cdn.shopify.com/s/files/1/1045/7802/3755/files/GoldLux_1.5mm_LVT_Underlay_with_Gold_Membrane_-_Super_High_Denisty_Best_Quality.png?v=1779712213",
+          "//cdn.shopify.com/s/files/1/1045/7802/3755/files/GoldLux1.5mm_LVT_Underlay_with_Gold_Membrane_-_Super_High_Denisty_Best_Quality.png?v=1779712213",
+          "//cdn.shopify.com/s/files/1/1045/7802/3755/files/GoldLux_1.5mm_LVTUnderlay_with_Gold_Membrane_-_Super_High_Denisty_Best_Quality.png?v=1779712213"
+        ],
+        "featured_image": "//cdn.shopify.com/s/files/1/1045/7802/3755/files/GoldLux_1.5mm_LVT_Underlay_with_Gold_Membrane_-_Super_High_Denisty_Best_Quality.png?v=1779712213",
+        "options": [
+          {
+            "name": "Title",
+            "position": 1,
+            "values": [
+              "Default Title"
+            ]
+          }
+        ],
+        "url": "/products/goldlux-podklad-lvt-1-5-mm-z-zlota-membrana-wysoka-gestosc-najwyzsza-jakosc",
+        "media": [
+          {
+            "alt": "Podkład LVT GoldLux 1,5 mm z membraną, 10 m²",
+            "id": 72072915124555,
+            "position": 1,
+            "preview_image": {
+              "aspect_ratio": 1,
+              "height": 1000,
+              "width": 1000,
+              "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/GoldLux_1.5mm_LVT_Underlay_with_Gold_Membrane_-_Super_High_Denisty_Best_Quality.png?v=1779712213"
+            },
+            "aspect_ratio": 1,
+            "height": 1000,
+            "media_type": "image",
+            "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/GoldLux_1.5mm_LVT_Underlay_with_Gold_Membrane_-_Super_High_Denisty_Best_Quality.png?v=1779712213",
+            "width": 1000
+          },
+          {
+            "alt": "Podkład LVT GoldLux 1,5 mm z membraną, 10 m² – zdjęcie 2",
+            "id": 72072915157323,
+            "position": 2,
+            "preview_image": {
+              "aspect_ratio": 1,
+              "height": 1000,
+              "width": 1000,
+              "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/GoldLux1.5mm_LVT_Underlay_with_Gold_Membrane_-_Super_High_Denisty_Best_Quality.png?v=1779712213"
+            },
+            "aspect_ratio": 1,
+            "height": 1000,
+            "media_type": "image",
+            "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/GoldLux1.5mm_LVT_Underlay_with_Gold_Membrane_-_Super_High_Denisty_Best_Quality.png?v=1779712213",
+            "width": 1000
+          },
+          {
+            "alt": "Podkład LVT GoldLux 1,5 mm z membraną, 10 m² – zdjęcie 3",
+            "id": 72072915190091,
+            "position": 3,
+            "preview_image": {
+              "aspect_ratio": 1,
+              "height": 1000,
+              "width": 1000,
+              "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/GoldLux_1.5mm_LVTUnderlay_with_Gold_Membrane_-_Super_High_Denisty_Best_Quality.png?v=1779712213"
+            },
+            "aspect_ratio": 1,
+            "height": 1000,
+            "media_type": "image",
+            "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/GoldLux_1.5mm_LVTUnderlay_with_Gold_Membrane_-_Super_High_Denisty_Best_Quality.png?v=1779712213",
+            "width": 1000
+          }
+        ],
+        "requires_selling_plan": false,
+        "selling_plan_groups": []
+      }
+    },
+    {
+      "checkedAt": "2026-12-11T17:27:48.383Z",
+      "url": "https://dekork.pl/products/profesjonalny-podklad-lvt-1-5mm-wysoka-gestosc-6m2-do-60m2?variant=57433631359307",
+      "product": {
+        "id": 15754508697931,
+        "title": "Profesjonalny Podkład LVT 1,5 mm Wysoka Gęstość 6 m2 do 60 m2",
+        "handle": "profesjonalny-podklad-lvt-1-5mm-wysoka-gestosc-6m2-do-60m2",
+        "description": "<p>Profesjonalny Podkład LVT 1,5 mm to cienkie płyty o wysokiej gęstości pod panele winylowe LVT i SPC. Nie podnoszą poziomu podłogi i stabilnie podpierają panele. Paczka 15 płyt pokrywa 6 m².</p><h2>Najważniejsze cechy</h2><ul>\n<li>cienki – 1,5 mm</li>\n<li>wysoka gęstość 200 kg/m³</li>\n<li>wygodne płyty 80 × 50 cm</li>\n<li>dostępne zestawy od 6 do 60 m²</li>\n</ul><h2>Specyfikacja</h2><ul>\n<li>\n<strong>Grubość:</strong> 1,5 mm</li>\n<li>\n<strong>Wymiary płyty:</strong> 800 × 500 mm</li>\n<li>\n<strong>Ilość w paczce:</strong> 15 płyt (6 m²)</li>\n<li>\n<strong>Gęstość:</strong> 200 kg/m³</li>\n<li>\n<strong>Redukcja hałasu uderzeniowego:</strong> 14 dB</li>\n<li>\n<strong>Opór cieplny:</strong> 0,045 m²K/W</li>\n</ul><h2>Zastosowanie</h2><p>Pod panele winylowe LVT i SPC na suchym podłożu. Na wylewce betonowej połóż pod spodem <a href=\"/products/folia-paroizolacyjna-podlogi-laminowane-plyty-gipsowe-ocieplenie-poddasze-100-m2\">folię paroizolacyjną</a>. Zobacz wszystkie <a href=\"/collections/podklady-pod-winyl\">podkłady pod panele winylowe</a>.</p>",
+        "published_at": "2026-05-25T14:31:04+02:00",
+        "created_at": "2026-05-25T14:31:04+02:00",
+        "vendor": "Dekork",
+        "type": "Podkład podłogowy",
+        "tags": [],
+        "price": 6899,
+        "price_min": 6899,
+        "price_max": 57599,
+        "available": true,
+        "price_varies": true,
+        "compare_at_price": null,
+        "compare_at_price_min": 0,
+        "compare_at_price_max": 0,
+        "compare_at_price_varies": false,
+        "variants": [
+          {
+            "id": 57433631359307,
+            "title": "1 Paczka",
+            "option1": "1 Paczka",
+            "option2": null,
+            "option3": null,
+            "sku": "3067088472737",
+            "requires_shipping": true,
+            "taxable": true,
+            "featured_image": {
+              "id": 89875764609355,
+              "product_id": 15754508697931,
+              "position": 1,
+              "created_at": "2026-05-25T14:31:04+02:00",
+              "updated_at": "2026-05-25T14:31:07+02:00",
+              "alt": "Profesjonalny podkład LVT 1,5 mm, płyty, 6 m²",
+              "width": 800,
+              "height": 800,
+              "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/Professional_1.5mm_High-Density_LVT_Underlay.png?v=1779712267",
+              "variant_ids": [
+                57433631359307
+              ]
+            },
+            "available": true,
+            "name": "Profesjonalny Podkład LVT 1,5 mm Wysoka Gęstość 6 m2 do 60 m2 - 1 Paczka",
+            "public_title": "1 Paczka",
+            "options": [
+              "1 Paczka"
+            ],
+            "price": 6899,
+            "weight": 0,
+            "compare_at_price": null,
+            "inventory_management": "shopify",
+            "barcode": "3067088472737",
+            "featured_media": {
+              "alt": "Profesjonalny podkład LVT 1,5 mm, płyty, 6 m²",
+              "id": 72072927936843,
+              "position": 1,
+              "preview_image": {
+                "aspect_ratio": 1,
+                "height": 800,
+                "width": 800,
+                "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/Professional_1.5mm_High-Density_LVT_Underlay.png?v=1779712267"
+              }
+            },
+            "quantity_rule": {
+              "min": 1,
+              "max": null,
+              "increment": 1
+            },
+            "quantity_price_breaks": [],
+            "requires_selling_plan": false,
+            "selling_plan_allocations": []
+          },
+          {
+            "id": 57433631392075,
+            "title": "2 Paczki",
+            "option1": "2 Paczki",
+            "option2": null,
+            "option3": null,
+            "sku": "4007681839604",
+            "requires_shipping": true,
+            "taxable": true,
+            "featured_image": {
+              "id": 89875764740427,
+              "product_id": 15754508697931,
+              "position": 4,
+              "created_at": "2026-05-25T14:31:04+02:00",
+              "updated_at": "2026-05-25T14:31:07+02:00",
+              "alt": "Profesjonalny podkład LVT 1,5 mm, płyty, 6 m² – zdjęcie 4",
+              "width": 800,
+              "height": 800,
+              "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/Premium_1.5mm_Underlay_for_Luxury_Vinyl_Tiles.png?v=1779712267",
+              "variant_ids": [
+                57433631392075
+              ]
+            },
+            "available": true,
+            "name": "Profesjonalny Podkład LVT 1,5 mm Wysoka Gęstość 6 m2 do 60 m2 - 2 Paczki",
+            "public_title": "2 Paczki",
+            "options": [
+              "2 Paczki"
+            ],
+            "price": 13099,
+            "weight": 0,
+            "compare_at_price": null,
+            "inventory_management": "shopify",
+            "barcode": null,
+            "featured_media": {
+              "alt": "Profesjonalny podkład LVT 1,5 mm, płyty, 6 m² – zdjęcie 4",
+              "id": 72072928067915,
+              "position": 4,
+              "preview_image": {
+                "aspect_ratio": 1,
+                "height": 800,
+                "width": 800,
+                "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/Premium_1.5mm_Underlay_for_Luxury_Vinyl_Tiles.png?v=1779712267"
+              }
+            },
+            "quantity_rule": {
+              "min": 1,
+              "max": null,
+              "increment": 1
+            },
+            "quantity_price_breaks": [],
+            "requires_selling_plan": false,
+            "selling_plan_allocations": []
+          },
+          {
+            "id": 57433631424843,
+            "title": "3 Paczki",
+            "option1": "3 Paczki",
+            "option2": null,
+            "option3": null,
+            "sku": "4000037769136",
+            "requires_shipping": true,
+            "taxable": true,
+            "featured_image": {
+              "id": 89875764773195,
+              "product_id": 15754508697931,
+              "position": 5,
+              "created_at": "2026-05-25T14:31:04+02:00",
+              "updated_at": "2026-05-25T14:31:07+02:00",
+              "alt": "Profesjonalny podkład LVT 1,5 mm, płyty, 6 m² – zdjęcie 5",
+              "width": 800,
+              "height": 800,
+              "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/High-Density_Acoustic_Moisture_Barrier_LVT_Underlay.png?v=1779712267",
+              "variant_ids": [
+                57433631424843
+              ]
+            },
+            "available": true,
+            "name": "Profesjonalny Podkład LVT 1,5 mm Wysoka Gęstość 6 m2 do 60 m2 - 3 Paczki",
+            "public_title": "3 Paczki",
+            "options": [
+              "3 Paczki"
+            ],
+            "price": 18999,
+            "weight": 0,
+            "compare_at_price": null,
+            "inventory_management": "shopify",
+            "barcode": null,
+            "featured_media": {
+              "alt": "Profesjonalny podkład LVT 1,5 mm, płyty, 6 m² – zdjęcie 5",
+              "id": 72072928100683,
+              "position": 5,
+              "preview_image": {
+                "aspect_ratio": 1,
+                "height": 800,
+                "width": 800,
+                "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/High-Density_Acoustic_Moisture_Barrier_LVT_Underlay.png?v=1779712267"
+              }
+            },
+            "quantity_rule": {
+              "min": 1,
+              "max": null,
+              "increment": 1
+            },
+            "quantity_price_breaks": [],
+            "requires_selling_plan": false,
+            "selling_plan_allocations": []
+          },
+          {
+            "id": 57433631457611,
+            "title": "4 Paczki",
+            "option1": "4 Paczki",
+            "option2": null,
+            "option3": null,
+            "sku": "4000527717258",
+            "requires_shipping": true,
+            "taxable": true,
+            "featured_image": {
+              "id": 89875764805963,
+              "product_id": 15754508697931,
+              "position": 6,
+              "created_at": "2026-05-25T14:31:04+02:00",
+              "updated_at": "2026-05-25T14:31:07+02:00",
+              "alt": "Profesjonalny podkład LVT 1,5 mm, płyty, 6 m² – zdjęcie 6",
+              "width": 800,
+              "height": 800,
+              "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/Premium_Acoustic_Underlay_for_Luxury_Vinyl_Flooring_1.5mm.png?v=1779712267",
+              "variant_ids": [
+                57433631457611
+              ]
+            },
+            "available": true,
+            "name": "Profesjonalny Podkład LVT 1,5 mm Wysoka Gęstość 6 m2 do 60 m2 - 4 Paczki",
+            "public_title": "4 Paczki",
+            "options": [
+              "4 Paczki"
+            ],
+            "price": 24599,
+            "weight": 0,
+            "compare_at_price": null,
+            "inventory_management": "shopify",
+            "barcode": null,
+            "featured_media": {
+              "alt": "Profesjonalny podkład LVT 1,5 mm, płyty, 6 m² – zdjęcie 6",
+              "id": 72072928133451,
+              "position": 6,
+              "preview_image": {
+                "aspect_ratio": 1,
+                "height": 800,
+                "width": 800,
+                "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/Premium_Acoustic_Underlay_for_Luxury_Vinyl_Flooring_1.5mm.png?v=1779712267"
+              }
+            },
+            "quantity_rule": {
+              "min": 1,
+              "max": null,
+              "increment": 1
+            },
+            "quantity_price_breaks": [],
+            "requires_selling_plan": false,
+            "selling_plan_allocations": []
+          },
+          {
+            "id": 57433631490379,
+            "title": "5 Paczek",
+            "option1": "5 Paczek",
+            "option2": null,
+            "option3": null,
+            "sku": "4006668295969",
+            "requires_shipping": true,
+            "taxable": true,
+            "featured_image": {
+              "id": 89875764838731,
+              "product_id": 15754508697931,
+              "position": 7,
+              "created_at": "2026-05-25T14:31:04+02:00",
+              "updated_at": "2026-05-25T14:31:07+02:00",
+              "alt": "Profesjonalny podkład LVT 1,5 mm, płyty, 6 m² – zdjęcie 7",
+              "width": 800,
+              "height": 800,
+              "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/Professional_1.5mm_LVT_Underlay_High-Density_6_42_m.png?v=1779712267",
+              "variant_ids": [
+                57433631490379
+              ]
+            },
+            "available": true,
+            "name": "Profesjonalny Podkład LVT 1,5 mm Wysoka Gęstość 6 m2 do 60 m2 - 5 Paczek",
+            "public_title": "5 Paczek",
+            "options": [
+              "5 Paczek"
+            ],
+            "price": 30299,
+            "weight": 0,
+            "compare_at_price": null,
+            "inventory_management": "shopify",
+            "barcode": null,
+            "featured_media": {
+              "alt": "Profesjonalny podkład LVT 1,5 mm, płyty, 6 m² – zdjęcie 7",
+              "id": 72072928166219,
+              "position": 7,
+              "preview_image": {
+                "aspect_ratio": 1,
+                "height": 800,
+                "width": 800,
+                "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/Professional_1.5mm_LVT_Underlay_High-Density_6_42_m.png?v=1779712267"
+              }
+            },
+            "quantity_rule": {
+              "min": 1,
+              "max": null,
+              "increment": 1
+            },
+            "quantity_price_breaks": [],
+            "requires_selling_plan": false,
+            "selling_plan_allocations": []
+          },
+          {
+            "id": 57433631523147,
+            "title": "6 Paczek",
+            "option1": "6 Paczek",
+            "option2": null,
+            "option3": null,
+            "sku": "4007147029143",
+            "requires_shipping": true,
+            "taxable": true,
+            "featured_image": {
+              "id": 89875764904267,
+              "product_id": 15754508697931,
+              "position": 9,
+              "created_at": "2026-05-25T14:31:04+02:00",
+              "updated_at": "2026-05-25T14:31:07+02:00",
+              "alt": "Profesjonalny podkład LVT 1,5 mm, płyty, 6 m² – zdjęcie 9",
+              "width": 800,
+              "height": 800,
+              "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/Professional_LVT_Underlay_Vinyl_-_1.5mm_-_6-42m2_64.58-452.08_sqft_High_Density_-_High_Quality.png?v=1779712267",
+              "variant_ids": [
+                57433631523147
+              ]
+            },
+            "available": true,
+            "name": "Profesjonalny Podkład LVT 1,5 mm Wysoka Gęstość 6 m2 do 60 m2 - 6 Paczek",
+            "public_title": "6 Paczek",
+            "options": [
+              "6 Paczek"
+            ],
+            "price": 35999,
+            "weight": 0,
+            "compare_at_price": null,
+            "inventory_management": "shopify",
+            "barcode": null,
+            "featured_media": {
+              "alt": "Profesjonalny podkład LVT 1,5 mm, płyty, 6 m² – zdjęcie 9",
+              "id": 72072928231755,
+              "position": 9,
+              "preview_image": {
+                "aspect_ratio": 1,
+                "height": 800,
+                "width": 800,
+                "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/Professional_LVT_Underlay_Vinyl_-_1.5mm_-_6-42m2_64.58-452.08_sqft_High_Density_-_High_Quality.png?v=1779712267"
+              }
+            },
+            "quantity_rule": {
+              "min": 1,
+              "max": null,
+              "increment": 1
+            },
+            "quantity_price_breaks": [],
+            "requires_selling_plan": false,
+            "selling_plan_allocations": []
+          },
+          {
+            "id": 57433631555915,
+            "title": "7 Paczek",
+            "option1": "7 Paczek",
+            "option2": null,
+            "option3": null,
+            "sku": "4008633216146",
+            "requires_shipping": true,
+            "taxable": true,
+            "featured_image": {
+              "id": 89875764871499,
+              "product_id": 15754508697931,
+              "position": 8,
+              "created_at": "2026-05-25T14:31:04+02:00",
+              "updated_at": "2026-05-25T14:31:07+02:00",
+              "alt": "Profesjonalny podkład LVT 1,5 mm, płyty, 6 m² – zdjęcie 8",
+              "width": 800,
+              "height": 800,
+              "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/Heavy-Duty_1.5mm_LVT_Underlayment_6m_to_42m_Coverage.png?v=1779712267",
+              "variant_ids": [
+                57433631555915
+              ]
+            },
+            "available": true,
+            "name": "Profesjonalny Podkład LVT 1,5 mm Wysoka Gęstość 6 m2 do 60 m2 - 7 Paczek",
+            "public_title": "7 Paczek",
+            "options": [
+              "7 Paczek"
+            ],
+            "price": 41399,
+            "weight": 0,
+            "compare_at_price": null,
+            "inventory_management": "shopify",
+            "barcode": null,
+            "featured_media": {
+              "alt": "Profesjonalny podkład LVT 1,5 mm, płyty, 6 m² – zdjęcie 8",
+              "id": 72072928198987,
+              "position": 8,
+              "preview_image": {
+                "aspect_ratio": 1,
+                "height": 800,
+                "width": 800,
+                "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/Heavy-Duty_1.5mm_LVT_Underlayment_6m_to_42m_Coverage.png?v=1779712267"
+              }
+            },
+            "quantity_rule": {
+              "min": 1,
+              "max": null,
+              "increment": 1
+            },
+            "quantity_price_breaks": [],
+            "requires_selling_plan": false,
+            "selling_plan_allocations": []
+          },
+          {
+            "id": 57841959502155,
+            "title": "8 Paczek",
+            "option1": "8 Paczek",
+            "option2": null,
+            "option3": null,
+            "sku": null,
+            "requires_shipping": true,
+            "taxable": true,
+            "featured_image": null,
+            "available": true,
+            "name": "Profesjonalny Podkład LVT 1,5 mm Wysoka Gęstość 6 m2 do 60 m2 - 8 Paczek",
+            "public_title": "8 Paczek",
+            "options": [
+              "8 Paczek"
+            ],
+            "price": 46799,
+            "weight": 0,
+            "compare_at_price": null,
+            "inventory_management": "shopify",
+            "barcode": null,
+            "quantity_rule": {
+              "min": 1,
+              "max": null,
+              "increment": 1
+            },
+            "quantity_price_breaks": [],
+            "requires_selling_plan": false,
+            "selling_plan_allocations": []
+          },
+          {
+            "id": 57841959534923,
+            "title": "9 Paczek",
+            "option1": "9 Paczek",
+            "option2": null,
+            "option3": null,
+            "sku": null,
+            "requires_shipping": true,
+            "taxable": true,
+            "featured_image": null,
+            "available": true,
+            "name": "Profesjonalny Podkład LVT 1,5 mm Wysoka Gęstość 6 m2 do 60 m2 - 9 Paczek",
+            "public_title": "9 Paczek",
+            "options": [
+              "9 Paczek"
+            ],
+            "price": 52199,
+            "weight": 0,
+            "compare_at_price": null,
+            "inventory_management": "shopify",
+            "barcode": null,
+            "quantity_rule": {
+              "min": 1,
+              "max": null,
+              "increment": 1
+            },
+            "quantity_price_breaks": [],
+            "requires_selling_plan": false,
+            "selling_plan_allocations": []
+          },
+          {
+            "id": 57841959567691,
+            "title": "10 Paczek",
+            "option1": "10 Paczek",
+            "option2": null,
+            "option3": null,
+            "sku": null,
+            "requires_shipping": true,
+            "taxable": true,
+            "featured_image": null,
+            "available": true,
+            "name": "Profesjonalny Podkład LVT 1,5 mm Wysoka Gęstość 6 m2 do 60 m2 - 10 Paczek",
+            "public_title": "10 Paczek",
+            "options": [
+              "10 Paczek"
+            ],
+            "price": 57599,
+            "weight": 0,
+            "compare_at_price": null,
+            "inventory_management": "shopify",
+            "barcode": null,
+            "quantity_rule": {
+              "min": 1,
+              "max": null,
+              "increment": 1
+            },
+            "quantity_price_breaks": [],
+            "requires_selling_plan": false,
+            "selling_plan_allocations": []
+          }
+        ],
+        "images": [
+          "//cdn.shopify.com/s/files/1/1045/7802/3755/files/Professional_1.5mm_High-Density_LVT_Underlay.png?v=1779712267",
+          "//cdn.shopify.com/s/files/1/1045/7802/3755/files/Premium_Quality_Luxury_Vinyl_Flooring_Underlay_6_6m_to_42m.png?v=1779712267",
+          "//cdn.shopify.com/s/files/1/1045/7802/3755/files/High-Density_LVT_Underlayment_Roll_1.5mm_Thick.png?v=1779712267",
+          "//cdn.shopify.com/s/files/1/1045/7802/3755/files/Premium_1.5mm_Underlay_for_Luxury_Vinyl_Tiles.png?v=1779712267",
+          "//cdn.shopify.com/s/files/1/1045/7802/3755/files/High-Density_Acoustic_Moisture_Barrier_LVT_Underlay.png?v=1779712267",
+          "//cdn.shopify.com/s/files/1/1045/7802/3755/files/Premium_Acoustic_Underlay_for_Luxury_Vinyl_Flooring_1.5mm.png?v=1779712267",
+          "//cdn.shopify.com/s/files/1/1045/7802/3755/files/Professional_1.5mm_LVT_Underlay_High-Density_6_42_m.png?v=1779712267",
+          "//cdn.shopify.com/s/files/1/1045/7802/3755/files/Heavy-Duty_1.5mm_LVT_Underlayment_6m_to_42m_Coverage.png?v=1779712267",
+          "//cdn.shopify.com/s/files/1/1045/7802/3755/files/Professional_LVT_Underlay_Vinyl_-_1.5mm_-_6-42m2_64.58-452.08_sqft_High_Density_-_High_Quality.png?v=1779712267"
+        ],
+        "featured_image": "//cdn.shopify.com/s/files/1/1045/7802/3755/files/Professional_1.5mm_High-Density_LVT_Underlay.png?v=1779712267",
+        "options": [
+          {
+            "name": "Liczba paczek",
+            "position": 1,
+            "values": [
+              "1 Paczka",
+              "2 Paczki",
+              "3 Paczki",
+              "4 Paczki",
+              "5 Paczek",
+              "6 Paczek",
+              "7 Paczek",
+              "8 Paczek",
+              "9 Paczek",
+              "10 Paczek"
+            ]
+          }
+        ],
+        "url": "/products/profesjonalny-podklad-lvt-1-5mm-wysoka-gestosc-6m2-do-60m2",
+        "media": [
+          {
+            "alt": "Profesjonalny podkład LVT 1,5 mm, płyty, 6 m²",
+            "id": 72072927936843,
+            "position": 1,
+            "preview_image": {
+              "aspect_ratio": 1,
+              "height": 800,
+              "width": 800,
+              "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/Professional_1.5mm_High-Density_LVT_Underlay.png?v=1779712267"
+            },
+            "aspect_ratio": 1,
+            "height": 800,
+            "media_type": "image",
+            "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/Professional_1.5mm_High-Density_LVT_Underlay.png?v=1779712267",
+            "width": 800
+          },
+          {
+            "alt": "Profesjonalny podkład LVT 1,5 mm, płyty, 6 m² – zdjęcie 2",
+            "id": 72072927969611,
+            "position": 2,
+            "preview_image": {
+              "aspect_ratio": 1,
+              "height": 800,
+              "width": 800,
+              "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/Premium_Quality_Luxury_Vinyl_Flooring_Underlay_6_6m_to_42m.png?v=1779712267"
+            },
+            "aspect_ratio": 1,
+            "height": 800,
+            "media_type": "image",
+            "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/Premium_Quality_Luxury_Vinyl_Flooring_Underlay_6_6m_to_42m.png?v=1779712267",
+            "width": 800
+          },
+          {
+            "alt": "Profesjonalny podkład LVT 1,5 mm, płyty, 6 m² – zdjęcie 3",
+            "id": 72072928002379,
+            "position": 3,
+            "preview_image": {
+              "aspect_ratio": 1,
+              "height": 800,
+              "width": 800,
+              "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/High-Density_LVT_Underlayment_Roll_1.5mm_Thick.png?v=1779712267"
+            },
+            "aspect_ratio": 1,
+            "height": 800,
+            "media_type": "image",
+            "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/High-Density_LVT_Underlayment_Roll_1.5mm_Thick.png?v=1779712267",
+            "width": 800
+          },
+          {
+            "alt": "Profesjonalny podkład LVT 1,5 mm, płyty, 6 m² – zdjęcie 4",
+            "id": 72072928067915,
+            "position": 4,
+            "preview_image": {
+              "aspect_ratio": 1,
+              "height": 800,
+              "width": 800,
+              "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/Premium_1.5mm_Underlay_for_Luxury_Vinyl_Tiles.png?v=1779712267"
+            },
+            "aspect_ratio": 1,
+            "height": 800,
+            "media_type": "image",
+            "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/Premium_1.5mm_Underlay_for_Luxury_Vinyl_Tiles.png?v=1779712267",
+            "width": 800
+          },
+          {
+            "alt": "Profesjonalny podkład LVT 1,5 mm, płyty, 6 m² – zdjęcie 5",
+            "id": 72072928100683,
+            "position": 5,
+            "preview_image": {
+              "aspect_ratio": 1,
+              "height": 800,
+              "width": 800,
+              "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/High-Density_Acoustic_Moisture_Barrier_LVT_Underlay.png?v=1779712267"
+            },
+            "aspect_ratio": 1,
+            "height": 800,
+            "media_type": "image",
+            "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/High-Density_Acoustic_Moisture_Barrier_LVT_Underlay.png?v=1779712267",
+            "width": 800
+          },
+          {
+            "alt": "Profesjonalny podkład LVT 1,5 mm, płyty, 6 m² – zdjęcie 6",
+            "id": 72072928133451,
+            "position": 6,
+            "preview_image": {
+              "aspect_ratio": 1,
+              "height": 800,
+              "width": 800,
+              "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/Premium_Acoustic_Underlay_for_Luxury_Vinyl_Flooring_1.5mm.png?v=1779712267"
+            },
+            "aspect_ratio": 1,
+            "height": 800,
+            "media_type": "image",
+            "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/Premium_Acoustic_Underlay_for_Luxury_Vinyl_Flooring_1.5mm.png?v=1779712267",
+            "width": 800
+          },
+          {
+            "alt": "Profesjonalny podkład LVT 1,5 mm, płyty, 6 m² – zdjęcie 7",
+            "id": 72072928166219,
+            "position": 7,
+            "preview_image": {
+              "aspect_ratio": 1,
+              "height": 800,
+              "width": 800,
+              "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/Professional_1.5mm_LVT_Underlay_High-Density_6_42_m.png?v=1779712267"
+            },
+            "aspect_ratio": 1,
+            "height": 800,
+            "media_type": "image",
+            "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/Professional_1.5mm_LVT_Underlay_High-Density_6_42_m.png?v=1779712267",
+            "width": 800
+          },
+          {
+            "alt": "Profesjonalny podkład LVT 1,5 mm, płyty, 6 m² – zdjęcie 8",
+            "id": 72072928198987,
+            "position": 8,
+            "preview_image": {
+              "aspect_ratio": 1,
+              "height": 800,
+              "width": 800,
+              "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/Heavy-Duty_1.5mm_LVT_Underlayment_6m_to_42m_Coverage.png?v=1779712267"
+            },
+            "aspect_ratio": 1,
+            "height": 800,
+            "media_type": "image",
+            "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/Heavy-Duty_1.5mm_LVT_Underlayment_6m_to_42m_Coverage.png?v=1779712267",
+            "width": 800
+          },
+          {
+            "alt": "Profesjonalny podkład LVT 1,5 mm, płyty, 6 m² – zdjęcie 9",
+            "id": 72072928231755,
+            "position": 9,
+            "preview_image": {
+              "aspect_ratio": 1,
+              "height": 800,
+              "width": 800,
+              "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/Professional_LVT_Underlay_Vinyl_-_1.5mm_-_6-42m2_64.58-452.08_sqft_High_Density_-_High_Quality.png?v=1779712267"
+            },
+            "aspect_ratio": 1,
+            "height": 800,
+            "media_type": "image",
+            "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/Professional_LVT_Underlay_Vinyl_-_1.5mm_-_6-42m2_64.58-452.08_sqft_High_Density_-_High_Quality.png?v=1779712267",
+            "width": 800
+          }
+        ],
+        "requires_selling_plan": false,
+        "selling_plan_groups": []
+      }
+    },
+    {
+      "checkedAt": "2026-12-11T17:27:49.549Z",
+      "url": "https://dekork.pl/products/srebrnylux-podklad-lvt-1-5-mm-ze-srebrna-membrana-wysoka-gestosc-najwyzsza-jakosc?variant=57433623167307",
+      "product": {
+        "id": 15754506043723,
+        "title": "SilverLux Podkład LVT 1,5 mm ze Srebrną Membraną Wysoka Gęstość Najwyższa Jakość",
+        "handle": "srebrnylux-podklad-lvt-1-5-mm-ze-srebrna-membrana-wysoka-gestosc-najwyzsza-jakosc",
+        "description": "<p>Podkład LVT SilverLux 1,5 mm to cienki i twardy podkład XPS pod panele winylowe LVT i SPC, z wbudowaną srebrną membraną przeciwwilgociową – doskonały stosunek ceny do jakości. Rolka pokrywa 10 m².</p><h2>Najważniejsze cechy</h2><ul>\n<li>wytrzymałość na ściskanie 400 kPa – chroni zamki paneli</li>\n<li>wyciszenie 21 dB</li>\n<li>wbudowana bariera przeciwwilgociowa</li>\n<li>można stosować z ogrzewaniem podłogowym</li>\n</ul><h2>Specyfikacja</h2><ul>\n<li>\n<strong>Grubość:</strong> 1,5 mm</li>\n<li>\n<strong>Wymiary rolki:</strong> 1 × 10 m</li>\n<li>\n<strong>Pokrycie:</strong> 10 m²</li>\n<li>\n<strong>Wytrzymałość na ściskanie:</strong> 400 kPa</li>\n<li>\n<strong>Wyciszenie:</strong> 21 dB</li>\n<li>\n<strong>Membrana:</strong> srebrna folia przeciwwilgociowa</li>\n<li>\n<strong>Materiał:</strong> polistyren ekstrudowany (XPS)</li>\n</ul><h2>Zastosowanie</h2><p>Pod panele winylowe LVT i SPC, także na wylewce betonowej i z ogrzewaniem podłogowym. Zobacz wszystkie <a href=\"/collections/podklady-pod-winyl\">podkłady pod panele winylowe</a>.</p>",
+        "published_at": "2026-05-25T14:30:11+02:00",
+        "created_at": "2026-05-25T14:30:11+02:00",
+        "vendor": "Dekork",
+        "type": "Podkład podłogowy",
+        "tags": [],
+        "price": 15299,
+        "price_min": 15299,
+        "price_max": 15299,
+        "available": true,
+        "price_varies": false,
+        "compare_at_price": null,
+        "compare_at_price_min": 0,
+        "compare_at_price_max": 0,
+        "compare_at_price_varies": false,
+        "variants": [
+          {
+            "id": 57433623167307,
+            "title": "Default Title",
+            "option1": "Default Title",
+            "option2": null,
+            "option3": null,
+            "sku": "4000543672678",
+            "requires_shipping": true,
+            "taxable": true,
+            "featured_image": null,
+            "available": true,
+            "name": "SilverLux Podkład LVT 1,5 mm ze Srebrną Membraną Wysoka Gęstość Najwyższa Jakość",
+            "public_title": null,
+            "options": [
+              "Default Title"
+            ],
+            "price": 15299,
+            "weight": 0,
+            "compare_at_price": null,
+            "inventory_management": "shopify",
+            "barcode": "4000543672678",
+            "quantity_rule": {
+              "min": 1,
+              "max": null,
+              "increment": 1
+            },
+            "quantity_price_breaks": [],
+            "requires_selling_plan": false,
+            "selling_plan_allocations": []
+          }
+        ],
+        "images": [
+          "//cdn.shopify.com/s/files/1/1045/7802/3755/files/Silver.png?v=1779712214",
+          "//cdn.shopify.com/s/files/1/1045/7802/3755/files/Silver_3.png?v=1779712214",
+          "//cdn.shopify.com/s/files/1/1045/7802/3755/files/SilverLux_1.5mm_LVT_Underlay_with_Silver_Membrane_-_Super_High_Denisty_Best_Quality.png?v=1779712214"
+        ],
+        "featured_image": "//cdn.shopify.com/s/files/1/1045/7802/3755/files/Silver.png?v=1779712214",
+        "options": [
+          {
+            "name": "Title",
+            "position": 1,
+            "values": [
+              "Default Title"
+            ]
+          }
+        ],
+        "url": "/products/srebrnylux-podklad-lvt-1-5-mm-ze-srebrna-membrana-wysoka-gestosc-najwyzsza-jakosc",
+        "media": [
+          {
+            "alt": "Podkład LVT SilverLux 1,5 mm z membraną, 10 m²",
+            "id": 72072915386699,
+            "position": 1,
+            "preview_image": {
+              "aspect_ratio": 1,
+              "height": 1000,
+              "width": 1000,
+              "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/Silver.png?v=1779712214"
+            },
+            "aspect_ratio": 1,
+            "height": 1000,
+            "media_type": "image",
+            "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/Silver.png?v=1779712214",
+            "width": 1000
+          },
+          {
+            "alt": "Podkład LVT SilverLux 1,5 mm z membraną, 10 m² – zdjęcie 2",
+            "id": 72072915419467,
+            "position": 2,
+            "preview_image": {
+              "aspect_ratio": 1,
+              "height": 1000,
+              "width": 1000,
+              "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/Silver_3.png?v=1779712214"
+            },
+            "aspect_ratio": 1,
+            "height": 1000,
+            "media_type": "image",
+            "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/Silver_3.png?v=1779712214",
+            "width": 1000
+          },
+          {
+            "alt": "Podkład LVT SilverLux 1,5 mm z membraną, 10 m² – zdjęcie 3",
+            "id": 72072915452235,
+            "position": 3,
+            "preview_image": {
+              "aspect_ratio": 1,
+              "height": 1000,
+              "width": 1000,
+              "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/SilverLux_1.5mm_LVT_Underlay_with_Silver_Membrane_-_Super_High_Denisty_Best_Quality.png?v=1779712214"
+            },
+            "aspect_ratio": 1,
+            "height": 1000,
+            "media_type": "image",
+            "src": "https://cdn.shopify.com/s/files/1/1045/7802/3755/files/SilverLux_1.5mm_LVT_Underlay_with_Silver_Membrane_-_Super_High_Denisty_Best_Quality.png?v=1779712214",
+            "width": 1000
+          }
+        ],
+        "requires_selling_plan": false,
+        "selling_plan_groups": []
+      }
+    }
+  ]
+}
