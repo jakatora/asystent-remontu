@@ -66,18 +66,20 @@ jobs:
               print('::group::'+step['name'],flush=True)
               script=step['script']
               if 'seed-android-smoke.py' in script:
+                  assert script.count('seed-android-smoke.py')==2
                   assert script.count('adb root\n')==1
-                  script=script.replace('adb root\n',(root/'scripts/ci/android-root-reconnect.sh').read_text()+'\n')
+                  script=script.replace('adb root\n','')
+                  seed_start=script.index('if [[ "${REMONT_TEST_MANAGED_PHOTO:-}" == 1 ]]; then')
+                  script=script[:seed_start]
               if step['name']=='Native release project, real quotes and screenshots':
-                  assert script.count('exit "$smoke_status"')==1
-                  script=script.replace('exit "$smoke_status"','bash scripts/ci/run-android-retail-acceptance.sh || smoke_status=$?\nexit "$smoke_status"')
+                  script=(root/'scripts/ci/run-catalogue-photo-acceptance.sh').read_text()
               subprocess.run(['bash','-e','-o','pipefail','-c',script],check=True,timeout=1200)
               print('::endgroup::',flush=True)
           PY
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: android-1.3.0-19-native-acceptance
+          name: android-1.3.0-19-catalogue-photos
           retention-days: 30
           include-hidden-files: true
           path: |
