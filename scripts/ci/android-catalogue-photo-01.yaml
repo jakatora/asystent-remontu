@@ -1,0 +1,72 @@
+appId: pl.asystentremontu.app
+---
+- openLink: remont://renovation-basket
+- extendedWaitUntil:
+    visible: Kup razem do całego remontu
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      text: Dodaj produkt do koszyka
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn: Dodaj produkt do koszyka
+- scrollUntilVisible:
+    element:
+      text: Szukaj dodatkowego materiału w katalogu
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn: Szukaj dodatkowego materiału w katalogu
+- inputText: '5907467760698'
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      text: .*Klamka drzwiowa Schaffner Lucy.*
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn:
+    text: .*Klamka drzwiowa Schaffner Lucy.*
+- scrollUntilVisible:
+    element:
+      text: Dodaj do porównania
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn: Dodaj do porównania
+- scrollUntilVisible:
+    element:
+      text: Kod pocztowy dostawy
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn: Kod pocztowy dostawy
+- inputText: '00001'
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      text: Dostawa i szczegóły porównania
+    direction: UP
+    centerElement: true
+    timeout: 180000
+- tapOn: Dostawa i szczegóły porównania
+- scrollUntilVisible:
+    element:
+      text: (Pokaż|Ukryj) produkty:.*
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- runFlow:
+    when:
+      visible: Pokaż produkty:.*
+    commands:
+    - tapOn:
+        text: Pokaż produkty:.*
+- scrollUntilVisible:
+    element:
+      text: 'Zdjęcie produktu: .*Lucy.*'
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- takeScreenshot: native-screens/photo-01-5907467760698
