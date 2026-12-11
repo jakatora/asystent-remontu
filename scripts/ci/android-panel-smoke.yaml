@@ -95,6 +95,10 @@ appId: pl.asystentremontu.app
     element: Zapisz ustawienia
     direction: DOWN
 - tapOn: Zapisz ustawienia
+- scrollUntilVisible:
+    element: Zapisano zmiany.
+    direction: UP
+    timeout: 10000
 - extendedWaitUntil:
     visible: Zapisano zmiany.
     timeout: 10000

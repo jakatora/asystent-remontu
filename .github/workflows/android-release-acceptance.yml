@@ -24,7 +24,7 @@ jobs:
       REMONT_TEST_MANAGED_PHOTO: '1'
       REMONT_TEST_BACKUP_SHARE: '1'
       REMONT_TEST_HOUSE_BACKUP: '1'
-      REMONT_TEST_PANEL_ONLY: '0'
+      REMONT_TEST_PANEL_ONLY: '1'
     steps:
       - uses: actions/checkout@v7.0.1
         with:
