@@ -64,7 +64,7 @@ const pages={
       ],
       [
         "Uprawnienia telefonu",
-        "Aparat i systemowy wybór zdjęcia służą do dodania fotografii remontu. Lokalizacja może być używana przez opcjonalne funkcje związane z okolicą i mapą wykonawców. Odmowa uprawnień nie blokuje podstawowego kalkulatora. Aplikacja nie wymaga lokalizacji w tle ani nagrywania mikrofonu do planowania i porównywania zakupów."
+        "Aparat i systemowy wybór zdjęcia służą do dodania fotografii remontu. Okolicę dla zakupów i wykonawców określasz wpisanym kodem pocztowym lub miejscowością. Aplikacja nie odczytuje położenia telefonu. Starsze wydania mogą zawierać niewykorzystywane uprawnienia lokalizacji. Odmowa dostępu do aparatu nie blokuje podstawowego kalkulatora. Aplikacja nie wymaga lokalizacji w tle ani nagrywania mikrofonu do planowania i porównywania zakupów."
       ],
       [
         "Konta i wspólny remont",
