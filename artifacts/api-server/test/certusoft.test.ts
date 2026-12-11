@@ -38,7 +38,11 @@ function fixtureFetch(count = 1, mutate?: (fixture: any, step: number) => void) 
 
 test('Certusoft primary card confirms exact golden Lucy, gross price and sale of one complete handle', () => {
   const observed = parseRetailPage(productPage(), source, new Date());
-  assert.equal(observed.ean, '5907467760698'); assert.equal(observed.priceGrosze, 5799); assert.match(observed.imageUrl!, /^https:\/\/hipper\.pl\/api\/attachment\/get\//);
+  assert.equal(observed.ean, '5907467760698'); assert.equal(observed.priceGrosze, 5799);
+  assert.equal(observed.imageUrl, source.imageUrl, 'reviewed same-EAN photo overrides the expired retailer image');
+  assert.match(observed.imageUrl!, /~5907467760698_03c_PL_CP\?/);
+  const withoutReviewedPhoto = parseRetailPage(productPage(), { ...source, imageUrl: undefined }, new Date());
+  assert.match(withoutReviewedPhoto.imageUrl!, /^https:\/\/hipper\.pl\/api\/attachment\/get\//);
   assert.ok(!observed.imageUrl!.includes(' '), 'photo URI is encoded for native image loading');
 });
 
