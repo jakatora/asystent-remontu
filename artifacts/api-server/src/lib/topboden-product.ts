@@ -63,10 +63,12 @@ export function confirmTopbodenProduct(product:any,source:RetailSource,count=sou
   const photo=product.images?.find((image:any)=>image.category==='Packshot')??product.images?.[0];
   const path=photo?.resized?.gallery?.webp;
   if(typeof path!=='string'||!path.includes(source.ean))throw Error('product_photo_not_confirmed');
-  // The public API returns relative media paths; the actual storefront serves
-  // these at topboden.pl, not the API origin (which returns 404 for photos).
+  // The API still returns relative paths; the primary storefront now also
+  // serves the same barcode-bound photos from its producer's media host.
+  // source: https://topboden.pl/podklad-pod-panele/arbiton-optima-thermo-aquastop-podklady-pod-panele-laminowane
+  // source: https://pim.decora.pl/media/cache/gallery/photos/webp/5905167881811_P_02.webp
   const imageUrl=new URL(path,'https://topboden.pl');
-  if(imageUrl.origin!=='https://topboden.pl')throw Error('product_photo_not_confirmed');
+  if(!['https://topboden.pl','https://pim.decora.pl'].includes(imageUrl.origin)||imageUrl.username||imageUrl.password)throw Error('product_photo_not_confirmed');
   return {name:product.name,priceGrosze,imageUrl:imageUrl.href};
 }
 
@@ -86,16 +88,16 @@ export async function readTopbodenProduct(source:RetailSource,fetchImpl:typeof f
   const primary=confirmTopbodenProduct(card,source,count);
   if(card.name!==product.name||primary.priceGrosze!==confirmed.priceGrosze)throw Error('price_changed');
   const records=[...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].flatMap(match=>{try{return [JSON.parse(match[1])].flat();}catch{return[];}}).filter(item=>item?.['@type']==='Product');
-  // Accessory cards use the SEO title in JSON-LD, not the catalogue name.
-  // Both primary records already bind the reviewed UUID/EAN/pack. Tie this
-  // differently named price record to their exact SEO title, brand and photo.
+  // Reviewed cards use either their exact catalogue name or their exact SEO
+  // title in JSON-LD. Both primary records already bind the UUID/EAN/pack.
+  // source: https://topboden.pl/podklad-pod-panele/arbiton-optima-thermo-aquastop-podklady-pod-panele-laminowane
   const reviewedNativePack=underlay||source.apiPurchaseUnit==='opk.'||['topboden-strongman-300ml','topboden-aquaprotec-vapour-10m2','topboden-arbiton-izo-floor-tape-25m'].includes(source.id);
   const accessoryIdentity=reviewedNativePack&&records.length===1
-    &&typeof product.metaTitle==='string'&&product.metaTitle.length>0&&card.metaTitle===product.metaTitle
-    &&records[0].name===product.metaTitle&&records[0].brand===source.brand
+    &&(records[0].name===product.name||typeof product.metaTitle==='string'&&product.metaTitle.length>0&&card.metaTitle===product.metaTitle&&records[0].name===product.metaTitle)
+    &&records[0].brand===source.brand
     &&typeof records[0].image==='string'&&records[0].image.includes(source.ean);
   if(records.length!==1||!(reviewedNativePack?accessoryIdentity:records[0].name?.startsWith(product.name)))throw Error('product_identity_not_confirmed');
   const offer=records[0].offers;
   if(offer?.priceCurrency!=='PLN'||parsePriceToGrosze(offer.price)!==confirmed.priceGrosze||!/\/InStock$/.test(String(offer.availability)))throw Error('retailer_gross_price_not_confirmed');
-  return {...confirmed,product,validUntil:offer.priceValidUntil??null,evidenceSha256:createHash('sha256').update(JSON.stringify([product,html])).digest('hex')};
+  return {...confirmed,imageUrl:primary.imageUrl,product,validUntil:offer.priceValidUntil??null,evidenceSha256:createHash('sha256').update(JSON.stringify([product,html])).digest('hex')};
 }

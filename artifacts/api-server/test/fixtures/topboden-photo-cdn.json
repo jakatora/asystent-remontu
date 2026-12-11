@@ -1,0 +1,657 @@
+{
+  "checkedAt": "2026-12-11",
+  "sourceUrl": "https://topboden.pl/podklad-pod-panele/arbiton-optima-thermo-aquastop-podklady-pod-panele-laminowane",
+  "api": {
+    "uuid": "72ace8a7-643a-4f87-a517-e98e05d476c0",
+    "ean": "5905167881811",
+    "name": "Podkład pod panele Arbiton Optima Thermo Aquastop - 1.5mm - do paneli laminowanych",
+    "brand": {
+      "name": "Arbiton",
+      "uuid": "628a6037-0937-4f0c-b41d-cde299fc650d"
+    },
+    "data": {
+      "translation": [],
+      "logisticData": {
+        "ean": "5905167881811",
+        "size": "",
+        "color": "",
+        "level1": "DF",
+        "level2": "PODK",
+        "level3": "APOA",
+        "volume": 2250,
+        "package": "",
+        "baseUnit": "M2",
+        "hierarchy": "160205222577049",
+        "netWeight": 0.181,
+        "volumeUnit": "CM3",
+        "weightUnit": "KG",
+        "grossWeight": 2,
+        "paletteType": "M02",
+        "productType": "YFER",
+        "productGroup": "234",
+        "unitOnPalette": "M2",
+        "piecesOnPalette": 480
+      },
+      "productIndex": "158254000000002817",
+      "characteristics": [
+        {
+          "class": "ZMM03",
+          "value": "1.5",
+          "className": "",
+          "description": "",
+          "characteristic": "239"
+        },
+        {
+          "class": "ZMM03",
+          "value": "PEHD",
+          "className": "",
+          "description": "",
+          "characteristic": "247"
+        }
+      ],
+      "measurementData": [
+        {
+          "ean": "",
+          "unit": "JP",
+          "width": 0,
+          "height": 0,
+          "length": 0,
+          "volume": 0,
+          "counter": 1,
+          "eanType": "",
+          "sizeUnit": "",
+          "volumeUnit": "0",
+          "weightUnit": "KG",
+          "denominator": 1,
+          "grossWeight": 0
+        },
+        {
+          "ean": "",
+          "unit": "OPK",
+          "width": 0,
+          "height": 0,
+          "length": 0,
+          "volume": 0,
+          "counter": 10,
+          "eanType": "",
+          "sizeUnit": "",
+          "volumeUnit": "0",
+          "weightUnit": "",
+          "denominator": 1,
+          "grossWeight": 0
+        },
+        {
+          "ean": "",
+          "unit": "ROL",
+          "width": 0,
+          "height": 0,
+          "length": 0,
+          "volume": 0,
+          "counter": 10,
+          "eanType": "",
+          "sizeUnit": "",
+          "volumeUnit": "0",
+          "weightUnit": "",
+          "denominator": 1,
+          "grossWeight": 0
+        },
+        {
+          "ean": "",
+          "unit": "SZT",
+          "width": 0,
+          "height": 0,
+          "length": 0,
+          "volume": 0,
+          "counter": 10,
+          "eanType": "",
+          "sizeUnit": "",
+          "volumeUnit": "0",
+          "weightUnit": "",
+          "denominator": 1,
+          "grossWeight": 0
+        },
+        {
+          "ean": "",
+          "unit": "VE",
+          "width": 0,
+          "height": 0,
+          "length": 0,
+          "volume": 0,
+          "counter": 480,
+          "eanType": "",
+          "sizeUnit": "",
+          "volumeUnit": "0",
+          "weightUnit": "",
+          "denominator": 1,
+          "grossWeight": 0
+        },
+        {
+          "ean": "5905167881811",
+          "unit": "M2",
+          "width": 0,
+          "height": 0,
+          "length": 0,
+          "volume": 2250,
+          "counter": 1,
+          "eanType": "HE",
+          "sizeUnit": "",
+          "volumeUnit": "0",
+          "weightUnit": "KG",
+          "denominator": 1,
+          "grossWeight": 0.2
+        },
+        {
+          "ean": "",
+          "unit": "PAL",
+          "width": 0.8,
+          "height": 1.23,
+          "length": 1.2,
+          "volume": 1.181,
+          "counter": 480,
+          "eanType": "",
+          "sizeUnit": "M",
+          "volumeUnit": "0",
+          "weightUnit": "",
+          "denominator": 1,
+          "grossWeight": 0
+        },
+        {
+          "ean": "5905167882818",
+          "unit": "KAR",
+          "width": 0.15,
+          "height": 1,
+          "length": 0.15,
+          "volume": 22500,
+          "counter": 80,
+          "eanType": "HE",
+          "sizeUnit": "M",
+          "volumeUnit": "0",
+          "weightUnit": "",
+          "denominator": 1,
+          "grossWeight": 0
+        }
+      ]
+    },
+    "technicalParameters": {
+      "width": "1",
+      "length": "10",
+      "voc_id": "",
+      "thickness": "1.5",
+      "waste_key": "170604",
+      "inequality": "1,2",
+      "certificate": "EN 16354:2018, Z-158.10-255",
+      "static_load": "90",
+      "dynamic_load": ">100 000",
+      "floor_heating": "on",
+      "inequality_id": "",
+      "quick_montage": "1",
+      "dynamic_load_id": "1",
+      "inequality_label": "1,2",
+      "impact_resistance": "≤1300",
+      "static_load_label": "90",
+      "dynamic_load_label": ">100 000",
+      "fire_resistance_id": "",
+      "inequality_unit_id": "1",
+      "sounds_suppression": "18",
+      "thermal_resistance": "0.033",
+      "vapor_permeability": "150",
+      "moisture_insulation": "1",
+      "static_load_unit_id": "11",
+      "dynamic_load_unit_id": "12",
+      "impact_resistance_id": "2",
+      "sounds_suppression_label": "18",
+      "square_meters_in_package": "10",
+      "thermal_resistance_label": "0.03",
+      "impact_resistance_unit_id": "1",
+      "sounds_suppression_unit_id": "10",
+      "thermal_resistance_unit_id": "9",
+      "vapor_permeability_unit_id": "13",
+      "reflected_sounds_suppression": "79",
+      "reflected_sounds_suppression_label": "79",
+      "reflected_sounds_suppression_unit_id": "10",
+      "static_load_class": {
+        "name": "CS2",
+        "uuid": "1eb2ff58-2148-4faa-81ef-754fb6a96744"
+      },
+      "dynamic_load_class": {
+        "name": "DL2",
+        "uuid": "97f6a524-4897-4fae-aa1f-840edcbb3243"
+      },
+      "impact_resistance_class": {
+        "name": "RLB3",
+        "uuid": "78e0424e-ed25-4f1f-b61a-792e1590cde1"
+      },
+      "height": "0"
+    },
+    "units": {
+      "basicUnit": "m<sup>2</sup>",
+      "priceListUnit": "m<sup>2</sup>",
+      "orderUnit": "opk.",
+      "numerator": 10,
+      "denominator": 1,
+      "multiple": 1,
+      "minOrderQuantity": 1
+    },
+    "available": true,
+    "baseUnitStock": 33290,
+    "price": {
+      "netPrice": 1260,
+      "grossPrice": 1550,
+      "packageNetPrice": 12600,
+      "packageGrossPrice": 15500,
+      "lowestPriceFromMonth": null,
+      "isDiscount": false,
+      "discountNetPrice": null,
+      "discountGrossPrice": null,
+      "discountPackageNetPrice": null,
+      "discountPackageGrossPrice": null,
+      "discountValue": 0
+    },
+    "promotionCode": {
+      "code": "EXTRA20",
+      "discount": "20",
+      "freeProductsMessage": null
+    },
+    "metaTitle": "Podkład pod panele Arbiton Optima Thermo Aquastop - 1.5mm | Podkład pod panele podłogowe",
+    "category": {
+      "name": "Podkład pod panele podłogowe",
+      "uuid": "245143e5-6962-4fcf-9722-aaf9beb5edec",
+      "description": "<h1>Podkład pod panele podłogowe (laminowane)</h1>\n<p>Podkład pod panele laminowane dobierz do wymagań paneli, rodzaju podłoża i sposobu użytkowania pomieszczenia. <strong>Porównaj opór cieplny, odporność na obciążenia i parametry akustyczne</strong>, a także wymagania dotyczące paroizolacji. Tutaj znajdziesz modele przeznaczone do laminatu; inne zastosowania porównasz w ofercie <a href=\"https://topboden.pl/podklad-pod-panele\">podkładów pod panele</a>.</p>",
+      "additionalDescription": "<h2>Jak dobrać podkład pod panele laminowane?</h2>\n<p>Zacznij od instrukcji paneli. Odporność na ściskanie <strong>CS</strong> sprawdź razem z odpornością na długotrwałe obciążenie <strong>CC</strong> i obciążenia dynamiczne <strong>DL</strong>. Te parametry pomagają ocenić podparcie podłogi przy codziennym chodzeniu, przesuwaniu krzeseł czy ustawieniu mebli.</p>\n<p>Na podłożu mineralnym sprawdź wymaganą paroizolację. Może to być osobna folia albo warstwa zintegrowana z podkładem. Jej właściwości opisuje parametr <strong>SD</strong>; połączenia wykonaj zgodnie z instrukcją produktu. Paroizolacja ogranicza przenikanie pary wodnej z podłoża, ale nie zabezpiecza paneli przed zalaniem.</p>\n<h2>Wyciszenie podłogi: jakie parametry porównać?</h2>\n<p>Parametr <strong>IS</strong> określa ograniczenie dźwięków uderzeniowych przenoszonych przez strop do pomieszczenia poniżej, natomiast <strong>RWS</strong> opisuje odgłosy chodzenia słyszane w tym samym pomieszczeniu. Wyniki porównuj dla tej samej metody badania, jednostki i rodzaju podłogi.</p>\n<h2>Ogrzewanie podłogowe i łączny opór cieplny</h2>\n<p>Gdy instalacja grzewcza znajduje się pod podkładem, wybierz dopuszczony do niej model o niskim oporze cieplnym <strong>R</strong>. Dla typowego układu z laminatem granica 0,15 m²K/W dotyczy sumy oporów wszystkich warstw nad ogrzewaniem, a nie samego podkładu. Zawsze sprawdź wymagania producenta paneli i ogrzewania. Przy folii grzewczej znaczenie ma także jej położenie względem podkładu. Porównaj <a href=\"https://topboden.pl/podklad-pod-panele/podklad-pod-panele-na-ogrzewanie-podlogowe\">podkłady na ogrzewanie podłogowe</a> odpowiednie do swojego systemu.</p>\n<h2>Grubość podkładu a przygotowanie podłoża</h2>\n<p>Grubość dobierz według instrukcji paneli. Zarówno <a href=\"https://topboden.pl/podklad-pod-panele/podklad-pod-panele-2-mm\">podkład pod panele 2 mm</a>, jak i <a href=\"https://topboden.pl/podklad-pod-panele/podklad-pod-panele-3-mm\">podkład pod panele 3 mm</a> trzeba ocenić na podstawie jego parametrów. Dopuszczalny zakres drobnych punktowych nierówności określa <strong>PC</strong>. Grubszy podkład nie zastępuje wyrównania wylewki.</p>\n<h2>Porównaj modele PUM i PEHD do laminatu</h2>\n<p>Najlepszy wybór zależy od paneli, podłoża, ogrzewania i oczekiwanego wyciszenia. W ofercie są m.in. <a href=\"https://topboden.pl/podklad-pod-panele/podklad-kwarcowy-pod-panele\">podkłady poliuretanowo-mineralne (PUM)</a> oraz podkłady PEHD. Sam materiał nie przesądza o przydatności konkretnego modelu. Bez ogrzewania podłogowego nadal liczą się podparcie paneli, akustyka i wymagania dotyczące wilgoci.</p>",
+      "categories": [],
+      "series": [],
+      "images": {
+        "list": {
+          "webp": "https://api.topboden.de/media/cache/resolve/list/images/category/webp/AAyA7ikC6M.webp",
+          "default": "https://api.topboden.de/media/cache/resolve/list/images/category/AAyA7ikC6M.png"
+        },
+        "webp": "https://api.topboden.de/images/category/webp/AAyA7ikC6M.webp",
+        "default": "https://api.topboden.de/images/category/AAyA7ikC6M.png",
+        "gallery": {
+          "webp": "https://api.topboden.de/media/cache/resolve/gallery/images/category/webp/AAyA7ikC6M.webp",
+          "default": "https://api.topboden.de/media/cache/resolve/gallery/images/category/AAyA7ikC6M.png"
+        },
+        "thumbnail": {
+          "webp": "https://api.topboden.de/media/cache/resolve/thumbnail/images/category/webp/AAyA7ikC6M.webp",
+          "default": "https://api.topboden.de/media/cache/resolve/thumbnail/images/category/AAyA7ikC6M.png"
+        },
+        "galleryThumb": {
+          "webp": "https://api.topboden.de/media/cache/resolve/galleryThumb/images/category/webp/AAyA7ikC6M.webp",
+          "default": "https://api.topboden.de/media/cache/resolve/galleryThumb/images/category/AAyA7ikC6M.png"
+        }
+      },
+      "parentName": "Podkład pod panele",
+      "parentUuid": "527860a8-4573-4f04-ac8f-e522a57bb84c",
+      "banner": [],
+      "mainPageImages": [],
+      "categoryData": null,
+      "slug": "podklad-pod-panele-podlogowe",
+      "parentSlug": "podklad-pod-panele",
+      "faqs": null,
+      "blogs": null,
+      "grCategoryId": null,
+      "parentGrCategoryId": null
+    },
+    "isSlab": false,
+    "isTile": false,
+    "images": [
+      {
+        "category": "ARANŻ",
+        "resized": {
+          "gallery": {
+            "webp": "/media/cache/gallery/photos/webp/5905167881811_I_01.webp",
+            "default": "/media/cache/gallery/photos/5905167881811_I_01.jpg"
+          }
+        }
+      },
+      {
+        "category": "Packshot",
+        "resized": {
+          "gallery": {
+            "webp": "/media/cache/gallery/photos/webp/5905167881811_P_02.webp",
+            "default": "/media/cache/gallery/photos/5905167881811_P_02.png"
+          }
+        }
+      }
+    ]
+  },
+  "card": {
+    "uuid": "72ace8a7-643a-4f87-a517-e98e05d476c0",
+    "ean": "5905167881811",
+    "name": "Podkład pod panele Arbiton Optima Thermo Aquastop - 1.5mm - do paneli laminowanych",
+    "brand": {
+      "name": "Arbiton",
+      "uuid": "628a6037-0937-4f0c-b41d-cde299fc650d"
+    },
+    "data": {
+      "translation": [],
+      "logisticData": {
+        "ean": "5905167881811",
+        "size": "",
+        "color": "",
+        "level1": "DF",
+        "level2": "PODK",
+        "level3": "APOA",
+        "volume": 2250,
+        "package": "",
+        "baseUnit": "M2",
+        "hierarchy": "160205222577049",
+        "netWeight": 0.181,
+        "volumeUnit": "CM3",
+        "weightUnit": "KG",
+        "grossWeight": 2,
+        "paletteType": "M02",
+        "productType": "YFER",
+        "productGroup": "234",
+        "unitOnPalette": "M2",
+        "piecesOnPalette": 480
+      },
+      "productIndex": "158254000000002817",
+      "characteristics": [
+        {
+          "class": "ZMM03",
+          "value": "1.5",
+          "className": "",
+          "description": "",
+          "characteristic": "239"
+        },
+        {
+          "class": "ZMM03",
+          "value": "PEHD",
+          "className": "",
+          "description": "",
+          "characteristic": "247"
+        }
+      ],
+      "measurementData": [
+        {
+          "ean": "",
+          "unit": "JP",
+          "width": 0,
+          "height": 0,
+          "length": 0,
+          "volume": 0,
+          "counter": 1,
+          "eanType": "",
+          "sizeUnit": "",
+          "volumeUnit": "0",
+          "weightUnit": "KG",
+          "denominator": 1,
+          "grossWeight": 0
+        },
+        {
+          "ean": "",
+          "unit": "OPK",
+          "width": 0,
+          "height": 0,
+          "length": 0,
+          "volume": 0,
+          "counter": 10,
+          "eanType": "",
+          "sizeUnit": "",
+          "volumeUnit": "0",
+          "weightUnit": "",
+          "denominator": 1,
+          "grossWeight": 0
+        },
+        {
+          "ean": "",
+          "unit": "ROL",
+          "width": 0,
+          "height": 0,
+          "length": 0,
+          "volume": 0,
+          "counter": 10,
+          "eanType": "",
+          "sizeUnit": "",
+          "volumeUnit": "0",
+          "weightUnit": "",
+          "denominator": 1,
+          "grossWeight": 0
+        },
+        {
+          "ean": "",
+          "unit": "SZT",
+          "width": 0,
+          "height": 0,
+          "length": 0,
+          "volume": 0,
+          "counter": 10,
+          "eanType": "",
+          "sizeUnit": "",
+          "volumeUnit": "0",
+          "weightUnit": "",
+          "denominator": 1,
+          "grossWeight": 0
+        },
+        {
+          "ean": "",
+          "unit": "VE",
+          "width": 0,
+          "height": 0,
+          "length": 0,
+          "volume": 0,
+          "counter": 480,
+          "eanType": "",
+          "sizeUnit": "",
+          "volumeUnit": "0",
+          "weightUnit": "",
+          "denominator": 1,
+          "grossWeight": 0
+        },
+        {
+          "ean": "5905167881811",
+          "unit": "M2",
+          "width": 0,
+          "height": 0,
+          "length": 0,
+          "volume": 2250,
+          "counter": 1,
+          "eanType": "HE",
+          "sizeUnit": "",
+          "volumeUnit": "0",
+          "weightUnit": "KG",
+          "denominator": 1,
+          "grossWeight": 0.2
+        },
+        {
+          "ean": "",
+          "unit": "PAL",
+          "width": 0.8,
+          "height": 1.23,
+          "length": 1.2,
+          "volume": 1.181,
+          "counter": 480,
+          "eanType": "",
+          "sizeUnit": "M",
+          "volumeUnit": "0",
+          "weightUnit": "",
+          "denominator": 1,
+          "grossWeight": 0
+        },
+        {
+          "ean": "5905167882818",
+          "unit": "KAR",
+          "width": 0.15,
+          "height": 1,
+          "length": 0.15,
+          "volume": 22500,
+          "counter": 80,
+          "eanType": "HE",
+          "sizeUnit": "M",
+          "volumeUnit": "0",
+          "weightUnit": "",
+          "denominator": 1,
+          "grossWeight": 0
+        }
+      ]
+    },
+    "technicalParameters": {
+      "width": "1",
+      "length": "10",
+      "voc_id": "",
+      "thickness": "1.5",
+      "waste_key": "170604",
+      "inequality": "1,2",
+      "certificate": "EN 16354:2018, Z-158.10-255",
+      "static_load": "90",
+      "dynamic_load": ">100 000",
+      "floor_heating": "on",
+      "inequality_id": "",
+      "quick_montage": "1",
+      "dynamic_load_id": "1",
+      "inequality_label": "1,2",
+      "impact_resistance": "≤1300",
+      "static_load_label": "90",
+      "dynamic_load_label": ">100 000",
+      "fire_resistance_id": "",
+      "inequality_unit_id": "1",
+      "sounds_suppression": "18",
+      "thermal_resistance": "0.033",
+      "vapor_permeability": "150",
+      "moisture_insulation": "1",
+      "static_load_unit_id": "11",
+      "dynamic_load_unit_id": "12",
+      "impact_resistance_id": "2",
+      "sounds_suppression_label": "18",
+      "square_meters_in_package": "10",
+      "thermal_resistance_label": "0.03",
+      "impact_resistance_unit_id": "1",
+      "sounds_suppression_unit_id": "10",
+      "thermal_resistance_unit_id": "9",
+      "vapor_permeability_unit_id": "13",
+      "reflected_sounds_suppression": "79",
+      "reflected_sounds_suppression_label": "79",
+      "reflected_sounds_suppression_unit_id": "10",
+      "static_load_class": {
+        "name": "CS2",
+        "uuid": "1eb2ff58-2148-4faa-81ef-754fb6a96744"
+      },
+      "dynamic_load_class": {
+        "name": "DL2",
+        "uuid": "97f6a524-4897-4fae-aa1f-840edcbb3243"
+      },
+      "impact_resistance_class": {
+        "name": "RLB3",
+        "uuid": "78e0424e-ed25-4f1f-b61a-792e1590cde1"
+      },
+      "height": "0"
+    },
+    "units": {
+      "basicUnit": "m<sup>2</sup>",
+      "priceListUnit": "m<sup>2</sup>",
+      "orderUnit": "opk.",
+      "numerator": 10,
+      "denominator": 1,
+      "multiple": 1,
+      "minOrderQuantity": 1
+    },
+    "available": true,
+    "baseUnitStock": 33290,
+    "price": {
+      "netPrice": 1260,
+      "grossPrice": 1550,
+      "packageNetPrice": 12600,
+      "packageGrossPrice": 15500,
+      "lowestPriceFromMonth": null,
+      "isDiscount": false,
+      "discountNetPrice": null,
+      "discountGrossPrice": null,
+      "discountPackageNetPrice": null,
+      "discountPackageGrossPrice": null,
+      "discountValue": 0
+    },
+    "promotionCode": {
+      "code": "EXTRA20",
+      "discount": "20",
+      "freeProductsMessage": null
+    },
+    "metaTitle": "Podkład pod panele Arbiton Optima Thermo Aquastop - 1.5mm | Podkład pod panele podłogowe",
+    "category": {
+      "name": "Podkład pod panele podłogowe",
+      "uuid": "245143e5-6962-4fcf-9722-aaf9beb5edec",
+      "description": "<h1>Podkład pod panele podłogowe (laminowane)</h1>\n<p>Podkład pod panele laminowane dobierz do wymagań paneli, rodzaju podłoża i sposobu użytkowania pomieszczenia. <strong>Porównaj opór cieplny, odporność na obciążenia i parametry akustyczne</strong>, a także wymagania dotyczące paroizolacji. Tutaj znajdziesz modele przeznaczone do laminatu; inne zastosowania porównasz w ofercie <a href=\"https://topboden.pl/podklad-pod-panele\">podkładów pod panele</a>.</p>",
+      "additionalDescription": "<h2>Jak dobrać podkład pod panele laminowane?</h2>\n<p>Zacznij od instrukcji paneli. Odporność na ściskanie <strong>CS</strong> sprawdź razem z odpornością na długotrwałe obciążenie <strong>CC</strong> i obciążenia dynamiczne <strong>DL</strong>. Te parametry pomagają ocenić podparcie podłogi przy codziennym chodzeniu, przesuwaniu krzeseł czy ustawieniu mebli.</p>\n<p>Na podłożu mineralnym sprawdź wymaganą paroizolację. Może to być osobna folia albo warstwa zintegrowana z podkładem. Jej właściwości opisuje parametr <strong>SD</strong>; połączenia wykonaj zgodnie z instrukcją produktu. Paroizolacja ogranicza przenikanie pary wodnej z podłoża, ale nie zabezpiecza paneli przed zalaniem.</p>\n<h2>Wyciszenie podłogi: jakie parametry porównać?</h2>\n<p>Parametr <strong>IS</strong> określa ograniczenie dźwięków uderzeniowych przenoszonych przez strop do pomieszczenia poniżej, natomiast <strong>RWS</strong> opisuje odgłosy chodzenia słyszane w tym samym pomieszczeniu. Wyniki porównuj dla tej samej metody badania, jednostki i rodzaju podłogi.</p>\n<h2>Ogrzewanie podłogowe i łączny opór cieplny</h2>\n<p>Gdy instalacja grzewcza znajduje się pod podkładem, wybierz dopuszczony do niej model o niskim oporze cieplnym <strong>R</strong>. Dla typowego układu z laminatem granica 0,15 m²K/W dotyczy sumy oporów wszystkich warstw nad ogrzewaniem, a nie samego podkładu. Zawsze sprawdź wymagania producenta paneli i ogrzewania. Przy folii grzewczej znaczenie ma także jej położenie względem podkładu. Porównaj <a href=\"https://topboden.pl/podklad-pod-panele/podklad-pod-panele-na-ogrzewanie-podlogowe\">podkłady na ogrzewanie podłogowe</a> odpowiednie do swojego systemu.</p>\n<h2>Grubość podkładu a przygotowanie podłoża</h2>\n<p>Grubość dobierz według instrukcji paneli. Zarówno <a href=\"https://topboden.pl/podklad-pod-panele/podklad-pod-panele-2-mm\">podkład pod panele 2 mm</a>, jak i <a href=\"https://topboden.pl/podklad-pod-panele/podklad-pod-panele-3-mm\">podkład pod panele 3 mm</a> trzeba ocenić na podstawie jego parametrów. Dopuszczalny zakres drobnych punktowych nierówności określa <strong>PC</strong>. Grubszy podkład nie zastępuje wyrównania wylewki.</p>\n<h2>Porównaj modele PUM i PEHD do laminatu</h2>\n<p>Najlepszy wybór zależy od paneli, podłoża, ogrzewania i oczekiwanego wyciszenia. W ofercie są m.in. <a href=\"https://topboden.pl/podklad-pod-panele/podklad-kwarcowy-pod-panele\">podkłady poliuretanowo-mineralne (PUM)</a> oraz podkłady PEHD. Sam materiał nie przesądza o przydatności konkretnego modelu. Bez ogrzewania podłogowego nadal liczą się podparcie paneli, akustyka i wymagania dotyczące wilgoci.</p>",
+      "categories": [],
+      "series": [],
+      "images": {
+        "list": {
+          "webp": "https://api.topboden.de/media/cache/resolve/list/images/category/webp/AAyA7ikC6M.webp",
+          "default": "https://api.topboden.de/media/cache/resolve/list/images/category/AAyA7ikC6M.png"
+        },
+        "webp": "https://api.topboden.de/images/category/webp/AAyA7ikC6M.webp",
+        "default": "https://api.topboden.de/images/category/AAyA7ikC6M.png",
+        "gallery": {
+          "webp": "https://api.topboden.de/media/cache/resolve/gallery/images/category/webp/AAyA7ikC6M.webp",
+          "default": "https://api.topboden.de/media/cache/resolve/gallery/images/category/AAyA7ikC6M.png"
+        },
+        "thumbnail": {
+          "webp": "https://api.topboden.de/media/cache/resolve/thumbnail/images/category/webp/AAyA7ikC6M.webp",
+          "default": "https://api.topboden.de/media/cache/resolve/thumbnail/images/category/AAyA7ikC6M.png"
+        },
+        "galleryThumb": {
+          "webp": "https://api.topboden.de/media/cache/resolve/galleryThumb/images/category/webp/AAyA7ikC6M.webp",
+          "default": "https://api.topboden.de/media/cache/resolve/galleryThumb/images/category/AAyA7ikC6M.png"
+        }
+      },
+      "parentName": "Podkład pod panele",
+      "parentUuid": "527860a8-4573-4f04-ac8f-e522a57bb84c",
+      "banner": [],
+      "mainPageImages": [],
+      "categoryData": null,
+      "slug": "podklad-pod-panele-podlogowe",
+      "parentSlug": "podklad-pod-panele",
+      "faqs": null,
+      "blogs": null,
+      "grCategoryId": null,
+      "parentGrCategoryId": null
+    },
+    "isSlab": false,
+    "isTile": false,
+    "images": [
+      {
+        "category": "ARANŻ",
+        "resized": {
+          "gallery": {
+            "webp": "https://pim.decora.pl/media/cache/gallery/photos/webp/5905167881811_I_01.webp",
+            "default": "https://pim.decora.pl/media/cache/gallery/photos/5905167881811_I_01.jpg"
+          }
+        }
+      },
+      {
+        "category": "Packshot",
+        "resized": {
+          "gallery": {
+            "webp": "https://pim.decora.pl/media/cache/gallery/photos/webp/5905167881811_P_02.webp",
+            "default": "https://pim.decora.pl/media/cache/gallery/photos/5905167881811_P_02.png"
+          }
+        }
+      }
+    ]
+  },
+  "jsonLd": {
+    "@context": "http://schema.org/",
+    "@type": "Product",
+    "brand": "Arbiton",
+    "name": "Podkład pod panele Arbiton Optima Thermo Aquastop - 1.5mm - do paneli laminowanych",
+    "category": "Podkład pod panele",
+    "image": "https://pim.decora.pl/media/cache/thumbnail/photos/5905167881811_I_01.jpg",
+    "offers": {
+      "@type": "Offer",
+      "priceCurrency": "PLN",
+      "price": 155,
+      "availability": "http://schema.org/InStock",
+      "seller": {
+        "@type": "Organization",
+        "name": "OBZ DECORA sp. z o.o.",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Ignacego Prądzyńskiego 24A",
+          "addressLocality": "Środa Wielkopolska",
+          "addressCountry": "PL",
+          "postalCode": "63-000"
+        }
+      }
+    }
+  }
+}
