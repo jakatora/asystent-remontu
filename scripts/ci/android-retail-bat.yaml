@@ -37,11 +37,9 @@ appId: pl.asystentremontu.app
 - tapOn: Dodaj do porównania
 - scrollUntilVisible:
     element:
-      text: Twoje zakupy
+      text: 'Ceny produktów są dostępne. Do pełnej kwoty potrzebna jest potwierdzona dostawa.'
     direction: UP
-    timeout: 30000
-- extendedWaitUntil:
-    visible: 'Ceny produktów są dostępne. Do pełnej kwoty potrzebna jest potwierdzona dostawa.'
+    centerElement: true
     timeout: 180000
 - assertNotVisible: 'Materiały: .*dostawa 0,00.zł'
 - takeScreenshot: native-screens/35-bat-unknown-delivery
@@ -61,7 +59,8 @@ appId: pl.asystentremontu.app
     text: 'Pokaż produkty: BAT.*'
 - scrollUntilVisible:
     element:
-      text: '.*AKS.*3.*2,5.*'
+      text: 'Zdjęcie produktu: .*AKS.*'
     direction: DOWN
+    centerElement: true
     timeout: 30000
 - takeScreenshot: native-screens/37-bat-product-photo

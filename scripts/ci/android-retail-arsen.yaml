@@ -44,11 +44,9 @@ appId: pl.asystentremontu.app
 - hideKeyboard
 - scrollUntilVisible:
     element:
-      text: Twoje zakupy
+      text: 'Materiały: 258,00.zł.*dostawa 0,00.zł'
     direction: UP
-    timeout: 30000
-- extendedWaitUntil:
-    visible: 'Materiały: 258,00.zł.*dostawa 0,00.zł'
+    centerElement: true
     timeout: 180000
 - assertVisible: Arsen
 - assertVisible: 'Z dostawą do 00-001.*'
@@ -62,8 +60,9 @@ appId: pl.asystentremontu.app
 - takeScreenshot: native-screens/32-arsen-delivery
 - scrollUntilVisible:
     element:
-      text: 'Ukryj produkty: Arsen.*'
+      text: 'Zdjęcie produktu: .*Dulux.*'
     direction: DOWN
+    centerElement: true
     timeout: 30000
 - assertVisible: '.*Dulux.*9.*'
 - takeScreenshot: native-screens/33-arsen-product-photo
