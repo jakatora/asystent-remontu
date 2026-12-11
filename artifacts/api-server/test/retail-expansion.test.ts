@@ -35,7 +35,8 @@ test('Unimet scopes the main name separately from brand and verifies explicit gr
     <div itemprop="brand"><label>Marka</label><span itemprop="name">SOUDAL</span></div>
     <img itemprop="image" src="https://www.unimet.pl/product.webp">
     <div itemprop="offers" itemscope itemtype="https://schema.org/Offer"><meta itemprop="url" content="${source.url}"><meta itemprop="priceCurrency" content="PLN"><link itemprop="availability" href="https://schema.org/InStock"><span itemprop="price" content="31.5">31,50 zł</span></div>
-    <div class="tax-shipping-delivery-label">SZT Brutto</div></section>`;
+    <div class="tax-shipping-delivery-label">SZT Brutto</div></section>
+    <form id="add-to-cart-or-refresh" action="https://www.unimet.pl/koszyk" method="post"><input name="id_product" value="259045"><input name="qty" id="quantity_wanted" min="1" value="1"></form>`;
   assert.equal(parseRetailPage(html,source,new Date()).priceGrosze,3150);
   assert.throws(()=>parseRetailPage(html.replace(source.ean,'5411183175723'),source,new Date()),/ean_not_confirmed/);
   assert.throws(()=>parseRetailPage(html.replace('SZT Brutto','SZT Netto'),source,new Date()),/gross_price_mismatch/);

@@ -836,7 +836,7 @@ export const RETAIL_SOURCES: readonly RetailSource[] = [
     "format": "sewera",
     "url": "https://sklep.sewera.pl/soudal-akryl-bialy-280ml-p10680"
   },
-  // source: https://www.unimet.pl/uszczelniacze-58/259045-uszczelniacz-hybrydowy-fix-all-high-tack-bialy-290ml-5411183045620.html
+  // source: https://www.unimet.pl/uszczelniacze-59/259045-uszczelniacz-hybrydowy-fix-all-high-tack-bialy-290ml-5411183045620.html
   {
     "id": "unimet-fixall-290ml",
     "ean": "5411183045620",
@@ -847,7 +847,7 @@ export const RETAIL_SOURCES: readonly RetailSource[] = [
     "unit": "ml",
     "store": "Unimet",
     "format": "unimet",
-    "url": "https://www.unimet.pl/uszczelniacze-58/259045-uszczelniacz-hybrydowy-fix-all-high-tack-bialy-290ml-5411183045620.html"
+    "url": "https://www.unimet.pl/uszczelniacze-59/259045-uszczelniacz-hybrydowy-fix-all-high-tack-bialy-290ml-5411183045620.html"
   },
   // source: https://www.unimet.pl/pozostale-18/3744291-zestaw-przylaczeniowo-mocujacy-wc-5901095514395.html
   {

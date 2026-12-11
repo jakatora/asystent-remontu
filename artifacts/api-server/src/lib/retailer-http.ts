@@ -1,6 +1,6 @@
 import {KOWALCZYK_PLASTER_REVIEWS} from './kowalczyk-plasters';
 import {KOWALCZYK_PRIMER_REVIEWS} from './ceresit-primers';
-import { UNIMET_ORIGIN, UNIMET_AJAX_PATH } from './unimet-purchase';
+import { UNIMET_ORIGIN, UNIMET_AJAX_PATH, UNIMET_PRODUCTS, UNIMET_HOME_CARRIERS } from './unimet-purchase';
 import {FUGI_SOURCES} from './fugi-sources';
 import { DELIVERY_LIMITS } from '../../../../lib/pricing-service/src/delivery-limits';
 import {ELMAS_ORIGIN,ELMAS_ITEMS,ELMAS_VARIANT,ELMAS_HOME_CARRIER} from './elmas-source';
@@ -342,22 +342,24 @@ export class AnonymousShop {
     }
     return data;
   }
-  /** Reviewed strip and anonymous carrier calculation only. No customer, address,
+  /** Reviewed products and anonymous carrier calculation only. No customer, address,
    * consent, validation, order or payment submission is exposed.
-   * source: https://www.unimet.pl/modules/supercheckout/views/js/front/front.js */
-  async unimet(action: 'add' | 'carriers' | 'carrier' | 'cart' | 'payments', args: { token: string; count?: number; postalCode?: string; addressId?: string }): Promise<any> {
+   * source: https://www.unimet.pl/themes/AngarTheme/assets/cache/bottom-a6482b2292.js */
+  async unimet(action: 'add' | 'carriers' | 'carrier' | 'cart' | 'payments', args: { token: string; count?: number; productId?: number; postalCode?: string; addressId?: string; carrierId?: string; carrierCount?: number }): Promise<any> {
     if (this.origin !== UNIMET_ORIGIN || !args || !/^[a-f0-9]{32}$/i.test(args.token)
-      || Object.keys(args).some(k => !['token', 'count', 'postalCode', 'addressId'].includes(k))) throw Error('invalid_cart_action');
+      || Object.keys(args).some(k => !['token', 'count', 'productId', 'postalCode', 'addressId', 'carrierId', 'carrierCount'].includes(k))) throw Error('invalid_cart_action');
     let path = UNIMET_AJAX_PATH, form: Record<string, string> = { ajax: 'true', token: args.token };
     if (action === 'add') {
-      if (Object.keys(args).length !== 2 || !Number.isSafeInteger(args.count) || args.count! < 25 || args.count! > MAX_RETAIL_PACKAGES) throw Error('invalid_cart_action');
-      path = '/koszyk'; form = { token: args.token, id_product: '262771', id_customization: '0', qty: String(args.count), add: '1', action: 'update', ajax: '1' };
+      const product=UNIMET_PRODUCTS.find(item=>item.productId===(args.productId??262771));
+      if (Object.keys(args).some(k=>!['token','count','productId'].includes(k)) || !product || !Number.isSafeInteger(args.count) || args.count! < product.minimum || args.count! > MAX_RETAIL_PACKAGES) throw Error('invalid_cart_action');
+      path = '/koszyk'; form = { token: args.token, id_product: String(product.productId), id_customization: '0', qty: String(args.count), add: '1', action: 'update', ajax: '1' };
     } else if (action === 'carriers') {
       if (Object.keys(args).length !== 2 || !/^\d{2}-\d{3}$/.test(args.postalCode ?? '')) throw Error('invalid_cart_action');
       form = { ...form, id_country: '14', id_state: '0', postcode: args.postalCode!, vat_number: '', id_address_delivery: '', method: 'loadCarriers' };
     } else if (action === 'carrier') {
-      if (Object.keys(args).length !== 2 || !/^\d{1,12}$/.test(args.addressId ?? '')) throw Error('invalid_cart_action');
-      form = { ...form, delivery_available: '3', ['delivery_option[' + args.addressId + ']']: '381,', method: 'updateCarrier' };
+      const carrierId=args.carrierId??'381',carrierCount=args.carrierCount??3;
+      if (Object.keys(args).some(k=>!['token','addressId','carrierId','carrierCount'].includes(k)) || !/^\d{1,12}$/.test(args.addressId ?? '') || !Object.hasOwn(UNIMET_HOME_CARRIERS,carrierId) || !Number.isSafeInteger(carrierCount) || carrierCount<1 || carrierCount>32 || (args.carrierId===undefined)!==(args.carrierCount===undefined)) throw Error('invalid_cart_action');
+      form = { ...form, delivery_available: String(carrierCount), ['delivery_option[' + args.addressId + ']']: carrierId+',', method: 'updateCarrier' };
     } else if (action === 'cart' || action === 'payments') {
       if (Object.keys(args).length !== 1) throw Error('invalid_cart_action');
       form.method = action === 'cart' ? 'loadCart' : 'loadPayment';
@@ -370,7 +372,7 @@ export class AnonymousShop {
       if (url.origin !== this.origin) throw Error('invalid_redirect');
       if (this.origin === UNIMET_ORIGIN) {
         const read = method === 'GET' && [
-          '/narozniki-6/262771-naroznik-aluminiowy-z-siatka-7070-250cm-5900308102411.html',
+          ...UNIMET_PRODUCTS.map(item=>new URL(item.url).pathname),
           '/zam%C3%B3wienie', '/module/supercheckout/supercheckout', '/koszyk?action=show',
         ].includes(url.pathname + url.search);
         const write = method === 'POST' && unimetAction && ['/koszyk', UNIMET_AJAX_PATH].includes(url.pathname + url.search);
