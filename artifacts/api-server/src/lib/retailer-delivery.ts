@@ -79,6 +79,11 @@ function unavailableReason(store: string): string | undefined {
   // That amount is not a confirmed home-delivery quote for the user's postcode.
   // source: https://marbet24.pl/zamowienie
   if (store === 'Marbet24') return 'customer_details_required';
+  // Actual anonymous cart explicitly excludes shipping and directs to customer
+  // details. A banner about selected categories' free delivery is not a quote.
+  // source: https://bat.pl/checkout/cart
+  // source: https://bat.pl/Dla-kupujacych/Wysylka/
+  if (store === 'BAT') return 'customer_details_required';
   if (sources.length && sources.every(source=>source.disabledReason)) return sources[0].disabledReason;
   if (ORIGINS[store] || ['Dekork','Sewera','Buduj24','Cezar','TopBoden','Eelektryka','HIPPER','Modna Łazienka','Folnet','Kronosfera','Kronodom','Centrum Matbud','ABUD','IRBUD','Pati Art Studio','Budshop24','E-Kowalczyk','Unimet','Izosystems','BMB Technologie','Integra Bielińscy','mŁazienka','DekoratorMarket','ALNAR','FUGI.PL','eWinyl','ChemiaDoParkietu25','eTak','Elmas'].includes(store)) return undefined;
   return ['Castorama','OBI','Leroy Merlin'].includes(store) ? 'retailer_access_required' : 'integration_unavailable';
