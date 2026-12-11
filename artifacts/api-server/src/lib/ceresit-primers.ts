@@ -14,6 +14,24 @@ export const CERESIT_PRIMER_SOURCES:readonly RetailSource[]=[
   {"id":"buduj24-ceresit-ct17-transparent-10l","ean":"5900089218677","name":"CERESIT Grunt głęboko penetrujący CT17 TRANSPARENT 10L","brand":"Ceresit","category":"primer","packageSize":10,"unit":"l","store":"Buduj24","format":"buduj24","productId":15394,"variant":["10L"],"packageDescription":"10L","url":"https://buduj24.pl/produkt/15394,ceresit-grunt-gleboko-penetrujacy-ct17-transparent-10l","imageUrl":"https://buduj24.pl/files/_product/15394/5900089218677_1.webp","pickupRequiresConfirmation":true},
 ];
 
+// source: https://sklep-kowalczyk.pl/ceresit-ct-17-grunt-gleboko-penetrujacy-5l-op-2003777.html
+export const KOWALCZYK_PRIMER_REVIEWS = [{
+  sourceId: 'kowalczyk-ceresit-ct17-profi-5l', id: 35872,
+  ean: '5900089617050', size: 5, unit: 'l', brand: 'Ceresit', category: 'primer',
+  name: 'Ceresit CT 17 Grunt głęboko penetrujący bezrozpuszczalnikowy 5l (2003777)',
+  path: '/ceresit-ct-17-grunt-gleboko-penetrujacy-5l-op-2003777.html',
+  photo: '/5/9/5900089617050.png',
+}] as const;
+
+export const KOWALCZYK_PRIMER_SOURCES: readonly RetailSource[] = KOWALCZYK_PRIMER_REVIEWS.map(review => ({
+  id: review.sourceId, productId: review.id, ean: review.ean, name: review.name,
+  brand: review.brand, category: review.category, packageSize: review.size, unit: review.unit,
+  store: 'E-Kowalczyk', format: 'kowalczyk-magento', retailerSku: review.ean,
+  url: 'https://sklep-kowalczyk.pl' + review.path,
+  imageUrl: 'https://sklep-kowalczyk.pl/media/catalog/product/cache/d24a34bded6d2df740ef66d66d2112c9' + review.photo,
+  pickupRequiresConfirmation: true,
+}));
+
 export function confirmCeresitPrimerSource(source:RetailSource):void{
   const reviewed=CERESIT_PRIMER_SOURCES.find(row=>row.id===source.id);
   const keys=['id','ean','name','brand','category','packageSize','unit','store','format','productId','packageDescription','url','imageUrl'] as const;
