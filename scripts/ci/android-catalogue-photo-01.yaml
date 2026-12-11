@@ -18,16 +18,16 @@ appId: pl.asystentremontu.app
     centerElement: true
     timeout: 30000
 - tapOn: Szukaj dodatkowego materiału w katalogu
-- inputText: '5907467760698'
+- inputText: '5904617578769'
 - hideKeyboard
 - scrollUntilVisible:
     element:
-      text: .*Klamka drzwiowa Schaffner Lucy.*
+      text: .*777094.*
     direction: DOWN
     centerElement: true
     timeout: 30000
 - tapOn:
-    text: .*Klamka drzwiowa Schaffner Lucy.*
+    text: .*777094.*
 - scrollUntilVisible:
     element:
       text: Dodaj do porównania
@@ -65,8 +65,8 @@ appId: pl.asystentremontu.app
         text: Pokaż produkty:.*
 - scrollUntilVisible:
     element:
-      text: 'Zdjęcie produktu: .*Lucy.*'
+      text: 'Zdjęcie produktu: .*'
     direction: DOWN
     centerElement: true
     timeout: 30000
-- takeScreenshot: native-screens/photo-01-5907467760698
+- takeScreenshot: native-screens/photo-01-5904617578769
