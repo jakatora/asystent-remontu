@@ -20,7 +20,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "app.replit.remontasystent",
-      "buildNumber": "14",
+      "buildNumber": "15",
       "infoPlist": {
         "NSCameraUsageDescription": "Aplikacja potrzebuje dostepu do kamery aby robic zdjecia remontu.",
         "NSPhotoLibraryUsageDescription": "Aplikacja potrzebuje dostepu do galerii aby dodawac zdjecia remontu.",
@@ -30,7 +30,7 @@
     },
     "android": {
       "package": "pl.asystentremontu.app",
-      "versionCode": 15,
+      "versionCode": 16,
       "backgroundColor": "#F97316",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/icon.png",

@@ -65,3 +65,64 @@ appId: app.replit.remontasystent
     id: panel-section-tasks
 - assertVisible: Dodaj pozycję
 - takeScreenshot: native-screens/24-panel-tasks
+# Settings must keep decimal amounts after saving and a native cold start.
+- tapOn:
+    id: panel-back
+- tapOn: Wybierz projekty i budżet
+- tapOn:
+    id: panel-field-name
+- eraseText
+- inputText: Kontrola ustawien 131
+- tapOn: '^Nazwa remontu \\*$'
+- scrollUntilVisible:
+    element:
+      id: panel-field-budget
+    direction: DOWN
+- tapOn:
+    id: panel-field-budget
+- eraseText
+- inputText: '1000.50'
+- tapOn: '^Maksymalny budżet \\(zł\\)$'
+- scrollUntilVisible:
+    element:
+      id: panel-field-reserve
+    direction: DOWN
+- tapOn:
+    id: panel-field-reserve
+- eraseText
+- inputText: '100.25'
+- tapOn: '^Rezerwa na nieprzewidziane koszty \\(zł\\)$'
+- scrollUntilVisible:
+    element: Zapisz ustawienia
+    direction: DOWN
+- tapOn: Zapisz ustawienia
+- extendedWaitUntil:
+    visible: Zapisano zmiany.
+    timeout: 10000
+- takeScreenshot: native-screens/25-panel-settings-saved
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: Panel całego remontu
+    timeout: 30000
+- tapOn: Panel całego remontu
+- extendedWaitUntil:
+    visible: Kontrola ustawien 131
+    timeout: 30000
+- scrollUntilVisible:
+    element: Terminy i pilne sprawy
+    direction: DOWN
+- takeScreenshot: native-screens/26-panel-deadlines
+- scrollUntilVisible:
+    element: Wybierz projekty i budżet
+    direction: UP
+- tapOn: Wybierz projekty i budżet
+- assertVisible: Kontrola ustawien 131
+- assertVisible: '1000,5'
+- scrollUntilVisible:
+    element:
+      id: panel-field-reserve
+    direction: DOWN
+- assertVisible: '100,25'
+- takeScreenshot: native-screens/27-panel-settings-persisted
