@@ -53,4 +53,11 @@ appId: app.replit.remontasystent
     visible: 'Koszyk jest niepełny.*'
     timeout: 30000
 - assertNotVisible: 'Wycena wygasła.*'
+# Re-center after the asynchronous summary replaces the shorter loading text.
+- scrollUntilVisible:
+    element:
+      text: Kup razem do całego remontu
+    direction: UP
+    timeout: 30000
+- assertVisible: 'Koszyk jest niepełny.*'
 - takeScreenshot: native-screens/40-current-clock-partial-basket
