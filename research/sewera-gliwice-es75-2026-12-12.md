@@ -13,3 +13,13 @@ Bezpośredni checkout publicznego sklepu 2026-12-12T02:28:31–36Z potwierdził:
 Trzy nowe testy obejmują dokładną tożsamość/magazyn, równoległe izolowane sesje tego samego URL oraz HTTP koszyka używające dostępnego oddziału przy wycofaniu Katowic. Ostatni test celowo nie potwierdza dostawy i wymaga best=null. Dwa wcześniejsze testy braku ofert rozszerzono o kontrolowany brak także w nowym oddziale; nie zmieniono kryteriów pełnej kwoty, historii ani ważności.
 
 Dowody robocze: `G:/Projekty/asystent-remontu-live-clock-release-20261212/alternate-sewera-branches.json`, `gliwice-live.json`, `gliwice-targeted-first.log`. Pełna regresja i wdrożenie w toku. Mobile i źródło przygotowywanych buildów Android21/iOS20 nie są zmieniane przez tę poprawkę backendu.
+
+## Odbiór wdrożenia — 2026-12-12
+
+Zmiana ukończona i dostępna na backendzie produkcyjnym. Źródło aplikacji `30c97968f1fc15238bb63dd0e4e987694c53c14b`, backend `106aa04aef158bc3230e50fac2484f03492630bc`. Railway `0c3ce9dd-2611-460a-95f0-7199379da21e` zakończony SUCCESS. API 776/776, backend 1080/1080, typy API/mobile PASS. Kopia bazy przed wdrożeniem: `backup-2026-12-12T02-35-39-600Z.db.enc`, 99 295 260 bajtów.
+
+Odczyty produkcyjne o 02:37:52 UTC: pojedynczy ES75 z Gliwic 21,28 zł, 29 sztuk 78,92 zł; zestaw ES75 z Gliwic i ES125 z Sosnowca 42,93 zł, z dwoma osobnymi transportami po 19,90 zł. Niedostępne Katowice nie wracają do rankingu. To wyniki konkretnych koszyków w chwili testu, a nie obietnica stałych cen.
+
+Pełny odbiór Androida `48922105372` PASS 16/16 oraz trzy weryfikacje kopii danych. Testowany podpisany APK 1.3.0 (21), źródło `7f27e8e30a18e31d541ee3274daeededc3e4280c`, SHA-256 `224c1a1da1abdbf68804bb64b0cc85cacc904174a5923c0a8d49d9927cd0b61a`. Nowe dane serwera działają bez nowej zmiany interfejsu. Obejrzano rzeczywiste ekrany 41–43: zdjęcie i EAN produktu, 1,38 zł + 19,90 zł = 21,28 zł, oznaczenie wysyłki z Gliwic. Android 36, emulator 1080×2400, strony pamięci 16 KB; nie test na fizycznym telefonie.
+
+Dowody: `gliwice-production.json`, `android-qa-result.json` i `android-visual-review.json` w katalogu powyżej. Pierwszy pełny przebieg zatrzymał się na błędnym założeniu testu BAT (najtańsza cena materiałów należała do innego sklepu); zachowany jako `android-attempt1`. Powtórka jawnie wybierała BAT, zachowując wszystkie kontrole cen i dostaw. Nie pominięto nieudanego wyniku ani kontroli katalogu Gliwic.
