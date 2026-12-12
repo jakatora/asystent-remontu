@@ -155,7 +155,10 @@ export function budgetSummary(p:Panel){
     if(o.status==='planned')planned+=total;else committed+=total;
   }
   const forecast=paid+committed+planned+p.reserve;
-  return {paid,committed,planned,reserve:p.reserve,forecast,balance:p.budget===null?null:p.budget-forecast,uncoveredOrders,mismatchedOrders,complete:!uncoveredOrders.length&&!mismatchedOrders.length};
+  // An explicit zero-cost entry is data; a limit or reserve alone is not.
+  // Archived expenses and payments on cancelled entries still affect the budget.
+  const hasBudgetEntries=p.expenses.some(e=>e.state!=='cancelled'||e.paid>0)||p.orders.some(o=>o.status!=='cancelled');
+  return {paid,committed,planned,reserve:p.reserve,forecast,balance:p.budget===null?null:p.budget-forecast,uncoveredOrders,mismatchedOrders,hasBudgetEntries,complete:!uncoveredOrders.length&&!mismatchedOrders.length};
 }
 export function orderProblems(o:Order,now:string):string[]{
   if(o.status==='received'||o.status==='cancelled')return [];

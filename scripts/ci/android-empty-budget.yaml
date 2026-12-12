@@ -1,0 +1,41 @@
+appId: pl.asystentremontu.app
+---
+# Run after onboarding on a fresh disposable installation, with no panel seed.
+- openLink: remont://renovation
+- extendedWaitUntil:
+    visible: Twój remont
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      text: Nie ma jeszcze kosztów
+    direction: DOWN
+    centerElement: true
+- assertNotVisible: Przewidywany koszt
+- takeScreenshot: native-screens/45-empty-budget
+- tapOn: Dodaj pierwszy wydatek
+- tapOn:
+    id: panel-field-title
+- eraseText
+- inputText: Potwierdzony koszt zerowy
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: panel-field-amount
+    direction: DOWN
+- tapOn:
+    id: panel-field-amount
+- eraseText
+- inputText: '0'
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: panel-save
+    direction: DOWN
+- tapOn:
+    id: panel-save
+- extendedWaitUntil:
+    visible: Przewidywany koszt
+    timeout: 30000
+- assertNotVisible: Nie ma jeszcze kosztów
+- assertVisible: '0,00.zł'
+- takeScreenshot: native-screens/46-explicit-zero-budget
