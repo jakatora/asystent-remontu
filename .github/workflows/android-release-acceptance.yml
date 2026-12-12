@@ -1,83 +1,160 @@
-name: Android release acceptance
-on:
-  push:
-    branches: [codex/remont-domkniecie-20261103]
-    paths: [.github/workflows/android-release-acceptance.yml]
-  workflow_dispatch:
+name: Android layout acceptance on the signed release
 permissions:
   contents: read
 concurrency:
-  group: remont-android-release-acceptance
+  group: remont-android27-layout-acceptance
   cancel-in-progress: false
 jobs:
-  native:
+  signed-apk:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+    - name: Fetch the private draft APK and verify its digest
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: "set -euo pipefail\ncurl --fail-with-body --silent --show-error --location\
+        \ \\\n  --proto '=https' --proto-redir '=https' --retry 2 \\\n  -H \"Authorization:\
+        \ Bearer $GH_TOKEN\" \\\n  -H \"Accept: application/octet-stream\" \\\n  https://api.github.com/repos/jakatora/asystent-remontu/releases/assets/869102714\
+        \ \\\n  -o android-qa.apk\nprintf '%s  android-qa.apk\\n' '609f8b70ddcdb5353c17339c7c261d98cee55c081c39edf33703215ff7bf65c0'\
+        \ | sha256sum -c -\n"
+    - uses: actions/upload-artifact@v7.0.2
+      with:
+        name: android27-signed-apk
+        path: android-qa.apk
+        retention-days: 7
+        compression-level: 0
+        if-no-files-found: error
+  native:
+    needs: signed-apk
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     env:
       CI: '1'
       MAESTRO_CLI_NO_ANALYTICS: 'true'
-      MAESTRO_VERSION: '2.12.0'
-      REMONT_NATIVE_APK_URL: https://expo.dev/artifacts/eas/EyqXV0QAciEyJ90rHfAf7FHXwqjZpgGjyybzMUJ3Tg0.apk
-      REMONT_NATIVE_APK_SHA256: 1b0caba936522a0068ae753f662493ca2635df023948451c8abe0a53cf97be08
+      MAESTRO_VERSION: 2.12.0
+      REMONT_NATIVE_APK_URL: https://api.github.com/repos/jakatora/asystent-remontu/releases/assets/869102714
+      REMONT_NATIVE_APK_SHA256: 609f8b70ddcdb5353c17339c7c261d98cee55c081c39edf33703215ff7bf65c0
       REMONT_ANDROID_IMAGE: system-images;android-36;google_apis_ps16k;x86_64
       REMONT_EXPECTED_PAGE_SIZE: '16384'
-      REMONT_TEST_MANAGED_PHOTO: '1'
-      REMONT_TEST_BACKUP_SHARE: '1'
-      REMONT_TEST_HOUSE_BACKUP: '1'
+      REMONT_TEST_MANAGED_PHOTO: '0'
+      REMONT_TEST_BACKUP_SHARE: '0'
+      REMONT_TEST_HOUSE_BACKUP: '0'
       REMONT_TEST_PANEL_ONLY: '0'
+      REMONT_TEST_CURRENT_CLOCK: '0'
+      REMONT_TEST_EMPTY_BUDGET: '0'
+      REMONT_LAYOUT_PROFILE: ${{ matrix.profile }}
+      REMONT_LAYOUT_FONT: ${{ matrix.font }}
+      REMONT_LAYOUT_SIZE: ${{ matrix.size }}
+      REMONT_LAYOUT_DENSITY: ${{ matrix.density }}
     steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-java@v6.3.0
-        with:
-          distribution: temurin
-          java-version: '17'
-      - name: Enable the disposable runner emulator
-        run: |
-          test -c /dev/kvm
-          sudo chmod 666 /dev/kvm
-          export ANDROID_USER_HOME="$RUNNER_TEMP/remont-android-user"
-          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
-          echo "ANDROID_USER_HOME=$ANDROID_USER_HOME" >> "$GITHUB_ENV"
-          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
-          mkdir -p "$ANDROID_USER_HOME" "$ANDROID_AVD_HOME"
-          python3 -m venv "$RUNNER_TEMP/qa-python"
-          "$RUNNER_TEMP/qa-python/bin/pip" install PyYAML Pillow
-          echo "$RUNNER_TEMP/qa-python/bin" >> "$GITHUB_PATH"
-          timeout 600s "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "emulator" "platform-tools"
-          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
-          "$ANDROID_HOME/platform-tools/adb" version
-      - name: Run existing signed APK acceptance without rebuilding it
-        timeout-minutes: 25
-        env:
-          CM_BUILD_DIR: ${{ github.workspace }}
-        run: |
-          "$RUNNER_TEMP/qa-python/bin/python" - <<'PY'
-          import os, pathlib, subprocess, yaml, json
-          root=pathlib.Path.cwd()
-          # Keep the application binary and the established Codemagic tests identical.
-          subprocess.run(['git','diff','--exit-code','159ef14b0aedb53dceded187be5f170d298331d2','HEAD','--','artifacts','lib','package.json','pnpm-lock.yaml'],check=True)
-          workflow=yaml.safe_load((root/'codemagic.yaml').read_text())['workflows']['android-release-smoke']
-          (root/'android-source-proof.json').write_text(json.dumps({'applicationSourceCommit':'159ef14b0aedb53dceded187be5f170d298331d2','qaCommit':os.environ['GITHUB_SHA'],'version':'1.3.0','versionCode':15,'apkSha256':os.environ['REMONT_NATIVE_APK_SHA256']}))
-          for step in workflow['scripts']:
-              print('::group::'+step['name'],flush=True)
-              subprocess.run(['bash','-e','-o','pipefail','-c',step['script']],check=True,timeout=1200)
-              print('::endgroup::',flush=True)
-          PY
-      - uses: actions/upload-artifact@v7.0.2
-        if: always()
-        with:
-          name: android-1.3.0-15-native-acceptance
-          retention-days: 30
-          include-hidden-files: true
-          path: |
-            android-*.xml
-            android-*.json
-            android-*.txt
-            android-emulator.log
-            tested-android-apk.sha256
-            native-screens/
-            ~/.maestro/tests/
+    - uses: actions/checkout@v7.0.1
+      with:
+        fetch-depth: 0
+        persist-credentials: false
+    - uses: actions/setup-java@v6.3.0
+      with:
+        distribution: temurin
+        java-version: '17'
+    - uses: actions/download-artifact@v8.0.1
+      with:
+        name: android27-signed-apk
+        path: verified-input
+    - name: Enable the disposable runner emulator
+      run: 'test -c /dev/kvm
+
+        sudo chmod 666 /dev/kvm
+
+        export ANDROID_USER_HOME="$RUNNER_TEMP/remont-android-user"
+
+        export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+
+        echo "ANDROID_USER_HOME=$ANDROID_USER_HOME" >> "$GITHUB_ENV"
+
+        echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+
+        mkdir -p "$ANDROID_USER_HOME" "$ANDROID_AVD_HOME"
+
+        python3 -m venv "$RUNNER_TEMP/qa-python"
+
+        "$RUNNER_TEMP/qa-python/bin/pip" install PyYAML Pillow
+
+        echo "$RUNNER_TEMP/qa-python/bin" >> "$GITHUB_PATH"
+
+        timeout 600s "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "emulator"
+        "platform-tools"
+
+        echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+
+        echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+
+        "$ANDROID_HOME/platform-tools/adb" version
+
+        '
+    - name: Verify onboarding, calculator and panel at the selected layout
+      timeout-minutes: 25
+      env:
+        CM_BUILD_DIR: ${{ github.workspace }}
+      run: "\"$RUNNER_TEMP/qa-python/bin/python\" - <<'PY'\nimport os, pathlib, subprocess,\
+        \ yaml, json\nroot=pathlib.Path.cwd()\nsource='c623b6715826c27450efb875f106cb704775e597'\n\
+        subprocess.run(['git','diff','--exit-code',source,'HEAD','--','artifacts','lib','package.json','pnpm-lock.yaml','codemagic.yaml'],check=True)\n\
+        workflow=yaml.safe_load((root/'codemagic.yaml').read_text())['workflows']['android-release-smoke']\n\
+        (root/'android-source-proof.json').write_text(json.dumps({'applicationSourceCommit':source,'qaCommit':os.environ['GITHUB_SHA'],'versionCode':27,'apkSha256':os.environ['REMONT_NATIVE_APK_SHA256'],'profile':os.environ['REMONT_LAYOUT_PROFILE'],'physicalDevice':False,'fullReleaseSuite':False}))\n\
+        for step in workflow['scripts']:\n    print('::group::'+step['name'],flush=True)\n\
+        \    script=step['script']\n    if step['name']=='Verify the exact signed\
+        \ release APK':\n        original='curl -fsL --proto \\'=https\\' --proto-redir\
+        \ \\'=https\\' --retry 2 \"$apk_url\" -o android-qa.apk'\n        assert script.count(original)==1\n\
+        \        script=script.replace(original,'cp verified-input/android-qa.apk\
+        \ android-qa.apk')\n    if step['name']=='Boot a disposable rootable Android\
+        \ 15 emulator':\n        script=script.replace('-skin 1080x2400','-skin '+os.environ['REMONT_LAYOUT_SIZE'])\n\
+        \        if os.environ['REMONT_LAYOUT_PROFILE']=='tablet-portrait':\n    \
+        \        script=script.replace('--device pixel_6','--device pixel_c')\n  \
+        \      assert script.count('adb install android-qa.apk')==1\n        setup='\\\
+        n'.join(['test \"$(adb shell getprop ro.kernel.qemu | tr -d \\'\\\\r\\')\"\
+        \ = \"1\"','adb shell wm size \"$REMONT_LAYOUT_SIZE\"','adb shell wm density\
+        \ \"$REMONT_LAYOUT_DENSITY\"','adb shell settings put system font_scale \"\
+        $REMONT_LAYOUT_FONT\"','bash scripts/ci/android-system-ui-baseline.sh','adb\
+        \ install android-qa.apk'])\n        script=script.replace('adb install android-qa.apk',setup)\n\
+        \        assert script.count('adb root\\n')==1\n        script=script.replace('adb\
+        \ root\\n',(root/'scripts/ci/android-root-reconnect.sh').read_text()+'\\n')\n\
+        \    if step['name']=='Native release project, real quotes and screenshots':\n\
+        \        script=(root/'scripts/ci/run-android-layout-acceptance.sh').read_text()\n\
+        \    subprocess.run(['bash','-e','-o','pipefail','-c',script],check=True,timeout=1400)\n\
+        \    print('::endgroup::',flush=True)\nPY\n"
+    - uses: actions/upload-artifact@v7.0.2
+      if: always()
+      with:
+        name: android27-layout-${{ matrix.profile }}
+        retention-days: 30
+        include-hidden-files: true
+        path: 'android-*.xml
+
+          android-*.json
+
+          android-*.txt
+
+          android-emulator.log
+
+          tested-android-apk.sha256
+
+          native-screens/
+
+          ~/.maestro/tests/
+
+          '
+    name: 'Layout: ${{ matrix.profile }}'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - profile: large-text
+          font: '1.5'
+          size: 1080x2400
+          density: '420'
+        - profile: tablet-portrait
+          font: '1.0'
+          size: 1600x2560
+          density: '320'
+'on':
+  workflow_dispatch: null
