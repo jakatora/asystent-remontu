@@ -81,10 +81,11 @@ test('whole-basket refresh withdraws an earlier aggregate offer when its dispatc
   reads++;
   if(init?.method==='POST'){
    assert.equal(String(input),'https://sklep.sewera.pl/ajax/ax_execute.php?operation=setDepartment');
-   assert.equal(String(init.body),'model=department&department=1');
-   return response('1','session=katowice; Path=/; Secure');
+   const branch=new URLSearchParams(init.body as string).get('department');assert(['1','3'].includes(branch!));
+   return response(branch!,'session=branch'+branch+'; Path=/; Secure');
   }
-  assert.equal(String(input),source.url);return response(zero.html);
+  // Controlled zero stock in the additional reviewed branch as well.
+  assert.equal(String(input),source.url);return response(new Headers(init?.headers).get('Cookie')==='session=branch3'?zero.html.replaceAll('Katowice','Gliwice'):zero.html);
  },basketQuoter:async()=>{quotes++;throw Error('An unavailable product cannot get a delivered total');}});
  const app=express();app.use(express.json());app.use(service.router);const server=app.listen(0,'127.0.0.1');
  await new Promise<void>(resolve=>server.once('listening',resolve));
@@ -98,6 +99,6 @@ test('whole-basket refresh withdraws an earlier aggregate offer when its dispatc
   assert.deepEqual(body.priceRefresh.confirmedOfferIds,[]);assert.ok(body.priceRefresh.failedOfferIds.includes(source.id));
   assert.equal(body.deliveryComparison.missingProductCount,1);assert.equal(body.deliveryComparison.best,null);
   assert.equal(body.stages[0].lines[0].resolved,false);assert.equal(body.stages[0].lines[0].cheapestOffer,undefined);
-  assert.equal(reads,2);assert.equal(quotes,0);
+  assert.equal(reads,4);assert.equal(quotes,0);
  }finally{service.close();await new Promise<void>(resolve=>server.close(()=>resolve()));}
 });

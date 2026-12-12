@@ -36,14 +36,15 @@ test('withdrawing a verified offer preserves product identity and the missing-of
  let reads=0;
  try{
   await host({cachePath,initialObservations:[parseRetailPage(positive,source,new Date())],fetchImpl:async(input,init)=>{
-   reads++;if(init?.method==='POST'){assert.equal(String(input),'https://sklep.sewera.pl/ajax/ax_execute.php?operation=setDepartment');assert.equal(String(init.body),'model=department&department=1');return new Response('1',{headers:{'Set-Cookie':'session=katowice; Path=/; Secure'}});}
-   assert.equal(String(input),source.url);return new Response(zero);
+   reads++;if(init?.method==='POST'){assert.equal(String(input),'https://sklep.sewera.pl/ajax/ax_execute.php?operation=setDepartment');const branch=new URLSearchParams(init.body as string).get('department');assert(['1','3'].includes(branch!));return new Response(branch,{headers:{'Set-Cookie':'session=branch'+branch+'; Path=/; Secure'}});}
+   // Controlled empty stock in both reviewed branches; this is not a new retail observation.
+   assert.equal(String(input),source.url);const gliwice=new Headers(init?.headers).get('Cookie')==='session=branch3';return new Response(gliwice?zero.replaceAll('Katowice','Gliwice'):zero);
   }},async base=>{
-   const body=await quote(base,true);missingOffer(body);assert.deepEqual(body.priceRefresh.confirmedOfferIds,[]);assert.deepEqual(body.priceRefresh.failedOfferIds,[source.id]);
+   const body=await quote(base,true);missingOffer(body);assert.deepEqual(body.priceRefresh.confirmedOfferIds,[]);assert.deepEqual(body.priceRefresh.failedOfferIds,[source.id,'sewera-rigips-hanger-es6075-gliwice']);
    const availability=await(await fetch(base+'/pricing/catalog-availability')).json();assert.deepEqual(availability.products,[]);
    const history=await(await fetch(base+'/pricing/history?ean='+source.ean)).json();assert.equal(history.stats.current,null);assert.equal(history.history.length,1);
   });
-  assert.equal(reads,2);
+  assert.equal(reads,4);
   await host({cachePath,fetchImpl:async()=>{throw Error('A cached read must not contact the retailer');}},async base=>missingOffer(await quote(base)));
  }finally{const actual=realpathSync(directory);assert.equal(dirname(actual),tempRoot);assert(basename(actual).startsWith('remont-known-product-'));rmSync(actual,{recursive:true,force:true});}
 });

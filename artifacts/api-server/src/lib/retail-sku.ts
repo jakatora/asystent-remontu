@@ -53,6 +53,7 @@ export function isReviewedSeweraDispatchSource(source: RetailSource): boolean {
   // source: https://sklep.sewera.pl/wieszak-es-60125-prosty-rigips-p7413
   const hanger={
     'sewera-rigips-hanger-es6075':{ean:'5905637101074',size:'75',url:'https://sklep.sewera.pl/wieszak-es-6075-prosty-rigips-p13734',branch:'1',name:'Katowice'},
+    'sewera-rigips-hanger-es6075-gliwice':{ean:'5905637101074',size:'75',url:'https://sklep.sewera.pl/wieszak-es-6075-prosty-rigips-p13734',branch:'3',name:'Gliwice'},
     'sewera-rigips-hanger-es60125':{ean:'5905637101081',size:'125',url:'https://sklep.sewera.pl/wieszak-es-60125-prosty-rigips-p7413',branch:'2',name:'Sosnowiec'},
   }[source.id];
   if(hanger)return source.ean===hanger.ean&&source.skuIdentity===undefined&&source.store==='Sewera'&&source.format==='sewera'&&source.retailUnit==='SZT'
