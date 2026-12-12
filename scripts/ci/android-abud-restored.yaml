@@ -19,7 +19,7 @@ appId: pl.asystentremontu.app
     timeout: 30000
 - tapOn: Szukaj dodatkowego materiału w katalogu
 - inputText: '5901602190951'
-- hideKeyboard: null
+- hideKeyboard
 - scrollUntilVisible:
     element:
       text: .*777215.*
@@ -51,7 +51,7 @@ appId: pl.asystentremontu.app
     timeout: 30000
 - tapOn: Szukaj dodatkowego materiału w katalogu
 - inputText: '5904617579735'
-- hideKeyboard: null
+- hideKeyboard
 - scrollUntilVisible:
     element:
       text: .*777096.*
@@ -83,7 +83,7 @@ appId: pl.asystentremontu.app
     timeout: 30000
 - tapOn: Szukaj dodatkowego materiału w katalogu
 - inputText: '5904617579759'
-- hideKeyboard: null
+- hideKeyboard
 - scrollUntilVisible:
     element:
       text: .*777099.*
@@ -108,7 +108,7 @@ appId: pl.asystentremontu.app
     timeout: 30000
 - tapOn: Kod pocztowy dostawy
 - inputText: '00001'
-- hideKeyboard: null
+- hideKeyboard
 - scrollUntilVisible:
     element:
       text: 'Materiały: 1.?098,50.zł.*dostawa 0,00.zł'
