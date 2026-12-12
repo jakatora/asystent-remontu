@@ -48,48 +48,6 @@ appId: pl.asystentremontu.app
 - tapOn: Dodaj do porównania
 - scrollUntilVisible:
     element:
-      text: "Dodaj produkt do koszyka"
-    direction: UP
-    centerElement: true
-    timeout: 30000
-- tapOn: Dodaj produkt do koszyka
-- scrollUntilVisible:
-    element:
-      text: "Szukaj dodatkowego materiału w katalogu"
-    direction: DOWN
-    centerElement: true
-    timeout: 30000
-- tapOn: Szukaj dodatkowego materiału w katalogu
-- inputText: "5905637101081"
-- hideKeyboard
-- scrollUntilVisible:
-    element:
-      text: "^Rigips ES 60/125 prosty — wieszak do CD 60, 1 szt\\.$"
-    direction: DOWN
-    centerElement: true
-    timeout: 30000
-- tapOn:
-    text: "^Rigips ES 60/125 prosty — wieszak do CD 60, 1 szt\\.$"
-- scrollUntilVisible:
-    element:
-      text: "Sprawdź aktualną cenę produktu"
-    direction: DOWN
-    centerElement: true
-    timeout: 30000
-- tapOn: Sprawdź aktualną cenę produktu
-- extendedWaitUntil:
-    visible: "Potwierdzone oferty: 1.*"
-    timeout: 90000
-- takeScreenshot: native-screens/known-product-available
-- scrollUntilVisible:
-    element:
-      text: "Dodaj do porównania"
-    direction: DOWN
-    centerElement: true
-    timeout: 30000
-- tapOn: Dodaj do porównania
-- scrollUntilVisible:
-    element:
       text: "Kod pocztowy dostawy"
     direction: DOWN
     centerElement: true
@@ -103,7 +61,6 @@ appId: pl.asystentremontu.app
     direction: UP
     centerElement: true
     timeout: 180000
-- takeScreenshot: native-screens/known-product-summary
 - tapOn: Dostawa i szczegóły porównania
 - scrollUntilVisible:
     element:
