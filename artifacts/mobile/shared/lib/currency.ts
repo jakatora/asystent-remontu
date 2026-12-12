@@ -1,12 +1,14 @@
-export function formatCurrency(amount: number, currency = 'PLN'): string {
-  if (!isFinite(amount)) return `0.00 ${currency}`;
-  return `${amount.toFixed(2)} ${currency}`;
+/** Values are in currency units, unlike the retailer API's integer grosze. */
+export function formatCurrency(amount: number | null | undefined, currency = 'PLN', locale = 'pl-PL'): string {
+  if (typeof amount !== 'number' || !Number.isFinite(amount)) return '—';
+  return new Intl.NumberFormat(locale, { style: 'currency', currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount);
 }
 
-export function formatCurrencyShort(amount: number, currency = 'zł'): string {
-  if (!isFinite(amount)) return `0 ${currency}`;
-  if (amount >= 1000) {
-    return `${(amount / 1000).toFixed(1)} tys. ${currency}`;
+export function formatCurrencyShort(amount: number | null | undefined, currency = 'zł'): string {
+  if (typeof amount !== 'number' || !Number.isFinite(amount)) return '—';
+  if (Math.abs(amount) >= 1000) {
+    const thousands = new Intl.NumberFormat('pl-PL', {minimumFractionDigits: 1, maximumFractionDigits: 1}).format(amount / 1000);
+    return `${thousands} tys. ${currency}`;
   }
   return `${Math.round(amount)} ${currency}`;
 }

@@ -19,6 +19,7 @@ interface MaterialPriceCardProps {
 
 export function MaterialPriceCard({ item, onOverride, onReset }: MaterialPriceCardProps) {
   const { t, language } = useLanguage();
+  const money = (amount: number) => formatCurrency(amount, 'PLN', language === 'pl' ? 'pl-PL' : 'en-GB');
   const [editing, setEditing] = useState(false);
   const [editValue, setEditValue] = useState('');
   const ref = item.materialRef;
@@ -89,7 +90,7 @@ export function MaterialPriceCard({ item, onOverride, onReset }: MaterialPriceCa
 
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         <Txt style={{ fontSize: 12, color: Colors.textSecondary }}>
-          {ref.pricePerPackage.toFixed(2)} PLN / {ref.packageSize} {ref.packageUnit}
+          {money(ref.pricePerPackage)} / {ref.packageSize} {ref.packageUnit}
         </Txt>
         <Txt style={{ fontSize: 12, color: Colors.textMuted }}>
           {ref.materialType==='vinyl-roll'?'Pełna szerokość rolki':t('cmp.MaterialPriceCard.packagesShort', { count: item.packagesNeeded })}
@@ -124,7 +125,7 @@ export function MaterialPriceCard({ item, onOverride, onReset }: MaterialPriceCa
       ) : (
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Txt w="bold" style={{ fontSize: 15, color: Colors.text }}>
-            {formatCurrency(item.totalCost)}
+            {money(item.totalCost)}
           </Txt>
           {hasOverride && (
             <TouchableOpacity onPress={() => onReset(ref.id)} hitSlop={8}>

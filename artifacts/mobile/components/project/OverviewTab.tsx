@@ -33,8 +33,9 @@ interface OverviewTabProps {
 
 export function OverviewTab({ data, actions, isFirstTime, onDismissWelcome, purchasedCount, nonOwnedCount }: OverviewTabProps) {
   const { t, language } = useLanguage();
+  const money = (amount: number) => formatCurrency(amount, 'PLN', language === 'pl' ? 'pl-PL' : 'en-GB');
   const { project, job, calc, shoppingItems, checklist, checklistProgress, activities, diy, budget } = data;
-  const proEstimate = budget ? `${formatCurrency(budget.totalMin)}–${formatCurrency(budget.totalMax)}` : null;
+  const proEstimate = budget ? `${money(budget.totalMin)}–${money(budget.totalMax)}` : null;
 
   const roomArea = project.roomWidth && project.roomLength
     ? (project.roomWidth * project.roomLength).toFixed(1)
@@ -207,7 +208,7 @@ export function OverviewTab({ data, actions, isFirstTime, onDismissWelcome, purc
             overflow: 'hidden',
           }}
         >
-          <SummaryRow icon="tool" label={calc.quantityIssues?.length ? (language === 'pl' ? 'Częściowy szacunek z obmiarów' : 'Partial measurement estimate') : (language === 'pl' ? 'Szacunek z obmiarów — ceny referencyjne' : 'Measurement estimate — reference prices')} value={formatCurrency(calc.totalCost)} bold />
+          <SummaryRow icon="tool" label={calc.quantityIssues?.length ? (language === 'pl' ? 'Częściowy szacunek z obmiarów' : 'Partial measurement estimate') : (language === 'pl' ? 'Szacunek z obmiarów — ceny referencyjne' : 'Measurement estimate — reference prices')} value={money(calc.totalCost)} bold />
           <Txt style={{paddingHorizontal:14,paddingBottom:12,fontSize:12,lineHeight:18,color:Colors.textSecondary}}>{language === 'pl' ? 'Wstępny koszt według przepisu pracy. Wybrane modele, dostępne oferty i dostawę sprawdzisz w porównaniu sklepów powyżej.' : 'Initial estimate from the work recipe. See the store comparison above for selected models, available offers and delivery.'}</Txt>
           {proEstimate && (
             <>

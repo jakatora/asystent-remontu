@@ -34,7 +34,8 @@ export function PricingSummary({
   onOverrideMaterial,
   onResetMaterial,
 }: PricingSummaryProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const money = (amount: number) => formatCurrency(amount, 'PLN', language === 'pl' ? 'pl-PL' : 'en-GB');
   const hasLabor = hasLaborData(jobId);
   const hasMaterial = hasMaterialData(jobId);
 
@@ -130,15 +131,15 @@ export function PricingSummary({
         <SummaryRow
           icon="package"
           label={t('cmp.PricingSummary.materialsReference')}
-          value={formatCurrency(estimate.materialsSubtotal)}
+          value={money(estimate.materialsSubtotal)}
         />
         <Divider />
         <SummaryRow
           icon="users"
           label={t('cmp.PricingSummary.labor')}
           value={estimate.laborSubtotalMin === estimate.laborSubtotalMax
-            ? formatCurrency(estimate.laborSubtotalMin)
-            : `${formatCurrency(estimate.laborSubtotalMin)}–${formatCurrency(estimate.laborSubtotalMax)}`
+            ? money(estimate.laborSubtotalMin)
+            : `${money(estimate.laborSubtotalMin)}–${money(estimate.laborSubtotalMax)}`
           }
           valueColor={Colors.warning}
         />
@@ -148,7 +149,7 @@ export function PricingSummary({
             <SummaryRow
               icon="tool"
               label={t('cmp.PricingSummary.tools')}
-              value={formatCurrency(estimate.toolsSubtotal)}
+              value={money(estimate.toolsSubtotal)}
               valueColor={Colors.info}
             />
           </>
@@ -158,8 +159,8 @@ export function PricingSummary({
           <Txt w="bold" style={{ fontSize: 15, color: Colors.primaryDark }}>{t(estimate.unpricedMaterials?.length ? 'upgrade.partial.total' : 'cmp.PricingSummary.totalEstimate')}</Txt>
           <Txt w="bold" style={{ fontSize: 18, color: Colors.primary }}>
             {estimate.totalEstimateMin === estimate.totalEstimateMax
-              ? formatCurrency(estimate.totalEstimateMin)
-              : `${formatCurrency(estimate.totalEstimateMin)}–${formatCurrency(estimate.totalEstimateMax)}`
+              ? money(estimate.totalEstimateMin)
+              : `${money(estimate.totalEstimateMin)}–${money(estimate.totalEstimateMax)}`
             }
           </Txt>
         </View>

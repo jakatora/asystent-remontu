@@ -52,6 +52,7 @@ export function ShoppingTab({
   onShare,
 }: ShoppingTabProps) {
   const { t, language } = useLanguage();
+  const money = (amount: number) => formatCurrency(amount, 'PLN', language === 'pl' ? 'pl-PL' : 'en-GB');
   const {stage:pricingStage}=useMaterialPreview(projectId,calc,qualityTier);
   const quantitiesMissing = shoppingItems.some(item => item.quantityKnown === false);
   const pricesMissing = shoppingItems.some(item => !item.owned && !hasShoppingPrice(item));
@@ -217,20 +218,20 @@ export function ShoppingTab({
             <View style={{ padding: 14, backgroundColor: Colors.primaryBg }}>
               <Txt w="bold" style={{ fontSize: 15, color: Colors.primaryDark }}>{quantitiesMissing || pricesMissing ? (language==='pl'?'Niepełny szacunek zapisanej listy':'Partial saved-list estimate') : (language==='pl'?'Szacunek zapisanej listy':'Saved-list estimate')}</Txt>
             </View>
-            <SummaryRow icon="package" label={t('cmp.ShoppingTab.materials')} value={formatCurrency(totalMaterials)} />
+            <SummaryRow icon="package" label={t('cmp.ShoppingTab.materials')} value={money(totalMaterials)} />
             <Divider />
-            <SummaryRow icon="tool" label={t('cmp.ShoppingTab.tools')} value={toBuyTools.some(item=>!hasShoppingPrice(item)) ? totalTools > 0 ? `${formatCurrency(totalTools)} + ?` : '—' : formatCurrency(totalTools)} valueColor={Colors.info} />
+            <SummaryRow icon="tool" label={t('cmp.ShoppingTab.tools')} value={toBuyTools.some(item=>!hasShoppingPrice(item)) ? totalTools > 0 ? `${money(totalTools)} + ?` : '—' : money(totalTools)} valueColor={Colors.info} />
             <Divider />
             <SummaryRow
               icon="shield"
               label={t('cmp.ShoppingTab.reserve', { percent: Math.round(CONTINGENCY_RATE * 100) })}
-              value={`+${formatCurrency(contingency)}`}
+              value={`+${money(contingency)}`}
               valueColor={Colors.warning}
             />
             <Divider />
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 14, backgroundColor: Colors.primaryBg }}>
               <Txt w="bold" style={{ fontSize: 16, color: Colors.primaryDark }}>{quantitiesMissing || pricesMissing ? (language==='pl'?'Wyceniona część z rezerwą':'Priced portion with reserve') : (language==='pl'?'Szacunek z rezerwą':'Estimate with reserve')}</Txt>
-              <Txt w="bold" style={{ fontSize: 20, color: Colors.primary }}>{formatCurrency(grandTotal)}</Txt>
+              <Txt w="bold" style={{ fontSize: 20, color: Colors.primary }}>{money(grandTotal)}</Txt>
             </View>
           </View>
 
@@ -283,7 +284,8 @@ function ShoppingSection({
   onSaveEdit: (item: ShoppingItem) => Promise<void>;
   onRemoveItem: (item: ShoppingItem) => void;
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const money = (amount: number) => formatCurrency(amount, 'PLN', language === 'pl' ? 'pl-PL' : 'en-GB');
   if (items.length === 0) return null;
 
   return (
@@ -326,7 +328,7 @@ function ShoppingSection({
       })}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 4, paddingVertical: 6 }}>
         <Txt w="medium" style={{ fontSize: 13, color: Colors.textSecondary }}>{t('cmp.ShoppingTab.sectionTotal', { title })}</Txt>
-        <Txt w="bold" style={{ fontSize: 15, color: totalColor }}>{items.some(item=>!hasShoppingPrice(item)) ? total>0 ? `${formatCurrency(total)} + ?` : '—' : formatCurrency(total)}</Txt>
+        <Txt w="bold" style={{ fontSize: 15, color: totalColor }}>{items.some(item=>!hasShoppingPrice(item)) ? total>0 ? `${money(total)} + ?` : '—' : money(total)}</Txt>
       </View>
     </View>
   );

@@ -50,6 +50,7 @@ export function ShoppingItemCard({
   onRemove,
 }: ShoppingItemCardProps) {
   const { t, language } = useLanguage();
+  const money = (amount: number) => formatCurrency(amount, 'PLN', language === 'pl' ? 'pl-PL' : 'en-GB');
   const effectivePrice = getEffectivePrice(item);
   const effectiveQty = getEffectiveQuantity(item);
   const isCustomized = item.customPrice !== undefined || item.customQuantity !== undefined;
@@ -194,7 +195,7 @@ export function ShoppingItemCard({
           w="semibold"
           style={{ fontSize: 14, color: item.purchased ? Colors.textMuted : Colors.primary }}
         >
-          {hasShoppingPrice(item) ? formatCurrency(effectivePrice) : '—'}
+          {hasShoppingPrice(item) ? money(effectivePrice) : '—'}
         </Txt>      </View>
       {previewName && previewName!==item.name && <Txt style={{fontSize:13,lineHeight:19,color:Colors.textSecondary}}>{language==='pl'?'Model do porównania':'Model for comparison'}: {previewName}</Txt>}
       {!hasShoppingPrice(item) && item.quantityKnown !== false && <Txt style={{fontSize:12,color:Colors.textSecondary}}>{t('upgrade.shopping.priceUnknown')}</Txt>}

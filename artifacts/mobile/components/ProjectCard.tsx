@@ -22,7 +22,8 @@ const statusConfig = {
 } as const;
 
 export function ProjectCard({ project, onPress }: ProjectCardProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const money = (amount: number) => formatCurrency(amount, 'PLN', language === 'pl' ? 'pl-PL' : 'en-GB');
   const cfg = statusConfig[project.status] ?? statusConfig.planning;
   const statusLabel = t(cfg.labelKey);
   const cost = project.calculationResult?.totalCost;
@@ -104,7 +105,7 @@ export function ProjectCard({ project, onPress }: ProjectCardProps) {
         {cost !== undefined && (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <Feather name="shopping-cart" size={13} color={Colors.textMuted} />
-            <Txt w="medium" style={{ fontSize: 12, color: Colors.textMuted }}>~{formatCurrency(cost)}</Txt>
+            <Txt w="medium" style={{ fontSize: 12, color: Colors.textMuted }}>~{money(cost)}</Txt>
           </View>
         )}
       </View>

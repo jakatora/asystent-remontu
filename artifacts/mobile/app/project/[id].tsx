@@ -275,7 +275,7 @@ export default function ProjectDetailScreen() {
     const totalMat = materials.filter((i) => !i.owned).reduce((s, i) => s + getEffectivePrice(i), 0);
     const totalTool = tools.filter((i) => !i.owned).reduce((s, i) => s + getEffectivePrice(i), 0);
     const contingency = (totalMat + totalTool) * CONTINGENCY_RATE;
-    const text = buildShareText(project.name, materials, tools, totalMat, totalTool, contingency, t);
+    const text = buildShareText(project.name, materials, tools, totalMat, totalTool, contingency, t, language);
     try {
       await Share.share({ message: text, title: t('project.detail.shareTitle', { name: project.name }) });
     } catch (_e) { /* ignore */ }

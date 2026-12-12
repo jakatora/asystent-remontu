@@ -60,7 +60,9 @@ export function buildShareText(
   totalTools: number,
   contingency: number,
   t: Translate,
+  language: string = 'pl',
 ): string {
+  const money = (amount: number) => formatCurrency(amount, 'PLN', language === 'pl' ? 'pl-PL' : 'en-GB');
   let text = `${t('cmp.share.header', { projectName })}\n\n`;
   const partial = [...materials, ...tools].some(item => !item.owned && !hasShoppingPrice(item));
   text += `${t('upgrade.shopping.referenceCosts')}\n\n`;
@@ -71,19 +73,19 @@ export function buildShareText(
       const check = item.purchased ? '[x]' : (item.owned ? '[+]' : '[ ]');
       const qty = getEffectiveQuantity(item);
       const price = getEffectivePrice(item);
-      text += item.quantityKnown === false ? `${check} ${item.name} — ? ${item.unit} — —\n` : `${check} ${item.name} — ${qty.toFixed(1)} ${item.unit} — ${hasShoppingPrice(item) ? formatCurrency(price) : '—'}\n`;
+      text += item.quantityKnown === false ? `${check} ${item.name} — ? ${item.unit} — —\n` : `${check} ${item.name} — ${qty.toFixed(1)} ${item.unit} — ${hasShoppingPrice(item) ? money(price) : '—'}\n`;
     }
-    text += `${t('cmp.share.materialsTotal', { total: formatCurrency(totalMaterials) })}\n\n`;
+    text += `${t('cmp.share.materialsTotal', { total: money(totalMaterials) })}\n\n`;
   }
   if (tools.length > 0) {
     text += `${t('cmp.share.tools')}\n`;
     for (const item of tools) {
       const check = item.purchased ? '[x]' : (item.owned ? '[+]' : '[ ]');
-      text += `${check} ${item.name} — ${hasShoppingPrice(item) ? formatCurrency(getEffectivePrice(item)) : '—'}\n`;
+      text += `${check} ${item.name} — ${hasShoppingPrice(item) ? money(getEffectivePrice(item)) : '—'}\n`;
     }
-    text += `${t('cmp.share.toolsTotal', { total: formatCurrency(totalTools) })}\n\n`;
+    text += `${t('cmp.share.toolsTotal', { total: money(totalTools) })}\n\n`;
   }
   const total = totalMaterials + totalTools;
-  text += `${partial ? t('upgrade.partial.title') + ': ' + formatCurrency(total + contingency) : t('cmp.share.grandTotal', { total: formatCurrency(total + contingency) })}\n`;
+  text += `${partial ? t('upgrade.partial.title') + ': ' + money(total + contingency) : t('cmp.share.grandTotal', { total: money(total + contingency) })}\n`;
   return text;
 }

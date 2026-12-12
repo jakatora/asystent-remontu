@@ -14,7 +14,8 @@ interface ShopPriceListProps {
 }
 
 export function ShopPriceList({ prices, unitLabel }: ShopPriceListProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const money = (amount: number) => formatCurrency(amount, 'PLN', language === 'pl' ? 'pl-PL' : 'en-GB');
 
   if (!prices || prices.length === 0) {
     return (
@@ -86,7 +87,7 @@ export function ShopPriceList({ prices, unitLabel }: ShopPriceListProps) {
                 </View>
                 {typeof entry.pricePLN === 'number' ? (
                   <Txt w="bold" style={{ fontSize: 15, color: isCheapest ? '#15803D' : Colors.text, marginTop: 1 }}>
-                    {formatCurrency(entry.pricePLN)}
+                    {money(entry.pricePLN)}
                     {unitLabel ? <Txt style={{ fontSize: 11, color: Colors.textMuted }}>{` ${unitLabel}`}</Txt> : null}
                   </Txt>
                 ) : (

@@ -13,7 +13,8 @@ export default function ProjectBudgetScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const { projects } = useApp();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const money = (amount: number) => formatCurrency(amount, 'PLN', language === 'pl' ? 'pl-PL' : 'en-GB');
 
   const project = projects.find((p) => p.id === id);
   const job = project ? getJobById(project.jobId) : null;
@@ -56,7 +57,7 @@ export default function ProjectBudgetScreen() {
         {/* Hero */}
         <View className="bg-primary-bg rounded-2xl p-5 border border-primary-light mb-5">
           <Txt w="medium" className="text-sm text-primary mb-1">{t('project.budget.heroLabel')}</Txt>
-          <Txt w="bold" className="text-4xl text-primary mb-1">{formatCurrency(calc.totalCost)}</Txt>
+          <Txt w="bold" className="text-4xl text-primary mb-1">{money(calc.totalCost)}</Txt>
           <Txt className="text-xs text-slate">{t('project.budget.heroNote')}</Txt>
         </View>
 
@@ -87,11 +88,11 @@ export default function ProjectBudgetScreen() {
           </View>
           <View className="flex-row justify-between items-center py-2 border-b border-stroke-light">
             <Txt className="text-sm text-slate">{t('project.budget.laborMin')}</Txt>
-            <Txt w="bold" className="text-base" style={{ color: '#F59E0B' }}>{formatCurrency(laborMin)}</Txt>
+            <Txt w="bold" className="text-base" style={{ color: '#F59E0B' }}>{money(laborMin)}</Txt>
           </View>
           <View className="flex-row justify-between items-center py-2">
             <Txt className="text-sm text-slate">{t('project.budget.laborMax')}</Txt>
-            <Txt w="bold" className="text-base" style={{ color: '#EF4444' }}>{formatCurrency(laborMax)}</Txt>
+            <Txt w="bold" className="text-base" style={{ color: '#EF4444' }}>{money(laborMax)}</Txt>
           </View>
         </View>
 
@@ -105,11 +106,11 @@ export default function ProjectBudgetScreen() {
           </View>
           <View className="flex-row justify-between items-center py-2 border-b border-stroke-light">
             <Txt className="text-sm text-slate">{t('project.budget.totalMin')}</Txt>
-            <Txt w="bold" className="text-base text-success">{formatCurrency(totalMin)}</Txt>
+            <Txt w="bold" className="text-base text-success">{money(totalMin)}</Txt>
           </View>
           <View className="flex-row justify-between items-center py-2">
             <Txt className="text-sm text-slate">{t('project.budget.totalMax')}</Txt>
-            <Txt w="bold" className="text-base text-danger">{formatCurrency(totalMax)}</Txt>
+            <Txt w="bold" className="text-base text-danger">{money(totalMax)}</Txt>
           </View>
         </View>
 
@@ -121,7 +122,7 @@ export default function ProjectBudgetScreen() {
               <View key={i} className="mb-3">
                 <View className="flex-row justify-between mb-1">
                   <Txt w="medium" className="text-sm text-ink flex-1 mr-2" numberOfLines={1}>{m.name}</Txt>
-                  <Txt w="semibold" className="text-sm text-primary">{formatCurrency(m.cost)}</Txt>
+                  <Txt w="semibold" className="text-sm text-primary">{money(m.cost)}</Txt>
                 </View>
                 <View className="h-2 bg-stroke-light rounded-full overflow-hidden">
                   <View className="h-2 rounded-full bg-primary" style={{ width: `${m.pct}%` }} />

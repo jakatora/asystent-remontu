@@ -15,7 +15,8 @@ import { resolveThumbnail } from '@/components/renovation/thumbnail-resolver';
 type AnyTool = ToolItem | ToolRequirement;
 
 export function ToolCard({ tool }: { tool: AnyTool }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const money = (amount: number) => formatCurrency(amount, 'PLN', language === 'pl' ? 'pl-PL' : 'en-GB');
   const product = reviewedJobProduct(tool as ToolItem, 'tool');
   return (
     <View
@@ -59,7 +60,7 @@ export function ToolCard({ tool }: { tool: AnyTool }) {
           <View style={{ marginTop: 2 }}>
             {tool.estimatedRentCostPLN && (
               <Txt style={{ fontSize: 12, color: Colors.info }}>
-                {t('cmp.ToolCard.rent', { price: formatCurrency(tool.estimatedRentCostPLN) })}
+                {t('cmp.ToolCard.rent', { price: money(tool.estimatedRentCostPLN) })}
               </Txt>
             )}
           </View>

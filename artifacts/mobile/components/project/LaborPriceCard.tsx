@@ -15,7 +15,8 @@ interface LaborPriceCardProps {
 }
 
 export function LaborPriceCard({ item, onOverride, onReset }: LaborPriceCardProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const money = (amount: number) => formatCurrency(amount, 'PLN', language === 'pl' ? 'pl-PL' : 'en-GB');
   const [editing, setEditing] = useState(false);
   const [editValue, setEditValue] = useState('');
   const ref = item.laborRef;
@@ -59,7 +60,7 @@ export function LaborPriceCard({ item, onOverride, onReset }: LaborPriceCardProp
 
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         <Txt style={{ fontSize: 12, color: Colors.textSecondary }}>
-          {ref.laborPriceMin.toFixed(2)}–{ref.laborPriceMax.toFixed(2)} PLN/{ref.laborUnit}
+          {money(ref.laborPriceMin)}–{money(ref.laborPriceMax)}/{ref.laborUnit}
         </Txt>
         <Txt style={{ fontSize: 12, color: Colors.textMuted }}>
           × {item.area.toFixed(1)} {ref.laborUnit}
@@ -94,7 +95,7 @@ export function LaborPriceCard({ item, onOverride, onReset }: LaborPriceCardProp
       ) : (
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Txt w="bold" style={{ fontSize: 15, color: Colors.text }}>
-            {formatCurrency(item.costMin)}–{formatCurrency(item.costMax)}
+            {money(item.costMin)}–{money(item.costMax)}
           </Txt>
           {hasOverride && (
             <TouchableOpacity onPress={() => onReset(ref.id)} hitSlop={8}>
