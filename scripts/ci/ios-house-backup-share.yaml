@@ -35,4 +35,7 @@ appId: app.replit.remontasystent
 - extendedWaitUntil:
     visible: 'Zapisz kopi. budowy domu'
     timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible: 'Zapisz kopi. budowy domu'
 - takeScreenshot: native-screens/12-house-backup-saved

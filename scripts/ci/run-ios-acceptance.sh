@@ -59,4 +59,12 @@ if [ "${REMONT_TEST_CURRENT_CLOCK:-0}" = "1" ]; then
   maestro --device "$REMONT_SIM_UDID" test --format junit --output native-clock-welcome.xml scripts/ci/ios-native/01-welcome.yaml
   maestro --device "$REMONT_SIM_UDID" test --format junit --output native-current-clock.xml scripts/ci/ios-current-clock.yaml || smoke_status=$?
 fi
+if [ "${REMONT_TEST_EMPTY_BUDGET:-0}" = "1" ]; then
+  test -n "$REMONT_SIM_UDID"
+  test -d simulator-build/Build/Products/Release-iphonesimulator/AsystentRemontu.app
+  xcrun simctl uninstall "$REMONT_SIM_UDID" app.replit.remontasystent
+  xcrun simctl install "$REMONT_SIM_UDID" simulator-build/Build/Products/Release-iphonesimulator/AsystentRemontu.app
+  maestro --device "$REMONT_SIM_UDID" test --format junit --output native-empty-budget-welcome.xml scripts/ci/ios-native/01-welcome.yaml
+  maestro --device "$REMONT_SIM_UDID" test --format junit --output native-empty-budget.xml scripts/ci/ios-empty-budget.yaml || smoke_status=$?
+fi
 exit "$smoke_status"

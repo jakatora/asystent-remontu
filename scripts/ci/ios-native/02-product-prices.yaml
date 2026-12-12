@@ -39,6 +39,9 @@ appId: app.replit.remontasystent
     direction: UP
     timeout: 30000
     centerElement: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible: '.*ST10.*'
 - takeScreenshot: native-screens/07-first-material-photo
 - swipe:
     from:

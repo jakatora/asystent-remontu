@@ -39,3 +39,20 @@ Zastosowano UI/UX Pro Max (`ux: empty state no financial data`, istniejące
 kolory i przyciski aplikacji) oraz Money Path Review: obliczenia bez zmian,
 archiwizacja i anulowanie nie ukrywają płatności. Dotychczasowy rzeczywisty
 zrzut dowodzi problemu; testy jednostkowe nie są odbiorem nowego interfejsu.
+
+## Przygotowanie odbioru — 2026-12-12
+
+W osobnej konfiguracji podniesiono Androida do22 oraz iOS do21 (wersja1.3.0).
+Zamrożone źródło poprzedniego wydania Android21/iOS20 pozostaje bez zmian.
+Scenariusze pustego budżetu dołączono opcjonalną flagą REMONT_TEST_EMPTY_BUDGET
+po pełnej regresji, na świeżej instalacji w jednorazowym emulatorze/symulatorze.
+Nie zerują danych prawdziwego użytkownika. Pierwsze zapisanie wydatku0zł
+musi przywrócić normalną prognozę0zł. Dodatkowa regresja API776/776 PASS,
+ponowne typy mobile i składnia YAML/Bash PASS.
+
+Dwa zrzuty iOS poprzedniego, identycznego pliku zostały uchwycone podczas
+przejścia (biała klatka). Nowe scenariusze czekają na koniec animacji i ponownie
+sprawdzają widoczny tekst przed zdjęciem materiału oraz po zapisaniu kopii domu.
+Kadrowanie podsumowania świeżego koszyka poprawione osobno w scenariuszuQA.
+To poprawki odbioru; nie są dowodem nowego renderu. Budowa iOS oczekuje włączenia
+rozliczeń Codemagic (odmowa BILLING_NOT_ENABLED przy próbie IPA20).
