@@ -55,7 +55,11 @@ export function BasketExtrasSection({ items, onChange, ready, error, onRetry }: 
   };
   const field = { minHeight: 48, fontSize: 16, paddingHorizontal: 12, borderWidth: 1, borderColor: Colors.border, borderRadius: 10, color: Colors.text };
   const compact = ready && !error && !expanded && items.length === 0;
-  return <View style={compact ? undefined : { padding: 16, gap: 12, borderRadius: 16, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface }}>
+  // Keep the compact and bordered host trees separate. Android Fabric can try to
+  // insert a formerly flattened host without creating it when this form opens.
+  // Recreate only the host subtree; the form's React state remains above it.
+  // source: research/android-basket-host-transition-2026-12-12.md
+  return <View key={compact ? 'compact-basket-action' : 'basket-extras-section'} style={compact ? undefined : { padding: 16, gap: 12, borderRadius: 16, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface }}>
     {!compact && <>
     <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><Feather name="plus-circle" size={20} color={Colors.primary} /><Txt w="bold" style={{ flex: 1, fontSize: 18 }}>{pl ? 'Dodatkowe materiały' : 'Additional materials'}</Txt></View>
     <Txt style={{ color: Colors.textSecondary, lineHeight: 20 }}>{pl ? 'Dopisz to, czego nie obejmują obmiary. Ilości połączymy z materiałami z wybranych prac. Brak oferty pozostanie widoczny w wycenie.' : 'Add materials beyond the measurements. We combine their demand with your selected works. Missing offers remain visible in the quote.'}</Txt>

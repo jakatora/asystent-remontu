@@ -6,6 +6,26 @@ appId: pl.asystentremontu.app
 - extendedWaitUntil:
     visible: Kup razem do całego remontu
     timeout: 30000
+# Regression: each compact/form host transition must stay mounted and usable.
+# No retries or relaunches: any native crash fails the original shopping flow.
+- repeat:
+    times: 3
+    commands:
+      - scrollUntilVisible:
+          element: Dodaj produkt do koszyka
+          direction: DOWN
+          centerElement: true
+      - tapOn: Dodaj produkt do koszyka
+      - scrollUntilVisible:
+          element: Szukaj dodatkowego materiału w katalogu
+          direction: DOWN
+          centerElement: true
+      - assertVisible: Szukaj dodatkowego materiału w katalogu
+      - scrollUntilVisible:
+          element: Anuluj
+          direction: DOWN
+          centerElement: true
+      - tapOn: Anuluj
 - scrollUntilVisible:
     element:
       text: Dodaj produkt do koszyka
