@@ -2,12 +2,38 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import express from 'express';
 import fixture from './fixtures/bat-short-cables-20261212.json' with {type:'json'};
+import alternative from './fixtures/bat-25m-3x25-20261212.json' with {type:'json'};
 import {BAT_SOURCES} from '../src/lib/bat-sources';
 import {parseRetailPage,readRetailSource} from '../src/lib/retail-pages';
 import {createRemontService} from '../src/shared-backend';
 
-const cards=fixture.cards.map(card=>{
+const cards=[...fixture.cards,...alternative.cards].map(card=>{
   const source=BAT_SOURCES.find(s=>s.id===card.sourceId);assert(source);return{...card,source};
+});
+
+test('one remaining 3x2.5/25m roll covers both rooms together, but cannot cover 26m or another conductor',async()=>{
+  const card=cards.find(c=>c.source.id==='bat-aks-ydyp-3x25-25m')!;
+  const observation=parseRetailPage(card.html,card.source,new Date());
+  const service=createRemontService({background:false,initialObservations:[observation],fetchImpl:async()=>{assert.fail('Unconfirmed shipping must not start checkout');}});
+  const app=express();app.use(express.json());app.use(service.router);
+  const server=app.listen(0,'127.0.0.1');await new Promise<void>(resolve=>server.once('listening',resolve));
+  const item=(quantity:number,ean=card.source.ean)=>({material:{id:'wire-3x25',name:card.source.name,ean,unit:'mb',category:'wire'},quantity});
+  const request=async(second:number,ean=card.source.ean)=>{
+    const r=await fetch('http://127.0.0.1:'+(server.address()as{port:number}).port+'/pricing/project',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({jobs:[{jobId:'room1',materials:[item(12,ean)]},{jobId:'room2',materials:[item(second,ean)]}],options:{store:'BAT',delivery:{mode:'shipping',postalCode:'00-001',allowSeparateOrders:false}}}),
+    });assert.equal(r.status,200);return r.json();
+  };
+  try{
+    const data=await request(13),line=data.consolidated.lines[0];
+    assert.equal(data.consolidated.consolidatedTotalGrosze,19900);
+    assert.equal(line.product.ean,'5904617578721');assert.equal(line.packagesNeeded,1);assert.equal(line.totalQuantity,25);assert.equal(line.packageSize,25);
+    assert.equal(data.deliveryComparison.best,null);assert.equal(data.deliveryComparison.status,'needs_delivery_costs');
+    for(const result of [await request(14),await request(13,'5904617578769')]){
+      assert.equal(result.deliveryComparison.best,null);
+      assert(result.stages.some((s:any)=>s.lines.some((l:any)=>!l.resolved))||result.consolidated.lines.some((l:any)=>!l.resolved));
+    }
+  }finally{service.close();await new Promise<void>(resolve=>server.close(()=>resolve()));}
 });
 const replace=(html:string,from:string,to:string)=>{assert(html.includes(from),from);return html.replaceAll(from,to);};
 

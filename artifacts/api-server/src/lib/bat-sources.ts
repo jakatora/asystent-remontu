@@ -6,6 +6,9 @@ export const BAT_MANUFACTURER='AKS ZIELONKA SKWIERCZYŃSCY Sp. z o.o.';
 // interchangeable conductor cross-sections.
 // source: https://media.adeo.com/media/4774947/media.pdf
 export const BAT_SOURCES:readonly RetailSource[]=[
+  // source: https://bat.pl/Przewod-YDYp-3x2.5-25m/777097
+  // Separate 25 m / 3x2.5 factory roll; live stock caps the number of rolls.
+  {id:'bat-aks-ydyp-3x25-25m',ean:'5904617578721',name:'Przewód YDYp 3x2.5 25m',brand:'AKS Zielonka',category:'wire',packageSize:25,unit:'mb',store:'BAT',format:'bat',retailerSku:'777097',productUuid:'ef1c9f66b2504ebaa099fa0a19e22b18',apiPurchaseUnit:'szt',variant:['3x2.5','25m'],pickupRequiresConfirmation:true,url:'https://bat.pl/Przewod-YDYp-3x2.5-25m/777097'},
   // source: https://bat.pl/Przewod-YDYp-3x1.5-50m/777095
   {id:'bat-aks-ydyp-3x15-50m',ean:'5904617578752',name:'Przewód YDYp 3x1.5 50m',brand:'AKS Zielonka',category:'wire',packageSize:50,unit:'mb',store:'BAT',format:'bat',retailerSku:'777095',productUuid:'99f694419b094fd8ae1c68caa2bd887f',apiPurchaseUnit:'szt',variant:['3x1.5','50m'],pickupRequiresConfirmation:true,url:'https://bat.pl/Przewod-YDYp-3x1.5-50m/777095'},
   // source: https://bat.pl/Przewod-YDYp-3x2.5-50m/777098
