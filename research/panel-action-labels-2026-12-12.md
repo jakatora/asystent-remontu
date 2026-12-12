@@ -24,7 +24,9 @@ stałe tekstowe. Rozszerzono normalny przebieg natywny o utworzenie i ponowne
 otwarcie wydatku oraz zadania, z osobnymi obrazami nagłówków.
 
 Nowe przepływy nie zostały jeszcze wykonane. Kontrola rzeczywistego wyglądu
-i publikacja tej zmiany pozostają do wykonania. Numery Android 23 / iOS 22
-są na tym etapie odziedziczone; przed nowym buildem trzeba je zwiększyć.
+i publikacja tej zmiany pozostają do wykonania. Przygotowano nowe numery
+Android 24 / iOS 23. Rozszerzony przebieg zawiera również zrzuty pustych
+stanów wszystkich pozostałych sekcji i ich formularzy (55–71); dokumenty
+obejmuje na tym etapie tylko pusty stan, bez wyboru zdjęcia.
 Już zbudowany Android 23 ze źródła e1cdc88d99d6726170242556d967c43e474b98f5
 nie zawiera tej poprawki.

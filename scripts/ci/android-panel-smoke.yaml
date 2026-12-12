@@ -170,3 +170,223 @@ appId: pl.asystentremontu.app
     direction: DOWN
 - assertVisible: '100,25'
 - takeScreenshot: native-screens/27-panel-settings-persisted
+
+# Visual review of the remaining panel entry labels.
+- tapOn:
+    id: panel-back
+- scrollUntilVisible:
+    element:
+      id: panel-section-orders
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: panel-section-orders
+- extendedWaitUntil:
+    visible: Dodaj zamówienie
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: native-screens/55-panel-orders-empty
+- tapOn:
+    id: panel-add
+- extendedWaitUntil:
+    visible: Dodaj zamówienie
+    timeout: 10000
+- assertVisible:
+    id: panel-field-title
+- waitForAnimationToEnd
+- takeScreenshot: native-screens/56-panel-orders-new
+- tapOn:
+    id: panel-back
+- tapOn:
+    id: panel-back
+- scrollUntilVisible:
+    element:
+      id: panel-section-compatibility
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: panel-section-compatibility
+- extendedWaitUntil:
+    visible: Dodaj układ materiałów
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: native-screens/57-panel-compatibility-empty
+- tapOn:
+    id: panel-add
+- extendedWaitUntil:
+    visible: Dodaj układ materiałów
+    timeout: 10000
+- assertVisible:
+    id: panel-field-title
+- waitForAnimationToEnd
+- takeScreenshot: native-screens/58-panel-compatibility-new
+- tapOn:
+    id: panel-back
+- tapOn:
+    id: panel-back
+- scrollUntilVisible:
+    element:
+      id: panel-section-inspections
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: panel-section-inspections
+- extendedWaitUntil:
+    visible: Dodaj odbiór
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: native-screens/59-panel-inspections-empty
+- tapOn:
+    id: panel-add
+- extendedWaitUntil:
+    visible: Dodaj odbiór
+    timeout: 10000
+- assertVisible:
+    id: panel-field-title
+- waitForAnimationToEnd
+- takeScreenshot: native-screens/60-panel-inspections-new
+- tapOn:
+    id: panel-back
+- tapOn:
+    id: panel-back
+- scrollUntilVisible:
+    element:
+      id: panel-section-inspections
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: panel-section-inspections
+- tapOn: 'Usterki \(0\)'
+- extendedWaitUntil:
+    visible: Zgłoś usterkę
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: native-screens/61-panel-defects-empty
+- tapOn:
+    id: panel-add
+- extendedWaitUntil:
+    visible: Zgłoś usterkę
+    timeout: 10000
+- assertVisible:
+    id: panel-field-title
+- waitForAnimationToEnd
+- takeScreenshot: native-screens/62-panel-defects-new
+- tapOn:
+    id: panel-back
+- tapOn:
+    id: panel-back
+- scrollUntilVisible:
+    element:
+      id: panel-section-stock
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: panel-section-stock
+- extendedWaitUntil:
+    visible: Dodaj materiał
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: native-screens/63-panel-stock-empty
+- tapOn:
+    id: panel-add
+- extendedWaitUntil:
+    visible: Dodaj materiał
+    timeout: 10000
+- assertVisible:
+    id: panel-field-name
+- waitForAnimationToEnd
+- takeScreenshot: native-screens/64-panel-stock-new
+- tapOn:
+    id: panel-back
+- tapOn:
+    id: panel-back
+- scrollUntilVisible:
+    element:
+      id: panel-section-bids
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: panel-section-bids
+- extendedWaitUntil:
+    visible: Dodaj ofertę
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: native-screens/65-panel-bids-empty
+- tapOn:
+    id: panel-add
+- extendedWaitUntil:
+    visible: Dodaj ofertę
+    timeout: 10000
+- assertVisible:
+    id: panel-field-contractor
+- waitForAnimationToEnd
+- takeScreenshot: native-screens/66-panel-bids-new
+- tapOn:
+    id: panel-back
+- tapOn:
+    id: panel-back
+- scrollUntilVisible:
+    element:
+      id: panel-section-bids
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: panel-section-bids
+- tapOn: 'Wspólny zakres prac \(0\)'
+- extendedWaitUntil:
+    visible: Dodaj pracę do wyceny
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: native-screens/67-panel-scope-empty
+- tapOn:
+    id: panel-add
+- extendedWaitUntil:
+    visible: Dodaj pracę do wyceny
+    timeout: 10000
+- assertVisible:
+    id: panel-field-title
+- waitForAnimationToEnd
+- takeScreenshot: native-screens/68-panel-scope-new
+- tapOn:
+    id: panel-back
+- tapOn:
+    id: panel-back
+- scrollUntilVisible:
+    element:
+      id: panel-section-changes
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: panel-section-changes
+- extendedWaitUntil:
+    visible: Dodaj dodatkową pracę
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: native-screens/69-panel-changes-empty
+- tapOn:
+    id: panel-add
+- extendedWaitUntil:
+    visible: Dodaj dodatkową pracę
+    timeout: 10000
+- assertVisible:
+    id: panel-field-title
+- waitForAnimationToEnd
+- takeScreenshot: native-screens/70-panel-changes-new
+- tapOn:
+    id: panel-back
+- tapOn:
+    id: panel-back
+- scrollUntilVisible:
+    element:
+      id: panel-section-documents
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: panel-section-documents
+- extendedWaitUntil:
+    visible: Dodaj zdjęcie dokumentu
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: native-screens/71-panel-documents-empty
+- tapOn:
+    id: panel-back
