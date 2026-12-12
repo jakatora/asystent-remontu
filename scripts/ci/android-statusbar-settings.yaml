@@ -1,0 +1,4 @@
+appId: com.android.settings
+---
+- assertVisible: Search Settings
+- takeScreenshot: native-screens/82-maestro-settings-after-app
