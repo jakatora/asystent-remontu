@@ -36,3 +36,8 @@ Kontrola wizualna produkcyjnego widoku tej nowej oferty pozostaje do wykonania p
 - [Katalog producenta Henkel — kod 2100790, 10 l, GTIN](https://dm.henkel-dam.com/is/content/henkel/Cennik-Henkel-ACB_15-08-2025). Katalog potwierdza tożsamość; jego ceny nie są używane jako aktualne ceny sklepowe.
 - [Dotychczasowe źródło Buduj24](https://buduj24.pl/produkt/15394,ceresit-grunt-gleboko-penetrujacy-ct17-transparent-10l).
 - [Natywny koszyk Sewery](https://sklep.sewera.pl/index.php?page=koszyk) i [formularz wyceny transportu](https://sklep.sewera.pl/zamowienie).
+
+
+## Domknięcie kontroli interfejsu — 2026-12-12
+
+GitHub Actions 48904041144: SUCCESS, ten sam podpisany Android 1.3.0 (20), bez podmiany aplikacji, wstrzykiwania cen ani atrap API. Sprawdzono rzeczywisty koszyk z kodem 00-001 i rozwiniętą fotografią produktu; kwoty podsumowania są zgodne ze szczegółami. Obejrzano rzeczywiste zrzuty 1080×2400 z emulatora Android 36 / 16 KB. Kontrola natywna i wizualna zakończona. Szczegóły: [zbiorczy raport](catalogue-native-and-store-followup-2026-12-12.md). Aktualizacja sklepowa pozostaje osobnym krokiem.

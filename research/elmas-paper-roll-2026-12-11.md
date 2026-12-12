@@ -32,3 +32,8 @@ Starsze 26 scenariuszy Elmas uruchamia się oddzielnie z `src/lib`: taśmy akust
 Druga badana [taśma 30 mm × 30 m](https://sklep-elmas.pl/p/tasma-izol.-akustyczna-30mm-30mb) ma EAN Norgips 5907651698851, ale natywną markę **Criss**. Nie dodano jej do dostępnych ofert Norgips. Nadal wymaga wyjaśnienia tożsamości.
 
 Nowa cena i dostawa są zmianą serwerową. Zamrożone paczki Android18/iOS17 pozostają bez zmian. Kontrola nowej oferty w rzeczywistym interfejsie aplikacji czeka na zwrot przeglądarki; samo obejrzenie zdjęcia i test Express jej nie zastępują.
+
+
+## Domknięcie kontroli interfejsu — 2026-12-12
+
+GitHub Actions 48904041144: SUCCESS, ten sam podpisany Android 1.3.0 (20), bez podmiany aplikacji, wstrzykiwania cen ani atrap API. Sprawdzono rzeczywisty koszyk z kodem 00-001 i rozwiniętą fotografią produktu; kwoty podsumowania są zgodne ze szczegółami. Obejrzano rzeczywiste zrzuty 1080×2400 z emulatora Android 36 / 16 KB. Kontrola natywna i wizualna zakończona. Szczegóły: [zbiorczy raport](catalogue-native-and-store-followup-2026-12-12.md). Aktualizacja sklepowa pozostaje osobnym krokiem.

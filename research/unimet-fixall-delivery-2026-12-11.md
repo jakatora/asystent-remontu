@@ -30,3 +30,8 @@ Fixture `unimet-fixall-delivery-20261211.json` zawiera odpowiedzi rzeczywistego 
 Dokumentacja wcześniejszej identyfikacji produktu i źródeł: `retail-expansion.test.ts`, katalog referencyjny. To poprawka integracji istniejącej oferty, nie deklaracja obsługi wszystkich produktów Unimet.
 
 Kontrola nowego wyniku w interfejsie aplikacji pozostaje do wykonania po zwrocie kontroli nad przeglądarką. Bez zmian ekranów i zamrożonych buildów Android 18 / iOS 17.
+
+
+## Domknięcie kontroli interfejsu — 2026-12-12
+
+GitHub Actions 48904041144: SUCCESS, ten sam podpisany Android 1.3.0 (20), bez podmiany aplikacji, wstrzykiwania cen ani atrap API. Sprawdzono rzeczywisty koszyk z kodem 00-001 i rozwiniętą fotografią produktu; kwoty podsumowania są zgodne ze szczegółami. Obejrzano rzeczywiste zrzuty 1080×2400 z emulatora Android 36 / 16 KB. Kontrola natywna i wizualna zakończona. Szczegóły: [zbiorczy raport](catalogue-native-and-store-followup-2026-12-12.md). Aktualizacja sklepowa pozostaje osobnym krokiem.
