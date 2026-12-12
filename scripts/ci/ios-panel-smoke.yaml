@@ -15,7 +15,9 @@ appId: app.replit.remontasystent
     timeout: 30000
 - tapOn:
     id: panel-section-expenses
-- tapOn: Dodaj pozycję
+- tapOn: Dodaj wydatek
+- assertVisible: Dodaj wydatek
+- assertNotVisible: Edytuj wydatek
 - tapOn:
     id: panel-field-title
 - eraseText
@@ -45,6 +47,17 @@ appId: app.replit.remontasystent
     visible: Kontrola budzetu 130
     timeout: 30000
 - takeScreenshot: native-screens/22-panel-expense-saved
+- scrollUntilVisible:
+    element:
+      text: '^Edytuj$'
+    direction: DOWN
+    timeout: 30000
+- tapOn: '^Edytuj$'
+- assertVisible: Edytuj wydatek
+- assertNotVisible: Dodaj wydatek
+- takeScreenshot: native-screens/51-panel-edit-expense
+- tapOn:
+    id: panel-back
 - stopApp
 - launchApp:
     clearState: false
@@ -63,8 +76,40 @@ appId: app.replit.remontasystent
     direction: DOWN
 - tapOn:
     id: panel-section-tasks
-- assertVisible: Dodaj pozycję
+- assertVisible: Dodaj zadanie
+- assertVisible: Zaplanuj pierwsze zadanie
 - takeScreenshot: native-screens/24-panel-tasks
+- tapOn: Dodaj zadanie
+- assertVisible: Dodaj zadanie
+- assertNotVisible: Edytuj zadanie
+- tapOn:
+    id: panel-field-title
+- eraseText
+- inputText: Kontrola planu 133
+- tapOn: '^Nazwa \*$'
+- takeScreenshot: native-screens/52-panel-new-task
+- scrollUntilVisible:
+    element:
+      id: panel-save
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: panel-save
+- extendedWaitUntil:
+    visible: Kontrola planu 133
+    timeout: 30000
+- takeScreenshot: native-screens/53-panel-task-saved
+- scrollUntilVisible:
+    element:
+      text: '^Edytuj$'
+    direction: DOWN
+    timeout: 30000
+- tapOn: '^Edytuj$'
+- assertVisible: Edytuj zadanie
+- assertNotVisible: Dodaj zadanie
+- takeScreenshot: native-screens/54-panel-edit-task
+- tapOn:
+    id: panel-back
 # Settings must keep decimal amounts after saving and a native cold start.
 - tapOn:
     id: panel-back
