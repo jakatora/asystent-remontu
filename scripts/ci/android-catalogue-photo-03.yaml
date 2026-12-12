@@ -18,16 +18,16 @@ appId: pl.asystentremontu.app
     centerElement: true
     timeout: 30000
 - tapOn: Szukaj dodatkowego materiału w katalogu
-- inputText: '5907651696468'
+- inputText: '5907651699933'
 - hideKeyboard
 - scrollUntilVisible:
     element:
-      text: .*Łącznik krzyżowy Norgips.*
+      text: .*Norgips.*75.*
     direction: DOWN
     centerElement: true
     timeout: 30000
 - tapOn:
-    text: .*Łącznik krzyżowy Norgips.*
+    text: .*Norgips.*75.*
 - scrollUntilVisible:
     element:
       text: Dodaj do porównania
@@ -50,6 +50,13 @@ appId: pl.asystentremontu.app
     direction: UP
     centerElement: true
     timeout: 180000
+- scrollUntilVisible:
+    element:
+      text: '(Materiały: .*dostawa.*|Ceny produktów są dostępne.*)'
+    direction: UP
+    centerElement: true
+    timeout: 180000
+- takeScreenshot: native-screens/summary-03-5907651699933
 - tapOn: Dostawa i szczegóły porównania
 - scrollUntilVisible:
     element:
@@ -69,4 +76,4 @@ appId: pl.asystentremontu.app
     direction: DOWN
     centerElement: true
     timeout: 30000
-- takeScreenshot: native-screens/photo-03-5907651696468
+- takeScreenshot: native-screens/photo-03-5907651699933

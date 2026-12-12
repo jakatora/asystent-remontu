@@ -18,16 +18,16 @@ appId: pl.asystentremontu.app
     centerElement: true
     timeout: 30000
 - tapOn: Szukaj dodatkowego materiału w katalogu
-- inputText: '5904617578769'
+- inputText: '5900089218677'
 - hideKeyboard
 - scrollUntilVisible:
     element:
-      text: .*777094.*
+      text: .*CT17.*Transparent.*
     direction: DOWN
     centerElement: true
     timeout: 30000
 - tapOn:
-    text: .*777094.*
+    text: .*CT17.*Transparent.*
 - scrollUntilVisible:
     element:
       text: Dodaj do porównania
@@ -50,6 +50,13 @@ appId: pl.asystentremontu.app
     direction: UP
     centerElement: true
     timeout: 180000
+- scrollUntilVisible:
+    element:
+      text: '(Materiały: .*dostawa.*|Ceny produktów są dostępne.*)'
+    direction: UP
+    centerElement: true
+    timeout: 180000
+- takeScreenshot: native-screens/summary-01-5900089218677
 - tapOn: Dostawa i szczegóły porównania
 - scrollUntilVisible:
     element:
@@ -69,4 +76,4 @@ appId: pl.asystentremontu.app
     direction: DOWN
     centerElement: true
     timeout: 30000
-- takeScreenshot: native-screens/photo-01-5904617578769
+- takeScreenshot: native-screens/photo-01-5900089218677
