@@ -116,14 +116,13 @@ export function createRemontService(options: SharedPricingOptions = {}) {
 
   function catalog(pickup = false) {
     const products: Product[] = [];
+    const knownProducts = new Map<string, Product>();
     const offers: ProductOffer[] = [];
     for (const source of RETAIL_SOURCES) {
       const observation = observations.get(source.id);
       if (!observation) continue;
-      if (withdrawnAt.has(source.id) && Date.parse(withdrawnAt.get(source.id)!) >= Date.parse(observation.observedAt)) continue;
-      if (observation.validUntil && !retailPriceIsValid(observation.validUntil, new Date())) continue;
       const productId = retailProductId(source), productName = retailProductName(source);
-      if (!products.some(product => product.id === productId)) products.push({
+      const product: Product = {
         id: productId, name: productName, normalizedName: normalizeProductName(productName),
         ean: retailComparableEan(source) || null, gtin: null, manufacturer: source.brand || null, brand: source.brand || null,
         category: source.category, subcategory: null, variant: null,
@@ -132,7 +131,14 @@ export function createRemontService(options: SharedPricingOptions = {}) {
         // Keep the original observation and its price/timestamp evidence untouched.
         imageUrl: source.imageUrl ?? observation.imageUrl, productUrl: source.url,
         createdAt: new Date(observation.observedAt), updatedAt: new Date(observation.observedAt),
-      });
+      };
+      if (!knownProducts.has(productId)) knownProducts.set(productId, product);
+      // A previously verified product remains known when its offer expires or
+      // is withdrawn. Only the offer disappears: callers must receive no-offer
+      // rather than incorrectly telling users that their product is unknown.
+      if (withdrawnAt.has(source.id) && Date.parse(withdrawnAt.get(source.id)!) >= Date.parse(observation.observedAt)) continue;
+      if (observation.validUntil && !retailPriceIsValid(observation.validUntil, new Date())) continue;
+      if (!products.some(product => product.id === productId)) products.push(product);
       offers.push({
         id: source.id, productId, store: source.store,
         price: (observation.priceGrosze / 100).toFixed(2), promoPrice: null, regularPrice: null,
@@ -146,6 +152,9 @@ export function createRemontService(options: SharedPricingOptions = {}) {
         fetchedAt: new Date(observation.observedAt), source: observation.verification ? 'retailer-page-browser-snapshot' : source.format && source.format !== 'jsonld' ? 'retailer-page-microdata' : 'retailer-page-jsonld',
       });
     }
+    // Keep the existing preference for metadata from an active source when
+    // another retailer still has this product. Historical metadata is fallback.
+    for (const product of knownProducts.values()) if (!products.some(p => p.id === product.id)) products.push(product);
     const aliases = Object.entries(RETAIL_NAME_ALIASES).map(([name, ean]) => [normalizeProductName(name), ean]);
     const deps: EstimateDeps = {
       findProductByCode: async (_db, code) => {
