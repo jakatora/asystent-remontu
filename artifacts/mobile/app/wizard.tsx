@@ -23,7 +23,7 @@ import {
   TextInput,
   Platform,
   KeyboardAvoidingView,
-  Dimensions,
+  useWindowDimensions,
 } from 'react-native';
 import { router, useLocalSearchParams, Stack } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -60,11 +60,6 @@ interface PickOption<T> {
   iconColor: string;
   iconBg: string;
 }
-
-// ─── Screen width for responsive layout ───────────────────────────────────────
-
-const W = Dimensions.get('window').width;
-const CARD_W = (W - 48 - 12) / 2; // 2-col grid (px-5 * 2 + gap)
 
 // ─── Generic pick-one card list ───────────────────────────────────────────────
 
@@ -233,6 +228,8 @@ function SummaryRow({
 // ─── Main wizard screen ────────────────────────────────────────────────────────
 
 export default function WizardScreen() {
+  const { width, fontScale } = useWindowDimensions();
+  const categoryCardWidth = width / fontScale < 360 ? '100%' : (width - 48 - 12) / 2;
   const { jobId: initialJobId } = useLocalSearchParams<{ jobId?: string }>();
   const insets = useSafeAreaInsets();
   const { createProject, generateAndAddShoppingItems } = useApp();
@@ -474,7 +471,7 @@ export default function WizardScreen() {
                         }}
                         activeOpacity={0.8}
                         style={{
-                          width: CARD_W,
+                          width: categoryCardWidth,
                           borderWidth: 2,
                           borderColor: selected ? Colors.primary : Colors.border,
                           backgroundColor: selected ? Colors.primaryBg : Colors.surface,
@@ -500,7 +497,6 @@ export default function WizardScreen() {
                           <Txt
                             w="semibold"
                             style={{ fontSize: 14, color: selected ? Colors.primary : Colors.text }}
-                            numberOfLines={2}
                           >
                             {cat.name}
                           </Txt>
