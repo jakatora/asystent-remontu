@@ -18,16 +18,16 @@ appId: pl.asystentremontu.app
     centerElement: true
     timeout: 30000
 - tapOn: Szukaj dodatkowego materiału w katalogu
-- inputText: '5900089218677'
+- inputText: '5904617578721'
 - hideKeyboard
 - scrollUntilVisible:
     element:
-      text: .*CT ?17.*Transparent.*
+      text: .*777097.*
     direction: DOWN
     centerElement: true
     timeout: 30000
 - tapOn:
-    text: .*CT ?17.*Transparent.*
+    text: .*777097.*
 - scrollUntilVisible:
     element:
       text: Dodaj do porównania
@@ -35,6 +35,29 @@ appId: pl.asystentremontu.app
     centerElement: true
     timeout: 30000
 - tapOn: Dodaj do porównania
+- scrollUntilVisible:
+    element:
+      text: Porównaj sklepy
+    direction: UP
+    centerElement: true
+    timeout: 180000
+- tapOn: Porównaj sklepy
+- scrollUntilVisible:
+    element:
+      text: Szukaj sklepu
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn: Szukaj sklepu
+- inputText: BAT
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      text: Wybierz sklep BAT
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn: Wybierz sklep BAT
 - scrollUntilVisible:
     element:
       text: Kod pocztowy dostawy
@@ -56,24 +79,24 @@ appId: pl.asystentremontu.app
     direction: UP
     centerElement: true
     timeout: 180000
-- takeScreenshot: native-screens/summary-01-5900089218677
+- takeScreenshot: native-screens/summary-01-5904617578721
 - tapOn: Dostawa i szczegóły porównania
 - scrollUntilVisible:
     element:
-      text: (Pokaż|Ukryj) produkty:.*
+      text: '(Pokaż|Ukryj) produkty: BAT.*'
     direction: DOWN
     centerElement: true
     timeout: 60000
 - runFlow:
     when:
-      visible: Pokaż produkty:.*
+      visible: 'Pokaż produkty: BAT.*'
     commands:
     - tapOn:
-        text: Pokaż produkty:.*
+        text: 'Pokaż produkty: BAT.*'
 - scrollUntilVisible:
     element:
       text: 'Zdjęcie produktu: .*'
     direction: DOWN
     centerElement: true
     timeout: 30000
-- takeScreenshot: native-screens/photo-01-5900089218677
+- takeScreenshot: native-screens/photo-01-5904617578721
