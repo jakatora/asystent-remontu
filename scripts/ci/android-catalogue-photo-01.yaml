@@ -38,7 +38,7 @@ appId: pl.asystentremontu.app
 - scrollUntilVisible:
     element:
       text: Porównaj sklepy
-    direction: UP
+    direction: DOWN
     centerElement: true
     timeout: 180000
 - tapOn: Porównaj sklepy
@@ -61,7 +61,7 @@ appId: pl.asystentremontu.app
 - scrollUntilVisible:
     element:
       text: Kod pocztowy dostawy
-    direction: DOWN
+    direction: UP
     centerElement: true
     timeout: 30000
 - tapOn: Kod pocztowy dostawy
