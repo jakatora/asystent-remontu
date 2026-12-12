@@ -211,7 +211,7 @@ test('all 103 product needs survive a large renovation with 12 stores and bounde
   assert.ok(purchased.every(line=>line.packages.reduce((n,p)=>n+p.count*p.packageSize,0)===5));
 });
 
-test('alternate-seller expansion retains cheaper mixed sizes for the other products in a large basket',async()=>{
+test('large carts with few choices retain exact mixed-size and alternate-seller comparisons',async()=>{
   const input=await manyProducts(21,3);
   for(const [index,line] of input.lines.entries()){
     assert.ok(line.resolved);
@@ -237,7 +237,7 @@ test('alternate-seller expansion retains cheaper mixed sizes for the other produ
       const outcome=await known(order,postcode);assert.ok('quote'in outcome);
       outcome.quote.costGrosze=order.store==='A'?1500:order.store==='B'?5000:order.store==='C'?1000:0;return outcome;
     });
-    assert.equal(result.searchLimited,true);assert.ok(calls<=80);
+    assert.ok(!result.searchLimited);assert.ok(calls<=80);
     assert.equal(result.best!.totalGrosze,rejectMixed?17545:17363);
     assert.deepEqual(result.best!.stores.map(order=>order.store),['A','C','D']);
     const purchased=result.best!.stores.flatMap(order=>order.lines);
@@ -326,7 +326,7 @@ test('native SKU cap replans a large basket, keeps mandatory goods at the same s
     const paint=order.lines.find(line=>line.product.id==='product-0');
     return order.store==='S00'&&paint&&paint.packages[0].count>2?{reason:'insufficient_stock',stockLimits:[checkoutLimit(order)]}:known(order,postcode);
   });
-  assert.ok(result.best);assert.equal(result.searchLimited,true);assert.ok(calls.length<=80);
+  assert.ok(result.best);assert.ok(!result.searchLimited);assert.ok(calls.length<=80);
   const paint=result.best.stores.flatMap(s=>s.lines).filter(l=>l.product.id==='product-0').flatMap(l=>l.packages);
   assert.deepEqual(paint.map(p=>[p.store,p.count]).sort(),[['S00',2],['S01',2]]);
   assert.equal(result.best.stores.find(s=>s.store==='S00')!.lines.length,21);

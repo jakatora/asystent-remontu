@@ -14,6 +14,9 @@ import {recombineQuotedOrders} from './quoted-order-combinations';
 import {rebuildDeliveryAllocation,type PreferredDeliveryPlan} from './preferred-delivery-plan';
 
 const MAX_CANDIDATES = 4096, MAX_STORE_BASKETS = 80, MAX_PROPOSED = 256;
+// Forced one-seller lines do not multiply allocations. Keep the former
+// 20-product search's aggregate line budget while allowing larger simple carts.
+const MAX_ALLOCATION_LINES = MAX_CANDIDATES * 20;
 const signature = (order: DeliveredStoreBasket) => order.lines.flatMap(line => line.packages.map(pack => `${pack.offerId}:${pack.count}:${pack.unitPriceGrosze}:${pack.packageSize}:${JSON.stringify(pack.cutRoll??null)}`)).sort().join('|');
 const removable = (pack:PackagePlanEntry) => pack.count-(pack.purchaseMultiple??1)>=(pack.minimumPackages??1) ? (pack.purchaseMultiple??1) : pack.count;
 
@@ -157,7 +160,7 @@ async function compareAutomaticDeliveryOnce(
   const tooLarge = () => { result.status = 'limit_exceeded'; return result; };
   const activeStores = [...new Set(groups.flatMap(group=>group.offers.filter(offer=>isComparableOffer(offer,now.getTime())).map(offer=>offer.store)))].sort();
   if (groups.length > DELIVERY_LIMITS.products || activeStores.length > DELIVERY_LIMITS.stores) return tooLarge();
-  if (groups.length > 20 || activeStores.length > 10) return compareSelectedBaskets(groups, activeStores, result, settings, quoteBasket, now,preferredPlan);
+  if (activeStores.length > 10) return compareSelectedBaskets(groups, activeStores, result, settings, quoteBasket, now,preferredPlan);
   if(groups.some(group=>group.cutRoll))return compareSelectedBaskets(groups,activeStores,result,settings,quoteBasket,now,preferredPlan);
   const choices: PackagePlanEntry[][][] = [];
   let candidateCount = 1;
@@ -168,7 +171,7 @@ async function compareAutomaticDeliveryOnce(
     if(group.requiredBySize||sizes.some(size=>size!==sizes[0])){
       const mixed=mixedPackagePlans(group.totalQuantity,offers.flatMap(offer=>buildPackageVariants([offer],group.product)),group.requiredBySize);
       candidateCount*=mixed.plans.length;
-      if(mixed.limited||candidateCount>MAX_CANDIDATES)return compareSelectedBaskets(groups,activeStores,result,settings,quoteBasket,now,preferredPlan);
+      if(mixed.limited||candidateCount>MAX_CANDIDATES||candidateCount*groups.length>MAX_ALLOCATION_LINES)return compareSelectedBaskets(groups,activeStores,result,settings,quoteBasket,now,preferredPlan);
       if(!mixed.plans.length)return tooLarge();
       choices.push(mixed.plans.map(plan=>plan.packages));continue;
     }
@@ -201,7 +204,7 @@ async function compareAutomaticDeliveryOnce(
     visit(0, count, []);
     candidateCount *= variants.length;
     if (!variants.length) return tooLarge();
-    if (candidateCount > MAX_CANDIDATES) return compareSelectedBaskets(groups, activeStores, result, settings, quoteBasket, now,preferredPlan);
+    if (candidateCount > MAX_CANDIDATES || candidateCount * groups.length > MAX_ALLOCATION_LINES) return compareSelectedBaskets(groups, activeStores, result, settings, quoteBasket, now,preferredPlan);
     choices.push(variants);
   }
   const candidates: DeliveredStoreBasket[][] = [], unique = new Map<string, DeliveredStoreBasket>();
