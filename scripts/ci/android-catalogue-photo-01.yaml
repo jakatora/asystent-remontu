@@ -38,7 +38,7 @@ appId: pl.asystentremontu.app
 - extendedWaitUntil:
     visible: "Nie udało się potwierdzić nowej ceny.*"
     timeout: 90000
-- takeScreenshot: native-screens/sewera-branch-unavailable
+- takeScreenshot: native-screens/known-product-unavailable
 - scrollUntilVisible:
     element:
       text: "Dodaj do porównania"
@@ -80,7 +80,7 @@ appId: pl.asystentremontu.app
 - extendedWaitUntil:
     visible: "Potwierdzone oferty: 1.*"
     timeout: 90000
-- takeScreenshot: native-screens/sewera-branch-available
+- takeScreenshot: native-screens/known-product-available
 - scrollUntilVisible:
     element:
       text: "Dodaj do porównania"
@@ -103,7 +103,7 @@ appId: pl.asystentremontu.app
     direction: UP
     centerElement: true
     timeout: 180000
-- takeScreenshot: native-screens/sewera-branch-summary
+- takeScreenshot: native-screens/known-product-summary
 - tapOn: Dostawa i szczegóły porównania
 - scrollUntilVisible:
     element:
@@ -111,4 +111,12 @@ appId: pl.asystentremontu.app
     direction: DOWN
     centerElement: true
     timeout: 180000
-- takeScreenshot: native-screens/sewera-branch-missing-item
+- takeScreenshot: native-screens/known-product-missing-item
+- scrollUntilVisible:
+    element:
+      text: "Brak dostępnej oferty"
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- assertNotVisible: Nie znaleziono produktu w katalogu
+- takeScreenshot: native-screens/known-product-no-offer
