@@ -1,0 +1,128 @@
+appId: pl.asystentremontu.app
+---
+- openLink: remont://renovation-basket
+- extendedWaitUntil:
+    visible: Kup razem do całego remontu
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      text: Dodaj produkt do koszyka
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn: Dodaj produkt do koszyka
+- scrollUntilVisible:
+    element:
+      text: Szukaj dodatkowego materiału w katalogu
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn: Szukaj dodatkowego materiału w katalogu
+- inputText: '5901602190951'
+- hideKeyboard: null
+- scrollUntilVisible:
+    element:
+      text: .*777215.*
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn:
+    text: .*777215.*
+- takeScreenshot: native-screens/86-abud-selected-777215
+- scrollUntilVisible:
+    element:
+      text: Dodaj do porównania
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn: Dodaj do porównania
+- scrollUntilVisible:
+    element:
+      text: Dodaj produkt do koszyka
+    direction: UP
+    centerElement: true
+    timeout: 30000
+- tapOn: Dodaj produkt do koszyka
+- scrollUntilVisible:
+    element:
+      text: Szukaj dodatkowego materiału w katalogu
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn: Szukaj dodatkowego materiału w katalogu
+- inputText: '5904617579735'
+- hideKeyboard: null
+- scrollUntilVisible:
+    element:
+      text: .*777096.*
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn:
+    text: .*777096.*
+- takeScreenshot: native-screens/87-abud-selected-777096
+- scrollUntilVisible:
+    element:
+      text: Dodaj do porównania
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn: Dodaj do porównania
+- scrollUntilVisible:
+    element:
+      text: Dodaj produkt do koszyka
+    direction: UP
+    centerElement: true
+    timeout: 30000
+- tapOn: Dodaj produkt do koszyka
+- scrollUntilVisible:
+    element:
+      text: Szukaj dodatkowego materiału w katalogu
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn: Szukaj dodatkowego materiału w katalogu
+- inputText: '5904617579759'
+- hideKeyboard: null
+- scrollUntilVisible:
+    element:
+      text: .*777099.*
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn:
+    text: .*777099.*
+- takeScreenshot: native-screens/88-abud-selected-777099
+- scrollUntilVisible:
+    element:
+      text: Dodaj do porównania
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn: Dodaj do porównania
+- scrollUntilVisible:
+    element:
+      text: Kod pocztowy dostawy
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn: Kod pocztowy dostawy
+- inputText: '00001'
+- hideKeyboard: null
+- scrollUntilVisible:
+    element:
+      text: 'Materiały: 1.?098,50.zł.*dostawa 0,00.zł'
+    direction: UP
+    centerElement: true
+    timeout: 180000
+- assertVisible: ABUD
+- assertVisible: Z dostawą do 00-001.*
+- takeScreenshot: native-screens/90-abud-restored-delivered-total
+- tapOn: Dostawa i szczegóły porównania
+- scrollUntilVisible:
+    element:
+      text: ABUD · 1.?098,50.zł
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- takeScreenshot: native-screens/91-abud-restored-delivery
