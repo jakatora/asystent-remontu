@@ -40,3 +40,9 @@ RealHTTP23:51:47UTC potwierdził139zł/25m i29.90zł/5m zBAT. Dwa pomieszczenia1
 ZdjęcieNorgips dociera do zamrożonegoAPK20 zAPI; wszystkie pozostałe pola odpowiedzi dla tej pozycji identyczne zodczytem przedwdrożeniem. Livecoverage2026-12-11T23:52:01.963Z: 223/260referencji zpotwierdzonąceną,37bezoferty,63sklepy,247wiersze produktówAPI. Wzrost221→223; katalogłącznie400źródeł.
 
 NativeQA dokładnegoAPK20 wysłany doGitHub48901351431; przy zapisie statusin_progress. Obejrzane zdjęciaźródłowe nie są jeszcze dowodemwyglądu tych3pozycji w aplikacji. Artefakt android-1.3.0-20-short-roll-photos,3przebiegi i3powitania. Wynik należy sprawdzić oddzielnie.
+
+## Końcowa kontrola natywna
+
+GitHub48901351431 SUCCESS6/6; dokładnyAPK20 na emulatorzeAndroid36/16KB. Obejrzano trzy rzeczywiste screeny1080×2400. Zdjęcia obu przewodów iłącznika są poprawne, czytelne i niezasłonięte. Domyślne porównanie wybrało tańsze ceny materiałówABUD121.70zł/25m i29.70zł/5m; BAT139/29.90zł potwierdzono odrębnie przez produkcyjneAPI. Norgips89.99zł/100sztuk zHIPPER. DostawaABUD/HIPPER wyraźnie niepotwierdzona, bez pozornej pełnej kwoty. Archiwum3369905B/SHA752fa365ad463357636db337e19436ec605f9f531ab0c3368fd5939b0052d761.
+
+ABUD odpowiedział świeżymi cenami dwóch rolek23:51UTC, jednak dalsze odczyty i pełny transport znowu zawiodły. Nie ogłaszać naprawy tej integracji. Trzy dodatkowe dokładne kody nadal niepotwierdzone. HistoriaBAT ma kolejne realne odczyty: delta0zł dla każdego produktu, poprzedni odczyt tego samego sklepu iopakowania. Brak ręcznego wstrzykiwania historii.
