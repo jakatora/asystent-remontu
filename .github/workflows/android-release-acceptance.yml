@@ -17,14 +17,16 @@ jobs:
       CI: '1'
       MAESTRO_CLI_NO_ANALYTICS: 'true'
       MAESTRO_VERSION: '2.12.0'
-      REMONT_NATIVE_APK_URL: https://expo.dev/artifacts/eas/EyqXV0QAciEyJ90rHfAf7FHXwqjZpgGjyybzMUJ3Tg0.apk
-      REMONT_NATIVE_APK_SHA256: 1b0caba936522a0068ae753f662493ca2635df023948451c8abe0a53cf97be08
+      REMONT_NATIVE_APK_URL: https://api.github.com/repos/jakatora/asystent-remontu/releases/assets/868900294
+      REMONT_NATIVE_APK_SHA256: 8930a8bb5139f36f24fee01d396224aacf9ff97b101cea0fcc3eb56e72860bf3
       REMONT_ANDROID_IMAGE: system-images;android-36;google_apis_ps16k;x86_64
       REMONT_EXPECTED_PAGE_SIZE: '16384'
       REMONT_TEST_MANAGED_PHOTO: '1'
       REMONT_TEST_BACKUP_SHARE: '1'
       REMONT_TEST_HOUSE_BACKUP: '1'
       REMONT_TEST_PANEL_ONLY: '0'
+      REMONT_TEST_CURRENT_CLOCK: '1'
+      REMONT_TEST_EMPTY_BUDGET: '1'
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -51,26 +53,42 @@ jobs:
           echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
           "$ANDROID_HOME/platform-tools/adb" version
       - name: Run existing signed APK acceptance without rebuilding it
-        timeout-minutes: 25
+        timeout-minutes: 35
         env:
           CM_BUILD_DIR: ${{ github.workspace }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           "$RUNNER_TEMP/qa-python/bin/python" - <<'PY'
           import os, pathlib, subprocess, yaml, json
           root=pathlib.Path.cwd()
           # Keep the application binary and the established Codemagic tests identical.
-          subprocess.run(['git','diff','--exit-code','159ef14b0aedb53dceded187be5f170d298331d2','HEAD','--','artifacts','lib','package.json','pnpm-lock.yaml'],check=True)
+          subprocess.run(['git','diff','--exit-code','8a2987627cf243835c3112dbc21686026b09138d','HEAD','--','artifacts','lib','package.json','pnpm-lock.yaml'],check=True)
           workflow=yaml.safe_load((root/'codemagic.yaml').read_text())['workflows']['android-release-smoke']
-          (root/'android-source-proof.json').write_text(json.dumps({'applicationSourceCommit':'159ef14b0aedb53dceded187be5f170d298331d2','qaCommit':os.environ['GITHUB_SHA'],'version':'1.3.0','versionCode':15,'apkSha256':os.environ['REMONT_NATIVE_APK_SHA256']}))
+          (root/'android-source-proof.json').write_text(json.dumps({'applicationSourceCommit':'8a2987627cf243835c3112dbc21686026b09138d','qaCommit':os.environ['GITHUB_SHA'],'version':'1.3.0','versionCode':24,'apkSha256':os.environ['REMONT_NATIVE_APK_SHA256']}))
           for step in workflow['scripts']:
               print('::group::'+step['name'],flush=True)
-              subprocess.run(['bash','-e','-o','pipefail','-c',step['script']],check=True,timeout=1200)
+              script=step['script']
+              if step['name']=='Verify the exact signed release APK':
+                  original='curl -fsL --proto \'=https\' --proto-redir \'=https\' --retry 2 "$apk_url" -o android-qa.apk'
+                  assert script.count(original)==1
+                  authenticated='curl -fsL --proto \'=https\' --proto-redir \'=https\' --retry 2 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream" "$apk_url" -o android-qa.apk'
+                  script=script.replace(original,authenticated)
+              if step['name']=='Boot a disposable rootable Android 15 emulator':
+                  assert script.count('adb install android-qa.apk')==1
+                  script=script.replace('adb install android-qa.apk','bash scripts/ci/android-system-ui-baseline.sh\nadb install android-qa.apk')
+              if 'seed-android-smoke.py' in script:
+                  assert script.count('adb root\n')==1
+                  script=script.replace('adb root\n',(root/'scripts/ci/android-root-reconnect.sh').read_text()+'\n')
+              if step['name']=='Native release project, real quotes and screenshots':
+                  assert script.count('exit "$smoke_status"')==1
+                  script=script.replace('exit "$smoke_status"','bash scripts/ci/run-android-retail-acceptance.sh || smoke_status=$?\nexit "$smoke_status"')
+              subprocess.run(['bash','-e','-o','pipefail','-c',script],check=True,timeout=1800)
               print('::endgroup::',flush=True)
           PY
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: android-1.3.0-15-native-acceptance
+          name: android-1.3.0-24-native-acceptance
           retention-days: 30
           include-hidden-files: true
           path: |
