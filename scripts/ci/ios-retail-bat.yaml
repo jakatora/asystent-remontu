@@ -35,6 +35,20 @@ appId: app.replit.remontasystent
     direction: DOWN
     timeout: 30000
 - tapOn: Dodaj do porównania
+# BAT is the retailer under test, not necessarily the cheapest material offer.
+# Select it explicitly through the normal store comparison controls.
+- scrollUntilVisible:
+    element:
+      text: Porównaj sklepy
+    direction: DOWN
+    timeout: 180000
+- tapOn: Porównaj sklepy
+- scrollUntilVisible:
+    element:
+      text: Wybierz sklep BAT
+    direction: DOWN
+    timeout: 30000
+- tapOn: Wybierz sklep BAT
 - scrollUntilVisible:
     element:
       text: 'Ceny produktów są dostępne. Do pełnej kwoty potrzebna jest potwierdzona dostawa.'
