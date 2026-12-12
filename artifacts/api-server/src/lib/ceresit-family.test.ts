@@ -20,9 +20,15 @@ function request(key:string,quantity=6,patch:Record<string,unknown>={}){
 }
 async function withServer(run:(url:string,calls:string[],unexpected:string[])=>Promise<void>,unavailable=false){
   const calls:string[]=[],unexpected:string[]=[];
-  const service=createRemontService({background:false,initialObservations:[],fetchImpl:async input=>{
+  const service=createRemontService({background:false,initialObservations:[],fetchImpl:async(input,init)=>{
     const url=String(input),source=CERESIT_PRIMER_SOURCES.find(s=>s.url===url);calls.push(url);
     if(source){const fixture=fixtures.find(f=>f.sourceId===source.id)!;return new Response(unavailable?fixture.html.replaceAll('https://schema.org/InStock','https://schema.org/OutOfStock'):fixture.html,{headers:{'content-type':'text/html'}});}
+    // The unavailable Sewera alternative now selects its reviewed branch
+    // before reading a card; refusal must still contribute no usable price.
+    if(url==='https://sklep.sewera.pl/ajax/ax_execute.php?operation=setDepartment'){
+      assert.equal(init?.method,'POST');assert.equal(String(init?.body),'model=department&department=4');
+      return new Response('unavailable',{status:503});
+    }
     // Alternative reviewed retailers are deliberately unavailable in this replay.
     // Their failed requests cannot supply a price or a free delivery.
     if(!unavailableUrls.includes(url))unexpected.push(url);

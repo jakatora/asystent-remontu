@@ -15,7 +15,13 @@ const sources = [SEWERA_PRIMER_SOURCES[0], RETAIL_SOURCES.find(s => s.id === 'se
 type RecordRow = (typeof fixture.records)[number];
 const responses: Record<string, string> = fixture.responses;
 function replay(context: string, mutate?: (html: string, record: RecordRow) => string) {
-  const pending = fixture.records.filter(r => r.context === context);
+  // Price refresh uses the same recorded selected branch as checkout. Replay
+  // only its actual selection and primary card, without cart mutations.
+  const branchRead=context==='read:'+sources[0].id;
+  const pending = fixture.records.filter(r => branchRead
+    ? r.context==='quote:single'&&(r.path==='/ajax/ax_execute.php?operation=setDepartment'||r.method==='GET'&&r.path===new URL(sources[0].url).pathname)
+    : r.context === context);
+  if(branchRead)assert.equal(pending.length,2);
   assert.ok(pending.length);
   const fetcher: typeof fetch = async (input, init) => {
     const url = new URL(String(input)), method = init?.method ?? 'GET', body = init?.body ? String(init.body) : null;

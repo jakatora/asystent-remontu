@@ -27,7 +27,7 @@ import {readMlazienkaProduct} from './mlazienka';
 import { createHash } from 'node:crypto';
 import { normalizeProductName } from '@workspace/db/repositories';
 import { parsePriceToGrosze } from '@workspace/price-collector';
-import { readRetailMicrodata, htmlText } from './retail-microdata';
+import { readRetailMicrodata, htmlText, htmlElements, cleanHtml } from './retail-microdata';
 import { AnonymousShop } from './retailer-http';
 import { confirmShopifyProduct } from './shopify-product';
 import { confirmRetailIdentity } from './retail-identity';
@@ -51,7 +51,7 @@ import { inspectFolnetProduct } from './folnet-product';
 import { inspectKronosferaProduct } from './kronosfera-product';
 import { readSkyshopProduct, confirmSkyshopBasket, reviewedSkyshopSource, skyshopEvidenceHash, MATBUD_ORIGIN } from './skyshop-product';
 import type { PriceVerification } from '../../../../lib/pricing-service/src/types';
-import { confirmRetailSkuProduct, isReviewedSkuSource, retailSkuCode, type RetailSkuIdentity } from './retail-sku';
+import { confirmRetailSkuProduct, isReviewedSkuSource, isReviewedSeweraDispatchSource, retailSkuCode, type RetailSkuIdentity } from './retail-sku';
 
 export interface RetailSource {
   id: string;
@@ -280,6 +280,21 @@ export async function readRetailSource(source: RetailSource, fetchImpl: typeof f
   confirmDecowantSource(source);
   confirmKnaufFinishSource(source);
   if (source.disabledReason) throw Error(source.disabledReason);
+  // The unselected shop can show aggregate availability while the reviewed
+  // dispatch branch has none. Read the same isolated branch used by checkout;
+  // never fall back to the aggregate card after a failed branch selection.
+  // source: https://sklep.sewera.pl/wieszak-es-6075-prosty-rigips-p13734
+  if(source.store==='Sewera'&&source.dispatchDepartment){
+    if(!isReviewedSeweraDispatchSource(source))throw Error('dispatch_department_not_confirmed');
+    const department=source.dispatchDepartment;
+    const client=new AnonymousShop('https://sklep.sewera.pl',fetchImpl,AbortSignal.timeout(15000),8);
+    const selected=await client.text('/ajax/ax_execute.php?operation=setDepartment',{model:'department',department:department.id});
+    if(selected.trim()!==department.id)throw Error('dispatch_department_not_confirmed');
+    const html=await client.text(source.url);
+    const labels=htmlElements(cleanHtml(html),attributes=>attributes.class?.split(/\s+/).includes('b2cCSS-select-dept')??false);
+    if(labels.length!==1||htmlText(labels[0])!==department.name)throw Error('dispatch_department_not_confirmed');
+    return parseRetailPage(html,source,new Date());
+  }
   if((source.format==='idosell'||source.format==='buduj24'&&source.store==='Buduj24')&&quoteRelayEnabled(source.store)){
     const originalFetch=fetchImpl,deadline=AbortSignal.timeout(20000);
     fetchImpl=(input,init)=>originalFetch(input,{...init,signal:AbortSignal.any([deadline,...(init?.signal?[init.signal]:[])])});
