@@ -9,6 +9,10 @@ import { purchaseSummary, type PurchaseSnapshot } from '@/features/pricing/purch
 
 /** Uses the same verified totals and expiry guards as the detailed comparison. */
 export function PurchaseOverview({snapshot, includesTools=false, omissions=0, onDetails}: {snapshot:PurchaseSnapshot|null; includesTools?:boolean; omissions?:number; onDetails?:()=>void}) {
+  "use no memo";
+  // The current compiler hoists Date.now() across snapshots. Keep the clock
+  // live between interval ticks; removal requires the compiler regression test.
+  // source: https://react.dev/reference/react-compiler/directives/use-no-memo
   const {language}=useLanguage(), pl=language==='pl';
   const [now,setNow]=useState(Date.now);
   useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),15000);return()=>clearInterval(timer);},[]);

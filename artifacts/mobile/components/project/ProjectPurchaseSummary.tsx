@@ -9,6 +9,10 @@ import { formatGrosze } from '@/features/pricing';
 import { purchaseSummary, type PurchaseSnapshot } from '@/features/pricing/purchaseSummary';
 
 export function ProjectPurchaseSummary({ snapshot, onCompare }: { snapshot: PurchaseSnapshot | null; onCompare: () => void }) {
+  "use no memo";
+  // A new quote must be checked against the render time before effects run.
+  // Keep this local opt-out until the compiler regression test passes without it.
+  // source: https://react.dev/reference/react-compiler/directives/use-no-memo
   const { language } = useLanguage(), pl = language === 'pl';
   const [now, setNow] = useState(Date.now);
   useEffect(() => { setNow(Date.now()); const timer = setInterval(() => setNow(Date.now()), 15_000); return () => clearInterval(timer); }, [snapshot]);

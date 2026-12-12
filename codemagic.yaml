@@ -310,6 +310,8 @@ workflows:
       - native-wizard-ux.xml
       - native-panel-smoke.xml
       - native-retail-*.xml
+      - native-clock-welcome.xml
+      - native-current-clock.xml
       - native-photo-smoke.xml
       - native-backup-share.xml
       - native-backup-share-verification.json
@@ -427,10 +429,18 @@ workflows:
           fi
           maestro test --format junit --output android-wizard-ux.xml scripts/ci/android-wizard-ux.yaml || smoke_status=$?
           maestro test --format junit --output android-panel-smoke.xml scripts/ci/android-panel-smoke.yaml || smoke_status=$?
+          if [ "${REMONT_TEST_CURRENT_CLOCK:-0}" = "1" ]; then
+            test "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = "1"
+            adb shell pm clear pl.asystentremontu.app
+            maestro test --format junit --output android-clock-welcome.xml scripts/ci/android-native/01-welcome.yaml
+            maestro test --format junit --output android-current-clock.xml scripts/ci/android-current-clock.yaml || smoke_status=$?
+          fi
           exit "$smoke_status"
     artifacts:
       - native-screens/*.png
       - android-native-smoke.xml
+      - android-clock-welcome.xml
+      - android-current-clock.xml
       - android-wizard-ux.xml
       - android-panel-smoke.xml
       - android-photo-smoke.xml
