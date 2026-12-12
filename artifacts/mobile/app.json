@@ -39,6 +39,8 @@
         "android.permission.CAMERA"
       ],
       "blockedPermissions": [
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT",
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.ACCESS_BACKGROUND_LOCATION",
@@ -62,6 +64,7 @@
       "favicon": "./assets/images/icon.png"
     },
     "plugins": [
+      "./plugins/with-android-release-optimization.cjs",
       [
         "expo-router",
         {
