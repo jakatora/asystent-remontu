@@ -136,10 +136,18 @@ appId: pl.asystentremontu.app
 - eraseText
 - inputText: '100.25'
 - hideKeyboard
+# Android accessibility may expose only the clipped bottom edge of this button.
+# Center the control before tapping; keep save and cold-start persistence assertions.
 - scrollUntilVisible:
     element: Zapisz ustawienia
     direction: DOWN
+    centerElement: true
+- takeScreenshot: native-screens/24b-panel-settings-before-save
 - tapOn: Zapisz ustawienia
+- scrollUntilVisible:
+    element: Zapisano zmiany.
+    direction: DOWN
+    centerElement: true
 - extendedWaitUntil:
     visible: Zapisano zmiany.
     timeout: 10000

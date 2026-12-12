@@ -1,8 +1,8 @@
-name: Android layout acceptance on the signed release
+name: Android large text save and layout recheck
 permissions:
   contents: read
 concurrency:
-  group: remont-android26-layout-acceptance
+  group: remont-android26-large-text-recheck
   cancel-in-progress: false
 jobs:
   signed-apk:
@@ -14,11 +14,10 @@ jobs:
     - name: Fetch the private draft APK and verify its digest
       env:
         GH_TOKEN: ${{ github.token }}
-      run: "set -euo pipefail\ncurl --fail-with-body --silent --show-error --location\
-        \ \\\n  --proto '=https' --proto-redir '=https' --retry 2 \\\n  -H \"Authorization:\
-        \ Bearer $GH_TOKEN\" \\\n  -H \"Accept: application/octet-stream\" \\\n  https://api.github.com/repos/jakatora/asystent-remontu/releases/assets/869020885\
-        \ \\\n  -o android-qa.apk\nprintf '%s  android-qa.apk\\n' 'e913a7dfbe459032f3f11d393226122a67fe7ef29e42433a329a8edfc1cba0e7'\
-        \ | sha256sum -c -\n"
+      run: "set -euo pipefail\ncurl --fail-with-body --silent --show-error --location \\\n  --proto '=https' --proto-redir\
+        \ '=https' --retry 2 \\\n  -H \"Authorization: Bearer $GH_TOKEN\" \\\n  -H \"Accept: application/octet-stream\" \\\
+        \n  https://api.github.com/repos/jakatora/asystent-remontu/releases/assets/869020885 \\\n  -o android-qa.apk\nprintf\
+        \ '%s  android-qa.apk\\n' 'e913a7dfbe459032f3f11d393226122a67fe7ef29e42433a329a8edfc1cba0e7' | sha256sum -c -\n"
     - uses: actions/upload-artifact@v7.0.2
       with:
         name: android26-signed-apk
@@ -82,8 +81,7 @@ jobs:
 
         echo "$RUNNER_TEMP/qa-python/bin" >> "$GITHUB_PATH"
 
-        timeout 600s "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "emulator"
-        "platform-tools"
+        timeout 600s "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "emulator" "platform-tools"
 
         echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
 
@@ -96,32 +94,23 @@ jobs:
       timeout-minutes: 25
       env:
         CM_BUILD_DIR: ${{ github.workspace }}
-      run: "\"$RUNNER_TEMP/qa-python/bin/python\" - <<'PY'\nimport os, pathlib, subprocess,\
-        \ yaml, json\nroot=pathlib.Path.cwd()\nsource='e05c3f9b4ece8fa8b227df8613d24d682af6e156'\n\
-        subprocess.run(['git','diff','--exit-code',source,'HEAD','--','artifacts','lib','package.json','pnpm-lock.yaml','codemagic.yaml'],check=True)\n\
-        workflow=yaml.safe_load((root/'codemagic.yaml').read_text())['workflows']['android-release-smoke']\n\
-        (root/'android-source-proof.json').write_text(json.dumps({'applicationSourceCommit':source,'qaCommit':os.environ['GITHUB_SHA'],'versionCode':26,'apkSha256':os.environ['REMONT_NATIVE_APK_SHA256'],'profile':os.environ['REMONT_LAYOUT_PROFILE'],'physicalDevice':False,'fullReleaseSuite':False}))\n\
-        for step in workflow['scripts']:\n    print('::group::'+step['name'],flush=True)\n\
-        \    script=step['script']\n    if step['name']=='Verify the exact signed\
-        \ release APK':\n        original='curl -fsL --proto \\'=https\\' --proto-redir\
-        \ \\'=https\\' --retry 2 \"$apk_url\" -o android-qa.apk'\n        assert script.count(original)==1\n\
-        \        script=script.replace(original,'cp verified-input/android-qa.apk\
-        \ android-qa.apk')\n    if step['name']=='Boot a disposable rootable Android\
-        \ 15 emulator':\n        script=script.replace('-skin 1080x2400','-skin '+os.environ['REMONT_LAYOUT_SIZE'])\n\
-        \        if os.environ['REMONT_LAYOUT_PROFILE']=='tablet-portrait':\n    \
-        \        script=script.replace('--device pixel_6','--device pixel_c')\n  \
-        \      assert script.count('adb install android-qa.apk')==1\n        setup='\\\
-        n'.join(['test \"$(adb shell getprop ro.kernel.qemu | tr -d \\'\\\\r\\')\"\
-        \ = \"1\"','adb shell wm size \"$REMONT_LAYOUT_SIZE\"','adb shell wm density\
-        \ \"$REMONT_LAYOUT_DENSITY\"','adb shell settings put system font_scale \"\
-        $REMONT_LAYOUT_FONT\"','bash scripts/ci/android-system-ui-baseline.sh','adb\
-        \ install android-qa.apk'])\n        script=script.replace('adb install android-qa.apk',setup)\n\
-        \        assert script.count('adb root\\n')==1\n        script=script.replace('adb\
-        \ root\\n',(root/'scripts/ci/android-root-reconnect.sh').read_text()+'\\n')\n\
-        \    if step['name']=='Native release project, real quotes and screenshots':\n\
-        \        script=(root/'scripts/ci/run-android-layout-acceptance.sh').read_text()\n\
-        \    subprocess.run(['bash','-e','-o','pipefail','-c',script],check=True,timeout=1400)\n\
-        \    print('::endgroup::',flush=True)\nPY\n"
+      run: "\"$RUNNER_TEMP/qa-python/bin/python\" - <<'PY'\nimport os, pathlib, subprocess, yaml, json\nroot=pathlib.Path.cwd()\n\
+        source='e05c3f9b4ece8fa8b227df8613d24d682af6e156'\nsubprocess.run(['git','diff','--exit-code',source,'HEAD','--','artifacts','lib','package.json','pnpm-lock.yaml','codemagic.yaml'],check=True)\n\
+        workflow=yaml.safe_load((root/'codemagic.yaml').read_text())['workflows']['android-release-smoke']\n(root/'android-source-proof.json').write_text(json.dumps({'applicationSourceCommit':source,'qaCommit':os.environ['GITHUB_SHA'],'versionCode':26,'apkSha256':os.environ['REMONT_NATIVE_APK_SHA256'],'profile':os.environ['REMONT_LAYOUT_PROFILE'],'physicalDevice':False,'fullReleaseSuite':False}))\n\
+        for step in workflow['scripts']:\n    print('::group::'+step['name'],flush=True)\n    script=step['script']\n    if\
+        \ step['name']=='Verify the exact signed release APK':\n        original='curl -fsL --proto \\'=https\\' --proto-redir\
+        \ \\'=https\\' --retry 2 \"$apk_url\" -o android-qa.apk'\n        assert script.count(original)==1\n        script=script.replace(original,'cp\
+        \ verified-input/android-qa.apk android-qa.apk')\n    if step['name']=='Boot a disposable rootable Android 15 emulator':\n\
+        \        script=script.replace('-skin 1080x2400','-skin '+os.environ['REMONT_LAYOUT_SIZE'])\n        if os.environ['REMONT_LAYOUT_PROFILE']=='tablet-portrait':\n\
+        \            script=script.replace('--device pixel_6','--device pixel_c')\n        assert script.count('adb install\
+        \ android-qa.apk')==1\n        setup='\\n'.join(['test \"$(adb shell getprop ro.kernel.qemu | tr -d \\'\\\\r\\')\"\
+        \ = \"1\"','adb shell wm size \"$REMONT_LAYOUT_SIZE\"','adb shell wm density \"$REMONT_LAYOUT_DENSITY\"','adb shell\
+        \ settings put system font_scale \"$REMONT_LAYOUT_FONT\"','bash scripts/ci/android-system-ui-baseline.sh','adb install\
+        \ android-qa.apk'])\n        script=script.replace('adb install android-qa.apk',setup)\n        assert script.count('adb\
+        \ root\\n')==1\n        script=script.replace('adb root\\n',(root/'scripts/ci/android-root-reconnect.sh').read_text()+'\\\
+        n')\n    if step['name']=='Native release project, real quotes and screenshots':\n        script=(root/'scripts/ci/run-android-layout-acceptance.sh').read_text()\n\
+        \    subprocess.run(['bash','-e','-o','pipefail','-c',script],check=True,timeout=1400)\n    print('::endgroup::',flush=True)\n\
+        PY\n"
     - uses: actions/upload-artifact@v7.0.2
       if: always()
       with:
@@ -152,9 +141,5 @@ jobs:
           font: '1.5'
           size: 1080x2400
           density: '420'
-        - profile: tablet-portrait
-          font: '1.0'
-          size: 1600x2560
-          density: '320'
 'on':
   workflow_dispatch: null
