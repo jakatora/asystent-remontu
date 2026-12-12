@@ -22,12 +22,12 @@ appId: pl.asystentremontu.app
 - hideKeyboard
 - scrollUntilVisible:
     element:
-      text: .*CT17.*Transparent.*
+      text: .*CT ?17.*Transparent.*
     direction: DOWN
     centerElement: true
     timeout: 30000
 - tapOn:
-    text: .*CT17.*Transparent.*
+    text: .*CT ?17.*Transparent.*
 - scrollUntilVisible:
     element:
       text: Dodaj do porównania
