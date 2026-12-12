@@ -31,3 +31,11 @@ Money Path Review: zmiana dotyczy prezentacji wartości, bez płatności, zwrot�
 webhooków, dostępu do kont i obliczania należności. Nieprawidłowa wartość nie
 może wyglądać jak darmowy zakup. Testy importują produkcyjne funkcje. Do zamknięcia
 pozostaje nowy natywny build i obejrzenie tekstów, zakresów cen i kart referencyjnych.
+
+Do osobnego odbioru przygotowano Android23/iOS22. Scenariusz tworzenia projektu
+sprawdzi polski format kosztu, zakresu kosztorysu i stawek jednostkowych oraz
+zapisze ekrany47–50. Suma kosztorysu ma etykietę nad kwotą, żeby zakres cen
+nie konkurował z nią o szerokość. Wiersze cen materiałów i robocizny mają
+ograniczoną szerokość kolumn i mogą się zawijać. Te układy wymagają obejrzenia.
+Numery buildów21/20i22/21 oraz ich źródła pozostają niezmienione.
+Angielski formatter pozostaje testowany jednostkowo; w UI dostępny jest tylkoPL.

@@ -35,6 +35,41 @@ appId: pl.asystentremontu.app
     visible: '.*Gdzie najtaniej'
     timeout: 60000
 - takeScreenshot: native-screens/17-wizard-saved-project
+- scrollUntilVisible:
+    element:
+      text: 'Szacunek z obmiarów.*'
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
+- assertVisible: '.*[0-9]+,[0-9]{2}.zł.*'
+- assertNotVisible: '.*[0-9]+\.[0-9]{2} PLN.*'
+- takeScreenshot: native-screens/47-localized-project-cost
+- tapOn: '^Kosztorys$'
+- extendedWaitUntil:
+    visible: Kosztorys referencyjny
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      text: '.*zł/.*'
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
+- takeScreenshot: native-screens/50-localized-labor-rate
+- scrollUntilVisible:
+    element:
+      text: '.*zł / .*'
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
+- takeScreenshot: native-screens/49-localized-material-price
+- scrollUntilVisible:
+    element:
+      text: Podsumowanie kosztorysu
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
+- assertVisible: '.*[0-9]+,[0-9]{2}.zł.*'
+- takeScreenshot: native-screens/48-localized-estimate-range
 - openLink: remont://wizard
 - tapOn:
     text: '^Open$'

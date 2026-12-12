@@ -58,11 +58,11 @@ export function LaborPriceCard({ item, onOverride, onReset }: LaborPriceCardProp
         )}
       </View>
 
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Txt style={{ fontSize: 12, color: Colors.textSecondary }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+        <Txt style={{ flex: 1, fontSize: 12, lineHeight: 18, color: Colors.textSecondary }}>
           {money(ref.laborPriceMin)}–{money(ref.laborPriceMax)}/{ref.laborUnit}
         </Txt>
-        <Txt style={{ fontSize: 12, color: Colors.textMuted }}>
+        <Txt style={{ maxWidth: '40%', textAlign: 'right', fontSize: 12, lineHeight: 18, color: Colors.textMuted }}>
           × {item.area.toFixed(1)} {ref.laborUnit}
         </Txt>
       </View>

@@ -88,11 +88,11 @@ export function MaterialPriceCard({ item, onOverride, onReset }: MaterialPriceCa
       <Txt w="semibold" style={{ fontSize: 14, color: Colors.text }}>{ref.materialType==='vinyl-roll'?'Wykładzina cięta na wymiar — rozliczenie za m²':t('upgrade.product.packages', { count: item.packagesNeeded, size: ref.packageSize, unit: ref.packageUnit })}</Txt>
       <Txt style={{ fontSize: 13, color: Colors.textSecondary }}>{t('upgrade.product.need', { quantity: Number(item.quantity.toFixed(2)), unit: ref.packageUnit })}</Txt>
 
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Txt style={{ fontSize: 12, color: Colors.textSecondary }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+        <Txt style={{ flex: 1, fontSize: 12, lineHeight: 18, color: Colors.textSecondary }}>
           {money(ref.pricePerPackage)} / {ref.packageSize} {ref.packageUnit}
         </Txt>
-        <Txt style={{ fontSize: 12, color: Colors.textMuted }}>
+        <Txt style={{ maxWidth: '40%', textAlign: 'right', fontSize: 12, lineHeight: 18, color: Colors.textMuted }}>
           {ref.materialType==='vinyl-roll'?'Pełna szerokość rolki':t('cmp.MaterialPriceCard.packagesShort', { count: item.packagesNeeded })}
         </Txt>
       </View>

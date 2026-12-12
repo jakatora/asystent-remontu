@@ -155,9 +155,9 @@ export function PricingSummary({
           </>
         )}
         <Divider />
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 14, backgroundColor: Colors.primaryBg }}>
+        <View style={{ gap: 8, padding: 14, backgroundColor: Colors.primaryBg }}>
           <Txt w="bold" style={{ fontSize: 15, color: Colors.primaryDark }}>{t(estimate.unpricedMaterials?.length ? 'upgrade.partial.total' : 'cmp.PricingSummary.totalEstimate')}</Txt>
-          <Txt w="bold" style={{ fontSize: 18, color: Colors.primary }}>
+          <Txt w="bold" style={{ fontSize: 18, lineHeight: 26, maxWidth: '100%', color: Colors.primary }}>
             {estimate.totalEstimateMin === estimate.totalEstimateMax
               ? money(estimate.totalEstimateMin)
               : `${money(estimate.totalEstimateMin)}–${money(estimate.totalEstimateMax)}`
