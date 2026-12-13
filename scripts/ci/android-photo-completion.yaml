@@ -1,0 +1,142 @@
+appId: pl.asystentremontu.app
+---
+- openLink: remont://renovation-basket
+- extendedWaitUntil:
+    visible: Kup razem do całego remontu
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      text: Dodaj produkt do koszyka
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn: Dodaj produkt do koszyka
+- scrollUntilVisible:
+    element:
+      text: Szukaj dodatkowego materiału w katalogu
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn: Szukaj dodatkowego materiału w katalogu
+- inputText: '5901602190944'
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      text: .*777214.*
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn:
+    text: .*777214.*
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: native-screens/94-aks-777214
+- scrollUntilVisible:
+    element:
+      text: Anuluj
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn: Anuluj
+- scrollUntilVisible:
+    element:
+      text: Dodaj produkt do koszyka
+    direction: UP
+    centerElement: true
+    timeout: 30000
+- tapOn: Dodaj produkt do koszyka
+- scrollUntilVisible:
+    element:
+      text: Szukaj dodatkowego materiału w katalogu
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn: Szukaj dodatkowego materiału w katalogu
+- inputText: '5904617578721'
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      text: .*777097.*
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn:
+    text: .*777097.*
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: native-screens/95-aks-777097
+- scrollUntilVisible:
+    element:
+      text: Anuluj
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn: Anuluj
+- scrollUntilVisible:
+    element:
+      text: Dodaj produkt do koszyka
+    direction: UP
+    centerElement: true
+    timeout: 30000
+- tapOn: Dodaj produkt do koszyka
+- scrollUntilVisible:
+    element:
+      text: Szukaj dodatkowego materiału w katalogu
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn: Szukaj dodatkowego materiału w katalogu
+- inputText: '5901793357959'
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      text: Knauf Super Finish.*5,4 kg
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn:
+    text: Knauf Super Finish.*5,4 kg
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: native-screens/96-knauf-54kg
+- scrollUntilVisible:
+    element:
+      text: Anuluj
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn: Anuluj
+- scrollUntilVisible:
+    element:
+      text: Dodaj produkt do koszyka
+    direction: UP
+    centerElement: true
+    timeout: 30000
+- tapOn: Dodaj produkt do koszyka
+- scrollUntilVisible:
+    element:
+      text: Szukaj dodatkowego materiału w katalogu
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn: Szukaj dodatkowego materiału w katalogu
+- inputText: '5901793357935'
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      text: Knauf Super Finish.*28 kg
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn:
+    text: Knauf Super Finish.*28 kg
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: native-screens/97-knauf-28kg
+- scrollUntilVisible:
+    element:
+      text: Anuluj
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn: Anuluj
