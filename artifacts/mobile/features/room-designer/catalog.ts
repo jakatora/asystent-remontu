@@ -28,6 +28,7 @@ export const FURNITURE_CATALOG: readonly CatalogItem[] = [
   { kind: 'plant', namePl: 'Roślina', nameEn: 'Plant', widthM: 0.45, depthM: 0.45, heightM: 1.2, color: '#16A34A', category: 'decor', clearanceFrontM: 0.15, roomTypes: ['salon', 'sypialnia', 'biuro', 'pokoj', 'przedpokoj', 'inne'] },
   { kind: 'radiator', namePl: 'Grzejnik', nameEn: 'Radiator', widthM: 1.0, depthM: 0.12, heightM: 0.6, color: '#E2E8F0', category: 'build', clearanceFrontM: 0.3, roomTypes: ['salon', 'sypialnia', 'kuchnia', 'lazienka', 'przedpokoj', 'biuro', 'pokoj', 'inne'] },
   { kind: 'partition', namePl: 'Ścianka działowa', nameEn: 'Partition', widthM: 1.2, depthM: 0.1, heightM: 2.4, color: '#F8FAFC', category: 'build', clearanceFrontM: 0.2, roomTypes: ['salon', 'sypialnia', 'kuchnia', 'biuro', 'pokoj', 'inne'] },
+  { kind: 'rug', namePl: 'Dywan', nameEn: 'Rug', widthM: 2.0, depthM: 1.4, heightM: 0.02, color: '#C4B5A0', category: 'decor', clearanceFrontM: 0, roomTypes: ['salon', 'sypialnia', 'pokoj', 'biuro', 'inne'] },
 ];
 
 const BY_KIND = new Map<FurnitureKind, CatalogItem>(

@@ -27,6 +27,8 @@ describe('room designer editor state', () => {
 
     state = reduceEditor(state, { type: 'rotateItem', id: sofaId });
     expect(currentDesign(state).items[0].rotationDeg).toBe(90);
+    state = reduceEditor(state, { type: 'rotateItem', id: sofaId, stepDeg: 15 });
+    expect(currentDesign(state).items[0].rotationDeg).toBe(105);
 
     state = reduceEditor(state, { type: 'resizeItem', id: sofaId, widthM: 2.4, depthM: 1 });
     expect(currentDesign(state).items[0].widthM).toBe(2.4);

@@ -41,14 +41,16 @@ export type FurnitureKind =
   | 'ceiling-lamp'
   | 'plant'
   | 'radiator'
-  | 'partition';
+  | 'partition'
+  | 'rug';
 
 export type FloorFinish = 'oak-panels' | 'tiles' | 'concrete' | 'carpet' | 'parquet';
 export type WallFinish = 'paint' | 'wallpaper' | 'panels' | 'tiles';
 export type StylePresetId = 'scandinavian' | 'modern' | 'classic' | 'industrial' | 'cozy';
 export type ViewMode = 'plan' | '3d' | 'split';
 export type CameraPresetId = 'isometric' | 'top' | 'corner' | 'interior';
-export type ItemRotation = 0 | 90 | 180 | 270;
+/** Degrees, snapped to 15° steps in the editor. */
+export type ItemRotation = number;
 
 export interface RoomOpening {
   readonly id: string;

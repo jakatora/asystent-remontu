@@ -39,7 +39,7 @@ export default function DesignerEditorScreen() {
   const wide = width >= 900;
 
   const [editor, setEditor] = useState<EditorState | null>(null);
-  const [panel, setPanel] = useState<Panel>('catalog');
+  const [panel, setPanel] = useState<Panel>('none');
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const [missing, setMissing] = useState(false);
 
@@ -129,7 +129,7 @@ export default function DesignerEditorScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: Colors.background }}>
+    <View style={{ flex: 1, backgroundColor: Colors.background, overflow: 'hidden' }}>
       <Stack.Screen
         options={{
           title: design.name,
@@ -150,8 +150,8 @@ export default function DesignerEditorScreen() {
         }}
       />
 
-      <View style={{ paddingHorizontal: 12, paddingTop: 8, gap: 8 }}>
-        <View style={{ flexDirection: 'row', gap: 6 }}>
+      <View style={{ paddingHorizontal: 10, paddingTop: 6, gap: 6 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, alignItems: 'center' }}>
           {(['plan', '3d', 'split'] as ViewMode[]).map((mode) => (
             <Chip
               key={mode}
@@ -160,26 +160,18 @@ export default function DesignerEditorScreen() {
               onPress={() => dispatch({ type: 'setViewMode', viewMode: mode })}
             />
           ))}
-        </View>
-        {show3d && (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-            {CAMERA_PRESETS.map((preset) => (
-              <Chip
-                key={preset.id}
-                label={t(`designer.camera.${preset.id}` as TranslationKey)}
-                active={editor.cameraPreset === preset.id}
-                onPress={() => dispatch({ type: 'setCameraPreset', cameraPreset: preset.id as CameraPresetId })}
-              />
-            ))}
-          </ScrollView>
-        )}
-        <Txt style={{ fontSize: 11, color: Colors.textMuted }}>
-          {editor.viewMode === '3d' ? t('designer.hint.3d') : t('designer.hint.plan')}
-          {savedAt ? ` · ${t('designer.toolbar.saved')} ${savedAt}` : ''}
-        </Txt>
+          {show3d && CAMERA_PRESETS.map((preset) => (
+            <Chip
+              key={preset.id}
+              label={t(`designer.camera.${preset.id}` as TranslationKey)}
+              active={editor.cameraPreset === preset.id}
+              onPress={() => dispatch({ type: 'setCameraPreset', cameraPreset: preset.id as CameraPresetId })}
+            />
+          ))}
+        </ScrollView>
       </View>
 
-      <View style={{ flex: 1, flexDirection: splitRow ? 'row' : 'column', padding: 12, gap: 10 }}>
+      <View style={{ flex: 1, flexDirection: splitRow ? 'row' : 'column', paddingHorizontal: 10, paddingTop: 8, gap: 8 }}>
         {showPlan && (
           <View style={{ flex: 1, minHeight: 220 }}>
             <FloorPlanCanvas
@@ -192,7 +184,47 @@ export default function DesignerEditorScreen() {
         )}
         {show3d && (
           <View style={{ flex: 1, minHeight: 220 }}>
-            <RoomView3D design={design} cameraPreset={editor.cameraPreset} />
+            <View style={{ flex: 1 }}>
+              <RoomView3D
+                design={design}
+                cameraPreset={editor.cameraPreset}
+                selectedItemId={editor.selectedItemId}
+                onSelectItem={(itemId) => dispatch({ type: 'selectItem', id: itemId })}
+              />
+              {selected && (
+                <View
+                  style={{
+                    position: 'absolute',
+                    left: 12,
+                    right: 12,
+                    bottom: 12,
+                    backgroundColor: 'rgba(255,255,255,0.94)',
+                    borderRadius: 18,
+                    paddingHorizontal: 10,
+                    paddingVertical: 8,
+                    flexDirection: 'row',
+                    flexWrap: 'wrap',
+                    gap: 6,
+                    borderWidth: 1,
+                    borderColor: Colors.border,
+                  }}
+                  testID="selection-pill"
+                >
+                  <Tool label={t('designer.toolbar.rotate15')} onPress={() => dispatch({ type: 'rotateItem', id: selected.id, stepDeg: 15 })} />
+                  <Tool label={t('designer.toolbar.rotate')} onPress={() => dispatch({ type: 'rotateItem', id: selected.id, stepDeg: 90 })} />
+                  <Tool
+                    label={t('designer.toolbar.color')}
+                    onPress={() => {
+                      const palette = ['#64748B', '#334155', '#F8FAFC', '#B45309', '#0F766E', '#9A3412'];
+                      const next = palette[(palette.indexOf(selected.color) + 1) % palette.length];
+                      dispatch({ type: 'recolorItem', id: selected.id, color: next });
+                    }}
+                  />
+                  <Tool label={t('designer.toolbar.duplicate')} onPress={() => dispatch({ type: 'duplicateItem', id: selected.id })} />
+                  <Tool label={t('designer.toolbar.remove')} onPress={() => dispatch({ type: 'removeItem', id: selected.id })} danger />
+                </View>
+              )}
+            </View>
           </View>
         )}
       </View>
@@ -203,14 +235,15 @@ export default function DesignerEditorScreen() {
         </View>
       )}
 
-      {selected && (
+      {selected && editor.viewMode === 'plan' && (
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           style={{ flexGrow: 0, maxHeight: 48 }}
           contentContainerStyle={{ paddingHorizontal: 12, gap: 8, paddingBottom: 8, alignItems: 'center' }}
         >
-          <Tool label={t('designer.toolbar.rotate')} onPress={() => dispatch({ type: 'rotateItem', id: selected.id })} />
+          <Tool label={t('designer.toolbar.rotate15')} onPress={() => dispatch({ type: 'rotateItem', id: selected.id, stepDeg: 15 })} />
+          <Tool label={t('designer.toolbar.rotate')} onPress={() => dispatch({ type: 'rotateItem', id: selected.id, stepDeg: 90 })} />
           <Tool label={t('designer.toolbar.wider')} onPress={() => dispatch({ type: 'resizeItem', id: selected.id, widthM: selected.widthM + 0.1, depthM: selected.depthM })} />
           <Tool label={t('designer.toolbar.deeper')} onPress={() => dispatch({ type: 'resizeItem', id: selected.id, widthM: selected.widthM, depthM: selected.depthM + 0.1 })} />
           <Tool label={t('designer.toolbar.duplicate')} onPress={() => dispatch({ type: 'duplicateItem', id: selected.id })} />

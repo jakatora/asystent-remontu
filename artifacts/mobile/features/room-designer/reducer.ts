@@ -51,7 +51,7 @@ export type EditorAction =
   | { type: 'selectItem'; id: string | null }
   | { type: 'selectOpening'; id: string | null }
   | { type: 'moveItem'; id: string; x: number; y: number; recordHistory?: boolean }
-  | { type: 'rotateItem'; id: string; direction?: 1 | -1 }
+  | { type: 'rotateItem'; id: string; direction?: 1 | -1; stepDeg?: number }
   | { type: 'resizeItem'; id: string; widthM: number; depthM: number }
   | { type: 'recolorItem'; id: string; color: string }
   | { type: 'duplicateItem'; id: string }
@@ -82,7 +82,7 @@ function findFreeSpot(design: RoomDesign, item: PlacedItem): { x: number; y: num
     const snapped = snapItemPosition(design, item, candidate.x, candidate.y);
     const probe = { ...item, x: snapped.x, y: snapped.y };
     const box = itemAabb(probe);
-    const hits = design.items.some((other) => other.kind !== 'ceiling-lamp' && aabbOverlap(box, itemAabb(other)));
+    const hits = design.items.some((other) => other.kind !== 'ceiling-lamp' && other.kind !== 'rug' && aabbOverlap(box, itemAabb(other)));
     if (!hits) return snapped;
   }
   return snapItemPosition(design, item, design.lengthM / 2, design.widthM / 2);
@@ -172,7 +172,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
     case 'rotateItem': {
       const item = design.items.find((entry) => entry.id === action.id);
       if (!item) return state;
-      const rotationDeg = normalizeRotation(item.rotationDeg + 90 * (action.direction ?? 1));
+      const rotationDeg = normalizeRotation(item.rotationDeg + (action.stepDeg ?? 90) * (action.direction ?? 1));
       const rotated: PlacedItem = { ...item, rotationDeg };
       const snapped = snapItemPosition(design, rotated, rotated.x, rotated.y);
       const items = design.items.map((entry) =>

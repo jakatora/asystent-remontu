@@ -1,0 +1,177 @@
+import * as THREE from 'three';
+import type { FloorFinish, WallFinish } from '@/types/room-designer';
+
+function canDraw(): boolean {
+  return typeof document !== 'undefined' && typeof document.createElement === 'function';
+}
+
+function canvas(size: number): HTMLCanvasElement | null {
+  if (!canDraw()) return null;
+  const el = document.createElement('canvas');
+  el.width = size;
+  el.height = size;
+  return el;
+}
+
+function hexToRgb(hex: string): { r: number; g: number; b: number } {
+  const value = hex.replace('#', '');
+  const n = parseInt(value.length === 3 ? value.split('').map((c) => c + c).join('') : value, 16);
+  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+}
+
+function shade(hex: string, delta: number): string {
+  const { r, g, b } = hexToRgb(hex);
+  const clamp = (v: number) => Math.max(0, Math.min(255, Math.round(v + delta)));
+  return `rgb(${clamp(r)}, ${clamp(g)}, ${clamp(b)})`;
+}
+
+function textureFromCanvas(el: HTMLCanvasElement, repeatX: number, repeatY: number): THREE.CanvasTexture {
+  const texture = new THREE.CanvasTexture(el);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(repeatX, repeatY);
+  texture.anisotropy = 4;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+export function createFloorTexture(finish: FloorFinish, color: string, lengthM: number, widthM: number): THREE.CanvasTexture | null {
+  const el = canvas(512);
+  if (!el) return null;
+  const ctx = el.getContext('2d');
+  if (!ctx) return null;
+
+  ctx.fillStyle = color;
+  ctx.fillRect(0, 0, 512, 512);
+
+  if (finish === 'oak-panels') {
+    const plankH = 64;
+    for (let y = 0; y < 512; y += plankH) {
+      ctx.fillStyle = shade(color, (y / plankH) % 2 === 0 ? 10 : -8);
+      ctx.fillRect(0, y, 512, plankH - 2);
+      ctx.strokeStyle = shade(color, -28);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, y + plankH - 1);
+      ctx.lineTo(512, y + plankH - 1);
+      ctx.stroke();
+      for (let x = (y / plankH) % 2 === 0 ? 0 : 80; x < 512; x += 160) {
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x, y + plankH);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = shade(color, 18);
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 8; i++) {
+        ctx.beginPath();
+        ctx.moveTo(0, y + 8 + i * 7);
+        ctx.bezierCurveTo(120, y + 10 + i * 7, 280, y + 4 + i * 7, 512, y + 9 + i * 7);
+        ctx.stroke();
+      }
+    }
+  } else if (finish === 'parquet') {
+    ctx.fillStyle = shade(color, -6);
+    ctx.fillRect(0, 0, 512, 512);
+    for (let y = 0; y < 512; y += 64) {
+      for (let x = 0; x < 512; x += 64) {
+        const flip = ((x + y) / 64) % 2 === 0;
+        ctx.fillStyle = shade(color, flip ? 12 : -10);
+        ctx.save();
+        ctx.translate(x + 32, y + 32);
+        ctx.rotate(flip ? Math.PI / 4 : -Math.PI / 4);
+        ctx.fillRect(-28, -10, 56, 20);
+        ctx.restore();
+      }
+    }
+  } else if (finish === 'tiles') {
+    const tile = 64;
+    for (let y = 0; y < 512; y += tile) {
+      for (let x = 0; x < 512; x += tile) {
+        ctx.fillStyle = shade(color, ((x + y) / tile) % 2 === 0 ? 8 : -4);
+        ctx.fillRect(x + 3, y + 3, tile - 6, tile - 6);
+      }
+    }
+    ctx.strokeStyle = shade(color, -36);
+    ctx.lineWidth = 3;
+    for (let i = 0; i <= 512; i += tile) {
+      ctx.beginPath();
+      ctx.moveTo(i, 0);
+      ctx.lineTo(i, 512);
+      ctx.moveTo(0, i);
+      ctx.lineTo(512, i);
+      ctx.stroke();
+    }
+  } else if (finish === 'concrete') {
+    for (let i = 0; i < 1800; i++) {
+      const x = (i * 47) % 512;
+      const y = (i * 91) % 512;
+      ctx.fillStyle = shade(color, (i % 7) - 3);
+      ctx.fillRect(x, y, 2, 2);
+    }
+    ctx.strokeStyle = shade(color, -12);
+    ctx.globalAlpha = 0.25;
+    for (let i = 0; i < 18; i++) {
+      ctx.beginPath();
+      ctx.moveTo(0, i * 28);
+      ctx.quadraticCurveTo(180, i * 28 + 10, 512, i * 28 - 6);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  } else {
+    for (let y = 0; y < 512; y += 4) {
+      for (let x = 0; x < 512; x += 4) {
+        ctx.fillStyle = shade(color, ((x + y) % 8 === 0 ? 10 : -6));
+        ctx.fillRect(x, y, 3, 3);
+      }
+    }
+  }
+
+  return textureFromCanvas(el, Math.max(1, lengthM / 1.6), Math.max(1, widthM / 1.6));
+}
+
+export function createWallTexture(finish: WallFinish, color: string): THREE.CanvasTexture | null {
+  const el = canvas(256);
+  if (!el) return null;
+  const ctx = el.getContext('2d');
+  if (!ctx) return null;
+  ctx.fillStyle = color;
+  ctx.fillRect(0, 0, 256, 256);
+
+  if (finish === 'tiles') {
+    for (let y = 0; y < 256; y += 32) {
+      for (let x = 0; x < 256; x += 32) {
+        ctx.fillStyle = shade(color, 6);
+        ctx.fillRect(x + 2, y + 2, 28, 28);
+      }
+    }
+  } else if (finish === 'panels') {
+    for (let x = 0; x < 256; x += 28) {
+      ctx.fillStyle = shade(color, x % 56 === 0 ? 8 : -6);
+      ctx.fillRect(x, 0, 26, 256);
+    }
+  } else if (finish === 'wallpaper') {
+    ctx.fillStyle = shade(color, -10);
+    for (let y = 8; y < 256; y += 24) {
+      for (let x = 8; x < 256; x += 24) {
+        ctx.beginPath();
+        ctx.arc(x, y, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  } else {
+    for (let i = 0; i < 400; i++) {
+      ctx.fillStyle = shade(color, (i % 5) - 2);
+      ctx.fillRect((i * 37) % 256, (i * 53) % 256, 2, 2);
+    }
+  }
+
+  return textureFromCanvas(el, 2, 2);
+}
+
+export function floorRoughness(finish: FloorFinish): number {
+  if (finish === 'tiles') return 0.28;
+  if (finish === 'concrete') return 0.92;
+  if (finish === 'carpet') return 0.98;
+  return 0.58;
+}

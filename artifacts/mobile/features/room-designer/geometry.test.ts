@@ -41,7 +41,7 @@ describe('room designer geometry', () => {
   });
 
   it('keeps rotated footprints inside the AABB helper', () => {
-    const bed = { ...createPlacedItem('bed', 2, 2), rotationDeg: 90 as const };
+    const bed = { ...createPlacedItem('bed', 2, 2), rotationDeg: 90 };
     const box = itemAabb(bed);
     expect(box.maxX - box.minX).toBeCloseTo(bed.depthM, 5);
     expect(box.maxY - box.minY).toBeCloseTo(bed.widthM, 5);

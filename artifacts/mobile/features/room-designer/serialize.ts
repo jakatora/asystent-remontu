@@ -45,7 +45,7 @@ function parseItem(raw: unknown): PlacedItem | null {
     return null;
   }
   const rotation = asNumber(item.rotationDeg, 0);
-  const snapped = (((Math.round(rotation / 90) * 90) % 360) + 360) % 360;
+  const snapped = (((Math.round(rotation / 15) * 15) % 360) + 360) % 360;
   return {
     id: asString(item.id, `itm_${Math.random().toString(36).slice(2, 10)}`),
     kind: kind as FurnitureKind,

@@ -5,18 +5,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { useRoomDesigner } from '@/context/RoomDesignerContext';
 import { useLanguage } from '@/context/LanguageContext';
-import { EmptyState } from '@/components/ui/EmptyState';
 import { Txt } from '@/components/ui/Txt';
 import { Colors } from '@/constants/colors';
 import { computeRoomAreas } from '@/features/room-designer/geometry';
 import { ROOM_TYPE_META } from '@/features/room-designer/catalog';
+import { ARRANGEMENT_TEMPLATES } from '@/features/room-designer/templates';
 import { formatDatePL } from '@/shared/lib/date';
 import type { TranslationKey } from '@/constants/translations';
 
 export default function DesignerListScreen() {
   const insets = useSafeAreaInsets();
   const { t } = useLanguage();
-  const { designs, refresh, removeDesign, duplicate } = useRoomDesigner();
+  const { designs, refresh, removeDesign, duplicate, createFromArrangement } = useRoomDesigner();
 
   useFocusEffect(
     useCallback(() => {
@@ -59,14 +59,38 @@ export default function DesignerListScreen() {
         </TouchableOpacity>
       </View>
 
+      <Txt w="bold" style={{ fontSize: 16, color: Colors.text, marginBottom: 4 }}>{t('designer.templates.title')}</Txt>
+      <Txt style={{ fontSize: 12, color: Colors.textSecondary, marginBottom: 10 }}>{t('designer.templates.subtitle')}</Txt>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingBottom: 16 }}>
+        {ARRANGEMENT_TEMPLATES.map((template) => (
+          <TouchableOpacity
+            key={template.id}
+            testID={`template-${template.id}`}
+            onPress={() => {
+              createFromArrangement(template.id)
+                .then((design) => router.push({ pathname: '/designer/[id]', params: { id: design.id } }))
+                .catch(() => undefined);
+            }}
+            style={{
+              width: 196,
+              backgroundColor: Colors.surface,
+              borderRadius: 16,
+              borderWidth: 1,
+              borderColor: Colors.border,
+              padding: 12,
+            }}
+          >
+            <View style={{ height: 54, borderRadius: 12, backgroundColor: template.floorColor, marginBottom: 10, borderWidth: 1, borderColor: Colors.border }} />
+            <Txt w="bold" style={{ fontSize: 14, color: Colors.text }}>{template.namePl}</Txt>
+            <Txt style={{ fontSize: 11, color: Colors.textSecondary, marginTop: 3 }}>{template.subtitlePl}</Txt>
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
+
       {designs.length === 0 ? (
-        <EmptyState
-          icon="layout"
-          title={t('designer.empty.title')}
-          description={t('designer.empty.description')}
-          actionLabel={t('designer.empty.cta')}
-          onAction={() => router.push('/designer/new')}
-        />
+        <Txt style={{ fontSize: 13, color: Colors.textSecondary, marginBottom: 8 }}>
+          {t('designer.empty.description')}
+        </Txt>
       ) : (
         designs.map((design) => {
           const areas = computeRoomAreas(design);

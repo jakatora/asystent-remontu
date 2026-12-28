@@ -30,9 +30,9 @@ export function cameraForPreset(
       };
     case 'interior':
       return {
-        position: [cx, 1.55, Math.max(0.35, design.widthM * 0.12)],
-        target: [cx, 1.15, cz],
-        fov: 62,
+        position: [cx, 1.62, Math.max(0.55, design.widthM * 0.2)],
+        target: [cx, 1.05, design.widthM * 0.72],
+        fov: 58,
       };
     default:
       return {

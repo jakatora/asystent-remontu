@@ -12,6 +12,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { roomDesignsRepo } from '@/db/repositories/room-designs.repo';
 import { createJsonDesignStore } from '@/features/room-designer/persistence';
 import { createRoomDesign, duplicateDesign, type CreateDesignInput } from '@/features/room-designer/factory';
+import { createArrangement, type ArrangementId } from '@/features/room-designer/templates';
 import type { RoomDesign } from '@/types/room-designer';
 
 const FALLBACK_KEY = 'room-designs-v1';
@@ -26,6 +27,7 @@ interface RoomDesignerContextValue {
   readonly isLoading: boolean;
   refresh: () => Promise<void>;
   createDesign: (input: CreateDesignInput) => Promise<RoomDesign>;
+  createFromArrangement: (id: ArrangementId) => Promise<RoomDesign>;
   saveDesign: (design: RoomDesign) => Promise<void>;
   removeDesign: (id: string) => Promise<void>;
   duplicate: (id: string) => Promise<RoomDesign | null>;
@@ -88,6 +90,13 @@ export function RoomDesignerProvider({ children }: PropsWithChildren) {
     return design;
   }, []);
 
+  const createFromArrangement = useCallback(async (id: ArrangementId) => {
+    const design = createArrangement(id);
+    await persistDesign(design);
+    setDesigns((prev) => [design, ...prev.filter((entry) => entry.id !== design.id)]);
+    return design;
+  }, []);
+
   const saveDesign = useCallback(async (design: RoomDesign) => {
     await persistDesign(design);
     setDesigns((prev) => {
@@ -143,13 +152,14 @@ export function RoomDesignerProvider({ children }: PropsWithChildren) {
       isLoading,
       refresh,
       createDesign,
+      createFromArrangement,
       saveDesign,
       removeDesign,
       duplicate,
       getDesign,
       findByProject,
     }),
-    [designs, isLoading, refresh, createDesign, saveDesign, removeDesign, duplicate, getDesign, findByProject]
+    [designs, isLoading, refresh, createDesign, createFromArrangement, saveDesign, removeDesign, duplicate, getDesign, findByProject]
   );
 
   return <RoomDesignerContext.Provider value={value}>{children}</RoomDesignerContext.Provider>;

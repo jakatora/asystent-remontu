@@ -28,16 +28,18 @@ export function round1(value: number): number {
   return Math.round(value * 10) / 10;
 }
 
-export function normalizeRotation(deg: number): 0 | 90 | 180 | 270 {
-  const snapped = ((Math.round(deg / 90) * 90) % 360 + 360) % 360;
-  return snapped as 0 | 90 | 180 | 270;
+export function normalizeRotation(deg: number, step = 15): number {
+  const snapped = ((Math.round(deg / step) * step) % 360 + 360) % 360;
+  return snapped;
 }
 
 export function itemFootprint(item: PlacedItem): { width: number; depth: number } {
-  const swapped = item.rotationDeg === 90 || item.rotationDeg === 270;
+  const rad = (item.rotationDeg * Math.PI) / 180;
+  const cos = Math.abs(Math.cos(rad));
+  const sin = Math.abs(Math.sin(rad));
   return {
-    width: swapped ? item.depthM : item.widthM,
-    depth: swapped ? item.widthM : item.depthM,
+    width: item.widthM * cos + item.depthM * sin,
+    depth: item.widthM * sin + item.depthM * cos,
   };
 }
 
@@ -54,6 +56,10 @@ export function itemAabb(item: PlacedItem): {
     minY: item.y - depth / 2,
     maxY: item.y + depth / 2,
   };
+}
+
+export function isNonCollidingKind(kind: PlacedItem['kind']): boolean {
+  return kind === 'ceiling-lamp' || kind === 'rug';
 }
 
 export function aabbOverlap(
@@ -140,11 +146,11 @@ export function findCollisions(items: readonly PlacedItem[]): CollisionHit[] {
   const hits: CollisionHit[] = [];
   for (let i = 0; i < items.length; i++) {
     const a = items[i];
-    if (a.kind === 'ceiling-lamp') continue;
+    if (isNonCollidingKind(a.kind)) continue;
     const boxA = itemAabb(a);
     for (let j = i + 1; j < items.length; j++) {
       const b = items[j];
-      if (b.kind === 'ceiling-lamp') continue;
+      if (isNonCollidingKind(b.kind)) continue;
       if (aabbOverlap(boxA, itemAabb(b))) {
         hits.push({ itemId: a.id, otherId: b.id });
       }
@@ -167,7 +173,7 @@ export function findClearanceIssues(design: RoomDesign): ClearanceIssue[] {
   const collisions = collidingIds(design.items);
 
   for (const item of design.items) {
-    if (item.kind === 'ceiling-lamp') continue;
+    if (isNonCollidingKind(item.kind)) continue;
     const box = itemAabb(item);
     if (box.minX < -0.001 || box.minY < -0.001 || box.maxX > design.lengthM + 0.001 || box.maxY > design.widthM + 0.001) {
       issues.push({ itemId: item.id, reason: 'bounds' });
@@ -183,7 +189,7 @@ export function findClearanceIssues(design: RoomDesign): ClearanceIssue[] {
     const blockedByWall =
       front.minX < 0 || front.minY < 0 || front.maxX > design.lengthM || front.maxY > design.widthM;
     const blockedByItem = design.items.some((other) => {
-      if (other.id === item.id || other.kind === 'ceiling-lamp') return false;
+      if (other.id === item.id || isNonCollidingKind(other.kind)) return false;
       return aabbOverlap(front, itemAabb(other), 0.02);
     });
     if (blockedByWall || blockedByItem) {
@@ -199,16 +205,17 @@ export function frontClearanceBox(
   clearanceM: number
 ): { minX: number; maxX: number; minY: number; maxY: number } {
   const box = itemAabb(item);
-  switch (item.rotationDeg) {
-    case 90:
-      return { minX: box.maxX, maxX: box.maxX + clearanceM, minY: box.minY, maxY: box.maxY };
-    case 180:
-      return { minX: box.minX, maxX: box.maxX, minY: box.minY - clearanceM, maxY: box.minY };
-    case 270:
-      return { minX: box.minX - clearanceM, maxX: box.minX, minY: box.minY, maxY: box.maxY };
-    default:
-      return { minX: box.minX, maxX: box.maxX, minY: box.maxY, maxY: box.maxY + clearanceM };
+  const rad = (item.rotationDeg * Math.PI) / 180;
+  const fx = Math.sin(rad);
+  const fy = Math.cos(rad);
+  if (Math.abs(fx) > Math.abs(fy)) {
+    return fx > 0
+      ? { minX: box.maxX, maxX: box.maxX + clearanceM, minY: box.minY, maxY: box.maxY }
+      : { minX: box.minX - clearanceM, maxX: box.minX, minY: box.minY, maxY: box.maxY };
   }
+  return fy > 0
+    ? { minX: box.minX, maxX: box.maxX, minY: box.maxY, maxY: box.maxY + clearanceM }
+    : { minX: box.minX, maxX: box.maxX, minY: box.minY - clearanceM, maxY: box.minY };
 }
 
 export function clampRoomDimensions(lengthM: number, widthM: number, heightM: number): {

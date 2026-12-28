@@ -19,7 +19,7 @@ export function FloorPlanCanvas({ design, selectedItemId, onSelectItem, onMoveIt
   const collisions = useMemo(() => collidingIds(design.items), [design.items]);
   const clearance = useMemo(() => new Set(findClearanceIssues(design).map((issue) => issue.itemId)), [design]);
 
-  const pad = 28;
+  const pad = 42;
   const scale = Math.min(
     (size.width - pad * 2) / Math.max(design.lengthM, 0.1),
     (size.height - pad * 2) / Math.max(design.widthM, 0.1)
@@ -159,23 +159,31 @@ export function FloorPlanCanvas({ design, selectedItemId, onSelectItem, onMoveIt
                 strokeWidth={selected || bad ? 2.5 : 1}
                 opacity={0.92}
               />
-              <SvgText
-                x={tl.x + (footprint.width * scale) / 2}
-                y={tl.y + (footprint.depth * scale) / 2 + 3}
-                fill="#0F172A"
-                fontSize={10}
-                fontWeight="600"
-                textAnchor="middle"
-              >
-                {item.name}
-              </SvgText>
+              {item.kind !== 'ceiling-lamp' && item.kind !== 'rug' && footprint.width * scale > 36 && (
+                <SvgText
+                  x={tl.x + (footprint.width * scale) / 2}
+                  y={tl.y + (footprint.depth * scale) / 2 + 3}
+                  fill="#0F172A"
+                  fontSize={10}
+                  fontWeight="600"
+                  textAnchor="middle"
+                >
+                  {item.name}
+                </SvgText>
+              )}
             </G>
           );
         })}
         <SvgText x={originX + (design.lengthM * scale) / 2} y={originY - 8} fill="#64748B" fontSize={11} textAnchor="middle">
           {`${design.lengthM.toFixed(2)} m`}
         </SvgText>
-        <SvgText x={originX - 8} y={originY + (design.widthM * scale) / 2} fill="#64748B" fontSize={11} textAnchor="end">
+        <SvgText
+          x={originX + design.lengthM * scale + 8}
+          y={originY + (design.widthM * scale) / 2}
+          fill="#64748B"
+          fontSize={11}
+          textAnchor="start"
+        >
           {`${design.widthM.toFixed(2)} m`}
         </SvgText>
       </Svg>

@@ -1,25 +1,37 @@
 import React, { createElement, useEffect, useRef } from 'react';
 import { View } from 'react-native';
 import * as THREE from 'three';
-import { buildThreeRoom, disposeObject, updateWallCutaway } from '@/features/room-designer/three-builder';
+import {
+  buildThreeRoom,
+  disposeObject,
+  highlightSelectedItem,
+  pickItemId,
+  updateWallCutaway,
+} from '@/features/room-designer/three-builder';
 import { useOrbitCamera } from './useOrbitCamera';
 import type { CameraPresetId, RoomDesign } from '@/types/room-designer';
 
 interface RoomView3DProps {
   design: RoomDesign;
   cameraPreset: CameraPresetId;
+  selectedItemId?: string | null;
+  onSelectItem?: (id: string | null) => void;
 }
 
-export function RoomView3D({ design, cameraPreset }: RoomView3DProps) {
+export function RoomView3D({ design, cameraPreset, selectedItemId = null, onSelectItem }: RoomView3DProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const orbit = useOrbitCamera(design, cameraPreset);
   const orbitRef = useRef(orbit);
   const designRef = useRef(design);
   const presetRef = useRef(cameraPreset);
-  const drag = useRef<{ x: number; y: number; pan: boolean } | null>(null);
+  const selectedRef = useRef(selectedItemId);
+  const onSelectRef = useRef(onSelectItem);
+  const drag = useRef<{ x: number; y: number; pan: boolean; moved: number } | null>(null);
   orbitRef.current = orbit;
   designRef.current = design;
   presetRef.current = cameraPreset;
+  selectedRef.current = selectedItemId;
+  onSelectRef.current = onSelectItem;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -29,21 +41,15 @@ export function RoomView3D({ design, cameraPreset }: RoomView3DProps) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.setClearColor('#0F172A', 1);
+    renderer.setClearColor('#D6DEE8', 1);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#0F172A');
+    scene.background = new THREE.Color('#D6DEE8');
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 80);
     let root = buildThreeRoom(designRef.current, presetRef.current);
     scene.add(root);
-    let builtKey = JSON.stringify({
-      id: designRef.current.id,
-      updatedAt: designRef.current.updatedAt,
-      items: designRef.current.items,
-      openings: designRef.current.openings,
-      finishes: [designRef.current.wallColor, designRef.current.floorColor, designRef.current.lengthM, designRef.current.widthM],
-      preset: presetRef.current,
-    });
+    let builtKey = '';
 
     const resize = () => {
       const width = canvas.clientWidth || 320;
@@ -55,14 +61,21 @@ export function RoomView3D({ design, cameraPreset }: RoomView3DProps) {
     resize();
 
     let frame = 0;
+    let lastW = 0;
+    let lastH = 0;
     const tick = () => {
+      if (canvas.clientWidth !== lastW || canvas.clientHeight !== lastH) {
+        lastW = canvas.clientWidth;
+        lastH = canvas.clientHeight;
+        resize();
+      }
       const current = designRef.current;
       const nextKey = JSON.stringify({
         id: current.id,
         updatedAt: current.updatedAt,
         items: current.items,
         openings: current.openings,
-        finishes: [current.wallColor, current.floorColor, current.lengthM, current.widthM],
+        finishes: [current.wallColor, current.wallFinish, current.floorColor, current.floorFinish, current.lengthM, current.widthM],
         preset: presetRef.current,
       });
       if (nextKey !== builtKey) {
@@ -78,25 +91,34 @@ export function RoomView3D({ design, cameraPreset }: RoomView3DProps) {
       camera.lookAt(cam.target[0], cam.target[1], cam.target[2]);
       camera.updateProjectionMatrix();
       updateWallCutaway(root, current, cam.position, presetRef.current);
+      highlightSelectedItem(root, selectedRef.current);
       renderer.render(scene, camera);
       frame = requestAnimationFrame(tick);
     };
     tick();
 
     const onPointerDown = (event: PointerEvent) => {
-      drag.current = { x: event.clientX, y: event.clientY, pan: event.shiftKey || event.button === 1 };
+      drag.current = { x: event.clientX, y: event.clientY, pan: event.shiftKey || event.button === 1, moved: 0 };
       canvas.setPointerCapture(event.pointerId);
     };
     const onPointerMove = (event: PointerEvent) => {
       if (!drag.current) return;
       const dx = event.clientX - drag.current.x;
       const dy = event.clientY - drag.current.y;
-      drag.current = { ...drag.current, x: event.clientX, y: event.clientY };
+      drag.current = { ...drag.current, x: event.clientX, y: event.clientY, moved: drag.current.moved + Math.hypot(dx, dy) };
+      if (drag.current.moved < 4) return;
       if (drag.current.pan) orbitRef.current.pan(dx, dy);
       else orbitRef.current.orbit(dx, dy);
     };
-    const onPointerUp = () => {
+    const onPointerUp = (event: PointerEvent) => {
+      const gesture = drag.current;
       drag.current = null;
+      if (!gesture || gesture.moved >= 5 || !onSelectRef.current) return;
+      const rect = canvas.getBoundingClientRect();
+      const ndcX = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      const ndcY = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+      const id = pickItemId(root, camera, ndcX, ndcY);
+      onSelectRef.current(id);
     };
     const onWheel = (event: WheelEvent) => {
       event.preventDefault();
@@ -108,6 +130,8 @@ export function RoomView3D({ design, cameraPreset }: RoomView3DProps) {
     canvas.addEventListener('pointerup', onPointerUp);
     canvas.addEventListener('wheel', onWheel, { passive: false });
     window.addEventListener('resize', resize);
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => resize()) : null;
+    observer?.observe(canvas);
 
     return () => {
       cancelAnimationFrame(frame);
@@ -116,6 +140,7 @@ export function RoomView3D({ design, cameraPreset }: RoomView3DProps) {
       canvas.removeEventListener('pointerup', onPointerUp);
       canvas.removeEventListener('wheel', onWheel);
       window.removeEventListener('resize', resize);
+      observer?.disconnect();
       scene.remove(root);
       disposeObject(root);
       renderer.dispose();
@@ -123,7 +148,7 @@ export function RoomView3D({ design, cameraPreset }: RoomView3DProps) {
   }, []);
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#0F172A', borderRadius: 16, overflow: 'hidden' }} testID="room-view-3d">
+    <View style={{ flex: 1, backgroundColor: '#D6DEE8', borderRadius: 16, overflow: 'hidden' }} testID="room-view-3d">
       {createElement('canvas', {
         ref: canvasRef,
         style: { width: '100%', height: '100%', display: 'block', touchAction: 'none' },

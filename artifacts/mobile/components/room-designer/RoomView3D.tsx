@@ -2,7 +2,13 @@ import React, { useCallback, useRef, useState } from 'react';
 import { PanResponder, View } from 'react-native';
 import { GLView, type ExpoWebGLRenderingContext } from 'expo-gl';
 import * as THREE from 'three';
-import { buildThreeRoom, disposeObject, updateWallCutaway } from '@/features/room-designer/three-builder';
+import {
+  buildThreeRoom,
+  disposeObject,
+  highlightSelectedItem,
+  pickItemId,
+  updateWallCutaway,
+} from '@/features/room-designer/three-builder';
 import { useOrbitCamera } from './useOrbitCamera';
 import { SvgRoomFallback } from './SvgRoomFallback';
 import type { CameraPresetId, RoomDesign } from '@/types/room-designer';
@@ -10,6 +16,8 @@ import type { CameraPresetId, RoomDesign } from '@/types/room-designer';
 interface RoomView3DProps {
   design: RoomDesign;
   cameraPreset: CameraPresetId;
+  selectedItemId?: string | null;
+  onSelectItem?: (id: string | null) => void;
 }
 
 function createRenderer(gl: ExpoWebGLRenderingContext): THREE.WebGLRenderer {
@@ -32,14 +40,18 @@ function createRenderer(gl: ExpoWebGLRenderingContext): THREE.WebGLRenderer {
   return renderer;
 }
 
-export function RoomView3D({ design, cameraPreset }: RoomView3DProps) {
+export function RoomView3D({ design, cameraPreset, selectedItemId = null, onSelectItem }: RoomView3DProps) {
   const orbit = useOrbitCamera(design, cameraPreset);
   const orbitRef = useRef(orbit);
   const designRef = useRef(design);
   const presetRef = useRef(cameraPreset);
+  const selectedRef = useRef(selectedItemId);
+  const onSelectRef = useRef(onSelectItem);
   orbitRef.current = orbit;
   designRef.current = design;
   presetRef.current = cameraPreset;
+  selectedRef.current = selectedItemId;
+  onSelectRef.current = onSelectItem;
 
   const [failed, setFailed] = useState(false);
   const stateRef = useRef<{
@@ -51,27 +63,47 @@ export function RoomView3D({ design, cameraPreset }: RoomView3DProps) {
     frame: number;
     builtKey: string;
   } | null>(null);
-  const last = useRef({ x: 0, y: 0 });
+  const last = useRef({ x: 0, y: 0, moved: 0, localX: 0, localY: 0 });
+  const sizeRef = useRef({ width: 320, height: 280 });
 
   const pan = PanResponder.create({
     onStartShouldSetPanResponder: () => true,
     onMoveShouldSetPanResponder: () => true,
     onPanResponderGrant: (evt) => {
-      last.current = { x: evt.nativeEvent.pageX, y: evt.nativeEvent.pageY };
+      last.current = {
+        x: evt.nativeEvent.pageX,
+        y: evt.nativeEvent.pageY,
+        moved: 0,
+        localX: evt.nativeEvent.locationX,
+        localY: evt.nativeEvent.locationY,
+      };
     },
     onPanResponderMove: (evt) => {
       const dx = evt.nativeEvent.pageX - last.current.x;
       const dy = evt.nativeEvent.pageY - last.current.y;
-      last.current = { x: evt.nativeEvent.pageX, y: evt.nativeEvent.pageY };
+      last.current = {
+        ...last.current,
+        x: evt.nativeEvent.pageX,
+        y: evt.nativeEvent.pageY,
+        moved: last.current.moved + Math.hypot(dx, dy),
+      };
+      if (last.current.moved < 5) return;
       if ((evt.nativeEvent.touches?.length ?? 1) >= 2) orbitRef.current.pan(dx, dy);
       else orbitRef.current.orbit(dx, dy);
+    },
+    onPanResponderRelease: () => {
+      const current = stateRef.current;
+      if (!current || last.current.moved >= 6 || !onSelectRef.current) return;
+      const ndcX = (last.current.localX / Math.max(sizeRef.current.width, 1)) * 2 - 1;
+      const ndcY = -(last.current.localY / Math.max(sizeRef.current.height, 1)) * 2 + 1;
+      onSelectRef.current(pickItemId(current.root, current.camera, ndcX, ndcY));
     },
   });
 
   const onContextCreate = useCallback((gl: ExpoWebGLRenderingContext) => {
     try {
       const renderer = createRenderer(gl);
-      renderer.setClearColor('#0F172A', 1);
+      renderer.setClearColor('#D6DEE8', 1);
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(42, gl.drawingBufferWidth / Math.max(gl.drawingBufferHeight, 1), 0.1, 80);
       const root = buildThreeRoom(designRef.current, presetRef.current);
@@ -101,6 +133,7 @@ export function RoomView3D({ design, cameraPreset }: RoomView3DProps) {
         current.camera.position.set(cam.position[0], cam.position[1], cam.position[2]);
         current.camera.lookAt(cam.target[0], cam.target[1], cam.target[2]);
         updateWallCutaway(current.root, designRef.current, cam.position, presetRef.current);
+        highlightSelectedItem(current.root, selectedRef.current);
         current.renderer.render(current.scene, current.camera);
         current.gl.endFrameEXP();
         current.frame = requestAnimationFrame(tick);
@@ -117,7 +150,14 @@ export function RoomView3D({ design, cameraPreset }: RoomView3DProps) {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#0F172A', borderRadius: 16, overflow: 'hidden' }} {...pan.panHandlers} testID="room-view-3d">
+    <View
+      style={{ flex: 1, backgroundColor: '#D6DEE8', borderRadius: 16, overflow: 'hidden' }}
+      onLayout={(e) => {
+        sizeRef.current = { width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height };
+      }}
+      {...pan.panHandlers}
+      testID="room-view-3d"
+    >
       <GLView style={{ flex: 1 }} onContextCreate={onContextCreate} />
     </View>
   );

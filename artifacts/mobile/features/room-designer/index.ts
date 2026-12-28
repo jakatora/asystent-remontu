@@ -25,3 +25,7 @@ export type { DesignStore } from './persistence';
 export { buildMaterialSuggestions, estimatePaintLiters, estimateFlooringM2 } from './materials-bridge';
 export { cameraForPreset, wallsHiddenForCamera, CAMERA_PRESETS } from './camera';
 export { buildSceneGraph, sceneItemIds } from './scene3d';
+export { ARRANGEMENT_TEMPLATES, createArrangement } from './templates';
+export type { ArrangementId, ArrangementTemplate } from './templates';
+export { createFloorTexture, createWallTexture } from './textures';
+export { pickItemId, highlightSelectedItem } from './three-builder';
