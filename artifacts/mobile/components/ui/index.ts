@@ -7,3 +7,5 @@ export { SectionHeader } from './SectionHeader';
 export { WarningBanner } from './WarningBanner';
 export { LoadingState } from './LoadingState';
 export { ProgressBar } from './ProgressBar';
+export { SummaryHero } from './SummaryHero';
+export { ChipScroller } from './ChipScroller';

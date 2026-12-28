@@ -27,7 +27,7 @@ export function SafetyTab({ job }: SafetyTabProps) {
   }
 
   return (
-    <View style={{ gap: 16, padding: 16 }}>
+    <View style={{ gap: 16, padding: 16, width: '100%', maxWidth: 920, alignSelf: 'center' }}>
       {warnings.length > 0 && (
         <View>
           <Txt w="semibold" style={{ fontSize: 14, color: Colors.text, marginBottom: 8 }}>

@@ -45,7 +45,7 @@ export function FindProTab({ job }: FindProTabProps) {
     .slice(0, 5);
 
   return (
-    <View style={{ gap: 12, padding: 16 }}>
+    <View style={{ gap: 12, padding: 16, width: '100%', maxWidth: 920, alignSelf: 'center' }}>
       <Txt w="semibold" style={{ fontSize: 15, color: Colors.text }}>
         {t('job.detail.findPro.title')}
       </Txt>

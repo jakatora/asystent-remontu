@@ -7,7 +7,7 @@ import {
   Alert,
   Platform,
   KeyboardAvoidingView,
-  Dimensions,
+  useWindowDimensions,
 } from 'react-native';
 import { router, useLocalSearchParams, Stack } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -66,11 +66,6 @@ interface PickOption<T> {
   iconColor: string;
   iconBg: string;
 }
-
-// ─── Screen width for responsive layout ───────────────────────────────────────
-
-const W = Dimensions.get('window').width;
-const CARD_W = (W - 48 - 12) / 2; // 2-col grid (px-5 * 2 + gap)
 
 // ─── Generic pick-one card list ───────────────────────────────────────────────
 
@@ -221,11 +216,13 @@ function SummaryRow({
       <TouchableOpacity
         onPress={onEdit}
         style={{
-          paddingHorizontal: 12,
-          paddingVertical: 6,
-          borderRadius: 8,
+          minHeight: 44,
+          paddingHorizontal: 14,
+          paddingVertical: 10,
+          borderRadius: 12,
           borderWidth: 1.5,
           borderColor: Colors.primary,
+          justifyContent: 'center',
         }}
       >
         <Txt w="semibold" style={{ fontSize: 13, color: Colors.primary }}>
@@ -243,6 +240,9 @@ export default function WizardScreen() {
   const insets = useSafeAreaInsets();
   const { createProject, generateAndAddShoppingItems } = useApp();
   const { t } = useLanguage();
+  const { width } = useWindowDimensions();
+  const contentMax = Math.min(width, 760);
+  const cardW = (contentMax - 48 - 12) / 2;
 
   // ── Option lists (built inside component for translation) ───────────────────
   const CONDITION_OPTIONS: PickOption<WizardCondition>[] = [
@@ -548,15 +548,18 @@ export default function WizardScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         {/* ── Progress bar ─────────────────────────────────────────────────── */}
-        <View style={{ paddingHorizontal: 20, paddingVertical: 10, gap: 6 }}>
+        <View
+          style={{ paddingHorizontal: 20, paddingVertical: 12, gap: 8, width: '100%', maxWidth: 760, alignSelf: 'center' }}
+          accessibilityLabel={t('wizard.progress.a11y', { n: stepIdx + 1, total: STEPS.length })}
+        >
           <View style={{ flexDirection: 'row', gap: 4 }}>
             {STEPS.map((s, i) => (
               <View
                 key={s}
                 style={{
                   flex: 1,
-                  height: 4,
-                  borderRadius: 2,
+                  height: 6,
+                  borderRadius: 3,
                   backgroundColor:
                     i < stepIdx ? Colors.primary
                     : i === stepIdx ? Colors.primaryLight
@@ -565,8 +568,8 @@ export default function WizardScreen() {
               />
             ))}
           </View>
-          <Txt style={{ fontSize: 12, color: Colors.textMuted }}>
-            Krok {stepIdx + 1} z {STEPS.length}
+          <Txt w="medium" style={{ fontSize: 13, color: Colors.textSecondary }}>
+            {t('wizard.stepCounter', { n: stepIdx + 1, total: STEPS.length })}
           </Txt>
         </View>
 
@@ -578,7 +581,7 @@ export default function WizardScreen() {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-          <View style={{ padding: 20, gap: 20 }}>
+          <View style={{ padding: 20, gap: 20, width: '100%', maxWidth: 760, alignSelf: 'center' }}>
 
             {/* ════════════════════════════════════════════════════════════════
                 STEP 1 — CATEGORY
@@ -606,7 +609,7 @@ export default function WizardScreen() {
                         }}
                         activeOpacity={0.8}
                         style={{
-                          width: CARD_W,
+                          width: cardW,
                           borderWidth: 2,
                           borderColor: selected ? Colors.primary : Colors.border,
                           backgroundColor: selected ? Colors.primaryBg : Colors.surface,
@@ -1098,7 +1101,7 @@ export default function WizardScreen() {
                               }}
                             >
                               <Txt style={{ fontSize: 11, color: Colors.textMuted }}>
-                                opcjonalne
+                                {t('wizard.measure.optional')}
                               </Txt>
                             </View>
                           )}
@@ -1110,10 +1113,12 @@ export default function WizardScreen() {
                           </Txt>
                         )}
 
-                        <View style={{ flexDirection: 'row', gap: 8 }}>
+                        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'stretch' }}>
                           <TextInput
                             style={{
                               flex: 1,
+                              minWidth: 0,
+                              flexShrink: 1,
                               backgroundColor: Colors.surface,
                               borderRadius: 14,
                               paddingHorizontal: 16,
@@ -1122,6 +1127,7 @@ export default function WizardScreen() {
                               fontFamily: 'Inter_600SemiBold',
                               color: Colors.text,
                               borderWidth: 2,
+                              minHeight: 52,
                               borderColor: hasError
                                 ? Colors.danger
                                 : val
@@ -1142,11 +1148,13 @@ export default function WizardScreen() {
                             style={{
                               backgroundColor: Colors.surfaceAlt,
                               borderRadius: 14,
-                              paddingHorizontal: 14,
+                              paddingHorizontal: 12,
                               justifyContent: 'center',
                               borderWidth: 1,
                               borderColor: Colors.border,
                               minWidth: 56,
+                              maxWidth: 92,
+                              flexShrink: 0,
                             }}
                           >
                             <Txt

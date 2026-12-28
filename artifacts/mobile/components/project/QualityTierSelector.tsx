@@ -1,7 +1,8 @@
 import React from 'react';
-import { View, TouchableOpacity } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Txt } from '@/components/ui/Txt';
+import { ChipScroller } from '@/components/ui/ChipScroller';
 import { Colors } from '@/constants/colors';
 import type { QualityTier } from '@/types/pricing';
 import { useLanguage } from '@/context/LanguageContext';
@@ -22,37 +23,39 @@ export function QualityTierSelector({ selected, onSelect }: QualityTierSelectorP
   return (
     <View style={{ gap: 8 }}>
       <Txt w="semibold" style={{ fontSize: 14, color: Colors.text }}>{t('cmp.QualityTierSelector.heading')}</Txt>
-      <View style={{ flexDirection: 'row', gap: 8 }}>
-        {TIERS.map((t) => {
-          const isActive = selected === t.key;
+      <ChipScroller>
+        {TIERS.map((tier) => {
+          const isActive = selected === tier.key;
           return (
             <TouchableOpacity
-              key={t.key}
-              onPress={() => onSelect(t.key)}
+              key={tier.key}
+              onPress={() => onSelect(tier.key)}
               style={{
-                flex: 1,
+                minHeight: 44,
+                minWidth: 76,
                 paddingVertical: 10,
-                paddingHorizontal: 6,
-                borderRadius: 12,
+                paddingHorizontal: 10,
+                borderRadius: 14,
                 alignItems: 'center',
+                justifyContent: 'center',
                 gap: 4,
                 borderWidth: 1.5,
-                borderColor: isActive ? t.color : Colors.border,
-                backgroundColor: isActive ? t.bg : Colors.surface,
+                borderColor: isActive ? tier.color : Colors.border,
+                backgroundColor: isActive ? tier.bg : Colors.surface,
               }}
               activeOpacity={0.7}
             >
-              <Feather name={t.icon as any} size={16} color={isActive ? t.color : Colors.textMuted} />
+              <Feather name={tier.icon as any} size={16} color={isActive ? tier.color : Colors.textMuted} />
               <Txt
                 w={isActive ? 'bold' : 'medium'}
-                style={{ fontSize: 11, color: isActive ? t.color : Colors.textSecondary, textAlign: 'center' }}
+                style={{ fontSize: 12, color: isActive ? tier.color : Colors.textSecondary, textAlign: 'center' }}
               >
-                {t.label}
+                {tier.label}
               </Txt>
             </TouchableOpacity>
           );
         })}
-      </View>
+      </ChipScroller>
     </View>
   );
 }

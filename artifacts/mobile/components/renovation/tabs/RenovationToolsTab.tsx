@@ -64,7 +64,7 @@ export function RenovationToolsTab({ job }: RenovationToolsTabProps) {
   };
 
   return (
-    <View style={{ gap: 14, padding: 16 }}>
+    <View style={{ gap: 14, padding: 16, width: '100%', maxWidth: 920, alignSelf: 'center' }}>
       <Txt style={{ fontSize: 13, color: Colors.text }}>{t('cmp.ToolsTab.subtitle')}</Txt>
       {required.length > 0 && (
         <View>

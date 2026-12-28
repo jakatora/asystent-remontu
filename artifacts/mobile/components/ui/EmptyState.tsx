@@ -4,6 +4,7 @@ import { Feather } from '@expo/vector-icons';
 import { Txt } from './Txt';
 import { Button } from './Button';
 import { Colors } from '@/constants/colors';
+import { Shadows } from '@/constants/design';
 
 interface EmptyStateProps {
   icon: string;
@@ -16,7 +17,17 @@ interface EmptyStateProps {
 export function EmptyState({ icon, title, description, actionLabel, onAction }: EmptyStateProps) {
   return (
     <View
-      style={{ alignItems: 'center', justifyContent: 'center', paddingVertical: 40, paddingHorizontal: 24 }}
+      style={{
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingVertical: 28,
+        paddingHorizontal: 20,
+        backgroundColor: Colors.surface,
+        borderRadius: 20,
+        borderWidth: 1,
+        borderColor: Colors.border,
+        ...Shadows.sm,
+      }}
       accessibilityRole="text"
       accessibilityLabel={`${title}. ${description ?? ''}`}
     >
@@ -24,26 +35,26 @@ export function EmptyState({ icon, title, description, actionLabel, onAction }: 
         style={{
           width: 72,
           height: 72,
-          borderRadius: 36,
-          backgroundColor: Colors.surfaceAlt,
+          borderRadius: 24,
+          backgroundColor: Colors.primaryBg,
           alignItems: 'center',
           justifyContent: 'center',
           marginBottom: 16,
         }}
       >
-        <Feather name={icon as any} size={32} color={Colors.textMuted} />
+        <Feather name={icon as any} size={30} color={Colors.primary} />
       </View>
-      <Txt w="semibold" style={{ fontSize: 17, color: Colors.textSecondary, textAlign: 'center', marginBottom: 6 }}>
+      <Txt w="bold" style={{ fontSize: 18, color: Colors.text, textAlign: 'center', marginBottom: 6 }}>
         {title}
       </Txt>
       {description && (
-        <Txt style={{ fontSize: 14, color: Colors.textMuted, textAlign: 'center', lineHeight: 20, maxWidth: 280 }}>
+        <Txt style={{ fontSize: 14, color: Colors.textSecondary, textAlign: 'center', lineHeight: 20, maxWidth: 280 }}>
           {description}
         </Txt>
       )}
       {actionLabel && onAction && (
-        <View style={{ marginTop: 16 }}>
-          <Button label={actionLabel} onPress={onAction} />
+        <View style={{ marginTop: 18, width: '100%', maxWidth: 280 }}>
+          <Button label={actionLabel} onPress={onAction} fullWidth />
         </View>
       )}
     </View>

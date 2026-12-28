@@ -103,7 +103,7 @@ export default function JobDetailScreen() {
       {/* Tab content */}
       <ScrollView
         style={{ flex: 1, backgroundColor: Colors.background }}
-        contentContainerStyle={{ paddingBottom: bottomPad }}
+        contentContainerStyle={{ paddingBottom: bottomPad, alignItems: 'center' }}
         showsVerticalScrollIndicator={false}
       >
         {/* Recommend hiring a pro — pinned above tab content for emphasis */}
@@ -120,6 +120,8 @@ export default function JobDetailScreen() {
               gap: 12,
               borderWidth: 1,
               borderColor: '#FECACA',
+              width: '100%',
+              maxWidth: 888,
             }}
             onPress={() => router.push({ pathname: '/hire-pro', params: { jobId: job.id } })}
             activeOpacity={0.85}
@@ -137,12 +139,14 @@ export default function JobDetailScreen() {
           </TouchableOpacity>
         )}
 
+        <View style={{ width: '100%', maxWidth: 920, alignSelf: 'center' }}>
         {tab === 'intro'   && <IntroTab job={job} />}
         {tab === 'howTo'   && <HowToTab job={job} />}
         {tab === 'cost'    && <CostTab job={job} />}
         {tab === 'tools'   && <RenovationToolsTab job={job} />}
         {tab === 'findPro' && <FindProTab job={job} />}
         {tab === 'safety'  && <SafetyTab job={job} />}
+        </View>
       </ScrollView>
 
       {/* Bottom CTA — calculate (always visible) */}
@@ -154,22 +158,26 @@ export default function JobDetailScreen() {
           borderTopWidth: 1,
           borderTopColor: Colors.border,
           paddingBottom: Platform.OS === 'web' ? 16 : insets.bottom + 10,
+          alignItems: 'center',
         }}
       >
         <TouchableOpacity
           onPress={() => router.push({ pathname: '/wizard', params: { jobId: job.id } })}
           activeOpacity={0.85}
           style={{
+            width: '100%',
+            maxWidth: 920,
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'center',
             gap: 8,
             backgroundColor: Colors.primary,
-            borderRadius: 12,
+            borderRadius: 14,
+            minHeight: 48,
             paddingVertical: 14,
           }}
         >
-          <Feather name="hash" size={18} color="#fff" />
+          <Feather name="zap" size={18} color="#fff" />
           <Txt w="bold" style={{ fontSize: 14, color: '#fff' }}>{t('job.detail.calculateCta')}</Txt>
         </TouchableOpacity>
       </View>

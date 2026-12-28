@@ -18,7 +18,7 @@ interface ProgressBarProps {
 export function ProgressBar({
   completed,
   total,
-  height = 6,
+  height = 8,
   showLabel = false,
   label,
   color,
@@ -27,18 +27,18 @@ export function ProgressBar({
 }: ProgressBarProps) {
   const { t } = useLanguage();
   const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
-  const barColor = color ?? (pct === 100 ? Colors.success : Colors.primary);
+  const barColor = color ?? (pct === 100 ? Colors.success : pct >= 70 ? Colors.primary : Colors.primary);
 
   return (
-    <View style={[{ gap: 4 }, style]}>
+    <View style={[{ gap: 6 }, style]}>
       {showLabel && (
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Txt style={{ fontSize: 12, color: Colors.textMuted }}>
+          <Txt w="medium" style={{ fontSize: 13, color: Colors.textSecondary }}>
             {label ?? t('cmp.ProgressBar.default')}
           </Txt>
           <Txt
-            w="semibold"
-            style={{ fontSize: 12, color: pct === 100 ? Colors.success : Colors.primary }}
+            w="bold"
+            style={{ fontSize: 13, color: pct === 100 ? Colors.success : Colors.primary }}
           >
             {pct}%
           </Txt>

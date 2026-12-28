@@ -45,7 +45,8 @@ export function RenovationTabBar({ current, onChange }: RenovationTabBarProps) {
                 paddingHorizontal: 14,
                 paddingVertical: 10,
                 marginHorizontal: 2,
-                borderRadius: 10,
+                borderRadius: 12,
+                minHeight: 44,
                 backgroundColor: active ? Colors.primaryBg : 'transparent',
               }}
             >
@@ -56,7 +57,7 @@ export function RenovationTabBar({ current, onChange }: RenovationTabBarProps) {
               />
               <Txt
                 w={active ? 'semibold' : 'medium'}
-                style={{ fontSize: 13, color: active ? Colors.primary : Colors.textSecondary }}
+                style={{ fontSize: 14, color: active ? Colors.primary : Colors.textSecondary }}
               >
                 {t(tab.labelKey)}
               </Txt>

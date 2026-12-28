@@ -3,8 +3,10 @@ import { View, TouchableOpacity } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Txt } from '@/components/ui/Txt';
 import { Button } from '@/components/ui/Button';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { SummaryHero } from '@/components/ui/SummaryHero';
 import { Colors } from '@/constants/colors';
-import { formatCurrency } from '@/utils/calculator';
+import { formatCurrency, formatCurrencyCompact } from '@/utils/calculator';
 import { estimateBudget } from '@/features/calculator/budget';
 import type { ShoppingItem, RenovationJob, CalculationResult, BudgetEstimate } from '@/types/domain';
 import { ShoppingItemCard } from './ShoppingItemCard';
@@ -58,11 +60,14 @@ export function ShoppingTab({
   const totalAll = totalMaterials + totalTools;
   const contingency = totalAll * CONTINGENCY_RATE;
   const grandTotal = totalAll + contingency;
+  const remainingCount = Math.max(0, nonOwnedItems.length - purchasedCount);
+  const shoppingPct = nonOwnedItems.length > 0 ? (purchasedCount / nonOwnedItems.length) * 100 : 0;
+  const shoppingTone = shoppingPct === 100 ? 'success' : shoppingPct >= 50 ? 'primary' : 'warning';
 
   return (
-    <View style={{ gap: 16 }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Txt w="bold" style={{ fontSize: 18, color: Colors.text }}>
+    <View style={{ gap: 16, width: '100%', maxWidth: 920, alignSelf: 'center' }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+        <Txt w="bold" style={{ fontSize: 22, color: Colors.text, letterSpacing: -0.3, flex: 1 }}>
           {t('cmp.ShoppingTab.title')}
         </Txt>
         {shoppingItems.length > 0 && (
@@ -72,53 +77,44 @@ export function ShoppingTab({
               flexDirection: 'row',
               alignItems: 'center',
               gap: 6,
-              paddingHorizontal: 12,
-              paddingVertical: 8,
-              backgroundColor: Colors.surfaceAlt,
-              borderRadius: 10,
+              minHeight: 44,
+              paddingHorizontal: 14,
+              backgroundColor: Colors.surface,
+              borderRadius: 12,
+              borderWidth: 1,
+              borderColor: Colors.border,
             }}
           >
-            <Feather name="share" size={14} color={Colors.textSecondary} />
-            <Txt w="medium" style={{ fontSize: 12, color: Colors.textSecondary }}>{t('cmp.ShoppingTab.share')}</Txt>
+            <Feather name="share" size={16} color={Colors.textSecondary} />
+            <Txt w="medium" style={{ fontSize: 13, color: Colors.textSecondary }}>{t('cmp.ShoppingTab.share')}</Txt>
           </TouchableOpacity>
         )}
       </View>
 
       {shoppingItems.length === 0 ? (
-        <View style={{ alignItems: 'center', gap: 12, paddingVertical: 32 }}>
-          <Feather name="shopping-cart" size={40} color={Colors.textMuted} />
-          <Txt w="semibold" style={{ fontSize: 18, color: Colors.textSecondary }}>
-            {t('cmp.ShoppingTab.emptyTitle')}
-          </Txt>
-          <Txt style={{ fontSize: 14, color: Colors.textMuted, textAlign: 'center', maxWidth: 260 }}>
-            {t('cmp.ShoppingTab.emptyBody')}
-          </Txt>
-          <Button
-            label={t('cmp.ShoppingTab.generateList')}
-            onPress={onGenerateShoppingList}
-            icon={<Feather name="shopping-cart" size={16} color="#fff" />}
-          />
-        </View>
+        <EmptyState
+          icon="shopping-cart"
+          title={t('cmp.ShoppingTab.emptyTitle')}
+          description={t('cmp.ShoppingTab.emptyBody')}
+          actionLabel={t('project.shopping.emptyCta')}
+          onAction={onGenerateShoppingList}
+        />
       ) : (
         <>
-          <View style={{ gap: 6 }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Txt w="medium" style={{ fontSize: 13, color: Colors.textSecondary }}>{t('cmp.ShoppingTab.purchased')}</Txt>
-              <Txt w="semibold" style={{ fontSize: 13, color: Colors.text }}>
-                {t('cmp.ShoppingTab.purchasedCount', { purchased: purchasedCount, total: nonOwnedItems.length })}
-              </Txt>
-            </View>
-            <View style={{ height: 8, borderRadius: 4, backgroundColor: Colors.border, overflow: 'hidden' }}>
-              <View
-                style={{
-                  height: 8,
-                  borderRadius: 4,
-                  backgroundColor: Colors.success,
-                  width: `${nonOwnedItems.length > 0 ? (purchasedCount / nonOwnedItems.length) * 100 : 100}%`,
-                }}
-              />
-            </View>
-          </View>
+          <SummaryHero
+            icon="shopping-cart"
+            eyebrow={t('project.hero.shopping.eyebrow')}
+            title={formatCurrencyCompact(grandTotal)}
+            subtitle={t('project.hero.shopping.remaining', { count: remainingCount })}
+            tone={shoppingTone}
+            progress={shoppingPct}
+            progressLabel={t('project.hero.shopping.progress')}
+            stats={[
+              { label: t('project.hero.shopping.bought'), value: `${purchasedCount}/${nonOwnedItems.length}` },
+              { label: t('project.hero.shopping.left'), value: String(remainingCount) },
+              { label: t('project.hero.shopping.total'), value: formatCurrencyCompact(grandTotal) },
+            ]}
+          />
 
           <ShoppingSection
             icon="package"
@@ -328,12 +324,13 @@ function BudgetComparison({ grandTotal, budget, totalDays }: { grandTotal: numbe
             style={{
               flex: 1,
               backgroundColor: Colors.successBg,
-              borderRadius: 12,
+              borderRadius: 14,
               padding: 12,
               alignItems: 'center',
               gap: 4,
               borderWidth: 1,
               borderColor: '#BBF7D0',
+              minWidth: 0,
             }}
           >
             <Feather name="user" size={20} color={Colors.success} />
@@ -354,7 +351,7 @@ function BudgetComparison({ grandTotal, budget, totalDays }: { grandTotal: numbe
             }}
           >
             <Feather name="users" size={20} color={Colors.warning} />
-            <Txt w="semibold" style={{ fontSize: 12, color: Colors.warning }}>Z fachowcem</Txt>
+            <Txt w="semibold" style={{ fontSize: 12, color: Colors.warning }}>{t('cmp.ShoppingTab.withPro')}</Txt>
             <Txt w="bold" style={{ fontSize: 16, color: Colors.text }}>
               {formatCurrency(budget.totalMin)}–{formatCurrency(budget.totalMax)}
             </Txt>
