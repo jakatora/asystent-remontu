@@ -7,6 +7,8 @@ const pl = {
   'exploreScreen.clearSearchA11y': 'Wyczyść wyszukiwanie',
   'exploreScreen.empty.title': 'Brak wyników dla "{query}"',
   'exploreScreen.empty.description': 'Spróbuj innej frazy',
+  'exploreScreen.designer.title': 'Interaktywny Konfigurator 3D',
+  'exploreScreen.designer.subtitle': 'Plan 2D i widok 3D dowolnego pomieszczenia',
 } as const;
 
 type K = keyof typeof pl;
@@ -19,6 +21,8 @@ const en: Record<K, string> = {
   'exploreScreen.clearSearchA11y': 'Clear search',
   'exploreScreen.empty.title': 'No results for "{query}"',
   'exploreScreen.empty.description': 'Try a different phrase',
+  'exploreScreen.designer.title': 'Interactive 3D Configurator',
+  'exploreScreen.designer.subtitle': '2D plan and 3D view of any room',
 };
 
 export const explore = { pl, en };

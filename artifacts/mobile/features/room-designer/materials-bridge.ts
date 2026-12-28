@@ -1,0 +1,70 @@
+import { computeRoomAreas, round1 } from './geometry';
+import type { MaterialSuggestion, RoomDesign } from '@/types/room-designer';
+
+const PAINT_COVERAGE_M2_PER_L = 10;
+const PAINT_COATS = 2;
+const WASTE = 1.1;
+const FLOOR_WASTE = 1.1;
+
+export function estimatePaintLiters(wallM2: number): number {
+  return round1((wallM2 * PAINT_COATS) / PAINT_COVERAGE_M2_PER_L * WASTE);
+}
+
+export function estimateFlooringM2(floorM2: number): number {
+  return round1(floorM2 * FLOOR_WASTE);
+}
+
+export function buildMaterialSuggestions(design: RoomDesign): MaterialSuggestion[] {
+  const areas = computeRoomAreas(design);
+  const suggestions: MaterialSuggestion[] = [
+    {
+      materialId: 'designer-floor-area',
+      name: 'Powierzchnia podłogi',
+      quantity: areas.floorM2,
+      unit: 'm²',
+      notes: `Wymiary ${design.lengthM} × ${design.widthM} m`,
+    },
+    {
+      materialId: 'designer-wall-area',
+      name: 'Powierzchnia ścian netto',
+      quantity: areas.netWallM2,
+      unit: 'm²',
+      notes: `Po odjęciu drzwi i okien (${areas.openingM2} m²)`,
+    },
+  ];
+
+  if (design.wallFinish === 'paint' || design.wallFinish === 'wallpaper') {
+    suggestions.push({
+      materialId: 'designer-paint',
+      name: design.wallFinish === 'paint' ? 'Farba ścienna' : 'Klej / grunt pod tapetę',
+      quantity: estimatePaintLiters(areas.netWallM2),
+      unit: 'l',
+      notes: 'Szacunek: 2 warstwy, 10 m²/l, +10% zapasu',
+    });
+  }
+
+  suggestions.push({
+    materialId: 'designer-flooring',
+    name:
+      design.floorFinish === 'tiles'
+        ? 'Płytki podłogowe'
+        : design.floorFinish === 'carpet'
+          ? 'Wykładzina'
+          : design.floorFinish === 'concrete'
+            ? 'Posadzka / mikrocement'
+            : 'Panele / parkiet',
+    quantity: estimateFlooringM2(areas.floorM2),
+    unit: 'm²',
+    notes: 'Powierzchnia podłogi + 10% zapasu na docinki',
+  });
+
+  suggestions.push({
+    materialId: 'designer-skirting',
+    name: 'Listwy przypodłogowe',
+    quantity: round1(areas.perimeterM * WASTE),
+    unit: 'mb',
+    notes: 'Obwód pomieszczenia + 10% zapasu',
+  });
+
+  return suggestions;
+}

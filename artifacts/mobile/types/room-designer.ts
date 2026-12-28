@@ -1,0 +1,144 @@
+// ─── Interaktywny Konfigurator 3D — typy domeny ───────────────────────────────
+
+export type DesignerRoomType =
+  | 'salon'
+  | 'sypialnia'
+  | 'lazienka'
+  | 'kuchnia'
+  | 'przedpokoj'
+  | 'biuro'
+  | 'pokoj'
+  | 'inne';
+
+export type WallId = 'north' | 'south' | 'east' | 'west';
+
+export type OpeningKind = 'door' | 'window';
+
+export type FurnitureKind =
+  | 'sofa'
+  | 'armchair'
+  | 'coffee-table'
+  | 'tv-stand'
+  | 'shelf'
+  | 'bed'
+  | 'nightstand'
+  | 'wardrobe'
+  | 'dresser'
+  | 'kitchen-counter'
+  | 'fridge'
+  | 'stove'
+  | 'sink'
+  | 'dining-table'
+  | 'chair'
+  | 'bathtub'
+  | 'shower'
+  | 'toilet'
+  | 'washbasin'
+  | 'washer'
+  | 'desk'
+  | 'office-chair'
+  | 'floor-lamp'
+  | 'ceiling-lamp'
+  | 'plant'
+  | 'radiator'
+  | 'partition';
+
+export type FloorFinish = 'oak-panels' | 'tiles' | 'concrete' | 'carpet' | 'parquet';
+export type WallFinish = 'paint' | 'wallpaper' | 'panels' | 'tiles';
+export type StylePresetId = 'scandinavian' | 'modern' | 'classic' | 'industrial' | 'cozy';
+export type ViewMode = 'plan' | '3d' | 'split';
+export type CameraPresetId = 'isometric' | 'top' | 'corner' | 'interior';
+export type ItemRotation = 0 | 90 | 180 | 270;
+
+export interface RoomOpening {
+  readonly id: string;
+  readonly kind: OpeningKind;
+  readonly wall: WallId;
+  /** Distance from the wall start (west for N/S, south for E/W), metres. */
+  readonly offsetM: number;
+  readonly widthM: number;
+  readonly heightM: number;
+  /** Height of the bottom edge above the floor. Doors use 0. */
+  readonly sillM: number;
+}
+
+export interface PlacedItem {
+  readonly id: string;
+  readonly kind: FurnitureKind;
+  readonly name: string;
+  /** Centre of the item on the floor plan, metres. */
+  readonly x: number;
+  readonly y: number;
+  readonly widthM: number;
+  readonly depthM: number;
+  readonly heightM: number;
+  readonly rotationDeg: ItemRotation;
+  readonly color: string;
+}
+
+export interface RoomDesign {
+  readonly id: string;
+  readonly name: string;
+  readonly roomType: DesignerRoomType;
+  readonly projectId?: string;
+  readonly lengthM: number;
+  readonly widthM: number;
+  readonly heightM: number;
+  readonly openings: readonly RoomOpening[];
+  readonly items: readonly PlacedItem[];
+  readonly wallColor: string;
+  readonly wallFinish: WallFinish;
+  readonly floorFinish: FloorFinish;
+  readonly floorColor: string;
+  readonly stylePreset: StylePresetId;
+  readonly gridM: number;
+  readonly snapEnabled: boolean;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface RoomAreas {
+  readonly floorM2: number;
+  readonly ceilingM2: number;
+  readonly perimeterM: number;
+  readonly grossWallM2: number;
+  readonly openingM2: number;
+  readonly netWallM2: number;
+}
+
+export interface CatalogItem {
+  readonly kind: FurnitureKind;
+  readonly namePl: string;
+  readonly nameEn: string;
+  readonly widthM: number;
+  readonly depthM: number;
+  readonly heightM: number;
+  readonly color: string;
+  readonly category: 'living' | 'sleep' | 'kitchen' | 'bath' | 'office' | 'decor' | 'build';
+  readonly clearanceFrontM: number;
+  readonly roomTypes: readonly DesignerRoomType[];
+}
+
+export interface CollisionHit {
+  readonly itemId: string;
+  readonly otherId: string;
+}
+
+export interface ClearanceIssue {
+  readonly itemId: string;
+  readonly reason: 'front' | 'wall' | 'overlap' | 'bounds';
+}
+
+export interface CameraPose {
+  readonly position: readonly [number, number, number];
+  readonly target: readonly [number, number, number];
+  readonly fov: number;
+}
+
+export interface MaterialSuggestion {
+  readonly materialId: string;
+  readonly name: string;
+  readonly quantity: number;
+  readonly unit: string;
+  readonly notes: string;
+}

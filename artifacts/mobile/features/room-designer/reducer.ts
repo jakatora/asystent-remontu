@@ -1,0 +1,294 @@
+import { nowISO } from '@/shared/lib/date';
+import { generateId } from '@/shared/lib/id';
+import { getCatalogItem } from './catalog';
+import { createOpening, createPlacedItem } from './factory';
+import {
+  clampOpening,
+  clampRoomDimensions,
+  constrainItemsToRoom,
+  normalizeRotation,
+  snapItemPosition,
+  aabbOverlap,
+  itemAabb,
+} from './geometry';
+import {
+  canRedo,
+  canUndo,
+  createHistory,
+  pushHistory,
+  redoHistory,
+  undoHistory,
+  type HistoryState,
+} from './history';
+import { getStylePreset } from './presets';
+import type {
+  CameraPresetId,
+  FloorFinish,
+  FurnitureKind,
+  PlacedItem,
+  RoomDesign,
+  RoomOpening,
+  StylePresetId,
+  ViewMode,
+  WallFinish,
+  WallId,
+} from '@/types/room-designer';
+
+export interface EditorState {
+  readonly history: HistoryState<RoomDesign>;
+  readonly selectedItemId: string | null;
+  readonly selectedOpeningId: string | null;
+  readonly viewMode: ViewMode;
+  readonly cameraPreset: CameraPresetId;
+}
+
+export type EditorAction =
+  | { type: 'load'; design: RoomDesign }
+  | { type: 'rename'; name: string }
+  | { type: 'setDimensions'; lengthM: number; widthM: number; heightM: number }
+  | { type: 'setSnap'; enabled: boolean }
+  | { type: 'addItem'; kind: FurnitureKind }
+  | { type: 'selectItem'; id: string | null }
+  | { type: 'selectOpening'; id: string | null }
+  | { type: 'moveItem'; id: string; x: number; y: number; recordHistory?: boolean }
+  | { type: 'rotateItem'; id: string; direction?: 1 | -1 }
+  | { type: 'resizeItem'; id: string; widthM: number; depthM: number }
+  | { type: 'recolorItem'; id: string; color: string }
+  | { type: 'duplicateItem'; id: string }
+  | { type: 'removeItem'; id: string }
+  | { type: 'addOpening'; kind: RoomOpening['kind']; wall: WallId }
+  | { type: 'updateOpening'; id: string; patch: Partial<RoomOpening> }
+  | { type: 'removeOpening'; id: string }
+  | { type: 'setWallFinish'; wallColor?: string; wallFinish?: WallFinish }
+  | { type: 'setFloorFinish'; floorFinish?: FloorFinish; floorColor?: string }
+  | { type: 'applyStyle'; stylePreset: StylePresetId }
+  | { type: 'undo' }
+  | { type: 'redo' }
+  | { type: 'setViewMode'; viewMode: ViewMode }
+  | { type: 'setCameraPreset'; cameraPreset: CameraPresetId };
+
+function touch(design: RoomDesign, patch: Partial<RoomDesign>): RoomDesign {
+  return { ...design, ...patch, updatedAt: nowISO() };
+}
+
+function findFreeSpot(design: RoomDesign, item: PlacedItem): { x: number; y: number } {
+  const candidates: Array<{ x: number; y: number }> = [{ x: design.lengthM / 2, y: design.widthM / 2 }];
+  for (let y = 0.4; y <= design.widthM - 0.4; y += 0.3) {
+    for (let x = 0.4; x <= design.lengthM - 0.4; x += 0.3) {
+      candidates.push({ x, y });
+    }
+  }
+  for (const candidate of candidates) {
+    const snapped = snapItemPosition(design, item, candidate.x, candidate.y);
+    const probe = { ...item, x: snapped.x, y: snapped.y };
+    const box = itemAabb(probe);
+    const hits = design.items.some((other) => other.kind !== 'ceiling-lamp' && aabbOverlap(box, itemAabb(other)));
+    if (!hits) return snapped;
+  }
+  return snapItemPosition(design, item, design.lengthM / 2, design.widthM / 2);
+}
+
+function commit(state: EditorState, next: RoomDesign, recordHistory = true): EditorState {
+  return {
+    ...state,
+    history: recordHistory ? pushHistory(state.history, next) : { ...state.history, present: next },
+  };
+}
+
+export function createEditorState(design: RoomDesign): EditorState {
+  return {
+    history: createHistory(design),
+    selectedItemId: null,
+    selectedOpeningId: null,
+    viewMode: 'split',
+    cameraPreset: 'isometric',
+  };
+}
+
+export function currentDesign(state: EditorState): RoomDesign {
+  return state.history.present;
+}
+
+export function editorCanUndo(state: EditorState): boolean {
+  return canUndo(state.history);
+}
+
+export function editorCanRedo(state: EditorState): boolean {
+  return canRedo(state.history);
+}
+
+export function reduceEditor(state: EditorState, action: EditorAction): EditorState {
+  const design = state.history.present;
+
+  switch (action.type) {
+    case 'load':
+      return createEditorState(action.design);
+
+    case 'rename':
+      return commit(state, touch(design, { name: action.name.trim() || design.name }));
+
+    case 'setDimensions': {
+      const dims = clampRoomDimensions(action.lengthM, action.widthM, action.heightM);
+      const next = touch(design, dims);
+      return commit(state, {
+        ...next,
+        openings: next.openings.map((opening) => clampOpening(next, opening)),
+        items: constrainItemsToRoom({ ...next, items: next.items }),
+      });
+    }
+
+    case 'setSnap':
+      return commit(state, touch(design, { snapEnabled: action.enabled }));
+
+    case 'addItem': {
+      const catalog = getCatalogItem(action.kind);
+      const item = createPlacedItem(action.kind, design.lengthM / 2, design.widthM / 2);
+      const spot = findFreeSpot(design, item);
+      const snapped = snapItemPosition(design, item, spot.x, spot.y);
+      const placed = { ...item, x: snapped.x, y: snapped.y, name: catalog.namePl };
+      return {
+        ...commit(state, touch(design, { items: [...design.items, placed] })),
+        selectedItemId: placed.id,
+        selectedOpeningId: null,
+      };
+    }
+
+    case 'selectItem':
+      return { ...state, selectedItemId: action.id, selectedOpeningId: action.id ? null : state.selectedOpeningId };
+
+    case 'selectOpening':
+      return { ...state, selectedOpeningId: action.id, selectedItemId: action.id ? null : state.selectedItemId };
+
+    case 'moveItem': {
+      const item = design.items.find((entry) => entry.id === action.id);
+      if (!item) return state;
+      const snapped = snapItemPosition(design, item, action.x, action.y);
+      const items = design.items.map((entry) =>
+        entry.id === action.id ? { ...entry, x: snapped.x, y: snapped.y } : entry
+      );
+      return commit(state, touch(design, { items }), action.recordHistory !== false);
+    }
+
+    case 'rotateItem': {
+      const item = design.items.find((entry) => entry.id === action.id);
+      if (!item) return state;
+      const rotationDeg = normalizeRotation(item.rotationDeg + 90 * (action.direction ?? 1));
+      const rotated: PlacedItem = { ...item, rotationDeg };
+      const snapped = snapItemPosition(design, rotated, rotated.x, rotated.y);
+      const items = design.items.map((entry) =>
+        entry.id === action.id ? { ...rotated, x: snapped.x, y: snapped.y } : entry
+      );
+      return commit(state, touch(design, { items }));
+    }
+
+    case 'resizeItem': {
+      const item = design.items.find((entry) => entry.id === action.id);
+      if (!item) return state;
+      const widthM = Math.max(0.2, Math.min(action.widthM, design.lengthM));
+      const depthM = Math.max(0.2, Math.min(action.depthM, design.widthM));
+      const resized: PlacedItem = { ...item, widthM, depthM };
+      const snapped = snapItemPosition(design, resized, resized.x, resized.y);
+      const items = design.items.map((entry) =>
+        entry.id === action.id ? { ...resized, x: snapped.x, y: snapped.y } : entry
+      );
+      return commit(state, touch(design, { items }));
+    }
+
+    case 'recolorItem': {
+      const items = design.items.map((entry) =>
+        entry.id === action.id ? { ...entry, color: action.color } : entry
+      );
+      return commit(state, touch(design, { items }));
+    }
+
+    case 'duplicateItem': {
+      const item = design.items.find((entry) => entry.id === action.id);
+      if (!item) return state;
+      const copy: PlacedItem = { ...item, id: generateId('itm') };
+      const snapped = snapItemPosition(design, copy, copy.x + 0.3, copy.y + 0.3);
+      const placed = { ...copy, x: snapped.x, y: snapped.y };
+      return {
+        ...commit(state, touch(design, { items: [...design.items, placed] })),
+        selectedItemId: placed.id,
+      };
+    }
+
+    case 'removeItem':
+      return {
+        ...commit(state, touch(design, { items: design.items.filter((entry) => entry.id !== action.id) })),
+        selectedItemId: state.selectedItemId === action.id ? null : state.selectedItemId,
+      };
+
+    case 'addOpening': {
+      const opening = clampOpening(
+        design,
+        createOpening(action.kind, action.wall, action.kind === 'door' ? 0.3 : 0.4)
+      );
+      return {
+        ...commit(state, touch(design, { openings: [...design.openings, opening] })),
+        selectedOpeningId: opening.id,
+        selectedItemId: null,
+      };
+    }
+
+    case 'updateOpening': {
+      const openings = design.openings.map((opening) =>
+        opening.id === action.id ? clampOpening(design, { ...opening, ...action.patch, id: opening.id }) : opening
+      );
+      return commit(state, touch(design, { openings }));
+    }
+
+    case 'removeOpening':
+      return {
+        ...commit(state, touch(design, { openings: design.openings.filter((opening) => opening.id !== action.id) })),
+        selectedOpeningId: state.selectedOpeningId === action.id ? null : state.selectedOpeningId,
+      };
+
+    case 'setWallFinish':
+      return commit(
+        state,
+        touch(design, {
+          wallColor: action.wallColor ?? design.wallColor,
+          wallFinish: action.wallFinish ?? design.wallFinish,
+        })
+      );
+
+    case 'setFloorFinish':
+      return commit(
+        state,
+        touch(design, {
+          floorFinish: action.floorFinish ?? design.floorFinish,
+          floorColor: action.floorColor ?? design.floorColor,
+        })
+      );
+
+    case 'applyStyle': {
+      const style = getStylePreset(action.stylePreset);
+      return commit(
+        state,
+        touch(design, {
+          stylePreset: style.id,
+          wallColor: style.wallColor,
+          wallFinish: style.wallFinish,
+          floorFinish: style.floorFinish,
+          floorColor: style.floorColor,
+        })
+      );
+    }
+
+    case 'undo':
+      return { ...state, history: undoHistory(state.history), selectedItemId: null, selectedOpeningId: null };
+
+    case 'redo':
+      return { ...state, history: redoHistory(state.history), selectedItemId: null, selectedOpeningId: null };
+
+    case 'setViewMode':
+      return { ...state, viewMode: action.viewMode };
+
+    case 'setCameraPreset':
+      return { ...state, cameraPreset: action.cameraPreset };
+
+    default:
+      return state;
+  }
+}

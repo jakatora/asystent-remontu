@@ -1,0 +1,184 @@
+import React, { useMemo, useRef, useState } from 'react';
+import { PanResponder, View } from 'react-native';
+import Svg, { G, Line, Rect, Text as SvgText } from 'react-native-svg';
+import { collidingIds, findClearanceIssues, frontClearanceBox, itemAabb, itemFootprint } from '@/features/room-designer/geometry';
+import { getCatalogItem } from '@/features/room-designer/catalog';
+import { Colors } from '@/constants/colors';
+import type { PlacedItem, RoomDesign } from '@/types/room-designer';
+
+interface FloorPlanCanvasProps {
+  design: RoomDesign;
+  selectedItemId: string | null;
+  onSelectItem: (id: string | null) => void;
+  onMoveItem: (id: string, x: number, y: number, recordHistory: boolean) => void;
+}
+
+export function FloorPlanCanvas({ design, selectedItemId, onSelectItem, onMoveItem }: FloorPlanCanvasProps) {
+  const [size, setSize] = useState({ width: 320, height: 280 });
+  const dragRef = useRef<{ id: string; offsetX: number; offsetY: number } | null>(null);
+  const collisions = useMemo(() => collidingIds(design.items), [design.items]);
+  const clearance = useMemo(() => new Set(findClearanceIssues(design).map((issue) => issue.itemId)), [design]);
+
+  const pad = 28;
+  const scale = Math.min(
+    (size.width - pad * 2) / Math.max(design.lengthM, 0.1),
+    (size.height - pad * 2) / Math.max(design.widthM, 0.1)
+  );
+  const originX = (size.width - design.lengthM * scale) / 2;
+  const originY = (size.height - design.widthM * scale) / 2;
+
+  const toScreen = (x: number, y: number) => ({ x: originX + x * scale, y: originY + y * scale });
+  const toWorld = (sx: number, sy: number) => ({ x: (sx - originX) / scale, y: (sy - originY) / scale });
+
+  const hitItem = (sx: number, sy: number): PlacedItem | null => {
+    const world = toWorld(sx, sy);
+    for (let i = design.items.length - 1; i >= 0; i--) {
+      const item = design.items[i];
+      const box = itemAabb(item);
+      if (world.x >= box.minX && world.x <= box.maxX && world.y >= box.minY && world.y <= box.maxY) {
+        return item;
+      }
+    }
+    return null;
+  };
+
+  const pan = useMemo(
+    () =>
+      PanResponder.create({
+        onStartShouldSetPanResponder: () => true,
+        onMoveShouldSetPanResponder: () => true,
+        onPanResponderGrant: (evt) => {
+          const { locationX, locationY } = evt.nativeEvent;
+          const item = hitItem(locationX, locationY);
+          if (!item) {
+            onSelectItem(null);
+            dragRef.current = null;
+            return;
+          }
+          const world = toWorld(locationX, locationY);
+          dragRef.current = { id: item.id, offsetX: world.x - item.x, offsetY: world.y - item.y };
+          onSelectItem(item.id);
+        },
+        onPanResponderMove: (evt) => {
+          if (!dragRef.current) return;
+          const { locationX, locationY } = evt.nativeEvent;
+          const world = toWorld(locationX, locationY);
+          onMoveItem(dragRef.current.id, world.x - dragRef.current.offsetX, world.y - dragRef.current.offsetY, false);
+        },
+        onPanResponderRelease: (evt) => {
+          if (!dragRef.current) return;
+          const { locationX, locationY } = evt.nativeEvent;
+          const world = toWorld(locationX, locationY);
+          onMoveItem(dragRef.current.id, world.x - dragRef.current.offsetX, world.y - dragRef.current.offsetY, true);
+          dragRef.current = null;
+        },
+      }),
+    [design, originX, originY, scale, onMoveItem, onSelectItem]
+  );
+
+  const gridLines: React.ReactNode[] = [];
+  if (design.snapEnabled) {
+    for (let x = 0; x <= design.lengthM + 0.001; x += design.gridM * 5) {
+      const a = toScreen(x, 0);
+      const b = toScreen(x, design.widthM);
+      gridLines.push(<Line key={`gx-${x}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#E2E8F0" strokeWidth={1} />);
+    }
+    for (let y = 0; y <= design.widthM + 0.001; y += design.gridM * 5) {
+      const a = toScreen(0, y);
+      const b = toScreen(design.lengthM, y);
+      gridLines.push(<Line key={`gy-${y}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#E2E8F0" strokeWidth={1} />);
+    }
+  }
+
+  return (
+    <View
+      style={{ flex: 1, backgroundColor: '#F8FAFC', borderRadius: 16, overflow: 'hidden' }}
+      onLayout={(e) => setSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}
+      {...pan.panHandlers}
+      testID="floor-plan-canvas"
+    >
+      <Svg width={size.width} height={size.height}>
+        <Rect
+          x={originX}
+          y={originY}
+          width={design.lengthM * scale}
+          height={design.widthM * scale}
+          fill={design.floorColor}
+          stroke="#0F172A"
+          strokeWidth={3}
+        />
+        {gridLines}
+        {design.openings.map((opening) => {
+          const along = opening.wall === 'north' || opening.wall === 'south';
+          const start = along
+            ? toScreen(opening.offsetM, opening.wall === 'north' ? 0 : design.widthM)
+            : toScreen(opening.wall === 'west' ? 0 : design.lengthM, opening.offsetM);
+          const length = opening.widthM * scale;
+          return (
+            <Rect
+              key={opening.id}
+              x={along ? start.x : start.x - 4}
+              y={along ? start.y - 4 : start.y}
+              width={along ? length : 8}
+              height={along ? 8 : length}
+              fill={opening.kind === 'door' ? '#92400E' : '#38BDF8'}
+            />
+          );
+        })}
+        {design.items.map((item) => {
+          const box = itemAabb(item);
+          const tl = toScreen(box.minX, box.minY);
+          const footprint = itemFootprint(item);
+          const selected = item.id === selectedItemId;
+          const bad = collisions.has(item.id);
+          const tight = clearance.has(item.id);
+          const catalog = getCatalogItem(item.kind);
+          const front = catalog.clearanceFrontM > 0 ? frontClearanceBox(item, catalog.clearanceFrontM) : null;
+          const frontTl = front ? toScreen(front.minX, front.minY) : null;
+          return (
+            <G key={item.id}>
+              {front && frontTl && (
+                <Rect
+                  x={frontTl.x}
+                  y={frontTl.y}
+                  width={(front.maxX - front.minX) * scale}
+                  height={(front.maxY - front.minY) * scale}
+                  fill={tight ? 'rgba(239,68,68,0.12)' : 'rgba(59,130,246,0.10)'}
+                  stroke={tight ? '#EF4444' : '#93C5FD'}
+                  strokeDasharray="4 3"
+                />
+              )}
+              <Rect
+                x={tl.x}
+                y={tl.y}
+                width={footprint.width * scale}
+                height={footprint.depth * scale}
+                rx={4}
+                fill={item.color}
+                stroke={bad ? '#EF4444' : selected ? Colors.primary : '#0F172A'}
+                strokeWidth={selected || bad ? 2.5 : 1}
+                opacity={0.92}
+              />
+              <SvgText
+                x={tl.x + (footprint.width * scale) / 2}
+                y={tl.y + (footprint.depth * scale) / 2 + 3}
+                fill="#0F172A"
+                fontSize={10}
+                fontWeight="600"
+                textAnchor="middle"
+              >
+                {item.name}
+              </SvgText>
+            </G>
+          );
+        })}
+        <SvgText x={originX + (design.lengthM * scale) / 2} y={originY - 8} fill="#64748B" fontSize={11} textAnchor="middle">
+          {`${design.lengthM.toFixed(2)} m`}
+        </SvgText>
+        <SvgText x={originX - 8} y={originY + (design.widthM * scale) / 2} fill="#64748B" fontSize={11} textAnchor="end">
+          {`${design.widthM.toFixed(2)} m`}
+        </SvgText>
+      </Svg>
+    </View>
+  );
+}

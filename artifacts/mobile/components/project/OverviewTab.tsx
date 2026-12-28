@@ -173,6 +173,41 @@ export function OverviewTab({ data, actions, isFirstTime, onDismissWelcome, purc
         </View>
       )}
 
+      <TouchableOpacity
+        onPress={() =>
+          router.push({
+            pathname: '/designer/new',
+            params: { projectId: project.id },
+          })
+        }
+        style={{
+          backgroundColor: Colors.primaryBg,
+          borderRadius: 16,
+          borderWidth: 1,
+          borderColor: Colors.primaryLight,
+          padding: 14,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 12,
+        }}
+        activeOpacity={0.85}
+        testID="project-designer-cta"
+        accessibilityLabel={t('cmp.OverviewTab.createDesigner')}
+      >
+        <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
+          <Feather name="box" size={18} color={Colors.primary} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Txt w="bold" style={{ fontSize: 14, color: Colors.primaryDark }}>
+            {project.roomName || roomArea ? t('cmp.OverviewTab.openDesigner') : t('cmp.OverviewTab.createDesigner')}
+          </Txt>
+          <Txt style={{ fontSize: 12, color: Colors.primary, marginTop: 2 }}>
+            {t('designer.subtitle')}
+          </Txt>
+        </View>
+        <Feather name="chevron-right" size={18} color={Colors.primary} />
+      </TouchableOpacity>
+
       {checklistProgress.total > 0 && (
         <TouchableOpacity
           onPress={() => actions.setTab('guide')}

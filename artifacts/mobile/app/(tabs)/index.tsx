@@ -166,6 +166,25 @@ export default function HomeScreen() {
         </TouchableOpacity>
       </View>
 
+      {/* ── Interactive 3D configurator ────────────────────────────────────── */}
+      <View style={{ paddingHorizontal: 20, marginBottom: 24 }}>
+        <TouchableOpacity
+          style={{ backgroundColor: '#FFF7ED', borderRadius: 16, padding: 16, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: Colors.primaryLight }}
+          onPress={() => router.push('/designer')}
+          activeOpacity={0.85}
+          testID="designer-banner"
+          accessibilityLabel={t('home.designer.a11y')}
+        >
+          <View style={{ flex: 1 }}>
+            <Txt w="bold" style={{ fontSize: 15, color: Colors.primaryDark }}>{t('home.designer.title')}</Txt>
+            <Txt style={{ fontSize: 12, color: Colors.primary, marginTop: 2 }}>{t('home.designer.subtitle')}</Txt>
+          </View>
+          <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
+            <Feather name="box" size={20} color={Colors.primary} />
+          </View>
+        </TouchableOpacity>
+      </View>
+
       {/* ── Your projects ──────────────────────────────────────────────────── */}
       {recentProjects.length > 0 && (
         <View style={{ paddingHorizontal: 20, marginBottom: 24 }}>
