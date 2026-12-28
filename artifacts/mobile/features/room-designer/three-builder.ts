@@ -2,7 +2,15 @@ import * as THREE from 'three';
 import { cameraForPreset, wallsHiddenForCamera } from './camera';
 import { createFloorTexture, createWallTexture, floorRoughness } from './textures';
 import { resolveWallSurface } from './walls';
-import { isCeilingKind, isInstallationKind, isWallMountedKind, itemBaseYM, visiblePlanItems } from './placement';
+import {
+  isCeilingKind,
+  isInstallationKind,
+  isWallMountedKind,
+  itemBaseYM,
+  itemHiddenByCutaway,
+  kitchenCounterVariant,
+  visiblePlanItems,
+} from './placement';
 import type { CameraPresetId, FurnitureKind, PlacedItem, RoomDesign, RoomOpening, WallId } from '@/types/room-designer';
 
 const WALL_T = 0.1;
@@ -62,6 +70,22 @@ function darken(hex: string): string {
   return `#${color.getHexString()}`;
 }
 
+function torus(
+  radius: number,
+  tube: number,
+  color: string,
+  x: number,
+  y: number,
+  z: number,
+  extras?: THREE.MeshStandardMaterialParameters
+): THREE.Mesh {
+  const mesh = new THREE.Mesh(new THREE.TorusGeometry(radius, tube, 12, 28), mat(color, extras));
+  mesh.position.set(x, y, z);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
 function addLegs(root: THREE.Group, w: number, d: number, legH: number, color: string): void {
   const insetX = w / 2 - 0.08;
   const insetZ = d / 2 - 0.08;
@@ -70,7 +94,7 @@ function addLegs(root: THREE.Group, w: number, d: number, legH: number, color: s
   });
 }
 
-function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number): void {
+function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, design: RoomDesign): void {
   const root = new THREE.Group();
   root.name = `item-${item.id}`;
   root.userData.itemId = item.id;
@@ -160,19 +184,71 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number):
       break;
     }
     case 'washer': {
-      root.add(box(w, h, d, '#F8FAFC', 0, h / 2, 0));
-      const door = cyl(0.17, 0.17, 0.03, '#334155', 0, h * 0.46, d / 2 + 0.02);
-      door.rotation.x = Math.PI / 2;
-      root.add(door);
-      root.add(box(w * 0.7, 0.06, 0.02, '#CBD5E1', 0, h * 0.86, d / 2 + 0.015));
+      root.add(box(w, h * 0.94, d, '#F8FAFC', 0, h * 0.49, 0, { roughness: 0.28, metalness: 0.08 }));
+      root.add(box(w * 0.98, 0.035, d * 0.98, '#E2E8F0', 0, h - 0.012, 0, { roughness: 0.22 }));
+      root.add(box(w * 0.86, 0.014, d * 0.2, '#1E293B', 0, h + 0.006, d * 0.3, { roughness: 0.28, metalness: 0.2 }));
+      root.add(cyl(0.022, 0.022, 0.012, '#94A3B8', w * 0.28, h + 0.014, d * 0.3, { metalness: 0.45, roughness: 0.25 }));
+      root.add(box(w * 0.88, 0.04, d * 0.92, '#E2E8F0', 0, 0.03, 0, { roughness: 0.35 }));
+      root.add(box(0.012, h * 0.62, d * 0.7, '#E2E8F0', w / 2 + 0.004, h * 0.46, 0, { roughness: 0.3 }));
+      root.add(box(0.012, h * 0.62, d * 0.7, '#E2E8F0', -w / 2 - 0.004, h * 0.46, 0, { roughness: 0.3 }));
+      [[-w * 0.38, -d * 0.38], [w * 0.38, -d * 0.38], [-w * 0.38, d * 0.38], [w * 0.38, d * 0.38]].forEach(([x, z]) => {
+        root.add(cyl(0.018, 0.02, 0.03, '#94A3B8', x, 0.015, z));
+      });
+      const drum = cyl(0.145, 0.145, 0.028, '#0F172A', 0, h * 0.44, d / 2 + 0.012, { roughness: 0.18, metalness: 0.35 });
+      drum.rotation.x = Math.PI / 2;
+      drum.name = 'washer-drum';
+      root.add(drum);
+      const ring = torus(0.168, 0.016, '#CBD5E1', 0, h * 0.44, d / 2 + 0.02, { metalness: 0.72, roughness: 0.18 });
+      ring.name = 'washer-ring';
+      root.add(ring);
+      const glass = cyl(0.118, 0.118, 0.012, '#1E293B', 0, h * 0.44, d / 2 + 0.028, {
+        roughness: 0.08,
+        metalness: 0.45,
+        transparent: true,
+        opacity: 0.82,
+      });
+      glass.rotation.x = Math.PI / 2;
+      root.add(glass);
+      const drawer = box(w * 0.34, 0.055, 0.02, '#E2E8F0', -w * 0.26, h * 0.88, d / 2 + 0.012);
+      drawer.name = 'washer-drawer';
+      root.add(drawer);
+      root.add(box(w * 0.5, 0.07, 0.018, '#F1F5F9', w * 0.16, h * 0.88, d / 2 + 0.01));
+      const dial = cyl(0.028, 0.028, 0.016, '#334155', w * 0.28, h * 0.88, d / 2 + 0.024, { metalness: 0.4, roughness: 0.28 });
+      dial.rotation.x = Math.PI / 2;
+      dial.name = 'washer-dial';
+      root.add(dial);
+      root.add(cyl(0.01, 0.01, 0.012, '#64748B', w * 0.08, h * 0.88, d / 2 + 0.022));
+      root.add(cyl(0.01, 0.01, 0.012, '#64748B', w * 0.16, h * 0.88, d / 2 + 0.022));
       break;
     }
     case 'kitchen-counter': {
+      const variant = kitchenCounterVariant(item, design.items) ?? 'cook';
       root.add(box(w, h * 0.82, d, c, 0, h * 0.41, 0));
       root.add(box(w + 0.04, 0.05, d + 0.04, '#E7E5E4', 0, h * 0.86, 0));
-      root.add(box(w * 0.28, 0.04, d * 0.42, '#94A3B8', -w * 0.22, h * 0.9, 0));
-      root.add(box(w * 0.28, 0.02, d * 0.42, '#0F172A', w * 0.22, h * 0.9, 0));
-      root.add(box(w, 0.42, 0.28, lighten(c), 0, h + 0.48, -d / 2 + 0.14));
+      const drawerCount = variant === 'prep' ? 3 : 2;
+      for (let i = 0; i < drawerCount; i++) {
+        const x = -w / 2 + (w / drawerCount) * (i + 0.5);
+        root.add(box((w / drawerCount) * 0.86, h * 0.28, 0.018, lighten(c), x, h * 0.28, d / 2 + 0.006));
+        root.add(box((w / drawerCount) * 0.86, h * 0.28, 0.018, lighten(c), x, h * 0.6, d / 2 + 0.006));
+        root.add(box(0.08, 0.012, 0.012, '#A8A29E', x, h * 0.28, d / 2 + 0.02));
+        root.add(box(0.08, 0.012, 0.012, '#A8A29E', x, h * 0.6, d / 2 + 0.02));
+      }
+      if (variant === 'cook') {
+        const sink = box(w * 0.26, 0.035, d * 0.4, '#94A3B8', -w * 0.28, h * 0.9, 0.02, { metalness: 0.45, roughness: 0.22 });
+        sink.name = 'counter-sink';
+        root.add(sink);
+        root.add(cyl(0.012, 0.012, 0.16, '#CBD5E1', -w * 0.28, h * 1.02, -d * 0.16, { metalness: 0.5, roughness: 0.2 }));
+        const hob = box(w * 0.3, 0.018, d * 0.46, '#0F172A', 0, h * 0.9, 0.01, { roughness: 0.18, metalness: 0.25 });
+        hob.name = 'counter-hob';
+        root.add(hob);
+        [[-0.07, -0.08], [0.07, -0.08], [-0.07, 0.08], [0.07, 0.08]].forEach(([x, z]) => {
+          root.add(cyl(0.055, 0.055, 0.008, '#1E293B', x, h * 0.915, z, { roughness: 0.2 }));
+        });
+      } else {
+        const prep = box(w * 0.92, 0.012, d * 0.82, '#F5F5F4', 0, h * 0.895, 0, { roughness: 0.35 });
+        prep.name = 'counter-prep';
+        root.add(prep);
+      }
       break;
     }
     case 'sink': {
@@ -198,11 +274,46 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number):
       break;
     }
     case 'shower': {
-      root.add(box(w, 0.05, d, '#CBD5E1', 0, 0.025, 0));
-      root.add(box(0.03, h, d, '#E0F2FE', -w / 2, h / 2, 0, { transparent: true, opacity: 0.28, roughness: 0.05 }));
-      root.add(box(w, h, 0.03, '#E0F2FE', 0, h / 2, -d / 2, { transparent: true, opacity: 0.28, roughness: 0.05 }));
-      root.add(box(0.03, h, d, '#94A3B8', w / 2, h / 2, 0));
-      root.add(cyl(0.04, 0.04, 0.08, '#94A3B8', 0, h - 0.1, -d * 0.3));
+      const frame = '#CBD5E1';
+      const chrome = { metalness: 0.72, roughness: 0.18 };
+      const glass = {
+        transparent: true,
+        opacity: 0.28,
+        roughness: 0.08,
+        metalness: 0.06,
+        depthWrite: false,
+      };
+      root.add(box(w, 0.04, d, '#F8FAFC', 0, 0.02, 0, { roughness: 0.22 }));
+      root.add(box(w * 0.9, 0.01, d * 0.9, '#E2E8F0', 0, 0.046, 0, { roughness: 0.18 }));
+      const postH = h - 0.08;
+      [
+        [-w / 2 + 0.012, -d / 2 + 0.012],
+        [w / 2 - 0.012, -d / 2 + 0.012],
+        [-w / 2 + 0.012, d / 2 - 0.012],
+        [w / 2 - 0.012, d / 2 - 0.012],
+      ].forEach(([x, z]) => {
+        root.add(box(0.012, postH, 0.012, frame, x, postH / 2 + 0.04, z, chrome));
+      });
+      root.add(box(w - 0.03, 0.01, 0.01, frame, 0, h - 0.03, -d / 2 + 0.012, chrome));
+      root.add(box(w - 0.03, 0.01, 0.01, frame, 0, h - 0.03, d / 2 - 0.012, chrome));
+      root.add(box(0.01, 0.01, d - 0.03, frame, -w / 2 + 0.012, h - 0.03, 0, chrome));
+      root.add(box(0.01, 0.01, d - 0.03, frame, w / 2 - 0.012, h - 0.03, 0, chrome));
+      const westGlass = box(0.008, h * 0.9, d - 0.05, '#DBEAFE', -w / 2 + 0.016, h * 0.5, 0, glass);
+      westGlass.name = 'shower-glass-west';
+      westGlass.castShadow = false;
+      root.add(westGlass);
+      const southGlass = box(w - 0.05, h * 0.9, 0.008, '#E0F2FE', 0, h * 0.5, d / 2 - 0.016, { ...glass, opacity: 0.24 });
+      southGlass.name = 'shower-glass-south';
+      southGlass.castShadow = false;
+      root.add(southGlass);
+      const eastGlass = box(0.008, h * 0.9, d - 0.05, '#DBEAFE', w / 2 - 0.016, h * 0.5, 0, glass);
+      eastGlass.name = 'shower-glass-east';
+      eastGlass.castShadow = false;
+      root.add(eastGlass);
+      root.add(box(0.018, 0.12, 0.018, '#CBD5E1', w * 0.18, h * 0.52, d / 2 - 0.01, chrome));
+      root.add(cyl(0.012, 0.012, h * 0.55, '#94A3B8', -w * 0.28, h * 0.62, -d * 0.32, chrome));
+      root.add(cyl(0.035, 0.04, 0.03, '#CBD5E1', -w * 0.18, h - 0.16, -d * 0.32, chrome));
+      root.add(box(0.12, 0.012, 0.012, '#94A3B8', -w * 0.22, h - 0.12, -d * 0.32, chrome));
       break;
     }
     case 'toilet': {
@@ -466,10 +577,28 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
   const hidden = wallsHiddenForCamera(camera.position, design, cameraPreset);
   (['north', 'south', 'west', 'east'] as WallId[]).forEach((wall) => addWall(group, design, wall, hidden));
   design.openings.forEach((opening) => addOpening(group, design, opening, hidden));
-  visiblePlanItems(design).forEach((item) => addFurniture(group, item, design.heightM));
+  visiblePlanItems(design).forEach((item) => addFurniture(group, item, design.heightM, design));
+  applyCutawayVisibility(group, design, hidden);
 
   addLighting(group, design);
+  applyCutawayLights(group, design, hidden);
   return group;
+}
+
+function applyCutawayVisibility(root: THREE.Object3D, design: RoomDesign, hidden: readonly WallId[]): void {
+  visiblePlanItems(design).forEach((item) => {
+    const mesh = root.getObjectByName(`item-${item.id}`);
+    if (mesh) mesh.visible = !itemHiddenByCutaway(item, hidden);
+  });
+}
+
+function applyCutawayLights(root: THREE.Object3D, design: RoomDesign, hidden: readonly WallId[]): void {
+  design.items
+    .filter((item) => item.kind === 'wall-light-point')
+    .forEach((item) => {
+      const lamp = root.getObjectByName(`lamp-light-${item.id}`);
+      if (lamp) lamp.visible = !itemHiddenByCutaway(item, hidden);
+    });
 }
 
 export function lightingBackground(mood: RoomDesign['lightingMood']): string {
@@ -553,6 +682,8 @@ export function updateWallCutaway(
     const mesh = root.getObjectByName(opening.id);
     if (mesh) mesh.visible = !hidden.includes(opening.wall);
   });
+  applyCutawayVisibility(root, design, hidden);
+  applyCutawayLights(root, design, hidden);
 }
 
 export function highlightSelectedItem(root: THREE.Object3D, selectedItemId: string | null): void {

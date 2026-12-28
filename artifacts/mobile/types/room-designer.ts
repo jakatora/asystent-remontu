@@ -86,6 +86,8 @@ export interface RoomOpening {
   readonly sillM: number;
 }
 
+export type KitchenCounterVariant = 'cook' | 'prep';
+
 export interface PlacedItem {
   readonly id: string;
   readonly kind: FurnitureKind;
@@ -98,6 +100,8 @@ export interface PlacedItem {
   readonly heightM: number;
   readonly rotationDeg: ItemRotation;
   readonly color: string;
+  /** Kitchen counters: cook run has sink + induction; prep run is drawers only. */
+  readonly variant?: KitchenCounterVariant;
 }
 
 export interface RoomDesign {

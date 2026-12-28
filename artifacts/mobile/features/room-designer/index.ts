@@ -37,7 +37,11 @@ export {
   formatInstallationSummary,
   isInstallationKind,
   isWallMountedKind,
+  itemHiddenByCutaway,
+  kitchenCounterVariant,
+  nextKitchenCounterVariant,
   visiblePlanItems,
+  wallForAttachedItem,
 } from './placement';
 export { compareDesign, findVariantSiblings } from './variants';
 export { wallItemsBlockingOpenings, wallItemOverlapsOpening } from './openings-audit';

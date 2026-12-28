@@ -28,7 +28,7 @@ export function createPlacedItem(
   kind: FurnitureKind,
   x: number,
   y: number,
-  overrides?: Partial<Pick<PlacedItem, 'widthM' | 'depthM' | 'heightM' | 'rotationDeg' | 'color' | 'name'>>
+  overrides?: Partial<Pick<PlacedItem, 'widthM' | 'depthM' | 'heightM' | 'rotationDeg' | 'color' | 'name' | 'variant'>>
 ): PlacedItem {
   const catalog = getCatalogItem(kind);
   return {
@@ -42,6 +42,7 @@ export function createPlacedItem(
     heightM: overrides?.heightM ?? catalog.heightM,
     rotationDeg: overrides?.rotationDeg ?? 0,
     color: overrides?.color ?? catalog.color,
+    variant: overrides?.variant,
   };
 }
 

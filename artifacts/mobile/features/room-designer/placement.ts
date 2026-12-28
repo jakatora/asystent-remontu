@@ -81,6 +81,36 @@ export function rotationForWall(wall: WallId): number {
   return 270;
 }
 
+export function wallForAttachedItem(item: Pick<PlacedItem, 'kind' | 'rotationDeg'>): WallId | null {
+  if (!snapsToWall(item.kind)) return null;
+  return wallForRotation(item.rotationDeg);
+}
+
+export function itemHiddenByCutaway(
+  item: Pick<PlacedItem, 'kind' | 'rotationDeg'>,
+  hiddenWalls: readonly WallId[]
+): boolean {
+  const wall = wallForAttachedItem(item);
+  return wall != null && hiddenWalls.includes(wall);
+}
+
+export function kitchenCounterVariant(
+  item: Pick<PlacedItem, 'id' | 'kind' | 'variant'>,
+  items: readonly Pick<PlacedItem, 'id' | 'kind' | 'variant'>[]
+): 'cook' | 'prep' | null {
+  if (item.kind !== 'kitchen-counter') return null;
+  if (item.variant === 'cook' || item.variant === 'prep') return item.variant;
+  const counters = items.filter((entry) => entry.kind === 'kitchen-counter');
+  if (counters.some((entry) => entry.variant === 'cook')) return 'prep';
+  return counters[0]?.id === item.id ? 'cook' : 'prep';
+}
+
+export function nextKitchenCounterVariant(
+  items: readonly Pick<PlacedItem, 'id' | 'kind' | 'variant'>[]
+): 'cook' | 'prep' {
+  return items.some((item) => kitchenCounterVariant(item, items) === 'cook') ? 'prep' : 'cook';
+}
+
 export function wallForRotation(rotationDeg: number): WallId {
   const snapped = ((Math.round(rotationDeg / 90) * 90) % 360 + 360) % 360;
   if (snapped === 90) return 'west';

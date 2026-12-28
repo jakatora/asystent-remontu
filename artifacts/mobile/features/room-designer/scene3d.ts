@@ -1,6 +1,6 @@
 import { cameraForPreset, wallsHiddenForCamera } from './camera';
 import { itemFootprint } from './geometry';
-import { isCeilingKind, itemBaseYM, visiblePlanItems } from './placement';
+import { isCeilingKind, itemBaseYM, itemHiddenByCutaway, visiblePlanItems } from './placement';
 import type { CameraPresetId, FurnitureKind, RoomDesign, WallId } from '@/types/room-designer';
 
 export interface SceneMesh {
@@ -180,7 +180,7 @@ export function buildSceneGraph(design: RoomDesign, cameraPreset: CameraPresetId
       size: [footprint.width, item.heightM, footprint.depth],
       rotationY: (item.rotationDeg * Math.PI) / 180,
       color: item.color,
-      visible: true,
+      visible: !itemHiddenByCutaway(item, hiddenWalls),
     });
     if (!isCeilingKind(item.kind)) {
       meshes.push({
@@ -191,7 +191,7 @@ export function buildSceneGraph(design: RoomDesign, cameraPreset: CameraPresetId
         size: [footprint.width * 0.92, 0.01, footprint.depth * 0.92],
         rotationY: (item.rotationDeg * Math.PI) / 180,
         color: '#0F172A',
-        visible: true,
+        visible: !itemHiddenByCutaway(item, hiddenWalls),
       });
     }
   }

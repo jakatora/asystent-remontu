@@ -1,7 +1,15 @@
 import { createOpening, createPlacedItem, createRoomDesign } from './factory';
 import { clampOpening, snapItemPosition } from './geometry';
 import { snapItemToWall, snapsToWall } from './placement';
-import type { DesignerRoomType, FloorFinish, FurnitureKind, RoomDesign, StylePresetId, WallFinish } from '@/types/room-designer';
+import type {
+  DesignerRoomType,
+  FloorFinish,
+  FurnitureKind,
+  KitchenCounterVariant,
+  RoomDesign,
+  StylePresetId,
+  WallFinish,
+} from '@/types/room-designer';
 
 export type ArrangementId = 'modern-living' | 'functional-bath' | 'l-kitchen' | 'scandi-bedroom';
 
@@ -84,9 +92,10 @@ function place(
   kind: FurnitureKind,
   x: number,
   y: number,
-  rotationDeg = 0
+  rotationDeg = 0,
+  variant?: KitchenCounterVariant
 ) {
-  const item = createPlacedItem(kind, x, y, { rotationDeg });
+  const item = createPlacedItem(kind, x, y, { rotationDeg, variant });
   const snapped = snapItemPosition(design, item, x, y);
   const placed = { ...item, x: snapped.x, y: snapped.y };
   return snapsToWall(kind) ? snapItemToWall(design, placed) : placed;
@@ -156,8 +165,8 @@ export function createArrangement(id: ArrangementId): RoomDesign {
   } else if (id === 'l-kitchen') {
     items = [
       place(design, 'fridge', 0.38, 0.4),
-      place(design, 'kitchen-counter', 2.15, 0.36),
-      place(design, 'kitchen-counter', 3.64, 1.85, 270),
+      place(design, 'kitchen-counter', 2.15, 0.36, 0, 'cook'),
+      place(design, 'kitchen-counter', 3.64, 1.85, 270, 'prep'),
       place(design, 'dining-table', 1.7, 2.15),
       place(design, 'chair', 1.7, 1.32),
       place(design, 'chair', 1.7, 2.92, 180),

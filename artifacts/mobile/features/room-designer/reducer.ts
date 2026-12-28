@@ -12,7 +12,13 @@ import {
   aabbOverlap,
   itemAabb,
 } from './geometry';
-import { isInstallationKind, snapItemToWall, snapsToWall, wallForRotation } from './placement';
+import {
+  isInstallationKind,
+  nextKitchenCounterVariant,
+  snapItemToWall,
+  snapsToWall,
+  wallForRotation,
+} from './placement';
 import {
   canRedo,
   canUndo,
@@ -160,7 +166,9 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
 
     case 'addItem': {
       const catalog = getCatalogItem(action.kind);
-      const item = createPlacedItem(action.kind, design.lengthM / 2, design.widthM / 2);
+      const item = createPlacedItem(action.kind, design.lengthM / 2, design.widthM / 2, {
+        variant: action.kind === 'kitchen-counter' ? nextKitchenCounterVariant(design.items) : undefined,
+      });
       const spot = findFreeSpot(design, item);
       const snapped = snapItemPosition(design, item, spot.x, spot.y);
       const drafted = { ...item, x: snapped.x, y: snapped.y, name: catalog.namePl };

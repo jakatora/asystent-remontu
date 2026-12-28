@@ -6,6 +6,7 @@ import type {
   DesignerRoomType,
   FloorFinish,
   FurnitureKind,
+  KitchenCounterVariant,
   LightingMood,
   PlacedItem,
   RoomDesign,
@@ -64,7 +65,12 @@ function parseItem(raw: unknown): PlacedItem | null {
     heightM: Math.max(0.05, asNumber(item.heightM, 0.8)),
     rotationDeg: snapped as PlacedItem['rotationDeg'],
     color: asString(item.color, '#64748B'),
+    variant: parseCounterVariant(item.variant),
   };
+}
+
+function parseCounterVariant(value: unknown): KitchenCounterVariant | undefined {
+  return value === 'cook' || value === 'prep' ? value : undefined;
 }
 
 function parseOpening(raw: unknown): RoomOpening | null {
