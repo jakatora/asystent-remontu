@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { cameraForPreset, wallsHiddenForCamera } from './camera';
 import { createFloorTexture, createWallTexture, floorRoughness } from './textures';
+import { resolveWallSurface } from './walls';
 import type { CameraPresetId, FurnitureKind, PlacedItem, RoomDesign, RoomOpening, WallId } from '@/types/room-designer';
 
 const WALL_T = 0.1;
@@ -277,9 +278,10 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number):
 function addWall(group: THREE.Group, design: RoomDesign, wall: WallId, hidden: readonly WallId[]): void {
   const visible = !hidden.includes(wall);
   const h = design.heightM;
-  const wallMap = createWallTexture(design.wallFinish, design.wallColor);
-  const wallMat = mat(design.wallColor, {
-    roughness: design.wallFinish === 'tiles' ? 0.35 : 0.82,
+  const surface = resolveWallSurface(design, wall);
+  const wallMap = createWallTexture(surface.finish, surface.color);
+  const wallMat = mat(surface.color, {
+    roughness: surface.finish === 'tiles' ? 0.35 : surface.finish === 'slats' ? 0.55 : 0.82,
   });
   if (wallMap) wallMat.map = wallMap;
 
@@ -410,10 +412,42 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
   design.openings.forEach((opening) => addOpening(group, design, opening, hidden));
   design.items.forEach((item) => addFurniture(group, item, design.heightM));
 
-  const hemi = new THREE.HemisphereLight('#FFF7ED', '#94A3B8', 0.72);
+  addLighting(group, design);
+  return group;
+}
+
+export function lightingBackground(mood: RoomDesign['lightingMood']): string {
+  if (mood === 'evening') return '#1E293B';
+  if (mood === 'day') return '#E8F1FA';
+  return '#D6DEE8';
+}
+
+function addLighting(group: THREE.Group, design: RoomDesign): void {
+  const mood = design.lightingMood ?? 'studio';
+  if (mood === 'evening') {
+    const hemi = new THREE.HemisphereLight('#FDE68A', '#1E293B', 0.22);
+    hemi.name = 'hemi';
+    group.add(hemi);
+    const sun = new THREE.DirectionalLight('#FDBA74', 0.18);
+    sun.name = 'sun';
+    sun.position.set(design.lengthM * 0.4, design.heightM * 1.6, design.widthM * 0.2);
+    group.add(sun);
+    design.items
+      .filter((item) => item.kind === 'floor-lamp' || item.kind === 'ceiling-lamp')
+      .forEach((item) => {
+        const lamp = new THREE.PointLight('#FBBF24', item.kind === 'ceiling-lamp' ? 1.4 : 1.1, 4.5);
+        lamp.position.set(item.x, item.kind === 'ceiling-lamp' ? design.heightM - 0.25 : 1.35, item.y);
+        lamp.castShadow = true;
+        lamp.name = `lamp-light-${item.id}`;
+        group.add(lamp);
+      });
+    return;
+  }
+
+  const hemi = new THREE.HemisphereLight(mood === 'day' ? '#F8FAFC' : '#FFF7ED', '#94A3B8', mood === 'day' ? 0.95 : 0.72);
   hemi.name = 'hemi';
   group.add(hemi);
-  const sun = new THREE.DirectionalLight('#FFF7ED', 1.25);
+  const sun = new THREE.DirectionalLight(mood === 'day' ? '#FFFBEB' : '#FFF7ED', mood === 'day' ? 1.55 : 1.25);
   sun.name = 'sun';
   sun.position.set(design.lengthM * 0.9, design.heightM * 2.4, design.widthM * 0.2);
   sun.castShadow = true;
@@ -426,14 +460,12 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
   sun.shadow.camera.bottom = -8;
   sun.shadow.bias = -0.0004;
   group.add(sun);
-  const fill = new THREE.PointLight('#FDE68A', 0.45, 14);
+  const fill = new THREE.PointLight(mood === 'day' ? '#E0F2FE' : '#FDE68A', mood === 'day' ? 0.35 : 0.45, 14);
   fill.position.set(design.lengthM / 2, design.heightM - 0.15, design.widthM / 2);
   group.add(fill);
-  const bounce = new THREE.DirectionalLight('#E0F2FE', 0.28);
+  const bounce = new THREE.DirectionalLight('#E0F2FE', mood === 'studio' ? 0.28 : 0.4);
   bounce.position.set(-design.lengthM * 0.4, design.heightM, design.widthM * 0.8);
   group.add(bounce);
-
-  return group;
 }
 
 export function updateWallCutaway(
@@ -470,6 +502,20 @@ export function highlightSelectedItem(root: THREE.Object3D, selectedItemId: stri
       material.emissiveIntensity = 0;
     }
   });
+}
+
+export function floorPointFromNdc(
+  camera: THREE.Camera,
+  ndcX: number,
+  ndcY: number
+): { x: number; y: number } | null {
+  camera.updateMatrixWorld(true);
+  const raycaster = new THREE.Raycaster();
+  raycaster.setFromCamera(new THREE.Vector2(ndcX, ndcY), camera);
+  const hit = new THREE.Vector3();
+  const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  if (!raycaster.ray.intersectPlane(plane, hit)) return null;
+  return { x: hit.x, y: hit.z };
 }
 
 export function pickItemId(

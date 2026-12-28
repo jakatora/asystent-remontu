@@ -147,6 +147,7 @@ export function createRoomDesign(input: CreateDesignInput): RoomDesign {
     items: [],
     wallColor: style.wallColor,
     wallFinish: style.wallFinish,
+    lightingMood: 'studio',
     floorFinish: style.floorFinish,
     floorColor: style.floorColor,
     stylePreset: style.id,

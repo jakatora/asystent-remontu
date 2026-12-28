@@ -45,7 +45,20 @@ export type FurnitureKind =
   | 'rug';
 
 export type FloorFinish = 'oak-panels' | 'tiles' | 'concrete' | 'carpet' | 'parquet';
-export type WallFinish = 'paint' | 'wallpaper' | 'panels' | 'tiles';
+export type WallFinish =
+  | 'paint'
+  | 'wallpaper'
+  | 'panels'
+  | 'tiles'
+  | 'slats'
+  | 'brick'
+  | 'architectural-concrete';
+export type LightingMood = 'day' | 'evening' | 'studio';
+
+export interface WallSurface {
+  readonly color: string;
+  readonly finish: WallFinish;
+}
 export type StylePresetId = 'scandinavian' | 'modern' | 'classic' | 'industrial' | 'cozy';
 export type ViewMode = 'plan' | '3d' | 'split';
 export type CameraPresetId = 'isometric' | 'top' | 'corner' | 'interior';
@@ -90,6 +103,8 @@ export interface RoomDesign {
   readonly items: readonly PlacedItem[];
   readonly wallColor: string;
   readonly wallFinish: WallFinish;
+  readonly wallOverrides?: Partial<Record<WallId, WallSurface>>;
+  readonly lightingMood: LightingMood;
   readonly floorFinish: FloorFinish;
   readonly floorColor: string;
   readonly stylePreset: StylePresetId;

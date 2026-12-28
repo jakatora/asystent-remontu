@@ -145,10 +145,26 @@ export function createWallTexture(finish: WallFinish, color: string): THREE.Canv
         ctx.fillRect(x + 2, y + 2, 28, 28);
       }
     }
-  } else if (finish === 'panels') {
-    for (let x = 0; x < 256; x += 28) {
-      ctx.fillStyle = shade(color, x % 56 === 0 ? 8 : -6);
-      ctx.fillRect(x, 0, 26, 256);
+  } else if (finish === 'panels' || finish === 'slats') {
+    const step = finish === 'slats' ? 14 : 28;
+    for (let x = 0; x < 256; x += step) {
+      ctx.fillStyle = shade(color, x % (step * 2) === 0 ? 10 : -8);
+      ctx.fillRect(x, 0, step - 2, 256);
+    }
+  } else if (finish === 'brick') {
+    const bw = 42;
+    const bh = 18;
+    for (let y = 0; y < 256; y += bh) {
+      const shift = (y / bh) % 2 === 0 ? 0 : bw / 2;
+      for (let x = -bw; x < 256; x += bw) {
+        ctx.fillStyle = shade(color, ((x + y) % 3) * 4 - 6);
+        ctx.fillRect(x + shift + 1, y + 1, bw - 3, bh - 3);
+      }
+    }
+  } else if (finish === 'architectural-concrete') {
+    for (let i = 0; i < 700; i++) {
+      ctx.fillStyle = shade(color, (i % 9) - 4);
+      ctx.fillRect((i * 29) % 256, (i * 47) % 256, 3, 2);
     }
   } else if (finish === 'wallpaper') {
     ctx.fillStyle = shade(color, -10);

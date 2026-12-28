@@ -28,4 +28,7 @@ export { buildSceneGraph, sceneItemIds } from './scene3d';
 export { ARRANGEMENT_TEMPLATES, createArrangement } from './templates';
 export type { ArrangementId, ArrangementTemplate } from './templates';
 export { createFloorTexture, createWallTexture } from './textures';
-export { pickItemId, highlightSelectedItem } from './three-builder';
+export { pickItemId, highlightSelectedItem, lightingBackground } from './three-builder';
+export { resolveWallSurface, applyWallSurfaceToAll, setAccentWall, LIGHTING_MOODS, WALL_IDS } from './walls';
+export { clearanceGuides, formatClearanceGuide, nudgeItem } from './clearance';
+export { snapshotFileName, isPngDataUrl, downloadDataUrl } from './snapshot';

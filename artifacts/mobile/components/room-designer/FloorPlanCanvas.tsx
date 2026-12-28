@@ -9,11 +9,20 @@ import type { PlacedItem, RoomDesign } from '@/types/room-designer';
 interface FloorPlanCanvasProps {
   design: RoomDesign;
   selectedItemId: string | null;
+  selectedOpeningId?: string | null;
   onSelectItem: (id: string | null) => void;
+  onSelectOpening?: (id: string | null) => void;
   onMoveItem: (id: string, x: number, y: number, recordHistory: boolean) => void;
 }
 
-export function FloorPlanCanvas({ design, selectedItemId, onSelectItem, onMoveItem }: FloorPlanCanvasProps) {
+export function FloorPlanCanvas({
+  design,
+  selectedItemId,
+  selectedOpeningId = null,
+  onSelectItem,
+  onSelectOpening,
+  onMoveItem,
+}: FloorPlanCanvasProps) {
   const [size, setSize] = useState({ width: 320, height: 280 });
   const dragRef = useRef<{ id: string; offsetX: number; offsetY: number } | null>(null);
   const collisions = useMemo(() => collidingIds(design.items), [design.items]);
@@ -42,6 +51,25 @@ export function FloorPlanCanvas({ design, selectedItemId, onSelectItem, onMoveIt
     return null;
   };
 
+  const hitOpening = (sx: number, sy: number) => {
+    const world = toWorld(sx, sy);
+    for (const opening of design.openings) {
+      const along = opening.wall === 'north' || opening.wall === 'south';
+      if (along) {
+        const y = opening.wall === 'north' ? 0 : design.widthM;
+        if (Math.abs(world.y - y) <= 0.18 && world.x >= opening.offsetM && world.x <= opening.offsetM + opening.widthM) {
+          return opening;
+        }
+      } else {
+        const x = opening.wall === 'west' ? 0 : design.lengthM;
+        if (Math.abs(world.x - x) <= 0.18 && world.y >= opening.offsetM && world.y <= opening.offsetM + opening.widthM) {
+          return opening;
+        }
+      }
+    }
+    return null;
+  };
+
   const pan = useMemo(
     () =>
       PanResponder.create({
@@ -51,10 +79,13 @@ export function FloorPlanCanvas({ design, selectedItemId, onSelectItem, onMoveIt
           const { locationX, locationY } = evt.nativeEvent;
           const item = hitItem(locationX, locationY);
           if (!item) {
+            const opening = hitOpening(locationX, locationY);
             onSelectItem(null);
+            onSelectOpening?.(opening?.id ?? null);
             dragRef.current = null;
             return;
           }
+          onSelectOpening?.(null);
           const world = toWorld(locationX, locationY);
           dragRef.current = { id: item.id, offsetX: world.x - item.x, offsetY: world.y - item.y };
           onSelectItem(item.id);
@@ -122,6 +153,8 @@ export function FloorPlanCanvas({ design, selectedItemId, onSelectItem, onMoveIt
               width={along ? length : 8}
               height={along ? 8 : length}
               fill={opening.kind === 'door' ? '#92400E' : '#38BDF8'}
+              stroke={opening.id === selectedOpeningId ? Colors.primary : 'transparent'}
+              strokeWidth={opening.id === selectedOpeningId ? 2 : 0}
             />
           );
         })}

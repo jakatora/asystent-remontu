@@ -57,8 +57,9 @@ export default function ExploreScreen() {
           <Feather name="box" size={20} color={Colors.primary} />
         </View>
         <View style={{ flex: 1 }}>
-          <Txt w="bold" style={{ fontSize: 15, color: Colors.primaryDark }}>{t('exploreScreen.designer.title')}</Txt>
+          <Txt w="bold" style={{ fontSize: 16, color: Colors.primaryDark }}>{t('exploreScreen.designer.title')}</Txt>
           <Txt style={{ fontSize: 12, color: Colors.primary, marginTop: 2 }}>{t('exploreScreen.designer.subtitle')}</Txt>
+          <Txt style={{ fontSize: 11, color: Colors.primaryDark, marginTop: 4 }}>Plan 2D · Widok 3D · Gotowe aranżacje</Txt>
         </View>
         <Feather name="chevron-right" size={18} color={Colors.primary} />
       </TouchableOpacity>

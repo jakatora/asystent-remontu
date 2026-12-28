@@ -110,6 +110,10 @@ export function createArrangement(id: ArrangementId): RoomDesign {
     wallFinish: template.wallFinish,
     floorFinish: template.floorFinish,
     floorColor: template.floorColor,
+    wallOverrides:
+      id === 'modern-living'
+        ? { north: { finish: 'slats', color: '#C4A574' } }
+        : undefined,
     openings: [
       clampOpening(base, createOpening('door', 'south', template.lengthM * 0.18)),
       clampOpening(base, createOpening('window', 'north', template.lengthM * 0.42)),

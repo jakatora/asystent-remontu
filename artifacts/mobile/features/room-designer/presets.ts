@@ -35,10 +35,13 @@ export const FLOOR_FINISHES: readonly {
 ];
 
 export const WALL_FINISHES: readonly { id: WallFinish; labelPl: string }[] = [
-  { id: 'paint', labelPl: 'Farba' },
+  { id: 'paint', labelPl: 'Kolor farby' },
   { id: 'wallpaper', labelPl: 'Tapeta' },
   { id: 'panels', labelPl: 'Panele ścienne' },
-  { id: 'tiles', labelPl: 'Płytki ścienne' },
+  { id: 'tiles', labelPl: 'Płytki' },
+  { id: 'slats', labelPl: 'Lamele drewniane' },
+  { id: 'brick', labelPl: 'Cegła dekoracyjna' },
+  { id: 'architectural-concrete', labelPl: 'Beton architektoniczny' },
 ];
 
 export interface StylePreset {

@@ -1,14 +1,18 @@
 import { clampOpening, clampRoomDimensions, DEFAULT_GRID_M } from './geometry';
 import { getCatalogItem } from './catalog';
+import { isLightingMood, isWallFinish } from './walls';
 import type {
   DesignerRoomType,
   FloorFinish,
   FurnitureKind,
+  LightingMood,
   PlacedItem,
   RoomDesign,
   RoomOpening,
   StylePresetId,
   WallFinish,
+  WallId,
+  WallSurface,
 } from '@/types/room-designer';
 
 const ROOM_TYPES: readonly DesignerRoomType[] = [
@@ -80,6 +84,23 @@ function parseOpening(raw: unknown): RoomOpening | null {
   };
 }
 
+function parseWallOverrides(raw: unknown): RoomDesign['wallOverrides'] {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const source = raw as Record<string, unknown>;
+  const next: Partial<Record<WallId, WallSurface>> = {};
+  (['north', 'south', 'east', 'west'] as WallId[]).forEach((wall) => {
+    const entry = source[wall];
+    if (!entry || typeof entry !== 'object') return;
+    const surface = entry as Record<string, unknown>;
+    if (!isWallFinish(surface.finish)) return;
+    next[wall] = {
+      finish: surface.finish,
+      color: asString(surface.color, '#F8FAFC'),
+    };
+  });
+  return Object.keys(next).length > 0 ? next : undefined;
+}
+
 export function serializeDesign(design: RoomDesign): string {
   return JSON.stringify(design);
 }
@@ -109,9 +130,9 @@ export function parseDesign(raw: string): RoomDesign | null {
     )
       ? (data.floorFinish as FloorFinish)
       : 'oak-panels';
-    const wallFinish = (['paint', 'wallpaper', 'panels', 'tiles'] as WallFinish[]).includes(data.wallFinish as WallFinish)
-      ? (data.wallFinish as WallFinish)
-      : 'paint';
+    const wallFinish = isWallFinish(data.wallFinish) ? data.wallFinish : 'paint';
+    const lightingMood: LightingMood = isLightingMood(data.lightingMood) ? data.lightingMood : 'studio';
+    const wallOverrides = parseWallOverrides(data.wallOverrides);
     const stylePreset = (['scandinavian', 'modern', 'classic', 'industrial', 'cozy'] as StylePresetId[]).includes(
       data.stylePreset as StylePresetId
     )
@@ -130,6 +151,8 @@ export function parseDesign(raw: string): RoomDesign | null {
       items,
       wallColor: asString(data.wallColor, '#F8FAFC'),
       wallFinish,
+      wallOverrides,
+      lightingMood,
       floorFinish,
       floorColor: asString(data.floorColor, '#C4A574'),
       stylePreset,

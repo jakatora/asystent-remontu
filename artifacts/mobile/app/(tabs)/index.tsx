@@ -176,10 +176,17 @@ export default function HomeScreen() {
           accessibilityLabel={t('home.designer.a11y')}
         >
           <View style={{ flex: 1 }}>
-            <Txt w="bold" style={{ fontSize: 15, color: Colors.primaryDark }}>{t('home.designer.title')}</Txt>
+            <Txt w="bold" style={{ fontSize: 16, color: Colors.primaryDark }}>{t('home.designer.title')}</Txt>
             <Txt style={{ fontSize: 12, color: Colors.primary, marginTop: 2 }}>{t('home.designer.subtitle')}</Txt>
+            <View style={{ flexDirection: 'row', gap: 6, marginTop: 8 }}>
+              {['Plan 2D', 'Widok 3D', 'Aranżacje'].map((label) => (
+                <View key={label} style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, backgroundColor: '#fff' }}>
+                  <Txt w="semibold" style={{ fontSize: 10, color: Colors.primaryDark }}>{label}</Txt>
+                </View>
+              ))}
+            </View>
           </View>
-          <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
             <Feather name="box" size={20} color={Colors.primary} />
           </View>
         </TouchableOpacity>

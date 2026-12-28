@@ -25,6 +25,7 @@ import type {
   CameraPresetId,
   FloorFinish,
   FurnitureKind,
+  LightingMood,
   PlacedItem,
   RoomDesign,
   RoomOpening,
@@ -33,6 +34,8 @@ import type {
   WallFinish,
   WallId,
 } from '@/types/room-designer';
+import { applyWallSurfaceToAll, setAccentWall } from './walls';
+import { nudgeItem } from './clearance';
 
 export interface EditorState {
   readonly history: HistoryState<RoomDesign>;
@@ -59,7 +62,10 @@ export type EditorAction =
   | { type: 'addOpening'; kind: RoomOpening['kind']; wall: WallId }
   | { type: 'updateOpening'; id: string; patch: Partial<RoomOpening> }
   | { type: 'removeOpening'; id: string }
-  | { type: 'setWallFinish'; wallColor?: string; wallFinish?: WallFinish }
+  | { type: 'setWallFinish'; wallColor?: string; wallFinish?: WallFinish; wall?: WallId }
+  | { type: 'applyWallFinishToAll'; wallColor?: string; wallFinish?: WallFinish }
+  | { type: 'setLightingMood'; lightingMood: LightingMood }
+  | { type: 'nudgeItem'; id: string; dx: number; dy: number }
   | { type: 'setFloorFinish'; floorFinish?: FloorFinish; floorColor?: string }
   | { type: 'applyStyle'; stylePreset: StylePresetId }
   | { type: 'undo' }
@@ -244,14 +250,42 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
         selectedOpeningId: state.selectedOpeningId === action.id ? null : state.selectedOpeningId,
       };
 
-    case 'setWallFinish':
+    case 'setWallFinish': {
+      const surface = {
+        color: action.wallColor ?? design.wallColor,
+        finish: action.wallFinish ?? design.wallFinish,
+      };
+      if (action.wall) {
+        return commit(state, touch(design, { wallOverrides: setAccentWall(design, action.wall, surface) }));
+      }
+      return commit(state, touch(design, applyWallSurfaceToAll(design, surface)));
+    }
+
+    case 'applyWallFinishToAll':
       return commit(
         state,
-        touch(design, {
-          wallColor: action.wallColor ?? design.wallColor,
-          wallFinish: action.wallFinish ?? design.wallFinish,
-        })
+        touch(
+          design,
+          applyWallSurfaceToAll(design, {
+            color: action.wallColor ?? design.wallColor,
+            finish: action.wallFinish ?? design.wallFinish,
+          })
+        )
       );
+
+    case 'setLightingMood':
+      return commit(state, touch(design, { lightingMood: action.lightingMood }));
+
+    case 'nudgeItem': {
+      const item = design.items.find((entry) => entry.id === action.id);
+      if (!item) return state;
+      const next = nudgeItem(item, action.dx, action.dy);
+      const snapped = snapItemPosition(design, item, next.x, next.y);
+      const items = design.items.map((entry) =>
+        entry.id === action.id ? { ...entry, x: snapped.x, y: snapped.y } : entry
+      );
+      return commit(state, touch(design, { items }));
+    }
 
     case 'setFloorFinish':
       return commit(
@@ -270,6 +304,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
           stylePreset: style.id,
           wallColor: style.wallColor,
           wallFinish: style.wallFinish,
+          wallOverrides: undefined,
           floorFinish: style.floorFinish,
           floorColor: style.floorColor,
         })

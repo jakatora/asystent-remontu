@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert, ScrollView, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Alert, Platform, ScrollView, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { useRoomDesigner } from '@/context/RoomDesignerContext';
@@ -23,9 +23,12 @@ import { catalogForRoom } from '@/features/room-designer/catalog';
 import { CAMERA_PRESETS } from '@/features/room-designer/camera';
 import { FLOOR_FINISHES, STYLE_PRESETS, WALL_COLORS, WALL_FINISHES } from '@/features/room-designer/presets';
 import { computeRoomAreas, findClearanceIssues, collidingIds } from '@/features/room-designer/geometry';
+import { LIGHTING_MOODS, WALL_IDS, WALL_LABELS_PL, resolveWallSurface } from '@/features/room-designer/walls';
+import { clearanceGuides, formatClearanceGuide } from '@/features/room-designer/clearance';
+import { downloadDataUrl, snapshotFileName } from '@/features/room-designer/snapshot';
 import { buildMaterialSuggestions } from '@/features/room-designer/materials-bridge';
 import { nowISO } from '@/shared/lib/date';
-import type { CameraPresetId, FurnitureKind, RoomDesign, ViewMode } from '@/types/room-designer';
+import type { CameraPresetId, FurnitureKind, LightingMood, RoomDesign, ViewMode, WallId } from '@/types/room-designer';
 import type { TranslationKey } from '@/constants/translations';
 
 type Panel = 'none' | 'catalog' | 'finish' | 'summary';
@@ -34,7 +37,7 @@ export default function DesignerEditorScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useLanguage();
   const { getDesign, saveDesign } = useRoomDesigner();
-  const { addShoppingItem } = useApp();
+  const { addShoppingItem, addPhoto } = useApp();
   const { width } = useWindowDimensions();
   const wide = width >= 900;
 
@@ -42,6 +45,9 @@ export default function DesignerEditorScreen() {
   const [panel, setPanel] = useState<Panel>('none');
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const [missing, setMissing] = useState(false);
+  const [accentWall, setAccentWall] = useState<WallId | 'all'>('all');
+  const [snapshotNote, setSnapshotNote] = useState<string | null>(null);
+  const captureRef = useRef<(() => Promise<string | null> | string | null) | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -103,6 +109,45 @@ export default function DesignerEditorScreen() {
   const show3d = editor.viewMode === '3d' || editor.viewMode === 'split';
   const splitRow = editor.viewMode === 'split' && wide;
 
+  const selectedOpening = design.openings.find((opening) => opening.id === editor.selectedOpeningId) ?? null;
+
+  const saveSnapshot = async () => {
+    const captured = await captureRef.current?.();
+    if (!captured) {
+      setSnapshotNote(t('designer.snapshot.need3d'));
+      Alert.alert(t('designer.toolbar.snapshot'), t('designer.snapshot.need3d'));
+      return;
+    }
+    if (design.projectId && captured.startsWith('data:image')) {
+      await addPhoto({
+        projectId: design.projectId,
+        uri: captured,
+        photoType: 'after',
+        caption: t('designer.snapshot.caption', { name: design.name }),
+      });
+      setSnapshotNote(t('designer.snapshot.savedProject'));
+      Alert.alert(t('designer.toolbar.snapshot'), t('designer.snapshot.savedProject'));
+      return;
+    }
+    if (Platform.OS === 'web' && captured.startsWith('data:image')) {
+      downloadDataUrl(captured, snapshotFileName(design.name, design.lightingMood));
+      setSnapshotNote(t('designer.snapshot.downloaded'));
+      Alert.alert(t('designer.toolbar.snapshot'), t('designer.snapshot.downloaded'));
+      return;
+    }
+    if (design.projectId) {
+      await addPhoto({
+        projectId: design.projectId,
+        uri: captured,
+        photoType: 'after',
+        caption: t('designer.snapshot.caption', { name: design.name }),
+      });
+      Alert.alert(t('designer.toolbar.snapshot'), t('designer.snapshot.savedProject'));
+      return;
+    }
+    Alert.alert(t('designer.toolbar.snapshot'), t('designer.snapshot.ready'));
+  };
+
   const addToShopping = async () => {
     if (!design.projectId) {
       Alert.alert(t('designer.summary.title'), t('designer.summary.needProject'));
@@ -160,6 +205,14 @@ export default function DesignerEditorScreen() {
               onPress={() => dispatch({ type: 'setViewMode', viewMode: mode })}
             />
           ))}
+          {show3d && LIGHTING_MOODS.map((mood) => (
+            <Chip
+              key={mood.id}
+              label={t(`designer.light.${mood.id}` as TranslationKey)}
+              active={design.lightingMood === mood.id}
+              onPress={() => dispatch({ type: 'setLightingMood', lightingMood: mood.id as LightingMood })}
+            />
+          ))}
           {show3d && CAMERA_PRESETS.map((preset) => (
             <Chip
               key={preset.id}
@@ -177,7 +230,12 @@ export default function DesignerEditorScreen() {
             <FloorPlanCanvas
               design={design}
               selectedItemId={editor.selectedItemId}
+              selectedOpeningId={editor.selectedOpeningId}
               onSelectItem={(itemId) => dispatch({ type: 'selectItem', id: itemId })}
+              onSelectOpening={(openingId) => {
+                dispatch({ type: 'selectOpening', id: openingId });
+                if (openingId) setPanel('finish');
+              }}
               onMoveItem={(itemId, x, y, recordHistory) => dispatch({ type: 'moveItem', id: itemId, x, y, recordHistory })}
             />
           </View>
@@ -190,6 +248,8 @@ export default function DesignerEditorScreen() {
                 cameraPreset={editor.cameraPreset}
                 selectedItemId={editor.selectedItemId}
                 onSelectItem={(itemId) => dispatch({ type: 'selectItem', id: itemId })}
+                onMoveItem={(itemId, x, y, recordHistory) => dispatch({ type: 'moveItem', id: itemId, x, y, recordHistory })}
+                captureRef={captureRef}
               />
               {selected && (
                 <View
@@ -222,6 +282,15 @@ export default function DesignerEditorScreen() {
                   />
                   <Tool label={t('designer.toolbar.duplicate')} onPress={() => dispatch({ type: 'duplicateItem', id: selected.id })} />
                   <Tool label={t('designer.toolbar.remove')} onPress={() => dispatch({ type: 'removeItem', id: selected.id })} danger />
+                  <Tool label="←" onPress={() => dispatch({ type: 'nudgeItem', id: selected.id, dx: -0.1, dy: 0 })} />
+                  <Tool label="→" onPress={() => dispatch({ type: 'nudgeItem', id: selected.id, dx: 0.1, dy: 0 })} />
+                  <Tool label="↑" onPress={() => dispatch({ type: 'nudgeItem', id: selected.id, dx: 0, dy: -0.1 })} />
+                  <Tool label="↓" onPress={() => dispatch({ type: 'nudgeItem', id: selected.id, dx: 0, dy: 0.1 })} />
+                </View>
+              )}
+              {selected && clearanceGuides(design, selected.id) && (
+                <View style={{ position: 'absolute', top: 10, left: 10, backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 6 }}>
+                  <Txt style={{ fontSize: 11, color: Colors.text }}>{formatClearanceGuide(clearanceGuides(design, selected.id)!)}</Txt>
                 </View>
               )}
             </View>
@@ -232,6 +301,12 @@ export default function DesignerEditorScreen() {
       {(collisions.size > 0 || issues.some((issue) => issue.reason === 'bounds' || issue.reason === 'overlap')) && (
         <View style={{ marginHorizontal: 12, marginBottom: 8, backgroundColor: Colors.dangerBg, borderRadius: 10, padding: 8 }}>
           <Txt style={{ fontSize: 12, color: Colors.danger }}>{t('designer.collision')}</Txt>
+        </View>
+      )}
+
+      {snapshotNote && (
+        <View style={{ marginHorizontal: 12, marginBottom: 6, backgroundColor: Colors.successBg, borderRadius: 10, padding: 8 }}>
+          <Txt style={{ fontSize: 12, color: Colors.success }}>{snapshotNote}</Txt>
         </View>
       )}
 
@@ -260,10 +335,11 @@ export default function DesignerEditorScreen() {
           active={design.snapEnabled}
           onPress={() => dispatch({ type: 'setSnap', enabled: !design.snapEnabled })}
         />
+        <Chip label={t('designer.toolbar.snapshot')} active={false} onPress={() => { void saveSnapshot(); }} />
       </View>
 
       {panel !== 'none' && (
-        <View style={{ maxHeight: 210, borderTopWidth: 1, borderTopColor: Colors.border, backgroundColor: Colors.surface }}>
+        <View style={{ maxHeight: 280, borderTopWidth: 1, borderTopColor: Colors.border, backgroundColor: Colors.surface }}>
           {panel === 'catalog' && (
             <ScrollView horizontal contentContainerStyle={{ padding: 12, gap: 8 }}>
               {catalogForRoom(design.roomType).map((item) => (
@@ -290,20 +366,55 @@ export default function DesignerEditorScreen() {
               </View>
               <Txt w="semibold" style={{ fontSize: 13, color: Colors.text }}>{t('designer.finish.walls')}</Txt>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                {WALL_FINISHES.map((finish) => (
-                  <Chip key={finish.id} label={finish.labelPl} active={design.wallFinish === finish.id} onPress={() => dispatch({ type: 'setWallFinish', wallFinish: finish.id })} />
-                ))}
-              </View>
-              <View style={{ flexDirection: 'row', gap: 8 }}>
-                {WALL_COLORS.map((swatch) => (
-                  <TouchableOpacity
-                    key={swatch.id}
-                    onPress={() => dispatch({ type: 'setWallFinish', wallColor: swatch.color })}
-                    style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: swatch.color, borderWidth: design.wallColor === swatch.color ? 2 : 1, borderColor: design.wallColor === swatch.color ? Colors.primary : Colors.border }}
-                    accessibilityLabel={swatch.labelPl}
+                <Chip label={t('designer.finish.allWalls')} active={accentWall === 'all'} onPress={() => setAccentWall('all')} />
+                {WALL_IDS.map((wall) => (
+                  <Chip
+                    key={wall}
+                    label={`${t('designer.finish.accent')} ${WALL_LABELS_PL[wall]}`}
+                    active={accentWall === wall}
+                    onPress={() => setAccentWall(wall)}
                   />
                 ))}
               </View>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                {WALL_FINISHES.map((finish) => {
+                  const surface = accentWall === 'all' ? { finish: design.wallFinish, color: design.wallColor } : resolveWallSurface(design, accentWall);
+                  return (
+                    <Chip
+                      key={finish.id}
+                      label={finish.labelPl}
+                      active={surface.finish === finish.id}
+                      onPress={() =>
+                        accentWall === 'all'
+                          ? dispatch({ type: 'applyWallFinishToAll', wallFinish: finish.id })
+                          : dispatch({ type: 'setWallFinish', wall: accentWall, wallFinish: finish.id, wallColor: surface.color })
+                      }
+                    />
+                  );
+                })}
+              </View>
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                {WALL_COLORS.map((swatch) => {
+                  const surface = accentWall === 'all' ? { finish: design.wallFinish, color: design.wallColor } : resolveWallSurface(design, accentWall);
+                  return (
+                    <TouchableOpacity
+                      key={swatch.id}
+                      onPress={() =>
+                        accentWall === 'all'
+                          ? dispatch({ type: 'applyWallFinishToAll', wallColor: swatch.color })
+                          : dispatch({ type: 'setWallFinish', wall: accentWall, wallColor: swatch.color, wallFinish: surface.finish })
+                      }
+                      style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: swatch.color, borderWidth: surface.color === swatch.color ? 2 : 1, borderColor: surface.color === swatch.color ? Colors.primary : Colors.border }}
+                      accessibilityLabel={swatch.labelPl}
+                    />
+                  );
+                })}
+              </View>
+              <Chip
+                label={t('designer.finish.applyAll')}
+                active={false}
+                onPress={() => dispatch({ type: 'applyWallFinishToAll' })}
+              />
               <Txt w="semibold" style={{ fontSize: 13, color: Colors.text }}>{t('designer.finish.floor')}</Txt>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                 {FLOOR_FINISHES.map((finish) => (
@@ -319,6 +430,35 @@ export default function DesignerEditorScreen() {
                 <Chip label={t('designer.finish.addDoor')} active={false} onPress={() => dispatch({ type: 'addOpening', kind: 'door', wall: 'south' })} />
                 <Chip label={t('designer.finish.addWindow')} active={false} onPress={() => dispatch({ type: 'addOpening', kind: 'window', wall: 'north' })} />
               </View>
+              {selectedOpening && (
+                <View style={{ gap: 8 }}>
+                  <Txt w="semibold" style={{ fontSize: 13, color: Colors.text }}>
+                    {selectedOpening.kind === 'door' ? t('designer.opening.door') : t('designer.opening.window')} · {WALL_LABELS_PL[selectedOpening.wall]}
+                  </Txt>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                    {WALL_IDS.map((wall) => (
+                      <Chip
+                        key={wall}
+                        label={WALL_LABELS_PL[wall]}
+                        active={selectedOpening.wall === wall}
+                        onPress={() => dispatch({ type: 'updateOpening', id: selectedOpening.id, patch: { wall } })}
+                      />
+                    ))}
+                  </View>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                    <Tool label={t('designer.opening.left')} onPress={() => dispatch({ type: 'updateOpening', id: selectedOpening.id, patch: { offsetM: selectedOpening.offsetM - 0.1 } })} />
+                    <Tool label={t('designer.opening.right')} onPress={() => dispatch({ type: 'updateOpening', id: selectedOpening.id, patch: { offsetM: selectedOpening.offsetM + 0.1 } })} />
+                    <Tool label={t('designer.opening.wider')} onPress={() => dispatch({ type: 'updateOpening', id: selectedOpening.id, patch: { widthM: selectedOpening.widthM + 0.1 } })} />
+                    <Tool label={t('designer.opening.narrower')} onPress={() => dispatch({ type: 'updateOpening', id: selectedOpening.id, patch: { widthM: selectedOpening.widthM - 0.1 } })} />
+                    <Tool label={t('designer.opening.taller')} onPress={() => dispatch({ type: 'updateOpening', id: selectedOpening.id, patch: { heightM: selectedOpening.heightM + 0.1 } })} />
+                    <Tool label={t('designer.opening.shorter')} onPress={() => dispatch({ type: 'updateOpening', id: selectedOpening.id, patch: { heightM: selectedOpening.heightM - 0.1 } })} />
+                    <Tool label={t('designer.toolbar.remove')} onPress={() => dispatch({ type: 'removeOpening', id: selectedOpening.id })} danger />
+                  </View>
+                  <Txt style={{ fontSize: 12, color: Colors.textSecondary }}>
+                    {t('designer.summary.walls')}: {areas.netWallM2} m²
+                  </Txt>
+                </View>
+              )}
             </ScrollView>
           )}
           {panel === 'summary' && (

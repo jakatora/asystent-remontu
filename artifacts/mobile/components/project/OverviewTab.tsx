@@ -185,7 +185,7 @@ export function OverviewTab({ data, actions, isFirstTime, onDismissWelcome, purc
           borderRadius: 16,
           borderWidth: 1,
           borderColor: Colors.primaryLight,
-          padding: 14,
+          padding: 16,
           flexDirection: 'row',
           alignItems: 'center',
           gap: 12,
@@ -203,6 +203,9 @@ export function OverviewTab({ data, actions, isFirstTime, onDismissWelcome, purc
           </Txt>
           <Txt style={{ fontSize: 12, color: Colors.primary, marginTop: 2 }}>
             {t('designer.subtitle')}
+          </Txt>
+          <Txt style={{ fontSize: 11, color: Colors.primaryDark, marginTop: 4 }}>
+            Plan 2D · Widok 3D · ściana akcentowa · oświetlenie
           </Txt>
         </View>
         <Feather name="chevron-right" size={18} color={Colors.primary} />
