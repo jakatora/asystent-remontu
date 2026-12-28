@@ -98,7 +98,7 @@ export function HowToTab({ job }: HowToTabProps) {
 
   let counter = 0;
   return (
-    <View style={{ gap: 16, padding: 16 }}>
+    <View style={{ gap: 16, padding: 16, width: '100%', maxWidth: 920, alignSelf: 'center' }}>
       {prep.length > 0 && (
         <View style={{ gap: 12 }}>
           <SectionHeader icon="clipboard" label={t('job.detail.howTo.prepHeader')} />

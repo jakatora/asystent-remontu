@@ -4,6 +4,7 @@ import { Feather } from '@expo/vector-icons';
 import { Txt } from '@/components/ui/Txt';
 import { Colors } from '@/constants/colors';
 import { formatCurrency } from '@/utils/calculator';
+import { formatQuantityWithUnit } from '@/utils/units';
 import type { ShoppingItem } from '@/types/domain';
 import { TierBadge } from './TierBadge';
 import { getEffectivePrice, getEffectiveQuantity } from './helpers';
@@ -170,7 +171,7 @@ export function ShoppingItemCard({
             )}
           </View>
           <Txt style={{ fontSize: 12, color: Colors.textMuted }}>
-            {effectiveQty.toFixed(effectiveQty < 10 ? 1 : 0)} {item.unit}
+            {formatQuantityWithUnit(effectiveQty, item.unit)}
           </Txt>
         </View>
 
@@ -188,53 +189,59 @@ export function ShoppingItemCard({
         </Txt>
       )}
 
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingLeft: 44 }}>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
         <TouchableOpacity
           onPress={onStartEdit}
           style={{
+            flex: 1,
             flexDirection: 'row',
             alignItems: 'center',
-            gap: 6,
+            justifyContent: 'center',
+            gap: 5,
             minHeight: 44,
-            paddingHorizontal: 12,
+            paddingHorizontal: 8,
             backgroundColor: Colors.surfaceAlt,
             borderRadius: 12,
           }}
         >
           <Feather name="edit-2" size={14} color={Colors.textSecondary} />
-          <Txt w="medium" style={{ fontSize: 13, color: Colors.textSecondary }}>{t('cmp.ShoppingItemCard.edit')}</Txt>
+          <Txt w="medium" style={{ fontSize: 12, color: Colors.textSecondary }} numberOfLines={1}>{t('cmp.ShoppingItemCard.edit')}</Txt>
         </TouchableOpacity>
 
         <TouchableOpacity
           onPress={onToggleOwned}
           style={{
+            flex: 1,
             flexDirection: 'row',
             alignItems: 'center',
-            gap: 6,
+            justifyContent: 'center',
+            gap: 5,
             minHeight: 44,
-            paddingHorizontal: 12,
+            paddingHorizontal: 8,
             backgroundColor: Colors.surfaceAlt,
             borderRadius: 12,
           }}
         >
           <Feather name="home" size={14} color={Colors.textSecondary} />
-          <Txt w="medium" style={{ fontSize: 13, color: Colors.textSecondary }}>{t('cmp.ShoppingItemCard.haveIt')}</Txt>
+          <Txt w="medium" style={{ fontSize: 12, color: Colors.textSecondary }} numberOfLines={1}>{t('cmp.ShoppingItemCard.haveIt')}</Txt>
         </TouchableOpacity>
 
         <TouchableOpacity
           onPress={onRemove}
           style={{
+            flex: 1,
             flexDirection: 'row',
             alignItems: 'center',
-            gap: 6,
+            justifyContent: 'center',
+            gap: 5,
             minHeight: 44,
-            paddingHorizontal: 12,
+            paddingHorizontal: 8,
             backgroundColor: Colors.dangerBg,
             borderRadius: 12,
           }}
         >
           <Feather name="x" size={14} color={Colors.danger} />
-          <Txt w="medium" style={{ fontSize: 13, color: Colors.danger }}>{t('cmp.ShoppingItemCard.remove')}</Txt>
+          <Txt w="medium" style={{ fontSize: 12, color: Colors.danger }} numberOfLines={1}>{t('cmp.ShoppingItemCard.remove')}</Txt>
         </TouchableOpacity>
       </View>
     </View>

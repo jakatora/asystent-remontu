@@ -21,7 +21,7 @@ export function CostTab({ job }: CostTabProps) {
   const { t } = useLanguage();
 
   return (
-    <View style={{ gap: 12, padding: 16 }}>
+    <View style={{ gap: 14, padding: 16, width: '100%', maxWidth: 920, alignSelf: 'center' }}>
       <Txt style={{ fontSize: 12, color: Colors.textMuted }}>
         {t('job.detail.cost.heroNote')}
       </Txt>
@@ -34,7 +34,8 @@ export function CostTab({ job }: CostTabProps) {
           alignItems: 'center',
           gap: 10,
           backgroundColor: Colors.primary,
-          borderRadius: 12,
+          borderRadius: 14,
+          minHeight: 48,
           padding: 14,
         }}
       >
@@ -60,11 +61,13 @@ export function CostTab({ job }: CostTabProps) {
             <View
               key={mat.id}
               style={{
-                backgroundColor: Colors.surfaceAlt,
-                borderRadius: 14,
-                padding: 12,
+                backgroundColor: Colors.surface,
+                borderRadius: 16,
+                padding: 14,
                 marginBottom: 10,
                 gap: 8,
+                borderWidth: 1,
+                borderColor: Colors.border,
               }}
             >
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>

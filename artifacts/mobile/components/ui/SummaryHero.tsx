@@ -114,7 +114,7 @@ export function SummaryHero({
                 backgroundColor: '#fff',
                 borderRadius: 14,
                 paddingVertical: 10,
-                paddingHorizontal: 10,
+                paddingHorizontal: 8,
                 borderWidth: 1,
                 borderColor: palette.border,
                 minWidth: 0,
@@ -123,7 +123,13 @@ export function SummaryHero({
               <Txt style={{ fontSize: 11, color: Colors.textMuted }} numberOfLines={2}>
                 {stat.label}
               </Txt>
-              <Txt w="bold" style={{ fontSize: 13, color: Colors.text, marginTop: 3 }} numberOfLines={2}>
+              <Txt
+                w="bold"
+                style={{ fontSize: 13, color: Colors.text, marginTop: 3, fontVariant: ['tabular-nums'] }}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.75}
+              >
                 {stat.value}
               </Txt>
             </View>

@@ -14,7 +14,7 @@ interface IntroTabProps {
 export function IntroTab({ job }: IntroTabProps) {
   const { t } = useLanguage();
   return (
-    <View style={{ gap: 16, padding: 16 }}>
+    <View style={{ gap: 16, padding: 16, width: '100%', maxWidth: 920, alignSelf: 'center' }}>
       <Txt style={{ fontSize: 15, color: Colors.text, lineHeight: 22 }}>{job.description}</Txt>
 
       {job.beginnerFriendlyDescription && (

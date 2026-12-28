@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Txt } from '@/components/ui/Txt';
 import { Colors } from '@/constants/colors';
+import { Shadows } from '@/constants/design';
 import { useLanguage } from '@/context/LanguageContext';
 import { formatCurrency } from '@/utils/calculator';
 import type { ToolItem } from '@/types/domain';
@@ -18,18 +19,19 @@ export function ToolCard({ tool }: { tool: AnyTool }) {
         flexDirection: 'row',
         alignItems: 'flex-start',
         backgroundColor: Colors.surface,
-        borderRadius: 14,
+        borderRadius: 18,
         borderWidth: 1,
         borderColor: Colors.border,
         padding: 14,
         gap: 12,
+        ...Shadows.sm,
       }}
     >
       <View
         style={{
-          width: 40,
-          height: 40,
-          borderRadius: 10,
+          width: 44,
+          height: 44,
+          borderRadius: 14,
           backgroundColor: tool.required ? Colors.primaryBg : Colors.surfaceAlt,
           alignItems: 'center',
           justifyContent: 'center',
@@ -48,14 +50,18 @@ export function ToolCard({ tool }: { tool: AnyTool }) {
           <Txt w="semibold" style={{ fontSize: 14, color: Colors.text }}>
             {tool.name}
           </Txt>
-          {!tool.required && (
-            <View style={{ paddingHorizontal: 7, paddingVertical: 2, backgroundColor: Colors.surfaceAlt, borderRadius: 6 }}>
-              <Txt style={{ fontSize: 11, color: Colors.textMuted }}>{t('cmp.ToolCard.optional')}</Txt>
+          {tool.required ? (
+            <View style={{ paddingHorizontal: 8, paddingVertical: 4, backgroundColor: Colors.primaryBg, borderRadius: 8 }}>
+              <Txt w="semibold" style={{ fontSize: 11, color: Colors.primary }}>{t('project.tools.required')}</Txt>
+            </View>
+          ) : (
+            <View style={{ paddingHorizontal: 8, paddingVertical: 4, backgroundColor: Colors.surfaceAlt, borderRadius: 8 }}>
+              <Txt w="semibold" style={{ fontSize: 11, color: Colors.textSecondary }}>{t('cmp.ToolCard.optional')}</Txt>
             </View>
           )}
           {tool.rentable && (
-            <View style={{ paddingHorizontal: 7, paddingVertical: 2, backgroundColor: Colors.infoBg, borderRadius: 6 }}>
-              <Txt style={{ fontSize: 11, color: Colors.info }}>{t('cmp.ToolCard.rentable')}</Txt>
+            <View style={{ paddingHorizontal: 8, paddingVertical: 4, backgroundColor: Colors.infoBg, borderRadius: 8 }}>
+              <Txt w="semibold" style={{ fontSize: 11, color: Colors.info }}>{t('cmp.ToolCard.rentable')}</Txt>
             </View>
           )}
         </View>

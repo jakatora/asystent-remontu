@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { SummaryHero } from '@/components/ui/SummaryHero';
 import { Colors } from '@/constants/colors';
-import { formatCurrency } from '@/utils/calculator';
+import { formatCurrency, formatCurrencyCompact } from '@/utils/calculator';
 import { estimateBudget } from '@/features/calculator/budget';
 import type { ShoppingItem, RenovationJob, CalculationResult, BudgetEstimate } from '@/types/domain';
 import { ShoppingItemCard } from './ShoppingItemCard';
@@ -104,7 +104,7 @@ export function ShoppingTab({
           <SummaryHero
             icon="shopping-cart"
             eyebrow={t('project.hero.shopping.eyebrow')}
-            title={formatCurrency(grandTotal)}
+            title={formatCurrencyCompact(grandTotal)}
             subtitle={t('project.hero.shopping.remaining', { count: remainingCount })}
             tone={shoppingTone}
             progress={shoppingPct}
@@ -112,7 +112,7 @@ export function ShoppingTab({
             stats={[
               { label: t('project.hero.shopping.bought'), value: `${purchasedCount}/${nonOwnedItems.length}` },
               { label: t('project.hero.shopping.left'), value: String(remainingCount) },
-              { label: t('project.hero.shopping.total'), value: formatCurrency(grandTotal) },
+              { label: t('project.hero.shopping.total'), value: formatCurrencyCompact(grandTotal) },
             ]}
           />
 

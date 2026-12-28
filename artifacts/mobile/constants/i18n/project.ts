@@ -232,6 +232,13 @@ const pl = {
   'project.photos.emptyBody': 'Uchwyć stan {type}, żeby łatwiej porównać postęp remontu.',
   'project.photos.addCta': 'Dodaj zdjęcie',
   'project.shopping.emptyCta': 'Wygeneruj listę zakupów',
+  'project.materials.toBuy': 'Do kupienia',
+  'project.materials.owned': 'Masz już',
+  'project.materials.optional': 'Opcjonalne',
+  'project.tools.eyebrow': 'Narzędzia',
+  'project.tools.required': 'Obowiązkowe',
+  'project.tools.optional': 'Opcjonalne',
+  'project.tools.requiredCount': '{count} obowiązkowych',
 } as const;
 
 type K = keyof typeof pl;
@@ -462,6 +469,13 @@ const en: Record<K, string> = {
   'project.photos.emptyBody': 'Capture the {type} state so you can compare renovation progress.',
   'project.photos.addCta': 'Add photo',
   'project.shopping.emptyCta': 'Generate shopping list',
+  'project.materials.toBuy': 'To buy',
+  'project.materials.owned': 'Already owned',
+  'project.materials.optional': 'Optional',
+  'project.tools.eyebrow': 'Tools',
+  'project.tools.required': 'Required',
+  'project.tools.optional': 'Optional',
+  'project.tools.requiredCount': '{count} required',
 };
 
 export const projectScreens = { pl, en };

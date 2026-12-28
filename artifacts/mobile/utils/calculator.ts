@@ -7,4 +7,4 @@ export { calculateMaterials } from '@/features/calculator/engine';
 export { generateShoppingItems, generateAllShoppingItems, generateToolShoppingItems } from '@/features/calculator/shopping';
 export { estimateBudget } from '@/features/calculator/budget';
 export { getDifficultyLabel, getRiskLabel, getDifficultyColor, getRiskColor } from '@/features/warnings/difficulty';
-export { formatCurrency, formatCurrencyShort, roundMoney } from '@/shared/lib/currency';
+export { formatCurrency, formatCurrencyCompact, formatCurrencyShort, roundMoney } from '@/shared/lib/currency';

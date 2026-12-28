@@ -57,7 +57,7 @@ export function RenovationTabBar({ current, onChange }: RenovationTabBarProps) {
               />
               <Txt
                 w={active ? 'semibold' : 'medium'}
-                style={{ fontSize: 13, color: active ? Colors.primary : Colors.textSecondary }}
+                style={{ fontSize: 14, color: active ? Colors.primary : Colors.textSecondary }}
               >
                 {t(tab.labelKey)}
               </Txt>

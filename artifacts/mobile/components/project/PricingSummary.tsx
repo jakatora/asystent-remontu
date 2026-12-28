@@ -7,7 +7,8 @@ import { SummaryHero } from '@/components/ui/SummaryHero';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Colors } from '@/constants/colors';
 import { Shadows } from '@/constants/design';
-import { formatCurrency } from '@/utils/calculator';
+import { formatCurrency, formatCurrencyCompact } from '@/utils/calculator';
+import { largestRemainderPercents } from '@/utils/units';
 import { SummaryRow, Divider } from './SummaryRow';
 import { PriceDisclaimer } from './PriceDisclaimer';
 import { LaborPriceCard } from './LaborPriceCard';
@@ -60,9 +61,16 @@ export function PricingSummary({
     t('cmp.PricingSummary.tier.standard');
 
   const plannedMid = (estimate.totalEstimateMin + estimate.totalEstimateMax) / 2;
-  const materialsShare = plannedMid > 0 ? (estimate.materialsSubtotal / plannedMid) * 100 : 0;
-  const laborShare = plannedMid > 0 ? (((estimate.laborSubtotalMin + estimate.laborSubtotalMax) / 2) / plannedMid) * 100 : 0;
-  const toolsShare = plannedMid > 0 ? (estimate.toolsSubtotal / plannedMid) * 100 : 0;
+  const laborMid = (estimate.laborSubtotalMin + estimate.laborSubtotalMax) / 2;
+  const shareValues = [
+    estimate.materialsSubtotal,
+    laborMid,
+    ...(estimate.toolsSubtotal > 0 ? [estimate.toolsSubtotal] : []),
+  ];
+  const sharePercents = largestRemainderPercents(shareValues);
+  const materialsShare = sharePercents[0] ?? 0;
+  const laborShare = sharePercents[1] ?? 0;
+  const toolsShare = sharePercents[2] ?? 0;
   const rangeLabel =
     estimate.totalEstimateMin === estimate.totalEstimateMax
       ? formatCurrency(estimate.totalEstimateMin)
@@ -96,9 +104,9 @@ export function PricingSummary({
         progress={Math.min(spentPct, 100)}
         progressLabel={t('project.hero.budget.progress')}
         stats={[
-          { label: t('project.hero.budget.spent'), value: formatCurrency(spent) },
-          { label: t('project.hero.budget.planned'), value: formatCurrency(planned) },
-          { label: t('project.hero.budget.materials'), value: formatCurrency(estimate.materialsSubtotal) },
+          { label: t('project.hero.budget.spent'), value: formatCurrencyCompact(spent) },
+          { label: t('project.hero.budget.planned'), value: formatCurrencyCompact(planned) },
+          { label: t('project.hero.budget.materials'), value: formatCurrencyCompact(estimate.materialsSubtotal) },
         ]}
       />
 
