@@ -40,4 +40,6 @@ export {
   visiblePlanItems,
 } from './placement';
 export { compareDesign, findVariantSiblings } from './variants';
+export { wallItemsBlockingOpenings, wallItemOverlapsOpening } from './openings-audit';
+export { itemOutOfBounds, clearanceOutOfBounds } from './geometry';
 export { duplicateAsVariant } from './factory';

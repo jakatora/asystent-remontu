@@ -225,8 +225,9 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number):
       break;
     }
     case 'ceiling-lamp': {
-      root.add(cyl(0.015, 0.015, 0.22, '#A8A29E', 0, -0.11, 0));
-      root.add(cyl(0.2, 0.24, 0.1, c, 0, -0.26, 0, { emissive: '#FDE68A', emissiveIntensity: 0.35 }));
+      root.add(cyl(0.07, 0.07, 0.025, '#E7E5E4', 0, -0.012, 0));
+      root.add(cyl(0.008, 0.008, 0.28, '#A8A29E', 0, -0.16, 0));
+      root.add(cyl(0.16, 0.2, 0.1, c, 0, -0.34, 0, { emissive: '#FDE68A', emissiveIntensity: 0.35 }));
       break;
     }
     case 'plant': {
@@ -267,10 +268,11 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number):
       break;
     }
     case 'towel-radiator': {
-      root.add(box(0.04, h, d, c, -w / 2 + 0.03, h / 2, 0, { metalness: 0.4, roughness: 0.3 }));
-      root.add(box(0.04, h, d, c, w / 2 - 0.03, h / 2, 0, { metalness: 0.4, roughness: 0.3 }));
+      root.add(box(w, h, 0.04, '#CBD5E1', 0, h / 2, -d / 2 + 0.02, { metalness: 0.35, roughness: 0.32 }));
+      root.add(box(0.035, h, 0.05, '#94A3B8', -w / 2 + 0.03, h / 2, 0.01, { metalness: 0.4, roughness: 0.3 }));
+      root.add(box(0.035, h, 0.05, '#94A3B8', w / 2 - 0.03, h / 2, 0.01, { metalness: 0.4, roughness: 0.3 }));
       for (let i = 0; i < 7; i++) {
-        root.add(box(w * 0.86, 0.035, d * 0.7, '#F8FAFC', 0, 0.1 + i * ((h - 0.2) / 6), 0, { metalness: 0.35, roughness: 0.28 }));
+        root.add(box(w * 0.82, 0.028, 0.04, '#F8FAFC', 0, 0.1 + i * ((h - 0.2) / 6), 0.03, { metalness: 0.35, roughness: 0.28 }));
       }
       break;
     }
@@ -286,23 +288,26 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number):
       break;
     }
     case 'outlet': {
-      root.add(box(w, h, d, '#F8FAFC', 0, h / 2, 0));
-      root.add(cyl(0.012, 0.012, 0.02, '#334155', -0.02, h / 2, d / 2 + 0.006));
-      root.add(cyl(0.012, 0.012, 0.02, '#334155', 0.02, h / 2, d / 2 + 0.006));
+      root.add(box(0.08, 0.08, 0.018, '#F8FAFC', 0, 0.04, 0.01));
+      root.add(cyl(0.008, 0.008, 0.012, '#334155', -0.014, 0.04, 0.022));
+      root.add(cyl(0.008, 0.008, 0.012, '#334155', 0.014, 0.04, 0.022));
       break;
     }
     case 'light-switch': {
-      root.add(box(w, h, d, '#FEF3C7', 0, h / 2, 0));
-      root.add(box(w * 0.42, h * 0.42, 0.015, '#F59E0B', 0, h / 2, d / 2 + 0.006));
+      root.add(box(0.08, 0.08, 0.018, '#FFFbeb', 0, 0.04, 0.01));
+      root.add(box(0.028, 0.036, 0.012, '#F59E0B', 0, 0.04, 0.022));
       break;
     }
     case 'ceiling-light-point': {
-      root.add(cyl(0.07, 0.07, 0.04, c, 0, -0.03, 0, { emissive: '#FDE68A', emissiveIntensity: 0.55 }));
+      root.add(cyl(0.055, 0.055, 0.02, '#F8FAFC', 0, -0.01, 0));
+      root.add(cyl(0.006, 0.006, 0.16, '#A8A29E', 0, -0.1, 0));
+      root.add(cyl(0.07, 0.09, 0.06, '#FDE68A', 0, -0.2, 0, { emissive: '#FDE68A', emissiveIntensity: 0.4 }));
       break;
     }
     case 'wall-light-point': {
-      root.add(box(w, h, d, c, 0, h / 2, 0, { emissive: '#FDBA74', emissiveIntensity: 0.4 }));
-      root.add(cyl(0.05, 0.06, 0.08, '#FFF7ED', 0, h / 2, d / 2 + 0.03, { emissive: '#FDE68A', emissiveIntensity: 0.45 }));
+      root.add(box(0.08, 0.16, 0.03, '#E7E5E4', 0, 0.08, 0.012));
+      root.add(box(0.025, 0.025, 0.06, '#A8A29E', 0, 0.1, 0.05));
+      root.add(cyl(0.045, 0.055, 0.08, '#FFF7ED', 0, 0.06, 0.09, { emissive: '#FDE68A', emissiveIntensity: 0.35 }));
       break;
     }
     default:

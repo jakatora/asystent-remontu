@@ -24,7 +24,7 @@ describe('3D selection and materials', () => {
     const sofa = currentDesign(state).items.find((item) => item.kind === 'sofa');
     expect(sofa).toBeTruthy();
     state = reduceEditor(state, { type: 'rotateItem', id: sofa!.id, stepDeg: 15 });
-    expect(currentDesign(state).items.find((item) => item.id === sofa!.id)?.rotationDeg).toBe(15);
+    expect(currentDesign(state).items.find((item) => item.id === sofa!.id)?.rotationDeg).toBe((sofa!.rotationDeg + 15) % 360);
     state = reduceEditor(state, { type: 'recolorItem', id: sofa!.id, color: '#0F766E' });
     expect(currentDesign(state).items.find((item) => item.id === sofa!.id)?.color).toBe('#0F766E');
   });

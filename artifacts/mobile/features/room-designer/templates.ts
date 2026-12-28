@@ -117,78 +117,103 @@ export function createArrangement(id: ArrangementId): RoomDesign {
       id === 'modern-living'
         ? { north: { finish: 'slats', color: '#C4A574' } }
         : undefined,
-    openings: [
-      clampOpening(base, createOpening('door', 'south', template.lengthM * 0.18)),
-      clampOpening(base, createOpening('window', 'north', template.lengthM * 0.42)),
-    ],
+    openings: openingsFor(id, base),
     items: [],
   };
   let items = design.items;
 
   if (id === 'modern-living') {
     items = [
-      place(design, 'rug', 2.7, 2.15),
-      place(design, 'sofa', 2.7, 3.45),
-      place(design, 'coffee-table', 2.7, 2.35),
-      place(design, 'tv-stand', 2.7, 0.32),
+      place(design, 'rug', 2.7, 2.05),
+      place(design, 'sofa', 2.7, 3.58, 180),
+      place(design, 'coffee-table', 2.7, 2.05),
+      place(design, 'tv-stand', 2.7, 0.28),
       place(design, 'wall-tv', 2.7, 0.08),
-      place(design, 'armchair', 0.7, 2.3, 90),
-      place(design, 'floor-lamp', 4.7, 3.4),
-      place(design, 'plant', 4.85, 0.55),
-      place(design, 'ceiling-lamp', 2.7, 2.1),
-      place(design, 'outlet', 1.1, 0.08),
-      place(design, 'outlet', 4.2, 0.08),
-      place(design, 'outlet', 0.08, 2.4),
-      place(design, 'light-switch', 0.55, 4.12),
-      place(design, 'ceiling-light-point', 1.55, 1.35),
-      place(design, 'wall-light-point', 5.32, 2.2),
+      place(design, 'armchair', 0.72, 2.05, 90),
+      place(design, 'floor-lamp', 4.85, 3.45),
+      place(design, 'plant', 0.5, 0.55),
+      place(design, 'ceiling-lamp', 2.7, 2.85),
+      place(design, 'outlet', 1.15, 0.08),
+      place(design, 'outlet', 4.25, 0.08),
+      place(design, 'outlet', 5.32, 3.15),
+      place(design, 'light-switch', 1.55, 4.12),
+      place(design, 'ceiling-light-point', 1.45, 1.2),
+      place(design, 'wall-light-point', 5.32, 2.15),
     ];
   } else if (id === 'functional-bath') {
     items = [
-      place(design, 'bathtub', 0.95, 0.48),
-      place(design, 'shower', 2.25, 0.55),
-      place(design, 'toilet', 2.35, 1.75, 270),
-      place(design, 'washbasin', 0.42, 1.85, 90),
-      place(design, 'washer', 1.35, 1.9),
-      place(design, 'mirror', 0.08, 1.85),
-      place(design, 'towel-radiator', 2.72, 1.15),
+      place(design, 'bathtub', 0.95, 0.46),
+      place(design, 'shower', 2.22, 0.52),
+      place(design, 'toilet', 2.15, 2.05, 180),
+      place(design, 'washbasin', 0.32, 2.02, 90),
+      place(design, 'washer', 1.48, 2.08, 180),
+      place(design, 'mirror', 0.08, 2.02),
+      place(design, 'towel-radiator', 2.72, 1.42),
       place(design, 'outlet', 0.08, 1.35),
-      place(design, 'light-switch', 0.45, 2.32),
+      place(design, 'light-switch', 1.45, 2.32),
       place(design, 'ceiling-light-point', 1.4, 1.2),
     ];
   } else if (id === 'l-kitchen') {
     items = [
       place(design, 'fridge', 0.38, 0.4),
-      place(design, 'kitchen-counter', 2.05, 0.38),
-      place(design, 'kitchen-counter', 3.62, 1.7, 90),
-      place(design, 'dining-table', 1.55, 2.2),
-      place(design, 'chair', 1.55, 1.48),
-      place(design, 'chair', 1.55, 2.92, 180),
-      place(design, 'chair', 0.62, 2.2, 90),
-      place(design, 'chair', 2.62, 2.2, 270),
-      place(design, 'range-hood', 2.05, 0.12),
-      place(design, 'wall-cabinet', 1.15, 0.12),
-      place(design, 'outlet', 2.6, 0.08),
-      place(design, 'outlet', 3.92, 1.2),
-      place(design, 'light-switch', 0.55, 3.12),
-      place(design, 'ceiling-light-point', 2.0, 1.6),
+      place(design, 'kitchen-counter', 2.15, 0.36),
+      place(design, 'kitchen-counter', 3.64, 1.85, 270),
+      place(design, 'dining-table', 1.7, 2.15),
+      place(design, 'chair', 1.7, 1.32),
+      place(design, 'chair', 1.7, 2.92, 180),
+      place(design, 'chair', 0.62, 2.15, 90),
+      place(design, 'chair', 2.78, 2.15, 270),
+      place(design, 'range-hood', 2.15, 0.12),
+      place(design, 'wall-cabinet', 1.2, 0.12),
+      place(design, 'outlet', 2.7, 0.08),
+      place(design, 'outlet', 3.92, 2.55),
+      place(design, 'light-switch', 0.28, 3.12),
+      place(design, 'ceiling-light-point', 1.9, 1.7),
     ];
   } else {
     items = [
-      place(design, 'bed', 2.2, 1.55),
-      place(design, 'nightstand', 1.15, 0.55),
-      place(design, 'nightstand', 3.25, 0.55),
-      place(design, 'wardrobe', 2.2, 3.4),
-      place(design, 'rug', 2.2, 2.55),
-      place(design, 'floor-lamp', 0.45, 2.8),
-      place(design, 'plant', 3.95, 3.3),
-      place(design, 'mirror', 4.32, 1.55),
-      place(design, 'outlet', 1.15, 0.08),
-      place(design, 'outlet', 3.25, 0.08),
-      place(design, 'light-switch', 0.55, 3.72),
+      place(design, 'bed', 2.2, 1.2),
+      place(design, 'nightstand', 1.1, 0.42),
+      place(design, 'nightstand', 3.3, 0.42),
+      place(design, 'wardrobe', 0.38, 2.7, 90),
+      place(design, 'rug', 2.2, 2.45),
+      place(design, 'floor-lamp', 3.95, 2.55),
+      place(design, 'plant', 3.9, 3.25),
+      place(design, 'mirror', 4.32, 2.55),
+      place(design, 'outlet', 1.1, 0.08),
+      place(design, 'outlet', 3.3, 0.08),
+      place(design, 'light-switch', 1.35, 3.72),
       place(design, 'ceiling-light-point', 2.2, 1.9),
     ];
   }
 
   return { ...design, items };
+}
+
+function openingsFor(
+  id: ArrangementId,
+  base: Pick<RoomDesign, 'lengthM' | 'widthM' | 'heightM'>
+): RoomDesign['openings'] {
+  if (id === 'modern-living') {
+    return [
+      clampOpening(base, createOpening('door', 'south', 0.32)),
+      clampOpening(base, createOpening('window', 'west', 2.55)),
+    ];
+  }
+  if (id === 'functional-bath') {
+    return [
+      clampOpening(base, createOpening('door', 'south', 1.7)),
+      clampOpening(base, { ...createOpening('window', 'east', 0.18), widthM: 0.9, heightM: 1.1 }),
+    ];
+  }
+  if (id === 'l-kitchen') {
+    return [
+      clampOpening(base, createOpening('door', 'south', 0.28)),
+      clampOpening(base, createOpening('window', 'west', 1.7)),
+    ];
+  }
+  return [
+      clampOpening(base, createOpening('door', 'south', 1.7)),
+      clampOpening(base, createOpening('window', 'east', 0.35)),
+  ];
 }

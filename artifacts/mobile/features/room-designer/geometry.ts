@@ -177,6 +177,18 @@ export function collidingIds(items: readonly PlacedItem[]): Set<string> {
   return ids;
 }
 
+export function itemOutOfBounds(design: Pick<RoomDesign, 'lengthM' | 'widthM'>, item: PlacedItem): boolean {
+  const box = itemAabb(item);
+  return box.minX < -0.01 || box.minY < -0.01 || box.maxX > design.lengthM + 0.01 || box.maxY > design.widthM + 0.01;
+}
+
+export function clearanceOutOfBounds(design: RoomDesign, item: PlacedItem): boolean {
+  const catalog = getCatalogItem(item.kind);
+  if (catalog.clearanceFrontM <= 0) return false;
+  const front = frontClearanceBox(item, catalog.clearanceFrontM);
+  return front.minX < -0.01 || front.minY < -0.01 || front.maxX > design.lengthM + 0.01 || front.maxY > design.widthM + 0.01;
+}
+
 export function findClearanceIssues(design: RoomDesign): ClearanceIssue[] {
   const issues: ClearanceIssue[] = [];
   const collisions = collidingIds(design.items);

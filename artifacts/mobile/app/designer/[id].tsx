@@ -43,6 +43,7 @@ export default function DesignerEditorScreen() {
   const { addShoppingItem, addPhoto } = useApp();
   const { width } = useWindowDimensions();
   const wide = width >= 900;
+  const compact = width < 760;
 
   const [editor, setEditor] = useState<EditorState | null>(null);
   const [panel, setPanel] = useState<Panel>('none');
@@ -230,32 +231,40 @@ export default function DesignerEditorScreen() {
       />
 
       <View style={{ paddingHorizontal: 10, paddingTop: 6, gap: 6 }}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, alignItems: 'center' }}>
-          {(['plan', '3d', 'split'] as ViewMode[]).map((mode) => (
-            <Chip
-              key={mode}
-              label={t(`designer.view.${mode}` as TranslationKey)}
-              active={editor.viewMode === mode}
-              onPress={() => dispatch({ type: 'setViewMode', viewMode: mode })}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+          <Segmented
+            compact={compact}
+            items={(['plan', '3d', 'split'] as ViewMode[]).map((mode) => ({
+              id: mode,
+              label: t(`designer.view.${mode}Short` as TranslationKey),
+              active: editor.viewMode === mode,
+              onPress: () => dispatch({ type: 'setViewMode', viewMode: mode }),
+            }))}
+          />
+          {show3d && (
+            <Segmented
+              compact={compact}
+              items={LIGHTING_MOODS.map((mood) => ({
+                id: mood.id,
+                label: t(`designer.light.${mood.id}` as TranslationKey),
+                icon: mood.id === 'day' ? 'sun' : mood.id === 'evening' ? 'moon' : 'aperture',
+                active: design.lightingMood === mood.id,
+                onPress: () => dispatch({ type: 'setLightingMood', lightingMood: mood.id as LightingMood }),
+              }))}
             />
-          ))}
-          {show3d && LIGHTING_MOODS.map((mood) => (
-            <Chip
-              key={mood.id}
-              label={t(`designer.light.${mood.id}` as TranslationKey)}
-              active={design.lightingMood === mood.id}
-              onPress={() => dispatch({ type: 'setLightingMood', lightingMood: mood.id as LightingMood })}
+          )}
+          {show3d && (
+            <Segmented
+              compact={compact}
+              items={CAMERA_PRESETS.map((preset) => ({
+                id: preset.id,
+                label: t((compact ? `designer.camera.${preset.id}Short` : `designer.camera.${preset.id}`) as TranslationKey),
+                active: editor.cameraPreset === preset.id,
+                onPress: () => dispatch({ type: 'setCameraPreset', cameraPreset: preset.id as CameraPresetId }),
+              }))}
             />
-          ))}
-          {show3d && CAMERA_PRESETS.map((preset) => (
-            <Chip
-              key={preset.id}
-              label={t(`designer.camera.${preset.id}` as TranslationKey)}
-              active={editor.cameraPreset === preset.id}
-              onPress={() => dispatch({ type: 'setCameraPreset', cameraPreset: preset.id as CameraPresetId })}
-            />
-          ))}
-        </ScrollView>
+          )}
+        </View>
       </View>
 
       <View style={{ flex: 1, flexDirection: splitRow ? 'row' : 'column', paddingHorizontal: 10, paddingTop: 8, gap: 8 }}>
@@ -360,51 +369,52 @@ export default function DesignerEditorScreen() {
         </ScrollView>
       )}
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={{ flexGrow: 0 }}
-        contentContainerStyle={{ flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingBottom: 8, alignItems: 'center' }}
-      >
-        <Chip label={t('designer.toolbar.catalog')} active={panel === 'catalog'} onPress={() => setPanel(panel === 'catalog' ? 'none' : 'catalog')} />
-        <Chip label={t('designer.toolbar.finish')} active={panel === 'finish'} onPress={() => setPanel(panel === 'finish' ? 'none' : 'finish')} />
-        <Chip label={t('designer.toolbar.summary')} active={panel === 'summary'} onPress={() => setPanel(panel === 'summary' ? 'none' : 'summary')} />
-        <Chip
-          label={t('designer.toolbar.snap')}
-          active={design.snapEnabled}
-          onPress={() => dispatch({ type: 'setSnap', enabled: !design.snapEnabled })}
-        />
-        <Chip
-          label={t('designer.toolbar.installations')}
-          active={design.showInstallations}
-          onPress={() => dispatch({ type: 'setShowInstallations', enabled: !design.showInstallations })}
-        />
-        <Chip label={t('designer.toolbar.snapshot')} active={false} onPress={() => { void saveSnapshot(); }} />
-        <Chip
-          label={t('designer.toolbar.variant')}
-          active={false}
-          onPress={() => {
-            persist()
-              .then(() => duplicateVariant(design.id))
-              .then((variant) => {
-                if (!variant) return;
-                router.push({ pathname: '/designer/compare', params: { a: design.id, b: variant.id } });
-              })
-              .catch(() => undefined);
-          }}
-        />
-        {findVariantSiblings(designs, design).length > 1 && (
-          <Chip
-            label={t('designer.list.compare')}
+      <View style={{ paddingHorizontal: 10, paddingBottom: 8, gap: 6 }}>
+        <View style={{ flexDirection: 'row', gap: 6 }}>
+          <DockButton icon="grid" label={t('designer.toolbar.catalog')} active={panel === 'catalog'} onPress={() => setPanel(panel === 'catalog' ? 'none' : 'catalog')} />
+          <DockButton icon="layers" label={t('designer.toolbar.finish')} active={panel === 'finish'} onPress={() => setPanel(panel === 'finish' ? 'none' : 'finish')} />
+          <DockButton icon="maximize-2" label={t('designer.toolbar.summary')} active={panel === 'summary'} onPress={() => setPanel(panel === 'summary' ? 'none' : 'summary')} />
+        </View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+          <UtilityChip compact={compact} icon="crosshair" label={t('designer.toolbar.snap')} active={design.snapEnabled} onPress={() => dispatch({ type: 'setSnap', enabled: !design.snapEnabled })} />
+          <UtilityChip
+            compact={compact}
+            icon="zap"
+            label={t('designer.toolbar.installations')}
+            active={design.showInstallations}
+            onPress={() => dispatch({ type: 'setShowInstallations', enabled: !design.showInstallations })}
+          />
+          <UtilityChip compact={compact} icon="camera" label={t('designer.toolbar.snapshotShort')} active={false} onPress={() => { void saveSnapshot(); }} />
+          <UtilityChip
+            compact={compact}
+            icon="copy"
+            label={t('designer.toolbar.variantShort')}
             active={false}
             onPress={() => {
-              const siblings = findVariantSiblings(designs, design);
-              const other = siblings.find((entry) => entry.id !== design.id);
-              if (other) router.push({ pathname: '/designer/compare', params: { a: design.id, b: other.id } });
+              persist()
+                .then(() => duplicateVariant(design.id))
+                .then((variant) => {
+                  if (!variant) return;
+                  router.push({ pathname: '/designer/compare', params: { a: design.id, b: variant.id } });
+                })
+                .catch(() => undefined);
             }}
           />
-        )}
-      </ScrollView>
+          {findVariantSiblings(designs, design).length > 1 && (
+            <UtilityChip
+              compact={compact}
+              icon="columns"
+              label={t('designer.list.compare')}
+              active={false}
+              onPress={() => {
+                const siblings = findVariantSiblings(designs, design);
+                const other = siblings.find((entry) => entry.id !== design.id);
+                if (other) router.push({ pathname: '/designer/compare', params: { a: design.id, b: other.id } });
+              }}
+            />
+          )}
+        </View>
+      </View>
 
       {design.showInstallations && (
         <View style={{ marginHorizontal: 12, marginBottom: 6 }}>
@@ -557,6 +567,113 @@ export default function DesignerEditorScreen() {
         </View>
       )}
     </View>
+  );
+}
+
+function Segmented({
+  items,
+  compact,
+}: {
+  items: Array<{
+    id: string;
+    label: string;
+    active: boolean;
+    onPress: () => void;
+    icon?: keyof typeof Feather.glyphMap;
+  }>;
+  compact?: boolean;
+}) {
+  return (
+    <View style={{ flexDirection: 'row', flexShrink: 0, backgroundColor: Colors.surface, borderRadius: 14, borderWidth: 1, borderColor: Colors.border, padding: 3, gap: 2 }}>
+      {items.map((item) => (
+        <TouchableOpacity
+          key={item.id}
+          onPress={item.onPress}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 4,
+            paddingHorizontal: compact ? 8 : 10,
+            paddingVertical: 6,
+            borderRadius: 11,
+            backgroundColor: item.active ? Colors.primary : 'transparent',
+          }}
+        >
+          {item.icon && <Feather name={item.icon} size={12} color={item.active ? '#fff' : Colors.textSecondary} />}
+          <Txt w="medium" style={{ fontSize: 12, color: item.active ? '#fff' : Colors.text }} numberOfLines={1}>{item.label}</Txt>
+        </TouchableOpacity>
+      ))}
+    </View>
+  );
+}
+
+function DockButton({
+  icon,
+  label,
+  active,
+  onPress,
+}: {
+  icon: keyof typeof Feather.glyphMap;
+  label: string;
+  active: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      style={{
+        flex: 1,
+        minHeight: 44,
+        borderRadius: 14,
+        borderWidth: 1,
+        borderColor: active ? Colors.primary : Colors.border,
+        backgroundColor: active ? Colors.primary : Colors.surface,
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 2,
+        paddingVertical: 6,
+      }}
+    >
+      <Feather name={icon} size={15} color={active ? '#fff' : Colors.primary} />
+      <Txt w="medium" style={{ fontSize: 11, color: active ? '#fff' : Colors.text }} numberOfLines={1}>{label}</Txt>
+    </TouchableOpacity>
+  );
+}
+
+function UtilityChip({
+  icon,
+  label,
+  active,
+  onPress,
+  compact,
+}: {
+  icon: keyof typeof Feather.glyphMap;
+  label: string;
+  active: boolean;
+  onPress: () => void;
+  compact?: boolean;
+}) {
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      style={{
+        flexGrow: 1,
+        flexBasis: compact ? '47%' : 0,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 5,
+        paddingHorizontal: 8,
+        paddingVertical: 7,
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: active ? Colors.primary : Colors.border,
+        backgroundColor: active ? Colors.primaryBg : Colors.surface,
+      }}
+    >
+      <Feather name={icon} size={13} color={active ? Colors.primaryDark : Colors.textSecondary} />
+      <Txt w="medium" style={{ fontSize: 12, color: active ? Colors.primaryDark : Colors.text }} numberOfLines={1}>{label}</Txt>
+    </TouchableOpacity>
   );
 }
 
