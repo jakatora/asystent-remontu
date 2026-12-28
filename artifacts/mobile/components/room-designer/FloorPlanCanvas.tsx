@@ -1,8 +1,9 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { PanResponder, View } from 'react-native';
-import Svg, { G, Line, Rect, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, G, Line, Rect, Text as SvgText } from 'react-native-svg';
 import { collidingIds, findClearanceIssues, frontClearanceBox, itemAabb, itemFootprint } from '@/features/room-designer/geometry';
 import { getCatalogItem } from '@/features/room-designer/catalog';
+import { isInstallationKind, isWallMountedKind, visiblePlanItems } from '@/features/room-designer/placement';
 import { Colors } from '@/constants/colors';
 import type { PlacedItem, RoomDesign } from '@/types/room-designer';
 
@@ -27,8 +28,9 @@ export function FloorPlanCanvas({
   const dragRef = useRef<{ id: string; offsetX: number; offsetY: number } | null>(null);
   const collisions = useMemo(() => collidingIds(design.items), [design.items]);
   const clearance = useMemo(() => new Set(findClearanceIssues(design).map((issue) => issue.itemId)), [design]);
+  const planItems = useMemo(() => visiblePlanItems(design), [design]);
 
-  const pad = 42;
+  const pad = 52;
   const scale = Math.min(
     (size.width - pad * 2) / Math.max(design.lengthM, 0.1),
     (size.height - pad * 2) / Math.max(design.widthM, 0.1)
@@ -41,8 +43,8 @@ export function FloorPlanCanvas({
 
   const hitItem = (sx: number, sy: number): PlacedItem | null => {
     const world = toWorld(sx, sy);
-    for (let i = design.items.length - 1; i >= 0; i--) {
-      const item = design.items[i];
+    for (let i = planItems.length - 1; i >= 0; i--) {
+      const item = planItems[i];
       const box = itemAabb(item);
       if (world.x >= box.minX && world.x <= box.maxX && world.y >= box.minY && world.y <= box.maxY) {
         return item;
@@ -104,7 +106,7 @@ export function FloorPlanCanvas({
           dragRef.current = null;
         },
       }),
-    [design, originX, originY, scale, onMoveItem, onSelectItem]
+    [design, planItems, originX, originY, scale, onMoveItem, onSelectItem, onSelectOpening]
   );
 
   const gridLines: React.ReactNode[] = [];
@@ -124,7 +126,12 @@ export function FloorPlanCanvas({
   return (
     <View
       style={{ flex: 1, backgroundColor: '#F8FAFC', borderRadius: 16, overflow: 'hidden' }}
-      onLayout={(e) => setSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}
+      onLayout={(e) =>
+        setSize({
+          width: Math.max(160, e.nativeEvent.layout.width),
+          height: Math.max(160, e.nativeEvent.layout.height),
+        })
+      }
       {...pan.panHandlers}
       testID="floor-plan-canvas"
     >
@@ -150,15 +157,15 @@ export function FloorPlanCanvas({
               key={opening.id}
               x={along ? start.x : start.x - 4}
               y={along ? start.y - 4 : start.y}
-              width={along ? length : 8}
-              height={along ? 8 : length}
+              width={Math.max(0, along ? length : 8)}
+              height={Math.max(0, along ? 8 : length)}
               fill={opening.kind === 'door' ? '#92400E' : '#38BDF8'}
               stroke={opening.id === selectedOpeningId ? Colors.primary : 'transparent'}
               strokeWidth={opening.id === selectedOpeningId ? 2 : 0}
             />
           );
         })}
-        {design.items.map((item) => {
+        {planItems.map((item) => {
           const box = itemAabb(item);
           const tl = toScreen(box.minX, box.minY);
           const footprint = itemFootprint(item);
@@ -168,34 +175,69 @@ export function FloorPlanCanvas({
           const catalog = getCatalogItem(item.kind);
           const front = catalog.clearanceFrontM > 0 ? frontClearanceBox(item, catalog.clearanceFrontM) : null;
           const frontTl = front ? toScreen(front.minX, front.minY) : null;
+          const install = isInstallationKind(item.kind);
+          const wallMounted = isWallMountedKind(item.kind);
+          const drawW = Math.max(footprint.width * scale, wallMounted || install ? 18 : 8);
+          const drawH = Math.max(footprint.depth * scale, wallMounted ? 14 : install ? 10 : 8);
+          const drawX = tl.x + (footprint.width * scale - drawW) / 2;
+          const drawY = tl.y + (footprint.depth * scale - drawH) / 2;
+          const cx = tl.x + (footprint.width * scale) / 2;
+          const cy = tl.y + (footprint.depth * scale) / 2;
+          const marker = item.kind === 'outlet' ? 'G' : item.kind === 'light-switch' ? 'W' : 'P';
           return (
             <G key={item.id}>
               {front && frontTl && (
                 <Rect
                   x={frontTl.x}
                   y={frontTl.y}
-                  width={(front.maxX - front.minX) * scale}
-                  height={(front.maxY - front.minY) * scale}
+                  width={Math.max(0, (front.maxX - front.minX) * scale)}
+                  height={Math.max(0, (front.maxY - front.minY) * scale)}
                   fill={tight ? 'rgba(239,68,68,0.12)' : 'rgba(59,130,246,0.10)'}
                   stroke={tight ? '#EF4444' : '#93C5FD'}
                   strokeDasharray="4 3"
                 />
               )}
-              <Rect
-                x={tl.x}
-                y={tl.y}
-                width={footprint.width * scale}
-                height={footprint.depth * scale}
-                rx={4}
-                fill={item.color}
-                stroke={bad ? '#EF4444' : selected ? Colors.primary : '#0F172A'}
-                strokeWidth={selected || bad ? 2.5 : 1}
-                opacity={0.92}
-              />
-              {item.kind !== 'ceiling-lamp' && item.kind !== 'rug' && footprint.width * scale > 36 && (
+              {item.kind === 'ceiling-lamp' ? (
+                <Circle
+                  cx={cx}
+                  cy={cy}
+                  r={7}
+                  fill="#FDE68A"
+                  stroke={selected ? Colors.primary : '#B45309'}
+                  strokeWidth={selected ? 2.5 : 1.4}
+                />
+              ) : install ? (
+                <>
+                  <Circle
+                    cx={cx}
+                    cy={cy}
+                    r={8}
+                    fill={item.kind === 'outlet' ? '#FFFFFF' : item.kind === 'light-switch' ? '#FEF3C7' : '#FDE68A'}
+                    stroke={selected ? Colors.primary : item.kind === 'outlet' ? '#0F172A' : '#B45309'}
+                    strokeWidth={selected ? 2.5 : 1.6}
+                  />
+                  <SvgText x={cx} y={cy + 3} fill="#0F172A" fontSize={8} fontWeight="700" textAnchor="middle">
+                    {marker}
+                  </SvgText>
+                </>
+              ) : (
+                <Rect
+                  x={drawX}
+                  y={drawY}
+                  width={drawW}
+                  height={drawH}
+                  rx={4}
+                  fill={item.color}
+                  stroke={bad ? '#EF4444' : selected ? Colors.primary : wallMounted ? '#0369A1' : '#0F172A'}
+                  strokeWidth={selected || bad ? 2.5 : wallMounted ? 1.8 : 1}
+                  strokeDasharray={wallMounted ? '5 3' : undefined}
+                  opacity={0.92}
+                />
+              )}
+              {!install && !wallMounted && item.kind !== 'ceiling-lamp' && item.kind !== 'rug' && drawW > 36 && drawH > 16 && cy > originY + 16 && (
                 <SvgText
-                  x={tl.x + (footprint.width * scale) / 2}
-                  y={tl.y + (footprint.depth * scale) / 2 + 3}
+                  x={cx}
+                  y={cy + 3}
                   fill="#0F172A"
                   fontSize={10}
                   fontWeight="600"
@@ -207,7 +249,7 @@ export function FloorPlanCanvas({
             </G>
           );
         })}
-        <SvgText x={originX + (design.lengthM * scale) / 2} y={originY - 8} fill="#64748B" fontSize={11} textAnchor="middle">
+        <SvgText x={originX + (design.lengthM * scale) / 2} y={originY - 16} fill="#64748B" fontSize={11} textAnchor="middle">
           {`${design.lengthM.toFixed(2)} m`}
         </SvgText>
         <SvgText

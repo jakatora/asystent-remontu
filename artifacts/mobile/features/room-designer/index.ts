@@ -32,3 +32,12 @@ export { pickItemId, highlightSelectedItem, lightingBackground } from './three-b
 export { resolveWallSurface, applyWallSurfaceToAll, setAccentWall, LIGHTING_MOODS, WALL_IDS } from './walls';
 export { clearanceGuides, formatClearanceGuide, nudgeItem } from './clearance';
 export { snapshotFileName, isPngDataUrl, downloadDataUrl } from './snapshot';
+export {
+  countInstallations,
+  formatInstallationSummary,
+  isInstallationKind,
+  isWallMountedKind,
+  visiblePlanItems,
+} from './placement';
+export { compareDesign, findVariantSiblings } from './variants';
+export { duplicateAsVariant } from './factory';

@@ -5,12 +5,14 @@ import { createOpening, createPlacedItem } from './factory';
 import {
   clampOpening,
   clampRoomDimensions,
+  collisionLayer,
   constrainItemsToRoom,
   normalizeRotation,
   snapItemPosition,
   aabbOverlap,
   itemAabb,
 } from './geometry';
+import { isInstallationKind, snapItemToWall, snapsToWall, wallForRotation } from './placement';
 import {
   canRedo,
   canUndo,
@@ -65,6 +67,7 @@ export type EditorAction =
   | { type: 'setWallFinish'; wallColor?: string; wallFinish?: WallFinish; wall?: WallId }
   | { type: 'applyWallFinishToAll'; wallColor?: string; wallFinish?: WallFinish }
   | { type: 'setLightingMood'; lightingMood: LightingMood }
+  | { type: 'setShowInstallations'; enabled: boolean }
   | { type: 'nudgeItem'; id: string; dx: number; dy: number }
   | { type: 'setFloorFinish'; floorFinish?: FloorFinish; floorColor?: string }
   | { type: 'applyStyle'; stylePreset: StylePresetId }
@@ -78,7 +81,14 @@ function touch(design: RoomDesign, patch: Partial<RoomDesign>): RoomDesign {
 }
 
 function findFreeSpot(design: RoomDesign, item: PlacedItem): { x: number; y: number } {
-  const candidates: Array<{ x: number; y: number }> = [{ x: design.lengthM / 2, y: design.widthM / 2 }];
+  const candidates: Array<{ x: number; y: number }> = snapsToWall(item.kind)
+    ? [
+        { x: design.lengthM / 2, y: 0.12 },
+        { x: design.lengthM / 2, y: design.widthM - 0.12 },
+        { x: 0.12, y: design.widthM / 2 },
+        { x: design.lengthM - 0.12, y: design.widthM / 2 },
+      ]
+    : [{ x: design.lengthM / 2, y: design.widthM / 2 }];
   for (let y = 0.4; y <= design.widthM - 0.4; y += 0.3) {
     for (let x = 0.4; x <= design.lengthM - 0.4; x += 0.3) {
       candidates.push({ x, y });
@@ -88,7 +98,9 @@ function findFreeSpot(design: RoomDesign, item: PlacedItem): { x: number; y: num
     const snapped = snapItemPosition(design, item, candidate.x, candidate.y);
     const probe = { ...item, x: snapped.x, y: snapped.y };
     const box = itemAabb(probe);
-    const hits = design.items.some((other) => other.kind !== 'ceiling-lamp' && other.kind !== 'rug' && aabbOverlap(box, itemAabb(other)));
+    const hits = design.items.some(
+      (other) => collisionLayer(other.kind) === collisionLayer(item.kind) && aabbOverlap(box, itemAabb(other))
+    );
     if (!hits) return snapped;
   }
   return snapItemPosition(design, item, design.lengthM / 2, design.widthM / 2);
@@ -151,9 +163,16 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       const item = createPlacedItem(action.kind, design.lengthM / 2, design.widthM / 2);
       const spot = findFreeSpot(design, item);
       const snapped = snapItemPosition(design, item, spot.x, spot.y);
-      const placed = { ...item, x: snapped.x, y: snapped.y, name: catalog.namePl };
+      const drafted = { ...item, x: snapped.x, y: snapped.y, name: catalog.namePl };
+      const placed = snapsToWall(drafted.kind) ? snapItemToWall(design, drafted) : drafted;
       return {
-        ...commit(state, touch(design, { items: [...design.items, placed] })),
+        ...commit(
+          state,
+          touch(design, {
+            items: [...design.items, placed],
+            showInstallations: isInstallationKind(placed.kind) ? true : design.showInstallations,
+          })
+        ),
         selectedItemId: placed.id,
         selectedOpeningId: null,
       };
@@ -169,9 +188,9 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       const item = design.items.find((entry) => entry.id === action.id);
       if (!item) return state;
       const snapped = snapItemPosition(design, item, action.x, action.y);
-      const items = design.items.map((entry) =>
-        entry.id === action.id ? { ...entry, x: snapped.x, y: snapped.y } : entry
-      );
+      const moved = { ...item, x: snapped.x, y: snapped.y };
+      const placed = snapsToWall(item.kind) ? snapItemToWall(design, moved) : moved;
+      const items = design.items.map((entry) => (entry.id === action.id ? placed : entry));
       return commit(state, touch(design, { items }), action.recordHistory !== false);
     }
 
@@ -181,9 +200,9 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       const rotationDeg = normalizeRotation(item.rotationDeg + (action.stepDeg ?? 90) * (action.direction ?? 1));
       const rotated: PlacedItem = { ...item, rotationDeg };
       const snapped = snapItemPosition(design, rotated, rotated.x, rotated.y);
-      const items = design.items.map((entry) =>
-        entry.id === action.id ? { ...rotated, x: snapped.x, y: snapped.y } : entry
-      );
+      const next = { ...rotated, x: snapped.x, y: snapped.y };
+      const placed = snapsToWall(item.kind) ? snapItemToWall(design, next, wallForRotation(next.rotationDeg)) : next;
+      const items = design.items.map((entry) => (entry.id === action.id ? placed : entry));
       return commit(state, touch(design, { items }));
     }
 
@@ -194,9 +213,9 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       const depthM = Math.max(0.2, Math.min(action.depthM, design.widthM));
       const resized: PlacedItem = { ...item, widthM, depthM };
       const snapped = snapItemPosition(design, resized, resized.x, resized.y);
-      const items = design.items.map((entry) =>
-        entry.id === action.id ? { ...resized, x: snapped.x, y: snapped.y } : entry
-      );
+      const moved = { ...resized, x: snapped.x, y: snapped.y };
+      const placed = snapsToWall(item.kind) ? snapItemToWall(design, moved) : moved;
+      const items = design.items.map((entry) => (entry.id === action.id ? placed : entry));
       return commit(state, touch(design, { items }));
     }
 
@@ -212,7 +231,8 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       if (!item) return state;
       const copy: PlacedItem = { ...item, id: generateId('itm') };
       const snapped = snapItemPosition(design, copy, copy.x + 0.3, copy.y + 0.3);
-      const placed = { ...copy, x: snapped.x, y: snapped.y };
+      const moved = { ...copy, x: snapped.x, y: snapped.y };
+      const placed = snapsToWall(copy.kind) ? snapItemToWall(design, moved) : moved;
       return {
         ...commit(state, touch(design, { items: [...design.items, placed] })),
         selectedItemId: placed.id,
@@ -276,14 +296,17 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
     case 'setLightingMood':
       return commit(state, touch(design, { lightingMood: action.lightingMood }));
 
+    case 'setShowInstallations':
+      return commit(state, touch(design, { showInstallations: action.enabled }));
+
     case 'nudgeItem': {
       const item = design.items.find((entry) => entry.id === action.id);
       if (!item) return state;
       const next = nudgeItem(item, action.dx, action.dy);
       const snapped = snapItemPosition(design, item, next.x, next.y);
-      const items = design.items.map((entry) =>
-        entry.id === action.id ? { ...entry, x: snapped.x, y: snapped.y } : entry
-      );
+      const moved = { ...item, x: snapped.x, y: snapped.y };
+      const placed = snapsToWall(item.kind) ? snapItemToWall(design, moved) : moved;
+      const items = design.items.map((entry) => (entry.id === action.id ? placed : entry));
       return commit(state, touch(design, { items }));
     }
 

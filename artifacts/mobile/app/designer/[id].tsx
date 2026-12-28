@@ -20,6 +20,9 @@ import {
   type EditorState,
 } from '@/features/room-designer/reducer';
 import { catalogForRoom } from '@/features/room-designer/catalog';
+import { countInstallations, formatInstallationSummary } from '@/features/room-designer/placement';
+import { findVariantSiblings } from '@/features/room-designer/variants';
+import { isTypingTarget, shortcutFromKeyboardEvent } from '@/features/room-designer/shortcuts';
 import { CAMERA_PRESETS } from '@/features/room-designer/camera';
 import { FLOOR_FINISHES, STYLE_PRESETS, WALL_COLORS, WALL_FINISHES } from '@/features/room-designer/presets';
 import { computeRoomAreas, findClearanceIssues, collidingIds } from '@/features/room-designer/geometry';
@@ -36,7 +39,7 @@ type Panel = 'none' | 'catalog' | 'finish' | 'summary';
 export default function DesignerEditorScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useLanguage();
-  const { getDesign, saveDesign } = useRoomDesigner();
+  const { getDesign, saveDesign, duplicateVariant, designs } = useRoomDesigner();
   const { addShoppingItem, addPhoto } = useApp();
   const { width } = useWindowDimensions();
   const wide = width >= 900;
@@ -76,6 +79,37 @@ export default function DesignerEditorScreen() {
   const areas = useMemo(() => (design ? computeRoomAreas(design) : null), [design]);
   const issues = useMemo(() => (design ? findClearanceIssues(design) : []), [design]);
   const collisions = useMemo(() => (design ? collidingIds(design.items) : new Set<string>()), [design]);
+  const installationSummary = useMemo(
+    () => (design ? formatInstallationSummary(countInstallations(design.items)) : ''),
+    [design]
+  );
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !editor) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (isTypingTarget(event.target)) return;
+      const shortcut = shortcutFromKeyboardEvent(event);
+      if (!shortcut) return;
+      if (shortcut.type === 'undo') {
+        event.preventDefault();
+        dispatch({ type: 'undo' });
+        return;
+      }
+      if (shortcut.type === 'redo') {
+        event.preventDefault();
+        dispatch({ type: 'redo' });
+        return;
+      }
+      const selectedId = editor.selectedItemId;
+      if (!selectedId) return;
+      event.preventDefault();
+      if (shortcut.type === 'rotate') dispatch({ type: 'rotateItem', id: selectedId, stepDeg: shortcut.stepDeg });
+      if (shortcut.type === 'remove') dispatch({ type: 'removeItem', id: selectedId });
+      if (shortcut.type === 'nudge') dispatch({ type: 'nudgeItem', id: selectedId, dx: shortcut.dx, dy: shortcut.dy });
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [dispatch, editor]);
 
   const persist = useCallback(async () => {
     if (!design) return;
@@ -326,7 +360,12 @@ export default function DesignerEditorScreen() {
         </ScrollView>
       )}
 
-      <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingBottom: 8 }}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={{ flexGrow: 0 }}
+        contentContainerStyle={{ flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingBottom: 8, alignItems: 'center' }}
+      >
         <Chip label={t('designer.toolbar.catalog')} active={panel === 'catalog'} onPress={() => setPanel(panel === 'catalog' ? 'none' : 'catalog')} />
         <Chip label={t('designer.toolbar.finish')} active={panel === 'finish'} onPress={() => setPanel(panel === 'finish' ? 'none' : 'finish')} />
         <Chip label={t('designer.toolbar.summary')} active={panel === 'summary'} onPress={() => setPanel(panel === 'summary' ? 'none' : 'summary')} />
@@ -335,8 +374,48 @@ export default function DesignerEditorScreen() {
           active={design.snapEnabled}
           onPress={() => dispatch({ type: 'setSnap', enabled: !design.snapEnabled })}
         />
+        <Chip
+          label={t('designer.toolbar.installations')}
+          active={design.showInstallations}
+          onPress={() => dispatch({ type: 'setShowInstallations', enabled: !design.showInstallations })}
+        />
         <Chip label={t('designer.toolbar.snapshot')} active={false} onPress={() => { void saveSnapshot(); }} />
-      </View>
+        <Chip
+          label={t('designer.toolbar.variant')}
+          active={false}
+          onPress={() => {
+            persist()
+              .then(() => duplicateVariant(design.id))
+              .then((variant) => {
+                if (!variant) return;
+                router.push({ pathname: '/designer/compare', params: { a: design.id, b: variant.id } });
+              })
+              .catch(() => undefined);
+          }}
+        />
+        {findVariantSiblings(designs, design).length > 1 && (
+          <Chip
+            label={t('designer.list.compare')}
+            active={false}
+            onPress={() => {
+              const siblings = findVariantSiblings(designs, design);
+              const other = siblings.find((entry) => entry.id !== design.id);
+              if (other) router.push({ pathname: '/designer/compare', params: { a: design.id, b: other.id } });
+            }}
+          />
+        )}
+      </ScrollView>
+
+      {design.showInstallations && (
+        <View style={{ marginHorizontal: 12, marginBottom: 6 }}>
+          <Txt style={{ fontSize: 12, color: Colors.textSecondary }}>{installationSummary}</Txt>
+        </View>
+      )}
+      {Platform.OS === 'web' && selected && (
+        <View style={{ marginHorizontal: 12, marginBottom: 6 }}>
+          <Txt style={{ fontSize: 11, color: Colors.textMuted }}>{t('designer.shortcuts.hint')}</Txt>
+        </View>
+      )}
 
       {panel !== 'none' && (
         <View style={{ maxHeight: 280, borderTopWidth: 1, borderTopColor: Colors.border, backgroundColor: Colors.surface }}>
@@ -349,8 +428,8 @@ export default function DesignerEditorScreen() {
                   style={{ width: 108, backgroundColor: Colors.background, borderRadius: 12, padding: 10, borderWidth: 1, borderColor: Colors.border }}
                   testID={`catalog-${item.kind}`}
                 >
-                  <View style={{ height: 36, borderRadius: 8, backgroundColor: item.color, marginBottom: 8 }} />
-                  <Txt w="semibold" style={{ fontSize: 12, color: Colors.text }}>{item.namePl}</Txt>
+                  <View style={{ height: 36, borderRadius: 8, backgroundColor: item.color, marginBottom: 8, borderWidth: 1, borderColor: Colors.border }} />
+                  <Txt w="semibold" style={{ fontSize: 12, color: Colors.text }} numberOfLines={2}>{item.namePl}</Txt>
                   <Txt style={{ fontSize: 10, color: Colors.textMuted }}>{item.widthM}×{item.depthM} m</Txt>
                 </TouchableOpacity>
               ))}
@@ -468,6 +547,7 @@ export default function DesignerEditorScreen() {
               <SummaryRow label={t('designer.summary.ceiling')} value={`${areas.ceilingM2} m²`} />
               <SummaryRow label={t('designer.summary.perimeter')} value={`${areas.perimeterM} mb`} />
               <SummaryRow label={t('designer.summary.openings')} value={`${areas.openingM2} m²`} />
+              <SummaryRow label={t('designer.summary.installations')} value={installationSummary} />
               {buildMaterialSuggestions(design).slice(2).map((item) => (
                 <SummaryRow key={item.materialId} label={item.name} value={`${item.quantity} ${item.unit}`} />
               ))}

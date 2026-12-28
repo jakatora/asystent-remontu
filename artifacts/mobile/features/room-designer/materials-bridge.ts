@@ -1,4 +1,5 @@
 import { computeRoomAreas, round1 } from './geometry';
+import { countInstallations } from './placement';
 import type { MaterialSuggestion, RoomDesign } from '@/types/room-designer';
 
 const PAINT_COVERAGE_M2_PER_L = 10;
@@ -65,6 +66,35 @@ export function buildMaterialSuggestions(design: RoomDesign): MaterialSuggestion
     unit: 'mb',
     notes: 'Obwód pomieszczenia + 10% zapasu',
   });
+
+  const installations = countInstallations(design.items);
+  if (installations.outlets > 0) {
+    suggestions.push({
+      materialId: 'designer-outlets',
+      name: 'Gniazdka elektryczne',
+      quantity: installations.outlets,
+      unit: 'szt.',
+      notes: 'Liczba gniazdek z warstwy instalacji konfiguratora',
+    });
+  }
+  if (installations.switches > 0) {
+    suggestions.push({
+      materialId: 'designer-switches',
+      name: 'Włączniki światła',
+      quantity: installations.switches,
+      unit: 'szt.',
+      notes: 'Liczba włączników z warstwy instalacji konfiguratora',
+    });
+  }
+  if (installations.lightPoints > 0) {
+    suggestions.push({
+      materialId: 'designer-light-points',
+      name: 'Punkty świetlne',
+      quantity: installations.lightPoints,
+      unit: 'szt.',
+      notes: 'Punkty sufitowe i ścienne z warstwy instalacji konfiguratora',
+    });
+  }
 
   return suggestions;
 }

@@ -11,7 +11,7 @@ import React, {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { roomDesignsRepo } from '@/db/repositories/room-designs.repo';
 import { createJsonDesignStore } from '@/features/room-designer/persistence';
-import { createRoomDesign, duplicateDesign, type CreateDesignInput } from '@/features/room-designer/factory';
+import { createRoomDesign, duplicateAsVariant, duplicateDesign, type CreateDesignInput } from '@/features/room-designer/factory';
 import { createArrangement, type ArrangementId } from '@/features/room-designer/templates';
 import type { RoomDesign } from '@/types/room-designer';
 
@@ -31,6 +31,7 @@ interface RoomDesignerContextValue {
   saveDesign: (design: RoomDesign) => Promise<void>;
   removeDesign: (id: string) => Promise<void>;
   duplicate: (id: string) => Promise<RoomDesign | null>;
+  duplicateVariant: (id: string) => Promise<RoomDesign | null>;
   getDesign: (id: string) => Promise<RoomDesign | null>;
   findByProject: (projectId: string) => Promise<RoomDesign[]>;
 }
@@ -124,6 +125,20 @@ export function RoomDesignerProvider({ children }: PropsWithChildren) {
     return copy;
   }, []);
 
+  const duplicateVariant = useCallback(async (id: string) => {
+    const source = designsRef.current.find((entry) => entry.id === id) ?? (await roomDesignsRepo.findById(id).catch(() => null));
+    if (!source) return null;
+    const siblings = designsRef.current.length > 0 ? designsRef.current : await listDesigns();
+    const next = duplicateAsVariant(source, siblings);
+    await persistDesign(next.source);
+    await persistDesign(next.variant);
+    setDesigns((prev) => {
+      const rest = prev.filter((entry) => entry.id !== next.source.id && entry.id !== next.variant.id);
+      return [next.variant, next.source, ...rest];
+    });
+    return next.variant;
+  }, []);
+
   const getDesign = useCallback(async (id: string) => {
     const cached = designsRef.current.find((entry) => entry.id === id);
     if (cached) return cached;
@@ -156,10 +171,11 @@ export function RoomDesignerProvider({ children }: PropsWithChildren) {
       saveDesign,
       removeDesign,
       duplicate,
+      duplicateVariant,
       getDesign,
       findByProject,
     }),
-    [designs, isLoading, refresh, createDesign, createFromArrangement, saveDesign, removeDesign, duplicate, getDesign, findByProject]
+    [designs, isLoading, refresh, createDesign, createFromArrangement, saveDesign, removeDesign, duplicate, duplicateVariant, getDesign, findByProject]
   );
 
   return <RoomDesignerContext.Provider value={value}>{children}</RoomDesignerContext.Provider>;

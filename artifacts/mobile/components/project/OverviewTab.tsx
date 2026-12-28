@@ -94,7 +94,7 @@ export function OverviewTab({ data, actions, isFirstTime, onDismissWelcome, purc
       )}
 
       <View>
-        <Txt w="bold" style={{ fontSize: 22, color: Colors.text }}>{project.name}</Txt>
+        <Txt w="bold" style={{ fontSize: 24, color: Colors.text, letterSpacing: -0.3 }}>{project.name}</Txt>
         <Txt style={{ fontSize: 14, color: Colors.textSecondary, marginTop: 4 }}>
           {job.name}
         </Txt>
@@ -110,7 +110,8 @@ export function OverviewTab({ data, actions, isFirstTime, onDismissWelcome, purc
               onPress={() => actions.handleStatusChange(s)}
               style={{
                 flex: 1,
-                paddingVertical: 10,
+                paddingVertical: 11,
+                paddingHorizontal: 6,
                 borderRadius: 12,
                 alignItems: 'center',
                 borderWidth: 1.5,
@@ -120,7 +121,7 @@ export function OverviewTab({ data, actions, isFirstTime, onDismissWelcome, purc
             >
               <Txt
                 w="semibold"
-                style={{ fontSize: 12, color: isActive ? cfg.active : Colors.textSecondary }}
+                style={{ fontSize: 13, color: isActive ? cfg.active : Colors.textSecondary }}
               >
                 {t(OVERVIEW_STATUS_LABEL_KEYS[s])}
               </Txt>
@@ -182,7 +183,7 @@ export function OverviewTab({ data, actions, isFirstTime, onDismissWelcome, purc
         }
         style={{
           backgroundColor: Colors.primaryBg,
-          borderRadius: 16,
+          borderRadius: 18,
           borderWidth: 1,
           borderColor: Colors.primaryLight,
           padding: 16,
@@ -198,15 +199,19 @@ export function OverviewTab({ data, actions, isFirstTime, onDismissWelcome, purc
           <Feather name="box" size={18} color={Colors.primary} />
         </View>
         <View style={{ flex: 1 }}>
-          <Txt w="bold" style={{ fontSize: 14, color: Colors.primaryDark }}>
+          <Txt w="bold" style={{ fontSize: 15, color: Colors.primaryDark, lineHeight: 20 }}>
             {project.roomName || roomArea ? t('cmp.OverviewTab.openDesigner') : t('cmp.OverviewTab.createDesigner')}
           </Txt>
-          <Txt style={{ fontSize: 12, color: Colors.primary, marginTop: 2 }}>
+          <Txt style={{ fontSize: 13, color: Colors.primaryDark, marginTop: 3, lineHeight: 18 }}>
             {t('designer.subtitle')}
           </Txt>
-          <Txt style={{ fontSize: 11, color: Colors.primaryDark, marginTop: 4 }}>
-            Plan 2D · Widok 3D · ściana akcentowa · oświetlenie
-          </Txt>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+            {['Plan 2D', 'Widok 3D', 'Instalacje', 'Warianty'].map((label) => (
+              <View key={label} style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, backgroundColor: '#fff' }}>
+                <Txt w="semibold" style={{ fontSize: 11, color: Colors.primaryDark }}>{label}</Txt>
+              </View>
+            ))}
+          </View>
         </View>
         <Feather name="chevron-right" size={18} color={Colors.primary} />
       </TouchableOpacity>

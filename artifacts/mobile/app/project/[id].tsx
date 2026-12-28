@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react';
-import { View, ScrollView, TouchableOpacity, Alert, Platform, Share } from 'react-native';
+import { View, ScrollView, TouchableOpacity, Alert, Platform, Share, useWindowDimensions } from 'react-native';
 import { useLocalSearchParams, router, Stack, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
@@ -43,6 +43,8 @@ function safeNavigateAway() {
 export default function ProjectDetailScreen() {
   const { id, fromWizard } = useLocalSearchParams<{ id: string; fromWizard?: string }>();
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const compactTabs = width < 720;
   const { t } = useLanguage();
   const {
     projects,
@@ -433,21 +435,20 @@ export default function ProjectDetailScreen() {
         }}
       />
 
-      <View
-        style={{
-          flexDirection: 'row',
-          backgroundColor: Colors.surface,
-          borderBottomWidth: 1,
-          borderBottomColor: Colors.border,
-        }}
+      <ScrollView
+        horizontal={compactTabs}
+        showsHorizontalScrollIndicator={false}
+        style={{ flexGrow: 0, backgroundColor: Colors.surface, borderBottomWidth: 1, borderBottomColor: Colors.border }}
+        contentContainerStyle={{ flexDirection: 'row', minWidth: compactTabs ? undefined : '100%' }}
       >
         {TABS.map((tabId) => (
           <TouchableOpacity
             key={tabId}
             onPress={() => setTab(tabId)}
             style={{
-              flex: 1,
+              flex: compactTabs ? undefined : 1,
               paddingVertical: 12,
+              paddingHorizontal: compactTabs ? 14 : 6,
               alignItems: 'center',
               borderBottomWidth: 2,
               borderBottomColor: tab === tabId ? Colors.primary : 'transparent',
@@ -456,8 +457,8 @@ export default function ProjectDetailScreen() {
             <Txt
               w={tab === tabId ? 'bold' : 'medium'}
               style={{
-                fontSize: 10,
-                color: tab === tabId ? Colors.primary : Colors.textMuted,
+                fontSize: compactTabs ? 13 : 12,
+                color: tab === tabId ? Colors.primary : Colors.textSecondary,
                 textAlign: 'center',
               }}
             >
@@ -467,13 +468,14 @@ export default function ProjectDetailScreen() {
             </Txt>
           </TouchableOpacity>
         ))}
-      </View>
+      </ScrollView>
 
       <ScrollView
         style={{ flex: 1, backgroundColor: Colors.background }}
-        contentContainerStyle={{ padding: 20, paddingBottom: bottomPad }}
+        contentContainerStyle={{ padding: 20, paddingBottom: bottomPad, alignItems: 'center' }}
         showsVerticalScrollIndicator={false}
       >
+        <View style={{ width: '100%', maxWidth: 920 }}>
         {tab === 'overview' && (
           <OverviewTab
             data={data}
@@ -553,6 +555,7 @@ export default function ProjectDetailScreen() {
             onDeletePhoto={handleDeletePhoto}
           />
         )}
+        </View>
       </ScrollView>
     </>
   );

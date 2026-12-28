@@ -1,5 +1,6 @@
 import { cameraForPreset, wallsHiddenForCamera } from './camera';
 import { itemFootprint } from './geometry';
+import { isCeilingKind, itemBaseYM, visiblePlanItems } from './placement';
 import type { CameraPresetId, FurnitureKind, RoomDesign, WallId } from '@/types/room-designer';
 
 export interface SceneMesh {
@@ -165,9 +166,11 @@ export function buildSceneGraph(design: RoomDesign, cameraPreset: CameraPresetId
     });
   }
 
-  for (const item of design.items) {
+  for (const item of visiblePlanItems(design)) {
     const footprint = itemFootprint(item);
-    const y = item.kind === 'ceiling-lamp' ? design.heightM - item.heightM / 2 : item.heightM / 2;
+    const y = isCeilingKind(item.kind)
+      ? design.heightM - item.heightM / 2
+      : itemBaseYM(item, design.heightM) + item.heightM / 2;
     meshes.push({
       id: `item-${item.id}`,
       role: 'item',
@@ -179,7 +182,7 @@ export function buildSceneGraph(design: RoomDesign, cameraPreset: CameraPresetId
       color: item.color,
       visible: true,
     });
-    if (item.kind !== 'ceiling-lamp') {
+    if (!isCeilingKind(item.kind)) {
       meshes.push({
         id: `shadow-${item.id}`,
         role: 'shadow',

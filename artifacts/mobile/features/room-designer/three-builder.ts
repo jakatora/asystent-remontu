@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { cameraForPreset, wallsHiddenForCamera } from './camera';
 import { createFloorTexture, createWallTexture, floorRoughness } from './textures';
 import { resolveWallSurface } from './walls';
+import { isCeilingKind, isInstallationKind, isWallMountedKind, itemBaseYM, visiblePlanItems } from './placement';
 import type { CameraPresetId, FurnitureKind, PlacedItem, RoomDesign, RoomOpening, WallId } from '@/types/room-designer';
 
 const WALL_T = 0.1;
@@ -73,7 +74,7 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number):
   const root = new THREE.Group();
   root.name = `item-${item.id}`;
   root.userData.itemId = item.id;
-  const yBase = item.kind === 'ceiling-lamp' ? roomHeight : 0;
+  const yBase = itemBaseYM(item, roomHeight);
   root.position.set(item.x, yBase, item.y);
   root.rotation.y = (item.rotationDeg * Math.PI) / 180;
 
@@ -254,11 +255,61 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number):
     case 'rug':
       root.add(box(w, 0.015, d, c, 0, 0.01, 0, { roughness: 0.95 }));
       break;
+    case 'wall-tv': {
+      root.add(box(w, h, d, '#111827', 0, h / 2, 0, { roughness: 0.28, metalness: 0.2 }));
+      root.add(box(w * 0.92, h * 0.86, 0.012, '#0B1220', 0, h / 2, d / 2 + 0.004, { emissive: '#1E3A5F', emissiveIntensity: 0.35, roughness: 0.12 }));
+      root.add(box(0.18, 0.03, 0.04, '#334155', 0, 0.04, -d * 0.1));
+      break;
+    }
+    case 'mirror': {
+      root.add(box(w, h, d, '#E2E8F0', 0, h / 2, 0, { metalness: 0.15, roughness: 0.35 }));
+      root.add(box(w * 0.88, h * 0.88, 0.01, '#DBEAFE', 0, h / 2, d / 2 + 0.004, { metalness: 0.55, roughness: 0.08 }));
+      break;
+    }
+    case 'towel-radiator': {
+      root.add(box(0.04, h, d, c, -w / 2 + 0.03, h / 2, 0, { metalness: 0.4, roughness: 0.3 }));
+      root.add(box(0.04, h, d, c, w / 2 - 0.03, h / 2, 0, { metalness: 0.4, roughness: 0.3 }));
+      for (let i = 0; i < 7; i++) {
+        root.add(box(w * 0.86, 0.035, d * 0.7, '#F8FAFC', 0, 0.1 + i * ((h - 0.2) / 6), 0, { metalness: 0.35, roughness: 0.28 }));
+      }
+      break;
+    }
+    case 'wall-cabinet': {
+      root.add(box(w, h, d, c, 0, h / 2, 0));
+      root.add(box(0.015, h * 0.82, 0.02, '#E7E5E4', 0, h / 2, d / 2 + 0.006));
+      root.add(cyl(0.012, 0.012, 0.03, '#A8A29E', w * 0.22, h * 0.5, d / 2 + 0.02));
+      break;
+    }
+    case 'range-hood': {
+      root.add(box(w, h * 0.28, d, c, 0, h * 0.18, 0, { metalness: 0.45, roughness: 0.28 }));
+      root.add(box(w * 0.42, h * 0.72, d * 0.42, darken(c), 0, h * 0.62, -d * 0.12, { metalness: 0.4, roughness: 0.3 }));
+      break;
+    }
+    case 'outlet': {
+      root.add(box(w, h, d, '#F8FAFC', 0, h / 2, 0));
+      root.add(cyl(0.012, 0.012, 0.02, '#334155', -0.02, h / 2, d / 2 + 0.006));
+      root.add(cyl(0.012, 0.012, 0.02, '#334155', 0.02, h / 2, d / 2 + 0.006));
+      break;
+    }
+    case 'light-switch': {
+      root.add(box(w, h, d, '#FEF3C7', 0, h / 2, 0));
+      root.add(box(w * 0.42, h * 0.42, 0.015, '#F59E0B', 0, h / 2, d / 2 + 0.006));
+      break;
+    }
+    case 'ceiling-light-point': {
+      root.add(cyl(0.07, 0.07, 0.04, c, 0, -0.03, 0, { emissive: '#FDE68A', emissiveIntensity: 0.55 }));
+      break;
+    }
+    case 'wall-light-point': {
+      root.add(box(w, h, d, c, 0, h / 2, 0, { emissive: '#FDBA74', emissiveIntensity: 0.4 }));
+      root.add(cyl(0.05, 0.06, 0.08, '#FFF7ED', 0, h / 2, d / 2 + 0.03, { emissive: '#FDE68A', emissiveIntensity: 0.45 }));
+      break;
+    }
     default:
       root.add(box(w, h, d, c, 0, h / 2, 0));
   }
 
-  if (kind !== 'ceiling-lamp' && kind !== 'rug') {
+  if (!isCeilingKind(kind) && kind !== 'rug' && !isWallMountedKind(kind) && !isInstallationKind(kind)) {
     const shadow = new THREE.Mesh(
       new THREE.CircleGeometry(Math.max(w, d) * 0.48, 24),
       new THREE.MeshBasicMaterial({ color: '#0F172A', transparent: true, opacity: 0.18, depthWrite: false })
@@ -410,7 +461,7 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
   const hidden = wallsHiddenForCamera(camera.position, design, cameraPreset);
   (['north', 'south', 'west', 'east'] as WallId[]).forEach((wall) => addWall(group, design, wall, hidden));
   design.openings.forEach((opening) => addOpening(group, design, opening, hidden));
-  design.items.forEach((item) => addFurniture(group, item, design.heightM));
+  visiblePlanItems(design).forEach((item) => addFurniture(group, item, design.heightM));
 
   addLighting(group, design);
   return group;
@@ -432,11 +483,22 @@ function addLighting(group: THREE.Group, design: RoomDesign): void {
     sun.name = 'sun';
     sun.position.set(design.lengthM * 0.4, design.heightM * 1.6, design.widthM * 0.2);
     group.add(sun);
-    design.items
-      .filter((item) => item.kind === 'floor-lamp' || item.kind === 'ceiling-lamp')
+    visiblePlanItems(design)
+      .filter(
+        (item) =>
+          item.kind === 'floor-lamp' ||
+          item.kind === 'ceiling-lamp' ||
+          item.kind === 'ceiling-light-point' ||
+          item.kind === 'wall-light-point'
+      )
       .forEach((item) => {
-        const lamp = new THREE.PointLight('#FBBF24', item.kind === 'ceiling-lamp' ? 1.4 : 1.1, 4.5);
-        lamp.position.set(item.x, item.kind === 'ceiling-lamp' ? design.heightM - 0.25 : 1.35, item.y);
+        const ceiling = item.kind === 'ceiling-lamp' || item.kind === 'ceiling-light-point';
+        const lamp = new THREE.PointLight('#FBBF24', ceiling ? 1.4 : 1.1, 4.5);
+        lamp.position.set(
+          item.x,
+          ceiling ? design.heightM - 0.25 : item.kind === 'wall-light-point' ? 1.85 : 1.35,
+          item.y
+        );
         lamp.castShadow = true;
         lamp.name = `lamp-light-${item.id}`;
         group.add(lamp);

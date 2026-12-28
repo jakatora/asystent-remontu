@@ -1,4 +1,4 @@
-import { itemAabb, round2 } from './geometry';
+import { collisionLayer, itemAabb, round2 } from './geometry';
 import type { PlacedItem, RoomDesign } from '@/types/room-designer';
 
 export interface ClearanceGuide {
@@ -30,7 +30,7 @@ export function clearanceGuides(design: RoomDesign, itemId: string): ClearanceGu
   let nearestItemId: string | null = null;
 
   for (const other of design.items) {
-    if (other.id === item.id || other.kind === 'ceiling-lamp' || other.kind === 'rug') continue;
+    if (other.id === item.id || collisionLayer(other.kind) !== collisionLayer(item.kind)) continue;
     const gapM = gapBetween(box, itemAabb(other));
     const gapCm = Math.round(gapM * 100);
     if (nearestItemCm === null || gapCm < nearestItemCm) {

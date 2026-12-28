@@ -30,7 +30,8 @@ export function CategoryCard({ category, onPress }: CategoryCardProps) {
         padding: 16,
         borderWidth: 1,
         borderColor: Colors.border,
-        width: '47%',
+        width: '100%',
+        minHeight: 132,
       }}
       accessibilityLabel={t('cmp.CategoryCard.a11y', { name: category.name, count: category.jobCount, word: jobWord })}
       accessibilityRole="button"
@@ -48,10 +49,10 @@ export function CategoryCard({ category, onPress }: CategoryCardProps) {
       >
         <Feather name={category.icon as any} size={24} color={category.color} />
       </View>
-      <Txt w="semibold" style={{ fontSize: 15, color: Colors.text, marginBottom: 4 }} numberOfLines={2}>
+      <Txt w="semibold" style={{ fontSize: 15, color: Colors.text, marginBottom: 4, lineHeight: 20 }} numberOfLines={3}>
         {category.name}
       </Txt>
-      <Txt style={{ fontSize: 12, color: Colors.textMuted }}>
+      <Txt style={{ fontSize: 12, color: Colors.textSecondary }}>
         {category.jobCount} {jobWord}
       </Txt>
     </TouchableOpacity>

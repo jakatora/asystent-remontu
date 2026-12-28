@@ -1,7 +1,9 @@
 import { getCatalogItem } from './catalog';
+import { isInstallationKind, isWallMountedKind, snapItemToWall, snapsToWall } from './placement';
 import type {
   ClearanceIssue,
   CollisionHit,
+  FurnitureKind,
   PlacedItem,
   RoomAreas,
   RoomDesign,
@@ -59,7 +61,13 @@ export function itemAabb(item: PlacedItem): {
 }
 
 export function isNonCollidingKind(kind: PlacedItem['kind']): boolean {
-  return kind === 'ceiling-lamp' || kind === 'rug';
+  return kind === 'ceiling-lamp' || kind === 'rug' || isInstallationKind(kind);
+}
+
+export function collisionLayer(kind: FurnitureKind): 'none' | 'wall' | 'floor' {
+  if (isNonCollidingKind(kind)) return 'none';
+  if (isWallMountedKind(kind)) return 'wall';
+  return 'floor';
 }
 
 export function aabbOverlap(
@@ -146,11 +154,12 @@ export function findCollisions(items: readonly PlacedItem[]): CollisionHit[] {
   const hits: CollisionHit[] = [];
   for (let i = 0; i < items.length; i++) {
     const a = items[i];
-    if (isNonCollidingKind(a.kind)) continue;
+    const layerA = collisionLayer(a.kind);
+    if (layerA === 'none') continue;
     const boxA = itemAabb(a);
     for (let j = i + 1; j < items.length; j++) {
       const b = items[j];
-      if (isNonCollidingKind(b.kind)) continue;
+      if (collisionLayer(b.kind) !== layerA) continue;
       if (aabbOverlap(boxA, itemAabb(b))) {
         hits.push({ itemId: a.id, otherId: b.id });
       }
@@ -189,7 +198,7 @@ export function findClearanceIssues(design: RoomDesign): ClearanceIssue[] {
     const blockedByWall =
       front.minX < 0 || front.minY < 0 || front.maxX > design.lengthM || front.maxY > design.widthM;
     const blockedByItem = design.items.some((other) => {
-      if (other.id === item.id || isNonCollidingKind(other.kind)) return false;
+      if (other.id === item.id || collisionLayer(other.kind) !== collisionLayer(item.kind)) return false;
       return aabbOverlap(front, itemAabb(other), 0.02);
     });
     if (blockedByWall || blockedByItem) {
@@ -233,6 +242,7 @@ export function clampRoomDimensions(lengthM: number, widthM: number, heightM: nu
 export function constrainItemsToRoom(design: RoomDesign): PlacedItem[] {
   return design.items.map((item) => {
     const snapped = snapItemPosition(design, item, item.x, item.y);
-    return { ...item, x: snapped.x, y: snapped.y };
+    const placed = { ...item, x: snapped.x, y: snapped.y };
+    return snapsToWall(item.kind) ? snapItemToWall(design, placed) : placed;
   });
 }

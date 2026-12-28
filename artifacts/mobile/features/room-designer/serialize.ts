@@ -1,5 +1,6 @@
 import { clampOpening, clampRoomDimensions, DEFAULT_GRID_M } from './geometry';
 import { getCatalogItem } from './catalog';
+import { isInstallationKind } from './placement';
 import { isLightingMood, isWallFinish } from './walls';
 import type {
   DesignerRoomType,
@@ -50,14 +51,16 @@ function parseItem(raw: unknown): PlacedItem | null {
   }
   const rotation = asNumber(item.rotationDeg, 0);
   const snapped = (((Math.round(rotation / 15) * 15) % 360) + 360) % 360;
+  const furnitureKind = kind as FurnitureKind;
+  const minSize = isInstallationKind(furnitureKind) ? 0.06 : 0.2;
   return {
     id: asString(item.id, `itm_${Math.random().toString(36).slice(2, 10)}`),
-    kind: kind as FurnitureKind,
-    name: asString(item.name, getCatalogItem(kind as FurnitureKind).namePl),
+    kind: furnitureKind,
+    name: asString(item.name, getCatalogItem(furnitureKind).namePl),
     x: asNumber(item.x, 1),
     y: asNumber(item.y, 1),
-    widthM: Math.max(0.2, asNumber(item.widthM, 0.6)),
-    depthM: Math.max(0.2, asNumber(item.depthM, 0.6)),
+    widthM: Math.max(minSize, asNumber(item.widthM, 0.6)),
+    depthM: Math.max(minSize, asNumber(item.depthM, 0.6)),
     heightM: Math.max(0.05, asNumber(item.heightM, 0.8)),
     rotationDeg: snapped as PlacedItem['rotationDeg'],
     color: asString(item.color, '#64748B'),
@@ -158,6 +161,9 @@ export function parseDesign(raw: string): RoomDesign | null {
       stylePreset,
       gridM: asNumber(data.gridM, DEFAULT_GRID_M),
       snapEnabled: data.snapEnabled !== false,
+      showInstallations: data.showInstallations === true,
+      variantGroupId: typeof data.variantGroupId === 'string' ? data.variantGroupId : undefined,
+      variantLabel: typeof data.variantLabel === 'string' ? data.variantLabel : undefined,
       createdAt: asString(data.createdAt, new Date().toISOString()),
       updatedAt: asString(data.updatedAt, new Date().toISOString()),
     };

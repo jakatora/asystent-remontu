@@ -1,5 +1,6 @@
 import { createOpening, createPlacedItem, createRoomDesign } from './factory';
 import { clampOpening, snapItemPosition } from './geometry';
+import { snapItemToWall, snapsToWall } from './placement';
 import type { DesignerRoomType, FloorFinish, FurnitureKind, RoomDesign, StylePresetId, WallFinish } from '@/types/room-designer';
 
 export type ArrangementId = 'modern-living' | 'functional-bath' | 'l-kitchen' | 'scandi-bedroom';
@@ -87,7 +88,8 @@ function place(
 ) {
   const item = createPlacedItem(kind, x, y, { rotationDeg });
   const snapped = snapItemPosition(design, item, x, y);
-  return { ...item, x: snapped.x, y: snapped.y };
+  const placed = { ...item, x: snapped.x, y: snapped.y };
+  return snapsToWall(kind) ? snapItemToWall(design, placed) : placed;
 }
 
 export function createArrangement(id: ArrangementId): RoomDesign {
@@ -110,6 +112,7 @@ export function createArrangement(id: ArrangementId): RoomDesign {
     wallFinish: template.wallFinish,
     floorFinish: template.floorFinish,
     floorColor: template.floorColor,
+    showInstallations: true,
     wallOverrides:
       id === 'modern-living'
         ? { north: { finish: 'slats', color: '#C4A574' } }
@@ -128,10 +131,17 @@ export function createArrangement(id: ArrangementId): RoomDesign {
       place(design, 'sofa', 2.7, 3.45),
       place(design, 'coffee-table', 2.7, 2.35),
       place(design, 'tv-stand', 2.7, 0.32),
+      place(design, 'wall-tv', 2.7, 0.08),
       place(design, 'armchair', 0.7, 2.3, 90),
       place(design, 'floor-lamp', 4.7, 3.4),
       place(design, 'plant', 4.85, 0.55),
       place(design, 'ceiling-lamp', 2.7, 2.1),
+      place(design, 'outlet', 1.1, 0.08),
+      place(design, 'outlet', 4.2, 0.08),
+      place(design, 'outlet', 0.08, 2.4),
+      place(design, 'light-switch', 0.55, 4.12),
+      place(design, 'ceiling-light-point', 1.55, 1.35),
+      place(design, 'wall-light-point', 5.32, 2.2),
     ];
   } else if (id === 'functional-bath') {
     items = [
@@ -140,6 +150,11 @@ export function createArrangement(id: ArrangementId): RoomDesign {
       place(design, 'toilet', 2.35, 1.75, 270),
       place(design, 'washbasin', 0.42, 1.85, 90),
       place(design, 'washer', 1.35, 1.9),
+      place(design, 'mirror', 0.08, 1.85),
+      place(design, 'towel-radiator', 2.72, 1.15),
+      place(design, 'outlet', 0.08, 1.35),
+      place(design, 'light-switch', 0.45, 2.32),
+      place(design, 'ceiling-light-point', 1.4, 1.2),
     ];
   } else if (id === 'l-kitchen') {
     items = [
@@ -151,6 +166,12 @@ export function createArrangement(id: ArrangementId): RoomDesign {
       place(design, 'chair', 1.55, 2.92, 180),
       place(design, 'chair', 0.62, 2.2, 90),
       place(design, 'chair', 2.62, 2.2, 270),
+      place(design, 'range-hood', 2.05, 0.12),
+      place(design, 'wall-cabinet', 1.15, 0.12),
+      place(design, 'outlet', 2.6, 0.08),
+      place(design, 'outlet', 3.92, 1.2),
+      place(design, 'light-switch', 0.55, 3.12),
+      place(design, 'ceiling-light-point', 2.0, 1.6),
     ];
   } else {
     items = [
@@ -161,6 +182,11 @@ export function createArrangement(id: ArrangementId): RoomDesign {
       place(design, 'rug', 2.2, 2.55),
       place(design, 'floor-lamp', 0.45, 2.8),
       place(design, 'plant', 3.95, 3.3),
+      place(design, 'mirror', 4.32, 1.55),
+      place(design, 'outlet', 1.15, 0.08),
+      place(design, 'outlet', 3.25, 0.08),
+      place(design, 'light-switch', 0.55, 3.72),
+      place(design, 'ceiling-light-point', 2.2, 1.9),
     ];
   }
 

@@ -13,9 +13,10 @@ export default function DesignerLayout() {
         headerBackTitle: t('designer.back'),
       }}
     >
-      <Stack.Screen name="index" options={{ title: t('designer.title') }} />
+      <Stack.Screen name="index" options={{ title: t('designer.title'), headerShown: false }} />
       <Stack.Screen name="new" options={{ title: t('designer.create.title'), presentation: 'modal' }} />
       <Stack.Screen name="[id]" options={{ title: t('designer.title') }} />
+      <Stack.Screen name="compare" options={{ title: t('designer.variant.title') }} />
     </Stack>
   );
 }

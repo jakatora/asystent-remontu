@@ -42,7 +42,16 @@ export type FurnitureKind =
   | 'plant'
   | 'radiator'
   | 'partition'
-  | 'rug';
+  | 'rug'
+  | 'wall-tv'
+  | 'mirror'
+  | 'towel-radiator'
+  | 'wall-cabinet'
+  | 'range-hood'
+  | 'outlet'
+  | 'light-switch'
+  | 'ceiling-light-point'
+  | 'wall-light-point';
 
 export type FloorFinish = 'oak-panels' | 'tiles' | 'concrete' | 'carpet' | 'parquet';
 export type WallFinish =
@@ -110,6 +119,9 @@ export interface RoomDesign {
   readonly stylePreset: StylePresetId;
   readonly gridM: number;
   readonly snapEnabled: boolean;
+  readonly showInstallations: boolean;
+  readonly variantGroupId?: string;
+  readonly variantLabel?: string;
   readonly createdAt: string;
   readonly updatedAt: string;
 }
@@ -131,7 +143,7 @@ export interface CatalogItem {
   readonly depthM: number;
   readonly heightM: number;
   readonly color: string;
-  readonly category: 'living' | 'sleep' | 'kitchen' | 'bath' | 'office' | 'decor' | 'build';
+  readonly category: 'living' | 'sleep' | 'kitchen' | 'bath' | 'office' | 'decor' | 'build' | 'wall' | 'install';
   readonly clearanceFrontM: number;
   readonly roomTypes: readonly DesignerRoomType[];
 }
@@ -158,4 +170,24 @@ export interface MaterialSuggestion {
   readonly quantity: number;
   readonly unit: string;
   readonly notes: string;
+}
+
+export interface InstallationCounts {
+  readonly outlets: number;
+  readonly switches: number;
+  readonly lightPoints: number;
+}
+
+export interface DesignComparison {
+  readonly floorM2: number;
+  readonly netWallM2: number;
+  readonly itemCount: number;
+  readonly furnitureCount: number;
+  readonly wallFinish: WallFinish;
+  readonly floorFinish: FloorFinish;
+  readonly wallColor: string;
+  readonly floorColor: string;
+  readonly paintLiters: number;
+  readonly flooringM2: number;
+  readonly installations: InstallationCounts;
 }

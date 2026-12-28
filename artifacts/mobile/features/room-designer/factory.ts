@@ -2,6 +2,7 @@ import { generateId } from '@/shared/lib/id';
 import { nowISO } from '@/shared/lib/date';
 import { getCatalogItem, ROOM_TYPE_META } from './catalog';
 import { clampOpening, clampRoomDimensions, DEFAULT_GRID_M, snapItemPosition } from './geometry';
+import { snapItemToWall, snapsToWall } from './placement';
 import { getStylePreset, STARTER_LAYOUTS } from './presets';
 import type {
   DesignerRoomType,
@@ -118,7 +119,8 @@ function placeStarterItems(design: RoomDesign, _kinds: readonly FurnitureKind[])
       { rotationDeg: spot.rotationDeg }
     );
     const snapped = snapItemPosition({ ...design, items }, draft, draft.x, draft.y);
-    items.push({ ...draft, x: snapped.x, y: snapped.y });
+    const placed = { ...draft, x: snapped.x, y: snapped.y };
+    items.push(snapsToWall(placed.kind) ? snapItemToWall(design, placed) : placed);
   }
   return items;
 }
@@ -153,6 +155,7 @@ export function createRoomDesign(input: CreateDesignInput): RoomDesign {
     stylePreset: style.id,
     gridM: DEFAULT_GRID_M,
     snapEnabled: true,
+    showInstallations: false,
     createdAt: now,
     updatedAt: now,
   };
@@ -170,9 +173,60 @@ export function duplicateDesign(design: RoomDesign, name?: string): RoomDesign {
     id: generateId('dsn'),
     name: name ?? `${design.name} (kopia)`,
     projectId: undefined,
+    variantGroupId: undefined,
+    variantLabel: undefined,
     items: design.items.map((item) => ({ ...item, id: generateId('itm') })),
     openings: design.openings.map((opening) => ({ ...opening, id: generateId('opn') })),
     createdAt: now,
     updatedAt: now,
   };
+}
+
+const VARIANT_SUFFIX = /\s+[—-]\s+Wariant\s+[A-Z]$/i;
+
+export function baseDesignName(name: string): string {
+  return name.replace(VARIANT_SUFFIX, '').trim() || name;
+}
+
+export function nextVariantLabel(existing: readonly RoomDesign[], groupId: string): string {
+  const used = new Set(
+    existing.filter((entry) => entry.variantGroupId === groupId).map((entry) => entry.variantLabel ?? '')
+  );
+  for (let i = 0; i < 26; i++) {
+    const label = String.fromCharCode(65 + i);
+    if (!used.has(label)) return label;
+  }
+  return `V${existing.length + 1}`;
+}
+
+export function duplicateAsVariant(
+  design: RoomDesign,
+  siblings: readonly RoomDesign[]
+): { source: RoomDesign; variant: RoomDesign } {
+  const now = nowISO();
+  const groupId = design.variantGroupId ?? design.id;
+  const sourceLabel = design.variantLabel ?? 'A';
+  const source: RoomDesign = {
+    ...design,
+    variantGroupId: groupId,
+    variantLabel: sourceLabel,
+    name: design.variantLabel ? design.name : `${baseDesignName(design.name)} — Wariant ${sourceLabel}`,
+    updatedAt: now,
+  };
+  const withSource = siblings.some((entry) => entry.id === source.id)
+    ? siblings.map((entry) => (entry.id === source.id ? source : entry))
+    : [...siblings, source];
+  const label = nextVariantLabel(withSource, groupId);
+  const variant: RoomDesign = {
+    ...design,
+    id: generateId('dsn'),
+    name: `${baseDesignName(design.name)} — Wariant ${label}`,
+    variantGroupId: groupId,
+    variantLabel: label,
+    items: design.items.map((item) => ({ ...item, id: generateId('itm') })),
+    openings: design.openings.map((opening) => ({ ...opening, id: generateId('opn') })),
+    createdAt: now,
+    updatedAt: now,
+  };
+  return { source, variant };
 }

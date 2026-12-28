@@ -29,6 +29,15 @@ export const FURNITURE_CATALOG: readonly CatalogItem[] = [
   { kind: 'radiator', namePl: 'Grzejnik', nameEn: 'Radiator', widthM: 1.0, depthM: 0.12, heightM: 0.6, color: '#E2E8F0', category: 'build', clearanceFrontM: 0.3, roomTypes: ['salon', 'sypialnia', 'kuchnia', 'lazienka', 'przedpokoj', 'biuro', 'pokoj', 'inne'] },
   { kind: 'partition', namePl: 'Ścianka działowa', nameEn: 'Partition', widthM: 1.2, depthM: 0.1, heightM: 2.4, color: '#F8FAFC', category: 'build', clearanceFrontM: 0.2, roomTypes: ['salon', 'sypialnia', 'kuchnia', 'biuro', 'pokoj', 'inne'] },
   { kind: 'rug', namePl: 'Dywan', nameEn: 'Rug', widthM: 2.0, depthM: 1.4, heightM: 0.02, color: '#C4B5A0', category: 'decor', clearanceFrontM: 0, roomTypes: ['salon', 'sypialnia', 'pokoj', 'biuro', 'inne'] },
+  { kind: 'wall-tv', namePl: 'TV na ścianie', nameEn: 'Wall TV', widthM: 1.25, depthM: 0.08, heightM: 0.72, color: '#0F172A', category: 'wall', clearanceFrontM: 0, roomTypes: ['salon', 'sypialnia', 'pokoj', 'inne'] },
+  { kind: 'mirror', namePl: 'Lustro', nameEn: 'Mirror', widthM: 0.7, depthM: 0.04, heightM: 0.9, color: '#BAE6FD', category: 'wall', clearanceFrontM: 0, roomTypes: ['lazienka', 'sypialnia', 'przedpokoj', 'pokoj', 'inne'] },
+  { kind: 'towel-radiator', namePl: 'Grzejnik drabinkowy', nameEn: 'Towel radiator', widthM: 0.5, depthM: 0.12, heightM: 1.2, color: '#E2E8F0', category: 'wall', clearanceFrontM: 0, roomTypes: ['lazienka', 'inne'] },
+  { kind: 'wall-cabinet', namePl: 'Szafka wisząca', nameEn: 'Wall cabinet', widthM: 0.8, depthM: 0.35, heightM: 0.7, color: '#F5F5F4', category: 'wall', clearanceFrontM: 0, roomTypes: ['kuchnia', 'lazienka', 'inne'] },
+  { kind: 'range-hood', namePl: 'Okap', nameEn: 'Range hood', widthM: 0.6, depthM: 0.5, heightM: 0.45, color: '#94A3B8', category: 'wall', clearanceFrontM: 0, roomTypes: ['kuchnia', 'inne'] },
+  { kind: 'outlet', namePl: 'Gniazdko', nameEn: 'Outlet', widthM: 0.12, depthM: 0.08, heightM: 0.12, color: '#F8FAFC', category: 'install', clearanceFrontM: 0, roomTypes: ['salon', 'sypialnia', 'lazienka', 'kuchnia', 'przedpokoj', 'biuro', 'pokoj', 'inne'] },
+  { kind: 'light-switch', namePl: 'Włącznik', nameEn: 'Light switch', widthM: 0.1, depthM: 0.06, heightM: 0.1, color: '#FEF3C7', category: 'install', clearanceFrontM: 0, roomTypes: ['salon', 'sypialnia', 'lazienka', 'kuchnia', 'przedpokoj', 'biuro', 'pokoj', 'inne'] },
+  { kind: 'ceiling-light-point', namePl: 'Punkt świetlny sufitowy', nameEn: 'Ceiling light point', widthM: 0.18, depthM: 0.18, heightM: 0.08, color: '#FDE68A', category: 'install', clearanceFrontM: 0, roomTypes: ['salon', 'sypialnia', 'lazienka', 'kuchnia', 'przedpokoj', 'biuro', 'pokoj', 'inne'] },
+  { kind: 'wall-light-point', namePl: 'Punkt świetlny ścienny', nameEn: 'Wall light point', widthM: 0.16, depthM: 0.1, heightM: 0.16, color: '#FDBA74', category: 'install', clearanceFrontM: 0, roomTypes: ['salon', 'sypialnia', 'lazienka', 'kuchnia', 'przedpokoj', 'biuro', 'pokoj', 'inne'] },
 ];
 
 const BY_KIND = new Map<FurnitureKind, CatalogItem>(
