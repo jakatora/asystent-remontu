@@ -2,8 +2,10 @@ import React from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Txt } from '@/components/ui/Txt';
-import { ProgressBar } from '@/components/ui/ProgressBar';
+import { SummaryHero } from '@/components/ui/SummaryHero';
+import { Button } from '@/components/ui/Button';
 import { Colors } from '@/constants/colors';
+import { Shadows } from '@/constants/design';
 import { formatDuration, timeAgo } from '@/utils/format';
 import type { ChecklistItem, RenovationJob } from '@/types/domain';
 import { useLanguage } from '@/context/LanguageContext';
@@ -18,38 +20,58 @@ interface GuideTabProps {
 
 export function GuideTab({ job, checklist, checklistProgress, onGenerateChecklist, onToggleChecklist }: GuideTabProps) {
   const { t } = useLanguage();
+  const pct = checklistProgress.total > 0
+    ? Math.round((checklistProgress.completed / checklistProgress.total) * 100)
+    : 0;
+  const tone = pct === 100 ? 'success' : pct >= 50 ? 'primary' : 'warning';
+
   return (
-    <View style={{ gap: 12 }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <View>
-          <Txt w="bold" style={{ fontSize: 18, color: Colors.text }}>
-            {checklist.length > 0 ? t('cmp.GuideTab.taskList') : t('cmp.GuideTab.stepByStep')}
-          </Txt>
-          <Txt style={{ fontSize: 14, color: Colors.textSecondary, marginTop: 4 }}>
-            {checklist.length > 0
-              ? t('cmp.GuideTab.completedCount', { completed: checklistProgress.completed, total: checklistProgress.total })
-              : t('cmp.GuideTab.followOrder')}
-          </Txt>
-        </View>
-        {checklist.length === 0 && (
-          <TouchableOpacity
-            onPress={onGenerateChecklist}
-            style={{
-              paddingHorizontal: 12,
-              paddingVertical: 8,
-              backgroundColor: Colors.primaryBg,
-              borderRadius: 10,
-            }}
-          >
-            <Txt w="medium" style={{ fontSize: 12, color: Colors.primary }}>
-              {t('cmp.GuideTab.generateList')}
-            </Txt>
-          </TouchableOpacity>
-        )}
+    <View style={{ gap: 14, width: '100%', maxWidth: 920, alignSelf: 'center' }}>
+      <View style={{ gap: 6 }}>
+        <Txt w="bold" style={{ fontSize: 22, color: Colors.text, letterSpacing: -0.3 }}>
+          {checklist.length > 0 ? t('cmp.GuideTab.taskList') : t('cmp.GuideTab.stepByStep')}
+        </Txt>
+        <Txt style={{ fontSize: 14, color: Colors.textSecondary, lineHeight: 20 }}>
+          {checklist.length > 0
+            ? t('cmp.GuideTab.completedCount', { completed: checklistProgress.completed, total: checklistProgress.total })
+            : t('cmp.GuideTab.followOrder')}
+        </Txt>
       </View>
 
+      {checklist.length === 0 && (
+        <View
+          style={{
+            backgroundColor: Colors.surface,
+            borderRadius: 20,
+            borderWidth: 1,
+            borderColor: Colors.border,
+            padding: 16,
+            gap: 12,
+            ...Shadows.sm,
+          }}
+        >
+          <Txt style={{ fontSize: 14, color: Colors.textSecondary, lineHeight: 20 }}>
+            {t('project.hero.checklist.generateHint')}
+          </Txt>
+          <Button
+            label={t('project.hero.checklist.generate')}
+            onPress={onGenerateChecklist}
+            fullWidth
+            icon={<Feather name="check-square" size={16} color="#fff" />}
+          />
+        </View>
+      )}
+
       {checklist.length > 0 && (
-        <ProgressBar completed={checklistProgress.completed} total={checklistProgress.total} color={Colors.success} />
+        <SummaryHero
+          icon="check-square"
+          eyebrow={t('project.hero.checklist.eyebrow')}
+          title={`${pct}%`}
+          subtitle={t('cmp.GuideTab.completedCount', { completed: checklistProgress.completed, total: checklistProgress.total })}
+          tone={tone}
+          progress={pct}
+          progressLabel={t('project.hero.checklist.progress')}
+        />
       )}
 
       {checklist.length > 0
@@ -96,35 +118,36 @@ function ChecklistRow({
         flexDirection: 'row',
         gap: 12,
         backgroundColor: item.completed ? Colors.successBg : Colors.surface,
-        borderRadius: 16,
+        borderRadius: 18,
         padding: 14,
         borderWidth: 1,
         borderColor: item.completed ? '#BBF7D0' : Colors.border,
+        minHeight: 64,
+        ...Shadows.sm,
       }}
     >
       <View
         style={{
-          width: 28,
-          height: 28,
-          borderRadius: 14,
+          width: 44,
+          height: 44,
+          borderRadius: 22,
           borderWidth: 2,
           borderColor: item.completed ? Colors.success : Colors.border,
-          backgroundColor: item.completed ? Colors.success : 'transparent',
+          backgroundColor: item.completed ? Colors.success : Colors.surfaceAlt,
           alignItems: 'center',
           justifyContent: 'center',
           flexShrink: 0,
-          marginTop: 2,
         }}
       >
         {item.completed ? (
-          <Feather name="check" size={14} color="#fff" />
+          <Feather name="check" size={18} color="#fff" />
         ) : (
-          <Txt w="bold" style={{ fontSize: 12, color: Colors.textMuted }}>{item.stepIndex}</Txt>
+          <Txt w="bold" style={{ fontSize: 14, color: Colors.textSecondary }}>{item.stepIndex}</Txt>
         )}
       </View>
 
-      <View style={{ flex: 1, gap: 4 }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+      <View style={{ flex: 1, gap: 4, minWidth: 0 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
           <Txt
             w="bold"
             style={{
@@ -144,7 +167,7 @@ function ChecklistRow({
                 gap: 4,
                 backgroundColor: Colors.surfaceAlt,
                 paddingHorizontal: 8,
-                paddingVertical: 4,
+                paddingVertical: 6,
                 borderRadius: 8,
               }}
             >
@@ -173,7 +196,7 @@ function ChecklistRow({
         )}
 
         {item.completed && item.completedAt && (
-          <Txt style={{ fontSize: 11, color: Colors.textMuted }}>
+          <Txt style={{ fontSize: 12, color: Colors.textMuted }}>
             {t('cmp.GuideTab.completedAt', { time: timeAgo(item.completedAt) })}
           </Txt>
         )}
@@ -190,17 +213,18 @@ function InstructionRow({ step }: { step: { step: number; title: string; descrip
         flexDirection: 'row',
         gap: 14,
         backgroundColor: Colors.surface,
-        borderRadius: 16,
+        borderRadius: 18,
         padding: 14,
         borderWidth: 1,
         borderColor: Colors.border,
+        ...Shadows.sm,
       }}
     >
       <View
         style={{
-          width: 32,
-          height: 32,
-          borderRadius: 16,
+          width: 36,
+          height: 36,
+          borderRadius: 18,
           backgroundColor: Colors.primary,
           alignItems: 'center',
           justifyContent: 'center',
@@ -210,8 +234,8 @@ function InstructionRow({ step }: { step: { step: number; title: string; descrip
         <Txt w="bold" style={{ fontSize: 14, color: '#fff' }}>{step.step}</Txt>
       </View>
 
-      <View style={{ flex: 1, gap: 6 }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+      <View style={{ flex: 1, gap: 6, minWidth: 0 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
           <Txt w="bold" style={{ flex: 1, fontSize: 15, color: Colors.text }}>
             {step.title}
           </Txt>
@@ -222,7 +246,7 @@ function InstructionRow({ step }: { step: { step: number; title: string; descrip
               gap: 4,
               backgroundColor: Colors.surfaceAlt,
               paddingHorizontal: 8,
-              paddingVertical: 4,
+              paddingVertical: 6,
               borderRadius: 8,
             }}
           >

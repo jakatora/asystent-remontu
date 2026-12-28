@@ -2,6 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Txt } from '@/components/ui/Txt';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { Colors } from '@/constants/colors';
 import { useLanguage } from '@/context/LanguageContext';
 import type { RenovationJob } from '@/types/domain';
@@ -20,7 +21,7 @@ export function ToolsTab({ job, diy }: ToolsTabProps) {
   const optionalTools = job.tools.filter((t) => !t.required);
 
   return (
-    <View style={{ gap: 16 }}>
+    <View style={{ gap: 16, width: '100%', maxWidth: 920, alignSelf: 'center' }}>
       <View>
         <Txt w="bold" style={{ fontSize: 18, color: Colors.text }}>
           {t('cmp.ToolsTab.title')}
@@ -61,15 +62,11 @@ export function ToolsTab({ job, diy }: ToolsTabProps) {
       )}
 
       {job.tools.length === 0 && (
-        <View style={{ alignItems: 'center', paddingVertical: 32, gap: 8 }}>
-          <Feather name="tool" size={32} color={Colors.textMuted} />
-          <Txt w="semibold" style={{ fontSize: 16, color: Colors.textSecondary }}>
-            {t('cmp.ToolsTab.emptyTitle')}
-          </Txt>
-          <Txt style={{ fontSize: 14, color: Colors.textMuted, textAlign: 'center' }}>
-            {t('cmp.ToolsTab.emptyBody')}
-          </Txt>
-        </View>
+        <EmptyState
+          icon="tool"
+          title={t('cmp.ToolsTab.emptyTitle')}
+          description={t('cmp.ToolsTab.emptyBody')}
+        />
       )}
 
       {job.tools.some((t) => t.rentable) && (

@@ -64,7 +64,9 @@ export default function ProjectsScreen() {
               onPress={() => setFilter(f.id)}
               style={{
                 paddingHorizontal: 16,
-                paddingVertical: 8,
+                paddingVertical: 10,
+                minHeight: 44,
+                justifyContent: 'center',
                 borderRadius: 20,
                 borderWidth: 1,
                 backgroundColor: active ? Colors.primary : Colors.surface,

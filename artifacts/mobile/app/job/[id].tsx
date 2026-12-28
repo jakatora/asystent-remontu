@@ -165,11 +165,12 @@ export default function JobDetailScreen() {
             justifyContent: 'center',
             gap: 8,
             backgroundColor: Colors.primary,
-            borderRadius: 12,
+            borderRadius: 14,
+            minHeight: 48,
             paddingVertical: 14,
           }}
         >
-          <Feather name="hash" size={18} color="#fff" />
+          <Feather name="zap" size={18} color="#fff" />
           <Txt w="bold" style={{ fontSize: 14, color: '#fff' }}>{t('job.detail.calculateCta')}</Txt>
         </TouchableOpacity>
       </View>

@@ -18,17 +18,24 @@ const paddingClasses = {
 
 export function Card({ children, style, onPress, padding = 'md', className = '' }: CardProps) {
   const base = `bg-surface rounded-2xl border border-stroke ${paddingClasses[padding]} ${className}`;
+  const elevation = {
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
+    elevation: 2,
+  };
 
   if (onPress) {
     return (
-      <TouchableOpacity onPress={onPress} activeOpacity={0.8} className={base} style={style}>
+      <TouchableOpacity onPress={onPress} activeOpacity={0.8} className={base} style={[elevation, style]}>
         {children}
       </TouchableOpacity>
     );
   }
 
   return (
-    <View className={base} style={style}>
+    <View className={base} style={[elevation, style]}>
       {children}
     </View>
   );

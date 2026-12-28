@@ -146,6 +146,7 @@ const pl = {
   'wizard.summary.calculating': 'Obliczam…',
   'wizard.summary.calculate': 'Oblicz i pokaż wynik',
   'wizard.summary.savedNote': 'Projekt zostanie zapisany — możesz do niego wrócić w każdej chwili.',
+  'wizard.progress.a11y': 'Postęp kreatora, krok {n} z {total}',
 } as const;
 
 type K = keyof typeof pl;
@@ -280,6 +281,7 @@ const en: Record<K, string> = {
   'wizard.summary.calculating': 'Calculating…',
   'wizard.summary.calculate': 'Calculate and show result',
   'wizard.summary.savedNote': 'The project will be saved — you can come back to it any time.',
+  'wizard.progress.a11y': 'Wizard progress, step {n} of {total}',
 };
 
 export const wizard = { pl, en };

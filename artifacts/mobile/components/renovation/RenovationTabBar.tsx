@@ -45,7 +45,8 @@ export function RenovationTabBar({ current, onChange }: RenovationTabBarProps) {
                 paddingHorizontal: 14,
                 paddingVertical: 10,
                 marginHorizontal: 2,
-                borderRadius: 10,
+                borderRadius: 12,
+                minHeight: 44,
                 backgroundColor: active ? Colors.primaryBg : 'transparent',
               }}
             >
