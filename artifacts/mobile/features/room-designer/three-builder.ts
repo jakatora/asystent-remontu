@@ -22,7 +22,7 @@ function addFloorTiles(group: THREE.Group, design: RoomDesign, product: FinishPr
       Math.max(0.02, tile.w - grout),
       0.008,
       Math.max(0.02, tile.h - grout),
-      product.color,
+      '#C4A574',
       tile.x + tile.w / 2,
       0.012,
       tile.y + tile.h / 2
@@ -618,7 +618,7 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
   group.add(floor);
   if (floorProduct && floorProduct.tileWM > 0 && floorProduct.tileHM > 0 && floorProduct.floorFinish === 'tiles') {
     addFloorTiles(group, design, floorProduct);
-    floorMatClearMap(floor);
+    floor.visible = false;
   }
 
   const surround = new THREE.Mesh(

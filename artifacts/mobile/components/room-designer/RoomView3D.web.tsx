@@ -88,7 +88,7 @@ export function RoomView3D({
         updatedAt: current.updatedAt,
         items: current.items,
         openings: current.openings,
-        finishes: [current.wallColor, current.wallFinish, current.wallOverrides, current.lightingMood, current.floorColor, current.floorFinish, current.lengthM, current.widthM],
+        finishes: [current.wallColor, current.wallFinish, current.wallOverrides, current.lightingMood, current.floorColor, current.floorFinish, current.lengthM, current.widthM, current.floorMaterialId, current.wallMaterialId, current.wallMaterialOverrides, current.floorTileDirection, current.wallTileDirection, current.floorTileOffset, current.wallTileOffset, current.wallTileHeightM],
         preset: presetRef.current,
       });
       if (nextKey !== builtKey) {
