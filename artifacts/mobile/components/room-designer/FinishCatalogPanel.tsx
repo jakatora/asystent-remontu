@@ -138,7 +138,7 @@ export function FinishCatalogPanel({
         <View style={{ borderWidth: 1, borderColor: Colors.border, borderRadius: 12, padding: 10, gap: 4, backgroundColor: Colors.background }}>
           <Txt w="semibold" style={{ fontSize: 13, color: Colors.text }}>{selected.namePl}</Txt>
           <Txt style={{ fontSize: 12, color: Colors.textSecondary }}>
-            {selected.formatLabel} · {selected.look} · {selected.surface} · {target === 'floor' ? 'podłoga' : accentWall === 'all' ? 'ściany' : 'wybrana ściana'}
+            {selected.formatLabel} · {lookLabel(selected.look)} · {surfaceLabel(selected.surface)} · {target === 'floor' ? 'podłoga' : accentWall === 'all' ? 'ściany' : 'wybrana ściana'}
           </Txt>
           <Txt style={{ fontSize: 12, color: Colors.text }}>
             {selected.priceKind === 'zweryfikowana' ? 'Cena z karty sklepu' : 'Cena orientacyjna'}: {selected.pricePerM2 != null ? `${formatPln(selected.pricePerM2)}/m²` : 'do sprawdzenia'} · {selected.fetchedAt}
@@ -163,6 +163,22 @@ export function FinishCatalogPanel({
       )}
     </View>
   );
+}
+
+function lookLabel(look: FinishProduct['look']): string {
+  if (look === 'marmur') return 'efekt marmuru';
+  if (look === 'beton') return 'efekt betonu';
+  if (look === 'kamien') return 'efekt kamienia';
+  if (look === 'drewno') return 'efekt drewna';
+  if (look === 'cegielka') return 'cegiełka';
+  if (look === 'mozaika') return 'mozaika';
+  return 'gładka';
+}
+
+function surfaceLabel(surface: FinishProduct['surface']): string {
+  if (surface === 'polysk') return 'połysk';
+  if (surface === 'struktura') return 'struktura';
+  return 'mat';
 }
 
 function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
