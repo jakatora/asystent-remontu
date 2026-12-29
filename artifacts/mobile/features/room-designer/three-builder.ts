@@ -1,9 +1,35 @@
 import * as THREE from 'three';
 import { cameraForPreset, wallsHiddenForCamera } from './camera';
 import { createFloorTexture, createWallTexture, floorRoughness } from './textures';
-import { orientedTileSize, wallTileHeightM } from './tile-layout';
+import { layoutTiles, orientedTileSize, wallTileHeightM } from './tile-layout';
 import type { FinishProduct } from './finish-catalog';
 import type { TileDirection } from '@/types/room-designer';
+
+function floorMatClearMap(floor: THREE.Mesh): void {
+  const material = floor.material;
+  if (material instanceof THREE.MeshStandardMaterial) {
+    material.map = null;
+    material.needsUpdate = true;
+  }
+}
+
+function addFloorTiles(group: THREE.Group, design: RoomDesign, product: FinishProduct): void {
+  const size = orientedTileSize(product, design.floorTileDirection);
+  const grout = 0.006;
+  for (const tile of layoutTiles(design.lengthM, design.widthM, size.w, size.h, design.floorTileOffset)) {
+    const plank = box(
+      Math.max(0.02, tile.w - grout),
+      0.008,
+      Math.max(0.02, tile.h - grout),
+      product.color,
+      tile.x + tile.w / 2,
+      0.006,
+      tile.y + tile.h / 2
+    );
+    plank.castShadow = false;
+    group.add(plank);
+  }
+}
 
 function orientedVisual(product: FinishProduct, direction: TileDirection | undefined): { tileWM: number; tileHM: number } {
   const size = orientedTileSize(product, direction);
@@ -589,6 +615,10 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
   floor.name = 'floor';
   floor.receiveShadow = true;
   group.add(floor);
+  if (floorProduct && floorProduct.tileWM > 0 && floorProduct.tileHM > 0 && floorProduct.floorFinish === 'tiles') {
+    addFloorTiles(group, design, floorProduct);
+    floorMatClearMap(floor);
+  }
 
   const surround = new THREE.Mesh(
     new THREE.CircleGeometry(Math.max(design.lengthM, design.widthM) * 1.8, 48),

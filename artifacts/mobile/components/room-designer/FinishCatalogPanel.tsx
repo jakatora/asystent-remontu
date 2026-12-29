@@ -247,23 +247,25 @@ function FilterGroup({ label, children }: { label: string; children: React.React
 function PatternThumb({ product }: { product: FinishProduct }) {
   const tileW = product.tileWM > 0 ? product.tileWM : 1;
   const tileH = product.tileHM > 0 ? product.tileHM : 1;
-  const plank = product.look === 'drewno' || tileH / tileW >= 2 || tileW / tileH >= 2;
+  const long = Math.max(tileW, tileH);
+  const short = Math.min(tileW, tileH);
+  const plank = long / short >= 1.8;
+  const rows = plank ? 4 : 3;
   const cols = plank ? 2 : 3;
-  const rows = plank ? Math.max(3, Math.round(3 * (Math.min(tileW, tileH) / Math.max(tileW, tileH)) * 6)) : 3;
-  const horizontal = tileW >= tileH;
   return (
-    <View style={{ height: 52, borderRadius: 8, backgroundColor: product.color, marginBottom: 6, borderWidth: 1, borderColor: Colors.border, overflow: 'hidden' }}>
-      {Array.from({ length: horizontal ? rows : cols }).map((_, row) => (
-        <View key={row} style={{ position: 'absolute', left: 0, right: 0, top: `${(row * 100) / (horizontal ? rows : cols)}%`, height: `${100 / (horizontal ? rows : cols)}%`, flexDirection: 'row' }}>
-          {Array.from({ length: horizontal ? cols : rows }).map((__, col) => (
+    <View style={{ height: 52, borderRadius: 8, backgroundColor: '#E2E8F0', marginBottom: 6, borderWidth: 1, borderColor: Colors.border, overflow: 'hidden' }}>
+      {Array.from({ length: rows }).map((_, row) => (
+        <View key={row} style={{ position: 'absolute', left: row % 2 === 1 ? '-18%' : 0, right: 0, top: `${(row * 100) / rows}%`, height: `${100 / rows}%`, flexDirection: 'row' }}>
+          {Array.from({ length: cols }).map((__, col) => (
             <View
               key={col}
               style={{
-                flex: 1,
+                width: plank ? '48%' : '33%',
+                marginRight: 2,
+                backgroundColor: product.color,
                 borderWidth: 1,
                 borderColor: 'rgba(15,23,42,0.28)',
-                marginLeft: row % 2 === 1 && col === 0 ? 10 : 0,
-                opacity: (row + col) % 2 === 0 ? 1 : 0.86,
+                opacity: (row + col) % 2 === 0 ? 1 : 0.88,
               }}
             />
           ))}
