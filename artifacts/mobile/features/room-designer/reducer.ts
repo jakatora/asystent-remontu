@@ -347,6 +347,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
           floorMaterialId: product.id,
           floorFinish: product.floorFinish ?? design.floorFinish,
           floorColor: product.color,
+          floorTileOffset: product.look === 'drewno' ? '1/3' : design.floorTileOffset,
         })
       );
     }
