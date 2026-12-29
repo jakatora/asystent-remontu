@@ -83,7 +83,7 @@ export function RoomCostBreakdown({
         <View key={line.id} style={{ borderTopWidth: 1, borderTopColor: Colors.border, paddingTop: 8, gap: 4 }}>
           <Txt w="semibold" style={{ fontSize: 12, color: Colors.text }}>{line.name}</Txt>
           <Txt style={{ fontSize: 11, color: Colors.textSecondary }}>
-            {formatPlNumber(line.quantity, line.unit === 'opak.' || line.unit === 'szt.' || line.unit === 'pusz.' ? 0 : 2)} {line.unit} · {formatPln(line.totalPLN)} · {line.priceKind === 'zweryfikowana' ? 'cena z karty sklepu' : 'cena orientacyjna'}
+            {formatPlNumber(line.quantity, line.unit === 'opak.' || line.unit === 'szt.' || line.unit === 'pusz.' || line.unit === 'worek' ? 0 : 2)} {line.unit === 'worek' && line.quantity !== 1 ? 'worków' : line.unit} · {formatPln(line.totalPLN)} · {line.priceKind === 'zweryfikowana' ? 'cena z karty sklepu' : 'cena orientacyjna'}
           </Txt>
           <Txt style={{ fontSize: 10, color: Colors.textMuted }}>{line.note}</Txt>
           <Txt style={{ fontSize: 11, color: Colors.textSecondary }}>Cena ({line.priceUnit})</Txt>
