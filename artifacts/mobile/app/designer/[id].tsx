@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Platform, ScrollView, TextInput, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { Alert, Platform, ScrollView, Share, TextInput, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { useRoomDesigner } from '@/context/RoomDesignerContext';
@@ -35,6 +35,7 @@ import { RoomCostBreakdown, RoomCostSummary } from '@/components/room-designer/R
 import { shoppingRepo } from '@/db/repositories/shopping.repo';
 import { getFinishProduct, quantityForFinish } from '@/features/room-designer/finish-catalog';
 import { estimateSupplies } from '@/features/room-designer/supplies';
+import { buildRoomCostSummary, shoppingLinesFromCost } from '@/features/room-designer/cost-export';
 import { fixtureSupportsTier } from '@/features/room-designer/fixture-prices';
 import { formatPln, formatPlNumber, itemUnitPrice } from '@/features/room-designer/room-cost';
 import { getFixturePrice } from '@/features/room-designer/fixture-prices';
@@ -150,9 +151,11 @@ export default function DesignerEditorScreen() {
   }
 
   const selected = design.items.find((item) => item.id === editor.selectedItemId) ?? null;
-  const showPlan = editor.viewMode === 'plan' || editor.viewMode === 'split';
-  const show3d = editor.viewMode === '3d' || editor.viewMode === 'split';
+  const phonePanel = compact && panel !== 'none';
+  const showPlan = (editor.viewMode === 'plan' || editor.viewMode === 'split') && !(phonePanel && editor.viewMode === 'split');
+  const show3d = editor.viewMode === '3d' || editor.viewMode === 'split' || (phonePanel && editor.viewMode === 'plan');
   const splitRow = editor.viewMode === 'split' && wide;
+  const [moreOpen, setMoreOpen] = useState(false);
 
   const selectedOpening = design.openings.find((opening) => opening.id === editor.selectedOpeningId) ?? null;
 
@@ -254,6 +257,44 @@ export default function DesignerEditorScreen() {
     Alert.alert(t('designer.summary.title'), t('designer.summary.added'));
   };
 
+  const addCostToShopping = async () => {
+    if (!design.projectId) {
+      Alert.alert(t('designer.summary.title'), t('designer.summary.needProject'));
+      return;
+    }
+    for (const item of shoppingLinesFromCost(design)) {
+      await shoppingRepo.upsertByMaterialId({
+        projectId: design.projectId,
+        materialId: item.materialId,
+        name: item.name,
+        quantity: item.quantity,
+        unit: item.unit,
+        estimatedPrice: item.estimatedPrice,
+        purchased: false,
+        owned: false,
+        itemType: 'material',
+        tier: 'standard',
+        notes: item.notes,
+        createdAt: nowISO(),
+      });
+    }
+    Alert.alert(t('designer.summary.title'), t('designer.summary.added'));
+  };
+
+  const exportCost = async () => {
+    const summary = buildRoomCostSummary(design);
+    const image = captureRef.current ? await captureRef.current() : null;
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      const popup = window.open('', '_blank');
+      if (popup) {
+        popup.document.write(`<html><head><title>Kosztorys ${design.name}</title></head><body style="font-family:sans-serif;padding:24px"><h1>Kosztorys pomieszczenia</h1>${image ? `<img src="${image}" style="max-width:100%;border-radius:12px" />` : ''}<pre style="white-space:pre-wrap">${summary.replace(/</g, '')}</pre><script>window.print()</script></body></html>`);
+        popup.document.close();
+        return;
+      }
+    }
+    await Share.share({ message: summary, title: `Kosztorys ${design.name}` });
+  };
+
   return (
     <View style={{ flex: 1, backgroundColor: Colors.background, overflow: 'hidden' }}>
       <Stack.Screen
@@ -315,7 +356,7 @@ export default function DesignerEditorScreen() {
         </ScrollView>
       </View>
 
-      <View style={{ flex: 1, minHeight: 0, overflow: 'hidden', flexDirection: splitRow ? 'row' : 'column', paddingHorizontal: 10, paddingTop: 8, gap: 8 }}>
+      <View style={{ flex: phonePanel ? 0 : 1, minHeight: phonePanel ? 210 : 0, height: phonePanel ? 210 : undefined, overflow: 'hidden', flexDirection: splitRow ? 'row' : 'column', paddingHorizontal: 10, paddingTop: 8, gap: 8 }}>
         {showPlan && (
           <View style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
             <FloorPlanCanvas
@@ -395,7 +436,7 @@ export default function DesignerEditorScreen() {
         </View>
       )}
 
-      <RoomCostSummary design={design} onPress={() => setPanel('summary')} />
+      {!(compact && panel !== 'none') && <RoomCostSummary design={design} onPress={() => setPanel('summary')} />}
 
       {snapshotNote && (
         <View style={{ marginHorizontal: 12, marginBottom: 6, backgroundColor: Colors.successBg, borderRadius: 10, padding: 8 }}>
@@ -460,19 +501,11 @@ export default function DesignerEditorScreen() {
           <DockButton icon="maximize-2" label={t('designer.toolbar.summary')} active={panel === 'summary'} onPress={() => setPanel(panel === 'summary' ? 'none' : 'summary')} />
         </View>
         {compact && (
-          <View style={{ flexDirection: 'row', gap: 6 }}>
-            <UtilityChip compact icon="save" label="Zapisz" active={false} onPress={() => { void persist(); }} />
-            <UtilityChip compact icon="copy" label="Wariant" active={false} onPress={() => {
-              persist()
-                .then(() => duplicateVariant(design.id))
-                .then((variant) => {
-                  if (!variant) return;
-                  router.push({ pathname: '/designer/compare', params: { a: design.id, b: variant.id } });
-                })
-                .catch(() => undefined);
-            }} />
-          </View>
+          <TouchableOpacity onPress={() => setMoreOpen((value) => !value)} style={{ alignSelf: 'flex-start', borderWidth: 1, borderColor: Colors.border, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: Colors.surface }}>
+            <Txt style={{ fontSize: 12, color: Colors.text }}>{moreOpen ? 'Mniej' : 'Więcej'}</Txt>
+          </TouchableOpacity>
         )}
+        {(!compact || moreOpen) && (
         <ScrollView horizontal={compact} showsHorizontalScrollIndicator={false} contentContainerStyle={{ flexDirection: 'row', flexWrap: compact ? 'nowrap' : 'wrap', gap: 6 }}>
           <UtilityChip compact={compact} icon="crosshair" label={t('designer.toolbar.snap')} active={design.snapEnabled} onPress={() => dispatch({ type: 'setSnap', enabled: !design.snapEnabled })} />
           <UtilityChip
@@ -512,6 +545,21 @@ export default function DesignerEditorScreen() {
             />
           )}
         </ScrollView>
+        )}
+        {compact && moreOpen && (
+          <View style={{ flexDirection: 'row', gap: 6 }}>
+            <UtilityChip compact icon="save" label="Zapisz" active={false} onPress={() => { void persist(); }} />
+            <UtilityChip compact icon="copy" label="Wariant" active={false} onPress={() => {
+              persist()
+                .then(() => duplicateVariant(design.id))
+                .then((variant) => {
+                  if (!variant) return;
+                  router.push({ pathname: '/designer/compare', params: { a: design.id, b: variant.id } });
+                })
+                .catch(() => undefined);
+            }} />
+          </View>
+        )}
       </View>
 
       {design.showInstallations && !(compact && panel !== 'none') && (
@@ -570,6 +618,26 @@ export default function DesignerEditorScreen() {
                   void addFinishToShopping(product.id);
                 }}
               />
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                <Chip label="Wzdłuż" active={(finishTarget === 'floor' ? design.floorTileDirection : design.wallTileDirection) !== 'wpoprzek'} onPress={() => dispatch({ type: 'setTileLayout', target: finishTarget, direction: 'wzdluz' })} />
+                <Chip label="W poprzek" active={(finishTarget === 'floor' ? design.floorTileDirection : design.wallTileDirection) === 'wpoprzek'} onPress={() => dispatch({ type: 'setTileLayout', target: finishTarget, direction: 'wpoprzek' })} />
+                <Chip label="Bez przesunięcia" active={(finishTarget === 'floor' ? design.floorTileOffset : design.wallTileOffset) !== '1/2' && (finishTarget === 'floor' ? design.floorTileOffset : design.wallTileOffset) !== '1/3'} onPress={() => dispatch({ type: 'setTileLayout', target: finishTarget, offset: 'brak' })} />
+                <Chip label="Przesunięcie 1/2" active={(finishTarget === 'floor' ? design.floorTileOffset : design.wallTileOffset) === '1/2'} onPress={() => dispatch({ type: 'setTileLayout', target: finishTarget, offset: '1/2' })} />
+                <Chip label="Przesunięcie 1/3" active={(finishTarget === 'floor' ? design.floorTileOffset : design.wallTileOffset) === '1/3'} onPress={() => dispatch({ type: 'setTileLayout', target: finishTarget, offset: '1/3' })} />
+              </View>
+              {finishTarget === 'wall' && (
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                  <Chip label="Do sufitu" active={design.wallTileHeightM == null} onPress={() => dispatch({ type: 'setWallTileHeight', heightM: undefined })} />
+                  <Chip label="Do 1,2 m" active={design.wallTileHeightM === 1.2} onPress={() => dispatch({ type: 'setWallTileHeight', heightM: 1.2 })} />
+                  <Chip label="Własna 1,8 m" active={design.wallTileHeightM === 1.8} onPress={() => dispatch({ type: 'setWallTileHeight', heightM: 1.8 })} />
+                </View>
+              )}
+              {design.roomType === 'lazienka' && (
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                  <Chip label="Hydroizolacja: strefy mokre" active={design.waterproofingScope !== 'room'} onPress={() => dispatch({ type: 'setWaterproofingScope', scope: 'wet' })} />
+                  <Chip label="Hydroizolacja: całe pomieszczenie" active={design.waterproofingScope === 'room'} onPress={() => dispatch({ type: 'setWaterproofingScope', scope: 'room' })} />
+                </View>
+              )}
               {compact && (
                 <Chip
                   label={finishExtrasOpen ? 'Ukryj style i wykończenie' : 'Style i wykończenie'}
@@ -696,11 +764,10 @@ export default function DesignerEditorScreen() {
                 design={design}
                 onToggleLabor={() => dispatch({ type: 'setIncludeLabor', enabled: !design.includeLabor })}
                 onEditPrice={(key, pricePLN) => dispatch({ type: 'setPriceOverride', key, pricePLN })}
+                onToggleOwned={(itemId) => dispatch({ type: 'toggleItemOwned', id: itemId })}
               />
-              {buildMaterialSuggestions(design).slice(2).map((item) => (
-                <SummaryRow key={item.materialId} label={item.name} value={`${formatPlNumber(item.quantity, Number.isInteger(item.quantity) ? 0 : 2)} ${item.unit}`} />
-              ))}
-              <Button label={t('designer.summary.addShopping')} onPress={addToShopping} size="sm" />
+              <Button label="Dodaj cały kosztorys do listy zakupów" onPress={addCostToShopping} size="sm" />
+              <Button label="Eksportuj kosztorys" onPress={() => { void exportCost(); }} size="sm" variant="outline" />
             </ScrollView>
           )}
         </View>

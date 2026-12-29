@@ -2,6 +2,7 @@ import { computeRoomAreas, round1 } from './geometry';
 import { countInstallations } from './placement';
 import { quantityForFinish, resolveFloorMaterial, resolveWallMaterial } from './finish-catalog';
 import { estimateSupplies } from './supplies';
+import { tiledWallAreaM2 } from './tile-layout';
 import type { MaterialSuggestion, RoomDesign } from '@/types/room-designer';
 
 const PAINT_COVERAGE_M2_PER_L = 10;
@@ -38,7 +39,8 @@ export function buildMaterialSuggestions(design: RoomDesign): MaterialSuggestion
 
   const wallProduct = resolveWallMaterial(design);
   if (wallProduct) {
-    const qty = quantityForFinish(wallProduct, areas.netWallM2, design.priceOverrides?.[wallProduct.id]);
+    const wallArea = wallProduct.wallFinish === 'tiles' ? tiledWallAreaM2(design, areas.netWallM2) : areas.netWallM2;
+    const qty = quantityForFinish(wallProduct, wallArea, design.priceOverrides?.[wallProduct.id]);
     suggestions.push({
       materialId: `designer-finish-${wallProduct.id}`,
       name: wallProduct.namePl,
@@ -83,13 +85,16 @@ export function buildMaterialSuggestions(design: RoomDesign): MaterialSuggestion
     });
   }
 
-  suggestions.push({
-    materialId: 'designer-skirting',
-    name: 'Listwy przypodłogowe',
-    quantity: round1(areas.perimeterM * WASTE),
-    unit: 'mb',
-    notes: 'Obwód pomieszczenia + 10% zapasu',
-  });
+  const tiledFloor = floorProduct?.floorFinish === 'tiles' || (!floorProduct && design.floorFinish === 'tiles');
+  if (!tiledFloor) {
+    suggestions.push({
+      materialId: 'designer-skirting',
+      name: 'Listwy przypodłogowe',
+      quantity: round1(areas.perimeterM * WASTE),
+      unit: 'mb',
+      notes: 'Obwód pomieszczenia + 10% zapasu',
+    });
+  }
 
   const installations = countInstallations(design.items);
   if (installations.outlets > 0) {

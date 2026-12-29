@@ -54,6 +54,9 @@ export type FurnitureKind =
   | 'wall-light-point';
 
 export type FloorFinish = 'oak-panels' | 'tiles' | 'concrete' | 'carpet' | 'parquet';
+export type TileDirection = 'wzdluz' | 'wpoprzek';
+export type TileOffset = 'brak' | '1/2' | '1/3';
+export type WaterproofingScope = 'wet' | 'room';
 export type WallFinish =
   | 'paint'
   | 'wallpaper'
@@ -130,6 +133,13 @@ export interface RoomDesign {
   /** Item ids marked "Mam już" and left out of the room cost. */
   readonly ownedItemIds?: readonly string[];
   readonly fixtureTiers?: Readonly<Partial<Record<FurnitureKind, 'budget' | 'standard' | 'premium'>>>;
+  readonly floorTileDirection?: TileDirection;
+  readonly wallTileDirection?: TileDirection;
+  readonly floorTileOffset?: TileOffset;
+  readonly wallTileOffset?: TileOffset;
+  /** Wall tile height in meters. Missing means up to the ceiling. */
+  readonly wallTileHeightM?: number;
+  readonly waterproofingScope?: WaterproofingScope;
   readonly stylePreset: StylePresetId;
   readonly gridM: number;
   readonly snapEnabled: boolean;

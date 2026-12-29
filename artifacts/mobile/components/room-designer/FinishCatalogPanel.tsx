@@ -14,6 +14,7 @@ import {
   type FinishSurface,
 } from '@/features/room-designer/finish-catalog';
 import { computeRoomAreas } from '@/features/room-designer/geometry';
+import { tiledWallAreaM2 } from '@/features/room-designer/tile-layout';
 import { formatPlDate, formatPln, formatPlNumber } from '@/features/room-designer/room-cost';
 import type { RoomDesign, WallId } from '@/types/room-designer';
 
@@ -93,7 +94,7 @@ export function FinishCatalogPanel({
   const visibleItems = expanded ? items : items.slice(0, previewCount);
   const selected = getFinishProduct(selectedId ?? undefined);
   const areas = computeRoomAreas(design);
-  const area = target === 'floor' ? areas.floorM2 : areas.netWallM2;
+  const area = target === 'floor' ? areas.floorM2 : selected?.wallFinish === 'tiles' ? tiledWallAreaM2(design, areas.netWallM2) : areas.netWallM2;
   const qty = selected ? quantityForFinish(selected, area, design.priceOverrides?.[selected.id]) : null;
   const activeFilters =
     (category !== 'wszystkie' ? 1 : 0) +
@@ -244,20 +245,24 @@ function FilterGroup({ label, children }: { label: string; children: React.React
 }
 
 function PatternThumb({ product }: { product: FinishProduct }) {
-  const cells = product.look === 'drewno' ? 4 : product.look === 'cegielka' ? 3 : 2;
+  const tileW = product.tileWM > 0 ? product.tileWM : 0.3;
+  const tileH = product.tileHM > 0 ? product.tileHM : 0.3;
+  const cols = tileW >= tileH ? 3 : 2;
+  const rows = Math.max(1, Math.round(cols * (tileW / tileH) * 0.7));
   return (
-    <View style={{ height: 46, borderRadius: 8, backgroundColor: product.color, marginBottom: 6, borderWidth: 1, borderColor: Colors.border, overflow: 'hidden', padding: 3, gap: 2 }}>
-      {Array.from({ length: cells }).map((_, row) => (
-        <View key={row} style={{ flex: 1, flexDirection: product.look === 'drewno' ? 'column' : 'row', gap: 2 }}>
-          {Array.from({ length: product.look === 'drewno' ? 1 : cells }).map((__, col) => (
+    <View style={{ height: 52, borderRadius: 8, backgroundColor: product.color, marginBottom: 6, borderWidth: 1, borderColor: Colors.border, overflow: 'hidden', padding: 3, gap: 2 }}>
+      {Array.from({ length: Math.min(4, rows) }).map((_, row) => (
+        <View key={row} style={{ flex: tileH / tileW, flexDirection: 'row', gap: 2 }}>
+          {Array.from({ length: cols }).map((__, col) => (
             <View
               key={col}
               style={{
-                flex: 1,
+                flex: tileW / tileH,
                 backgroundColor: product.color,
                 borderWidth: 1,
                 borderColor: product.look === 'marmur' ? 'rgba(100,116,139,0.45)' : 'rgba(15,23,42,0.28)',
                 opacity: (row + col) % 2 === 0 ? 1 : 0.82,
+                marginLeft: product.look === 'cegielka' && row % 2 === 1 && col === 0 ? 8 : 0,
               }}
             />
           ))}

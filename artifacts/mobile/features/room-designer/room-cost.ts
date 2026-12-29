@@ -3,6 +3,7 @@ import { computeRoomAreas } from './geometry';
 import { getFinishProduct, quantityForFinish, resolveFloorMaterial, resolveWallMaterial } from './finish-catalog';
 import { getFixturePrice, tierPrice } from './fixture-prices';
 import { estimateSupplies } from './supplies';
+import { tiledWallAreaM2 } from './tile-layout';
 import { isInstallationKind } from './placement';
 import { WALL_IDS, resolveWallSurface } from './walls';
 import type { FurnitureKind, PlacedItem, RoomDesign } from '@/types/room-designer';
@@ -64,7 +65,8 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
   for (const entry of wallAreas) {
     if (entry.product) {
       const override = overrides[entry.product.id];
-      const qty = quantityForFinish(entry.product, entry.areaM2, override);
+      const tileArea = entry.product.wallFinish === 'tiles' ? tiledWallAreaM2(design, entry.areaM2) : entry.areaM2;
+      const qty = quantityForFinish(entry.product, tileArea, override);
       lines.push({
         id: `wall-${entry.product.id}-${entry.key}`,
         category: 'sciany',

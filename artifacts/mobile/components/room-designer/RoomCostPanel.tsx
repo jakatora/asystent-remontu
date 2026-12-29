@@ -38,69 +38,81 @@ export function RoomCostBreakdown({
   design,
   onToggleLabor,
   onEditPrice,
+  onToggleOwned,
 }: {
   design: RoomDesign;
   onToggleLabor: () => void;
   onEditPrice: (key: string, pricePLN: number) => void;
+  onToggleOwned?: (itemId: string) => void;
 }) {
   const cost = estimateRoomCost(design);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
-  const [showZero, setShowZero] = useState(false);
-  const visible = ORDER.filter((category) => showZero || cost.byCategory[category] > 0 || (category === 'robocizna' && design.includeLabor));
-  const hiddenZero = ORDER.filter((category) => !visible.includes(category));
+  const [openCategory, setOpenCategory] = useState<CostCategory | null>('wykonczenie');
+  const [openLine, setOpenLine] = useState<string | null>(null);
+  const visible = ORDER.filter((category) => cost.byCategory[category] > 0 || (category === 'robocizna' && design.includeLabor) || cost.lines.some((line) => line.category === category && line.note.includes('mam już')));
 
   return (
     <View style={{ backgroundColor: Colors.surface, borderRadius: 16, borderWidth: 1, borderColor: Colors.border, padding: 12, gap: 8 }}>
       <Txt w="semibold" style={{ fontSize: 15, color: Colors.text }}>Kosztorys pomieszczenia</Txt>
       <Txt style={{ fontSize: 12, color: Colors.textSecondary }}>
-        Suma {formatPln(cost.totalPLN)} · cena orientacyjna, aktualizuje się przy zmianie materiałów, wyposażenia i wymiarów.
+        Suma {formatPln(cost.totalPLN)} · cena orientacyjna.
       </Txt>
-      {visible.map((category) => (
-        <View key={category} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <Txt style={{ fontSize: 13, color: Colors.text }}>{categoryLabel(category)}</Txt>
-          <Txt w="semibold" style={{ fontSize: 13, color: Colors.text }}>{formatPln(cost.byCategory[category])}</Txt>
-        </View>
-      ))}
-      {hiddenZero.length > 0 && (
-        <TouchableOpacity onPress={() => setShowZero((value) => !value)}>
-          <Txt style={{ fontSize: 12, color: Colors.primary }}>
-            {showZero ? 'Ukryj puste kategorie' : `Pokaż puste kategorie (${hiddenZero.length})`}
-          </Txt>
-        </TouchableOpacity>
-      )}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 4 }}>
-        <View style={{ flex: 1, paddingRight: 8 }}>
-          <Txt w="semibold" style={{ fontSize: 13, color: Colors.text }}>Dolicz robociznę</Txt>
-          <Txt style={{ fontSize: 11, color: Colors.textMuted }}>Cena orientacyjna ze stawek w aplikacji</Txt>
-        </View>
+        <Txt w="semibold" style={{ fontSize: 13, color: Colors.text }}>Dolicz robociznę</Txt>
         <Switch
           value={design.includeLabor === true}
           onValueChange={onToggleLabor}
           trackColor={{ true: Colors.primary, false: Colors.border }}
         />
       </View>
-      {cost.lines.filter((line) => line.totalPLN > 0 || line.category !== 'robocizna').map((line) => (
-        <View key={line.id} style={{ borderTopWidth: 1, borderTopColor: Colors.border, paddingTop: 8, gap: 4 }}>
-          <Txt w="semibold" style={{ fontSize: 12, color: Colors.text }}>{line.name}</Txt>
-          <Txt style={{ fontSize: 11, color: Colors.textSecondary }}>
-            {formatPlNumber(line.quantity, line.unit === 'opak.' || line.unit === 'szt.' || line.unit === 'pusz.' || line.unit === 'worek' ? 0 : 2)} {line.unit === 'worek' && line.quantity !== 1 ? 'worków' : line.unit} · {formatPln(line.totalPLN)} · {line.priceKind === 'zweryfikowana' ? 'cena z karty sklepu' : 'cena orientacyjna'}
-          </Txt>
-          <Txt style={{ fontSize: 10, color: Colors.textMuted }}>{line.note}</Txt>
-          <Txt style={{ fontSize: 11, color: Colors.textSecondary }}>Cena ({line.priceUnit})</Txt>
-          <TextInput
-            value={drafts[line.editableKey] ?? formatPlNumber(line.unitPricePLN, 2)}
-            onChangeText={(value) => setDrafts((current) => ({ ...current, [line.editableKey]: value }))}
-            onEndEditing={() => {
-              const parsed = Number((drafts[line.editableKey] ?? formatPlNumber(line.unitPricePLN, 2)).replace(',', '.'));
-              if (Number.isFinite(parsed)) onEditPrice(line.editableKey, parsed);
-            }}
-            keyboardType="decimal-pad"
-            placeholder={`Cena w ${line.priceUnit}`}
-            placeholderTextColor={Colors.textMuted}
-            style={{ borderWidth: 1, borderColor: Colors.border, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 6, color: Colors.text, fontSize: 12, backgroundColor: Colors.surface }}
-          />
-        </View>
-      ))}
+      {visible.map((category) => {
+        const lines = cost.lines.filter((line) => line.category === category && (line.totalPLN > 0 || line.note.includes('mam już')));
+        const open = openCategory === category;
+        return (
+          <View key={category} style={{ borderTopWidth: 1, borderTopColor: Colors.border, paddingTop: 6 }}>
+            <TouchableOpacity onPress={() => setOpenCategory(open ? null : category)} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              <Txt w="semibold" style={{ fontSize: 13, color: Colors.text }}>{open ? '▾' : '▸'} {categoryLabel(category)}</Txt>
+              <Txt w="semibold" style={{ fontSize: 13, color: Colors.text }}>{formatPln(cost.byCategory[category])}</Txt>
+            </TouchableOpacity>
+            {open && lines.map((line) => {
+              const expanded = openLine === line.id;
+              const owned = line.note.includes('mam już');
+              return (
+                <View key={line.id} style={{ paddingTop: 6, gap: 4 }}>
+                  <TouchableOpacity onPress={() => setOpenLine(expanded ? null : line.id)}>
+                    <Txt style={{ fontSize: 12, color: Colors.text }}>{line.name}</Txt>
+                    <Txt style={{ fontSize: 11, color: Colors.textSecondary }}>
+                      {formatPlNumber(line.quantity, line.unit === 'opak.' || line.unit === 'szt.' || line.unit === 'pusz.' || line.unit === 'worek' ? 0 : 2)} {line.unit === 'worek' && line.quantity !== 1 ? 'worków' : line.unit} · {formatPln(line.totalPLN)}
+                    </Txt>
+                  </TouchableOpacity>
+                  {expanded && (
+                    <View style={{ gap: 4 }}>
+                      <Txt style={{ fontSize: 10, color: Colors.textMuted }}>{line.note}</Txt>
+                      <TextInput
+                        value={drafts[line.editableKey] ?? formatPlNumber(line.unitPricePLN, 2)}
+                        onChangeText={(value) => setDrafts((current) => ({ ...current, [line.editableKey]: value }))}
+                        onEndEditing={() => {
+                          const parsed = Number((drafts[line.editableKey] ?? formatPlNumber(line.unitPricePLN, 2)).replace(',', '.'));
+                          if (Number.isFinite(parsed)) onEditPrice(line.editableKey, parsed);
+                        }}
+                        keyboardType="decimal-pad"
+                        placeholder={`Cena w ${line.priceUnit}`}
+                        placeholderTextColor={Colors.textMuted}
+                        style={{ borderWidth: 1, borderColor: Colors.border, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 6, color: Colors.text, fontSize: 12, backgroundColor: Colors.surface }}
+                      />
+                      {onToggleOwned && (line.category === 'wyposazenie' || line.category === 'instalacje') && (
+                        <TouchableOpacity onPress={() => onToggleOwned(line.id)}>
+                          <Txt style={{ fontSize: 12, color: Colors.primary }}>{owned ? 'Uwzględnij w koszcie' : 'Mam już'}</Txt>
+                        </TouchableOpacity>
+                      )}
+                    </View>
+                  )}
+                </View>
+              );
+            })}
+          </View>
+        );
+      })}
     </View>
   );
 }

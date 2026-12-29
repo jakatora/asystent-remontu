@@ -6,10 +6,14 @@ function canDraw(): boolean {
 }
 
 function canvas(size: number): HTMLCanvasElement | null {
+  return canvasSize(size, size);
+}
+
+function canvasSize(width: number, height: number): HTMLCanvasElement | null {
   if (!canDraw()) return null;
   const el = document.createElement('canvas');
-  el.width = size;
-  el.height = size;
+  el.width = width;
+  el.height = height;
   return el;
 }
 
@@ -40,6 +44,10 @@ export interface FinishVisual {
   readonly tileHM: number;
   readonly look: string;
   readonly surface: string;
+  readonly offset?: 'brak' | '1/2' | '1/3';
+  readonly tileBandM?: number;
+  readonly surfaceWM?: number;
+  readonly surfaceHM?: number;
 }
 
 export function createFloorTexture(
@@ -49,18 +57,20 @@ export function createFloorTexture(
   widthM: number,
   visual?: FinishVisual
 ): THREE.CanvasTexture | null {
-  const el = canvas(512);
+  const tiled = Boolean(visual && visual.tileWM > 0 && visual.tileHM > 0 && (finish === 'tiles' || visual.look === 'drewno'));
+  const canvasW = 512;
+  const canvasH = tiled ? Math.max(128, Math.round(512 * (widthM / Math.max(lengthM, 0.1)))) : 512;
+  const el = canvasSize(canvasW, canvasH);
   if (!el) return null;
   const ctx = el.getContext('2d');
   if (!ctx) return null;
 
   ctx.fillStyle = color;
-  ctx.fillRect(0, 0, 512, 512);
+  ctx.fillRect(0, 0, canvasW, canvasH);
 
-  if (visual && visual.tileWM > 0 && visual.tileHM > 0 && (finish === 'tiles' || visual.look === 'drewno')) {
-    drawScaledTiles(ctx, 512, color, visual, 2.4);
-    const meters = 2.4;
-    return textureFromCanvas(el, Math.max(1, lengthM / meters), Math.max(1, widthM / meters));
+  if (tiled && visual) {
+    drawSurfaceTiles(ctx, canvasW, canvasH, color, visual, lengthM, widthM);
+    return textureFromCanvas(el, 1, 1);
   }
 
   if (finish === 'oak-panels') {
@@ -150,16 +160,20 @@ export function createFloorTexture(
 }
 
 export function createWallTexture(finish: WallFinish, color: string, visual?: FinishVisual): THREE.CanvasTexture | null {
-  const el = canvas(256);
+  const surfaceWM = visual?.surfaceWM && visual.surfaceWM > 0 ? visual.surfaceWM : 2.4;
+  const surfaceHM = visual?.surfaceHM && visual.surfaceHM > 0 ? visual.surfaceHM : 2.6;
+  const canvasW = 512;
+  const canvasH = Math.max(128, Math.round(512 * (surfaceHM / surfaceWM)));
+  const el = canvasSize(canvasW, canvasH);
   if (!el) return null;
   const ctx = el.getContext('2d');
   if (!ctx) return null;
   ctx.fillStyle = color;
-  ctx.fillRect(0, 0, 256, 256);
+  ctx.fillRect(0, 0, canvasW, canvasH);
 
   if (visual && visual.tileWM > 0 && visual.tileHM > 0 && (finish === 'tiles' || finish === 'architectural-concrete')) {
-    drawScaledTiles(ctx, 256, color, visual, 1.2);
-    return textureFromCanvas(el, 2.2, 2.2);
+    drawSurfaceTiles(ctx, canvasW, canvasH, color, visual, surfaceWM, surfaceHM);
+    return textureFromCanvas(el, 1, 1);
   }
 
   if (finish === 'tiles') {
@@ -209,31 +223,38 @@ export function createWallTexture(finish: WallFinish, color: string, visual?: Fi
   return textureFromCanvas(el, 2, 2);
 }
 
-function drawScaledTiles(
+function drawSurfaceTiles(
   ctx: CanvasRenderingContext2D,
-  size: number,
+  canvasW: number,
+  canvasH: number,
   color: string,
   visual: FinishVisual,
-  meters: number
+  surfaceWM: number,
+  surfaceHM: number
 ): void {
-  const pxW = Math.max(4, (visual.tileWM / meters) * size);
-  const pxH = Math.max(4, (visual.tileHM / meters) * size);
+  const pxW = Math.max(4, (visual.tileWM / surfaceWM) * canvasW);
+  const pxH = Math.max(4, (visual.tileHM / surfaceHM) * canvasH);
   const dark = isDark(color);
-  const groutPx = Math.max(3, Math.round(size / 90));
+  const groutPx = Math.max(2, Math.round(Math.min(canvasW, canvasH) / 140));
+  const bandPx = visual.tileBandM != null ? Math.min(canvasH, (visual.tileBandM / surfaceHM) * canvasH) : canvasH;
+  ctx.fillStyle = color;
+  ctx.fillRect(0, 0, canvasW, canvasH);
   ctx.fillStyle = dark ? '#C5CED6' : shade(color, -28);
-  ctx.fillRect(0, 0, size, size);
+  ctx.fillRect(0, canvasH - bandPx, canvasW, bandPx);
+  const shiftFrac = visual.offset === '1/2' ? 0.5 : visual.offset === '1/3' ? 1 / 3 : visual.look === 'cegielka' ? 0.5 : 0;
   let row = 0;
-  for (let y = 0; y < size + pxH; y += pxH) {
-    const shift = visual.look === 'cegielka' && row % 2 === 1 ? pxW / 2 : 0;
+  for (let y = canvasH - bandPx; y < canvasH + pxH; y += pxH) {
+    const shift = (row * shiftFrac * pxW) % Math.max(pxW, 1);
     let col = 0;
-    for (let x = -pxW; x < size + pxW; x += pxW) {
+    for (let x = -pxW; x < canvasW + pxW; x += pxW) {
       const tone = visual.look === 'mozaika'
         ? ((col + row) % 2 === 0 ? 36 : -22)
         : visual.look === 'marmur'
           ? ((col + row) % 3) * 10 - 8
           : ((col + row) % 2 === 0 ? (dark ? 8 : 6) : (dark ? -6 : -5));
       ctx.fillStyle = shade(color, tone);
-      ctx.fillRect(x + shift + groutPx, y + groutPx, Math.max(2, pxW - groutPx * 2), Math.max(2, pxH - groutPx * 2));
+      const top = Math.max(y, canvasH - bandPx);
+      ctx.fillRect(x + shift + groutPx, top + groutPx, Math.max(2, pxW - groutPx * 2), Math.max(2, Math.min(pxH, canvasH - top) - groutPx * 2));
       if (visual.look === 'marmur' || visual.look === 'drewno') {
         ctx.strokeStyle = dark ? 'rgba(226,232,240,0.45)' : shade(color, visual.look === 'drewno' ? -22 : 18);
         ctx.lineWidth = 1;
@@ -248,7 +269,7 @@ function drawScaledTiles(
   }
   if (visual.surface === 'polysk') {
     ctx.fillStyle = 'rgba(255,255,255,0.08)';
-    ctx.fillRect(0, 0, size, size);
+    ctx.fillRect(0, 0, canvasW, canvasH);
   }
 }
 

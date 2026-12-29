@@ -83,6 +83,9 @@ export type EditorAction =
   | { type: 'setIncludeLabor'; enabled: boolean }
   | { type: 'toggleItemOwned'; id: string }
   | { type: 'setFixtureTier'; kind: FurnitureKind; tier: 'budget' | 'standard' | 'premium' }
+  | { type: 'setTileLayout'; target: 'floor' | 'wall'; direction?: RoomDesign['floorTileDirection']; offset?: RoomDesign['floorTileOffset'] }
+  | { type: 'setWallTileHeight'; heightM?: number }
+  | { type: 'setWaterproofingScope'; scope: 'wet' | 'room' }
   | { type: 'applyStyle'; stylePreset: StylePresetId }
   | { type: 'undo' }
   | { type: 'redo' }
@@ -389,6 +392,23 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       else owned.add(action.id);
       return commit(state, touch(design, { ownedItemIds: [...owned] }));
     }
+
+    case 'setTileLayout':
+      return commit(
+        state,
+        touch(
+          design,
+          action.target === 'floor'
+            ? { floorTileDirection: action.direction ?? design.floorTileDirection, floorTileOffset: action.offset ?? design.floorTileOffset }
+            : { wallTileDirection: action.direction ?? design.wallTileDirection, wallTileOffset: action.offset ?? design.wallTileOffset }
+        )
+      );
+
+    case 'setWallTileHeight':
+      return commit(state, touch(design, { wallTileHeightM: action.heightM }));
+
+    case 'setWaterproofingScope':
+      return commit(state, touch(design, { waterproofingScope: action.scope }));
 
     case 'setFixtureTier':
       return commit(

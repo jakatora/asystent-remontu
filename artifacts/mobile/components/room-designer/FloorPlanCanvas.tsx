@@ -6,6 +6,7 @@ import { getCatalogItem } from '@/features/room-designer/catalog';
 import { isInstallationKind, isWallMountedKind, visiblePlanItems } from '@/features/room-designer/placement';
 import { Colors } from '@/constants/colors';
 import { resolveFloorMaterial } from '@/features/room-designer/finish-catalog';
+import { layoutTiles, orientedTileSize } from '@/features/room-designer/tile-layout';
 import type { PlacedItem, RoomDesign } from '@/types/room-designer';
 
 interface FloorPlanCanvasProps {
@@ -276,37 +277,20 @@ function floorTileLines(
 ) {
   const material = resolveFloorMaterial(design);
   if (!material || material.tileWM <= 0 || material.tileHM <= 0) return null;
-  const lines = [];
-  const stepX = material.tileWM * scale;
-  const stepY = material.tileHM * scale;
-  if (stepX < 4 || stepY < 4) return null;
-  for (let x = material.tileWM; x < design.lengthM - 0.01; x += material.tileWM) {
-    lines.push(
-      <Line
-        key={`tx-${x}`}
-        x1={originX + x * scale}
-        y1={originY}
-        x2={originX + x * scale}
-        y2={originY + design.widthM * scale}
-        stroke={floorLineColor(design.floorColor)}
-        strokeWidth={1}
-      />
-    );
-  }
-  for (let y = material.tileHM; y < design.widthM - 0.01; y += material.tileHM) {
-    lines.push(
-      <Line
-        key={`ty-${y}`}
-        x1={originX}
-        y1={originY + y * scale}
-        x2={originX + design.lengthM * scale}
-        y2={originY + y * scale}
-        stroke={floorLineColor(design.floorColor)}
-        strokeWidth={1}
-      />
-    );
-  }
-  return lines;
+  const size = orientedTileSize(material, design.floorTileDirection);
+  if (size.w * scale < 4 || size.h * scale < 4) return null;
+  return layoutTiles(design.lengthM, design.widthM, size.w, size.h, design.floorTileOffset).map((tile, index) => (
+    <Rect
+      key={`tile-${index}`}
+      x={originX + tile.x * scale}
+      y={originY + tile.y * scale}
+      width={tile.w * scale}
+      height={tile.h * scale}
+      fill="none"
+      stroke={floorLineColor(design.floorColor)}
+      strokeWidth={1}
+    />
+  ));
 }
 
 function floorLineColor(hex: string): string {

@@ -1,6 +1,14 @@
 import * as THREE from 'three';
 import { cameraForPreset, wallsHiddenForCamera } from './camera';
 import { createFloorTexture, createWallTexture, floorRoughness } from './textures';
+import { orientedTileSize, wallTileHeightM } from './tile-layout';
+import type { FinishProduct } from './finish-catalog';
+import type { TileDirection } from '@/types/room-designer';
+
+function orientedVisual(product: FinishProduct, direction: TileDirection | undefined): { tileWM: number; tileHM: number } {
+  const size = orientedTileSize(product, direction);
+  return { tileWM: size.w, tileHM: size.h };
+}
 import { resolveWallSurface } from './walls';
 import { resolveFloorMaterial, resolveWallMaterial } from './finish-catalog';
 import {
@@ -448,7 +456,18 @@ function addWall(group: THREE.Group, design: RoomDesign, wall: WallId, hidden: r
   const h = design.heightM;
   const surface = resolveWallSurface(design, wall);
   const wallProduct = resolveWallMaterial(design, wall);
-  const wallMap = createWallTexture(surface.finish, surface.color, wallProduct);
+  const wallSpan = wall === 'north' || wall === 'south' ? design.lengthM : design.widthM;
+  const wallSize = wallProduct
+    ? {
+        ...wallProduct,
+        ...orientedVisual(wallProduct, design.wallTileDirection),
+        offset: design.wallTileOffset,
+        tileBandM: wallProduct.wallFinish === 'tiles' ? wallTileHeightM(design) : undefined,
+        surfaceWM: wallSpan,
+        surfaceHM: design.heightM,
+      }
+    : undefined;
+  const wallMap = createWallTexture(surface.finish, surface.color, wallSize);
   const wallMat = mat(surface.color, {
     roughness: wallProduct?.surface === 'polysk' ? 0.12 : surface.finish === 'tiles' ? 0.35 : surface.finish === 'slats' ? 0.55 : 0.82,
   });
@@ -552,7 +571,10 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
   group.name = 'room-root';
 
   const floorProduct = resolveFloorMaterial(design);
-  const floorMap = createFloorTexture(design.floorFinish, design.floorColor, design.lengthM, design.widthM, floorProduct);
+  const floorVisual = floorProduct
+    ? { ...floorProduct, ...orientedVisual(floorProduct, design.floorTileDirection), offset: design.floorTileOffset }
+    : undefined;
+  const floorMap = createFloorTexture(design.floorFinish, design.floorColor, design.lengthM, design.widthM, floorVisual);
   const floor = new THREE.Mesh(
     new THREE.BoxGeometry(design.lengthM, 0.04, design.widthM),
     (() => {
