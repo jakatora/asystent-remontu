@@ -117,10 +117,12 @@ export function createArrangement(id: ArrangementId): RoomDesign {
 
   const design: RoomDesign = {
     ...base,
-    wallColor: template.wallColor,
+    wallColor: template.wallFinish === 'tiles' ? '#F8FAFC' : template.wallFinish === 'paint' ? '#E7D3BE' : template.wallColor,
     wallFinish: template.wallFinish,
     floorFinish: template.floorFinish,
-    floorColor: template.floorColor,
+    floorColor: template.floorFinish === 'tiles' ? '#F8FAFC' : template.floorColor,
+    floorMaterialId: template.floorFinish === 'tiles' ? 'borsa-white-60' : template.floorFinish === 'oak-panels' ? 'andante-laminate' : undefined,
+    wallMaterialId: template.wallFinish === 'tiles' ? 'viesta-white-30x60' : template.wallFinish === 'paint' ? 'dekoral-bez-2-5l' : undefined,
     showInstallations: true,
     wallOverrides:
       id === 'modern-living'

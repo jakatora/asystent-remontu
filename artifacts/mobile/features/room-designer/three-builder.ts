@@ -576,14 +576,16 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
     : undefined;
   const floorMap = createFloorTexture(design.floorFinish, design.floorColor, design.lengthM, design.widthM, floorVisual);
   const floor = new THREE.Mesh(
-    new THREE.BoxGeometry(design.lengthM, 0.04, design.widthM),
+    new THREE.PlaneGeometry(design.lengthM, design.widthM),
     (() => {
       const floorMat = mat(design.floorColor, { roughness: floorRoughness(design.floorFinish, floorProduct?.surface) });
       if (floorMap) floorMat.map = floorMap;
+      floorMat.side = THREE.DoubleSide;
       return floorMat;
     })()
   );
-  floor.position.set(design.lengthM / 2, -0.02, design.widthM / 2);
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.set(design.lengthM / 2, 0.001, design.widthM / 2);
   floor.name = 'floor';
   floor.receiveShadow = true;
   group.add(floor);

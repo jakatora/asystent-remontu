@@ -276,7 +276,7 @@ export function formatPlDate(isoDate: string): string {
 export function categoryLabel(category: CostCategory): string {
   if (category === 'podloga') return 'Podłoga';
   if (category === 'sciany') return 'Ściany';
-  if (category === 'wykonczenie') return 'Wykończenie';
+  if (category === 'wykonczenie') return 'Materiały montażowe';
   if (category === 'wyposazenie') return 'Wyposażenie';
   if (category === 'instalacje') return 'Instalacje';
   return 'Robocizna';

@@ -35,7 +35,7 @@ import { RoomCostBreakdown, RoomCostSummary } from '@/components/room-designer/R
 import { shoppingRepo } from '@/db/repositories/shopping.repo';
 import { getFinishProduct, quantityForFinish } from '@/features/room-designer/finish-catalog';
 import { estimateSupplies } from '@/features/room-designer/supplies';
-import { buildRoomCostSummary, shoppingLinesFromCost } from '@/features/room-designer/cost-export';
+import { buildRoomCostHtml, buildRoomCostSummary, shoppingLinesFromCost } from '@/features/room-designer/cost-export';
 import { fixtureSupportsTier } from '@/features/room-designer/fixture-prices';
 import { formatPln, formatPlNumber, itemUnitPrice } from '@/features/room-designer/room-cost';
 import { getFixturePrice } from '@/features/room-designer/fixture-prices';
@@ -153,8 +153,8 @@ export default function DesignerEditorScreen() {
 
   const selected = design.items.find((item) => item.id === editor.selectedItemId) ?? null;
   const phonePanel = compact && panel !== 'none';
-  const showPlan = (editor.viewMode === 'plan' || editor.viewMode === 'split') && !(phonePanel && editor.viewMode === 'split');
-  const show3d = editor.viewMode === '3d' || editor.viewMode === 'split' || (phonePanel && editor.viewMode === 'plan');
+  const showPlan = editor.viewMode === 'plan' || (editor.viewMode === 'split' && !phonePanel);
+  const show3d = editor.viewMode === '3d' || editor.viewMode === 'split';
   const splitRow = editor.viewMode === 'split' && wide;
 
   const selectedOpening = design.openings.find((opening) => opening.id === editor.selectedOpeningId) ?? null;
@@ -284,10 +284,11 @@ export default function DesignerEditorScreen() {
   const exportCost = async () => {
     const summary = buildRoomCostSummary(design);
     const image = captureRef.current ? await captureRef.current() : null;
+    const html = buildRoomCostHtml(design, image);
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
       const popup = window.open('', '_blank');
       if (popup) {
-        popup.document.write(`<html><head><title>Kosztorys ${design.name}</title></head><body style="font-family:sans-serif;padding:24px"><h1>Kosztorys pomieszczenia</h1>${image ? `<img src="${image}" style="max-width:100%;border-radius:12px" />` : ''}<pre style="white-space:pre-wrap">${summary.replace(/</g, '')}</pre><script>window.print()</script></body></html>`);
+        popup.document.write(html);
         popup.document.close();
         return;
       }
@@ -356,7 +357,7 @@ export default function DesignerEditorScreen() {
         </ScrollView>
       </View>
 
-      <View style={{ flex: phonePanel ? 0 : 1, minHeight: phonePanel ? 210 : 0, height: phonePanel ? 210 : undefined, overflow: 'hidden', flexDirection: splitRow ? 'row' : 'column', paddingHorizontal: 10, paddingTop: 8, gap: 8 }}>
+      <View style={{ flex: phonePanel ? 0 : 1, minHeight: phonePanel ? 180 : 0, height: phonePanel ? 180 : undefined, overflow: 'hidden', flexDirection: splitRow ? 'row' : 'column', paddingHorizontal: 10, paddingTop: 8, gap: 8 }}>
         {showPlan && (
           <View style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
             <FloorPlanCanvas
@@ -436,7 +437,7 @@ export default function DesignerEditorScreen() {
         </View>
       )}
 
-      {!(compact && panel !== 'none') && <RoomCostSummary design={design} onPress={() => setPanel('summary')} />}
+      <RoomCostSummary design={design} onPress={() => setPanel('summary')} />
 
       {snapshotNote && (
         <View style={{ marginHorizontal: 12, marginBottom: 6, backgroundColor: Colors.successBg, borderRadius: 10, padding: 8 }}>
@@ -495,16 +496,16 @@ export default function DesignerEditorScreen() {
       )}
 
       <View style={{ paddingHorizontal: 10, paddingBottom: 8, gap: 6 }}>
-        <View style={{ flexDirection: 'row', gap: 6 }}>
+        <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
           <DockButton icon="grid" label={t('designer.toolbar.catalog')} active={panel === 'catalog'} onPress={() => setPanel(panel === 'catalog' ? 'none' : 'catalog')} />
           <DockButton icon="layers" label={t('designer.toolbar.finish')} active={panel === 'finish'} onPress={() => setPanel(panel === 'finish' ? 'none' : 'finish')} />
           <DockButton icon="maximize-2" label={t('designer.toolbar.summary')} active={panel === 'summary'} onPress={() => setPanel(panel === 'summary' ? 'none' : 'summary')} />
+          {compact && (
+            <TouchableOpacity onPress={() => setMoreOpen((value) => !value)} style={{ borderWidth: 1, borderColor: Colors.border, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 8, backgroundColor: Colors.surface }}>
+              <Txt style={{ fontSize: 12, color: Colors.text }}>{moreOpen ? 'Mniej' : 'Więcej'}</Txt>
+            </TouchableOpacity>
+          )}
         </View>
-        {compact && (
-          <TouchableOpacity onPress={() => setMoreOpen((value) => !value)} style={{ alignSelf: 'flex-start', borderWidth: 1, borderColor: Colors.border, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: Colors.surface }}>
-            <Txt style={{ fontSize: 12, color: Colors.text }}>{moreOpen ? 'Mniej' : 'Więcej'}</Txt>
-          </TouchableOpacity>
-        )}
         {(!compact || moreOpen) && (
         <ScrollView horizontal={compact} showsHorizontalScrollIndicator={false} contentContainerStyle={{ flexDirection: 'row', flexWrap: compact ? 'nowrap' : 'wrap', gap: 6 }}>
           <UtilityChip compact={compact} icon="crosshair" label={t('designer.toolbar.snap')} active={design.snapEnabled} onPress={() => dispatch({ type: 'setSnap', enabled: !design.snapEnabled })} />
@@ -577,7 +578,7 @@ export default function DesignerEditorScreen() {
       {panel !== 'none' && (
         <View style={wide
           ? { width: Math.min(420, Math.round(width * 0.36)), borderLeftWidth: 1, borderLeftColor: Colors.border, backgroundColor: Colors.surface }
-          : { maxHeight: Math.round(height * (panel === 'finish' || panel === 'summary' ? 0.46 : 0.32)), borderTopWidth: 1, borderTopColor: Colors.border, backgroundColor: Colors.surface }}>
+          : { flex: 1, minHeight: 0, borderTopWidth: 1, borderTopColor: Colors.border, backgroundColor: Colors.surface }}>
           {panel === 'catalog' && (
             <ScrollView horizontal contentContainerStyle={{ padding: 12, gap: 8 }}>
               {catalogForRoom(design.roomType).map((item) => (

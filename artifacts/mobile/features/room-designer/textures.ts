@@ -58,8 +58,8 @@ export function createFloorTexture(
   visual?: FinishVisual
 ): THREE.CanvasTexture | null {
   const tiled = Boolean(visual && visual.tileWM > 0 && visual.tileHM > 0 && (finish === 'tiles' || visual.look === 'drewno'));
-  const canvasW = 512;
-  const canvasH = tiled ? Math.max(128, Math.round(512 * (widthM / Math.max(lengthM, 0.1)))) : 512;
+  const canvasW = 1024;
+  const canvasH = tiled ? Math.max(256, Math.round(1024 * (widthM / Math.max(lengthM, 0.1)))) : 512;
   const el = canvasSize(canvasW, canvasH);
   if (!el) return null;
   const ctx = el.getContext('2d');

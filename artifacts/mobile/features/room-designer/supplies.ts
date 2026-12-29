@@ -22,9 +22,9 @@ export function estimateSupplies(design: RoomDesign): SupplyLine[] {
   const floor = resolveFloorMaterial(design);
   const wall = resolveWallMaterial(design);
   const lines: SupplyLine[] = [];
-  const tiledFloor = floor?.floorFinish === 'tiles' || (!floor && design.floorFinish === 'tiles');
-  const tiledWall = wall?.wallFinish === 'tiles' || (!wall && design.wallFinish === 'tiles');
-  const painted = wall?.wallFinish === 'paint' || (!wall && (design.wallFinish === 'paint' || design.wallFinish === 'wallpaper'));
+  const tiledFloor = floor?.floorFinish === 'tiles';
+  const tiledWall = wall?.wallFinish === 'tiles';
+  const painted = wall?.wallFinish === 'paint' || wall?.category === 'farby';
   const floating = floor?.category === 'podlogi' || (!floor && (design.floorFinish === 'oak-panels' || design.floorFinish === 'parquet'));
   const vinyl = floor?.id.includes('vinyl') === true || floor?.id.includes('spc') === true || floor?.id.includes('kronostep') === true || floor?.id.includes('classen') === true;
 
@@ -32,10 +32,10 @@ export function estimateSupplies(design: RoomDesign): SupplyLine[] {
   const tiledM2 = (tiledFloor ? areas.floorM2 : 0) + wallTileM2;
   if (tiledM2 > 0) {
     const bags = Math.ceil((tiledM2 * 1.1) / 7);
-    lines.push(supply('supply-adhesive', 'Klej Atlas Plus 25 kg', bags, 'worek', 63.98, 'zweryfikowana', `Pokrycie 7 m² z karty produktu, zapas 10%. Sprawdzono ${D}.`, 'https://www.castorama.pl/klej-wysokoelastyczny-atlas-plus-odksztalcalny-25-kg/5905400658866_CAPL.prd'));
+    lines.push(supply('supply-adhesive', 'Klej Atlas Plus 25 kg', bags, 'worek', 63.98, 'zweryfikowana', `Powierzchnia płytek ${tiledM2.toFixed(2).replace('.', ',')} m². Pokrycie 7 m² z karty produktu, zapas 10%. Sprawdzono ${D}.`, 'https://www.castorama.pl/klej-wysokoelastyczny-atlas-plus-odksztalcalny-25-kg/5905400658866_CAPL.prd'));
     const groutKg = Math.ceil(tiledM2 * 0.4 * 10) / 10;
     const groutPacks = Math.max(1, Math.ceil(groutKg / 2));
-    lines.push(supply('supply-grout', 'Fuga Atlas 202 popielaty 2 kg', groutPacks, 'opak.', 39.98, 'orientacyjna', `Cena worka z karty sklepu. Zużycie 0,4 kg/m² jest ceną orientacyjną, nie z karty fugi. Sprawdzono ${D}.`, 'https://www.castorama.pl/fuga-ceramiczna-atlas-202-popielaty-2-kg/5905400572674_CAPL.prd'));
+    lines.push(supply('supply-grout', 'Fuga Atlas 202 popielaty 2 kg', groutPacks, 'opak.', 39.98, 'orientacyjna', `Powierzchnia płytek ${tiledM2.toFixed(2).replace('.', ',')} m². Cena opakowania z karty sklepu. Zużycie 0,4 kg/m² jest orientacyjne. Sprawdzono ${D}.`, 'https://www.castorama.pl/fuga-ceramiczna-atlas-202-popielaty-2-kg/5905400572674_CAPL.prd'));
   }
 
   if (painted || tiledM2 > 0) {
@@ -54,8 +54,8 @@ export function estimateSupplies(design: RoomDesign): SupplyLine[] {
     const wetM2 = design.waterproofingScope === 'room' ? areas.floorM2 + areas.netWallM2 : wetZoneM2(design, areas.floorM2);
     const kg = wetM2 * 1.1;
     const packs = Math.max(1, Math.ceil(kg / 5));
-    const scope = design.waterproofingScope === 'room' ? 'całe pomieszczenie' : 'strefy mokre: podłoga i ściany przy wannie lub prysznicu';
-    lines.push(supply('supply-waterproofing', 'Folia w płynie Ceresit CL 51 5 kg', packs, 'szt.', 118, 'zweryfikowana', `Wydajność 1,1 kg/m² z karty produktu, ${scope}, ${wetM2.toFixed(2).replace('.', ',')} m². Sprawdzono ${D}.`, 'https://www.castorama.pl/folia-izolacyjna-w-plynie-ceresit-cl-51-5-kg/5900089151042_CAPL.prd'));
+    const scope = design.waterproofingScope === 'room' ? 'całe pomieszczenie' : 'strefy mokre: podłoga łazienki oraz ściany przy wannie i prysznicu';
+    lines.push(supply('supply-waterproofing', 'Folia w płynie Ceresit CL 51 5 kg', packs, 'szt.', 118, 'zweryfikowana', `Zużycie ok. 1,1 kg/m² przy dwóch warstwach, karta techniczna Ceresit CL 51. ${scope}: ${wetM2.toFixed(2).replace('.', ',')} m², ${kg.toFixed(1).replace('.', ',')} kg. Sprawdzono ${D}.`, 'https://datasheets.tdx.henkel.com/CERESIT-CL-51-pl_PL.pdf'));
   }
 
   if (floating) {
@@ -78,8 +78,30 @@ export function estimateSupplies(design: RoomDesign): SupplyLine[] {
 
 export function wetZoneM2(design: RoomDesign, floorM2: number): number {
   const wet = design.items.filter((item) => item.kind === 'shower' || item.kind === 'bathtub');
-  const wallBand = wet.reduce((sum, item) => sum + (item.widthM + item.depthM) * 2 * Math.min(2, design.heightM), 0);
-  return Math.round((floorM2 + wallBand) * 100) / 100;
+  let wallM2 = 0;
+  for (const item of wet) {
+    const height = item.kind === 'shower' ? Math.min(2, design.heightM) : Math.min(1.2, design.heightM);
+    const nearNorth = item.y - item.depthM / 2 <= 0.35;
+    const nearSouth = design.widthM - (item.y + item.depthM / 2) <= 0.35;
+    const nearWest = item.x - item.widthM / 2 <= 0.35;
+    const nearEast = design.lengthM - (item.x + item.widthM / 2) <= 0.35;
+    if (nearNorth) wallM2 += item.widthM * height;
+    if (nearSouth) wallM2 += item.widthM * height;
+    if (nearWest) wallM2 += item.depthM * height;
+    if (nearEast) wallM2 += item.depthM * height;
+    if (!nearNorth && !nearSouth && !nearWest && !nearEast) wallM2 += (item.widthM + item.depthM) * height;
+  }
+  return Math.round((floorM2 + wallM2) * 100) / 100;
+}
+
+export function supplyAreas(design: RoomDesign): { tiledFloorM2: number; tiledWallM2: number; waterproofM2: number } {
+  const areas = computeRoomAreas(design);
+  const floor = resolveFloorMaterial(design);
+  const wall = resolveWallMaterial(design);
+  const tiledFloorM2 = floor?.floorFinish === 'tiles' ? areas.floorM2 : 0;
+  const tiledWallM2 = wall?.wallFinish === 'tiles' ? tiledWallAreaM2(design, areas.netWallM2) : 0;
+  const waterproofM2 = design.waterproofingScope === 'room' ? areas.floorM2 + areas.netWallM2 : wetZoneM2(design, areas.floorM2);
+  return { tiledFloorM2, tiledWallM2, waterproofM2 };
 }
 
 function supply(

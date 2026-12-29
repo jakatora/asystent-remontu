@@ -245,24 +245,25 @@ function FilterGroup({ label, children }: { label: string; children: React.React
 }
 
 function PatternThumb({ product }: { product: FinishProduct }) {
-  const tileW = product.tileWM > 0 ? product.tileWM : 0.3;
-  const tileH = product.tileHM > 0 ? product.tileHM : 0.3;
-  const cols = tileW >= tileH ? 3 : 2;
-  const rows = Math.max(1, Math.round(cols * (tileW / tileH) * 0.7));
+  const tileW = product.tileWM > 0 ? product.tileWM : 1;
+  const tileH = product.tileHM > 0 ? product.tileHM : 1;
+  const plank = product.look === 'drewno' || tileH / tileW >= 2 || tileW / tileH >= 2;
+  const cols = plank ? 2 : 3;
+  const rows = plank ? Math.max(3, Math.round(3 * (Math.min(tileW, tileH) / Math.max(tileW, tileH)) * 6)) : 3;
+  const horizontal = tileW >= tileH;
   return (
-    <View style={{ height: 52, borderRadius: 8, backgroundColor: product.color, marginBottom: 6, borderWidth: 1, borderColor: Colors.border, overflow: 'hidden', padding: 3, gap: 2 }}>
-      {Array.from({ length: Math.min(4, rows) }).map((_, row) => (
-        <View key={row} style={{ flex: tileH / tileW, flexDirection: 'row', gap: 2 }}>
-          {Array.from({ length: cols }).map((__, col) => (
+    <View style={{ height: 52, borderRadius: 8, backgroundColor: product.color, marginBottom: 6, borderWidth: 1, borderColor: Colors.border, overflow: 'hidden' }}>
+      {Array.from({ length: horizontal ? rows : cols }).map((_, row) => (
+        <View key={row} style={{ position: 'absolute', left: 0, right: 0, top: `${(row * 100) / (horizontal ? rows : cols)}%`, height: `${100 / (horizontal ? rows : cols)}%`, flexDirection: 'row' }}>
+          {Array.from({ length: horizontal ? cols : rows }).map((__, col) => (
             <View
               key={col}
               style={{
-                flex: tileW / tileH,
-                backgroundColor: product.color,
+                flex: 1,
                 borderWidth: 1,
-                borderColor: product.look === 'marmur' ? 'rgba(100,116,139,0.45)' : 'rgba(15,23,42,0.28)',
-                opacity: (row + col) % 2 === 0 ? 1 : 0.82,
-                marginLeft: product.look === 'cegielka' && row % 2 === 1 && col === 0 ? 8 : 0,
+                borderColor: 'rgba(15,23,42,0.28)',
+                marginLeft: row % 2 === 1 && col === 0 ? 10 : 0,
+                opacity: (row + col) % 2 === 0 ? 1 : 0.86,
               }}
             />
           ))}
