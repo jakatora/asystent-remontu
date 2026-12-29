@@ -33,21 +33,23 @@ export function buildRoomCostHtml(design: RoomDesign, imageUri?: string | null):
       const unit = line.unit === 'worek' && line.quantity !== 1 ? 'worków' : line.unit;
       return `<tr><td>${escapeHtml(line.name)}</td><td>${formatPlNumber(line.quantity, Number.isInteger(line.quantity) ? 0 : 2)} ${escapeHtml(unit)}</td><td>${formatPln(line.unitPricePLN)}</td><td>${formatPln(line.totalPLN)}</td></tr>`;
     }).join('');
-    return `<h2>${categoryLabel(category)} · ${formatPln(cost.byCategory[category])}</h2><table><thead><tr><th>Pozycja</th><th>Ilość</th><th>Cena jedn.</th><th>Wartość</th></tr></thead><tbody>${body}</tbody></table>`;
+    return `<h2>${categoryLabel(category)} · ${formatPln(cost.byCategory[category])}</h2><table><colgroup><col class="pozycja"><col class="ilosc"><col class="cena"><col class="wartosc"></colgroup><thead><tr><th>Pozycja</th><th>Ilość</th><th>Cena jedn.</th><th>Wartość</th></tr></thead><tbody>${body}</tbody></table>`;
   }).join('');
   const image = imageUri ? `<img src="${imageUri}" alt="Widok pomieszczenia" />` : '';
   return `<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>Kosztorys ${escapeHtml(design.name)}</title><style>
     body{font-family:Arial,sans-serif;color:#0f172a;margin:24px;max-width:960px}
     img{display:block;width:100%;height:auto;border-radius:12px;margin:12px 0}
     table{width:100%;border-collapse:collapse;margin-bottom:16px;table-layout:fixed}
+    col.pozycja{width:46%} col.ilosc,col.cena,col.wartosc{width:18%}
+    th:nth-child(1),td:nth-child(1){width:46%}
     th:nth-child(2),td:nth-child(2),th:nth-child(3),td:nth-child(3),th:nth-child(4),td:nth-child(4){width:18%}
     th,td{border-bottom:1px solid #e2e8f0;text-align:left;padding:6px 4px;font-size:14px}
     h1{font-size:24px} h2{font-size:16px;margin:18px 0 6px}
     .total{font-size:20px;font-weight:700;margin-top:16px}
     button{background:#f97316;color:white;border:0;border-radius:8px;padding:10px 14px;font-size:15px}
-    @media print{button{display:none}}
+    @media print{button,.no-print{display:none !important}}
   </style></head><body>
-    <button onclick="window.print()">Drukuj / PDF</button>
+    <button class="no-print" onclick="window.print()">Drukuj / PDF</button>
     <h1>Kosztorys pomieszczenia</h1>
     <p>${escapeHtml(design.name)} · ${formatPlNumber(design.lengthM)} × ${formatPlNumber(design.widthM)} × ${formatPlNumber(design.heightM)} m</p>
     ${image}

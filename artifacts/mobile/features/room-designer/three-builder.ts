@@ -800,7 +800,7 @@ export function disposeObject(root: THREE.Object3D): void {
     if (Array.isArray(material)) material.forEach((entry) => entry.dispose());
     else if (material) {
       const std = material as THREE.MeshStandardMaterial;
-      std.map?.dispose();
+      if (std.map && std.map.userData?.shared !== true) std.map.dispose();
       material.dispose();
     }
   });

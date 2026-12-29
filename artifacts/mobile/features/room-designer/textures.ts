@@ -1,44 +1,6 @@
 import * as THREE from 'three';
 import type { FloorFinish, WallFinish } from '@/types/room-designer';
 
-function canDraw(): boolean {
-  return typeof document !== 'undefined' && typeof document.createElement === 'function';
-}
-
-function canvas(size: number): HTMLCanvasElement | null {
-  return canvasSize(size, size);
-}
-
-function canvasSize(width: number, height: number): HTMLCanvasElement | null {
-  if (!canDraw()) return null;
-  const el = document.createElement('canvas');
-  el.width = width;
-  el.height = height;
-  return el;
-}
-
-function hexToRgb(hex: string): { r: number; g: number; b: number } {
-  const value = hex.replace('#', '');
-  const n = parseInt(value.length === 3 ? value.split('').map((c) => c + c).join('') : value, 16);
-  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
-}
-
-function shade(hex: string, delta: number): string {
-  const { r, g, b } = hexToRgb(hex);
-  const clamp = (v: number) => Math.max(0, Math.min(255, Math.round(v + delta)));
-  return `rgb(${clamp(r)}, ${clamp(g)}, ${clamp(b)})`;
-}
-
-function textureFromCanvas(el: HTMLCanvasElement, repeatX: number, repeatY: number): THREE.CanvasTexture {
-  const texture = new THREE.CanvasTexture(el);
-  texture.wrapS = THREE.RepeatWrapping;
-  texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(repeatX, repeatY);
-  texture.anisotropy = 4;
-  texture.needsUpdate = true;
-  return texture;
-}
-
 export interface FinishVisual {
   readonly tileWM: number;
   readonly tileHM: number;
@@ -50,144 +12,296 @@ export interface FinishVisual {
   readonly surfaceHM?: number;
 }
 
+const textureCache = new Map<string, THREE.DataTexture>();
+const CACHE_LIMIT = 48;
+
+function hexToRgb(hex: string): { r: number; g: number; b: number } {
+  const value = hex.replace('#', '');
+  const n = parseInt(value.length === 3 ? value.split('').map((c) => c + c).join('') : value, 16);
+  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+}
+
+function shadeRgb(hex: string, delta: number): { r: number; g: number; b: number } {
+  const { r, g, b } = hexToRgb(hex);
+  const clamp = (v: number) => Math.max(0, Math.min(255, Math.round(v + delta)));
+  return { r: clamp(r), g: clamp(g), b: clamp(b) };
+}
+
+function isDark(hex: string): boolean {
+  const { r, g, b } = hexToRgb(hex);
+  return (r * 299 + g * 587 + b * 114) / 1000 < 90;
+}
+
+class PixelCanvas {
+  readonly width: number;
+  readonly height: number;
+  readonly data: Uint8Array;
+
+  constructor(width: number, height: number) {
+    this.width = width;
+    this.height = height;
+    this.data = new Uint8Array(width * height * 4);
+  }
+
+  setPixel(x: number, y: number, r: number, g: number, b: number, a = 255): void {
+    const px = Math.round(x);
+    const py = Math.round(y);
+    if (px < 0 || py < 0 || px >= this.width || py >= this.height) return;
+    const i = (py * this.width + px) * 4;
+    if (a >= 255) {
+      this.data[i] = r;
+      this.data[i + 1] = g;
+      this.data[i + 2] = b;
+      this.data[i + 3] = 255;
+      return;
+    }
+    const srcA = a / 255;
+    const dstA = this.data[i + 3] / 255;
+    const outA = srcA + dstA * (1 - srcA);
+    this.data[i] = Math.round((r * srcA + this.data[i] * dstA * (1 - srcA)) / Math.max(outA, 0.001));
+    this.data[i + 1] = Math.round((g * srcA + this.data[i + 1] * dstA * (1 - srcA)) / Math.max(outA, 0.001));
+    this.data[i + 2] = Math.round((b * srcA + this.data[i + 2] * dstA * (1 - srcA)) / Math.max(outA, 0.001));
+    this.data[i + 3] = Math.round(outA * 255);
+  }
+
+  fill(color: string, alpha = 255): void {
+    const { r, g, b } = hexToRgb(color.startsWith('#') ? color : '#000000');
+    if (color.startsWith('#')) {
+      for (let i = 0; i < this.data.length; i += 4) {
+        this.data[i] = r;
+        this.data[i + 1] = g;
+        this.data[i + 2] = b;
+        this.data[i + 3] = alpha;
+      }
+      return;
+    }
+    this.fillRect(0, 0, this.width, this.height, color, alpha);
+  }
+
+  fillRect(x: number, y: number, w: number, h: number, color: string | { r: number; g: number; b: number }, alpha = 255): void {
+    const rgb = typeof color === 'string' ? parseColor(color) : color;
+    const x0 = Math.max(0, Math.floor(x));
+    const y0 = Math.max(0, Math.floor(y));
+    const x1 = Math.min(this.width, Math.ceil(x + w));
+    const y1 = Math.min(this.height, Math.ceil(y + h));
+    for (let py = y0; py < y1; py++) {
+      for (let px = x0; px < x1; px++) this.setPixel(px, py, rgb.r, rgb.g, rgb.b, alpha);
+    }
+  }
+
+  strokeLine(x0: number, y0: number, x1: number, y1: number, color: string, width: number, alpha = 255): void {
+    const rgb = parseColor(color);
+    const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0)));
+    const radius = Math.max(0.5, width / 2);
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const x = x0 + (x1 - x0) * t;
+      const y = y0 + (y1 - y0) * t;
+      for (let oy = -radius; oy <= radius; oy++) {
+        for (let ox = -radius; ox <= radius; ox++) {
+          if (ox * ox + oy * oy <= radius * radius) this.setPixel(x + ox, y + oy, rgb.r, rgb.g, rgb.b, alpha);
+        }
+      }
+    }
+  }
+
+  strokeQuad(x0: number, y0: number, cx: number, cy: number, x1: number, y1: number, color: string, width: number): void {
+    const steps = 24;
+    let px = x0;
+    let py = y0;
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps;
+      const u = 1 - t;
+      const x = u * u * x0 + 2 * u * t * cx + t * t * x1;
+      const y = u * u * y0 + 2 * u * t * cy + t * t * y1;
+      this.strokeLine(px, py, x, y, color, width);
+      px = x;
+      py = y;
+    }
+  }
+
+  strokeCubic(x0: number, y0: number, c1x: number, c1y: number, c2x: number, c2y: number, x1: number, y1: number, color: string, width: number): void {
+    const steps = 28;
+    let px = x0;
+    let py = y0;
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps;
+      const u = 1 - t;
+      const x = u * u * u * x0 + 3 * u * u * t * c1x + 3 * u * t * t * c2x + t * t * t * x1;
+      const y = u * u * u * y0 + 3 * u * u * t * c1y + 3 * u * t * t * c2y + t * t * t * y1;
+      this.strokeLine(px, py, x, y, color, width);
+      px = x;
+      py = y;
+    }
+  }
+
+  fillCircle(cx: number, cy: number, radius: number, color: string): void {
+    const rgb = parseColor(color);
+    for (let y = -radius; y <= radius; y++) {
+      for (let x = -radius; x <= radius; x++) {
+        if (x * x + y * y <= radius * radius) this.setPixel(cx + x, cy + y, rgb.r, rgb.g, rgb.b);
+      }
+    }
+  }
+
+  fillRotatedRect(cx: number, cy: number, w: number, h: number, angle: number, color: string): void {
+    const rgb = parseColor(color);
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    const extent = Math.ceil(Math.hypot(w, h) / 2) + 1;
+    for (let y = -extent; y <= extent; y++) {
+      for (let x = -extent; x <= extent; x++) {
+        const lx = x * cos + y * sin;
+        const ly = -x * sin + y * cos;
+        if (Math.abs(lx) <= w / 2 && Math.abs(ly) <= h / 2) this.setPixel(cx + x, cy + y, rgb.r, rgb.g, rgb.b);
+      }
+    }
+  }
+}
+
+function parseColor(color: string): { r: number; g: number; b: number; a: number } {
+  if (color.startsWith('#')) return { ...hexToRgb(color), a: 255 };
+  const rgba = color.match(/rgba?\(([^)]+)\)/);
+  if (!rgba) return { r: 0, g: 0, b: 0, a: 255 };
+  const parts = rgba[1].split(',').map((part) => Number(part.trim()));
+  return { r: parts[0] ?? 0, g: parts[1] ?? 0, b: parts[2] ?? 0, a: Math.round((parts[3] ?? 1) * 255) };
+}
+
+function cacheKey(parts: Array<string | number | undefined>): string {
+  return parts.map((part) => String(part ?? '')).join('|');
+}
+
+function textureFromPixels(canvas: PixelCanvas, repeatX: number, repeatY: number, key: string): THREE.DataTexture {
+  const cached = textureCache.get(key);
+  if (cached) return cached;
+  const flipped = new Uint8Array(canvas.data.length);
+  const stride = canvas.width * 4;
+  for (let y = 0; y < canvas.height; y++) {
+    flipped.set(canvas.data.subarray(y * stride, y * stride + stride), (canvas.height - 1 - y) * stride);
+  }
+  const texture = new THREE.DataTexture(flipped, canvas.width, canvas.height, THREE.RGBAFormat);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(repeatX, repeatY);
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearFilter;
+  texture.generateMipmaps = false;
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.needsUpdate = true;
+  texture.userData.shared = true;
+  texture.userData.cacheKey = key;
+  if (textureCache.size >= CACHE_LIMIT) {
+    const oldest = textureCache.keys().next().value;
+    if (oldest) {
+      textureCache.get(oldest)?.dispose();
+      textureCache.delete(oldest);
+    }
+  }
+  textureCache.set(key, texture);
+  return texture;
+}
+
 export function createFloorTexture(
   finish: FloorFinish,
   color: string,
   lengthM: number,
   widthM: number,
   visual?: FinishVisual
-): THREE.CanvasTexture | null {
+): THREE.DataTexture {
   const tiled = Boolean(visual && visual.tileWM > 0 && visual.tileHM > 0 && (finish === 'tiles' || visual.look === 'drewno'));
   const canvasW = 1024;
   const canvasH = tiled ? Math.max(256, Math.round(1024 * (widthM / Math.max(lengthM, 0.1)))) : 512;
-  const el = canvasSize(canvasW, canvasH);
-  if (!el) return null;
-  const ctx = el.getContext('2d');
-  if (!ctx) return null;
+  const key = cacheKey(['floor', finish, color, lengthM, widthM, visual?.tileWM, visual?.tileHM, visual?.look, visual?.surface, visual?.offset, visual?.tileBandM, canvasW, canvasH]);
+  const cached = textureCache.get(key);
+  if (cached) return cached;
 
-  ctx.fillStyle = color;
-  ctx.fillRect(0, 0, canvasW, canvasH);
+  const canvas = new PixelCanvas(canvasW, canvasH);
+  canvas.fill(color);
 
   if (tiled && visual) {
-    drawSurfaceTiles(ctx, canvasW, canvasH, color, visual, lengthM, widthM);
-    return textureFromCanvas(el, 1, 1);
+    drawSurfaceTiles(canvas, canvasW, canvasH, color, visual, lengthM, widthM);
+    return textureFromPixels(canvas, 1, 1, key);
   }
 
   if (finish === 'oak-panels') {
     const plankH = 64;
     for (let y = 0; y < 512; y += plankH) {
-      ctx.fillStyle = shade(color, (y / plankH) % 2 === 0 ? 10 : -8);
-      ctx.fillRect(0, y, 512, plankH - 2);
-      ctx.strokeStyle = shade(color, -28);
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(0, y + plankH - 1);
-      ctx.lineTo(512, y + plankH - 1);
-      ctx.stroke();
+      canvas.fillRect(0, y, 512, plankH - 2, shadeRgb(color, (y / plankH) % 2 === 0 ? 10 : -8));
+      canvas.strokeLine(0, y + plankH - 1, 512, y + plankH - 1, rgbCss(shadeRgb(color, -28)), 2);
       for (let x = (y / plankH) % 2 === 0 ? 0 : 80; x < 512; x += 160) {
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.lineTo(x, y + plankH);
-        ctx.stroke();
+        canvas.strokeLine(x, y, x, y + plankH, rgbCss(shadeRgb(color, -28)), 2);
       }
-      ctx.strokeStyle = shade(color, 18);
-      ctx.lineWidth = 1;
+      const grain = rgbCss(shadeRgb(color, 18));
       for (let i = 0; i < 8; i++) {
-        ctx.beginPath();
-        ctx.moveTo(0, y + 8 + i * 7);
-        ctx.bezierCurveTo(120, y + 10 + i * 7, 280, y + 4 + i * 7, 512, y + 9 + i * 7);
-        ctx.stroke();
+        canvas.strokeCubic(0, y + 8 + i * 7, 120, y + 10 + i * 7, 280, y + 4 + i * 7, 512, y + 9 + i * 7, grain, 1);
       }
     }
   } else if (finish === 'parquet') {
-    ctx.fillStyle = shade(color, -6);
-    ctx.fillRect(0, 0, 512, 512);
+    canvas.fill(rgbCss(shadeRgb(color, -6)));
     for (let y = 0; y < 512; y += 64) {
       for (let x = 0; x < 512; x += 64) {
         const flip = ((x + y) / 64) % 2 === 0;
-        ctx.fillStyle = shade(color, flip ? 12 : -10);
-        ctx.save();
-        ctx.translate(x + 32, y + 32);
-        ctx.rotate(flip ? Math.PI / 4 : -Math.PI / 4);
-        ctx.fillRect(-28, -10, 56, 20);
-        ctx.restore();
+        canvas.fillRotatedRect(x + 32, y + 32, 56, 20, flip ? Math.PI / 4 : -Math.PI / 4, rgbCss(shadeRgb(color, flip ? 12 : -10)));
       }
     }
   } else if (finish === 'tiles') {
     const tile = 64;
     for (let y = 0; y < 512; y += tile) {
       for (let x = 0; x < 512; x += tile) {
-        ctx.fillStyle = shade(color, ((x + y) / tile) % 2 === 0 ? 8 : -4);
-        ctx.fillRect(x + 3, y + 3, tile - 6, tile - 6);
+        canvas.fillRect(x + 3, y + 3, tile - 6, tile - 6, shadeRgb(color, ((x + y) / tile) % 2 === 0 ? 8 : -4));
       }
     }
-    ctx.strokeStyle = shade(color, -36);
-    ctx.lineWidth = 3;
+    const grout = rgbCss(shadeRgb(color, -36));
     for (let i = 0; i <= 512; i += tile) {
-      ctx.beginPath();
-      ctx.moveTo(i, 0);
-      ctx.lineTo(i, 512);
-      ctx.moveTo(0, i);
-      ctx.lineTo(512, i);
-      ctx.stroke();
+      canvas.strokeLine(i, 0, i, 512, grout, 3);
+      canvas.strokeLine(0, i, 512, i, grout, 3);
     }
   } else if (finish === 'concrete') {
     for (let i = 0; i < 1800; i++) {
-      const x = (i * 47) % 512;
-      const y = (i * 91) % 512;
-      ctx.fillStyle = shade(color, (i % 7) - 3);
-      ctx.fillRect(x, y, 2, 2);
+      canvas.fillRect((i * 47) % 512, (i * 91) % 512, 2, 2, shadeRgb(color, (i % 7) - 3));
     }
-    ctx.strokeStyle = shade(color, -12);
-    ctx.globalAlpha = 0.25;
+    const line = rgbCss(shadeRgb(color, -12));
     for (let i = 0; i < 18; i++) {
-      ctx.beginPath();
-      ctx.moveTo(0, i * 28);
-      ctx.quadraticCurveTo(180, i * 28 + 10, 512, i * 28 - 6);
-      ctx.stroke();
+      canvas.strokeQuad(0, i * 28, 180, i * 28 + 10, 512, i * 28 - 6, line, 1);
     }
-    ctx.globalAlpha = 1;
   } else {
     for (let y = 0; y < 512; y += 4) {
       for (let x = 0; x < 512; x += 4) {
-        ctx.fillStyle = shade(color, ((x + y) % 8 === 0 ? 10 : -6));
-        ctx.fillRect(x, y, 3, 3);
+        canvas.fillRect(x, y, 3, 3, shadeRgb(color, (x + y) % 8 === 0 ? 10 : -6));
       }
     }
   }
 
-  return textureFromCanvas(el, Math.max(1, lengthM / 1.6), Math.max(1, widthM / 1.6));
+  return textureFromPixels(canvas, Math.max(1, lengthM / 1.6), Math.max(1, widthM / 1.6), key);
 }
 
-export function createWallTexture(finish: WallFinish, color: string, visual?: FinishVisual): THREE.CanvasTexture | null {
+export function createWallTexture(finish: WallFinish, color: string, visual?: FinishVisual): THREE.DataTexture {
   const surfaceWM = visual?.surfaceWM && visual.surfaceWM > 0 ? visual.surfaceWM : 2.4;
   const surfaceHM = visual?.surfaceHM && visual.surfaceHM > 0 ? visual.surfaceHM : 2.6;
   const canvasW = 512;
   const canvasH = Math.max(128, Math.round(512 * (surfaceHM / surfaceWM)));
-  const el = canvasSize(canvasW, canvasH);
-  if (!el) return null;
-  const ctx = el.getContext('2d');
-  if (!ctx) return null;
-  ctx.fillStyle = color;
-  ctx.fillRect(0, 0, canvasW, canvasH);
+  const key = cacheKey(['wall', finish, color, surfaceWM, surfaceHM, visual?.tileWM, visual?.tileHM, visual?.look, visual?.surface, visual?.offset, visual?.tileBandM, canvasW, canvasH]);
+  const cached = textureCache.get(key);
+  if (cached) return cached;
+
+  const canvas = new PixelCanvas(canvasW, canvasH);
+  canvas.fill(color);
 
   if (visual && visual.tileWM > 0 && visual.tileHM > 0 && (finish === 'tiles' || finish === 'architectural-concrete')) {
-    drawSurfaceTiles(ctx, canvasW, canvasH, color, visual, surfaceWM, surfaceHM);
-    return textureFromCanvas(el, 1, 1);
+    drawSurfaceTiles(canvas, canvasW, canvasH, color, visual, surfaceWM, surfaceHM);
+    return textureFromPixels(canvas, 1, 1, key);
   }
 
   if (finish === 'tiles') {
     for (let y = 0; y < 256; y += 32) {
       for (let x = 0; x < 256; x += 32) {
-        ctx.fillStyle = shade(color, 6);
-        ctx.fillRect(x + 2, y + 2, 28, 28);
+        canvas.fillRect(x + 2, y + 2, 28, 28, shadeRgb(color, 6));
       }
     }
   } else if (finish === 'panels' || finish === 'slats') {
     const step = finish === 'slats' ? 14 : 28;
     for (let x = 0; x < 256; x += step) {
-      ctx.fillStyle = shade(color, x % (step * 2) === 0 ? 10 : -8);
-      ctx.fillRect(x, 0, step - 2, 256);
+      canvas.fillRect(x, 0, step - 2, 256, shadeRgb(color, x % (step * 2) === 0 ? 10 : -8));
     }
   } else if (finish === 'brick') {
     const bw = 42;
@@ -195,36 +309,29 @@ export function createWallTexture(finish: WallFinish, color: string, visual?: Fi
     for (let y = 0; y < 256; y += bh) {
       const shift = (y / bh) % 2 === 0 ? 0 : bw / 2;
       for (let x = -bw; x < 256; x += bw) {
-        ctx.fillStyle = shade(color, ((x + y) % 3) * 4 - 6);
-        ctx.fillRect(x + shift + 1, y + 1, bw - 3, bh - 3);
+        canvas.fillRect(x + shift + 1, y + 1, bw - 3, bh - 3, shadeRgb(color, ((x + y) % 3) * 4 - 6));
       }
     }
   } else if (finish === 'architectural-concrete') {
     for (let i = 0; i < 700; i++) {
-      ctx.fillStyle = shade(color, (i % 9) - 4);
-      ctx.fillRect((i * 29) % 256, (i * 47) % 256, 3, 2);
+      canvas.fillRect((i * 29) % 256, (i * 47) % 256, 3, 2, shadeRgb(color, (i % 9) - 4));
     }
   } else if (finish === 'wallpaper') {
-    ctx.fillStyle = shade(color, -10);
+    const dot = rgbCss(shadeRgb(color, -10));
     for (let y = 8; y < 256; y += 24) {
-      for (let x = 8; x < 256; x += 24) {
-        ctx.beginPath();
-        ctx.arc(x, y, 3, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      for (let x = 8; x < 256; x += 24) canvas.fillCircle(x, y, 3, dot);
     }
   } else {
     for (let i = 0; i < 400; i++) {
-      ctx.fillStyle = shade(color, (i % 5) - 2);
-      ctx.fillRect((i * 37) % 256, (i * 53) % 256, 2, 2);
+      canvas.fillRect((i * 37) % 256, (i * 53) % 256, 2, 2, shadeRgb(color, (i % 5) - 2));
     }
   }
 
-  return textureFromCanvas(el, 2, 2);
+  return textureFromPixels(canvas, 2, 2, key);
 }
 
 function drawSurfaceTiles(
-  ctx: CanvasRenderingContext2D,
+  canvas: PixelCanvas,
   canvasW: number,
   canvasH: number,
   color: string,
@@ -237,10 +344,8 @@ function drawSurfaceTiles(
   const dark = isDark(color);
   const groutPx = Math.max(2, Math.round(Math.min(canvasW, canvasH) / 140));
   const bandPx = visual.tileBandM != null ? Math.min(canvasH, (visual.tileBandM / surfaceHM) * canvasH) : canvasH;
-  ctx.fillStyle = color;
-  ctx.fillRect(0, 0, canvasW, canvasH);
-  ctx.fillStyle = dark ? '#C5CED6' : shade(color, -28);
-  ctx.fillRect(0, canvasH - bandPx, canvasW, bandPx);
+  canvas.fill(color);
+  canvas.fillRect(0, canvasH - bandPx, canvasW, bandPx, dark ? '#C5CED6' : shadeRgb(color, -28));
   const shiftFrac = visual.offset === '1/2' ? 0.5 : visual.offset === '1/3' ? 1 / 3 : visual.look === 'cegielka' ? 0.5 : 0;
   let row = 0;
   for (let y = canvasH - bandPx; y < canvasH + pxH; y += pxH) {
@@ -252,30 +357,27 @@ function drawSurfaceTiles(
         : visual.look === 'marmur'
           ? ((col + row) % 3) * 10 - 8
           : ((col + row) % 2 === 0 ? (dark ? 8 : 6) : (dark ? -6 : -5));
-      ctx.fillStyle = shade(color, tone);
       const top = Math.max(y, canvasH - bandPx);
-      ctx.fillRect(x + shift + groutPx, top + groutPx, Math.max(2, pxW - groutPx * 2), Math.max(2, Math.min(pxH, canvasH - top) - groutPx * 2));
+      canvas.fillRect(
+        x + shift + groutPx,
+        top + groutPx,
+        Math.max(2, pxW - groutPx * 2),
+        Math.max(2, Math.min(pxH, canvasH - top) - groutPx * 2),
+        shadeRgb(color, tone)
+      );
       if (visual.look === 'marmur' || visual.look === 'drewno') {
-        ctx.strokeStyle = dark ? 'rgba(226,232,240,0.45)' : shade(color, visual.look === 'drewno' ? -22 : 18);
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(x + shift + 4, y + pxH * 0.35);
-        ctx.quadraticCurveTo(x + shift + pxW * 0.5, y + pxH * 0.2, x + shift + pxW - 4, y + pxH * 0.55);
-        ctx.stroke();
+        const stroke = dark ? 'rgba(226,232,240,0.45)' : rgbCss(shadeRgb(color, visual.look === 'drewno' ? -22 : 18));
+        canvas.strokeQuad(x + shift + 4, y + pxH * 0.35, x + shift + pxW * 0.5, y + pxH * 0.2, x + shift + pxW - 4, y + pxH * 0.55, stroke, 1);
       }
       col += 1;
     }
     row += 1;
   }
-  if (visual.surface === 'polysk') {
-    ctx.fillStyle = 'rgba(255,255,255,0.08)';
-    ctx.fillRect(0, 0, canvasW, canvasH);
-  }
+  if (visual.surface === 'polysk') canvas.fillRect(0, 0, canvasW, canvasH, 'rgba(255,255,255,0.08)', 20);
 }
 
-function isDark(hex: string): boolean {
-  const { r, g, b } = hexToRgb(hex);
-  return (r * 299 + g * 587 + b * 114) / 1000 < 90;
+function rgbCss(rgb: { r: number; g: number; b: number }): string {
+  return `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
 }
 
 export function floorRoughness(finish: FloorFinish, surface?: string): number {
@@ -285,4 +387,8 @@ export function floorRoughness(finish: FloorFinish, surface?: string): number {
   if (finish === 'concrete') return 0.92;
   if (finish === 'carpet') return 0.98;
   return 0.58;
+}
+
+export function textureCacheSize(): number {
+  return textureCache.size;
 }

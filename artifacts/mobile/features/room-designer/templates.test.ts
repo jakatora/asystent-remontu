@@ -46,9 +46,9 @@ describe('3D selection and materials', () => {
     expect(picked).toBe(sofa.id);
   });
 
-  it('creates a floor texture only when a canvas is available', () => {
+  it('creates a floor texture without a DOM canvas', () => {
     const texture = createFloorTexture('oak-panels', '#C4A574', 5, 4);
-    if (typeof document === 'undefined') expect(texture).toBeNull();
-    else expect(texture).toBeTruthy();
+    expect(texture).toBeTruthy();
+    expect(texture?.image.data.length).toBeGreaterThan(0);
   });
 });

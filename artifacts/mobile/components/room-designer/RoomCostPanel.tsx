@@ -28,7 +28,7 @@ export function RoomCostSummary({ design, onPress, compact = false }: { design: 
       </Txt>
       {compact ? null : (
         <Txt style={{ fontSize: 11, color: Colors.textMuted }}>
-          Cena orientacyjna · wykończenie {formatPln(finishes)} · wyposażenie {formatPln(cost.byCategory.wyposazenie)} · instalacje {formatPln(cost.byCategory.instalacje)}
+          Cena orientacyjna · materiały wykończeniowe {formatPln(finishes)} · wyposażenie {formatPln(cost.byCategory.wyposazenie)} · instalacje {formatPln(cost.byCategory.instalacje)}
           {cost.includeLabor ? ` · robocizna ${formatPln(cost.laborTotalPLN)}` : ''}
         </Txt>
       )}

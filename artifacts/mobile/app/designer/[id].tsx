@@ -64,7 +64,7 @@ export default function DesignerEditorScreen() {
   const [finishExtrasOpen, setFinishExtrasOpen] = useState(false);
   const [snapshotNote, setSnapshotNote] = useState<string | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
-  const captureRef = useRef<(() => Promise<string | null> | string | null) | null>(null);
+  const captureRef = useRef<((options?: { preset?: CameraPresetId }) => Promise<string | null> | string | null) | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -284,7 +284,7 @@ export default function DesignerEditorScreen() {
 
   const exportCost = async () => {
     const summary = buildRoomCostSummary(design);
-    const image = captureRef.current ? await captureRef.current() : null;
+    const image = captureRef.current ? await captureRef.current({ preset: 'isometric' }) : null;
     const html = buildRoomCostHtml(design, image);
     if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof document !== 'undefined') {
       const popup = window.open('', '_blank');
@@ -324,7 +324,7 @@ export default function DesignerEditorScreen() {
       />
 
       <View style={{ flex: 1, minHeight: 0, flexDirection: wide && panel !== 'none' ? 'row' : 'column' }}>
-      <View style={{ flex: 1, minHeight: 0 }}>
+      <View style={phonePanel ? { flexGrow: 0, flexShrink: 0, minHeight: 0 } : { flex: 1, minHeight: 0 }}>
       <View style={{ paddingHorizontal: 10, paddingTop: 6, gap: 6 }}>
         <ScrollView horizontal={compact} showsHorizontalScrollIndicator={false} contentContainerStyle={{ flexDirection: 'row', flexWrap: compact ? 'nowrap' : 'wrap', gap: 8, alignItems: 'center' }}>
           <Segmented

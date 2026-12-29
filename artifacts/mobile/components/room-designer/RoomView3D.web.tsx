@@ -10,8 +10,13 @@ import {
   pickItemId,
   updateWallCutaway,
 } from '@/features/room-designer/three-builder';
+import { cameraForPreset } from '@/features/room-designer/camera';
 import { useOrbitCamera } from './useOrbitCamera';
 import type { CameraPresetId, RoomDesign } from '@/types/room-designer';
+
+export interface RoomCaptureOptions {
+  readonly preset?: CameraPresetId;
+}
 
 interface RoomView3DProps {
   design: RoomDesign;
@@ -19,7 +24,7 @@ interface RoomView3DProps {
   selectedItemId?: string | null;
   onSelectItem?: (id: string | null) => void;
   onMoveItem?: (id: string, x: number, y: number, recordHistory: boolean) => void;
-  captureRef?: React.MutableRefObject<(() => string | null) | null>;
+  captureRef?: React.MutableRefObject<((options?: RoomCaptureOptions) => string | null) | null>;
 }
 
 export function RoomView3D({
@@ -113,8 +118,16 @@ export function RoomView3D({
     };
     tick();
     if (captureRef) {
-      captureRef.current = () => {
+      captureRef.current = (options) => {
         resize();
+        if (options?.preset) {
+          const pose = cameraForPreset(options.preset, designRef.current);
+          camera.fov = pose.fov;
+          camera.position.set(pose.position[0], pose.position[1], pose.position[2]);
+          camera.lookAt(pose.target[0], pose.target[1], pose.target[2]);
+          camera.updateProjectionMatrix();
+          updateWallCutaway(root, designRef.current, pose.position, options.preset);
+        }
         renderer.render(scene, camera);
         return canvas.toDataURL('image/png');
       };
