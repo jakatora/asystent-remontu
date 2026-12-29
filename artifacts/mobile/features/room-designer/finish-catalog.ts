@@ -109,7 +109,7 @@ export const FINISH_CATALOG: readonly FinishProduct[] = [
     namePl: 'Gres Livourne 60×60 czarny połysk',
     category: 'plytki-podlogowe',
     appliesTo: 'both',
-    color: '#171717',
+    color: '#3C424A',
     colorFamily: 'ciemny',
     formatLabel: '60×60',
     tileWM: 0.6,

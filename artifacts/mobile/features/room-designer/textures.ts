@@ -218,21 +218,28 @@ function drawScaledTiles(
 ): void {
   const pxW = Math.max(4, (visual.tileWM / meters) * size);
   const pxH = Math.max(4, (visual.tileHM / meters) * size);
-  const grout = visual.look === 'mozaika' ? 2 : 2;
+  const dark = isDark(color);
+  const groutPx = Math.max(3, Math.round(size / 90));
+  ctx.fillStyle = dark ? '#C5CED6' : shade(color, -28);
+  ctx.fillRect(0, 0, size, size);
   let row = 0;
   for (let y = 0; y < size + pxH; y += pxH) {
     const shift = visual.look === 'cegielka' && row % 2 === 1 ? pxW / 2 : 0;
     let col = 0;
     for (let x = -pxW; x < size + pxW; x += pxW) {
       const tone = visual.look === 'mozaika'
-        ? ((col + row) % 2 === 0 ? 28 : -18)
+        ? ((col + row) % 2 === 0 ? 36 : -22)
         : visual.look === 'marmur'
-          ? ((col + row) % 3) * 6 - 6
-          : ((col + row) % 2 === 0 ? 8 : -6);
+          ? ((col + row) % 3) * 10 - 8
+          : ((col * 3 + row * 5) % 4) * (dark ? 10 : 6) - (dark ? 12 : 8);
       ctx.fillStyle = shade(color, tone);
-      ctx.fillRect(x + shift + grout, y + grout, pxW - grout * 2, pxH - grout * 2);
+      ctx.fillRect(x + shift + groutPx, y + groutPx, Math.max(2, pxW - groutPx * 2), Math.max(2, pxH - groutPx * 2));
+      if (dark) {
+        ctx.fillStyle = 'rgba(255,255,255,0.06)';
+        ctx.fillRect(x + shift + groutPx, y + groutPx, Math.max(2, pxW - groutPx * 2), Math.max(1, (pxH - groutPx * 2) * 0.18));
+      }
       if (visual.look === 'marmur' || visual.look === 'drewno') {
-        ctx.strokeStyle = shade(color, visual.look === 'drewno' ? -22 : 18);
+        ctx.strokeStyle = dark ? 'rgba(226,232,240,0.45)' : shade(color, visual.look === 'drewno' ? -22 : 18);
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(x + shift + 4, y + pxH * 0.35);
@@ -247,6 +254,11 @@ function drawScaledTiles(
     ctx.fillStyle = 'rgba(255,255,255,0.08)';
     ctx.fillRect(0, 0, size, size);
   }
+}
+
+function isDark(hex: string): boolean {
+  const { r, g, b } = hexToRgb(hex);
+  return (r * 299 + g * 587 + b * 114) / 1000 < 90;
 }
 
 export function floorRoughness(finish: FloorFinish, surface?: string): number {

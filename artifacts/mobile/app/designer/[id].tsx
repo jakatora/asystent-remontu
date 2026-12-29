@@ -34,7 +34,7 @@ import { FinishCatalogPanel } from '@/components/room-designer/FinishCatalogPane
 import { RoomCostBreakdown, RoomCostSummary } from '@/components/room-designer/RoomCostPanel';
 import { shoppingRepo } from '@/db/repositories/shopping.repo';
 import { getFinishProduct, quantityForFinish } from '@/features/room-designer/finish-catalog';
-import { formatPln, itemUnitPrice } from '@/features/room-designer/room-cost';
+import { formatPln, formatPlNumber, itemUnitPrice } from '@/features/room-designer/room-cost';
 import { getFixturePrice } from '@/features/room-designer/fixture-prices';
 import { nowISO } from '@/shared/lib/date';
 import type { CameraPresetId, FurnitureKind, LightingMood, RoomDesign, ViewMode, WallId } from '@/types/room-designer';
@@ -57,6 +57,7 @@ export default function DesignerEditorScreen() {
   const [missing, setMissing] = useState(false);
   const [accentWall, setAccentWall] = useState<WallId | 'all'>('all');
   const [finishTarget, setFinishTarget] = useState<'floor' | 'wall'>('floor');
+  const [finishExtrasOpen, setFinishExtrasOpen] = useState(false);
   const [snapshotNote, setSnapshotNote] = useState<string | null>(null);
   const captureRef = useRef<(() => Promise<string | null> | string | null) | null>(null);
 
@@ -273,8 +274,10 @@ export default function DesignerEditorScreen() {
         }}
       />
 
+      <View style={{ flex: 1, minHeight: 0, flexDirection: wide && panel !== 'none' ? 'row' : 'column' }}>
+      <View style={{ flex: 1, minHeight: 0 }}>
       <View style={{ paddingHorizontal: 10, paddingTop: 6, gap: 6 }}>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+        <ScrollView horizontal={compact} showsHorizontalScrollIndicator={false} contentContainerStyle={{ flexDirection: 'row', flexWrap: compact ? 'nowrap' : 'wrap', gap: 8, alignItems: 'center' }}>
           <Segmented
             compact={compact}
             items={(['plan', '3d', 'split'] as ViewMode[]).map((mode) => ({
@@ -307,7 +310,7 @@ export default function DesignerEditorScreen() {
               }))}
             />
           )}
-        </View>
+        </ScrollView>
       </View>
 
       <View style={{ flex: 1, minHeight: 0, overflow: 'hidden', flexDirection: splitRow ? 'row' : 'column', paddingHorizontal: 10, paddingTop: 8, gap: 8 }}>
@@ -390,7 +393,7 @@ export default function DesignerEditorScreen() {
         </View>
       )}
 
-      <RoomCostSummary design={design} />
+      <RoomCostSummary design={design} onPress={() => setPanel('summary')} />
 
       {snapshotNote && (
         <View style={{ marginHorizontal: 12, marginBottom: 6, backgroundColor: Colors.successBg, borderRadius: 10, padding: 8 }}>
@@ -417,10 +420,10 @@ export default function DesignerEditorScreen() {
       {selected && (
         <View style={{ marginHorizontal: 12, marginBottom: 6, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Txt style={{ fontSize: 12, color: Colors.text, flex: 1 }}>
-            {selected.name}: {formatPln(itemUnitPrice(selected, design.priceOverrides))} · {design.priceOverrides?.[selected.id] != null || getFixturePrice(selected.kind).priceKind === 'orientacyjna' ? 'cena orientacyjna' : 'cena z karty sklepu'}
+            {selected.name}: {formatPln(itemUnitPrice(selected, design.priceOverrides))}/szt. · {design.priceOverrides?.[selected.id] != null || getFixturePrice(selected.kind).priceKind === 'orientacyjna' ? 'cena orientacyjna' : 'cena z karty sklepu'}
           </Txt>
           <TextInput
-            defaultValue={String(itemUnitPrice(selected, design.priceOverrides))}
+            defaultValue={itemUnitPrice(selected, design.priceOverrides).toFixed(2).replace('.', ',')}
             keyboardType="decimal-pad"
             onEndEditing={(event) => {
               const parsed = Number(event.nativeEvent.text.replace(',', '.'));
@@ -437,7 +440,7 @@ export default function DesignerEditorScreen() {
           <DockButton icon="layers" label={t('designer.toolbar.finish')} active={panel === 'finish'} onPress={() => setPanel(panel === 'finish' ? 'none' : 'finish')} />
           <DockButton icon="maximize-2" label={t('designer.toolbar.summary')} active={panel === 'summary'} onPress={() => setPanel(panel === 'summary' ? 'none' : 'summary')} />
         </View>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+        <ScrollView horizontal={compact} showsHorizontalScrollIndicator={false} contentContainerStyle={{ flexDirection: 'row', flexWrap: compact ? 'nowrap' : 'wrap', gap: 6 }}>
           <UtilityChip compact={compact} icon="crosshair" label={t('designer.toolbar.snap')} active={design.snapEnabled} onPress={() => dispatch({ type: 'setSnap', enabled: !design.snapEnabled })} />
           <UtilityChip
             compact={compact}
@@ -475,22 +478,25 @@ export default function DesignerEditorScreen() {
               }}
             />
           )}
-        </View>
+        </ScrollView>
       </View>
 
-      {design.showInstallations && (
+      {design.showInstallations && !(compact && panel !== 'none') && (
         <View style={{ marginHorizontal: 12, marginBottom: 6 }}>
           <Txt style={{ fontSize: 12, color: Colors.textSecondary }}>{installationSummary}</Txt>
         </View>
       )}
-      {Platform.OS === 'web' && selected && (
+      {Platform.OS === 'web' && selected && !(compact && panel !== 'none') && (
         <View style={{ marginHorizontal: 12, marginBottom: 6 }}>
           <Txt style={{ fontSize: 11, color: Colors.textMuted }}>{t('designer.shortcuts.hint')}</Txt>
         </View>
       )}
 
+      </View>
       {panel !== 'none' && (
-        <View style={{ maxHeight: Math.round(height * (panel === 'finish' || panel === 'summary' ? 0.42 : 0.32)), borderTopWidth: 1, borderTopColor: Colors.border, backgroundColor: Colors.surface }}>
+        <View style={wide
+          ? { width: Math.min(420, Math.round(width * 0.36)), borderLeftWidth: 1, borderLeftColor: Colors.border, backgroundColor: Colors.surface }
+          : { maxHeight: Math.round(height * (panel === 'finish' || panel === 'summary' ? 0.46 : 0.32)), borderTopWidth: 1, borderTopColor: Colors.border, backgroundColor: Colors.surface }}>
           {panel === 'catalog' && (
             <ScrollView horizontal contentContainerStyle={{ padding: 12, gap: 8 }}>
               {catalogForRoom(design.roomType).map((item) => (
@@ -513,12 +519,6 @@ export default function DesignerEditorScreen() {
           )}
           {panel === 'finish' && (
             <ScrollView contentContainerStyle={{ padding: 12, gap: 10 }}>
-              <Txt w="semibold" style={{ fontSize: 13, color: Colors.text }}>{t('designer.finish.styles')}</Txt>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                {STYLE_PRESETS.map((style) => (
-                  <Chip key={style.id} label={style.labelPl} active={design.stylePreset === style.id} onPress={() => dispatch({ type: 'applyStyle', stylePreset: style.id })} />
-                ))}
-              </View>
               <Txt w="semibold" style={{ fontSize: 13, color: Colors.text }}>Katalog materiałów do kupienia</Txt>
               <View style={{ flexDirection: 'row', gap: 6 }}>
                 <Chip label="Podłoga" active={finishTarget === 'floor'} onPress={() => setFinishTarget('floor')} />
@@ -528,6 +528,7 @@ export default function DesignerEditorScreen() {
                 design={design}
                 target={finishTarget}
                 accentWall={accentWall}
+                compact={compact}
                 onPick={(product) => {
                   if (finishTarget === 'floor') dispatch({ type: 'setFloorMaterial', materialId: product.id });
                   else dispatch({ type: 'setWallMaterial', materialId: product.id, wall: accentWall === 'all' ? undefined : accentWall });
@@ -536,6 +537,21 @@ export default function DesignerEditorScreen() {
                   void addFinishToShopping(product.id);
                 }}
               />
+              {compact && (
+                <Chip
+                  label={finishExtrasOpen ? 'Ukryj style i wykończenie' : 'Style i wykończenie'}
+                  active={finishExtrasOpen}
+                  onPress={() => setFinishExtrasOpen((value) => !value)}
+                />
+              )}
+              {(!compact || finishExtrasOpen) && (
+              <>
+              <Txt w="semibold" style={{ fontSize: 13, color: Colors.text }}>{t('designer.finish.styles')}</Txt>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                {STYLE_PRESETS.map((style) => (
+                  <Chip key={style.id} label={style.labelPl} active={design.stylePreset === style.id} onPress={() => dispatch({ type: 'applyStyle', stylePreset: style.id })} />
+                ))}
+              </View>
               <Txt w="semibold" style={{ fontSize: 13, color: Colors.text }}>{t('designer.finish.walls')}</Txt>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                 <Chip label={t('designer.finish.allWalls')} active={accentWall === 'all'} onPress={() => setAccentWall('all')} />
@@ -627,19 +643,21 @@ export default function DesignerEditorScreen() {
                     <Tool label={t('designer.toolbar.remove')} onPress={() => dispatch({ type: 'removeOpening', id: selectedOpening.id })} danger />
                   </View>
                   <Txt style={{ fontSize: 12, color: Colors.textSecondary }}>
-                    {t('designer.summary.walls')}: {areas.netWallM2} m²
+                    {t('designer.summary.walls')}: {formatPlNumber(areas.netWallM2)} m²
                   </Txt>
                 </View>
+              )}
+              </>
               )}
             </ScrollView>
           )}
           {panel === 'summary' && (
             <ScrollView contentContainerStyle={{ padding: 12, gap: 6 }}>
-              <SummaryRow label={t('designer.summary.floor')} value={`${areas.floorM2} m²`} />
-              <SummaryRow label={t('designer.summary.walls')} value={`${areas.netWallM2} m²`} />
-              <SummaryRow label={t('designer.summary.ceiling')} value={`${areas.ceilingM2} m²`} />
-              <SummaryRow label={t('designer.summary.perimeter')} value={`${areas.perimeterM} mb`} />
-              <SummaryRow label={t('designer.summary.openings')} value={`${areas.openingM2} m²`} />
+              <SummaryRow label={t('designer.summary.floor')} value={`${formatPlNumber(areas.floorM2)} m²`} />
+              <SummaryRow label={t('designer.summary.walls')} value={`${formatPlNumber(areas.netWallM2)} m²`} />
+              <SummaryRow label={t('designer.summary.ceiling')} value={`${formatPlNumber(areas.ceilingM2)} m²`} />
+              <SummaryRow label={t('designer.summary.perimeter')} value={`${formatPlNumber(areas.perimeterM)} mb`} />
+              <SummaryRow label={t('designer.summary.openings')} value={`${formatPlNumber(areas.openingM2)} m²`} />
               <SummaryRow label={t('designer.summary.installations')} value={installationSummary} />
               <RoomCostBreakdown
                 design={design}
@@ -647,13 +665,14 @@ export default function DesignerEditorScreen() {
                 onEditPrice={(key, pricePLN) => dispatch({ type: 'setPriceOverride', key, pricePLN })}
               />
               {buildMaterialSuggestions(design).slice(2).map((item) => (
-                <SummaryRow key={item.materialId} label={item.name} value={`${item.quantity} ${item.unit}`} />
+                <SummaryRow key={item.materialId} label={item.name} value={`${formatPlNumber(item.quantity, Number.isInteger(item.quantity) ? 0 : 2)} ${item.unit}`} />
               ))}
               <Button label={t('designer.summary.addShopping')} onPress={addToShopping} size="sm" />
             </ScrollView>
           )}
         </View>
       )}
+      </View>
     </View>
   );
 }

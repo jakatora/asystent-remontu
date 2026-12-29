@@ -14,6 +14,7 @@ export interface CostLine {
   readonly name: string;
   readonly quantity: number;
   readonly unit: string;
+  readonly priceUnit: string;
   readonly unitPricePLN: number;
   readonly totalPLN: number;
   readonly priceKind: 'zweryfikowana' | 'orientacyjna' | 'sprawdz';
@@ -47,11 +48,12 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
       name: floor.namePl,
       quantity: qty.packages,
       unit: floor.canLiters ? 'pusz.' : 'opak.',
+      priceUnit: 'zł/opak.',
       unitPricePLN: qty.unitPricePLN ?? 0,
       totalPLN: qty.totalPLN ?? 0,
       priceKind: override != null ? 'orientacyjna' : floor.priceKind,
       editableKey: floor.id,
-      note: `${qty.withWasteM2} m² z zapasem · ${floor.notesPl}`,
+      note: `${formatPlNumber(qty.withWasteM2)} m² z zapasem · ${floor.notesPl}`,
     });
   } else {
     lines.push(legacyFinishLine('podloga', design.floorFinish, areas.floorM2, overrides[`legacy-floor-${design.floorFinish}`]));
@@ -68,11 +70,12 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
         name: entry.product.namePl,
         quantity: qty.liters ?? qty.packages,
         unit: qty.liters != null ? 'l' : 'opak.',
+        priceUnit: 'zł/opak.',
         unitPricePLN: qty.unitPricePLN ?? 0,
         totalPLN: qty.totalPLN ?? 0,
         priceKind: override != null ? 'orientacyjna' : entry.product.priceKind,
         editableKey: entry.product.id,
-        note: `${qty.withWasteM2} m² z zapasem · ${entry.product.notesPl}`,
+        note: `${formatPlNumber(qty.withWasteM2)} m² z zapasem · ${entry.product.notesPl}`,
       });
     } else {
       lines.push(legacyFinishLine('sciany', entry.finish, entry.areaM2, overrides[`legacy-wall-${entry.finish}`]));
@@ -120,6 +123,7 @@ function itemCostLine(item: PlacedItem, overrides: Readonly<Record<string, numbe
     name: item.name,
     quantity: 1,
     unit: 'szt.',
+    priceUnit: 'zł/szt.',
     unitPricePLN: unit,
     totalPLN: unit,
     priceKind: edited ? 'orientacyjna' : ref.priceKind,
@@ -161,6 +165,7 @@ function legacyFinishLine(category: CostCategory, finish: string, areaM2: number
     name: `Wykończenie: ${finishLabel(finish)}`,
     quantity: round2(areaM2 * 1.1),
     unit: 'm²',
+    priceUnit: 'zł/m²',
     unitPricePLN: unit,
     totalPLN: round2(areaM2 * 1.1 * unit),
     priceKind: 'orientacyjna',
@@ -195,6 +200,7 @@ function laborLine(id: string, name: string, quantity: number, unitPrice: number
     name,
     quantity: round2(quantity),
     unit: 'm²',
+    priceUnit: 'zł/m²',
     unitPricePLN: unitPrice,
     totalPLN: round2(quantity * unitPrice),
     priceKind: 'orientacyjna',
@@ -227,7 +233,17 @@ function round2(value: number): number {
 }
 
 export function formatPln(value: number): string {
-  return `${value.toFixed(2).replace('.', ',')} zł`;
+  return `${formatPlNumber(value, 2)} zł`;
+}
+
+export function formatPlNumber(value: number, digits = 2): string {
+  return value.toFixed(digits).replace('.', ',');
+}
+
+export function formatPlDate(isoDate: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
+  if (!match) return isoDate;
+  return `${match[3]}.${match[2]}.${match[1]}`;
 }
 
 export function categoryLabel(category: CostCategory): string {

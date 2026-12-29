@@ -31,7 +31,7 @@ export function FloorPlanCanvas({
   const clearance = useMemo(() => new Set(findClearanceIssues(design).map((issue) => issue.itemId)), [design]);
   const planItems = useMemo(() => visiblePlanItems(design), [design]);
 
-  const pad = 52;
+  const pad = Math.max(28, Math.min(52, Math.min(size.width, size.height) * 0.12));
   const scale = Math.min(
     (size.width - pad * 2) / Math.max(design.lengthM, 0.1),
     (size.height - pad * 2) / Math.max(design.widthM, 0.1)
@@ -126,7 +126,7 @@ export function FloorPlanCanvas({
 
   return (
     <View
-      style={{ flex: 1, backgroundColor: '#F8FAFC', borderRadius: 16, overflow: 'hidden' }}
+      style={{ flex: 1, width: '100%', height: '100%', backgroundColor: '#F8FAFC', borderRadius: 16, overflow: 'hidden' }}
       onLayout={(e) =>
         setSize({
           width: Math.max(1, e.nativeEvent.layout.width),
@@ -288,7 +288,7 @@ function floorTileLines(
         y1={originY}
         x2={originX + x * scale}
         y2={originY + design.widthM * scale}
-        stroke="rgba(15,23,42,0.28)"
+        stroke={floorLineColor(design.floorColor)}
         strokeWidth={1}
       />
     );
@@ -301,10 +301,20 @@ function floorTileLines(
         y1={originY + y * scale}
         x2={originX + design.lengthM * scale}
         y2={originY + y * scale}
-        stroke="rgba(15,23,42,0.28)"
+        stroke={floorLineColor(design.floorColor)}
         strokeWidth={1}
       />
     );
   }
   return lines;
+}
+
+function floorLineColor(hex: string): string {
+  const value = hex.replace('#', '');
+  const n = parseInt(value.length === 3 ? value.split('').map((c) => c + c).join('') : value, 16);
+  const r = (n >> 16) & 255;
+  const g = (n >> 8) & 255;
+  const b = n & 255;
+  const dark = (r * 299 + g * 587 + b * 114) / 1000 < 90;
+  return dark ? 'rgba(226,232,240,0.7)' : 'rgba(15,23,42,0.28)';
 }

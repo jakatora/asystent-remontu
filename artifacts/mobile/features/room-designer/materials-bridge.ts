@@ -43,7 +43,7 @@ export function buildMaterialSuggestions(design: RoomDesign): MaterialSuggestion
       name: wallProduct.namePl,
       quantity: qty.liters ?? qty.packages,
       unit: qty.liters != null ? 'l' : 'opak.',
-      notes: `${wallProduct.notesPl} Ilość z zapasem ${qty.withWasteM2} m².`,
+      notes: `${wallProduct.notesPl} Ilość z zapasem ${qty.withWasteM2.toFixed(2).replace('.', ',')} m².`,
     });
   } else if (design.wallFinish === 'paint' || design.wallFinish === 'wallpaper') {
     suggestions.push({
@@ -63,7 +63,7 @@ export function buildMaterialSuggestions(design: RoomDesign): MaterialSuggestion
       name: floorProduct.namePl,
       quantity: qty.packages,
       unit: 'opak.',
-      notes: `${floorProduct.notesPl} Ilość z zapasem ${qty.withWasteM2} m².`,
+      notes: `${floorProduct.notesPl} Ilość z zapasem ${qty.withWasteM2.toFixed(2).replace('.', ',')} m².`,
     });
   } else {
     suggestions.push({
