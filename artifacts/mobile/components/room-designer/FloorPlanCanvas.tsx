@@ -252,7 +252,7 @@ export function FloorPlanCanvas({
           );
         })}
         <SvgText x={originX + (design.lengthM * scale) / 2} y={originY - 16} fill="#64748B" fontSize={11} textAnchor="middle">
-          {`${design.lengthM.toFixed(2)} m`}
+          {`${design.lengthM.toFixed(2).replace('.', ',')} m`}
         </SvgText>
         <SvgText
           x={originX + design.lengthM * scale + 8}
@@ -261,7 +261,7 @@ export function FloorPlanCanvas({
           fontSize={11}
           textAnchor="start"
         >
-          {`${design.widthM.toFixed(2)} m`}
+          {`${design.widthM.toFixed(2).replace('.', ',')} m`}
         </SvgText>
       </Svg>
     </View>
