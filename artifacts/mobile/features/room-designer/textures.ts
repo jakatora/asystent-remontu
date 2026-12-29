@@ -218,13 +218,17 @@ function drawScaledTiles(
 ): void {
   const pxW = Math.max(4, (visual.tileWM / meters) * size);
   const pxH = Math.max(4, (visual.tileHM / meters) * size);
-  const grout = visual.look === 'mozaika' ? 1 : 2;
+  const grout = visual.look === 'mozaika' ? 2 : 2;
   let row = 0;
   for (let y = 0; y < size + pxH; y += pxH) {
     const shift = visual.look === 'cegielka' && row % 2 === 1 ? pxW / 2 : 0;
     let col = 0;
     for (let x = -pxW; x < size + pxW; x += pxW) {
-      const tone = visual.look === 'marmur' ? ((col + row) % 3) * 6 - 6 : ((col + row) % 2 === 0 ? 8 : -6);
+      const tone = visual.look === 'mozaika'
+        ? ((col + row) % 2 === 0 ? 28 : -18)
+        : visual.look === 'marmur'
+          ? ((col + row) % 3) * 6 - 6
+          : ((col + row) % 2 === 0 ? 8 : -6);
       ctx.fillStyle = shade(color, tone);
       ctx.fillRect(x + shift + grout, y + grout, pxW - grout * 2, pxH - grout * 2);
       if (visual.look === 'marmur' || visual.look === 'drewno') {

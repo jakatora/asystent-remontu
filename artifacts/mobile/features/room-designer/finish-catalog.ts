@@ -553,11 +553,18 @@ export interface FinishFilter {
   readonly appliesTo?: 'floor' | 'wall';
 }
 
+function matchesCategory(item: FinishProduct, category: FinishCategory): boolean {
+  if (item.category === category) return true;
+  if (category === 'plytki-scienne' && item.appliesTo === 'both' && item.category === 'plytki-podlogowe') return true;
+  if (category === 'plytki-podlogowe' && item.appliesTo === 'both' && item.category === 'plytki-scienne') return true;
+  return false;
+}
+
 export function filterFinishCatalog(filter: FinishFilter = {}): FinishProduct[] {
   const query = filter.query?.trim().toLowerCase() ?? '';
   return FINISH_CATALOG.filter((item) => {
     if (filter.appliesTo && item.appliesTo !== 'both' && item.appliesTo !== filter.appliesTo) return false;
-    if (filter.category && filter.category !== 'wszystkie' && item.category !== filter.category) return false;
+    if (filter.category && filter.category !== 'wszystkie' && !matchesCategory(item, filter.category)) return false;
     if (filter.colorFamily && filter.colorFamily !== 'wszystkie' && item.colorFamily !== filter.colorFamily) return false;
     if (filter.format && filter.format !== 'wszystkie' && item.formatLabel !== filter.format) return false;
     if (filter.surface && filter.surface !== 'wszystkie' && item.surface !== filter.surface) return false;

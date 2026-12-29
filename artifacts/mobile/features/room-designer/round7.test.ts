@@ -14,6 +14,8 @@ describe('round 7 materials and room cost', () => {
     const search = filterFinishCatalog({ query: 'metro' });
     expect(search).toHaveLength(1);
     expect(search[0]?.id).toBe('metro-white-10x20');
+    const darkWalls = filterFinishCatalog({ category: 'plytki-scienne', colorFamily: 'ciemny', appliesTo: 'wall' });
+    expect(darkWalls.some((item) => item.id === 'maldo-anthracite-60')).toBe(true);
   });
 
   it('counts packages with waste and uses the package price', () => {
@@ -34,7 +36,7 @@ describe('round 7 materials and room cost', () => {
     expect(first.totalPLN).toBeGreaterThan(0);
     expect(larger.byCategory.podloga).toBeGreaterThan(first.byCategory.podloga);
     expect(edited.byCategory.podloga).toBeGreaterThan(first.byCategory.podloga);
-    expect(first.byCategory.sciany + first.byCategory.wykonczenie).toBeGreaterThan(0);
+    expect(first.byCategory.sciany).toBeGreaterThan(0);
     const withLabor = estimateRoomCost({ ...withFloor, includeLabor: true });
     expect(withLabor.laborTotalPLN).toBeGreaterThan(0);
     expect(withLabor.totalPLN).toBeGreaterThan(first.totalPLN);

@@ -47,7 +47,7 @@ export default function DesignerEditorScreen() {
   const { t } = useLanguage();
   const { getDesign, saveDesign, duplicateVariant, designs } = useRoomDesigner();
   const { addPhoto } = useApp();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const wide = width >= 900;
   const compact = width < 760;
 
@@ -310,9 +310,9 @@ export default function DesignerEditorScreen() {
         </View>
       </View>
 
-      <View style={{ flex: 1, flexDirection: splitRow ? 'row' : 'column', paddingHorizontal: 10, paddingTop: 8, gap: 8 }}>
+      <View style={{ flex: 1, minHeight: 0, overflow: 'hidden', flexDirection: splitRow ? 'row' : 'column', paddingHorizontal: 10, paddingTop: 8, gap: 8 }}>
         {showPlan && (
-          <View style={{ flex: 1, minHeight: 220 }}>
+          <View style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
             <FloorPlanCanvas
               design={design}
               selectedItemId={editor.selectedItemId}
@@ -327,8 +327,8 @@ export default function DesignerEditorScreen() {
           </View>
         )}
         {show3d && (
-          <View style={{ flex: 1, minHeight: 220 }}>
-            <View style={{ flex: 1 }}>
+          <View style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
+            <View style={{ flex: 1, minHeight: 0 }}>
               <RoomView3D
                 design={design}
                 cameraPreset={editor.cameraPreset}
@@ -490,7 +490,7 @@ export default function DesignerEditorScreen() {
       )}
 
       {panel !== 'none' && (
-        <View style={{ maxHeight: panel === 'finish' || panel === 'summary' ? 420 : 280, borderTopWidth: 1, borderTopColor: Colors.border, backgroundColor: Colors.surface }}>
+        <View style={{ maxHeight: Math.round(height * (panel === 'finish' || panel === 'summary' ? 0.42 : 0.32)), borderTopWidth: 1, borderTopColor: Colors.border, backgroundColor: Colors.surface }}>
           {panel === 'catalog' && (
             <ScrollView horizontal contentContainerStyle={{ padding: 12, gap: 8 }}>
               {catalogForRoom(design.roomType).map((item) => (

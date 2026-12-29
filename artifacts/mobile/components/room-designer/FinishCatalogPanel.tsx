@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Linking, ScrollView, TextInput, TouchableOpacity, View } from 'react-native';
 import { Txt } from '@/components/ui/Txt';
 import { Colors } from '@/constants/colors';
@@ -63,6 +63,10 @@ export function FinishCatalogPanel({
   const [selectedId, setSelectedId] = useState<string | null>(
     target === 'floor' ? design.floorMaterialId ?? null : design.wallMaterialId ?? null
   );
+  useEffect(() => {
+    setSelectedId(target === 'floor' ? design.floorMaterialId ?? null : design.wallMaterialId ?? null);
+    setCategory('wszystkie');
+  }, [target, design.floorMaterialId, design.wallMaterialId]);
 
   const formats = useMemo(
     () => ['wszystkie', ...Array.from(new Set(filterFinishCatalog({ appliesTo: target }).map((item) => item.formatLabel)))],

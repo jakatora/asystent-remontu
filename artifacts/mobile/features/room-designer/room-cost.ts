@@ -64,7 +64,7 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
       const qty = quantityForFinish(entry.product, entry.areaM2, override);
       lines.push({
         id: `wall-${entry.product.id}-${entry.key}`,
-        category: entry.product.category === 'farby' ? 'sciany' : 'wykonczenie',
+        category: 'sciany',
         name: entry.product.namePl,
         quantity: qty.liters ?? qty.packages,
         unit: qty.liters != null ? 'l' : 'opak.',
@@ -75,7 +75,7 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
         note: `${qty.withWasteM2} m² z zapasem · ${entry.product.notesPl}`,
       });
     } else {
-      lines.push(legacyFinishLine(entry.finish === 'paint' ? 'sciany' : 'wykonczenie', entry.finish, entry.areaM2, overrides[`legacy-wall-${entry.finish}`]));
+      lines.push(legacyFinishLine('sciany', entry.finish, entry.areaM2, overrides[`legacy-wall-${entry.finish}`]));
     }
   }
 
@@ -158,7 +158,7 @@ function legacyFinishLine(category: CostCategory, finish: string, areaM2: number
   return {
     id: `legacy-${category}-${finish}`,
     category,
-    name: `Wykończenie: ${finish}`,
+    name: `Wykończenie: ${finishLabel(finish)}`,
     quantity: round2(areaM2 * 1.1),
     unit: 'm²',
     unitPricePLN: unit,
@@ -201,6 +201,21 @@ function laborLine(id: string, name: string, quantity: number, unitPrice: number
     editableKey: id,
     note: `Cena orientacyjna, średnia stawka z cennika aplikacji. Źródło: ${source}`,
   };
+}
+
+function finishLabel(finish: string): string {
+  if (finish === 'tiles') return 'płytki';
+  if (finish === 'paint') return 'farba';
+  if (finish === 'wallpaper') return 'tapeta';
+  if (finish === 'panels') return 'panele ścienne';
+  if (finish === 'slats') return 'lamele';
+  if (finish === 'brick') return 'cegła';
+  if (finish === 'architectural-concrete') return 'beton';
+  if (finish === 'oak-panels') return 'panele dębowe';
+  if (finish === 'parquet') return 'parkiet';
+  if (finish === 'concrete') return 'beton';
+  if (finish === 'carpet') return 'wykładzina';
+  return finish;
 }
 
 function midpoint(min: number, max: number): number {

@@ -129,8 +129,8 @@ export function FloorPlanCanvas({
       style={{ flex: 1, backgroundColor: '#F8FAFC', borderRadius: 16, overflow: 'hidden' }}
       onLayout={(e) =>
         setSize({
-          width: Math.max(160, e.nativeEvent.layout.width),
-          height: Math.max(160, e.nativeEvent.layout.height),
+          width: Math.max(1, e.nativeEvent.layout.width),
+          height: Math.max(1, e.nativeEvent.layout.height),
         })
       }
       {...pan.panHandlers}
