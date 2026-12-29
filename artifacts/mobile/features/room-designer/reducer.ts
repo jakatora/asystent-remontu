@@ -66,6 +66,8 @@ export type EditorAction =
   | { type: 'rotateItem'; id: string; direction?: 1 | -1; stepDeg?: number }
   | { type: 'resizeItem'; id: string; widthM: number; depthM: number }
   | { type: 'recolorItem'; id: string; color: string }
+  | { type: 'setItemMaterial'; id: string; slot: 'body' | 'accent' | 'top'; color: string }
+  | { type: 'setRoomShape'; shape: 'rect' | 'l' | 'niche' }
   | { type: 'duplicateItem'; id: string }
   | { type: 'removeItem'; id: string }
   | { type: 'addOpening'; kind: RoomOpening['kind']; wall: WallId }
@@ -242,6 +244,23 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
         entry.id === action.id ? { ...entry, color: action.color } : entry
       );
       return commit(state, touch(design, { items }));
+    }
+
+    case 'setItemMaterial': {
+      const items = design.items.map((entry) =>
+        entry.id === action.id ? { ...entry, materials: { ...(entry.materials ?? {}), [action.slot]: action.color } } : entry
+      );
+      return commit(state, touch(design, { items }));
+    }
+
+    case 'setRoomShape': {
+      const shaped =
+        action.shape === 'rect'
+          ? touch(design, { shape: undefined, cutout: undefined, niche: undefined })
+          : action.shape === 'l'
+            ? touch(design, { shape: 'l', cutout: design.cutout ?? { corner: 'se', lengthM: Math.max(0.8, design.lengthM * 0.38), widthM: Math.max(0.8, design.widthM * 0.38) }, niche: undefined })
+            : touch(design, { shape: 'niche', niche: design.niche ?? { wall: 'north', offsetM: Math.max(0.4, design.lengthM * 0.35), widthM: 0.9, depthM: 0.45 }, cutout: undefined });
+      return commit(state, touch(shaped, { items: constrainItemsToRoom(shaped) }));
     }
 
     case 'duplicateItem': {

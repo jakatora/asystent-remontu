@@ -1,7 +1,7 @@
 import { generateId } from '@/shared/lib/id';
 import { nowISO } from '@/shared/lib/date';
 import { getCatalogItem, ROOM_TYPE_META } from './catalog';
-import { clampOpening, clampRoomDimensions, DEFAULT_GRID_M, snapItemPosition } from './geometry';
+import { clampOpening, clampRoomDimensions, constrainItemsToRoom, DEFAULT_GRID_M, snapItemPosition } from './geometry';
 import { snapItemToWall, snapsToWall } from './placement';
 import { getStylePreset, STARTER_LAYOUTS } from './presets';
 import type {
@@ -22,6 +22,7 @@ export interface CreateDesignInput {
   readonly projectId?: string;
   readonly withStarterLayout?: boolean;
   readonly stylePreset?: StylePresetId;
+  readonly shape?: 'rect' | 'l' | 'niche';
 }
 
 export function createPlacedItem(
@@ -111,7 +112,16 @@ const STARTER_SPOTS: Record<DesignerRoomType, ReadonlyArray<{ kind: FurnitureKin
 
 function placeStarterItems(design: RoomDesign, _kinds: readonly FurnitureKind[]): PlacedItem[] {
   const items: PlacedItem[] = [];
-  for (const spot of STARTER_SPOTS[design.roomType]) {
+  const spots = design.shape === 'l' && design.roomType === 'salon'
+    ? [
+        { kind: 'sofa' as const, x: 0.3, y: 0.74, rotationDeg: 180 as const },
+        { kind: 'coffee-table' as const, x: 0.3, y: 0.38 },
+        { kind: 'tv-stand' as const, x: 0.3, y: 0.1 },
+        { kind: 'floor-lamp' as const, x: 0.1, y: 0.62 },
+        { kind: 'plant' as const, x: 0.78, y: 0.28 },
+      ]
+    : STARTER_SPOTS[design.roomType];
+  for (const spot of spots) {
     const catalog = getCatalogItem(spot.kind);
     const draft = createPlacedItem(
       spot.kind,
@@ -143,6 +153,9 @@ export function createRoomDesign(input: CreateDesignInput): RoomDesign {
     lengthM: dims.lengthM,
     widthM: dims.widthM,
     heightM: dims.heightM,
+    shape: input.shape === 'l' || input.shape === 'niche' ? input.shape : undefined,
+    cutout: input.shape === 'l' ? { corner: 'se', lengthM: Math.max(0.8, dims.lengthM * 0.38), widthM: Math.max(0.8, dims.widthM * 0.38) } : undefined,
+    niche: input.shape === 'niche' ? { wall: 'north', offsetM: Math.max(0.4, dims.lengthM * 0.35), widthM: 0.9, depthM: 0.45 } : undefined,
     openings: [
       clampOpening(dims, createOpening('door', 'south', Math.max(0.2, dims.lengthM / 2 - 0.45))),
       clampOpening(dims, createOpening('window', 'north', Math.max(0.3, dims.lengthM / 2 - 0.6))),
@@ -162,7 +175,8 @@ export function createRoomDesign(input: CreateDesignInput): RoomDesign {
   };
 
   if (input.withStarterLayout) {
-    return { ...base, items: placeStarterItems(base, STARTER_LAYOUTS[input.roomType]) };
+    const placed = placeStarterItems(base, STARTER_LAYOUTS[input.roomType]);
+    return { ...base, items: constrainItemsToRoom({ ...base, items: placed }) };
   }
   return base;
 }
@@ -231,3 +245,4 @@ export function duplicateAsVariant(
   };
   return { source, variant };
 }
+

@@ -1,3 +1,4 @@
+import { pointInPolygon, roomOutline, roomShapeOf, wallSegments } from './room-shape';
 import type { FurnitureKind, InstallationCounts, PlacedItem, RoomDesign, WallId } from '@/types/room-designer';
 
 export const WALL_MOUNTED_KINDS: readonly FurnitureKind[] = [
@@ -120,10 +121,13 @@ export function wallForRotation(rotationDeg: number): WallId {
 }
 
 export function snapItemToWall(
-  design: Pick<RoomDesign, 'lengthM' | 'widthM'>,
+  design: Pick<RoomDesign, 'lengthM' | 'widthM'> & Partial<Pick<RoomDesign, 'shape' | 'cutout' | 'niche'>>,
   item: PlacedItem,
   wall = nearestWall(design, item.x, item.y)
 ): PlacedItem {
+  if (roomShapeOf(design) !== 'rect') {
+    return snapItemToOutline(design, item);
+  }
   const inset = Math.max(0.04, item.depthM / 2);
   const halfW = item.widthM / 2;
   if (wall === 'north') {
@@ -160,6 +164,47 @@ export function snapItemToWall(
 
 function clampAlong(value: number, half: number, length: number): number {
   return Math.min(length - half - 0.04, Math.max(half + 0.04, value));
+}
+
+function snapItemToOutline(
+  design: Pick<RoomDesign, 'lengthM' | 'widthM'> & Partial<Pick<RoomDesign, 'shape' | 'cutout' | 'niche'>>,
+  item: PlacedItem
+): PlacedItem {
+  const outline = roomOutline(design);
+  const segments = wallSegments(design);
+  let best = segments[0];
+  let bestDist = Infinity;
+  for (const segment of segments) {
+    const dx = segment.x2 - segment.x1;
+    const dy = segment.y2 - segment.y1;
+    const len2 = dx * dx + dy * dy || 1;
+    const t = Math.max(0, Math.min(1, ((item.x - segment.x1) * dx + (item.y - segment.y1) * dy) / len2));
+    const dist = Math.hypot(item.x - (segment.x1 + dx * t), item.y - (segment.y1 + dy * t));
+    if (dist < bestDist) {
+      best = segment;
+      bestDist = dist;
+    }
+  }
+  const dx = best.x2 - best.x1;
+  const dy = best.y2 - best.y1;
+  const len = Math.hypot(dx, dy) || 1;
+  let nx = dy / len;
+  let ny = -dx / len;
+  const mx = (best.x1 + best.x2) / 2;
+  const my = (best.y1 + best.y2) / 2;
+  if (!pointInPolygon(mx + nx * 0.08, my + ny * 0.08, outline)) {
+    nx = -nx;
+    ny = -ny;
+  }
+  const inset = Math.max(0.04, item.depthM / 2);
+  const along = Math.max(0.08, Math.min(len - 0.08, ((item.x - best.x1) * dx + (item.y - best.y1) * dy) / len));
+  const rotationDeg = Math.abs(nx) > Math.abs(ny) ? (nx > 0 ? 90 : 270) : ny > 0 ? 0 : 180;
+  return {
+    ...item,
+    rotationDeg,
+    x: best.x1 + (dx / len) * along + nx * inset,
+    y: best.y1 + (dy / len) * along + ny * inset,
+  };
 }
 
 export function countInstallations(items: readonly PlacedItem[]): InstallationCounts {

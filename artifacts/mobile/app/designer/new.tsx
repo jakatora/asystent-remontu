@@ -38,6 +38,7 @@ export default function NewDesignScreen() {
   const [widthM, setWidthM] = useState(String(project?.roomWidth ?? meta.defaultWidthM));
   const [heightM, setHeightM] = useState(String(project?.roomHeight ?? meta.defaultHeightM));
   const [starter, setStarter] = useState(true);
+  const [shape, setShape] = useState<'rect' | 'l' | 'niche'>('rect');
   const [saving, setSaving] = useState(false);
 
   const applyType = (next: DesignerRoomType) => {
@@ -58,6 +59,7 @@ export default function NewDesignScreen() {
         heightM: parseFloat(heightM.replace(',', '.')) || ROOM_TYPE_META[roomType].defaultHeightM,
         projectId: project?.id,
         withStarterLayout: starter,
+        shape,
       });
       router.replace({ pathname: '/designer/[id]', params: { id: design.id } });
     } finally {
@@ -106,6 +108,15 @@ export default function NewDesignScreen() {
         <Field label={t('designer.create.length')} value={lengthM} onChangeText={setLengthM} keyboardType="decimal-pad" />
         <Field label={t('designer.create.width')} value={widthM} onChangeText={setWidthM} keyboardType="decimal-pad" />
         <Field label={t('designer.create.height')} value={heightM} onChangeText={setHeightM} keyboardType="decimal-pad" />
+      </View>
+
+      <Txt w="semibold" style={{ fontSize: 13, color: Colors.textSecondary }}>Kształt pomieszczenia</Txt>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {([['rect', 'Prostokąt'], ['l', 'Litera L'], ['niche', 'Wnęka']] as const).map(([id, label]) => (
+          <TouchableOpacity key={id} onPress={() => setShape(id)} style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 20, backgroundColor: shape === id ? Colors.primary : Colors.surface, borderWidth: 1, borderColor: shape === id ? Colors.primary : Colors.border }}>
+            <Txt w="medium" style={{ fontSize: 13, color: shape === id ? '#fff' : Colors.text }}>{label}</Txt>
+          </TouchableOpacity>
+        ))}
       </View>
 
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: Colors.surface, borderRadius: 14, padding: 14, borderWidth: 1, borderColor: Colors.border }}>

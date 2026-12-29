@@ -90,6 +90,26 @@ export interface RoomOpening {
 }
 
 export type KitchenCounterVariant = 'cook' | 'prep';
+export type RoomShapeKind = 'rect' | 'l' | 'niche';
+
+export interface ItemMaterials {
+  readonly body?: string;
+  readonly accent?: string;
+  readonly top?: string;
+}
+
+export interface RoomCutout {
+  readonly corner: 'ne' | 'nw' | 'se' | 'sw';
+  readonly lengthM: number;
+  readonly widthM: number;
+}
+
+export interface RoomNiche {
+  readonly wall: WallId;
+  readonly offsetM: number;
+  readonly widthM: number;
+  readonly depthM: number;
+}
 
 export interface PlacedItem {
   readonly id: string;
@@ -105,6 +125,8 @@ export interface PlacedItem {
   readonly color: string;
   /** Kitchen counters: cook run has sink + induction; prep run is drawers only. */
   readonly variant?: KitchenCounterVariant;
+  /** Optional furniture finishes: body, fronts or upholstery, countertop. */
+  readonly materials?: ItemMaterials;
 }
 
 export interface RoomDesign {
@@ -115,6 +137,10 @@ export interface RoomDesign {
   readonly lengthM: number;
   readonly widthM: number;
   readonly heightM: number;
+  /** Missing on older designs, which stay rectangular. */
+  readonly shape?: RoomShapeKind;
+  readonly cutout?: RoomCutout;
+  readonly niche?: RoomNiche;
   readonly openings: readonly RoomOpening[];
   readonly items: readonly PlacedItem[];
   readonly wallColor: string;

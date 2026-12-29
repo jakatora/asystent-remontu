@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { cameraForPreset, wallsHiddenForCamera } from './camera';
 import { createFloorTexture, createWallTexture, floorRoughness } from './textures';
 import { layoutTiles, orientedTileSize, wallTileHeightM } from './tile-layout';
+import { buildFurnitureModel } from './furniture-models';
+import { pointInPolygon, roomOutline, roomShapeOf, wallSegments } from './room-shape';
 import type { FinishProduct } from './finish-catalog';
 import type { TileDirection } from '@/types/room-designer';
 
@@ -18,6 +20,18 @@ function addFloorTiles(group: THREE.Group, design: RoomDesign, product: FinishPr
   const size = orientedTileSize(product, design.floorTileDirection);
   const grout = 0.006;
   for (const tile of layoutTiles(design.lengthM, design.widthM, size.w, size.h, design.floorTileOffset)) {
+    if (roomShapeOf(design) !== 'rect') {
+      const outline = roomOutline(design);
+      const cx = tile.x + tile.w / 2;
+      const cy = tile.y + tile.h / 2;
+      let inside = false;
+      for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
+        const yi = outline[i].y;
+        const yj = outline[j].y;
+        if (yi > cy !== yj > cy && cx < ((outline[j].x - outline[i].x) * (cy - yi)) / (yj - yi) + outline[i].x) inside = !inside;
+      }
+      if (!inside) continue;
+    }
     const plank = box(
       Math.max(0.02, tile.w - grout),
       0.008,
@@ -144,7 +158,10 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
   const c = item.color;
   const kind: FurnitureKind = item.kind;
 
-  switch (kind) {
+  const detailed = buildFurnitureModel(item, kind === 'kitchen-counter' ? kitchenCounterVariant(item, design.items) : null);
+  if (detailed) {
+    root.add(detailed);
+  } else switch (kind) {
     case 'sofa': {
       addLegs(root, w * 0.92, d * 0.86, 0.1, '#44403C');
       root.add(box(w, 0.22, d, c, 0, 0.22, 0));
@@ -542,6 +559,52 @@ function addWall(group: THREE.Group, design: RoomDesign, wall: WallId, hidden: r
   group.add(crown);
 }
 
+function segmentFacesCamera(
+  design: RoomDesign,
+  segment: { x1: number; y1: number; x2: number; y2: number; wall: WallId },
+  camera: readonly [number, number, number],
+  hidden: readonly WallId[]
+): boolean {
+  if (hidden.length === 0) return false;
+  const dx = segment.x2 - segment.x1;
+  const dy = segment.y2 - segment.y1;
+  const len = Math.hypot(dx, dy) || 1;
+  let nx = dy / len;
+  let ny = -dx / len;
+  const mx = (segment.x1 + segment.x2) / 2;
+  const my = (segment.y1 + segment.y2) / 2;
+  if (pointInPolygon(mx + nx * 0.08, my + ny * 0.08, roomOutline(design))) {
+    nx = -nx;
+    ny = -ny;
+  }
+  return nx * (camera[0] - mx) + ny * (camera[2] - my) > 0.12;
+}
+
+function addWallSegment(
+  group: THREE.Group,
+  design: RoomDesign,
+  segment: { id: string; wall: WallId; x1: number; y1: number; x2: number; y2: number },
+  hidden: readonly WallId[],
+  camera: readonly [number, number, number]
+): void {
+  const dx = segment.x2 - segment.x1;
+  const dy = segment.y2 - segment.y1;
+  const length = Math.max(0.05, Math.hypot(dx, dy));
+  const surface = resolveWallSurface(design, segment.wall);
+  const wallProduct = resolveWallMaterial(design, segment.wall);
+  const wallMap = createWallTexture(surface.finish, surface.color, wallProduct ? { ...wallProduct, surfaceWM: length, surfaceHM: design.heightM } : undefined);
+  const wallMat = mat(surface.color, { roughness: surface.finish === 'tiles' ? 0.22 : 0.82, metalness: surface.finish === 'tiles' ? 0.08 : 0.02 });
+  if (wallMap) wallMat.map = wallMap;
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(length, design.heightM, WALL_T), wallMat);
+  mesh.position.set((segment.x1 + segment.x2) / 2, design.heightM / 2, (segment.y1 + segment.y2) / 2);
+  mesh.rotation.y = -Math.atan2(dy, dx);
+  mesh.name = `wall-${segment.wall}-${segment.id}`;
+  mesh.visible = !segmentFacesCamera(design, segment, camera, hidden);
+  mesh.receiveShadow = true;
+  mesh.castShadow = true;
+  group.add(mesh);
+}
+
 function openingAnchor(design: RoomDesign, opening: RoomOpening): { x: number; y: number; z: number; alongX: boolean } {
   const y = opening.sillM + opening.heightM / 2;
   if (opening.wall === 'north') return { x: opening.offsetM + opening.widthM / 2, y, z: 0.02, alongX: true };
@@ -615,7 +678,16 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
   floor.position.set(design.lengthM / 2, 0, design.widthM / 2);
   floor.name = 'floor';
   floor.receiveShadow = true;
-  group.add(floor);
+  if (roomShapeOf(design) === 'rect') group.add(floor);
+  else {
+    const outline = roomOutline(design);
+    const shape = new THREE.Shape(outline.map((point) => new THREE.Vector2(point.x, -point.y)));
+    const shaped = new THREE.Mesh(new THREE.ShapeGeometry(shape), floor.material);
+    shaped.rotation.x = -Math.PI / 2;
+    shaped.name = 'floor';
+    shaped.receiveShadow = true;
+    group.add(shaped);
+  }
   if (floorProduct && floorProduct.tileWM > 0 && floorProduct.tileHM > 0 && floorProduct.floorFinish === 'tiles') {
     addFloorTiles(group, design, floorProduct);
     floorMatClearMap(floor);
@@ -633,7 +705,11 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
 
   const camera = cameraForPreset(cameraPreset, design);
   const hidden = wallsHiddenForCamera(camera.position, design, cameraPreset);
-  (['north', 'south', 'west', 'east'] as WallId[]).forEach((wall) => addWall(group, design, wall, hidden));
+  if (roomShapeOf(design) === 'rect') {
+    (['north', 'south', 'west', 'east'] as WallId[]).forEach((wall) => addWall(group, design, wall, hidden));
+  } else {
+    wallSegments(design).forEach((segment) => addWallSegment(group, design, segment, hidden, camera.position));
+  }
   design.openings.forEach((opening) => addOpening(group, design, opening, hidden));
   visiblePlanItems(design).forEach((item) => addFurniture(group, item, design.heightM, design));
   applyCutawayVisibility(group, design, hidden);

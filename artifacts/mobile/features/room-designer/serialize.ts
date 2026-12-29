@@ -66,11 +66,38 @@ function parseItem(raw: unknown): PlacedItem | null {
     rotationDeg: snapped as PlacedItem['rotationDeg'],
     color: asString(item.color, '#64748B'),
     variant: parseCounterVariant(item.variant),
+    materials: parseItemMaterials(item.materials),
   };
+}
+
+function parseItemMaterials(raw: unknown): PlacedItem['materials'] {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const source = raw as Record<string, unknown>;
+  const next: { body?: string; accent?: string; top?: string } = {};
+  if (typeof source.body === 'string') next.body = source.body;
+  if (typeof source.accent === 'string') next.accent = source.accent;
+  if (typeof source.top === 'string') next.top = source.top;
+  return Object.keys(next).length > 0 ? next : undefined;
 }
 
 function parseCounterVariant(value: unknown): KitchenCounterVariant | undefined {
   return value === 'cook' || value === 'prep' ? value : undefined;
+}
+
+function parseCutout(raw: unknown): RoomDesign['cutout'] {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const value = raw as Record<string, unknown>;
+  const corner = value.corner === 'ne' || value.corner === 'nw' || value.corner === 'se' || value.corner === 'sw' ? value.corner : null;
+  if (!corner) return undefined;
+  return { corner, lengthM: asNumber(value.lengthM, 1.2), widthM: asNumber(value.widthM, 1.2) };
+}
+
+function parseNiche(raw: unknown): RoomDesign['niche'] {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const value = raw as Record<string, unknown>;
+  const wall = value.wall === 'north' || value.wall === 'south' || value.wall === 'east' || value.wall === 'west' ? value.wall : null;
+  if (!wall) return undefined;
+  return { wall, offsetM: asNumber(value.offsetM, 0.6), widthM: asNumber(value.widthM, 0.9), depthM: asNumber(value.depthM, 0.45) };
 }
 
 function parseMaterialOverrides(raw: unknown): RoomDesign['wallMaterialOverrides'] {
@@ -186,6 +213,9 @@ export function parseDesign(raw: string): RoomDesign | null {
       lengthM: dims.lengthM,
       widthM: dims.widthM,
       heightM: dims.heightM,
+      shape: data.shape === 'l' || data.shape === 'niche' ? data.shape : undefined,
+      cutout: parseCutout(data.cutout),
+      niche: parseNiche(data.niche),
       openings,
       items,
       wallColor: asString(data.wallColor, '#F8FAFC'),

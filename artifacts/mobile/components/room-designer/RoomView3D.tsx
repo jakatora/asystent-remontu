@@ -12,6 +12,7 @@ import {
   updateWallCutaway,
 } from '@/features/room-designer/three-builder';
 import { cameraForPreset } from '@/features/room-designer/camera';
+import { applyRoomEnvironment } from '@/features/room-designer/render-quality';
 import { useOrbitCamera } from './useOrbitCamera';
 import { SvgRoomFallback } from './SvgRoomFallback';
 import type { CameraPresetId, RoomDesign } from '@/types/room-designer';
@@ -48,8 +49,10 @@ function createRenderer(gl: ExpoWebGLRenderingContext): THREE.WebGLRenderer {
   });
   renderer.setSize(gl.drawingBufferWidth, gl.drawingBufferHeight, false);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.BasicShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1;
   const pixels = gl.drawingBufferWidth * gl.drawingBufferHeight;
   if (pixels > MAX_PIXELS) {
     const scale = Math.sqrt(MAX_PIXELS / pixels);
@@ -202,6 +205,7 @@ export function RoomView3D({
       const renderer = createRenderer(gl);
       renderer.setClearColor(lightingBackground(designRef.current.lightingMood), 1);
       const scene = new THREE.Scene();
+      applyRoomEnvironment(renderer, scene, true);
       const camera = new THREE.PerspectiveCamera(42, gl.drawingBufferWidth / Math.max(gl.drawingBufferHeight, 1), 0.1, 80);
       const root = buildThreeRoom(designRef.current, presetRef.current);
       scene.add(root);

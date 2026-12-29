@@ -7,6 +7,8 @@ import { isInstallationKind, isWallMountedKind, visiblePlanItems } from '@/featu
 import { Colors } from '@/constants/colors';
 import { resolveFloorMaterial } from '@/features/room-designer/finish-catalog';
 import { layoutTiles, orientedTileSize } from '@/features/room-designer/tile-layout';
+import { roomOutline, roomShapeOf } from '@/features/room-designer/room-shape';
+import { Polygon } from 'react-native-svg';
 import type { PlacedItem, RoomDesign } from '@/types/room-designer';
 
 interface FloorPlanCanvasProps {
@@ -138,15 +140,24 @@ export function FloorPlanCanvas({
       testID="floor-plan-canvas"
     >
       <Svg width={size.width} height={size.height}>
-        <Rect
-          x={originX}
-          y={originY}
-          width={design.lengthM * scale}
-          height={design.widthM * scale}
-          fill={design.floorColor}
-          stroke="#0F172A"
-          strokeWidth={3}
-        />
+        {roomShapeOf(design) === 'rect' ? (
+          <Rect
+            x={originX}
+            y={originY}
+            width={design.lengthM * scale}
+            height={design.widthM * scale}
+            fill={design.floorColor}
+            stroke="#0F172A"
+            strokeWidth={3}
+          />
+        ) : (
+          <Polygon
+            points={roomOutline(design).map((point) => `${originX + point.x * scale},${originY + point.y * scale}`).join(' ')}
+            fill={design.floorColor}
+            stroke="#0F172A"
+            strokeWidth={3}
+          />
+        )}
         {floorTileLines(design, originX, originY, scale)}
         {gridLines}
         {design.openings.map((opening) => {

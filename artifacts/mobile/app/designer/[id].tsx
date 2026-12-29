@@ -486,6 +486,29 @@ export default function DesignerEditorScreen() {
         </View>
       )}
 
+      {selected && (
+        <View style={{ marginHorizontal: 12, marginBottom: 6, flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+          {([
+            ['body', selected.kind === 'sofa' || selected.kind === 'bed' || selected.kind === 'chair' ? 'Tapicerka' : selected.kind === 'kitchen-counter' || selected.kind === 'wardrobe' ? 'Fronty' : 'Kolor'],
+            ['accent', selected.kind === 'bed' ? 'Stelaż' : selected.kind === 'kitchen-counter' || selected.kind === 'wardrobe' ? 'Korpus' : 'Akcent'],
+            ['top', 'Blat'],
+          ] as const).filter(([slot]) => slot !== 'top' || selected.kind === 'kitchen-counter' || selected.kind === 'sink').map(([slot, label]) => (
+            <TouchableOpacity
+              key={slot}
+              onPress={() => {
+                const palette = ['#F8FAFC', '#E7E5E4', '#A8A29E', '#64748B', '#B45309', '#0F766E', '#1E293B'];
+                const current = selected.materials?.[slot] ?? selected.color;
+                const next = palette[(palette.indexOf(current) + 1) % palette.length];
+                dispatch({ type: 'setItemMaterial', id: selected.id, slot, color: next });
+              }}
+              style={{ borderWidth: 1, borderColor: Colors.border, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: selected.materials?.[slot] ?? Colors.surface }}
+            >
+              <Txt style={{ fontSize: 11, color: Colors.text }}>{label}</Txt>
+            </TouchableOpacity>
+          ))}
+        </View>
+      )}
+
       {selected && fixtureSupportsTier(selected.kind) && (
         <View style={{ marginHorizontal: 12, marginBottom: 6, flexDirection: 'row', gap: 6 }}>
           {(['budget', 'standard', 'premium'] as const).map((tier) => (
@@ -606,6 +629,11 @@ export default function DesignerEditorScreen() {
           )}
           {panel === 'finish' && (
             <ScrollView contentContainerStyle={{ padding: 12, gap: 10 }}>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                <Chip label="Prostokąt" active={!design.shape || design.shape === 'rect'} onPress={() => dispatch({ type: 'setRoomShape', shape: 'rect' })} />
+                <Chip label="Litera L" active={design.shape === 'l'} onPress={() => dispatch({ type: 'setRoomShape', shape: 'l' })} />
+                <Chip label="Wnęka" active={design.shape === 'niche'} onPress={() => dispatch({ type: 'setRoomShape', shape: 'niche' })} />
+              </View>
               <Txt w="semibold" style={{ fontSize: 13, color: Colors.text }}>Katalog materiałów do kupienia</Txt>
               <View style={{ flexDirection: 'row', gap: 6 }}>
                 <Chip label="Podłoga" active={finishTarget === 'floor'} onPress={() => setFinishTarget('floor')} />

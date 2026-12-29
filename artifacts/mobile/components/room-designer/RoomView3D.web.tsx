@@ -11,6 +11,7 @@ import {
   updateWallCutaway,
 } from '@/features/room-designer/three-builder';
 import { cameraForPreset } from '@/features/room-designer/camera';
+import { applyRoomEnvironment } from '@/features/room-designer/render-quality';
 import { useOrbitCamera } from './useOrbitCamera';
 import type { CameraPresetId, RoomDesign } from '@/types/room-designer';
 
@@ -61,9 +62,12 @@ export function RoomView3D({
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.setClearColor('#D6DEE8', 1);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#D6DEE8');
+    applyRoomEnvironment(renderer, scene, false);
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 80);
     let root = buildThreeRoom(designRef.current, presetRef.current);
     scene.add(root);
