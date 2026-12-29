@@ -36,6 +36,7 @@ import { shoppingRepo } from '@/db/repositories/shopping.repo';
 import { getFinishProduct, quantityForFinish } from '@/features/room-designer/finish-catalog';
 import { estimateSupplies } from '@/features/room-designer/supplies';
 import { buildRoomCostHtml, buildRoomCostSummary, shoppingLinesFromCost } from '@/features/room-designer/cost-export';
+import * as Print from 'expo-print';
 import { fixtureSupportsTier } from '@/features/room-designer/fixture-prices';
 import { formatPln, formatPlNumber, itemUnitPrice } from '@/features/room-designer/room-cost';
 import { getFixturePrice } from '@/features/room-designer/fixture-prices';
@@ -285,7 +286,7 @@ export default function DesignerEditorScreen() {
     const summary = buildRoomCostSummary(design);
     const image = captureRef.current ? await captureRef.current() : null;
     const html = buildRoomCostHtml(design, image);
-    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof document !== 'undefined') {
       const popup = window.open('', '_blank');
       if (popup) {
         popup.document.write(html);
@@ -293,7 +294,11 @@ export default function DesignerEditorScreen() {
         return;
       }
     }
-    await Share.share({ message: summary, title: `Kosztorys ${design.name}` });
+    try {
+      await Print.printAsync({ html });
+    } catch {
+      await Share.share({ message: summary, title: `Kosztorys ${design.name}` });
+    }
   };
 
   return (
@@ -437,7 +442,7 @@ export default function DesignerEditorScreen() {
         </View>
       )}
 
-      <RoomCostSummary design={design} onPress={() => setPanel('summary')} />
+      <RoomCostSummary design={design} compact={phonePanel} onPress={() => setPanel('summary')} />
 
       {snapshotNote && (
         <View style={{ marginHorizontal: 12, marginBottom: 6, backgroundColor: Colors.successBg, borderRadius: 10, padding: 8 }}>

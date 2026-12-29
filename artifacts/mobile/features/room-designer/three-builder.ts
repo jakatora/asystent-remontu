@@ -9,7 +9,7 @@ function floorMatClearMap(floor: THREE.Mesh): void {
   const material = floor.material;
     if (material instanceof THREE.MeshStandardMaterial) {
     material.map = null;
-    material.color.set('#6B5344');
+    material.color.set('#5C4638');
     material.needsUpdate = true;
   }
 }

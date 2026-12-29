@@ -13,7 +13,7 @@ import type { RoomDesign } from '@/types/room-designer';
 
 const ORDER: CostCategory[] = ['podloga', 'sciany', 'wykonczenie', 'wyposazenie', 'instalacje', 'robocizna'];
 
-export function RoomCostSummary({ design, onPress }: { design: RoomDesign; onPress: () => void }) {
+export function RoomCostSummary({ design, onPress, compact = false }: { design: RoomDesign; onPress: () => void; compact?: boolean }) {
   const cost = estimateRoomCost(design);
   const finishes = cost.byCategory.podloga + cost.byCategory.sciany + cost.byCategory.wykonczenie;
   return (
@@ -21,15 +21,17 @@ export function RoomCostSummary({ design, onPress }: { design: RoomDesign; onPre
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel="Otwórz kosztorys pomieszczenia"
-      style={{ marginHorizontal: 12, marginBottom: 6, backgroundColor: Colors.surface, borderRadius: 14, borderWidth: 1, borderColor: Colors.border, paddingHorizontal: 12, paddingVertical: 8 }}
+      style={{ marginHorizontal: 12, marginBottom: 6, backgroundColor: Colors.surface, borderRadius: 14, borderWidth: 1, borderColor: Colors.border, paddingHorizontal: 12, paddingVertical: compact ? 6 : 8 }}
     >
       <Txt w="semibold" style={{ fontSize: 13, color: Colors.text }}>
         Koszt pomieszczenia: {formatPln(cost.totalPLN)}
       </Txt>
-      <Txt style={{ fontSize: 11, color: Colors.textMuted }}>
-        Cena orientacyjna · wykończenie {formatPln(finishes)} · wyposażenie {formatPln(cost.byCategory.wyposazenie)} · instalacje {formatPln(cost.byCategory.instalacje)}
-        {cost.includeLabor ? ` · robocizna ${formatPln(cost.laborTotalPLN)}` : ''}
-      </Txt>
+      {compact ? null : (
+        <Txt style={{ fontSize: 11, color: Colors.textMuted }}>
+          Cena orientacyjna · wykończenie {formatPln(finishes)} · wyposażenie {formatPln(cost.byCategory.wyposazenie)} · instalacje {formatPln(cost.byCategory.instalacje)}
+          {cost.includeLabor ? ` · robocizna ${formatPln(cost.laborTotalPLN)}` : ''}
+        </Txt>
+      )}
     </TouchableOpacity>
   );
 }

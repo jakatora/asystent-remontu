@@ -14,7 +14,7 @@ import {
   type FinishSurface,
 } from '@/features/room-designer/finish-catalog';
 import { computeRoomAreas } from '@/features/room-designer/geometry';
-import { tiledWallAreaM2 } from '@/features/room-designer/tile-layout';
+import { layoutTiles, tiledWallAreaM2 } from '@/features/room-designer/tile-layout';
 import { formatPlDate, formatPln, formatPlNumber } from '@/features/room-designer/room-cost';
 import type { RoomDesign, WallId } from '@/types/room-designer';
 
@@ -245,31 +245,38 @@ function FilterGroup({ label, children }: { label: string; children: React.React
 }
 
 function PatternThumb({ product }: { product: FinishProduct }) {
-  const tileW = product.tileWM > 0 ? product.tileWM : 1;
-  const tileH = product.tileHM > 0 ? product.tileHM : 1;
-  const long = Math.max(tileW, tileH);
-  const short = Math.min(tileW, tileH);
-  const plank = long / short >= 1.8;
-  const rows = plank ? 4 : 3;
-  const cols = plank ? 2 : 3;
+  const [box, setBox] = useState({ w: 120, h: 56 });
+  const hasTiles = product.tileWM > 0 && product.tileHM > 0;
+  const long = Math.max(product.tileWM, product.tileHM);
+  const short = Math.min(product.tileWM, product.tileHM);
+  const plank = hasTiles && long / short >= 1.8;
+  const tileW = plank ? long : product.tileWM;
+  const tileH = plank ? short : product.tileHM;
+  const grout = 1.5;
+  const rowsTarget = plank ? 4 : product.tileWM === product.tileHM ? 3 : 3;
+  const scale = hasTiles ? (box.h - grout) / Math.max(rowsTarget * tileH, 0.01) : 1;
+  const tiles = hasTiles ? layoutTiles(box.w / scale, box.h / scale, tileW, tileH, plank ? '1/3' : 'brak') : [];
   return (
-    <View style={{ height: 52, borderRadius: 8, backgroundColor: '#E2E8F0', marginBottom: 6, borderWidth: 1, borderColor: Colors.border, overflow: 'hidden' }}>
-      {Array.from({ length: rows }).map((_, row) => (
-        <View key={row} style={{ position: 'absolute', left: row % 2 === 1 ? '-18%' : 0, right: 0, top: `${(row * 100) / rows}%`, height: `${100 / rows}%`, flexDirection: 'row' }}>
-          {Array.from({ length: cols }).map((__, col) => (
-            <View
-              key={col}
-              style={{
-                width: plank ? '48%' : '33%',
-                marginRight: 2,
-                backgroundColor: product.color,
-                borderWidth: 1,
-                borderColor: 'rgba(15,23,42,0.28)',
-                opacity: (row + col) % 2 === 0 ? 1 : 0.88,
-              }}
-            />
-          ))}
-        </View>
+    <View
+      onLayout={(event) => {
+        const next = { w: event.nativeEvent.layout.width, h: event.nativeEvent.layout.height };
+        if (next.w > 0 && next.h > 0 && (Math.abs(next.w - box.w) > 0.5 || Math.abs(next.h - box.h) > 0.5)) setBox(next);
+      }}
+      style={{ height: 56, borderRadius: 8, backgroundColor: hasTiles ? '#CBD5E1' : product.color, marginBottom: 6, borderWidth: 1, borderColor: Colors.border, overflow: 'hidden' }}
+    >
+      {tiles.map((tile, index) => (
+        <View
+          key={`${tile.x}-${tile.y}-${index}`}
+          style={{
+            position: 'absolute',
+            left: tile.x * scale + grout / 2,
+            top: tile.y * scale + grout / 2,
+            width: Math.max(1, tile.w * scale - grout),
+            height: Math.max(1, tile.h * scale - grout),
+            backgroundColor: product.color,
+            opacity: index % 2 === 0 ? 1 : 0.9,
+          }}
+        />
       ))}
     </View>
   );

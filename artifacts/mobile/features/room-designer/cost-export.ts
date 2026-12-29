@@ -38,7 +38,7 @@ export function buildRoomCostHtml(design: RoomDesign, imageUri?: string | null):
   const image = imageUri ? `<img src="${imageUri}" alt="Widok pomieszczenia" />` : '';
   return `<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>Kosztorys ${escapeHtml(design.name)}</title><style>
     body{font-family:Arial,sans-serif;color:#0f172a;margin:24px;max-width:960px}
-    img{width:100%;height:auto;border-radius:12px;margin:12px 0}
+    img{display:block;width:100%;height:auto;border-radius:12px;margin:12px 0}
     table{width:100%;border-collapse:collapse;margin-bottom:16px;table-layout:fixed}
     th:nth-child(2),td:nth-child(2),th:nth-child(3),td:nth-child(3),th:nth-child(4),td:nth-child(4){width:18%}
     th,td{border-bottom:1px solid #e2e8f0;text-align:left;padding:6px 4px;font-size:14px}

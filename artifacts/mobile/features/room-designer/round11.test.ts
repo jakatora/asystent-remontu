@@ -27,11 +27,20 @@ describe('round 11 supplies and export', () => {
     };
     const floorAreas = supplyAreas(floorOnly);
     const fullAreas = supplyAreas(full);
+    expect(floorAreas.tiledFloorM2).toBe(6.72);
     expect(floorAreas.tiledWallM2).toBe(0);
-    expect(fullAreas.tiledWallM2).toBeGreaterThan(floorAreas.tiledFloorM2);
+    expect(fullAreas.tiledFloorM2).toBe(6.72);
+    expect(fullAreas.tiledWallM2).toBeGreaterThan(20);
     const floorAdhesive = estimateSupplies(floorOnly).find((line) => line.id === 'supply-adhesive');
     const fullAdhesive = estimateSupplies(full).find((line) => line.id === 'supply-adhesive');
-    expect(floorAdhesive!.quantity).toBeLessThan(fullAdhesive!.quantity);
+    expect(floorAdhesive!.quantity).toBe(2);
+    expect(fullAdhesive!.quantity).toBe(5);
+    expect(estimateSupplies(floorOnly).find((line) => line.id === 'supply-grout')!.quantity).toBe(2);
+    expect(estimateSupplies(full).find((line) => line.id === 'supply-grout')!.quantity).toBe(7);
+
+    const unpricedWalls = { ...createArrangement('functional-bath'), wallMaterialId: undefined };
+    expect(supplyAreas(unpricedWalls).tiledWallM2).toBe(0);
+    expect(estimateSupplies(unpricedWalls).find((line) => line.id === 'supply-adhesive')!.quantity).toBe(2);
   });
 
   it('keeps bathroom wet-zone waterproofing near 10 to 14 m²', () => {
@@ -40,7 +49,8 @@ describe('round 11 supplies and export', () => {
     expect(areas.waterproofM2).toBeGreaterThanOrEqual(10);
     expect(areas.waterproofM2).toBeLessThanOrEqual(14);
     const foil = estimateSupplies(bathroom).find((line) => line.id === 'supply-waterproofing');
-    expect(foil!.quantity).toBeLessThan(6);
+    expect(foil!.quantity).toBe(3);
+    expect(foil!.quantity * 5).toBeLessThan(20);
   });
 
   it('builds a printable estimate with a table and print button', () => {

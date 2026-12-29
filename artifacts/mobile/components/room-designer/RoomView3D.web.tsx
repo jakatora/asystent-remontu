@@ -114,6 +114,7 @@ export function RoomView3D({
     tick();
     if (captureRef) {
       captureRef.current = () => {
+        resize();
         renderer.render(scene, camera);
         return canvas.toDataURL('image/png');
       };

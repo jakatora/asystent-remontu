@@ -1,6 +1,7 @@
 import { computeRoomAreas } from './geometry';
 import { resolveFloorMaterial, resolveWallMaterial } from './finish-catalog';
 import { tiledWallAreaM2 } from './tile-layout';
+import { WALL_IDS, resolveWallSurface } from './walls';
 import type { RoomDesign } from '@/types/room-designer';
 
 export interface SupplyLine {
@@ -22,13 +23,13 @@ export function estimateSupplies(design: RoomDesign): SupplyLine[] {
   const floor = resolveFloorMaterial(design);
   const wall = resolveWallMaterial(design);
   const lines: SupplyLine[] = [];
-  const tiledFloor = floor?.floorFinish === 'tiles';
-  const tiledWall = wall?.wallFinish === 'tiles';
+  const tiledFloor = design.floorFinish === 'tiles' || floor?.floorFinish === 'tiles';
+  const wallTileM2 = tiledWallProductAreaM2(design);
+  const tiledWall = wallTileM2 > 0;
   const painted = wall?.wallFinish === 'paint' || wall?.category === 'farby';
   const floating = floor?.category === 'podlogi' || (!floor && (design.floorFinish === 'oak-panels' || design.floorFinish === 'parquet'));
   const vinyl = floor?.id.includes('vinyl') === true || floor?.id.includes('spc') === true || floor?.id.includes('kronostep') === true || floor?.id.includes('classen') === true;
 
-  const wallTileM2 = tiledWall ? tiledWallAreaM2(design, areas.netWallM2) : 0;
   const tiledM2 = (tiledFloor ? areas.floorM2 : 0) + wallTileM2;
   if (tiledM2 > 0) {
     const bags = Math.ceil((tiledM2 * 1.1) / 7);
@@ -98,10 +99,25 @@ export function supplyAreas(design: RoomDesign): { tiledFloorM2: number; tiledWa
   const areas = computeRoomAreas(design);
   const floor = resolveFloorMaterial(design);
   const wall = resolveWallMaterial(design);
-  const tiledFloorM2 = floor?.floorFinish === 'tiles' ? areas.floorM2 : 0;
-  const tiledWallM2 = wall?.wallFinish === 'tiles' ? tiledWallAreaM2(design, areas.netWallM2) : 0;
+  const tiledFloorM2 = design.floorFinish === 'tiles' || floor?.floorFinish === 'tiles' ? areas.floorM2 : 0;
+  const tiledWallM2 = tiledWallProductAreaM2(design);
   const waterproofM2 = design.waterproofingScope === 'room' ? areas.floorM2 + areas.netWallM2 : wetZoneM2(design, areas.floorM2);
   return { tiledFloorM2, tiledWallM2, waterproofM2 };
+}
+
+/** Wall area that has a priced tile product. Unpriced tiled walls stay out of adhesive and grout. */
+export function tiledWallProductAreaM2(design: RoomDesign): number {
+  const areas = computeRoomAreas(design);
+  const grossEach = areas.grossWallM2 / 4;
+  const openingShare = areas.openingM2 / 4;
+  let sum = 0;
+  for (const wall of WALL_IDS) {
+    const surface = resolveWallSurface(design, wall);
+    const product = resolveWallMaterial(design, wall);
+    if (surface.finish !== 'tiles' || product?.wallFinish !== 'tiles') continue;
+    sum += tiledWallAreaM2(design, Math.max(0, grossEach - openingShare));
+  }
+  return Math.round(sum * 100) / 100;
 }
 
 function supply(
