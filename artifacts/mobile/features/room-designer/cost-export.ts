@@ -10,7 +10,8 @@ export function buildRoomCostSummary(design: RoomDesign): string {
     '',
   ];
   for (const line of cost.lines.filter((entry) => entry.totalPLN > 0 || entry.note.includes('mam już'))) {
-    lines.push(`${line.name}: ${formatPlNumber(line.quantity, Number.isInteger(line.quantity) ? 0 : 2)} ${line.unit} · ${formatPln(line.totalPLN)}`);
+    const unit = line.unit === 'worek' && line.quantity !== 1 ? 'worków' : line.unit;
+    lines.push(`${line.name}: ${formatPlNumber(line.quantity, Number.isInteger(line.quantity) ? 0 : 2)} ${unit} · ${formatPln(line.totalPLN)}`);
   }
   lines.push('', 'Ceny orientacyjne. Sprawdź aktualną cenę w sklepie przed zakupem.');
   return lines.join('\n');
