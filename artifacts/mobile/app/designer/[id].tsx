@@ -62,6 +62,7 @@ export default function DesignerEditorScreen() {
   const [finishTarget, setFinishTarget] = useState<'floor' | 'wall'>('floor');
   const [finishExtrasOpen, setFinishExtrasOpen] = useState(false);
   const [snapshotNote, setSnapshotNote] = useState<string | null>(null);
+  const [moreOpen, setMoreOpen] = useState(false);
   const captureRef = useRef<(() => Promise<string | null> | string | null) | null>(null);
 
   useEffect(() => {
@@ -155,7 +156,6 @@ export default function DesignerEditorScreen() {
   const showPlan = (editor.viewMode === 'plan' || editor.viewMode === 'split') && !(phonePanel && editor.viewMode === 'split');
   const show3d = editor.viewMode === '3d' || editor.viewMode === 'split' || (phonePanel && editor.viewMode === 'plan');
   const splitRow = editor.viewMode === 'split' && wide;
-  const [moreOpen, setMoreOpen] = useState(false);
 
   const selectedOpening = design.openings.find((opening) => opening.id === editor.selectedOpeningId) ?? null;
 
