@@ -7,8 +7,9 @@ import type { TileDirection } from '@/types/room-designer';
 
 function floorMatClearMap(floor: THREE.Mesh): void {
   const material = floor.material;
-  if (material instanceof THREE.MeshStandardMaterial) {
+    if (material instanceof THREE.MeshStandardMaterial) {
     material.map = null;
+    material.color.set('#6B5344');
     material.needsUpdate = true;
   }
 }
@@ -23,7 +24,7 @@ function addFloorTiles(group: THREE.Group, design: RoomDesign, product: FinishPr
       Math.max(0.02, tile.h - grout),
       product.color,
       tile.x + tile.w / 2,
-      0.006,
+      0.012,
       tile.y + tile.h / 2
     );
     plank.castShadow = false;
@@ -611,7 +612,7 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
     })()
   );
   floor.rotation.x = -Math.PI / 2;
-  floor.position.set(design.lengthM / 2, 0.001, design.widthM / 2);
+  floor.position.set(design.lengthM / 2, 0, design.widthM / 2);
   floor.name = 'floor';
   floor.receiveShadow = true;
   group.add(floor);
