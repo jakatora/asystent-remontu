@@ -1,6 +1,7 @@
 import { computeRoomAreas, round1 } from './geometry';
 import { countInstallations } from './placement';
 import { quantityForFinish, resolveFloorMaterial, resolveWallMaterial } from './finish-catalog';
+import { estimateSupplies } from './supplies';
 import type { MaterialSuggestion, RoomDesign } from '@/types/room-designer';
 
 const PAINT_COVERAGE_M2_PER_L = 10;
@@ -116,6 +117,16 @@ export function buildMaterialSuggestions(design: RoomDesign): MaterialSuggestion
       quantity: installations.lightPoints,
       unit: 'szt.',
       notes: 'Punkty sufitowe i ścienne z warstwy instalacji konfiguratora',
+    });
+  }
+
+  for (const supply of estimateSupplies(design)) {
+    suggestions.push({
+      materialId: supply.id,
+      name: supply.name,
+      quantity: supply.quantity,
+      unit: supply.unit,
+      notes: `${supply.note} ${supply.sourceUrl}`,
     });
   }
 

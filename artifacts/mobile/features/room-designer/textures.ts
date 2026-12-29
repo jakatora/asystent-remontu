@@ -231,13 +231,9 @@ function drawScaledTiles(
         ? ((col + row) % 2 === 0 ? 36 : -22)
         : visual.look === 'marmur'
           ? ((col + row) % 3) * 10 - 8
-          : ((col * 3 + row * 5) % 4) * (dark ? 10 : 6) - (dark ? 12 : 8);
+          : ((col + row) % 2 === 0 ? (dark ? 8 : 6) : (dark ? -6 : -5));
       ctx.fillStyle = shade(color, tone);
       ctx.fillRect(x + shift + groutPx, y + groutPx, Math.max(2, pxW - groutPx * 2), Math.max(2, pxH - groutPx * 2));
-      if (dark) {
-        ctx.fillStyle = 'rgba(255,255,255,0.06)';
-        ctx.fillRect(x + shift + groutPx, y + groutPx, Math.max(2, pxW - groutPx * 2), Math.max(1, (pxH - groutPx * 2) * 0.18));
-      }
       if (visual.look === 'marmur' || visual.look === 'drewno') {
         ctx.strokeStyle = dark ? 'rgba(226,232,240,0.45)' : shade(color, visual.look === 'drewno' ? -22 : 18);
         ctx.lineWidth = 1;

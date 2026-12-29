@@ -1,7 +1,8 @@
 import { getLaborRate } from '@/data/prices/labor-rates';
 import { computeRoomAreas } from './geometry';
 import { getFinishProduct, quantityForFinish, resolveFloorMaterial, resolveWallMaterial } from './finish-catalog';
-import { getFixturePrice } from './fixture-prices';
+import { getFixturePrice, tierPrice } from './fixture-prices';
+import { estimateSupplies } from './supplies';
 import { isInstallationKind } from './placement';
 import { WALL_IDS, resolveWallSurface } from './walls';
 import type { FurnitureKind, PlacedItem, RoomDesign } from '@/types/room-designer';
@@ -84,7 +85,25 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
 
   for (const item of design.items) {
     if (!design.showInstallations && isInstallationKind(item.kind)) continue;
-    lines.push(itemCostLine(item, overrides));
+    lines.push(itemCostLine(item, design, overrides));
+  }
+
+  for (const supply of estimateSupplies(design)) {
+    const override = overrides[supply.id];
+    const unit = override ?? supply.unitPricePLN;
+    lines.push({
+      id: supply.id,
+      category: 'wykonczenie',
+      name: supply.name,
+      quantity: supply.quantity,
+      unit: supply.unit,
+      priceUnit: supply.unit === 'worek' ? 'zł/worek' : supply.unit === 'szt.' ? 'zł/szt.' : 'zł/opak.',
+      unitPricePLN: unit,
+      totalPLN: round2(supply.quantity * unit),
+      priceKind: override != null ? 'orientacyjna' : supply.priceKind,
+      editableKey: supply.id,
+      note: supply.note,
+    });
   }
 
   if (design.includeLabor) {
@@ -105,30 +124,36 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
   };
 }
 
-export function itemUnitPrice(item: PlacedItem, overrides: Readonly<Record<string, number>> | undefined): number {
+export function itemUnitPrice(
+  item: PlacedItem,
+  overrides: Readonly<Record<string, number>> | undefined,
+  design?: Pick<RoomDesign, 'fixtureTiers'>
+): number {
   if (overrides?.[item.id] != null) return overrides[item.id];
   if (overrides?.[`kind:${item.kind}`] != null) return overrides[`kind:${item.kind}`];
-  const ref = getFixturePrice(item.kind);
-  if (item.kind === 'kitchen-counter') return round2(ref.unitPricePLN * item.widthM);
-  return ref.unitPricePLN;
+  const tiered = tierPrice(item.kind, design?.fixtureTiers?.[item.kind]);
+  if (item.kind === 'kitchen-counter') return round2(tiered.price * item.widthM);
+  return tiered.price;
 }
 
-function itemCostLine(item: PlacedItem, overrides: Readonly<Record<string, number>>): CostLine {
+function itemCostLine(item: PlacedItem, design: RoomDesign, overrides: Readonly<Record<string, number>>): CostLine {
   const ref = getFixturePrice(item.kind);
-  const unit = itemUnitPrice(item, overrides);
+  const tiered = tierPrice(item.kind, design.fixtureTiers?.[item.kind]);
+  const unit = itemUnitPrice(item, overrides, design);
   const edited = overrides[item.id] != null || overrides[`kind:${item.kind}`] != null;
+  const owned = design.ownedItemIds?.includes(item.id) === true;
   return {
     id: item.id,
     category: isInstallationKind(item.kind) ? 'instalacje' : 'wyposazenie',
-    name: item.name,
+    name: owned ? `${item.name} · mam już` : item.name,
     quantity: 1,
     unit: 'szt.',
     priceUnit: 'zł/szt.',
     unitPricePLN: unit,
-    totalPLN: unit,
-    priceKind: edited ? 'orientacyjna' : ref.priceKind,
+    totalPLN: owned ? 0 : unit,
+    priceKind: edited || tiered.priceKind === 'orientacyjna' ? 'orientacyjna' : ref.priceKind,
     editableKey: item.id,
-    note: edited ? 'Cena poprawiona przez użytkownika' : ref.notePl,
+    note: owned ? 'Wyłączone z kosztu: mam już' : edited ? 'Cena poprawiona przez użytkownika' : tiered.note,
   };
 }
 

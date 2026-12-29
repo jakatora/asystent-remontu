@@ -27,7 +27,7 @@ export function RoomCostSummary({ design, onPress }: { design: RoomDesign; onPre
         Koszt pomieszczenia: {formatPln(cost.totalPLN)}
       </Txt>
       <Txt style={{ fontSize: 11, color: Colors.textMuted }}>
-        Cena orientacyjna · wykończenie {formatPln(finishes)} · wyposażenie {formatPln(cost.byCategory.wyposazenie)}
+        Cena orientacyjna · wykończenie {formatPln(finishes)} · wyposażenie {formatPln(cost.byCategory.wyposazenie)} · instalacje {formatPln(cost.byCategory.instalacje)}
         {cost.includeLabor ? ` · robocizna ${formatPln(cost.laborTotalPLN)}` : ''}
       </Txt>
     </TouchableOpacity>
@@ -97,7 +97,7 @@ export function RoomCostBreakdown({
             keyboardType="decimal-pad"
             placeholder={`Cena w ${line.priceUnit}`}
             placeholderTextColor={Colors.textMuted}
-            style={{ borderWidth: 1, borderColor: Colors.border, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 6, color: Colors.text, fontSize: 12, backgroundColor: Colors.background }}
+            style={{ borderWidth: 1, borderColor: Colors.border, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 6, color: Colors.text, fontSize: 12, backgroundColor: Colors.surface }}
           />
         </View>
       ))}

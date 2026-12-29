@@ -81,6 +81,8 @@ export type EditorAction =
   | { type: 'setWallMaterial'; materialId: string; wall?: WallId }
   | { type: 'setPriceOverride'; key: string; pricePLN: number }
   | { type: 'setIncludeLabor'; enabled: boolean }
+  | { type: 'toggleItemOwned'; id: string }
+  | { type: 'setFixtureTier'; kind: FurnitureKind; tier: 'budget' | 'standard' | 'premium' }
   | { type: 'applyStyle'; stylePreset: StylePresetId }
   | { type: 'undo' }
   | { type: 'redo' }
@@ -380,6 +382,19 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
 
     case 'setIncludeLabor':
       return commit(state, touch(design, { includeLabor: action.enabled }));
+
+    case 'toggleItemOwned': {
+      const owned = new Set(design.ownedItemIds ?? []);
+      if (owned.has(action.id)) owned.delete(action.id);
+      else owned.add(action.id);
+      return commit(state, touch(design, { ownedItemIds: [...owned] }));
+    }
+
+    case 'setFixtureTier':
+      return commit(
+        state,
+        touch(design, { fixtureTiers: { ...(design.fixtureTiers ?? {}), [action.kind]: action.tier } })
+      );
 
     case 'applyStyle': {
       const style = getStylePreset(action.stylePreset);

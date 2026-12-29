@@ -83,6 +83,17 @@ function parseMaterialOverrides(raw: unknown): RoomDesign['wallMaterialOverrides
   return Object.keys(next).length > 0 ? next : undefined;
 }
 
+function parseFixtureTiers(raw: unknown): RoomDesign['fixtureTiers'] {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const next: Partial<Record<FurnitureKind, 'budget' | 'standard' | 'premium'>> = {};
+  for (const [kind, value] of Object.entries(raw as Record<string, unknown>)) {
+    if (value === 'budget' || value === 'standard' || value === 'premium') {
+      next[kind as FurnitureKind] = value;
+    }
+  }
+  return Object.keys(next).length > 0 ? next : undefined;
+}
+
 function parsePriceOverrides(raw: unknown): RoomDesign['priceOverrides'] {
   if (!raw || typeof raw !== 'object') return undefined;
   const next: Record<string, number> = {};
@@ -188,6 +199,8 @@ export function parseDesign(raw: string): RoomDesign | null {
       wallMaterialOverrides: parseMaterialOverrides(data.wallMaterialOverrides),
       priceOverrides: parsePriceOverrides(data.priceOverrides),
       includeLabor: data.includeLabor === true,
+      ownedItemIds: Array.isArray(data.ownedItemIds) ? data.ownedItemIds.filter((id): id is string => typeof id === 'string') : undefined,
+      fixtureTiers: parseFixtureTiers(data.fixtureTiers),
       stylePreset,
       gridM: asNumber(data.gridM, DEFAULT_GRID_M),
       snapEnabled: data.snapEnabled !== false,

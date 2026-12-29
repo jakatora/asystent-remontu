@@ -1,5 +1,6 @@
 import type { FloorFinish, RoomDesign, WallFinish, WallId } from '@/types/room-designer';
 import type { ShopPrice } from '@/types/domain';
+import { EXTRA_FINISH_CATALOG } from './finish-catalog-extra';
 
 export type FinishCategory = 'plytki-podlogowe' | 'plytki-scienne' | 'podlogi' | 'farby' | 'panele-scienne';
 export type FinishSurface = 'mat' | 'polysk' | 'struktura';
@@ -49,7 +50,7 @@ function leroySearch(query: string): ShopPrice {
   };
 }
 
-export const FINISH_CATALOG: readonly FinishProduct[] = [
+const BASE_FINISH_CATALOG: readonly FinishProduct[] = [
   {
     id: 'maldo-anthracite-60',
     namePl: 'Gres Maldo 60×60 antracyt mat',
@@ -537,6 +538,8 @@ export const FINISH_CATALOG: readonly FinishProduct[] = [
   },
 ];
 
+export const FINISH_CATALOG: readonly FinishProduct[] = [...BASE_FINISH_CATALOG, ...EXTRA_FINISH_CATALOG];
+
 const BY_ID = new Map(FINISH_CATALOG.map((item) => [item.id, item]));
 
 export function getFinishProduct(id: string | undefined): FinishProduct | undefined {
@@ -573,6 +576,28 @@ export function filterFinishCatalog(filter: FinishFilter = {}): FinishProduct[] 
     const hay = `${item.namePl} ${item.formatLabel} ${item.look} ${item.colorFamily}`.toLowerCase();
     return hay.includes(query);
   });
+}
+
+export function interleaveByColor(items: readonly FinishProduct[]): FinishProduct[] {
+  const buckets = new Map<ColorFamily, FinishProduct[]>();
+  for (const item of items) {
+    const list = buckets.get(item.colorFamily) ?? [];
+    list.push(item);
+    buckets.set(item.colorFamily, list);
+  }
+  const order: ColorFamily[] = ['jasny', 'bez', 'szary', 'ciemny', 'kolor'];
+  const result: FinishProduct[] = [];
+  let added = true;
+  while (added) {
+    added = false;
+    for (const family of order) {
+      const next = buckets.get(family)?.shift();
+      if (!next) continue;
+      result.push(next);
+      added = true;
+    }
+  }
+  return result;
 }
 
 export interface FinishQuantity {

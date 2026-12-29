@@ -127,6 +127,9 @@ export interface RoomDesign {
   /** User-edited unit prices in PLN, keyed by material id, item id, or `kind:<kind>`. */
   readonly priceOverrides?: Readonly<Record<string, number>>;
   readonly includeLabor?: boolean;
+  /** Item ids marked "Mam już" and left out of the room cost. */
+  readonly ownedItemIds?: readonly string[];
+  readonly fixtureTiers?: Readonly<Partial<Record<FurnitureKind, 'budget' | 'standard' | 'premium'>>>;
   readonly stylePreset: StylePresetId;
   readonly gridM: number;
   readonly snapEnabled: boolean;

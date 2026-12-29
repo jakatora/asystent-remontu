@@ -56,6 +56,35 @@ export const FIXTURE_PRICES: readonly FixturePriceRef[] = [
 
 const BY_KIND = new Map(FIXTURE_PRICES.map((item) => [item.kind, item]));
 
+export type FixtureTier = 'budget' | 'standard' | 'premium';
+
+const TIER_KINDS: readonly FurnitureKind[] = ['bathtub', 'shower', 'toilet', 'washbasin', 'kitchen-counter'];
+
+/** Budget and premium are orientacyjna. Standard keeps the reference price above. */
+const TIER_PRICES: Partial<Record<FurnitureKind, Record<FixtureTier, number>>> = {
+  bathtub: { budget: 438, standard: 548, premium: 1298 },
+  shower: { budget: 599, standard: 899, premium: 1499 },
+  toilet: { budget: 268, standard: 268, premium: 778 },
+  washbasin: { budget: 118, standard: 158, premium: 378 },
+  'kitchen-counter': { budget: 590, standard: 890, premium: 1490 },
+};
+
+export function fixtureSupportsTier(kind: FurnitureKind): boolean {
+  return TIER_KINDS.includes(kind);
+}
+
+export function tierPrice(kind: FurnitureKind, tier: FixtureTier | undefined): { price: number; priceKind: 'zweryfikowana' | 'orientacyjna'; note: string } {
+  const ref = getFixturePrice(kind);
+  if (!tier || tier === 'standard' || !TIER_PRICES[kind]) {
+    return { price: ref.unitPricePLN, priceKind: ref.priceKind, note: ref.notePl };
+  }
+  return {
+    price: TIER_PRICES[kind]![tier],
+    priceKind: 'orientacyjna',
+    note: `Cena orientacyjna, poziom ${tier === 'budget' ? 'budżetowy' : 'premium'}. Można poprawić.`,
+  };
+}
+
 export function getFixturePrice(kind: FurnitureKind): FixturePriceRef {
   return (
     BY_KIND.get(kind) ?? {

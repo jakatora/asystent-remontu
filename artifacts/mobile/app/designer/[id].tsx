@@ -34,6 +34,8 @@ import { FinishCatalogPanel } from '@/components/room-designer/FinishCatalogPane
 import { RoomCostBreakdown, RoomCostSummary } from '@/components/room-designer/RoomCostPanel';
 import { shoppingRepo } from '@/db/repositories/shopping.repo';
 import { getFinishProduct, quantityForFinish } from '@/features/room-designer/finish-catalog';
+import { estimateSupplies } from '@/features/room-designer/supplies';
+import { fixtureSupportsTier } from '@/features/room-designer/fixture-prices';
 import { formatPln, formatPlNumber, itemUnitPrice } from '@/features/room-designer/room-cost';
 import { getFixturePrice } from '@/features/room-designer/fixture-prices';
 import { nowISO } from '@/shared/lib/date';
@@ -214,7 +216,7 @@ export default function DesignerEditorScreen() {
         name: item.name,
         quantity: item.quantity,
         unit: item.unit,
-        estimatedPrice: qty?.totalPLN ?? 0,
+        estimatedPrice: qty?.totalPLN ?? estimateSupplies(design).find((supply) => supply.id === item.materialId)?.totalPLN ?? 0,
         purchased: false,
         owned: false,
         itemType: 'material',
@@ -420,17 +422,34 @@ export default function DesignerEditorScreen() {
       {selected && (
         <View style={{ marginHorizontal: 12, marginBottom: 6, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Txt style={{ fontSize: 12, color: Colors.text, flex: 1 }}>
-            {selected.name}: {formatPln(itemUnitPrice(selected, design.priceOverrides))}/szt. · {design.priceOverrides?.[selected.id] != null || getFixturePrice(selected.kind).priceKind === 'orientacyjna' ? 'cena orientacyjna' : 'cena z karty sklepu'}
+            {selected.name}: {formatPln(itemUnitPrice(selected, design.priceOverrides, design))}/szt. · {design.ownedItemIds?.includes(selected.id) ? 'mam już' : design.priceOverrides?.[selected.id] != null || getFixturePrice(selected.kind).priceKind === 'orientacyjna' ? 'cena orientacyjna' : 'cena z karty sklepu'}
           </Txt>
           <TextInput
-            defaultValue={itemUnitPrice(selected, design.priceOverrides).toFixed(2).replace('.', ',')}
+            defaultValue={itemUnitPrice(selected, design.priceOverrides, design).toFixed(2).replace('.', ',')}
             keyboardType="decimal-pad"
             onEndEditing={(event) => {
               const parsed = Number(event.nativeEvent.text.replace(',', '.'));
               if (Number.isFinite(parsed)) dispatch({ type: 'setPriceOverride', key: selected.id, pricePLN: parsed });
             }}
-            style={{ width: 88, borderWidth: 1, borderColor: Colors.border, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, color: Colors.text }}
+            style={{ width: 88, borderWidth: 1, borderColor: Colors.border, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, color: Colors.text, backgroundColor: Colors.surface }}
           />
+          <TouchableOpacity onPress={() => dispatch({ type: 'toggleItemOwned', id: selected.id })} style={{ borderWidth: 1, borderColor: Colors.border, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, backgroundColor: design.ownedItemIds?.includes(selected.id) ? Colors.primaryBg : Colors.surface }}>
+            <Txt style={{ fontSize: 11, color: Colors.text }}>Mam już</Txt>
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {selected && fixtureSupportsTier(selected.kind) && (
+        <View style={{ marginHorizontal: 12, marginBottom: 6, flexDirection: 'row', gap: 6 }}>
+          {(['budget', 'standard', 'premium'] as const).map((tier) => (
+            <TouchableOpacity
+              key={tier}
+              onPress={() => dispatch({ type: 'setFixtureTier', kind: selected.kind, tier })}
+              style={{ borderWidth: 1, borderColor: (design.fixtureTiers?.[selected.kind] ?? 'standard') === tier ? Colors.primary : Colors.border, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: Colors.surface }}
+            >
+              <Txt style={{ fontSize: 11, color: Colors.text }}>{tier === 'budget' ? 'Budżet' : tier === 'premium' ? 'Premium' : 'Standard'}</Txt>
+            </TouchableOpacity>
+          ))}
         </View>
       )}
 
@@ -440,6 +459,20 @@ export default function DesignerEditorScreen() {
           <DockButton icon="layers" label={t('designer.toolbar.finish')} active={panel === 'finish'} onPress={() => setPanel(panel === 'finish' ? 'none' : 'finish')} />
           <DockButton icon="maximize-2" label={t('designer.toolbar.summary')} active={panel === 'summary'} onPress={() => setPanel(panel === 'summary' ? 'none' : 'summary')} />
         </View>
+        {compact && (
+          <View style={{ flexDirection: 'row', gap: 6 }}>
+            <UtilityChip compact icon="save" label="Zapisz" active={false} onPress={() => { void persist(); }} />
+            <UtilityChip compact icon="copy" label="Wariant" active={false} onPress={() => {
+              persist()
+                .then(() => duplicateVariant(design.id))
+                .then((variant) => {
+                  if (!variant) return;
+                  router.push({ pathname: '/designer/compare', params: { a: design.id, b: variant.id } });
+                })
+                .catch(() => undefined);
+            }} />
+          </View>
+        )}
         <ScrollView horizontal={compact} showsHorizontalScrollIndicator={false} contentContainerStyle={{ flexDirection: 'row', flexWrap: compact ? 'nowrap' : 'wrap', gap: 6 }}>
           <UtilityChip compact={compact} icon="crosshair" label={t('designer.toolbar.snap')} active={design.snapEnabled} onPress={() => dispatch({ type: 'setSnap', enabled: !design.snapEnabled })} />
           <UtilityChip

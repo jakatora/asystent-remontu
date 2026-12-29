@@ -6,6 +6,7 @@ import { SHOP_DISPLAY_NAMES } from '@/types/domain';
 import {
   filterFinishCatalog,
   getFinishProduct,
+  interleaveByColor,
   quantityForFinish,
   type ColorFamily,
   type FinishCategory,
@@ -63,20 +64,23 @@ export function FinishCatalogPanel({
   const [format, setFormat] = useState('wszystkie');
   const [maxPrice, setMaxPrice] = useState<number | undefined>(undefined);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(
     target === 'floor' ? design.floorMaterialId ?? null : design.wallMaterialId ?? null
   );
   useEffect(() => {
     setSelectedId(target === 'floor' ? design.floorMaterialId ?? null : design.wallMaterialId ?? null);
-    setCategory('wszystkie');
-    setFormat('wszystkie');
   }, [target, design.floorMaterialId, design.wallMaterialId]);
+
+  useEffect(() => {
+    setExpanded(false);
+  }, [target, query, category, colorFamily, surface, format, maxPrice]);
 
   const formats = useMemo(
     () => ['wszystkie', ...Array.from(new Set(filterFinishCatalog({ appliesTo: target }).map((item) => item.formatLabel)))],
     [target]
   );
-  const items = filterFinishCatalog({
+  const items = interleaveByColor(filterFinishCatalog({
     query,
     category,
     colorFamily,
@@ -84,7 +88,9 @@ export function FinishCatalogPanel({
     format,
     maxPricePerM2: maxPrice,
     appliesTo: target,
-  });
+  }));
+  const previewCount = compact ? 4 : 6;
+  const visibleItems = expanded ? items : items.slice(0, previewCount);
   const selected = getFinishProduct(selectedId ?? undefined);
   const areas = computeRoomAreas(design);
   const area = target === 'floor' ? areas.floorM2 : areas.netWallM2;
@@ -95,7 +101,15 @@ export function FinishCatalogPanel({
     (surface !== 'wszystkie' ? 1 : 0) +
     (format !== 'wszystkie' ? 1 : 0) +
     (maxPrice != null ? 1 : 0);
-  const showFilters = !compact || filtersOpen;
+  const showFilters = filtersOpen;
+  const clearFilters = () => {
+    setQuery('');
+    setCategory('wszystkie');
+    setColorFamily('wszystkie');
+    setSurface('wszystkie');
+    setFormat('wszystkie');
+    setMaxPrice(undefined);
+  };
 
   return (
     <View style={{ gap: 8 }}>
@@ -105,12 +119,11 @@ export function FinishCatalogPanel({
           onChangeText={setQuery}
           placeholder="Szukaj materiału"
           placeholderTextColor={Colors.textMuted}
-          style={{ flex: 1, borderWidth: 1, borderColor: Colors.border, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 8, color: Colors.text, backgroundColor: Colors.background }}
+          style={{ flex: 1, borderWidth: 1, borderColor: Colors.border, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 8, color: Colors.text, backgroundColor: Colors.surface }}
         />
-        {compact && (
-          <TouchableOpacity
+        <TouchableOpacity
             onPress={() => setFiltersOpen((value) => !value)}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: filtersOpen || activeFilters > 0 ? Colors.primary : Colors.border, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 8, backgroundColor: Colors.background }}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: filtersOpen || activeFilters > 0 ? Colors.primary : Colors.border, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 8, backgroundColor: Colors.surface }}
           >
             <Txt w="semibold" style={{ fontSize: 12, color: Colors.text }}>Filtry</Txt>
             {activeFilters > 0 && (
@@ -119,7 +132,6 @@ export function FinishCatalogPanel({
               </View>
             )}
           </TouchableOpacity>
-        )}
       </View>
       {showFilters && (
         <View style={{ gap: 8 }}>
@@ -150,27 +162,42 @@ export function FinishCatalogPanel({
           </FilterGroup>
         </View>
       )}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-        {items.map((item) => (
-          <TouchableOpacity
-            key={item.id}
-            onPress={() => {
-              setSelectedId(item.id);
-              onPick(item);
-            }}
-            style={{ width: 132, borderRadius: 12, borderWidth: 1, borderColor: selectedId === item.id ? Colors.primary : Colors.border, backgroundColor: Colors.background, padding: 8 }}
-          >
-            <View style={{ height: 42, borderRadius: 8, backgroundColor: item.color, marginBottom: 6, borderWidth: 1, borderColor: Colors.border }} />
-            <Txt w="semibold" style={{ fontSize: 11, color: Colors.text }} numberOfLines={2}>{item.namePl}</Txt>
-            <Txt style={{ fontSize: 10, color: Colors.textMuted }}>{item.formatLabel} · {surfaceLabel(item.surface)}</Txt>
-            <Txt style={{ fontSize: 11, color: Colors.text }}>
-              {item.pricePerM2 != null ? `${formatPln(item.pricePerM2)}/m²` : 'Sprawdź cenę'}
-            </Txt>
+      <Txt style={{ fontSize: 12, color: Colors.textSecondary }}>Znaleziono {items.length}</Txt>
+      {items.length === 0 ? (
+        <View style={{ gap: 8, paddingVertical: 8 }}>
+          <Txt style={{ fontSize: 13, color: Colors.text }}>Brak materiałów dla tych filtrów.</Txt>
+          <TouchableOpacity onPress={clearFilters} style={{ alignSelf: 'flex-start', backgroundColor: Colors.primary, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6 }}>
+            <Txt w="semibold" style={{ fontSize: 12, color: '#fff' }}>Wyczyść filtry</Txt>
           </TouchableOpacity>
-        ))}
-      </ScrollView>
+        </View>
+      ) : (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {visibleItems.map((item) => (
+            <TouchableOpacity
+              key={item.id}
+              onPress={() => {
+                setSelectedId(item.id);
+                onPick(item);
+              }}
+              style={{ width: compact ? '47%' : '31%', borderRadius: 12, borderWidth: 1, borderColor: selectedId === item.id ? Colors.primary : Colors.border, backgroundColor: Colors.surface, padding: 8 }}
+            >
+              <PatternThumb product={item} />
+              <Txt w="semibold" style={{ fontSize: 11, color: Colors.text }} numberOfLines={2}>{item.namePl}</Txt>
+              <Txt style={{ fontSize: 10, color: Colors.textMuted }}>{item.formatLabel} · {surfaceLabel(item.surface)}</Txt>
+              <Txt style={{ fontSize: 11, color: Colors.text }}>
+                {item.pricePerM2 != null ? `${formatPln(item.pricePerM2)}/m²` : 'Sprawdź cenę'}
+              </Txt>
+            </TouchableOpacity>
+          ))}
+        </View>
+      )}
+      {items.length > previewCount && (
+        <TouchableOpacity onPress={() => setExpanded((value) => !value)}>
+          <Txt style={{ fontSize: 12, color: Colors.primary }}>{expanded ? 'Zwiń listę' : `Zobacz wszystkie (${items.length})`}</Txt>
+        </TouchableOpacity>
+      )}
       {selected && qty && (
-        <View style={{ borderWidth: 1, borderColor: Colors.border, borderRadius: 12, padding: 10, gap: 6, backgroundColor: Colors.background }}>
+        <View style={{ borderWidth: 1, borderColor: Colors.border, borderRadius: 12, padding: 10, gap: 6, backgroundColor: Colors.surface }}>
           <Txt w="semibold" style={{ fontSize: 13, color: Colors.text }}>{selected.namePl}</Txt>
           <Txt style={{ fontSize: 12, color: Colors.textSecondary }}>
             {selected.formatLabel} · {lookLabel(selected.look)} · {surfaceLabel(selected.surface)} · {target === 'floor' ? 'podłoga' : accentWall === 'all' ? 'ściany' : 'wybrana ściana'}
@@ -216,6 +243,30 @@ function FilterGroup({ label, children }: { label: string; children: React.React
   );
 }
 
+function PatternThumb({ product }: { product: FinishProduct }) {
+  const cells = product.look === 'drewno' ? 4 : product.look === 'cegielka' ? 3 : 2;
+  return (
+    <View style={{ height: 46, borderRadius: 8, backgroundColor: product.color, marginBottom: 6, borderWidth: 1, borderColor: Colors.border, overflow: 'hidden', padding: 3, gap: 2 }}>
+      {Array.from({ length: cells }).map((_, row) => (
+        <View key={row} style={{ flex: 1, flexDirection: product.look === 'drewno' ? 'column' : 'row', gap: 2 }}>
+          {Array.from({ length: product.look === 'drewno' ? 1 : cells }).map((__, col) => (
+            <View
+              key={col}
+              style={{
+                flex: 1,
+                backgroundColor: product.color,
+                borderWidth: 1,
+                borderColor: product.look === 'marmur' ? 'rgba(100,116,139,0.45)' : 'rgba(15,23,42,0.28)',
+                opacity: (row + col) % 2 === 0 ? 1 : 0.82,
+              }}
+            />
+          ))}
+        </View>
+      ))}
+    </View>
+  );
+}
+
 function lookLabel(look: FinishProduct['look']): string {
   if (look === 'marmur') return 'efekt marmuru';
   if (look === 'beton') return 'efekt betonu';
@@ -236,7 +287,7 @@ function Chip({ label, active, onPress }: { label: string; active: boolean; onPr
   return (
     <TouchableOpacity
       onPress={onPress}
-      style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, backgroundColor: active ? Colors.primary : Colors.background, borderWidth: 1, borderColor: active ? Colors.primary : Colors.border }}
+      style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, backgroundColor: active ? Colors.primary : Colors.surface, borderWidth: 1, borderColor: active ? Colors.primary : Colors.border }}
     >
       <Txt style={{ fontSize: 11, color: active ? '#fff' : Colors.text }}>{label}</Txt>
     </TouchableOpacity>
