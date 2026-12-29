@@ -47,3 +47,6 @@ export { compareDesign, findVariantSiblings } from './variants';
 export { wallItemsBlockingOpenings, wallItemOverlapsOpening } from './openings-audit';
 export { itemOutOfBounds, clearanceOutOfBounds } from './geometry';
 export { duplicateAsVariant } from './factory';
+export { FINISH_CATALOG, filterFinishCatalog, getFinishProduct, quantityForFinish } from './finish-catalog';
+export { estimateRoomCost, formatPln } from './room-cost';
+export { getFixturePrice } from './fixture-prices';

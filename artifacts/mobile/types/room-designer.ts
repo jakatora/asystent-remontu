@@ -120,6 +120,13 @@ export interface RoomDesign {
   readonly lightingMood: LightingMood;
   readonly floorFinish: FloorFinish;
   readonly floorColor: string;
+  /** Purchasable finish from the designer catalog. Missing on older saved designs. */
+  readonly floorMaterialId?: string;
+  readonly wallMaterialId?: string;
+  readonly wallMaterialOverrides?: Partial<Record<WallId, string>>;
+  /** User-edited unit prices in PLN, keyed by material id, item id, or `kind:<kind>`. */
+  readonly priceOverrides?: Readonly<Record<string, number>>;
+  readonly includeLabor?: boolean;
   readonly stylePreset: StylePresetId;
   readonly gridM: number;
   readonly snapEnabled: boolean;

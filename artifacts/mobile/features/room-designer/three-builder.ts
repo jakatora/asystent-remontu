@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { cameraForPreset, wallsHiddenForCamera } from './camera';
 import { createFloorTexture, createWallTexture, floorRoughness } from './textures';
 import { resolveWallSurface } from './walls';
+import { resolveFloorMaterial, resolveWallMaterial } from './finish-catalog';
 import {
   isCeilingKind,
   isInstallationKind,
@@ -446,9 +447,10 @@ function addWall(group: THREE.Group, design: RoomDesign, wall: WallId, hidden: r
   const visible = !hidden.includes(wall);
   const h = design.heightM;
   const surface = resolveWallSurface(design, wall);
-  const wallMap = createWallTexture(surface.finish, surface.color);
+  const wallProduct = resolveWallMaterial(design, wall);
+  const wallMap = createWallTexture(surface.finish, surface.color, wallProduct);
   const wallMat = mat(surface.color, {
-    roughness: surface.finish === 'tiles' ? 0.35 : surface.finish === 'slats' ? 0.55 : 0.82,
+    roughness: wallProduct?.surface === 'polysk' ? 0.12 : surface.finish === 'tiles' ? 0.35 : surface.finish === 'slats' ? 0.55 : 0.82,
   });
   if (wallMap) wallMat.map = wallMap;
 
@@ -549,11 +551,12 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
   const group = new THREE.Group();
   group.name = 'room-root';
 
-  const floorMap = createFloorTexture(design.floorFinish, design.floorColor, design.lengthM, design.widthM);
+  const floorProduct = resolveFloorMaterial(design);
+  const floorMap = createFloorTexture(design.floorFinish, design.floorColor, design.lengthM, design.widthM, floorProduct);
   const floor = new THREE.Mesh(
     new THREE.BoxGeometry(design.lengthM, 0.04, design.widthM),
     (() => {
-      const floorMat = mat(design.floorColor, { roughness: floorRoughness(design.floorFinish) });
+      const floorMat = mat(design.floorColor, { roughness: floorRoughness(design.floorFinish, floorProduct?.surface) });
       if (floorMap) floorMat.map = floorMap;
       return floorMat;
     })()

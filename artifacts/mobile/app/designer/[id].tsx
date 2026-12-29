@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Platform, ScrollView, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { Alert, Platform, ScrollView, TextInput, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { useRoomDesigner } from '@/context/RoomDesignerContext';
@@ -30,6 +30,12 @@ import { LIGHTING_MOODS, WALL_IDS, WALL_LABELS_PL, resolveWallSurface } from '@/
 import { clearanceGuides, formatClearanceGuide } from '@/features/room-designer/clearance';
 import { downloadDataUrl, snapshotFileName } from '@/features/room-designer/snapshot';
 import { buildMaterialSuggestions } from '@/features/room-designer/materials-bridge';
+import { FinishCatalogPanel } from '@/components/room-designer/FinishCatalogPanel';
+import { RoomCostBreakdown, RoomCostSummary } from '@/components/room-designer/RoomCostPanel';
+import { shoppingRepo } from '@/db/repositories/shopping.repo';
+import { getFinishProduct, quantityForFinish } from '@/features/room-designer/finish-catalog';
+import { formatPln, itemUnitPrice } from '@/features/room-designer/room-cost';
+import { getFixturePrice } from '@/features/room-designer/fixture-prices';
 import { nowISO } from '@/shared/lib/date';
 import type { CameraPresetId, FurnitureKind, LightingMood, RoomDesign, ViewMode, WallId } from '@/types/room-designer';
 import type { TranslationKey } from '@/constants/translations';
@@ -40,7 +46,7 @@ export default function DesignerEditorScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useLanguage();
   const { getDesign, saveDesign, duplicateVariant, designs } = useRoomDesigner();
-  const { addShoppingItem, addPhoto } = useApp();
+  const { addPhoto } = useApp();
   const { width } = useWindowDimensions();
   const wide = width >= 900;
   const compact = width < 760;
@@ -50,6 +56,7 @@ export default function DesignerEditorScreen() {
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const [missing, setMissing] = useState(false);
   const [accentWall, setAccentWall] = useState<WallId | 'all'>('all');
+  const [finishTarget, setFinishTarget] = useState<'floor' | 'wall'>('floor');
   const [snapshotNote, setSnapshotNote] = useState<string | null>(null);
   const captureRef = useRef<(() => Promise<string | null> | string | null) | null>(null);
 
@@ -184,19 +191,29 @@ export default function DesignerEditorScreen() {
   };
 
   const addToShopping = async () => {
-    if (!design.projectId) {
+    if (!design.projectId || !areas) {
       Alert.alert(t('designer.summary.title'), t('designer.summary.needProject'));
       return;
     }
     const suggestions = buildMaterialSuggestions(design).filter((item) => item.materialId !== 'designer-floor-area' && item.materialId !== 'designer-wall-area');
     for (const item of suggestions) {
-      await addShoppingItem({
+      const product = item.materialId.startsWith('designer-finish-')
+        ? getFinishProduct(item.materialId.replace('designer-finish-', ''))
+        : undefined;
+      const qty = product
+        ? quantityForFinish(
+            product,
+            product.appliesTo === 'floor' ? areas.floorM2 : areas.netWallM2,
+            design.priceOverrides?.[product.id]
+          )
+        : null;
+      await shoppingRepo.upsertByMaterialId({
         projectId: design.projectId,
         materialId: item.materialId,
         name: item.name,
         quantity: item.quantity,
         unit: item.unit,
-        estimatedPrice: 0,
+        estimatedPrice: qty?.totalPLN ?? 0,
         purchased: false,
         owned: false,
         itemType: 'material',
@@ -205,6 +222,32 @@ export default function DesignerEditorScreen() {
         createdAt: nowISO(),
       });
     }
+    Alert.alert(t('designer.summary.title'), t('designer.summary.added'));
+  };
+
+  const addFinishToShopping = async (materialId: string) => {
+    if (!design.projectId || !areas) {
+      Alert.alert(t('designer.summary.title'), t('designer.summary.needProject'));
+      return;
+    }
+    const product = getFinishProduct(materialId);
+    if (!product) return;
+    const area = finishTarget === 'floor' ? areas.floorM2 : areas.netWallM2;
+    const qty = quantityForFinish(product, area, design.priceOverrides?.[product.id]);
+    await shoppingRepo.upsertByMaterialId({
+      projectId: design.projectId,
+      materialId: `designer-finish-${product.id}`,
+      name: product.namePl,
+      quantity: qty.liters ?? qty.packages,
+      unit: qty.liters != null ? 'l' : 'opak.',
+      estimatedPrice: qty.totalPLN ?? 0,
+      purchased: false,
+      owned: false,
+      itemType: 'material',
+      tier: 'standard',
+      notes: `${product.notesPl} ${product.sourceUrl}`,
+      createdAt: nowISO(),
+    });
     Alert.alert(t('designer.summary.title'), t('designer.summary.added'));
   };
 
@@ -347,6 +390,8 @@ export default function DesignerEditorScreen() {
         </View>
       )}
 
+      <RoomCostSummary design={design} />
+
       {snapshotNote && (
         <View style={{ marginHorizontal: 12, marginBottom: 6, backgroundColor: Colors.successBg, borderRadius: 10, padding: 8 }}>
           <Txt style={{ fontSize: 12, color: Colors.success }}>{snapshotNote}</Txt>
@@ -367,6 +412,23 @@ export default function DesignerEditorScreen() {
           <Tool label={t('designer.toolbar.duplicate')} onPress={() => dispatch({ type: 'duplicateItem', id: selected.id })} />
           <Tool label={t('designer.toolbar.remove')} onPress={() => dispatch({ type: 'removeItem', id: selected.id })} danger />
         </ScrollView>
+      )}
+
+      {selected && (
+        <View style={{ marginHorizontal: 12, marginBottom: 6, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Txt style={{ fontSize: 12, color: Colors.text, flex: 1 }}>
+            {selected.name}: {formatPln(itemUnitPrice(selected, design.priceOverrides))} · {design.priceOverrides?.[selected.id] != null || getFixturePrice(selected.kind).priceKind === 'orientacyjna' ? 'cena orientacyjna' : 'cena z karty sklepu'}
+          </Txt>
+          <TextInput
+            defaultValue={String(itemUnitPrice(selected, design.priceOverrides))}
+            keyboardType="decimal-pad"
+            onEndEditing={(event) => {
+              const parsed = Number(event.nativeEvent.text.replace(',', '.'));
+              if (Number.isFinite(parsed)) dispatch({ type: 'setPriceOverride', key: selected.id, pricePLN: parsed });
+            }}
+            style={{ width: 88, borderWidth: 1, borderColor: Colors.border, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, color: Colors.text }}
+          />
+        </View>
       )}
 
       <View style={{ paddingHorizontal: 10, paddingBottom: 8, gap: 6 }}>
@@ -428,7 +490,7 @@ export default function DesignerEditorScreen() {
       )}
 
       {panel !== 'none' && (
-        <View style={{ maxHeight: 280, borderTopWidth: 1, borderTopColor: Colors.border, backgroundColor: Colors.surface }}>
+        <View style={{ maxHeight: panel === 'finish' || panel === 'summary' ? 420 : 280, borderTopWidth: 1, borderTopColor: Colors.border, backgroundColor: Colors.surface }}>
           {panel === 'catalog' && (
             <ScrollView horizontal contentContainerStyle={{ padding: 12, gap: 8 }}>
               {catalogForRoom(design.roomType).map((item) => (
@@ -441,6 +503,10 @@ export default function DesignerEditorScreen() {
                   <View style={{ height: 36, borderRadius: 8, backgroundColor: item.color, marginBottom: 8, borderWidth: 1, borderColor: Colors.border }} />
                   <Txt w="semibold" style={{ fontSize: 12, color: Colors.text }} numberOfLines={2}>{item.namePl}</Txt>
                   <Txt style={{ fontSize: 10, color: Colors.textMuted }}>{item.widthM}×{item.depthM} m</Txt>
+                  <Txt style={{ fontSize: 10, color: Colors.text }}>
+                    {formatPln(getFixturePrice(item.kind).unitPricePLN)}
+                    {getFixturePrice(item.kind).priceKind === 'orientacyjna' ? ' · orient.' : ''}
+                  </Txt>
                 </TouchableOpacity>
               ))}
             </ScrollView>
@@ -453,6 +519,23 @@ export default function DesignerEditorScreen() {
                   <Chip key={style.id} label={style.labelPl} active={design.stylePreset === style.id} onPress={() => dispatch({ type: 'applyStyle', stylePreset: style.id })} />
                 ))}
               </View>
+              <Txt w="semibold" style={{ fontSize: 13, color: Colors.text }}>Katalog materiałów do kupienia</Txt>
+              <View style={{ flexDirection: 'row', gap: 6 }}>
+                <Chip label="Podłoga" active={finishTarget === 'floor'} onPress={() => setFinishTarget('floor')} />
+                <Chip label="Ściany" active={finishTarget === 'wall'} onPress={() => setFinishTarget('wall')} />
+              </View>
+              <FinishCatalogPanel
+                design={design}
+                target={finishTarget}
+                accentWall={accentWall}
+                onPick={(product) => {
+                  if (finishTarget === 'floor') dispatch({ type: 'setFloorMaterial', materialId: product.id });
+                  else dispatch({ type: 'setWallMaterial', materialId: product.id, wall: accentWall === 'all' ? undefined : accentWall });
+                }}
+                onAddShopping={(product) => {
+                  void addFinishToShopping(product.id);
+                }}
+              />
               <Txt w="semibold" style={{ fontSize: 13, color: Colors.text }}>{t('designer.finish.walls')}</Txt>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                 <Chip label={t('designer.finish.allWalls')} active={accentWall === 'all'} onPress={() => setAccentWall('all')} />
@@ -558,6 +641,11 @@ export default function DesignerEditorScreen() {
               <SummaryRow label={t('designer.summary.perimeter')} value={`${areas.perimeterM} mb`} />
               <SummaryRow label={t('designer.summary.openings')} value={`${areas.openingM2} m²`} />
               <SummaryRow label={t('designer.summary.installations')} value={installationSummary} />
+              <RoomCostBreakdown
+                design={design}
+                onToggleLabor={() => dispatch({ type: 'setIncludeLabor', enabled: !design.includeLabor })}
+                onEditPrice={(key, pricePLN) => dispatch({ type: 'setPriceOverride', key, pricePLN })}
+              />
               {buildMaterialSuggestions(design).slice(2).map((item) => (
                 <SummaryRow key={item.materialId} label={item.name} value={`${item.quantity} ${item.unit}`} />
               ))}

@@ -1,5 +1,6 @@
 import { computeRoomAreas, round1 } from './geometry';
 import { countInstallations } from './placement';
+import { quantityForFinish, resolveFloorMaterial, resolveWallMaterial } from './finish-catalog';
 import type { MaterialSuggestion, RoomDesign } from '@/types/room-designer';
 
 const PAINT_COVERAGE_M2_PER_L = 10;
@@ -34,7 +35,17 @@ export function buildMaterialSuggestions(design: RoomDesign): MaterialSuggestion
     },
   ];
 
-  if (design.wallFinish === 'paint' || design.wallFinish === 'wallpaper') {
+  const wallProduct = resolveWallMaterial(design);
+  if (wallProduct) {
+    const qty = quantityForFinish(wallProduct, areas.netWallM2, design.priceOverrides?.[wallProduct.id]);
+    suggestions.push({
+      materialId: `designer-finish-${wallProduct.id}`,
+      name: wallProduct.namePl,
+      quantity: qty.liters ?? qty.packages,
+      unit: qty.liters != null ? 'l' : 'opak.',
+      notes: `${wallProduct.notesPl} Ilość z zapasem ${qty.withWasteM2} m².`,
+    });
+  } else if (design.wallFinish === 'paint' || design.wallFinish === 'wallpaper') {
     suggestions.push({
       materialId: 'designer-paint',
       name: design.wallFinish === 'paint' ? 'Farba ścienna' : 'Klej / grunt pod tapetę',
@@ -44,20 +55,32 @@ export function buildMaterialSuggestions(design: RoomDesign): MaterialSuggestion
     });
   }
 
-  suggestions.push({
-    materialId: 'designer-flooring',
-    name:
-      design.floorFinish === 'tiles'
-        ? 'Płytki podłogowe'
-        : design.floorFinish === 'carpet'
-          ? 'Wykładzina'
-          : design.floorFinish === 'concrete'
-            ? 'Posadzka / mikrocement'
-            : 'Panele / parkiet',
-    quantity: estimateFlooringM2(areas.floorM2),
-    unit: 'm²',
-    notes: 'Powierzchnia podłogi + 10% zapasu na docinki',
-  });
+  const floorProduct = resolveFloorMaterial(design);
+  if (floorProduct) {
+    const qty = quantityForFinish(floorProduct, areas.floorM2, design.priceOverrides?.[floorProduct.id]);
+    suggestions.push({
+      materialId: `designer-finish-${floorProduct.id}`,
+      name: floorProduct.namePl,
+      quantity: qty.packages,
+      unit: 'opak.',
+      notes: `${floorProduct.notesPl} Ilość z zapasem ${qty.withWasteM2} m².`,
+    });
+  } else {
+    suggestions.push({
+      materialId: 'designer-flooring',
+      name:
+        design.floorFinish === 'tiles'
+          ? 'Płytki podłogowe'
+          : design.floorFinish === 'carpet'
+            ? 'Wykładzina'
+            : design.floorFinish === 'concrete'
+              ? 'Posadzka / mikrocement'
+              : 'Panele / parkiet',
+      quantity: estimateFlooringM2(areas.floorM2),
+      unit: 'm²',
+      notes: 'Powierzchnia podłogi + 10% zapasu na docinki',
+    });
+  }
 
   suggestions.push({
     materialId: 'designer-skirting',

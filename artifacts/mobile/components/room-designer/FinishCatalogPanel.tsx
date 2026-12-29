@@ -1,0 +1,173 @@
+import React, { useMemo, useState } from 'react';
+import { Linking, ScrollView, TextInput, TouchableOpacity, View } from 'react-native';
+import { Txt } from '@/components/ui/Txt';
+import { Colors } from '@/constants/colors';
+import { SHOP_DISPLAY_NAMES } from '@/types/domain';
+import {
+  filterFinishCatalog,
+  getFinishProduct,
+  quantityForFinish,
+  type ColorFamily,
+  type FinishCategory,
+  type FinishProduct,
+  type FinishSurface,
+} from '@/features/room-designer/finish-catalog';
+import { computeRoomAreas } from '@/features/room-designer/geometry';
+import { formatPln } from '@/features/room-designer/room-cost';
+import type { RoomDesign, WallId } from '@/types/room-designer';
+
+const CATEGORIES: Array<{ id: FinishCategory | 'wszystkie'; label: string }> = [
+  { id: 'wszystkie', label: 'Wszystkie' },
+  { id: 'plytki-podlogowe', label: 'Płytki podłogowe' },
+  { id: 'plytki-scienne', label: 'Płytki ścienne' },
+  { id: 'podlogi', label: 'Podłogi' },
+  { id: 'farby', label: 'Farby' },
+  { id: 'panele-scienne', label: 'Panele ścienne' },
+];
+
+const COLORS: Array<{ id: ColorFamily | 'wszystkie'; label: string }> = [
+  { id: 'wszystkie', label: 'Każdy kolor' },
+  { id: 'jasny', label: 'Jasny' },
+  { id: 'bez', label: 'Beż' },
+  { id: 'szary', label: 'Szary' },
+  { id: 'ciemny', label: 'Ciemny' },
+  { id: 'kolor', label: 'Kolorowy' },
+];
+
+const SURFACES: Array<{ id: FinishSurface | 'wszystkie'; label: string }> = [
+  { id: 'wszystkie', label: 'Każda powierzchnia' },
+  { id: 'mat', label: 'Mat' },
+  { id: 'polysk', label: 'Połysk' },
+  { id: 'struktura', label: 'Struktura' },
+];
+
+export function FinishCatalogPanel({
+  design,
+  target,
+  accentWall,
+  onPick,
+  onAddShopping,
+}: {
+  design: RoomDesign;
+  target: 'floor' | 'wall';
+  accentWall: WallId | 'all';
+  onPick: (product: FinishProduct) => void;
+  onAddShopping: (product: FinishProduct) => void;
+}) {
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState<FinishCategory | 'wszystkie'>('wszystkie');
+  const [colorFamily, setColorFamily] = useState<ColorFamily | 'wszystkie'>('wszystkie');
+  const [surface, setSurface] = useState<FinishSurface | 'wszystkie'>('wszystkie');
+  const [format, setFormat] = useState('wszystkie');
+  const [maxPrice, setMaxPrice] = useState<number | undefined>(undefined);
+  const [selectedId, setSelectedId] = useState<string | null>(
+    target === 'floor' ? design.floorMaterialId ?? null : design.wallMaterialId ?? null
+  );
+
+  const formats = useMemo(
+    () => ['wszystkie', ...Array.from(new Set(filterFinishCatalog({ appliesTo: target }).map((item) => item.formatLabel)))],
+    [target]
+  );
+  const items = filterFinishCatalog({
+    query,
+    category,
+    colorFamily,
+    surface,
+    format,
+    maxPricePerM2: maxPrice,
+    appliesTo: target,
+  });
+  const selected = getFinishProduct(selectedId ?? undefined);
+  const areas = computeRoomAreas(design);
+  const area = target === 'floor' ? areas.floorM2 : areas.netWallM2;
+  const qty = selected ? quantityForFinish(selected, area, design.priceOverrides?.[selected.id]) : null;
+
+  return (
+    <View style={{ gap: 8 }}>
+      <TextInput
+        value={query}
+        onChangeText={setQuery}
+        placeholder="Szukaj płytki, koloru albo formatu"
+        placeholderTextColor={Colors.textMuted}
+        style={{ borderWidth: 1, borderColor: Colors.border, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 8, color: Colors.text, backgroundColor: Colors.background }}
+      />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+        {CATEGORIES.map((entry) => (
+          <Chip key={entry.id} label={entry.label} active={category === entry.id} onPress={() => setCategory(entry.id)} />
+        ))}
+      </ScrollView>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+        {COLORS.map((entry) => (
+          <Chip key={entry.id} label={entry.label} active={colorFamily === entry.id} onPress={() => setColorFamily(entry.id)} />
+        ))}
+        {SURFACES.map((entry) => (
+          <Chip key={entry.id} label={entry.label} active={surface === entry.id} onPress={() => setSurface(entry.id)} />
+        ))}
+      </ScrollView>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+        {formats.map((entry) => (
+          <Chip key={entry} label={entry === 'wszystkie' ? 'Każdy format' : entry} active={format === entry} onPress={() => setFormat(entry)} />
+        ))}
+        <Chip label="Do 60 zł/m²" active={maxPrice === 60} onPress={() => setMaxPrice(maxPrice === 60 ? undefined : 60)} />
+        <Chip label="Do 90 zł/m²" active={maxPrice === 90} onPress={() => setMaxPrice(maxPrice === 90 ? undefined : 90)} />
+      </ScrollView>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+        {items.map((item) => (
+          <TouchableOpacity
+            key={item.id}
+            onPress={() => {
+              setSelectedId(item.id);
+              onPick(item);
+            }}
+            style={{ width: 132, borderRadius: 12, borderWidth: 1, borderColor: selectedId === item.id ? Colors.primary : Colors.border, backgroundColor: Colors.background, padding: 8 }}
+          >
+            <View style={{ height: 42, borderRadius: 8, backgroundColor: item.color, marginBottom: 6, borderWidth: 1, borderColor: Colors.border }} />
+            <Txt w="semibold" style={{ fontSize: 11, color: Colors.text }} numberOfLines={2}>{item.namePl}</Txt>
+            <Txt style={{ fontSize: 10, color: Colors.textMuted }}>{item.formatLabel} · {item.surface}</Txt>
+            <Txt style={{ fontSize: 11, color: Colors.text }}>
+              {item.pricePerM2 != null ? `${formatPln(item.pricePerM2)}/m²` : 'Sprawdź cenę'}
+            </Txt>
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
+      {selected && qty && (
+        <View style={{ borderWidth: 1, borderColor: Colors.border, borderRadius: 12, padding: 10, gap: 4, backgroundColor: Colors.background }}>
+          <Txt w="semibold" style={{ fontSize: 13, color: Colors.text }}>{selected.namePl}</Txt>
+          <Txt style={{ fontSize: 12, color: Colors.textSecondary }}>
+            {selected.formatLabel} · {selected.look} · {selected.surface} · {target === 'floor' ? 'podłoga' : accentWall === 'all' ? 'ściany' : 'wybrana ściana'}
+          </Txt>
+          <Txt style={{ fontSize: 12, color: Colors.text }}>
+            {selected.priceKind === 'zweryfikowana' ? 'Cena z karty sklepu' : 'Cena orientacyjna'}: {selected.pricePerM2 != null ? `${formatPln(selected.pricePerM2)}/m²` : 'do sprawdzenia'} · {selected.fetchedAt}
+          </Txt>
+          <Txt style={{ fontSize: 12, color: Colors.text }}>
+            Potrzeba {qty.withWasteM2} m² z zapasem · {qty.packages} opak. · razem {qty.totalPLN != null ? formatPln(qty.totalPLN) : '—'}
+          </Txt>
+          <Txt style={{ fontSize: 11, color: Colors.textMuted }}>{selected.notesPl}</Txt>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {selected.shops.map((shop) => (
+              <TouchableOpacity key={shop.shop} onPress={() => Linking.openURL(shop.url).catch(() => undefined)}>
+                <Txt style={{ fontSize: 12, color: Colors.primary }}>
+                  {SHOP_DISPLAY_NAMES[shop.shop]}{shop.pricePLN != null ? ` · ${formatPln(shop.pricePLN)}` : ' · sprawdź cenę'}
+                </Txt>
+              </TouchableOpacity>
+            ))}
+          </View>
+          <TouchableOpacity onPress={() => onAddShopping(selected)} style={{ alignSelf: 'flex-start', backgroundColor: Colors.primary, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6 }}>
+            <Txt w="semibold" style={{ fontSize: 12, color: '#fff' }}>Dodaj lub zaktualizuj na liście zakupów</Txt>
+          </TouchableOpacity>
+        </View>
+      )}
+    </View>
+  );
+}
+
+function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, backgroundColor: active ? Colors.primary : Colors.background, borderWidth: 1, borderColor: active ? Colors.primary : Colors.border }}
+    >
+      <Txt style={{ fontSize: 11, color: active ? '#fff' : Colors.text }}>{label}</Txt>
+    </TouchableOpacity>
+  );
+}

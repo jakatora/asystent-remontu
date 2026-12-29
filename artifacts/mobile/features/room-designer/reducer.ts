@@ -29,6 +29,7 @@ import {
   type HistoryState,
 } from './history';
 import { getStylePreset } from './presets';
+import { getFinishProduct } from './finish-catalog';
 import type {
   CameraPresetId,
   FloorFinish,
@@ -76,6 +77,10 @@ export type EditorAction =
   | { type: 'setShowInstallations'; enabled: boolean }
   | { type: 'nudgeItem'; id: string; dx: number; dy: number }
   | { type: 'setFloorFinish'; floorFinish?: FloorFinish; floorColor?: string }
+  | { type: 'setFloorMaterial'; materialId: string }
+  | { type: 'setWallMaterial'; materialId: string; wall?: WallId }
+  | { type: 'setPriceOverride'; key: string; pricePLN: number }
+  | { type: 'setIncludeLabor'; enabled: boolean }
   | { type: 'applyStyle'; stylePreset: StylePresetId }
   | { type: 'undo' }
   | { type: 'redo' }
@@ -324,8 +329,57 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
         touch(design, {
           floorFinish: action.floorFinish ?? design.floorFinish,
           floorColor: action.floorColor ?? design.floorColor,
+          floorMaterialId: undefined,
         })
       );
+
+    case 'setFloorMaterial': {
+      const product = getFinishProduct(action.materialId);
+      if (!product || (product.appliesTo !== 'floor' && product.appliesTo !== 'both')) return state;
+      return commit(
+        state,
+        touch(design, {
+          floorMaterialId: product.id,
+          floorFinish: product.floorFinish ?? design.floorFinish,
+          floorColor: product.color,
+        })
+      );
+    }
+
+    case 'setWallMaterial': {
+      const product = getFinishProduct(action.materialId);
+      if (!product || (product.appliesTo !== 'wall' && product.appliesTo !== 'both')) return state;
+      if (action.wall) {
+        return commit(
+          state,
+          touch(design, {
+            wallMaterialOverrides: { ...(design.wallMaterialOverrides ?? {}), [action.wall]: product.id },
+            wallOverrides: setAccentWall(design, action.wall, { color: product.color, finish: product.wallFinish ?? design.wallFinish }),
+          })
+        );
+      }
+      return commit(
+        state,
+        touch(design, {
+          wallMaterialId: product.id,
+          wallMaterialOverrides: undefined,
+          wallColor: product.color,
+          wallFinish: product.wallFinish ?? design.wallFinish,
+          wallOverrides: undefined,
+        })
+      );
+    }
+
+    case 'setPriceOverride':
+      return commit(
+        state,
+        touch(design, {
+          priceOverrides: { ...(design.priceOverrides ?? {}), [action.key]: Math.max(0, action.pricePLN) },
+        })
+      );
+
+    case 'setIncludeLabor':
+      return commit(state, touch(design, { includeLabor: action.enabled }));
 
     case 'applyStyle': {
       const style = getStylePreset(action.stylePreset);
@@ -338,6 +392,9 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
           wallOverrides: undefined,
           floorFinish: style.floorFinish,
           floorColor: style.floorColor,
+          floorMaterialId: undefined,
+          wallMaterialId: undefined,
+          wallMaterialOverrides: undefined,
         })
       );
     }

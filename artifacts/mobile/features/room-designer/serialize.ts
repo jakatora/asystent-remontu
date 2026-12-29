@@ -73,6 +73,25 @@ function parseCounterVariant(value: unknown): KitchenCounterVariant | undefined 
   return value === 'cook' || value === 'prep' ? value : undefined;
 }
 
+function parseMaterialOverrides(raw: unknown): RoomDesign['wallMaterialOverrides'] {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const next: Partial<Record<WallId, string>> = {};
+  for (const wall of ['north', 'south', 'east', 'west'] as WallId[]) {
+    const value = (raw as Record<string, unknown>)[wall];
+    if (typeof value === 'string' && value.length > 0) next[wall] = value;
+  }
+  return Object.keys(next).length > 0 ? next : undefined;
+}
+
+function parsePriceOverrides(raw: unknown): RoomDesign['priceOverrides'] {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const next: Record<string, number> = {};
+  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+    if (typeof value === 'number' && Number.isFinite(value) && value >= 0) next[key] = value;
+  }
+  return Object.keys(next).length > 0 ? next : undefined;
+}
+
 function parseOpening(raw: unknown): RoomOpening | null {
   if (!raw || typeof raw !== 'object') return null;
   const opening = raw as Record<string, unknown>;
@@ -164,6 +183,11 @@ export function parseDesign(raw: string): RoomDesign | null {
       lightingMood,
       floorFinish,
       floorColor: asString(data.floorColor, '#C4A574'),
+      floorMaterialId: typeof data.floorMaterialId === 'string' ? data.floorMaterialId : undefined,
+      wallMaterialId: typeof data.wallMaterialId === 'string' ? data.wallMaterialId : undefined,
+      wallMaterialOverrides: parseMaterialOverrides(data.wallMaterialOverrides),
+      priceOverrides: parsePriceOverrides(data.priceOverrides),
+      includeLabor: data.includeLabor === true,
       stylePreset,
       gridM: asNumber(data.gridM, DEFAULT_GRID_M),
       snapEnabled: data.snapEnabled !== false,

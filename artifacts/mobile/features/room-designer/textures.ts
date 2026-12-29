@@ -35,7 +35,20 @@ function textureFromCanvas(el: HTMLCanvasElement, repeatX: number, repeatY: numb
   return texture;
 }
 
-export function createFloorTexture(finish: FloorFinish, color: string, lengthM: number, widthM: number): THREE.CanvasTexture | null {
+export interface FinishVisual {
+  readonly tileWM: number;
+  readonly tileHM: number;
+  readonly look: string;
+  readonly surface: string;
+}
+
+export function createFloorTexture(
+  finish: FloorFinish,
+  color: string,
+  lengthM: number,
+  widthM: number,
+  visual?: FinishVisual
+): THREE.CanvasTexture | null {
   const el = canvas(512);
   if (!el) return null;
   const ctx = el.getContext('2d');
@@ -43,6 +56,12 @@ export function createFloorTexture(finish: FloorFinish, color: string, lengthM: 
 
   ctx.fillStyle = color;
   ctx.fillRect(0, 0, 512, 512);
+
+  if (visual && visual.tileWM > 0 && visual.tileHM > 0 && (finish === 'tiles' || visual.look === 'drewno')) {
+    drawScaledTiles(ctx, 512, color, visual, 2.4);
+    const meters = 2.4;
+    return textureFromCanvas(el, Math.max(1, lengthM / meters), Math.max(1, widthM / meters));
+  }
 
   if (finish === 'oak-panels') {
     const plankH = 64;
@@ -130,13 +149,18 @@ export function createFloorTexture(finish: FloorFinish, color: string, lengthM: 
   return textureFromCanvas(el, Math.max(1, lengthM / 1.6), Math.max(1, widthM / 1.6));
 }
 
-export function createWallTexture(finish: WallFinish, color: string): THREE.CanvasTexture | null {
+export function createWallTexture(finish: WallFinish, color: string, visual?: FinishVisual): THREE.CanvasTexture | null {
   const el = canvas(256);
   if (!el) return null;
   const ctx = el.getContext('2d');
   if (!ctx) return null;
   ctx.fillStyle = color;
   ctx.fillRect(0, 0, 256, 256);
+
+  if (visual && visual.tileWM > 0 && visual.tileHM > 0 && (finish === 'tiles' || finish === 'architectural-concrete')) {
+    drawScaledTiles(ctx, 256, color, visual, 1.2);
+    return textureFromCanvas(el, 2.2, 2.2);
+  }
 
   if (finish === 'tiles') {
     for (let y = 0; y < 256; y += 32) {
@@ -185,7 +209,45 @@ export function createWallTexture(finish: WallFinish, color: string): THREE.Canv
   return textureFromCanvas(el, 2, 2);
 }
 
-export function floorRoughness(finish: FloorFinish): number {
+function drawScaledTiles(
+  ctx: CanvasRenderingContext2D,
+  size: number,
+  color: string,
+  visual: FinishVisual,
+  meters: number
+): void {
+  const pxW = Math.max(4, (visual.tileWM / meters) * size);
+  const pxH = Math.max(4, (visual.tileHM / meters) * size);
+  const grout = visual.look === 'mozaika' ? 1 : 2;
+  let row = 0;
+  for (let y = 0; y < size + pxH; y += pxH) {
+    const shift = visual.look === 'cegielka' && row % 2 === 1 ? pxW / 2 : 0;
+    let col = 0;
+    for (let x = -pxW; x < size + pxW; x += pxW) {
+      const tone = visual.look === 'marmur' ? ((col + row) % 3) * 6 - 6 : ((col + row) % 2 === 0 ? 8 : -6);
+      ctx.fillStyle = shade(color, tone);
+      ctx.fillRect(x + shift + grout, y + grout, pxW - grout * 2, pxH - grout * 2);
+      if (visual.look === 'marmur' || visual.look === 'drewno') {
+        ctx.strokeStyle = shade(color, visual.look === 'drewno' ? -22 : 18);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x + shift + 4, y + pxH * 0.35);
+        ctx.quadraticCurveTo(x + shift + pxW * 0.5, y + pxH * 0.2, x + shift + pxW - 4, y + pxH * 0.55);
+        ctx.stroke();
+      }
+      col += 1;
+    }
+    row += 1;
+  }
+  if (visual.surface === 'polysk') {
+    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+    ctx.fillRect(0, 0, size, size);
+  }
+}
+
+export function floorRoughness(finish: FloorFinish, surface?: string): number {
+  if (surface === 'polysk') return 0.12;
+  if (surface === 'struktura') return 0.55;
   if (finish === 'tiles') return 0.28;
   if (finish === 'concrete') return 0.92;
   if (finish === 'carpet') return 0.98;

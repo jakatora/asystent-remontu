@@ -5,6 +5,7 @@ import { collidingIds, findClearanceIssues, frontClearanceBox, itemAabb, itemFoo
 import { getCatalogItem } from '@/features/room-designer/catalog';
 import { isInstallationKind, isWallMountedKind, visiblePlanItems } from '@/features/room-designer/placement';
 import { Colors } from '@/constants/colors';
+import { resolveFloorMaterial } from '@/features/room-designer/finish-catalog';
 import type { PlacedItem, RoomDesign } from '@/types/room-designer';
 
 interface FloorPlanCanvasProps {
@@ -145,6 +146,7 @@ export function FloorPlanCanvas({
           stroke="#0F172A"
           strokeWidth={3}
         />
+        {floorTileLines(design, originX, originY, scale)}
         {gridLines}
         {design.openings.map((opening) => {
           const along = opening.wall === 'north' || opening.wall === 'south';
@@ -264,4 +266,45 @@ export function FloorPlanCanvas({
       </Svg>
     </View>
   );
+}
+
+function floorTileLines(
+  design: RoomDesign,
+  originX: number,
+  originY: number,
+  scale: number
+) {
+  const material = resolveFloorMaterial(design);
+  if (!material || material.tileWM <= 0 || material.tileHM <= 0) return null;
+  const lines = [];
+  const stepX = material.tileWM * scale;
+  const stepY = material.tileHM * scale;
+  if (stepX < 4 || stepY < 4) return null;
+  for (let x = material.tileWM; x < design.lengthM - 0.01; x += material.tileWM) {
+    lines.push(
+      <Line
+        key={`tx-${x}`}
+        x1={originX + x * scale}
+        y1={originY}
+        x2={originX + x * scale}
+        y2={originY + design.widthM * scale}
+        stroke="rgba(15,23,42,0.28)"
+        strokeWidth={1}
+      />
+    );
+  }
+  for (let y = material.tileHM; y < design.widthM - 0.01; y += material.tileHM) {
+    lines.push(
+      <Line
+        key={`ty-${y}`}
+        x1={originX}
+        y1={originY + y * scale}
+        x2={originX + design.lengthM * scale}
+        y2={originY + y * scale}
+        stroke="rgba(15,23,42,0.28)"
+        strokeWidth={1}
+      />
+    );
+  }
+  return lines;
 }
