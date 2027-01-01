@@ -27,6 +27,7 @@ import {
 } from '@/features/room-designer/local-shop';
 import { knownTile } from '@/features/room-designer/products';
 import { isTileTitle, matchesTerms, productTerms, searchTerms } from '@/features/room-designer/search';
+import { tileRequest, popularTileSizes, sizeLabel, tileSizeOf, withoutTileSize } from '@/features/room-designer/tile-query';
 import { MATERIAL_PRICES } from '@/data/prices/materials';
 import { getProductPhoto } from '@/data/products/photos';
 import { ALL_JOBS } from '@/features/content/registry';
@@ -158,7 +159,15 @@ export function FinishCatalogPanel({
             })),
     [extras, tools]
   );
-  const [query, setQuery] = useState('');
+  const [typed, changeQuery] = useState('');
+  const [shortcut, setShortcut] = useState('');
+  const query = shortcut && !extras ? typed.trim() + ' ' + shortcut + ' cm' : typed;
+  const [onlyExact, setOnlyExact] = useState(false);
+  function setQuery(value: string) {
+    changeQuery(value);
+    setShortcut('');
+    setOnlyExact(false);
+  }
   const [category, setCategory] = useState<FinishCategory | 'wszystkie'>('wszystkie');
   const [colorFamily, setColorFamily] = useState<ColorFamily | 'wszystkie'>('wszystkie');
   const [surface, setSurface] = useState<FinishSurface | 'wszystkie'>('wszystkie');
@@ -178,6 +187,7 @@ export function FinishCatalogPanel({
   useEffect(() => {
     setLimit(0);
   }, [
+    onlyExact,
     query,
     target,
     store,
@@ -192,6 +202,8 @@ export function FinishCatalogPanel({
   ]);
   useEffect(() => {
     setCategory('wszystkie');
+    setShortcut('');
+    setOnlyExact(false);
     setFormat('wszystkie');
     setFiltersOpen(false);
     setMoreFormats(false);
@@ -246,7 +258,11 @@ export function FinishCatalogPanel({
           appliesTo: target,
           roomType: design.roomType,
         });
-  const items = words.length ? matches : interleaveByColor(matches);
+  const tile = !extras && !linkMode ? tileRequest(query, design.roomType === 'lazienka') : undefined;
+  const exact = tile?.size ? matches.filter(p => tileSizeOf(p) === tile.size) : [];
+  const strict = !!tile?.size && onlyExact;
+  const popular = tile && !tile.size && format === 'wszystkie' ? popularTileSizes(matches) : [];
+  const items = strict ? exact : words.length ? matches : interleaveByColor(matches);
   const previewCount = compact ? 4 : 6;
   const quotes = quoteSelection(design, target, accentWall, items, cheapestFirst);
   const visibleItems = quotes.slice(0, limit || previewCount);
@@ -475,7 +491,7 @@ export function FinishCatalogPanel({
       )}
       <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
         <TextInput
-          value={query}
+          value={typed}
           onChangeText={setQuery}
           testID="find-product"
           maxLength={1200}
@@ -544,6 +560,41 @@ export function FinishCatalogPanel({
           </TouchableOpacity>
         )}
       </View>
+      {tile && (tile.size || popular.length > 0) && (
+        <View testID="tile-sizes" style={{ gap: 7 }}>
+          {tile.size ? (
+            <>
+              <View style={{ flexDirection:'row', flexWrap:'wrap', alignItems:'center', gap:6 }}>
+                <Txt w="semibold" style={{fontSize:14,color:Colors.text}}>
+                  {sizeLabel(tile.size)} cm
+                </Txt>
+                <Action label="Usuń wymiar" id="remove-tile-size" press={() => setQuery(shortcut ? typed : withoutTileSize(typed))} />
+              </View>
+              {(exact.length !== matches.length || strict) && (
+                <View style={{gap:6,alignItems:'flex-start'}}>
+                  <Txt style={{fontSize:13,lineHeight:18,color:Colors.textSecondary}}>
+                    {matches.length - exact.length > 0
+                      ? 'Wymiar z nazwy może być zaokrąglony. Do obmiaru używamy wymiaru z karty.'
+                      : 'Pokazujemy wyłącznie wyniki z wymiarami z karty produktu.'}
+                  </Txt>
+                  <Chip label={'Tylko dokładny wymiar · ' + exact.length} active={strict}
+                    id="exact-tile-size" onPress={() => setOnlyExact(!strict)} />
+                </View>
+              )}
+            </>
+          ) : (
+            <>
+              <Txt w="medium" style={{fontSize:13,color:Colors.textSecondary}}>Popularne formaty w cm</Txt>
+              <View style={{ flexDirection:'row', flexWrap:'wrap', gap:6 }}>
+                {popular.map(key => (
+                  <Chip key={key} id={'tile-size-'+key} label={sizeLabel(key)} active={false}
+                    onPress={() => setShortcut(key)} />
+                ))}
+              </View>
+            </>
+          )}
+        </View>
+      )}
       {quickCategories && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           {CATEGORIES.filter(
@@ -722,7 +773,7 @@ export function FinishCatalogPanel({
         </>
       ) : (
         <>
-          <Txt style={{ fontSize: 13, color: Colors.textSecondary }}>
+          <Txt testID="ready-product-count" style={{ fontSize: 13, color: Colors.textSecondary }}>
             {items.length
               ? 'Gotowe do użycia · ' +
                 items.length +
@@ -761,6 +812,7 @@ export function FinishCatalogPanel({
             const active = selected?.id === item.id;
             const pack = offer.unitPricePLN;
             const previous = previousPurchase(design, item);
+            const realSize = tile?.size && tileSizeOf(item);
             return (
               <View
                 key={item.id}
@@ -813,6 +865,11 @@ export function FinishCatalogPanel({
                         ? ' · ' + formatPln(item.pricePerM2) + '/m²'
                         : ''}
                     </Txt>
+                    {realSize && realSize !== tile?.size && (
+                      <Txt testID={'actual-size-' + item.id} w="semibold" style={{ fontSize: 13, color: '#92400E', lineHeight: 18 }}>
+                        Wymiar do obmiaru · {sizeLabel(realSize)} cm
+                      </Txt>
+                    )}
                     {item.formatNote && (
                       <Txt style={{ fontSize: 12, color: '#92400E', lineHeight: 17 }}>{item.formatNote}</Txt>
                     )}
@@ -895,7 +952,7 @@ export function FinishCatalogPanel({
           </Txt>
         </TouchableOpacity>
       )}
-      {!linkMode && (extras || activeFilters === 0 || (activeFilters === 1 && searchKind)) && (
+      {!strict && !linkMode && (extras || activeFilters === 0 || (activeFilters === 1 && searchKind)) && (
         <ShopSearch
           actions={actions}
           key={query + store + target + extras + tools + category}
@@ -906,7 +963,7 @@ export function FinishCatalogPanel({
           onGood={onGood}
           onMeasureSaved={r=>onMeasureSaved({...r,wall:accentWall})}
           onTile={extras ? undefined : onTile}
-          query={query.trim()}
+          query={tile?.query ?? query.trim()}
           store={store}
         />
       )}
@@ -1123,9 +1180,12 @@ function surfaceLabel(surface: FinishProduct['surface']): string {
   return 'mat';
 }
 
-function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+function Chip({ label, active, onPress, id }: { label: string; active: boolean; onPress: () => void; id?: string }) {
   return (
     <TouchableOpacity
+      testID={id}
+      accessibilityRole="button"
+      accessibilityState={{selected:active}}
       onPress={onPress}
       style={{
         paddingHorizontal: 12,

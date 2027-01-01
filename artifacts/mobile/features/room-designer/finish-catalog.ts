@@ -1,5 +1,6 @@
 import { asFinish, STORE_FINISHES, storeLabel, storeFor, type Store } from './store-finishes';
 import { productTerms, searchTerms, matchesTerms } from './search';
+import { tileRequest } from './tile-query';
 import type { FloorFinish, RoomDesign, WallFinish, WallId } from '@/types/room-designer';
 import type { ShopPrice } from '@/types/domain';
 import { withRetailTiles } from './retail-tiles';
@@ -641,7 +642,8 @@ function matchesCategory(item: FinishProduct, category: FinishCategory): boolean
 const INDEXED_TERMS = new Map<FinishProduct, string[]>();
 
 export function filterFinishCatalog(filter: FinishFilter = {}): FinishProduct[] {
-  const query = searchTerms(filter.query ?? '');
+  const search = filter.query ?? '';
+  const query = searchTerms(tileRequest(search, filter.roomType === 'lazienka')?.query ?? search);
   return FINISH_CATALOG.filter((item) => {
     if (item.dryOnly && filter.roomType === 'lazienka') return false;
     if (filter.store && storeFor(item.sourceUrl) !== filter.store) return false;

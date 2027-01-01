@@ -12,6 +12,12 @@ Stan na 2027-01-01. Funkcje z gałęzi `cursor/room-interior-designer-1ffa` (f38
 6. W **Materiałach → Produkty** są inne materiały i narzędzia. Dla obsługiwanych narzędzi przycisk **Sprawdź cenę** pobiera oferty zgodne z identyfikatorem i opakowaniem. Cena podana ręcznie ma pierwszeństwo.
 7. **Zakupy** pokazują obmiar, zapas, pełne paczki lub puszki, ceny i brakujące wyceny. Można włączyć szacunek robocizny i przygotować wydruk. Powiązany projekt pozwala przenieść pozycje do listy remontu. Aktualizacja jest transakcyjna i osobna dla każdego pokoju. Zachowuje zakupy oznaczone jako kupione, posiadane i ręczne korekty. Robocizna nie jest pozycją zakupową.
 
+## Wyszukiwanie płytek po wymiarze
+
+W łazience wejdź w **Materiały → Podłoga**, wpisz „czarne płytki do łazienki” i wybierz jeden z popularnych formatów. Wyszukiwarka przyjmuje również „czarna płytka 60 na 120 cm”, „120×60”, „60/120”, „600x1200 mm” i „0,6 × 1,2 m” jako różne zapisy wymiaru przy nazwie płytki. Kolejność boków nie zmienia listy dopasowań. Kierunek układania ustawiasz osobno. Zamiana boków nie dotyczy mebli, okien ani drzwi.
+
+Wyniki obejmują wymiar z nazwy handlowej i wymiar z danych technicznych. W katalogu z 2027-01-01 wyszukiwanie czarnej płytki 60 × 120 cm na podłogę łazienki daje 54 wyniki. Filtr **Tylko dokładny wymiar** pozostawia 51 z wymiarem 60 × 120 cm w karcie. Ukrywa też dalsze wyniki bez zweryfikowanych parametrów. Przy rozbieżności karta wyświetla wymiar do obmiaru, na przykład 59,7 × 119,7 cm w przypadku [Atlet GoodHome](https://www.castorama.pl/gres-morozoodporny-atlet-goodhome-60-x-120-cm-czarny-1-43-m2/5063022738301_CAPL.prd). **Usuń wymiar** przywraca pozostałe słowa i zachowuje wybór sklepu.
+
 ## Przeglądanie bez wpisywania nazwy
 
 W **Materiały → Produkty** pozostaw wyszukiwarkę pustą. Wybierz **Przeglądaj kategorie** lub stuknij nazwę sklepu. W czternastu działach dostępne są karty zapisane w aplikacji. Wybierz na przykład **Narzędzia → Pomiary** i wpisz w polu działu „poziomice 600 mm MAAN” lub kod 5907776919527. Użyj **Tylko z ceną**, aby pominąć pozycje bez wyceny. Rosnące sortowanie ceny dotyczy jednej jednostki sprzedaży, np. sztuki. Używa ceny widocznej w projekcie. Paczki mogą mieć różną zawartość. Do porównania kosztu pokrycia podłogi lub ścian służy obmiar. Tryb **Narzędzia → Narzędzia ze sklepów** zawiera rozpoznane narzędzia.
@@ -285,6 +291,8 @@ Siedem kart ma dwa zapisy rozmiaru. Przykładowo [MARIE SHOW](https://www.leroym
 
 Do pełnego pokrycia potrzebne są kompletne dane produktowe sieci z aktualizacjami, przeznaczeniem, powierzchnią paczki, EAN, ofertą, datą, stanem lokalnym i zgodą na wykorzystanie zdjęć. Dla Castoramy i Bricomarché potrzebny jest również pełny wykaz kart. Zmiany asortymentu wymagają odświeżenia indeksu. Importy nie uruchamiają się automatycznie.
 
+Możliwym źródłem danych jest [program Castorama PL w Admitad](https://www.admitad.com/store/offers/castorama-pl/). Sieć wymienia plik produktowy i wymaga akceptacji zgłoszenia przez Castoramę. Nie ma potwierdzonego dostępu do pliku dla tej aplikacji. Przed importem sprawdź zakres dostępnych danych, aktualność i warunki użycia. Obecny indeks nie korzysta z tego programu.
+
 ## Odtworzenie katalogu
 
 Wymagany Node.js 24 z SQLite FTS5. Wykonuj polecenia z katalogu repozytorium i użyj nowej lokalizacji poza repozytorium na każdy zrzut. Ustaw zmienne środowiskowe `MAPS` i `INDEX` na katalog XML i nowy plik SQLite. Nie nadpisuj działającej bazy.
@@ -482,6 +490,7 @@ Ustawienie `QA_FURNITURE=1` dla testu przeglądarkowego włącza scenariusz kuch
 - Scenariusz `QA_TAPS=1` sprawdza cztery sklepy, wysokość, zasięg, zmianę szafki, zestaw ze zlewem, zapis, koszyk, podgląd 2D i 3D oraz wydruk.
 - Scenariusz `QA_SINK=1` sprawdza wybór szafek pod zlew, głębokość blatu, podparcie ociekacza, zmianę sklepu, obie drogi wyboru modelu, ponowne otwarcie projektu i wydruk. Z `QA_SINK_SINGLE=1` sprawdza też brak podparcia obok pojedynczej szafki.
 - Scenariusz `QA_ROW=1` sprawdza zastąpienie przykładowej zabudowy, zmianę długości, zamianę za szerokiej szafki, przestawienie elementów, kolizję z oknem, widok 3D, ponowną edycję, wydruk, dodanie szafki Bricomarché bez ceny oraz zachowanie własnej ceny po ponownym zapisie.
+- Scenariusz `QA_TILE_SIZE=1` sprawdza zamianę jednostek i kolejności boków, wybór i usunięcie formatu, wymiar z karty, filtr dokładny, brak wyników oraz zapis wybranej płytki.
 - Scenariusz `QA_BASIN=1` sprawdza ofertę każdego sklepu, brak wysokości, misę na blacie, szafkę wiszącą i stojącą, kolizję z wanną, przeniesienie przy ograniczonym dostępie do WC, edycję, zapis, ponowne otwarcie i wydruk kosztorysu.
 - Scenariusz `QA_MOUNT=1` sprawdza zamianę kolejności wymiarów, wykrycie okna i sufitu, wyrównanie nad umywalką, podgląd 3D, zmianę wysokości po wstawieniu, kosztorys po ponownym otwarciu, wydruk i cienki dywan.
 - Scenariusz `QA_LAMPS=1` sprawdza parametry plafonu, odległość od podłogi, wieczorny podgląd, stan przełącznika po odczycie pokoju i cenę na liście zakupów.

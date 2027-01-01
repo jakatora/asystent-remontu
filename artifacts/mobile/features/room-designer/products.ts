@@ -1,6 +1,7 @@
 import type { RoomGood } from '@/types/room-designer';
 import { stores, storeFor, type Store } from './store-finishes';
-import { termsForIndex, matchesTerms, productTerms, isTileTitle } from './search';
+import { termsForIndex, matchesTerms, productTerms, isTileTitle, reversedTileSize } from './search';
+import { tileRequest } from './tile-query';
 
 export type Hit = {
   cursor?: number;
@@ -136,20 +137,30 @@ export async function searchShops(
     return { ...data, items: data.items.filter(validHit) };
   };
   const previous = shopQuery(query, shop, true).tokens;
-  if (!previous.length || previous.join(' ') === tokens.join(' ')) return lookup(tokens);
-  // Both queries address the same SQLite sequence. Only advance past displayed rows.
-  const [current, legacy] = await Promise.all([lookup(tokens), lookup(previous)]);
-  const rows = [...current.items, ...legacy.items].filter(
+  const requests = new Map<string,string[]>();
+  for(const words of [tokens,previous]) {
+    if(!words.length) continue;
+    requests.set(words.join(' '),words);
+    const swapped = reversedTileSize(words);
+    if(swapped && tileRequest(query)?.size) {
+      const other = words.map(w=>w===swapped.size?swapped.reverse:w);
+      requests.set(other.join(' '),other);
+    }
+  }
+  if(requests.size === 1) return lookup(tokens);
+  // All variants address one SQLite sequence. Advance only past displayed rows.
+  const pages = await Promise.all([...requests.values()].map(lookup));
+  const rows = pages.flatMap(page=>page.items).filter(
     (h) => Number.isSafeInteger(h.cursor) && h.cursor! > after
   );
   const hits = [...new Map(rows.map((h) => [h.cursor!, h])).values()].sort((a, b) => a.cursor! - b.cursor!);
   const items = hits.slice(0, 20);
-  const more = hits.length > 20 || current.after != null || legacy.after != null;
-  return { items, after: more ? (items[items.length - 1]?.cursor ?? null) : null, sources: current.sources };
+  const more = hits.length > 20 || pages.some(page=>page.after != null);
+  return { items, after: more ? (items[items.length - 1]?.cursor ?? null) : null, sources: pages[0].sources };
 }
 
 export function shopQuery(query: string, store?: Store, original = false) {
-  const words = termsForIndex(query, original);
+  const words = termsForIndex(tileRequest(query)?.query ?? query, original);
   // Store names are metadata in the full-text index, never part of a retailer's product title.
   const aliases: Record<Store, string[]> = {
     leroymerlin: ['leroy', 'merlin', 'leroymerlin'],

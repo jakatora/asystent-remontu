@@ -359,8 +359,18 @@ export function lightKeywords(light?: {form:string;lumens?:number;kelvin?:number
     light.lumens && light.lumens+'lm '+light.lumens+' lm'].filter(Boolean).join(' ');
 }
 
+export function reversedTileSize(query: readonly string[]) {
+  if (!query.some((q) => /^\d+(?:\.\d+)?x\d+(?:\.\d+)?$/.test(q)) ||
+      !query.some((q) => ['plytka','gres','glazura','mozaika','terakota'].includes(q))) return;
+  const size = query.find((q) => /^\d+(?:\.\d+)?x\d+(?:\.\d+)?$/.test(q))!;
+  const reverse = size.split('x').reverse().join('x');
+  return size !== reverse ? { size, reverse } : undefined;
+}
+
 export function matchesTerms(terms: readonly string[], query: readonly string[]) {
   return query.every((q) =>
-    terms.some((word) => word === q || (q.length >= 3 && !/\d/.test(q) && word.startsWith(q)))
+    terms.some((word) => word === q || (q.length >= 3 && !/\d/.test(q) && word.startsWith(q))) ||
+    (q.includes('x') && terms.includes('plytka') && reversedTileSize(query)?.size === q &&
+      terms.includes(q.split('x').reverse().join('x')))
   );
 }
