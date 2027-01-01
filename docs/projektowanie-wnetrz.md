@@ -12,6 +12,12 @@ Stan na 2027-01-01. Funkcje z gałęzi `cursor/room-interior-designer-1ffa` (f38
 6. W **Materiałach → Produkty** są inne materiały i narzędzia. Dla obsługiwanych narzędzi przycisk **Sprawdź cenę** pobiera oferty zgodne z identyfikatorem i opakowaniem. Cena podana ręcznie ma pierwszeństwo.
 7. **Zakupy** pokazują obmiar, zapas, pełne paczki lub puszki, ceny i brakujące wyceny. Można włączyć szacunek robocizny i przygotować wydruk. Powiązany projekt pozwala przenieść pozycje do listy remontu. Aktualizacja jest transakcyjna i osobna dla każdego pokoju. Zachowuje zakupy oznaczone jako kupione, posiadane i ręczne korekty. Robocizna nie jest pozycją zakupową.
 
+## Przesuwanie mebli i cofanie zmian
+
+Wybierz **2D** i przeciągnij mebel palcem lub myszą. Możesz go złapać również za napis. Czerwone oznaczenie sygnalizuje konflikt z wyposażeniem lub brak miejsca. Jeżeli po przesunięciu układ jest gorszy, użyj **Cofnij**. Jedno naciśnięcie przywraca położenie sprzed całego ruchu. **Ponów** odtwarza pozycję końcową. Na komputerze działają również **Ctrl+Z** i **Ctrl+Shift+Z**.
+
+Historia obowiązuje w otwartym edytorze. Po ponownym otwarciu projektu zobaczysz zapisane położenie mebli. Historia cofania zaczyna się wtedy od nowa.
+
 ## Wzory płytek ze zdjęć
 
 1. W łazience wybierz **Materiały → Podłoga**, wpisz „czarna płytka” lub „Kazan Gold Black” i naciśnij **Przymierz wzór**. Na ścianach sprawdź np. glazurę Scarlet o kodzie 5902610514098. Wybór strony w przymiarce wszystkich ścian zmienia oglądany fragment. Przycisk zapisu podaje, gdzie znajdzie się materiał.
@@ -854,6 +860,8 @@ Generatory zachowują poprzednie rekordy z plików `designer-finishes.ts`, `desi
 `node scripts/designer-openings.mjs openings-lcb.json openings-mk.json` przetwarza tablice odczytów z kart produktów o strukturze `OpeningProduct`. Dołącz obok każdego pliku mapę `checked-<nazwa pliku>` z wynikiem kontroli odnośnika do zdjęcia według adresu karty (`ok` przy potwierdzonym obrazie). Dane wejściowe pozostają poza repozytorium. Parametry i źródła są zachowane w `artifacts/mobile/data/designer-openings.ts`. Import wymaga poprawnych identyfikatorów, źródeł i wymiarów produktu w mm. Minimalny otwór pochodzi z osobnej pozycji specyfikacji. Wykryte sprzeczności cen z tego samego dnia lub powtórzone modele przerywają import. Odczyt z 2027-01-01 zawiera 112 kart Castoramy, 127 Leroy Merlin, 276 Merkury Market i 17 Bricomarché. Dla 15 kart Bricomarché cena pozostaje nieznana.
 
 ## Konfiguracja i testy
+
+Scenariusz `QA_ITEM_GESTURE=1` w `scripts/designer-smoke.cjs` sprawdza przeciąganie sofy za etykietę, cofnięcie, ponowienie i zapis. Na szerokościach do 480 px używa symulacji dotyku i przycisków, na większych myszy i skrótów. Pozycję porównuje względem obrysu pokoju, bo komunikaty o kolizjach zmieniają wielkość podglądu.
 
 `QA_ORDERS=1` uruchamia test dwóch pokoi. Obejmuje wspólne paczki, wieloznaczny kod, koszt dostawy, odbiór, uzupełnianie cen, kopiowanie, odhaczanie, ponowne otwarcie i wejście z koszyka remontu. Test cen strefowych dotyczy okresu ważności cennika.
 

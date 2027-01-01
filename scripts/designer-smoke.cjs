@@ -264,6 +264,7 @@ async function scenario(page, shot, destination) {
   try {
     const page = await browser.newPage({
       viewport: { width: Number(width), height: Number(height) },
+      hasTouch: process.env.QA_ITEM_GESTURE === '1' && Number(width) <= 480,
       locale: 'pl-PL',
     });
     const errors = [];
@@ -274,7 +275,8 @@ async function scenario(page, shot, destination) {
     };
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 100000 });
     await page.getByText('Dalej', { exact: true }).first().waitFor({ timeout: 80000 });
-    if(process.env.QA_TILE_OFFERS==='1') await require('./designer-tile-offers-smoke.cjs')(page,shot);
+    if(process.env.QA_ITEM_GESTURE==='1') await require('./designer-item-gesture-smoke.cjs')(page,shot);
+    else if(process.env.QA_TILE_OFFERS==='1') await require('./designer-tile-offers-smoke.cjs')(page,shot);
     else if(process.env.QA_HEAT==='1') await require('./designer-radiator-smoke.cjs')(page,shot);
     else if(process.env.QA_BEDROOM==='1') await require('./designer-bedroom-smoke.cjs')(page, shot);
     else if(process.env.QA_CEILING==='1') await require('./designer-ceiling-smoke.cjs')(page, shot);

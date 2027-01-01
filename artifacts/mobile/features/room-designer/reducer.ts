@@ -1,3 +1,4 @@
+import { reduceItemGesture, type ItemGesture, type ItemGestureAction } from './item-gesture';
 import {heatSizeValid, radiatorFor} from './radiators';
 import {updateBedding,bedSizeFits,bedFor,bedSides,extraKey} from './bed-products';
 import {ceilingPaint} from './finish-catalog';
@@ -31,7 +32,6 @@ import {
   clampRoomDimensions,
   placeAdditionalItem,
   constrainItemsToRoom,
-  normalizeRotation,
   snapItemPosition,
 } from './geometry';
 import {
@@ -39,7 +39,6 @@ import {
   nextKitchenCounterVariant,
   snapItemToWall,
   attachesToWall,
-  wallForRotation,
 } from './placement';
 import { canRedo, canUndo, createHistory, pushHistory, redoHistory, undoHistory, type HistoryState } from './history';
 import { getStylePreset } from './presets';
@@ -72,6 +71,7 @@ import { applyWallSurfaceToAll, setAccentWall } from './walls';
 import { nudgeItem } from './clearance';
 
 export interface EditorState {
+  readonly itemGesture?: ItemGesture;
   readonly history: HistoryState<RoomDesign>;
   readonly selectedItemId: string | null;
   readonly selectedOpeningId: string | null;
@@ -98,8 +98,7 @@ export type EditorAction =
   | { type: 'unbindModel'; id: string }
   | { type: 'selectItem'; id: string | null }
   | { type: 'selectOpening'; id: string | null }
-  | { type: 'moveItem'; id: string; x: number; y: number; recordHistory?: boolean }
-  | { type: 'rotateItem'; id: string; direction?: 1 | -1; stepDeg?: number }
+  | ItemGestureAction
   | { type: 'resizeItem'; id: string; widthM: number; depthM: number }
   | { type: 'recolorItem'; id: string; color: string }
   | { type: 'setItemMaterial'; id: string; slot: 'body' | 'accent' | 'top'; color: string }
@@ -150,10 +149,10 @@ function touch(design: RoomDesign, patch: Partial<RoomDesign>): RoomDesign {
   return { ...design, ...patch, updatedAt: nowISO() };
 }
 
-function commit(state: EditorState, next: RoomDesign, recordHistory = true): EditorState {
+function commit(state: EditorState, next: RoomDesign): EditorState {
   return {
     ...state,
-    history: recordHistory ? pushHistory(state.history, next) : { ...state.history, present: next },
+    history: pushHistory(state.history, next),
   };
 }
 
@@ -185,6 +184,16 @@ export function editorCanRedo(state: EditorState): boolean {
 }
 
 export function reduceEditor(state: EditorState, action: EditorAction): EditorState {
+  switch (action.type) {
+    case 'moveItem':
+    case 'rotateItem':
+    case 'liftItem':
+    case 'finishItemGesture':
+    case 'cancelItemGesture':
+      return reduceItemGesture(state, action);
+  }
+  // An unrelated edit, selection or undo ends any interrupted drag.
+  if (state.itemGesture) state = { ...state, itemGesture: undefined };
   const design = state.history.present;
 
   switch (action.type) {
@@ -231,30 +240,6 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
 
     case 'selectOpening':
       return { ...state, selectedOpeningId: action.id, selectedItemId: action.id ? null : state.selectedItemId };
-
-    case 'moveItem': {
-      const item = design.items.find((entry) => entry.id === action.id);
-      if (!item) return state;
-      const snapped = snapItemPosition(design, item, action.x, action.y);
-      const moved = { ...item, x: snapped.x, y: snapped.y };
-      const placed = attachesToWall(item) ? snapItemToWall(design, moved) : moved;
-      if (item.model && isDevice(item.kind) && !validDevicePosition(design,placed)) return state;
-      const items = design.items.map((entry) => (entry.id === action.id ? placed : entry));
-      return commit(state, touch(design, { items }), action.recordHistory !== false);
-    }
-
-    case 'rotateItem': {
-      const item = design.items.find((entry) => entry.id === action.id);
-      if (!item) return state;
-      const rotationDeg = normalizeRotation(item.rotationDeg + (action.stepDeg ?? 90) * (action.direction ?? 1));
-      const rotated: PlacedItem = { ...item, rotationDeg };
-      const snapped = snapItemPosition(design, rotated, rotated.x, rotated.y);
-      const next = { ...rotated, x: snapped.x, y: snapped.y };
-      const placed = attachesToWall(item) ? snapItemToWall(design, next, wallForRotation(next.rotationDeg)) : next;
-      if (item.model && isDevice(item.kind) && !validDevicePosition(design,placed)) return state;
-      const items = design.items.map((entry) => (entry.id === action.id ? placed : entry));
-      return commit(state, touch(design, { items }));
-    }
 
     case 'mountItem': {
       const current=design.items.find(i=>i.id===action.id);
