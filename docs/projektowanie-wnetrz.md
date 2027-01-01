@@ -738,6 +738,8 @@ W 28 kartach Leroy Merlin pola szerokości i głębokości dotyczą misy. Znaczn
 
 ### Ceny płytek i dostępność
 
+Jeśli w starszym projekcie użyto wycofanej płytki, zachowujemy jej wymiary, obmiar i cenę wpisaną przez użytkownika. Przy pozycji w zakupach pojawia się informacja o wycofaniu. Wróć do **Materiałów** i wybierz nową płytkę albo odhacz pozycję w zakupach, jeśli produkt został już kupiony. Do tego czasu kwota pozostaje częściowa, również dla odbioru własnego. Skopiowana lista pomija link do niedostępnej oferty.
+
 Dnia 2027-01-01 uzupełniono 12 cen z Leroy Merlin i 9 z Castoramy. Dla każdej oferty sprawdzono kod produktu, główny wariant karty, metraż paczki i liczbę sztuk. Sklep i faktyczny sprzedawca mogą się różnić. Wspólne zakupy rozdzielają przesyłki partnerów HISATU i NEXTERIO. Cztery pozycje Castoramy mają wyłącznie sprzedaż stacjonarną. Dwie wycofane oferty zachowują wymiary i adres zdjęcia dla wcześniejszych projektów.
 
 Bez ceny pozostaje 149 płytek z importów. Dla 137 kart Bricomarché brakuje zweryfikowanej kwoty, dla siedmiu kart niejednoznaczna jest jednostka sprzedaży, a dla pięciu cena za metr nie zgadza się z metrażem i kwotą za paczkę. Nie należy przenosić ceny z sąsiedniego wariantu.
@@ -860,6 +862,8 @@ Generatory zachowują poprzednie rekordy z plików `designer-finishes.ts`, `desi
 `node scripts/designer-openings.mjs openings-lcb.json openings-mk.json` przetwarza tablice odczytów z kart produktów o strukturze `OpeningProduct`. Dołącz obok każdego pliku mapę `checked-<nazwa pliku>` z wynikiem kontroli odnośnika do zdjęcia według adresu karty (`ok` przy potwierdzonym obrazie). Dane wejściowe pozostają poza repozytorium. Parametry i źródła są zachowane w `artifacts/mobile/data/designer-openings.ts`. Import wymaga poprawnych identyfikatorów, źródeł i wymiarów produktu w mm. Minimalny otwór pochodzi z osobnej pozycji specyfikacji. Wykryte sprzeczności cen z tego samego dnia lub powtórzone modele przerywają import. Odczyt z 2027-01-01 zawiera 112 kart Castoramy, 127 Leroy Merlin, 276 Merkury Market i 17 Bricomarché. Dla 15 kart Bricomarché cena pozostaje nieznana.
 
 ## Konfiguracja i testy
+
+Scenariusz `QA_WITHDRAWN=1` sprawdza odzyskanie projektu z wycofaną płytką w świeżym profilu testowym. Weryfikuje zachowanie materiału, ostrzeżenia przy dostawie i odbiorze oraz usunięcie ostrzeżenia po odhaczeniu produktu.
 
 Scenariusz `QA_ITEM_GESTURE=1` w `scripts/designer-smoke.cjs` sprawdza przeciąganie sofy za etykietę, cofnięcie, ponowienie i zapis. Na szerokościach do 480 px używa symulacji dotyku i przycisków, na większych myszy i skrótów. Pozycję porównuje względem obrysu pokoju, bo komunikaty o kolizjach zmieniają wielkość podglądu.
 

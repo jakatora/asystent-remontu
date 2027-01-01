@@ -1,3 +1,4 @@
+import { isWithdrawn } from './withdrawn-products';
 import { reviewedTiles, storeOnlyTiles } from './tile-offers';
 import {radiatorFor} from './radiators';
 import {bedSeller} from './bed-products';
@@ -106,6 +107,7 @@ export function needsStockCheck(url?: string) {
   );
 }
 export function storeCondition(url?: string) {
+  if (isWithdrawn(url)) return 'Oferta wycofana. Wybierz zamiennik w projekcie';
   const seller = sellerFor(url);
   if (seller) return 'Tylko online · ' + seller;
   if (inStoreOnly(url)) return 'Tylko w sklepie stacjonarnym';

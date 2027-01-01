@@ -1,3 +1,4 @@
+import { isWithdrawn } from './withdrawn-products';
 import {isMuralName} from './paper-size';
 import {checkRugSeller} from './rug-cards';
 import { checkPaintSeller, inStoreOnly, sellerFor, needsStockCheck, storeCondition, cartonContents } from './cartons';
@@ -59,6 +60,7 @@ export interface ShopOrder {
   store?: Store;
   seller?: string;
   verifySeller?: boolean;
+  withdrawn?: boolean;
   label: string;
   lines: OrderLine[];
   subtotal: number;
@@ -372,6 +374,16 @@ export function buildOrders(
   for (const order of orders) {
     if (!order.pending) continue;
     const pending = order.lines.filter(l=>!l.done);
+    // Saved designs can outlive a store card. Keep their quantities and budget
+    // but do not offer delivery or pickup for an item that can no longer be ordered.
+    if (pending.some(line => isWithdrawn(line.url))) {
+      order.withdrawn = true;
+      order.label += ' · wybierz zamiennik';
+      order.delivery = { reason: settings.pickup ? 'pickup' : 'stock' };
+      // A discontinued SKU blocks the purchase, not the pickup tariff.
+      if (!settings.pickup) unknown++;
+      continue;
+    }
     order.delivery = order.verifySeller ? {reason:'seller'} : !settings.pickup && pending.some(l=>inStoreOnly(l.url))
         ? {reason:'stationary'}
         : !settings.pickup && pending.some(l=>needsStockCheck(l.url))
@@ -393,14 +405,17 @@ export function buildOrders(
     unknown,
     completed,
     remaining,
-    final: missing || unknown ? undefined : total + shipping,
+    final: missing || unknown || orders.some(order => order.withdrawn) ? undefined : total + shipping,
   };
 }
 export type RoomOrders = ReturnType<typeof buildOrders>;
 
 export function pickupNotice(basket:RoomOrders) {
+  const retired = basket.orders.some(order => order.withdrawn);
   const online=basket.orders.some(order=>order.pending>0&&order.seller);
   const check=basket.orders.some(order=>order.pending>0&&order.verifySeller);
+  if (retired) return 'Zamień wycofane produkty w projekcie. Jeśli już je masz, odhacz je na liście.' +
+    (online ? ' Oferty tylko online wymagają osobnej wysyłki.' : '');
   if(online)return 'Oferty tylko online wymagają osobnej wysyłki. Sprawdź koszt u każdego sprzedawcy.'+
     (check?' Przy ofertach bez wskazanego sprzedawcy potwierdź także możliwość odbioru.':'');
   if(basket.unknown||check)return 'Część ofert może wymagać wysyłki. Sprawdź odbiór i koszt u sprzedawcy.';
@@ -429,9 +444,11 @@ export function shoppingText(basket: RoomOrders, settings: OrderSettings) {
       if (line.entered) text.push('Cena wpisana do listy.');
       const condition = storeCondition(line.url);
       if (condition) text.push(condition+'.');
-      if (line.url) text.push(line.url);
+      if (line.url && !isWithdrawn(line.url)) text.push(line.url);
     }
-    if(order.verifySeller) text.push('Potwierdź sprzedawcę, możliwość odbioru i koszt wysyłki dla każdej oferty.');
+    if (order.withdrawn) {
+      if (!settings.pickup) text.push('Koszt transportu będzie można ustalić po zmianie produktu.');
+    } else if(order.verifySeller) text.push('Potwierdź sprzedawcę, możliwość odbioru i koszt wysyłki dla każdej oferty.');
     else if(order.delivery.reason==='free') text.push('Darmowa dostawa wg oferty · '+asMoney(0));
     else if(order.delivery.reason==='bulky') text.push('Kurier wielkogabarytowy · '+asMoney(order.delivery.grosze!));
     else if(order.seller) text.push('Tylko online. Sprawdź koszt wysyłki u sprzedawcy.');

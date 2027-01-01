@@ -12,7 +12,7 @@ import {
 } from './finish-catalog';
 import { createRoomDesign } from './factory';
 import { createEditorState, currentDesign, reduceEditor } from './reducer';
-import { buildOrders } from './room-orders';
+import { buildOrders, pickupNotice, shoppingText } from './room-orders';
 import { isWithdrawn } from './local-shop';
 import { localDepartment } from './shop-browser';
 import { parseProductLink } from './product-link';
@@ -35,6 +35,7 @@ describe('primary tile offers and sales restrictions', () => {
       expect(parseProductLink(t.sourceUrl)).toMatchObject({ store: t.store, sku: t.sku });
       const product = tiles.get(t.sourceUrl)!;
       expect(product).toMatchObject({
+        fetchedAt: t.fetchedAt,
         packageM2: t.pack,
         piecesPerPack: t.count,
         packagePricePLN: t.value,
@@ -59,6 +60,8 @@ describe('primary tile offers and sales restrictions', () => {
       { unit: 'szt.' } as const,
       { value: 0 },
       { priceM2: 95.99 },
+      { fetchedAt: '2026-12-30' },
+      { fetchedAt: 'brak' },
     ]) {
       expect(withTileOffer(row, { ...t, ...change })).toBe(row);
     }
@@ -98,6 +101,45 @@ describe('primary tile offers and sales restrictions', () => {
     expect(quantityForFinish(p, 1.2)).toMatchObject({ packages: 2, totalPLN: 356 });
     const group = order('tile:store:castorama:5063022515681').find((o) => o.store === 'castorama')!;
     expect(group.delivery).toEqual({ reason: 'stationary' });
+  });
+
+  it('keeps saved budgets but never promises pickup or delivery for discontinued products', () => {
+    const room = {
+      ...createRoomDesign({ roomType: 'kuchnia', lengthM: 3.2, widthM: 2.2, withStarterLayout: false }),
+      floorMaterialId: 'tile:store:castorama:5063022022509',
+      floorFinish: 'tiles' as const,
+    };
+    const lines = buildOrders([room], cfg).lines;
+    const tile = lines.find((line) => line.sku === '5063022022509')!;
+    const prices = Object.fromEntries(lines.map((line) => [line.key, 4498]));
+    for (const pickup of [true, false]) {
+      const settings = { ...cfg, pickup, prices };
+      const cart = buildOrders([room], settings);
+      expect(cart.missing).toBe(0);
+      expect(cart.final).toBeUndefined();
+      expect(cart.orders.find((g) => g.store === 'castorama')).toMatchObject({
+        withdrawn: true,
+        delivery: { reason: pickup ? 'pickup' : 'stock' },
+      });
+      expect(cart.orders.find((g) => g.store === 'castorama')?.delivery.grosze).toBeUndefined();
+      expect(cart.lines.find((l) => l.key === tile.key)).toMatchObject({
+        quantity: 9,
+        entered: true,
+        amount: 40482,
+      });
+      expect(pickupNotice(cart)).toContain('Zamień wycofane produkty');
+      const exported = shoppingText(cart, settings);
+      expect(exported).toContain('Oferta wycofana');
+      expect(exported).not.toContain(tile.url!);
+      if (pickup) {
+        expect(cart.unknown).toBe(0);
+        expect(exported).not.toMatch(/Koszt transportu|Wysyłka do potwierdzenia/);
+      }
+      const marked = buildOrders([room], settings, [], [tile.key]);
+      expect(marked.orders.some((o) => o.withdrawn)).toBe(false);
+      expect(shoppingText(marked, settings)).not.toContain('wycofan');
+      if (pickup) expect(marked.final).toBe(marked.total);
+    }
   });
 
   it('removes withdrawn cards while preserving the original geometry in saved rooms', () => {

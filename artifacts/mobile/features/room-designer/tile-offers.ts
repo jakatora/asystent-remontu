@@ -4,6 +4,8 @@ import type { TileFact } from './retail-tiles';
 
 export type TileOffer = {
   sourceUrl: string;
+  fetchedAt: string;
+  currency: 'PLN';
   store: 'castorama' | 'leroymerlin';
   sku: string;
   pack: number;
@@ -23,7 +25,9 @@ export function withTileOffer(fact: TileFact, offer: TileOffer): TileFact {
   const rate = offer.priceM2;
   if (
     fact.value != null ||
-    fact.fetchedAt > TILE_REVIEW_DATE ||
+    fact.fetchedAt > offer.fetchedAt ||
+    offer.currency !== fact.currency ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(offer.fetchedAt) ||
     fact.store !== offer.store ||
     fact.sku !== offer.sku ||
     fact.sourceUrl !== offer.sourceUrl ||
@@ -41,7 +45,7 @@ export function withTileOffer(fact: TileFact, offer: TileOffer): TileFact {
     return fact;
   return {
     ...fact,
-    fetchedAt: TILE_REVIEW_DATE,
+    fetchedAt: offer.fetchedAt,
     value: offer.value,
     priceM2: rate ?? cents(offer.value / offer.pack) / 100,
     soldByPiece: piece || undefined,
