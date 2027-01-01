@@ -14,7 +14,7 @@ module.exports = async function mosaic(page, shot) {
     await shot(name);
   };
   const id = 'store:castorama:3663602238423';
-  const iznik = 'store:leroymerlin:94484245';
+  const silk = 'store:leroymerlin:91904427';
   const input = el('find-product');
   try {
     await tap('Dalej');
@@ -38,13 +38,13 @@ module.exports = async function mosaic(page, shot) {
       /potwierdź dostępność w sklepie/i
     );
     await input.fill(
-      'https://www.leroymerlin.pl/produkty/gres-szkliwiony-color-vibe-graphite-mat-59-8x59-8-gat-i-cersanit-78157343.html'
+      'https://www.leroymerlin.pl/produkty/glazura-orizzonte-navy-32-8-x-89-8-arte-91887047.html'
     );
-    await click('measure-store:leroymerlin:78157343');
+    await click('measure-store:leroymerlin:91887047');
     await check('assumed', 'tile-hint');
     assert.match(await el('tile-hint').innerText(), /Przyjmij w cm/);
     await click('tile-hint');
-    assert.equal(await el('tile-value-0').inputValue(), '59,8');
+    assert.equal(await el('tile-value-0').inputValue(), '32,8');
     assert.equal(await el('tile-value-2').inputValue(), '');
     await input.fill('3663602321996');
     await check('anatolia', 'shop-card-store:castorama:3663602321996');
@@ -57,17 +57,17 @@ module.exports = async function mosaic(page, shot) {
     assert.match(await el('shop-card-store:castorama:5900199232297').innerText(), /stacjonarnym/);
     await click('add-good-store:castorama:5900199232297');
     await input.fill(
-      'https://www.leroymerlin.pl/produkty/cerames-plytki-iznik-20-20-cm-timur-opakowanie-12-szt-0-48-m2-plytki-ceramiczne-z-orientalnymi-motywami-94484245.html'
+      'https://www.leroymerlin.pl/produkty/plytki-hydrauliczne-cementowe-silk-zlamana-biel-20-x-20-cm-opakowanie-24-sztuki-0-96-m2-91904427.html'
     );
-    await click('measure-' + iznik);
+    await click('measure-' + silk);
     await check('hint', 'tile-hint');
     await click('tile-hint');
-    for (const [index, text] of ['20', '20', '0,48'].entries())
+    for (const [index, text] of ['20', '20', '0,96'].entries())
       assert.equal(await el('tile-value-' + index).inputValue(), text);
     await click('tile-price-area');
     await el('measure-price').fill('124,99');
     await check('price', 'tile-price-converted');
-    assert.match(await el('tile-price-converted').innerText(), /60,00 zł/);
+    assert.match(await el('tile-price-converted').innerText(), /119,99 zł/);
     await click('tile-price-unit');
     assert.equal(await el('measure-price').inputValue(), '');
     await tap('Zakupy');

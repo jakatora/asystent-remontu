@@ -3,6 +3,7 @@ import { stores, type Store } from './store-finishes';
 import { parseProductLink } from './product-link';
 import { storeCondition } from './cartons';
 import { CAST_TILES } from '@/data/designer-cast-tiles';
+import { LM_REVIEWED } from '@/data/designer-lm-reviewed';
 import { LM_TILES } from '@/data/designer-lm-offers';
 import { MK_TILES, MK_PARTIAL } from '@/data/designer-merkury-tiles';
 import { RETAIL_TILES } from '@/data/designer-finishes';
@@ -13,6 +14,7 @@ export const ALL_TILES = [
   ...CAST_TILES,
   ...MK_TILES,
   ...LM_TILES,
+  ...LM_REVIEWED,
 ];
 
 export type TileFact = {
@@ -22,6 +24,9 @@ export type TileFact = {
   sku: string;
   article?: string;
   onlineSeller?: string;
+  brand?: string;
+  series?: string;
+  thickness?: number;
   unitsPerCarton?: number;
   perPiecePLN?: number;
   name: string;
@@ -166,7 +171,17 @@ function asTile(fact: TileFact, previous?: FinishProduct): FinishProduct {
     image: fact.image ?? previous?.image,
     notesPl: label,
     dryOnly: fact.dryOnly,
-    searchKeywords: [fact.sku, fact.article, fact.colour, fact.look, fact.finish, fact.ean]
+    searchKeywords: [
+      fact.sku,
+      fact.article,
+      fact.brand,
+      fact.series,
+      fact.onlineSeller,
+      fact.colour,
+      fact.look,
+      fact.finish,
+      fact.ean,
+    ]
       .filter(Boolean)
       .join(' '),
     shops: previous?.shops ?? [],

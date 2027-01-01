@@ -1,5 +1,5 @@
 import type { DesignerRoomType, RoomGood } from '@/types/room-designer';
-import { cartonFor, cartonIssue, marketInfo } from './cartons';
+import { cartonFor, cartonIssue, marketInfo, tileDetails } from './cartons';
 import { lightKeywords } from './search';
 import { onlineKinds } from './online-kinds';
 import { kitchenTap, tapTerms } from './tap-products';
@@ -167,6 +167,9 @@ function matchCard(entry: Entry, tokens: string[]) {
           deviceAliases(good.name),
           good.id.split(':').pop(),
           marketInfo(good.id)?.article,
+          tileDetails(good.id)?.brand,
+          tileDetails(good.id)?.series,
+          tileDetails(good.id)?.onlineSeller,
           finish?.searchKeywords,
           finish?.formatLabel,
           model?.series,

@@ -36,7 +36,7 @@ export function asShopGood(hit: Hit, tool = false): RoomGood {
   if (partial && !product) {
     return {...good, name:partial.name, url:partial.sourceUrl, image:partial.image ?? good.image,
       price:partial.value, unit:partial.unit ?? (partial.pack?'opak.':good.unit), packM2:partial.pack,
-      store:good.store+' · '+partial.fetchedAt.split('-').reverse().join('.')+storeNote};
+      store:good.store+(partial.referenceOnly?'':' · '+partial.fetchedAt.split('-').reverse().join('.'))+storeNote};
   }
   const observed = observations.get(hit.url);
   if (!product && !model) {

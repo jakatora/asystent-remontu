@@ -188,7 +188,7 @@ export function isTileTitle(value: string) {
   if (
     words.some(
       (w) =>
-        /^(?:koncentrat|czyszcz|nablyszcz|myjac|pilnik|tynk|kominek|stolek|stol$|szafka|haczy|zaslon|maskujac|dystrybucj|filcu|rosliny$)/.test(w) ||
+        /^(?:stopnic|podstopnic|parapet|cokol|cokoly|palisad|koron[ay]$|krzesl|gniazdko|koncentrat|podklad$|czyszcz|nablyszcz|myjac|pilnik|tynk|kominek|stolek|stol$|szafka|haczy|zaslon|maskujac|dystrybucj|filcu|rosliny$)/.test(w) ||
         /^(spluk|perforowan|naprawcz|montazow|zawias|oczkow|kolczast|wzmacniaj|odgalezn|przycisk|wlacznik|wylacznik|lacznik|kotw|spink|zaczep|blokad)/.test(
           w
         ) ||

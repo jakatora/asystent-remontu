@@ -18,6 +18,7 @@ if (command === 'pack') {
   const { parseProductLink } = await import('../artifacts/mobile/features/room-designer/product-link.ts');
   const { productTerms, isTileTitle } = await import('../artifacts/mobile/features/room-designer/search.ts');
   const { CAST_TILES, CAST_PARTIAL, CAST_RETIRED } = await import('../artifacts/mobile/data/designer-cast-tiles.ts');
+  const { LM_REVIEWED, LM_REVIEW_PARTIAL } = await import('../artifacts/mobile/data/designer-lm-reviewed.ts');
   const { LM_TILES, LM_PARTIAL } = await import('../artifacts/mobile/data/designer-lm-offers.ts');
   const { MK_TILES, MK_PARTIAL } = await import('../artifacts/mobile/data/designer-merkury-tiles.ts');
   const { RETAIL_TILES } = await import('../artifacts/mobile/data/designer-finishes.ts');
@@ -59,6 +60,8 @@ if (command === 'pack') {
   for (const [url, item] of Object.entries(links)) add(url, item);
   for (const item of [
     ...RETAIL_TILES,
+    ...LM_REVIEWED,
+    ...LM_REVIEW_PARTIAL,
     ...LM_TILES,
     ...LM_PARTIAL,
     ...MK_TILES,

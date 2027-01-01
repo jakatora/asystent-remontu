@@ -1,3 +1,4 @@
+import { LM_REVIEWED, LM_REVIEW_PARTIAL } from '@/data/designer-lm-reviewed';
 import { LM_TILES, LM_PARTIAL } from '@/data/designer-lm-offers';
 import { MK_TILES, MK_PARTIAL, MK_CHECK } from '@/data/designer-merkury-tiles';
 import { CAST_CHECK, CAST_IN_STORE, CAST_PARTIAL } from '@/data/designer-cast-tiles';
@@ -12,6 +13,10 @@ export type Carton = {
   sku: string;
   article?: string;
   onlineSeller?: string;
+  referenceOnly?: true;
+  brand?: string;
+  series?: string;
+  thickness?: number;
   irregular?: true;
   tablePack?: number;
   orderPack?: number;
@@ -31,8 +36,17 @@ export type Carton = {
   conflicting?: true;
   format?: readonly [number, number];
 };
-export const ALL_CARTONS = [...CARTONS, ...CAST_PARTIAL, ...MK_PARTIAL, ...LM_PARTIAL];
-const sellers = new Map([...LM_TILES, ...LM_PARTIAL].map((c) => [c.sku, c.onlineSeller]));
+export const ALL_CARTONS = [...CARTONS, ...CAST_PARTIAL, ...MK_PARTIAL, ...LM_PARTIAL, ...LM_REVIEW_PARTIAL];
+const reviewed = new Map(
+  [...LM_REVIEWED, ...LM_REVIEW_PARTIAL].map((c) => ['store:leroymerlin:' + c.sku, c])
+);
+export function tileDetails(key: string) {
+  return reviewed.get(key);
+}
+const unconfirmed = new Set(LM_REVIEW_PARTIAL.filter((c) => c.referenceOnly).map((c) => c.sku));
+const sellers = new Map(
+  [...LM_TILES, ...LM_PARTIAL, ...LM_REVIEWED, ...LM_REVIEW_PARTIAL].map((c) => [c.sku, c.onlineSeller])
+);
 export function sellerFor(url?: string) {
   const ref = url && parseProductLink(url);
   return ref && ref.store === 'leroymerlin' ? sellers.get(ref.sku) : undefined;
@@ -65,6 +79,7 @@ export function needsStockCheck(url?: string) {
   return (
     !!ref &&
     ((ref.store === 'merkurymarket' && toConfirm.has(ref.sku)) ||
+      (ref.store === 'leroymerlin' && unconfirmed.has(ref.sku)) ||
       (ref.store === 'castorama' && uncertain.has(ref.sku)))
   );
 }

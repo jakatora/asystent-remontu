@@ -36,9 +36,15 @@ function priceForFinish(design: RoomDesign, product: FinishProduct, checked?: Ro
       : undefined;
   // A saved carton with no price may be quoted at the time of measurement.
   // Never carry the quote to a different SKU, pack size or sale unit.
-  const quote = prior && prior.price == null && product.packagePricePLN == null &&
-    checked && samePack(prior,product) && samePack(checked,product)
-    ? checked : prior ?? checked;
+  const quote =
+    prior &&
+    prior.price == null &&
+    product.packagePricePLN == null &&
+    checked &&
+    samePack(prior, product) &&
+    samePack(checked, product)
+      ? checked
+      : (prior ?? checked);
   const value = quote?.price;
   const refreshed =
     quote &&
@@ -83,14 +89,19 @@ interface Group {
 }
 
 /** Scope of the shared package count, independent of the wall currently selected. */
-export function finishScope(group: Pick<Group,'floor'|'sides'>) {
+export function finishScope(group: Pick<Group, 'floor' | 'sides'>) {
   const sides = [...new Set(group.sides)];
   if (!sides.length) return 'Podłoga';
   const withFloor = group.floor > 0;
   const prefix = withFloor ? 'Podłoga i ' : '';
   if (sides.length === WALL_IDS.length) return prefix + (withFloor ? 'wszystkie ściany' : 'Wszystkie ściany');
   const walls = sides.length === 1 ? 'Ściana' : 'Ściany';
-  return prefix + (withFloor ? walls.toLowerCase() : walls) + ' · ' + sides.map(side => WALL_LABELS_PL[side]).join(', ');
+  return (
+    prefix +
+    (withFloor ? walls.toLowerCase() : walls) +
+    ' · ' +
+    sides.map((side) => WALL_LABELS_PL[side]).join(', ')
+  );
 }
 
 export function finishAreas(design: RoomDesign): Group[] {
@@ -183,6 +194,82 @@ export function usageLabel(qty: FinishQuantity) {
     ' m² z zapasem' +
     (qty.liters ? ' · ' + String(qty.liters).replace('.', ',') + ' l' : '')
   );
+}
+
+export interface TileChange {
+  deltaPLN: number;
+  extraPacks: number;
+  combinedPacks: number;
+  combinedCostPLN: number;
+  shared: boolean;
+}
+
+// Re-price only the tile groups touched by this selection. A box can cover
+// several walls and the floor. Rounding each surface separately overstates
+// both the cost removed and the cost of the new material.
+export function compareTileChange(design: RoomDesign, target: 'floor' | 'wall', wall: WallId | 'all') {
+  const groups = finishAreas(design);
+  const isTile = (p?: FinishProduct) => p?.floorFinish === 'tiles' || p?.wallFinish === 'tiles';
+  const affected = new Map<string, number>();
+  const move = (product: FinishProduct | undefined, area: number) => {
+    if (area <= 1e-8) return true;
+    if (!product || !isTile(product) || previousPurchase(design, product)) return false;
+    affected.set(product.id, (affected.get(product.id) ?? 0) + area);
+    return true;
+  };
+  if (target === 'floor') {
+    if (!move(resolveFloorMaterial(design), computeRoomAreas(design).floorM2)) return;
+  } else {
+    for (const side of wall === 'all' ? WALL_IDS : [wall]) {
+      const product = resolveWallMaterial(design, side);
+      if (!product || product.wallFinish !== 'tiles' || !move(product, zoneArea(design, side).tiles)) return;
+    }
+  }
+  if (!affected.size) return;
+  const kept = new Map<string, number>();
+  let removedCents = 0;
+  let area = 0;
+  let hasShared = false;
+  for (const g of groups) {
+    const product = g.product;
+    if (!product || !isTile(product)) continue;
+    const total = g.floor + g.wall;
+    const selected = affected.get(product.id) ?? 0;
+    const rest = Math.max(0, total - selected);
+    if (rest > 1e-8) kept.set(product.id, rest);
+    if (!selected) continue;
+    if (selected > total + 1e-8) return;
+    const before = quantityOnSurfaces(design, product, total, g.sides);
+    if (before.totalPLN == null) return;
+    const after =
+      rest > 1e-8 ? quantityForFinish(product, rest, before.unitPricePLN ?? undefined).totalPLN : 0;
+    if (after == null) return;
+    removedCents += Math.round(before.totalPLN * 100) - Math.round(after * 100);
+    area += selected;
+    if (rest > 1e-8) hasShared = true;
+  }
+  if (area <= 1e-8) return;
+  return (product: FinishProduct): TileChange | undefined => {
+    if (
+      (target === 'floor' ? product.floorFinish : product.wallFinish) !== 'tiles' ||
+      (product.dryOnly && design.roomType === 'lazienka') ||
+      previousPurchase(design, product)
+    )
+      return;
+    const other = kept.get(product.id) ?? 0;
+    const rate = priceForFinish(design, product);
+    const next = quantityForFinish(product, other + area, rate);
+    if (next.totalPLN == null) return;
+    const prior = other ? quantityForFinish(product, other, rate) : undefined;
+    const cost = Math.round(next.totalPLN * 100) - Math.round((prior?.totalPLN ?? 0) * 100);
+    return {
+      deltaPLN: (cost - removedCents) / 100,
+      extraPacks: next.packages - (prior?.packages ?? 0),
+      combinedPacks: next.packages,
+      combinedCostPLN: next.totalPLN,
+      shared: hasShared || other > 0,
+    };
+  };
 }
 
 /** Comparable, standalone cost for this selection. The final room list combines matching packs again. */

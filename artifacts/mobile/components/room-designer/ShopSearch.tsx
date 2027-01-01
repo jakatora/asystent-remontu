@@ -15,7 +15,7 @@ import { Feather } from '@expo/vector-icons';
 import { Txt } from '@/components/ui/Txt';
 import { Colors } from '@/constants/colors';
 import { tileHint, coverageFromSize, priceForArea } from '@/features/room-designer/tile-hints';
-import { cartonFor, cartonIssue, cartonNotice, marketInfo } from '@/features/room-designer/cartons';
+import { cartonFor, cartonIssue, cartonNotice, marketInfo, tileDetails } from '@/features/room-designer/cartons';
 import { purchaseSurface, type MeasureRequest } from '@/features/room-designer/plan-purchase';
 import type { RoomDesign, RoomGood, RoomTile } from '@/types/room-designer';
 import { packedResults, searchShops, type Page } from '@/features/room-designer/products';
@@ -515,6 +515,8 @@ export function GoodsCard({
 }: Props & { good: RoomGood }) {
   const [edit, setEdit] = useState(false);
   const market = marketInfo(good.id);
+  const tileMeta = tileDetails(good.id);
+  const spec = tileMeta && [tileMeta.brand,tileMeta.series,tileMeta.thickness && 'gr. '+pl(tileMeta.thickness)+' mm'].filter(Boolean).join(' · ');
   const identity = toolIdentity(good);
   const [details, setDetails] = useState<ProductFacts>();
   const previous = design.tiles?.find((t) => t.id === 'tile:' + good.id);
@@ -626,6 +628,8 @@ export function GoodsCard({
           </Txt>
           {code && <Txt style={small}>EAN {code}</Txt>}
           {!!restricted && <Txt style={{...small,color:'#92400E'}} testID="carton-restriction">{restricted}</Txt>}
+          {!!spec && <Txt testID="tile-spec" style={small}>{spec}</Txt>}
+          {cartonFor(good.id)?.referenceOnly && <Txt style={{...small,color:'#92400E'}} testID="tile-reference">Parametry z wcześniejszej karty. Sprawdź etykietę i aktualną cenę.</Txt>}
           {market?.article && <Txt style={small}>Kod sklepu {market.article}</Txt>}
           {!!market?.unitsPerCarton && !!market.perPiecePLN && <Txt testID="carton-pieces" w="semibold" style={{fontSize:13,lineHeight:19,color:Colors.text}}>
             Tylko paczki · {market.unitsPerCarton} szt. × {formatPln(details?.carton?.priceEach ?? market.perPiecePLN)}

@@ -36,6 +36,8 @@ import { ALL_JOBS } from '@/features/content/registry';
 import { collectBasketTools } from '@/features/pricing/basketTools';
 import {
   finishAreas,
+  compareTileChange,
+  type TileChange,
   quoteSelection,
   previousPurchase,
   finishScope,
@@ -181,6 +183,7 @@ export function FinishCatalogPanel({
   const [limit, setLimit] = useState(0);
   const [moreFormats, setMoreFormats] = useState(false);
   const [cheapestFirst, setCheapestFirst] = useState(false);
+  const [onlyCheaper, setOnlyCheaper] = useState(false);
   const selected = extras
     ? undefined
     : target === 'floor'
@@ -202,6 +205,7 @@ export function FinishCatalogPanel({
     surface,
     maxPrice,
     cheapestFirst,
+    onlyCheaper,
     accentWall,
   ]);
   useEffect(() => {
@@ -247,29 +251,54 @@ export function FinishCatalogPanel({
     const names = [...freq.keys()].sort((a, b) => freq.get(b)! - freq.get(a)!);
     return ['wszystkie', ...names];
   }, [target, store, category, design.roomType]);
-  const matches = ready
-    ? [direct]
-    : extras || linkMode
-      ? []
-      : filterFinishCatalog({
-          query,
-          store,
-          category,
-          colorFamily,
-          surface,
-          format,
-          maxPricePerM2: maxPrice,
-          appliesTo: target,
-          roomType: design.roomType,
-        });
+  const matches = useMemo(
+    () => ready && direct
+      ? [direct]
+      : extras || linkMode
+        ? []
+        : filterFinishCatalog({
+            query,
+            store,
+            category,
+            colorFamily,
+            surface,
+            format,
+            maxPricePerM2: maxPrice,
+            appliesTo: target,
+            roomType: design.roomType,
+          }),
+    [ready, direct, extras, linkMode, query, store, category, colorFamily, surface, format, maxPrice, target, design.roomType]
+  );
   const tile = !extras && !linkMode ? tileRequest(query, design.roomType === 'lazienka') : undefined;
-  const exact = tile?.size ? matches.filter(p => tileSizeOf(p) === tile.size) : [];
+  const exact = useMemo(() => tile?.size ? matches.filter(p => tileSizeOf(p) === tile.size) : [], [matches, tile?.size]);
   const strict = !!tile?.size && onlyExact;
   const popular = tile && !tile.size && format === 'wszystkie' ? popularTileSizes(matches) : [];
-  const items = strict ? exact : words.length ? matches : interleaveByColor(matches);
+  const items = useMemo(() => strict ? exact : words.length ? matches : interleaveByColor(matches), [strict, exact, words.length, matches]);
   const previewCount = compact ? 4 : 6;
-  const quotes = quoteSelection(design, target, accentWall, items, cheapestFirst);
-  const visibleItems = quotes.slice(0, limit || previewCount);
+  const priceChange = useMemo(
+    () => extras || linkMode ? undefined : compareTileChange(design, target, accentWall),
+    [design, target, accentWall, extras, linkMode]
+  );
+  useEffect(() => setOnlyCheaper(false), [priceChange]);
+  const filterSavings = onlyCheaper && !!priceChange;
+  const { listing, changes, hasCheaper } = useMemo(() => {
+    const quotes = quoteSelection(design, target, accentWall, items, cheapestFirst && !filterSavings);
+    const changes = new Map<string, TileChange>();
+    const cheaper = [];
+    if (priceChange) {
+      for (const quote of quotes) {
+        const change = priceChange(quote.product);
+        if (!change) continue;
+        changes.set(quote.product.id, change);
+        if (change.deltaPLN < 0) cheaper.push(quote);
+      }
+    }
+    const listing = filterSavings
+      ? cheaper.sort((a, b) => changes.get(a.product.id)!.deltaPLN - changes.get(b.product.id)!.deltaPLN)
+      : quotes;
+    return { listing, changes, hasCheaper: cheaper.length > 0 };
+  }, [design, target, accentWall, items, cheapestFirst, filterSavings, priceChange]);
+  const visibleItems = listing.slice(0, limit || previewCount);
   const measured = selected && finishAreas(design).find((g) => g.product?.id === selected.id);
   const qty =
     measured && selected
@@ -300,6 +329,8 @@ export function FinishCatalogPanel({
   };
   const quickCategories = !extras && !linkMode && !showFilters && !query && !store;
   const clearFilters = () => {
+    setOnlyCheaper(false);
+    setCheapestFirst(false);
     setQuery('');
     setStore(undefined);
     setCategory('wszystkie');
@@ -784,7 +815,7 @@ export function FinishCatalogPanel({
       ) : (
         <>
           <Txt testID="ready-product-count" style={{ fontSize: 13, color: Colors.textSecondary }}>
-            {items.length
+            {filterSavings ? 'Tańsze płytki · '+listing.length : items.length
               ? 'Gotowe do użycia · ' +
                 items.length +
                 (category !== 'wszystkie' && !quickCategories
@@ -802,24 +833,29 @@ export function FinishCatalogPanel({
                 W łazience pomijamy produkty bez potwierdzonego zastosowania w pomieszczeniach mokrych.
               </Txt>
             )}
-          {items.length > 1 && (
+          {(items.length > 1 || filterSavings) && (
             <View style={{ gap: 6 }}>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                <Chip label="Domyślnie" active={!cheapestFirst} onPress={() => setCheapestFirst(false)} />
-                <Chip label="Najniższy koszt" active={cheapestFirst} onPress={() => setCheapestFirst(true)} />
+                <Chip label="Domyślnie" active={!filterSavings && !cheapestFirst}
+                  onPress={() => {setOnlyCheaper(false);setCheapestFirst(false);}} />
+                <Chip label="Najniższy koszt" active={!filterSavings && cheapestFirst}
+                  onPress={() => {setOnlyCheaper(false);setCheapestFirst(true);}} />
+                {(filterSavings || hasCheaper) && (
+                  <Chip label="Tylko tańsze" id="cheaper-tiles" active={filterSavings}
+                    onPress={()=>setOnlyCheaper(!filterSavings)} />
+                )}
               </View>
-              <Txt style={{ color: Colors.textSecondary, fontSize: 12 }}>
-                {target === 'floor'
-                  ? 'Na podłogę'
-                  : accentWall === 'all'
-                    ? 'Na wszystkie ściany'
-                    : 'Na wybraną ścianę'}{' '}
-                z zapasem, bez dostawy
+              <Txt style={{ color: Colors.textSecondary, fontSize: 12, lineHeight:17 }}>
+                {filterSavings
+                  ? listing.length ? 'Od największej oszczędności na płytkach w pokoju. Uwzględniamy wspólne paczki i zapas. Bez dostawy i montażu.'
+                    : 'Brak tańszych płytek przy tych filtrach. Wybierz inny sposób sortowania.'
+                  : (target === 'floor' ? 'Na podłogę' : accentWall === 'all' ? 'Na wszystkie ściany' : 'Na wybraną ścianę')+' z zapasem, bez dostawy'}
               </Txt>
             </View>
           )}
           {visibleItems.map(({ product: item, qty: offer, manual }) => {
             const active = selected?.id === item.id;
+            const change = changes.get(item.id);
             const pack = offer.unitPricePLN;
             const previous = previousPurchase(design, item);
             const realSize = tile?.size && tileSizeOf(item);
@@ -883,11 +919,22 @@ export function FinishCatalogPanel({
                     {item.formatNote && (
                       <Txt style={{ fontSize: 12, color: '#92400E', lineHeight: 17 }}>{item.formatNote}</Txt>
                     )}
-                    {offer.packages > 0 && (
+                    {offer.packages > 0 && !(filterSavings && change?.shared) && (
                       <Txt w="semibold" style={{ fontSize: 13, color: Colors.text }}>
                         {formatPlNumber(offer.areaM2)} m² · {offer.packages} {saleUnit(item)}
                         {offer.totalPLN != null ? ' · ' + formatPln(offer.totalPLN) : ''}
                       </Txt>
+                    )}
+                    {change && !active && (filterSavings || change.deltaPLN!==0) && (
+                      <View testID={'tile-delta-'+item.id} style={{padding:7,borderRadius:8,gap:3,
+                        backgroundColor:change.deltaPLN<0?'#E7F6EF':'#F1F4F8'}}>
+                        <Txt w="semibold" style={{fontSize:13,lineHeight:18,color:change.deltaPLN<0?'#13573B':Colors.text}}>
+                          {formatPln(Math.abs(change.deltaPLN))} {change.deltaPLN<0?'mniej':'więcej'} za płytki w pokoju
+                        </Txt>
+                        {change.shared && <Txt style={{fontSize:12,lineHeight:17,color:Colors.textSecondary}}>
+                          Po zmianie · {change.combinedPacks} {saleUnit(item)} za {formatPln(change.combinedCostPLN).replace(/ zł$/, '\u00a0zł')}
+                        </Txt>}
+                      </View>
                     )}
                     {(offer.strips != null || offer.liters != null) && (
                       <Txt style={{ fontSize: 12, color: Colors.textSecondary }}>
@@ -943,26 +990,26 @@ export function FinishCatalogPanel({
               </View>
             );
           })}
-          {items.length > previewCount && (
+          {listing.length > previewCount && (
             <Action
               label={
-                limit >= items.length
+                limit >= listing.length
                   ? 'Zwiń listę'
-                  : 'Więcej wykończeń (' + (items.length - visibleItems.length) + ')'
+                  : 'Więcej wykończeń (' + (listing.length - visibleItems.length) + ')'
               }
-              press={() => setLimit(limit >= items.length ? 0 : visibleItems.length + 10)}
+              press={() => setLimit(limit >= listing.length ? 0 : visibleItems.length + 10)}
             />
           )}
         </>
       )}
-      {!linkMode && (activeFilters > 0 || store || query.length > 0) && (
+      {!linkMode && (filterSavings || activeFilters > 0 || store || query.length > 0) && (
         <TouchableOpacity onPress={clearFilters} style={{ paddingVertical: 8 }}>
           <Txt w="semibold" style={{ color: Colors.primary, fontSize: 13 }}>
             Wyczyść filtry
           </Txt>
         </TouchableOpacity>
       )}
-      {!strict && !linkMode && (extras || activeFilters === 0 || (activeFilters === 1 && searchKind)) && (
+      {!strict && !linkMode && !filterSavings && (extras || activeFilters === 0 || (activeFilters === 1 && searchKind)) && (
         <ShopSearch
           actions={actions}
           key={query + store + target + extras + tools + category}
