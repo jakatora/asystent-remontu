@@ -17,7 +17,7 @@ import {
   type Candidate,
 } from '@/features/room-designer/store-furniture';
 import { looksLikeLink, parseProductLink } from '@/features/room-designer/product-link';
-import { asShopGood } from '@/features/room-designer/local-shop';
+import { asShopGood, isWithdrawn } from '@/features/room-designer/local-shop';
 import { formatPlDate, formatPln } from '@/features/room-designer/room-cost';
 import { stores, type Store } from '@/features/room-designer/store-finishes';
 import type { RoomDesign, RoomGood } from '@/types/room-designer';
@@ -63,6 +63,13 @@ export function StoreFurniture({ design, query, onChoose, onQuery }: BrowseProps
         <Txt style={small}>
           Wklej adres produktu z Castoramy, Leroy Merlin, Merkury Market lub Bricomarché.
         </Txt>
+      );
+    if (isWithdrawn(hit.url))
+      return (
+        <View style={{ gap: 8 }}>
+          <Txt style={small}>Sklep oznaczył ten produkt jako wycofany. Wybierz inny model.</Txt>
+          <Action label="Wyczyść link" press={() => onQuery('')} />
+        </View>
       );
     const card = matchingCard(hit.url);
     const good = asShopGood(hit);

@@ -1227,6 +1227,7 @@ export default function DesignerEditorScreen() {
                 )}
                 <FinishCatalogPanel
                   design={design}
+                  onSample={(materialId,replaceId)=>dispatch({ type:'toggleSample',target:finishTarget,materialId,replaceId })}
                   target={finishTarget}
                   accentWall={accentWall}
                   compact={compact}

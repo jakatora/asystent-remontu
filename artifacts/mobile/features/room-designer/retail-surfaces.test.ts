@@ -105,6 +105,7 @@ describe('Non-ceramic products from shop cards', () => {
     }
     for (const url of WITHDRAWN) {
       expect(isWithdrawn(url)).toBe(true);
+      expect(isWithdrawn(url.replace('castorama.pl/', 'castorama.pl/departments/') + '?ref=test')).toBe(true);
       expect(supplementalHits(parseProductLink(url)!.sku, 'castorama')).toHaveLength(0);
     }
     const [claso] = supplementalHits('Słupek Claso Brico');

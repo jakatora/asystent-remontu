@@ -59,7 +59,12 @@ type Links = Record<string, { name: string; image?: string; ean?: string; catego
 const cards: Links = { ...require('../../data/designer-links.json') };
 export const linkedCards: Readonly<Links> = cards;
 const withdrawn = new Set<string>(WITHDRAWN);
-export const isWithdrawn = (url: string) => withdrawn.has(url);
+const withdrawnCodes = new Set(WITHDRAWN.map(url=>parseProductLink(url)).filter(Boolean).map(p=>p!.store+':'+p!.sku));
+export function isWithdrawn(url:string){
+  if(withdrawn.has(url))return true;
+  const ref = parseProductLink(url);
+  return !!ref && withdrawnCodes.has(ref.store+':'+ref.sku);
+}
 for (const item of MATCHED_CARDS) {
   cards[item.sourceUrl] = { name: item.name, image: item.image, ean: item.sku };
   if (item.value != null)

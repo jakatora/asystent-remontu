@@ -50,6 +50,48 @@ export const MATCHED_CARDS: readonly Card[] = [
 ];
 // 2027-01-01. The old shelf price is still present on this withdrawn product page.
 export const WITHDRAWN: readonly string[] = [
+  // source: https://www.castorama.pl/glazura-borneo-32-8-x-89-8-cm-white-1-77-m2/5900199220317_CAPL.prd
+  'https://www.castorama.pl/glazura-borneo-32-8-x-89-8-cm-white-1-77-m2/5900199220317_CAPL.prd',
+  // source: https://www.castorama.pl/glazura-cegielka-paradyz-6-5-x-29-8-cm-silver/5059340757131_CAPL.prd
+  'https://www.castorama.pl/glazura-cegielka-paradyz-6-5-x-29-8-cm-silver/5059340757131_CAPL.prd',
+  // source: https://www.castorama.pl/glazura-clermont-ceramika-gres-30-x-90-cm-white-1-89-m2/5903943504534_CAPL.prd
+  'https://www.castorama.pl/glazura-clermont-ceramika-gres-30-x-90-cm-white-1-89-m2/5903943504534_CAPL.prd',
+  // source: https://www.castorama.pl/glazura-dorado-stone-arte-29-8-x-74-8-cm-struktura-1-12-m2/5903238064279_CAPL.prd
+  'https://www.castorama.pl/glazura-dorado-stone-arte-29-8-x-74-8-cm-struktura-1-12-m2/5903238064279_CAPL.prd',
+  // source: https://www.castorama.pl/glazura-finestra-arte-14-8-x-14-8-cm-biala-0-7-m2/5903238032605_CAPL.prd
+  'https://www.castorama.pl/glazura-finestra-arte-14-8-x-14-8-cm-biala-0-7-m2/5903238032605_CAPL.prd',
+  // source: https://www.castorama.pl/glazura-fiorino-arte-30-8-x-60-8-cm-bezowa-1-12-m2/5903238056441_CAPL.prd
+  'https://www.castorama.pl/glazura-fiorino-arte-30-8-x-60-8-cm-bezowa-1-12-m2/5903238056441_CAPL.prd',
+  // source: https://www.castorama.pl/glazura-veloso-goodhome-25-x-36-cm-grey-1-35-m2/5036581067540_CAPL.prd
+  'https://www.castorama.pl/glazura-veloso-goodhome-25-x-36-cm-grey-1-35-m2/5036581067540_CAPL.prd',
+  // source: https://www.castorama.pl/gres-amarena-arte-59-8-x-59-8-cm-grey-1-79-m2/5900199231115_CAPL.prd
+  'https://www.castorama.pl/gres-amarena-arte-59-8-x-59-8-cm-grey-1-79-m2/5900199231115_CAPL.prd',
+  // source: https://www.castorama.pl/gres-borneo-59-8-x-59-8-cm-white/5900199220386_CAPL.prd
+  'https://www.castorama.pl/gres-borneo-59-8-x-59-8-cm-white/5900199220386_CAPL.prd',
+  // source: https://www.castorama.pl/gres-dorado-arte-59-8-x-59-8-cm-stone-lappato/5900199211711_CAPL.prd
+  'https://www.castorama.pl/gres-dorado-arte-59-8-x-59-8-cm-stone-lappato/5900199211711_CAPL.prd',
+  // source: https://www.castorama.pl/gres-mrozoodporny-chromatic-paradyz-59-8-x-59-8-cm-grafit-1-07-m2/5904584137419_CAPL.prd
+  'https://www.castorama.pl/gres-mrozoodporny-chromatic-paradyz-59-8-x-59-8-cm-grafit-1-07-m2/5904584137419_CAPL.prd',
+  // source: https://www.castorama.pl/gres-mrozoodporny-polerowany-szkliwiony-katni-60-x-120-cm-brown-1-44-m2/5904151230789_CAPL.prd
+  'https://www.castorama.pl/gres-mrozoodporny-polerowany-szkliwiony-katni-60-x-120-cm-brown-1-44-m2/5904151230789_CAPL.prd',
+  // source: https://www.castorama.pl/gres-mrozoodporny-szkliwiony-colorado-egen-60-x-120-cm-2-16-m2/5901750723360_CAPL.prd
+  'https://www.castorama.pl/gres-mrozoodporny-szkliwiony-colorado-egen-60-x-120-cm-2-16-m2/5901750723360_CAPL.prd',
+  // source: https://www.castorama.pl/gres-mrozoodporny-szkliwiony-cordoba-egen-20-x-120-cm-beige-1-2-m2/5901750723377_CAPL.prd
+  'https://www.castorama.pl/gres-mrozoodporny-szkliwiony-cordoba-egen-20-x-120-cm-beige-1-2-m2/5901750723377_CAPL.prd',
+  // source: https://www.castorama.pl/gres-mrozoodporny-szkliwiony-paradyz-drive-59-8-x-59-8-cm-1-43-m2/5904584157868_CAPL.prd
+  'https://www.castorama.pl/gres-mrozoodporny-szkliwiony-paradyz-drive-59-8-x-59-8-cm-1-43-m2/5904584157868_CAPL.prd',
+  // source: https://www.castorama.pl/gres-mrozoodporny-szkliwiony-prince-60-x-60-cm-grey-lappato-1-44-m2/5059340818702_CAPL.prd
+  'https://www.castorama.pl/gres-mrozoodporny-szkliwiony-prince-60-x-60-cm-grey-lappato-1-44-m2/5059340818702_CAPL.prd',
+  // source: https://www.castorama.pl/gres-mrozoodporny-szkliwiony-toskana-59-3-x-119-3-x-2-cm-grey-0-71-m2/5901771098614_CAPL.prd
+  'https://www.castorama.pl/gres-mrozoodporny-szkliwiony-toskana-59-3-x-119-3-x-2-cm-grey-0-71-m2/5901771098614_CAPL.prd',
+  // source: https://www.castorama.pl/gres-mrozoodporny-vanilla-arte-119-8-x-119-8-cm-white-2-88-m2/5900199231320_CAPL.prd
+  'https://www.castorama.pl/gres-mrozoodporny-vanilla-arte-119-8-x-119-8-cm-white-2-88-m2/5900199231320_CAPL.prd',
+  // source: https://www.castorama.pl/gres-nakano-arte-59-8-x-59-8-cm-grey-lappato-1-79-m2/5900199230873_CAPL.prd
+  'https://www.castorama.pl/gres-nakano-arte-59-8-x-59-8-cm-grey-lappato-1-79-m2/5900199230873_CAPL.prd',
+  // source: https://www.castorama.pl/gres-nella-44-8-x-44-8-cm-white-1-80-m2/5900199218895_CAPL.prd
+  'https://www.castorama.pl/gres-nella-44-8-x-44-8-cm-white-1-80-m2/5900199218895_CAPL.prd',
+  // source: https://www.castorama.pl/gres-szkliwiony-dolore-60-x-60-cm-white-blue/5063022022547_CAPL.prd
+  'https://www.castorama.pl/gres-szkliwiony-dolore-60-x-60-cm-white-blue/5063022022547_CAPL.prd',
   // source: https://www.castorama.pl/folia-w-plynie-primacol-15-kg/5906725205186_CAPL.prd
   'https://www.castorama.pl/folia-w-plynie-primacol-15-kg/5906725205186_CAPL.prd',
 ];

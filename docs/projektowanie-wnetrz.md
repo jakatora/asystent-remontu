@@ -22,18 +22,26 @@ Zestawienie działów z 2027-01-01, po odjęciu powtórzeń w obrębie sklepu or
 
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
-| Castorama | 272 | 251 | 272 | 762 |
-| Leroy Merlin | 187 | 182 | 176 | 3 323 |
+| Castorama | 664 | 642 | 664 | 349 |
+| Leroy Merlin | 800 | 786 | 789 | 2 710 |
 | Merkury Market | 1 815 | 1 799 | 1 814 | 159 |
 | Bricomarché | 1 119 | 332 | 1 042 | 1 |
-| Łącznie | 3 393 | 2 564 | 3 304 | 4 245 |
+| Łącznie | 4 398 | 3 559 | 4 309 | 3 219 |
 
-W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. 3 482 z nich mają adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
+W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. 2 869 z nich mają adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
 - Dotknij miniatury z podpisem **Zdjęcie**, aby zobaczyć większy obraz i nazwę produktu bez zmiany projektu. Wybór materiału jest osobną czynnością. Podczas pobierania widać wskaźnik, a przy braku zdjęcia wzór poglądowy lub ikonę.
 - **Na podłogę** lub **Na wszystkie ściany** stosuje wybrany materiał do obmiaru. Żeby zmienić pojedynczą ścianę, najpierw zaznacz jej kierunek w **Ściany**. Przycisk na karcie pokaże nazwę tej ściany. Materiały oznaczone do suchych pomieszczeń nie mają tych akcji w łazience.
 - Przy przenoszeniu odświeżonej ceny paczki do obmiaru aplikacja sprawdza sklep, SKU, jednostkę i metraż. Nie zastępuje ręcznych korekt.
 - **Wstaw na plan** otwiera wymiary wybranego modelu. Domyślna opcja **Dodaj osobno** zachowuje istniejące wyposażenie. Można też wskazać podobny element do zastąpienia, w tym wannę zamiast prysznica albo odwrotnie. Umieszczenie przy ścianie uwzględnia okna i drzwi. Sprawdź dostęp do przyłączy. Gdy model się nie mieści, stan pokoju i zakupów pozostaje bez zmian. Udana zamiana aktualizuje obie listy i można ją cofnąć jednym krokiem.
+
+## Porównanie wykończeń przed zakupem
+
+1. Wybierz **Materiały → Podłoga** lub **Ściany** i na karcie dotknij **Porównaj w pokoju**. Można zachować po trzy próbki dla podłogi i dla ścian. Zmiana filtra sklepu ani ponowne otwarcie pokoju nie usuwa zapisanych próbek.
+2. **Dodaj próbkę** wraca do listy, gdzie możesz wskazać następny materiał. Przy czwartej propozycji wybierasz kartę A, B lub C do zastąpienia. Wymiana lub usunięcie próbki nie zmienia zastosowanego materiału.
+3. Przełączaj próbki i **Przed zmianą**, obracaj pokój lub wybierz **Z góry**. Dla ścian możesz zobaczyć rysunek od frontu z zakresem płytek i otworami. Przy nieregularnym obrysie rysunek pokazuje najdłuższy odcinek. Kolor i wzór w 3D są poglądowe. Dotknij zdjęcia wybranej karty, by obejrzeć fotografię ze sklepu.
+4. Koszt samego materiału uwzględnia wszystkie jego zastosowania w pokoju, a opis przy zdjęciu wskazuje zapotrzebowanie dla wybranej powierzchni. Różnice kwot odnoszą się do kosztorysu całego pokoju, z uwzględnieniem wspólnych paczek, materiałów pomocniczych oraz ręcznych cen. Transport i robocizna są pominięte. Porównanie jest dostępne, gdy każda próbka ma cenę i dodatni obmiar, a ewentualne inne pozycje bez ceny są identyczne we wszystkich wariantach.
+5. Dopiero **Zastosuj** przenosi wybraną opcję na plan i do zakupów. Wspólny koszt z transportem sprawdź w **Zakupach z pokoi**.
 
 ## Płytki na części ściany
 
@@ -107,7 +115,7 @@ Każdy rekord dotyczy karty jednego sklepu. Różne sklepy mogą oferować ten s
 
 | Zestaw | Pozycje | Z ceną | Z adresem zdjęcia |
 | --- | ---: | ---: | ---: |
-| Wykończenia po połączeniu danych według karty | 1 617 | 1 465 | 1 605 |
+| Wykończenia po połączeniu danych według karty | 2 623 | 2 461 | 2 611 |
 | Wyposażenie z trzema wymiarami, 20 typów | 668 | 651 | 668 |
 | Wyposażenie wymagające uzupełnienia wymiarów | 116 | 116 | 116 |
 | Lokalne karty Bricomarché z 62 kategorii | 1 018 | 331 | 941 |
@@ -121,13 +129,15 @@ Dla 18 powiązanych produktów tytuły z obu sklepów prowadzą do ofert z tym s
 
 Import lokalnych kart Brico uruchom poleceniem `node scripts/designer-brico-cards.mjs obserwacje.json zdjecia.json`. Pierwszy plik zawiera tablicę obserwacji z polami `name`, `sourceUrl`, `category`, opcjonalnie `image`, `ean` oraz `value`, `unit` i `fetchedAt` dla cen w PLN. Drugi plik przypisuje adresy produktów do sprawdzonych adresów obrazów. Import zachowuje wcześniejsze karty i odrzuca sprzeczne ceny z tego samego dnia. Odrębny plik `data/designer-compared.ts` zawiera karty z drugiej sieci oraz wyłączenia. Testy kontrolują zgodność identyfikatorów i różnice w groszach.
 
-Z pełnymi wymiarami dostępnych jest 526 modeli Merkury Market, 67 Leroy Merlin, 44 Castoramy i 31 Bricomarché. Wśród nich jest 197 elementów zabudowy kuchennej, w tym 83 szafki dolne, 92 górne i 22 słupki. Pozostałe 116 kart z częściowymi wymiarami pochodzi z Merkury Market. Wszystkie 784 pozycje ma odnośnik do zdjęcia. Brakujące wymiary nie są wyliczane z nazwy ani wymiarów paczki. Karty z niejednoznacznymi wymiarami i rozpoznane narożne szafki GR/DRL pominięto przy tworzeniu gotowych brył.
+Z pełnymi wymiarami dostępnych jest 526 modeli Merkury Market, 67 Leroy Merlin, 44 Castoramy i 31 Bricomarché. Wśród nich jest 197 elementów zabudowy kuchennej, w tym 83 szafki dolne, 92 górne i 22 słupki. Pozostałe 116 kart z częściowymi wymiarami pochodzi z Merkury Market. Wszystkie 784 pozycje mają odnośnik do zdjęcia. Brakujące wymiary nie są wyliczane z nazwy ani wymiarów paczki. Karty z niejednoznacznymi wymiarami i rozpoznane narożne szafki GR/DRL pominięto przy tworzeniu gotowych brył.
 
 Wśród wykończeń jest 106 farb, 391 produktów podłogowych poza kategorią płytek, 62 tapety i 66 paneli ściennych. Generator przyjął 613 kart spoza ceramiki, w tym 541 z Merkury Market. Część pokrywa się z wcześniejszą bazą. 79 kart pominięto z powodu danych rolki lub wzoru, dwie z powodu wymiarów. Przy rozbieżności ceny za metr z ceną paczki pozostaje bezpośrednia cena opakowania.
 
 Na karcie [Gres Stoneline Outdoor Light Grey 30/60](https://www.merkurymarket.pl/produkt/gres-stoneline-outdoor-light-grey-3060,219528.html) sklep używał zastępczej grafiki. W aplikacji taki produkt ma podgląd wzoru. Przy imporcie ceny i parametrów bez nowego zdjęcia generatory zachowują poprzedni adres dla tej samej karty.
 
-Wśród wykończeń 970 kart płytek przeszło kontrolę przeznaczenia, wymiarów i pokrycia paczki. Dla 13 kart cenę paczki obliczono ze stawki za m². Przykładowe wyszukiwanie „czarna płytka” dla łazienki zwraca 103 gotowe wykończenia podłogi i 86 ściany. Niektóre pasują do obu powierzchni. Osobne listy obejmują 260 materiałów i 284 narzędzia z bazy aplikacji. Indeks nie stanowi gwarancji kompletności, dostępności ani najniższej ceny. Brak ceny oznacza sumę częściową. Kosztorys pojedynczego wnętrza pomija transport. Wybrane stawki uwzględnia wspólna lista zakupów.
+Wśród wykończeń 1 987 kart płytek przeszło kontrolę przeznaczenia, wymiarów i pokrycia paczki. Spośród nich 1 852 mają cenę i 1 986 ma odnośnik do zdjęcia. Dla 13 kart cenę paczki obliczono ze stawki za m². Przykładowe wyszukiwanie „czarna płytka” dla łazienki zwraca 109 gotowych wykończeń podłogi i 87 ściany. Niektóre pasują do obu powierzchni. Osobne listy obejmują 260 materiałów i 284 narzędzia z bazy aplikacji. Indeks nie stanowi gwarancji kompletności, dostępności ani najniższej ceny. Brak ceny oznacza sumę częściową. Kosztorys pojedynczego wnętrza pomija transport. Wybrane stawki uwzględnia wspólna lista zakupów.
+
+2027-01-01 dodano specyfikacje 404 płytek z Castoramy i 613 z Leroy Merlin. Numery produktów pochodzą z indeksów, a parametry z publicznych kart, np. [Rava GoodHome](https://www.castorama.pl/gres-rava-goodhome-30-x-30-cm-grafit-1-35-m2/5063022581426_CAPL.prd) i [Alchemia Khaki](https://www.leroymerlin.pl/produkty/glazura-alchemia-khaki-struktura-29-8x89-8-paradyz-82806641.html). Sprawdzono adresy zdjęć wszystkich 1 017 pozycji. Część nowo rozpoznanych kart miała już wpis w aplikacji. Wśród nowych obserwacji 517 nie miało wystarczającego potwierdzenia do pomieszczeń mokrych, a 5 miało wyraźne ograniczenie. Te pozycje pomijamy w gotowych propozycjach do łazienki. Weryfikacja obejmuje odczyt publicznych danych, również ze zbuforowanych stron. Filtr wyklucza 21 dalszych kart ze statusem wycofania w Castoramie, także po wklejeniu adresu z innym opisem tego samego kodu.
 
 Do pełnego pokrycia potrzebne są kompletne dane produktowe sieci z aktualizacjami, przeznaczeniem, powierzchnią paczki, EAN, ofertą, datą, stanem lokalnym i zgodą na wykorzystanie zdjęć. Dla Castoramy i Bricomarché potrzebny jest również pełny wykaz kart. Zmiany asortymentu wymagają odświeżenia indeksu. Importy nie uruchamiają się automatycznie.
 
@@ -148,6 +158,8 @@ Skrypt pobierania zgłasza kod błędu także dla niepełnego zestawu. Sprawdź 
 ### Parametry materiałów i wyposażenia
 
 2027-01-01 zapytania HEAD potwierdziły odpowiedź ze zdjęciem dla 784 z 784 adresów zdjęć wyposażenia. Sklepy mogą zmieniać te adresy. Obejrzenie przykładów w interfejsie uzupełnia kontrolę dostępności.
+
+Dla nowych obserwacji Castoramy i Leroy Merlin przekaż plik JSON jako kolejny argument `designer-finishes.mjs`. Pola `shop, sku, url, name, image, date` identyfikują kartę i dzień odczytu. Pola `w, h, count, pack, use, area, room, wet` opisują szerokość i długość w cm, liczbę płytek, metraż paczki i deklaracje sklepu. `priceM` i `pricePack` dotyczą tej samej oferty w PLN. Flaga `requireWetProof: true` wymusza sprawdzenie przeznaczenia do łazienki i pomija sprzeczne ceny. Przy braku potwierdzenia pozostaw pole puste. Nie ustalaj danych na podstawie samego adresu.
 
 Używaj nowych katalogów obserwacji poza repozytorium. Skrypty pomijają już odczytane karty. Ostatni argument liczbowy ogranicza liczbę odczytów płytek lub pozycji na rodzaj wyposażenia. Import kart Merkury Market wymaga dostępu do publicznych stron sklepu. Po odmowie dostępu nie kontynuuj odczytów.
 
@@ -172,6 +184,8 @@ Generatory zachowują poprzednie rekordy z plików `designer-finishes.ts`, `desi
 `QA_ORDERS=1` uruchamia test dwóch pokoi. Obejmuje wspólne paczki, wieloznaczny kod, koszt dostawy, odbiór, uzupełnianie cen, kopiowanie, odhaczanie, ponowne otwarcie i wejście z koszyka remontu. Test cen strefowych dotyczy okresu ważności cennika.
 
 Oddzielny katalog `FITTINGS` zawiera obserwacje wyposażenia. Generator zachowuje także wcześniejsze dane z `designer-partial-models.ts`. Karta z trzema potwierdzonymi wymiarami zastępuje częściową o tym samym adresie. Opcjonalny argument po `$env:FITTINGS` to plik JSON z kolejnymi obserwacjami innych sklepów.
+
+`QA_SAMPLES=1` sprawdza porównanie czterech rzeczywistych ofert w łazience, zmianę próbki, brak ceny, widok od góry, ściany z oknem i drzwiami, przeładowanie i kosztorys po zastosowaniu wybranej płytki.
 
 `QA_FIT=1` uruchamia w `scripts/designer-smoke.cjs` scenariusz salonu. Test wymaga dostępu do serwera i aktualnych kart. Sprawdza granice filtra w centymetrach, regulowany fotel, zdjęcie, rozkładany stół, zachowanie ręcznych zmian przy opóźnionej odpowiedzi oraz natychmiastowe przeładowanie strony po dodaniu drugiego mebla.
 

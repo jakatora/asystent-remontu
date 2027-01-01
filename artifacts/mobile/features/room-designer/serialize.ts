@@ -5,6 +5,7 @@ import { getCatalogItem } from './catalog';
 import { isInstallationKind } from './placement';
 import { isLightingMood, isWallFinish } from './walls';
 import { readWallZones } from './wall-zones';
+import { readSamples } from './samples';
 import type {
   DesignerRoomType,
   FloorFinish,
@@ -262,6 +263,7 @@ export function parseDesign(raw: string): RoomDesign | null {
       wallMaterialId: typeof data.wallMaterialId === 'string' ? data.wallMaterialId : undefined,
       wallMaterialOverrides: parseMaterialOverrides(data.wallMaterialOverrides),
       wallTileZones: readWallZones(data.wallTileZones),
+      finishSamples: readSamples(data.finishSamples),
       goods: Array.isArray(data.goods)
         ? data.goods.filter(
             (g) =>

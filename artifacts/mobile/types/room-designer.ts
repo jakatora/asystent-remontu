@@ -181,6 +181,8 @@ export interface RoomTile {
 export interface RoomDesign {
   readonly goods?: readonly RoomGood[];
   readonly tiles?: readonly RoomTile[];
+  /** Saved catalogue references only. Samples aren't purchases or applied finishes. */
+  readonly finishSamples?: Partial<Record<'floor' | 'wall', readonly string[]>>;
   readonly id: string;
   readonly name: string;
   readonly roomType: DesignerRoomType;

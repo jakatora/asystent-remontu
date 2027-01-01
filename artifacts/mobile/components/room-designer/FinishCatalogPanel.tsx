@@ -5,6 +5,8 @@ import { Colors } from '@/constants/colors';
 import { canLookup, fetchProductFacts, type ProductFacts } from '@/features/room-designer/product-facts';
 import { Action, GoodsCard, Picture, ShopSearch, SurfaceFields, endpoint } from './ShopSearch';
 import { ShopBrowser } from './ShopBrowser';
+import { CompareFinishes } from './CompareFinishes';
+import { SAMPLE_LIMIT, sampleIds } from '@/features/room-designer/samples';
 import { productActions } from '@/features/room-designer/shop-browser';
 import { candidateForCard, candidateForGood, type Candidate } from '@/features/room-designer/store-furniture';
 import { fits, kindFor } from '@/features/room-designer/surface-input';
@@ -86,6 +88,7 @@ export function FinishCatalogPanel({
   accentWall,
   compact,
   onPick,
+  onSample,
   onModel,
   toTop,
   extras,
@@ -97,6 +100,7 @@ export function FinishCatalogPanel({
   target: 'floor' | 'wall';
   accentWall: WallId | 'all';
   compact?: boolean;
+  onSample: (id:string,replaceId?:string)=>void;
   onPick: (product: FinishProduct, surface?: 'floor' | 'wall', checked?: RoomGood) => void;
   onModel: (candidate: Candidate) => void;
   toTop: (y?: number) => void;
@@ -106,6 +110,14 @@ export function FinishCatalogPanel({
   onTile: (tile: RoomTile, surface?: 'floor' | 'wall') => void;
 }) {
   const [store, setStore] = useState<Store>();
+  const [dialog,setDialog]=useState<{id:string;full:boolean}>();
+  const samples=sampleIds(design,target);
+  const compare=(id:string)=>{
+    const pinned=samples.includes(id);
+    const full=!pinned&&samples.length>=SAMPLE_LIMIT;
+    if(!pinned&&!full)onSample(id);
+    setDialog({id,full});
+  };
   const positions = React.useRef({ panel: 0, browser: 0 });
   const [tools, setTools] = useState(false);
   const local = useMemo<RoomGood[]>(
@@ -371,6 +383,22 @@ export function FinishCatalogPanel({
               setStore(undefined);
             }}
           />
+        </View>
+      )}
+      {!extras && samples.length>0 && (
+        <View style={{gap:6}}>
+          <Action id="open-samples" label={'Porównaj w pokoju · '+samples.length+'/'+SAMPLE_LIMIT} press={()=>compare(samples[0])}/>
+          {!!dialog && (
+            <CompareFinishes design={design} target={target} wall={accentWall}
+              initialId={dialog.id} pending={dialog.full ? FINISH_CATALOG.find(p=>p.id===dialog.id):undefined}
+              replace={previous=>{
+                onSample(dialog.id,previous);
+                setDialog({...dialog,full:false});
+              }}
+              close={()=>setDialog(undefined)}
+              remove={onSample}
+              apply={product=>{onPick(product);toTop()}}/>
+          )}
         </View>
       )}
       {selected && qty && (
@@ -800,6 +828,9 @@ export function FinishCatalogPanel({
                     </Txt>
                   </TouchableOpacity>
                 </View>
+                <Action id={'compare-'+item.id}
+                  label={samples.includes(item.id)?'W porównaniu · zobacz w 3D':'+ Porównaj w pokoju'}
+                  press={()=>compare(item.id)}/>
                 {active && (
                   <View style={{ gap: 4 }}>
                     <Txt style={{ fontSize: 12, color: Colors.textSecondary }}>

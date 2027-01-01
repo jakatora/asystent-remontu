@@ -20,6 +20,7 @@ export type TileFact = {
   look?: string;
   finish?: string;
   dryOnly?: boolean;
+  wetUnknown?: boolean;
   currency: 'PLN';
   value: number | null;
   priceM2: number | null;
@@ -81,7 +82,7 @@ function asTile(fact: TileFact, previous?: FinishProduct): FinishProduct {
     fact.count + ' szt. w paczce',
     fact.colour,
     fact.calculated ? 'Cenę paczki wyliczono z ceny za m²' : '',
-    fact.dryOnly ? 'Poza pomieszczeniami mokrymi' : '',
+    fact.wetUnknown ? 'Brak potwierdzenia do pomieszczeń mokrych' : fact.dryOnly ? 'Poza pomieszczeniami mokrymi' : '',
   ]
     .filter(Boolean)
     .join(' · ');

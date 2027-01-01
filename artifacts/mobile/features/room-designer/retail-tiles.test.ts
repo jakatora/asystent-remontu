@@ -8,6 +8,15 @@ import { parseProductLink } from './product-link';
 import { estimateRoomCost } from './room-cost';
 
 describe('store specifications', () => {
+  it('distinguishes missing wet-room information from explicit suitability and keeps it out of bathroom suggestions',()=>{
+    const incomplete=RETAIL_TILES.filter(t=>t.wetUnknown);
+    expect(incomplete.length).toBeGreaterThan(0);
+    const wet = new Set(filterFinishCatalog({roomType:'lazienka'}).map(t=>t.sourceUrl));
+    for (const tile of incomplete) {
+      expect(tile.dryOnly).toBe(true);
+      expect(wet.has(tile.sourceUrl)).toBe(false);
+    }
+  });
   it('only shows a Castorama photo for the matching product code', () => {
     for (const product of FINISH_CATALOG) {
       const ref = parseProductLink(product.sourceUrl);

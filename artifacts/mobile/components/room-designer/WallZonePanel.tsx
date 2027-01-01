@@ -50,7 +50,7 @@ function Input({ id, label, value, set }: { id: string; label: string; value: st
   );
 }
 
-function Elevation({ d, side, z }: { d: RoomDesign; side: WallId; z: WallTileZone }) {
+export function Elevation({ d, side, z, grid=true }: { d: RoomDesign; side: WallId; z: WallTileZone; grid?: boolean }) {
   const drawing = wallDrawing(d, side, z);
   return (
     <View style={{ gap: 5 }}>
@@ -58,7 +58,7 @@ function Elevation({ d, side, z }: { d: RoomDesign; side: WallId; z: WallTileZon
         {drawing.shapes.map((r, i) => (
           <Rect key={'area' + i} {...r} />
         ))}
-        {!!drawing.grid && (
+        {grid && !!drawing.grid && (
           <Path d={drawing.grid} stroke={drawing.grout} opacity={0.55} strokeWidth={1} fill="none" />
         )}
         {drawing.holes.map((r, i) => (

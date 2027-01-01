@@ -10,7 +10,7 @@ import {
   type FixtureCard,
 } from '@/features/room-designer/fixture-products';
 import { looksLikeLink, parseProductLink } from '@/features/room-designer/product-link';
-import { linkedHit, asShopGood, observedPrice } from '@/features/room-designer/local-shop';
+import { linkedHit, asShopGood, observedPrice, isWithdrawn } from '@/features/room-designer/local-shop';
 import { parseDecimal, searchShops } from '@/features/room-designer/products';
 import { formatPlDate, formatPln } from '@/features/room-designer/room-cost';
 import { stores, storeLabel, type Store } from '@/features/room-designer/store-finishes';
@@ -618,7 +618,9 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                   maxLength={1200}
                 />
                 {linkMode ? (
-                  link ? (
+                  link && isWithdrawn(link.url) ? (
+                    <Txt style={small}>Sklep oznaczył ten produkt jako wycofany. Wybierz inny model.</Txt>
+                  ) : link ? (
                     <View style={{ gap: 8 }}>
                       <Txt style={small}>Sprawdź, czy podany produkt pasuje do wybranego elementu.</Txt>
                       <Txt w="medium" style={{ color: Colors.text }}>

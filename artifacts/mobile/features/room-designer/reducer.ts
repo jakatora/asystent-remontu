@@ -23,6 +23,7 @@ import {
 import { canRedo, canUndo, createHistory, pushHistory, redoHistory, undoHistory, type HistoryState } from './history';
 import { getStylePreset } from './presets';
 import { getFinishProduct } from './finish-catalog';
+import { sampleIds, suitableSample, SAMPLE_LIMIT } from './samples';
 import { asFinish } from './store-finishes';
 import { transferPurchase } from './surface-measure';
 import { tiledSides, zoneFits, zonePaint, zoneSettings, zoneArea, zonesAfterFinish } from './wall-zones';
@@ -82,6 +83,7 @@ export type EditorAction =
   | { type: 'nudgeItem'; id: string; dx: number; dy: number }
   | { type: 'setFloorFinish'; floorFinish?: FloorFinish; floorColor?: string }
   | { type: 'setFloorMaterial'; materialId: string; checked?:RoomGood }
+  | { type: 'toggleSample'; target: 'floor'|'wall'; materialId: string; replaceId?: string }
   | { type: 'setWallMaterial'; materialId: string; wall?: WallId; checked?:RoomGood }
   | { type: 'setGood'; good: RoomGood }
   | { type: 'applyTile'; tile: RoomTile; target: 'floor' | 'wall'; wall?: WallId }
@@ -465,6 +467,21 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
           wallMaterialOverrides: undefined,
         })
       );
+    }
+
+    case 'toggleSample': {
+      const {target, materialId} = action;
+      const ids = sampleIds(design,target);
+      const exists = ids.includes(materialId);
+      if (action.replaceId != null && (!ids.includes(action.replaceId) || exists)) return state;
+      if (!exists && (!action.replaceId && ids.length >= SAMPLE_LIMIT || !suitableSample(materialId, target, design.roomType))) return state;
+      const next = action.replaceId
+        ? ids.map(id=>id===action.replaceId?materialId:id)
+        : exists ? ids.filter(id=>id!==materialId) : [...ids,materialId];
+      const finishSamples = { ...design.finishSamples };
+      if (next.length) finishSamples[target]=next;
+      else delete finishSamples[target];
+      return commit(state,touch(design,{ finishSamples: Object.keys(finishSamples).length ? finishSamples : undefined }));
     }
 
     case 'setFloorMaterial': {
