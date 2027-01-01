@@ -1,6 +1,7 @@
 import { muralLayout } from './mural-layout';
 import type { RoomDesign, RoomGood, WallId } from '@/types/room-designer';
 import { parseProductLink } from './product-link';
+import { isWithdrawn } from './withdrawn-products';
 import { computeRoomAreas, wallNetM2 } from './geometry';
 import { WALL_IDS, WALL_LABELS_PL, resolveWallSurface } from './walls';
 import {
@@ -229,7 +230,7 @@ export function compareTileChange(design: RoomDesign, target: 'floor' | 'wall', 
   const affected = new Map<string, number>();
   const move = (product: FinishProduct | undefined, area: number) => {
     if (area <= 1e-8) return true;
-    if (!product || !isTile(product) || previousPurchase(design, product)) return false;
+    if (!product || !isTile(product) || isWithdrawn(product.sourceUrl) || previousPurchase(design, product)) return false;
     affected.set(product.id, (affected.get(product.id) ?? 0) + area);
     return true;
   };
@@ -269,6 +270,7 @@ export function compareTileChange(design: RoomDesign, target: 'floor' | 'wall', 
     if (
       (target === 'floor' ? product.floorFinish : product.wallFinish) !== 'tiles' ||
       (product.dryOnly && design.roomType === 'lazienka') ||
+      isWithdrawn(product.sourceUrl) ||
       previousPurchase(design, product)
     )
       return;

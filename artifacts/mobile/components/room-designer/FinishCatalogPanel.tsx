@@ -11,6 +11,7 @@ import { canLookup, fetchProductFacts, comparablePrice, type ProductFacts } from
 import { Action, GoodsCard, Picture, ShopSearch, SurfaceFields, endpoint } from './ShopSearch';
 import { ShopBrowser } from './ShopBrowser';
 import { CompareFinishes } from './CompareFinishes';
+import { TileSubstitutes } from './TileSubstitutes';
 import { SAMPLE_LIMIT, sampleIds } from '@/features/room-designer/samples';
 import { deviceFor } from '@/features/room-designer/electric-kind';
 import { kitchenTap } from '@/features/room-designer/tap-products';
@@ -547,7 +548,17 @@ export function FinishCatalogPanel({
                 ? ' · ' + formatPlDate(selected.fetchedAt)
                 : ''}
           </Txt>
-          {canLookup(selected.sourceUrl) &&
+          {tileSizeOf(selected) && (qty.totalPLN == null || isWithdrawn(selected.sourceUrl)) && (
+            <TileSubstitutes
+              key={[target, accentWall, selected.id].join(':')}
+              design={design}
+              product={selected}
+              target={target}
+              wall={accentWall}
+              onPick={(item) => { onPick(item); toTop(); }}
+            />
+          )}
+          {!isWithdrawn(selected.sourceUrl) && canLookup(selected.sourceUrl) &&
             (selected.wallFinish === 'tiles' || selected.floorFinish === 'tiles') && (
               <CheckPackage
                 key={selected.id}

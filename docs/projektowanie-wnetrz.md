@@ -738,6 +738,12 @@ W 28 kartach Leroy Merlin pola szerokości i głębokości dotyczą misy. Znaczn
 
 ### Ceny płytek i dostępność
 
+Gdy wybrana płytka nie ma ceny lub sklep wycofał ją ze sprzedaży, otwórz **Materiały** i wybierz **Znajdź zamiennik z ceną**. Najpierw zobaczysz płytki o tych samych wymiarach. Przycisk **Inne wymiary** pozwala zmienić format. Sprawdź wtedy układ i docinki. Dopiero **Zastosuj** zmienia wybraną powierzchnię. Możesz cofnąć zmianę.
+
+Lista zawiera do trzech propozycji z ceną i zdjęciem. Wybór uwzględnia przeznaczenie, wilgotność pomieszczenia, kolor i wykończenie. W najlepiej dopasowanej grupie kolorów zachowujemy najtańszą propozycję. Podobna nazwa w innym sklepie nie potwierdza zgodności kodu EAN. Porównaj odcień i sprawdź dostępność przed zakupem.
+
+Kwoty obejmują zapas i pełne opakowania bez dostawy. Gdy w tym pokoju wybrano już tę samą płytkę, lista pokazuje wspólną liczbę opakowań i koszt dokupienia brakujących. Jeśli wystarczy dotychczasowy zapas, dodatkowy koszt wyniesie 0 zł. Dostawę sprawdzisz w zakupach całego remontu.
+
 Jeśli w starszym projekcie użyto wycofanej płytki, zachowujemy jej wymiary, obmiar i cenę wpisaną przez użytkownika. Przy pozycji w zakupach pojawia się informacja o wycofaniu. Wróć do **Materiałów** i wybierz nową płytkę albo odhacz pozycję w zakupach, jeśli produkt został już kupiony. Do tego czasu kwota pozostaje częściowa, również dla odbioru własnego. Skopiowana lista pomija link do niedostępnej oferty.
 
 Dnia 2027-01-01 uzupełniono 12 cen z Leroy Merlin i 9 z Castoramy. Dla każdej oferty sprawdzono kod produktu, główny wariant karty, metraż paczki i liczbę sztuk. Sklep i faktyczny sprzedawca mogą się różnić. Wspólne zakupy rozdzielają przesyłki partnerów HISATU i NEXTERIO. Cztery pozycje Castoramy mają wyłącznie sprzedaż stacjonarną. Dwie wycofane oferty zachowują wymiary i adres zdjęcia dla wcześniejszych projektów.
@@ -862,6 +868,10 @@ Generatory zachowują poprzednie rekordy z plików `designer-finishes.ts`, `desi
 `node scripts/designer-openings.mjs openings-lcb.json openings-mk.json` przetwarza tablice odczytów z kart produktów o strukturze `OpeningProduct`. Dołącz obok każdego pliku mapę `checked-<nazwa pliku>` z wynikiem kontroli odnośnika do zdjęcia według adresu karty (`ok` przy potwierdzonym obrazie). Dane wejściowe pozostają poza repozytorium. Parametry i źródła są zachowane w `artifacts/mobile/data/designer-openings.ts`. Import wymaga poprawnych identyfikatorów, źródeł i wymiarów produktu w mm. Minimalny otwór pochodzi z osobnej pozycji specyfikacji. Wykryte sprzeczności cen z tego samego dnia lub powtórzone modele przerywają import. Odczyt z 2027-01-01 zawiera 112 kart Castoramy, 127 Leroy Merlin, 276 Merkury Market i 17 Bricomarché. Dla 15 kart Bricomarché cena pozostaje nieznana.
 
 ## Konfiguracja i testy
+
+Dodaj do `QA_WITHDRAWN=1` zmienną `QA_REPLACEMENTS` z wartością `alvaro` (wycofana płytka), `black` (brak ceny w Bricomarché), `hex` (brak tego samego formatu) lub `shared` (pas ściany i podłoga). Pierwsze trzy scenariusze sprawdzają powiększenie zdjęcia, anulowanie, zastosowanie, cofnięcie, ponowienie i odtworzenie pokoju. Ostatni sprawdza wykorzystanie zapasu i pozostawienie innych ścian bez zmian.
+
+W kontroli z 2027-01-02 sprawdzono 149 płytek bez ceny i dwie wycofane. Każde dozwolone użycie na podłodze i ścianie liczono osobno. W kuchni znaleziono ten sam format w 265 z 272 przypadków, w łazience w 193 z 200. W obu pomieszczeniach siedem przypadków wymagało wyboru innego formatu. To wyniki dla zapisanych kart produktów, bez potwierdzenia zapasu w konkretnej placówce.
 
 Scenariusz `QA_WITHDRAWN=1` sprawdza odzyskanie projektu z wycofaną płytką w świeżym profilu testowym. Weryfikuje zachowanie materiału, ostrzeżenia przy dostawie i odbiorze oraz usunięcie ostrzeżenia po odhaczeniu produktu.
 
