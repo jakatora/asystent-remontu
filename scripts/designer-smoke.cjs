@@ -118,7 +118,7 @@ async function scenario(page, shot, destination) {
   await page.getByText(/Na planie 59,8×119,8 cm z nazwy/).first().waitFor({ timeout: 5000 });
   await shot('carton');
   await tap('Użyj na podłodze');
-  await page.getByText(/W całym pokoju · 7,04 m² · 6 opak.*1037,34 zł/).waitFor({ timeout: 5000 });
+  await page.getByText(/Podłoga · 7,04 m² · 6 opak.*1037,34 zł/).waitFor({ timeout: 5000 });
   await shot('cartonCost');
   await input.fill('https://www.leroymerlin.pl/produkty/gres-szkliwiony-hiszpanski-emigres-black-golden-lappato-59-6x119-5-gat-i-65964341.html');
   await page.getByText('Sklep podaje zastosowanie na ścianie.').first().waitFor({ timeout: 5000 });
@@ -200,7 +200,7 @@ async function scenario(page, shot, destination) {
   await shot('exactlink');
   await input.fill('https://www.bricomarche.pl/gres-szkliwiony-calacata-gold-mat-60-x-60-cm');
   await tap('Użyj na podłodze');
-  await page.getByText(/W całym pokoju · 7,04 m² · 6 opak/).waitFor({ timeout: 5000 });
+  await page.getByText(/Podłoga · 7,04 m² · 6 opak/).waitFor({ timeout: 5000 });
   await shot('appliedlink');
   assert.deepEqual(requests, []);
   await page.waitForTimeout(1000);
@@ -274,7 +274,8 @@ async function scenario(page, shot, destination) {
     };
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 100000 });
     await page.getByText('Dalej', { exact: true }).first().waitFor({ timeout: 80000 });
-    if (process.env.QA_TAPS === '1') await require('./designer-taps-smoke.cjs')(page, shot);
+    if (process.env.QA_BR_TILES === '1') await require('./designer-br-tiles-smoke.cjs')(page, shot);
+    else if (process.env.QA_TAPS === '1') await require('./designer-taps-smoke.cjs')(page, shot);
     else if (process.env.QA_TRANSFER === '1') await require('./designer-transfer-smoke.cjs')(page, shot);
     else if (process.env.QA_SINK === '1') await require('./designer-sink-smoke.cjs')(page, shot);
     else if (process.env.QA_ROW === '1') await require('./designer-row-smoke.cjs')(page, shot);

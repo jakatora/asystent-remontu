@@ -14,6 +14,7 @@ export type TileFact = {
   widthCm: number;
   lengthCm: number;
   nominalFormatCm?: readonly [number, number];
+  titleFormatCm?: readonly [number, number];
   count: number | null;
   pack: number;
   use: 'floor' | 'wall' | 'both';
@@ -78,8 +79,11 @@ function asTile(fact: TileFact, previous?: FinishProduct): FinishProduct {
   const both = fact.use === 'both';
   const formatLabel = [w, h].map((n) => String(n).replace('.', ',')).join('×');
   const table = fact.nominalFormatCm?.map((n) => String(n).replace('.', ',')).join('×');
+  const title = fact.titleFormatCm?.map((n) => String(n).replace('.', ',')).join('×');
   const formatNote = table
     ? 'Na planie ' + formatLabel + ' cm z nazwy. Tabela sklepu podaje ' + table + ' cm. Sprawdź przed cięciem.'
+    : title
+    ? 'Na planie ' + formatLabel + ' cm z tabeli sklepu. W nazwie ' + title + ' cm. Sprawdź przed cięciem.'
     : undefined;
   const label = [
     stores[fact.store],

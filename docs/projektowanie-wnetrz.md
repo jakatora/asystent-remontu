@@ -227,7 +227,7 @@ Każdy rekord dotyczy karty jednego sklepu. Różne sklepy mogą oferować ten s
 
 | Zestaw | Pozycje | Z ceną | Z adresem zdjęcia |
 | --- | ---: | ---: | ---: |
-| Wykończenia po połączeniu danych według karty | 3 302 | 3 141 | 3 290 |
+| Wykończenia po połączeniu danych według karty | 3 351 | 3 141 | 3 339 |
 | Płytki z częściowymi danymi kartonu | 30 | 27 | 30 |
 | Wyposażenie z trzema wymiarami, 22 typy | 1 367 | 1 336 | 1 367 |
 | Wyposażenie wymagające uzupełnienia wymiarów | 285 | 258 | 285 |
@@ -254,7 +254,7 @@ Wśród wykończeń jest 106 farb, 391 produktów podłogowych poza kategorią p
 
 Na karcie [Gres Stoneline Outdoor Light Grey 30/60](https://www.merkurymarket.pl/produkt/gres-stoneline-outdoor-light-grey-3060,219528.html) sklep używał zastępczej grafiki. W aplikacji taki produkt ma podgląd wzoru. Przy imporcie ceny i parametrów bez nowego zdjęcia generatory zachowują poprzedni adres dla tej samej karty.
 
-Wśród wykończeń sprawdzono przeznaczenie, wymiary i pokrycie paczki dla 2 667 kart płytek. Cenę ma 2 532 z nich, a odnośnik do zdjęcia 2 666. Dla 13 kart cenę paczki obliczono ze stawki za m². Przykładowe wyszukiwanie „czarna płytka” dla łazienki zwraca 119 gotowych wykończeń podłogi i 106 ściany. Niektóre pasują do obu powierzchni. Osobne listy obejmują 260 materiałów i 284 narzędzia z bazy aplikacji. Indeks nie stanowi gwarancji kompletności, dostępności ani najniższej ceny. Brak ceny oznacza sumę częściową. Kosztorys pojedynczego wnętrza pomija transport. Wybrane stawki uwzględnia wspólna lista zakupów.
+Wśród wykończeń sprawdzono przeznaczenie, wymiary i pokrycie paczki dla 2 716 kart płytek. Cenę ma 2 532 z nich, a odnośnik do zdjęcia 2 715. Dla 13 kart cenę paczki obliczono ze stawki za m². Przykładowe wyszukiwanie „czarna płytka” dla łazienki zwraca 119 gotowych wykończeń podłogi i 106 ściany. Niektóre pasują do obu powierzchni. Osobne listy obejmują 260 materiałów i 284 narzędzia z bazy aplikacji. Indeks nie stanowi gwarancji kompletności, dostępności ani najniższej ceny. Brak ceny oznacza sumę częściową. Kosztorys pojedynczego wnętrza pomija transport. Wybrane stawki uwzględnia wspólna lista zakupów.
 
 ### Kartony z niepełnymi wymiarami
 
@@ -367,6 +367,16 @@ node scripts/designer-sinks.mjs ZAPISY INNE-SKLEPY.json
 
 Plik dodatkowy jest opcjonalny. Zawiera tablicę obiektów `SinkCard` z adresem źródłowym, kodem, datą obserwacji i zweryfikowanymi wymiarami. Import częściowy zachowuje pozostałe karty w `data/designer-sinks.ts`. Opcja `--rebuild` wymaga przekazania wszystkich obserwacji od początku. Po imporcie uruchom testy wymiarów, listy zakupów i powtórz porównanie z indeksem.
 
+### Płytki z Bricomarché
+
+Zweryfikowano 68 kolejnych kart z wykazu Bricomarché z 2027-01-01. Do automatycznego obmiaru trafiło 49, w tym 9 z potwierdzonym przeznaczeniem do łazienki. Pozostałe 40 można zastosować w innych pomieszczeniach. Karty mają adresy zdjęć. W tej partii nie podano ceny o potwierdzonej jednostce, więc kwoty pozostają do uzupełnienia. Liczba lokalnych kart nie wzrosła, ponieważ uzupełniono istniejące pozycje.
+
+- [METRO BLACK](https://www.bricomarche.pl/plytka-scienna-metro-black-10-x-20-cm-gat-i) ma 10 × 20 cm i 50 sztuk w kartonie o powierzchni 1 m². W kuchni można wybrać ją na ścianę. Na podłogę oraz ścianę w kuchni pasują [ALASKA BLACK](https://www.bricomarche.pl/gres-szkliwiony-alaska-black-60-x-60-cm-rektyfikowany-high-glossy) i [Prime Venus Nero](https://www.bricomarche.pl/gres-szkliwiony-prime-venus-nero-60-x-60-cm-egen), po cztery płytki 60 × 60 cm na 1,44 m².
+- [EQUADOR WHITE](https://www.bricomarche.pl/plytka-scienna-equador-white-25-x-40-cm) ma potwierdzone zastosowanie na ścianie w łazience. W kartonie jest 15 sztuk po 25 × 40 cm, razem 1,5 m².
+- W przypadku [Taigo silver](https://www.bricomarche.pl/gres-szkliwiony-taigo-silver-60-x-60-cm-rektyfikowany-cerrad) w nazwie widnieje 60 × 60 cm, w tabeli 59,7 × 59,7 cm. Pięć sztuk w wymiarze z tabeli pokrywa w zaokrągleniu deklarowane 1,78 m². Aplikacja używa wymiaru z tabeli i pokazuje obie wartości.
+
+Dla tej partii generator używa `reviewCarton` do sprawdzenia powierzchni paczki z dokładnością do zaokrąglenia do 0,01 m². Pole `roundedTitle` wymaga osobnego sprawdzenia różnic do 0,5 cm na boku. Poza obmiarem pozostało 19 kart, m.in. stopnice, niespójne kartony i gres do zastosowań wyłącznie zewnętrznych. Przy kilku numerach EAN nie przypisano arbitralnie jednego do płytki.
+
 ### Baterie ze sklepów
 
 Zestaw z 2027-01-01 obejmuje baterie kuchenne do montażu stojącego. Pozycje bez potwierdzonej ceny pozostają bez wyceny sklepu. Wymiary z opakowania nie są danymi montażowymi.
@@ -441,6 +451,7 @@ Ustawienie `QA_FURNITURE=1` dla testu przeglądarkowego włącza scenariusz kuch
 - Scenariusz `QA_ONLINE=1` sprawdza typy, stronicowanie, filtrowanie, awarię jednej sieci i ponowienie zapytania, ilość i zapis zakupów. Korzysta z działającego indeksu.
 - Scenariusz `QA_INSTALL=1` sprawdza poprawność własnego zużycia kleju, wybór opakowań w dwóch sklepach, dodawanie i oznaczenie posiadanego narzędzia, zapis, ponowne otwarcie i obliczenia w wydruku.
 - Scenariusz `QA_TRANSFER=1` sprawdza produkty z czterech sieci, przejście z zakupów na plan, przeliczenie kartonów, stawkę za m² z etykiety, zmianę jednostki na rolki, ograniczenia zastosowania, cofnięcie, ponowne otwarcie i zapis modelu kabiny. Wymiary rolki i stawki wpisywane z etykiety w teście są danymi przykładowymi.
+- Scenariusz `QA_BR_TILES=1` sprawdza przeniesienie płytek ze sklepu na pojedynczą ścianę i podłogę, dwa formaty w tej samej ofercie, brak ceny, ponowną edycję i wydruk.
 - Scenariusz `QA_TAPS=1` sprawdza cztery sklepy, wysokość, zasięg, zmianę szafki, zestaw ze zlewem, zapis, koszyk, podgląd 2D i 3D oraz wydruk.
 - Scenariusz `QA_SINK=1` sprawdza wybór szafek pod zlew, głębokość blatu, podparcie ociekacza, zmianę sklepu, obie drogi wyboru modelu, ponowne otwarcie projektu i wydruk. Z `QA_SINK_SINGLE=1` sprawdza też brak podparcia obok pojedynczej szafki.
 - Scenariusz `QA_ROW=1` sprawdza zastąpienie przykładowej zabudowy, zmianę długości, zamianę za szerokiej szafki, przestawienie elementów, kolizję z oknem, widok 3D, ponowną edycję, wydruk, dodanie szafki Bricomarché bez ceny oraz zachowanie własnej ceny po ponownym zapisie.

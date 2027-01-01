@@ -65,7 +65,7 @@ module.exports = async function browse(page, shot) {
     await focus('tile-value-1', 'manual');
     await tap('Zastosuj na podłodze');
     await page
-      .getByText(/W całym pokoju · 5,72 m² · 5 opak/)
+      .getByText(/Podłoga · 5,72 m² · 5 opak/)
       .first()
       .waitFor({ timeout: 5000 });
     await tap('Produkty');
@@ -107,7 +107,7 @@ module.exports = async function browse(page, shot) {
     await click('index-retry');
     await click('floor-' + tile);
     await page
-      .getByText(/W całym pokoju · 5,72 m²/)
+      .getByText(/Podłoga · 5,72 m²/)
       .first()
       .waitFor({ timeout: 5500 });
     await shot('floor');

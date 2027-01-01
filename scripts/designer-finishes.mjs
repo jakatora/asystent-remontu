@@ -43,6 +43,20 @@ function add(row) {
   const pieces = carton ? Math.round((10000 * pack) / (w * h)) : count;
   if (!Number.isInteger(pieces) || pieces < 1 || pieces > 1000) return skip('missingCount');
   const expected = (w * h * pieces) / 10000;
+  // Bricomarché states both the pieces and carton area. For newly verified
+  // cards require agreement to the precision of the published coverage.
+  if (shop === 'bricomarche' && row.reviewCarton && Math.abs(expected-pack) > .005001)
+    return skip('conflictingCarton');
+  let titleFormatCm;
+  if (row.roundedTitle) {
+    const sizes = [...name.matchAll(/(?:^|\s)(\d+(?:[,.]\d+)?)\s*x\s*(\d+(?:[,.]\d+)?)(?=\s|cm|$)/gi)];
+    if (sizes.length !== 1 || shop !== 'bricomarche' || !row.reviewCarton) return skip('ambiguousFormat');
+    const title = sizes[0].slice(1).map(decimal).sort((a,b)=>a-b);
+    const table = [w,h].sort((a,b)=>a-b);
+    if (title.some((n,i)=>!(n>0) || n!==row.roundedTitle[i] || Math.abs(n-table[i])>.50001) ||
+        Math.abs(title[0]*title[1]*pieces/10000-pack) <= .005001) return skip('conflictingFormat');
+    titleFormatCm = title;
+  }
   const tolerance = carton ? Math.min(0.01, 0.005 * pack) : Math.max(0.01, 0.045 * expected);
   let nominalFormatCm;
   let widthCm = w, lengthCm = h;
@@ -87,6 +101,7 @@ function add(row) {
     widthCm,
     lengthCm,
     nominalFormatCm,
+    titleFormatCm,
     count,
     pack,
     use: floor && wall ? 'both' : floor ? 'floor' : 'wall',

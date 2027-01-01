@@ -35,6 +35,7 @@ import {
   finishAreas,
   quoteSelection,
   previousPurchase,
+  finishScope,
   samePack,
   quantityOnSurfaces,
   usageLabel,
@@ -439,15 +440,18 @@ export function FinishCatalogPanel({
           )}
         </View>
       )}
-      {selected && qty && (
+      {selected && qty && measured && (
         <View style={{ padding: 10, gap: 3, backgroundColor: Colors.primaryBg, borderRadius: 10 }}>
           <Txt w="semibold" style={{ color: Colors.primaryDark, fontSize: 13 }}>
             {selected.namePl}
           </Txt>
-          <Txt style={{ color: Colors.text, fontSize: 13 }}>
-            W całym pokoju · {formatPlNumber(qty.areaM2)} m² · {qty.packages} {saleUnit(selected)} ·{' '}
+          <Txt testID="selected-surface-quantity" style={{ color: Colors.text, fontSize: 13, lineHeight: 18 }}>
+            {finishScope(measured)} · {formatPlNumber(qty.areaM2)} m² · {qty.packages} {saleUnit(selected)} ·{' '}
             {qty.totalPLN == null ? 'Brak ceny' : formatPln(qty.totalPLN)}
           </Txt>
+          {selected.formatNote && (
+            <Txt style={{ fontSize: 12, color: '#92400E', lineHeight: 17 }}>{selected.formatNote}</Txt>
+          )}
           <Txt style={{ fontSize: 12, color: Colors.textSecondary }}>
             {selected.roll ? usageLabel(qty) : 'Zapas ' + Math.round(selected.wasteRatio * 100) + '%'}
             {qty.liters ? ' · ' + formatPlNumber(qty.liters) + ' l · warstwy: ' + selected.coats : ''} ·{' '}

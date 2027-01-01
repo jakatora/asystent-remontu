@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { RETAIL_TILES } from '@/data/designer-finishes';
 import { FINISH_CATALOG, filterFinishCatalog, getFinishProduct } from './finish-catalog';
-import { quoteSelection } from './surface-measure';
+import { finishScope, quoteSelection } from './surface-measure';
 import { createRoomDesign } from './factory';
 import { currentDesign, createEditorState, reduceEditor } from './reducer';
 import { parseProductLink } from './product-link';
@@ -9,6 +9,37 @@ import { estimateRoomCost } from './room-cost';
 import { isWithdrawn } from './local-shop';
 
 describe('store specifications', () => {
+  it('names all surfaces sharing a package instead of the active editor tab', () => {
+    expect(finishScope({floor: 5, sides: []})).toBe('Podłoga');
+    expect(finishScope({floor: 0, sides: ['north']})).toBe('Ściana · Północ');
+    expect(finishScope({floor: 0, sides: ['north','east']})).toBe('Ściany · Północ, Wschód');
+    expect(finishScope({floor: 6, sides: ['north','east']})).toBe('Podłoga i ściany · Północ, Wschód');
+    expect(finishScope({floor: 6, sides: ['north','east','south','west']})).toBe('Podłoga i wszystkie ściany');
+  });
+  it('distinguishes a black wall tile from floor tiles and quotes whole cartons without a shop price', () => {
+    const p = getFinishProduct('tile:store:bricomarche:plytka-scienna-metro-black-10-x-20-cm-gat-i')!;
+    const params = { store: 'bricomarche', query: 'czarna płytka', roomType: 'kuchnia' } as const;
+    expect(filterFinishCatalog({ ...params, appliesTo: 'wall' })).toContain(p);
+    expect(filterFinishCatalog({ ...params, appliesTo: 'floor' })).not.toContain(p);
+    expect(filterFinishCatalog({ ...params, roomType:'lazienka' })).not.toContain(p);
+    expect(p).toMatchObject({ formatLabel: '10×20', piecesPerPack: 50, packageM2: 1 });
+    const design = createRoomDesign({ roomType: 'kuchnia', lengthM: 3.2, widthM: 2.2 });
+    const [offer] = quoteSelection(design,'wall','all',[p],true);
+    expect(offer.qty).toMatchObject({ packages: 29, totalPLN: null });
+  });
+  it('retains the exact table size when the nominal title is rounded and displays both', () => {
+    const items = RETAIL_TILES.filter(t=>t.titleFormatCm);
+    expect(items.some(t=>t.ean==='5903313347426')).toBe(true);
+    for (const tile of items) {
+      expect(tile.count).toBeGreaterThan(0);
+      expect(Math.abs(tile.pack - tile.count! * tile.widthCm * tile.lengthCm / 10000)).toBeLessThanOrEqual(.005001);
+      const p=FINISH_CATALOG.find(t=>t.sourceUrl===tile.sourceUrl)!;
+      expect(p.formatNote).toContain(p.formatLabel);
+      expect(p.formatNote).toContain(tile.titleFormatCm!.map(v=>String(v).replace('.',',')).join('×'));
+    }
+    const store = RETAIL_TILES.filter(t=>t.store==='bricomarche');
+    expect(store.some(t=>t.ean==='5901503217962'||t.ean==='5907518307711')).toBe(false);
+  });
   it('uses the verified carton price and clearly differentiates the two stated tile formats', () => {
     const p = getFinishProduct('tile:store:leroymerlin:78158486')!;
     expect(p).toMatchObject({ packageM2: 1.43, packagePricePLN: 172.89, pricePerM2: 120.9 });

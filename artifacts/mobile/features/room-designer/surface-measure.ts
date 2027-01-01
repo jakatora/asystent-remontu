@@ -1,7 +1,7 @@
 import type { RoomDesign, RoomGood, WallId } from '@/types/room-designer';
 import { parseProductLink } from './product-link';
 import { computeRoomAreas, wallNetM2 } from './geometry';
-import { WALL_IDS, resolveWallSurface } from './walls';
+import { WALL_IDS, WALL_LABELS_PL, resolveWallSurface } from './walls';
 import {
   quantityForFinish,
   saleUnit,
@@ -80,6 +80,17 @@ interface Group {
   floor: number;
   wall: number;
   sides: WallId[];
+}
+
+/** Scope of the shared package count, independent of the wall currently selected. */
+export function finishScope(group: Pick<Group,'floor'|'sides'>) {
+  const sides = [...new Set(group.sides)];
+  if (!sides.length) return 'Podłoga';
+  const withFloor = group.floor > 0;
+  const prefix = withFloor ? 'Podłoga i ' : '';
+  if (sides.length === WALL_IDS.length) return prefix + (withFloor ? 'wszystkie ściany' : 'Wszystkie ściany');
+  const walls = sides.length === 1 ? 'Ściana' : 'Ściany';
+  return prefix + (withFloor ? walls.toLowerCase() : walls) + ' · ' + sides.map(side => WALL_LABELS_PL[side]).join(', ');
 }
 
 export function finishAreas(design: RoomDesign): Group[] {

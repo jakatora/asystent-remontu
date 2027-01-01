@@ -29,7 +29,7 @@ module.exports = async function surfaces(page, shot) {
     await apply('merkurymarket:236094');
     await field.scrollIntoViewIfNeeded();
     await shot('applied');
-    assert.match(await body(), /W całym pokoju/);
+    assert.match(await body(), /Podłoga · [0-9,]+ m² · [0-9]+ opak/);
     await field.fill('');
     await tap('Ściany');
     await tap('Farby');
