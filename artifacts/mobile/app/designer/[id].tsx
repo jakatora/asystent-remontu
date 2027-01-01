@@ -49,10 +49,10 @@ import {
 } from '@/features/room-designer/reducer';
 import { catalogForRoom } from '@/features/room-designer/catalog';
 import {WallMountDialog} from '@/components/room-designer/WallMountPanel';
-import { initialMount } from '@/features/room-designer/wall-mount';
+import { cmText, initialMount } from '@/features/room-designer/wall-mount';
 import { ElectricPicker, type ElectricRequest } from '@/components/room-designer/ElectricPicker';
 import { deviceFor, isDevice } from '@/features/room-designer/electric-kind';
-import { countInstallations, formatInstallationSummary, isInstallationKind, canAdjustMount } from '@/features/room-designer/placement';
+import { countInstallations, formatInstallationSummary, isInstallationKind, canAdjustMount, itemBaseYM } from '@/features/room-designer/placement';
 import { findVariantSiblings } from '@/features/room-designer/variants';
 import { isTypingTarget, shortcutFromKeyboardEvent } from '@/features/room-designer/shortcuts';
 import { CAMERA_PRESETS } from '@/features/room-designer/camera';
@@ -590,6 +590,16 @@ export default function DesignerEditorScreen() {
                     onMoveItem={(itemId, x, y, recordHistory) =>
                       dispatch({ type: 'moveItem', id: itemId, x, y, recordHistory })
                     }
+                    onRotateItem={(itemId, stepDeg, direction = 1) =>
+                      dispatch({ type: 'rotateItem', id: itemId, stepDeg, direction })
+                    }
+                    onLiftItem={(itemId, baseM) => {
+                      const item = design.items.find((entry) => entry.id === itemId);
+                      if (!item || !canAdjustMount(item)) return;
+                      const draft = initialMount(design, item);
+                      const bottom = isDevice(item.kind) ? baseM + item.heightM / 2 : baseM;
+                      dispatch({ type: 'mountItem', id: itemId, mount: { ...draft, bottom: cmText(bottom) } });
+                    }}
                     captureRef={captureRef}
                   />
                   {detail && <TouchableOpacity accessibilityRole="button" testID="back-from-detail" onPress={()=>setDetailId(null)}
@@ -706,6 +716,28 @@ export default function DesignerEditorScreen() {
                 label={t('designer.toolbar.rotate')}
                 onPress={() => dispatch({ type: 'rotateItem', id: selected.id, stepDeg: 90 })}
               />
+              {canAdjustMount(selected) && (
+                <>
+                  <Tool
+                    label="Wyżej"
+                    onPress={() => {
+                      const draft = initialMount(design, selected);
+                      const next = itemBaseYM(selected, design.heightM) + 0.05;
+                      const bottom = isDevice(selected.kind) ? next + selected.heightM / 2 : next;
+                      dispatch({ type: 'mountItem', id: selected.id, mount: { ...draft, bottom: cmText(bottom) } });
+                    }}
+                  />
+                  <Tool
+                    label="Niżej"
+                    onPress={() => {
+                      const draft = initialMount(design, selected);
+                      const next = Math.max(0.04, itemBaseYM(selected, design.heightM) - 0.05);
+                      const bottom = isDevice(selected.kind) ? next + selected.heightM / 2 : next;
+                      dispatch({ type: 'mountItem', id: selected.id, mount: { ...draft, bottom: cmText(bottom) } });
+                    }}
+                  />
+                </>
+              )}
               <Tool label="←" onPress={() => dispatch({ type: 'nudgeItem', id: selected.id, dx: -0.1, dy: 0 })} />
               <Tool label="→" onPress={() => dispatch({ type: 'nudgeItem', id: selected.id, dx: 0.1, dy: 0 })} />
               <Tool label="↑" onPress={() => dispatch({ type: 'nudgeItem', id: selected.id, dx: 0, dy: -0.1 })} />

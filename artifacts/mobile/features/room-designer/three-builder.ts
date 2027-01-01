@@ -70,7 +70,10 @@ import {
   itemBaseYM,
   itemHiddenByCutaway,
   kitchenCounterVariant,
+  nearestWall,
+  snapsToWall,
   visiblePlanItems,
+  wallForAttachedItem,
 } from './placement';
 import type { CameraPresetId, FurnitureKind, PlacedItem, RoomDesign, RoomOpening, WallId } from '@/types/room-designer';
 
@@ -951,22 +954,78 @@ export function updateWallCutaway(
   }
 }
 
-export function highlightSelectedItem(root: THREE.Object3D, selectedItemId: string | null): void {
+function disposeNamed(root: THREE.Object3D, name: string): void {
+  const existing = root.getObjectByName(name);
+  if (!existing) return;
+  existing.parent?.remove(existing);
+  existing.traverse((obj) => {
+    const mesh = obj as THREE.Mesh;
+    if (mesh.geometry) mesh.geometry.dispose();
+    const material = mesh.material;
+    if (Array.isArray(material)) material.forEach((entry) => entry.dispose());
+    else if (material) material.dispose();
+  });
+}
+
+function itemAabbSafe(item: PlacedItem): { minX: number; maxX: number; minY: number; maxY: number } {
+  const rad = (item.rotationDeg * Math.PI) / 180;
+  const cos = Math.abs(Math.cos(rad));
+  const sin = Math.abs(Math.sin(rad));
+  const width = item.widthM * cos + item.depthM * sin;
+  const depth = item.widthM * sin + item.depthM * cos;
+  return {
+    minX: item.x - width / 2,
+    maxX: item.x + width / 2,
+    minY: item.y - depth / 2,
+    maxY: item.y + depth / 2,
+  };
+}
+
+export function applyPreviewLift(root: THREE.Object3D, itemId: string | null, baseM: number | null): void {
+  if (!itemId || baseM == null) return;
+  const object = root.getObjectByName('item-' + itemId);
+  if (object) object.position.y = baseM;
+}
+
+export function highlightSelectedItem(
+  root: THREE.Object3D,
+  selectedItemId: string | null,
+  colliding: ReadonlySet<string> = new Set()
+): void {
+  const selectedItem = selectedItemId ? root.getObjectByName('item-' + selectedItemId) : undefined;
+  const color = selectedItemId && colliding.has(selectedItemId) ? '#DC2626' : '#F97316';
+  const key = [
+    selectedItemId ?? '',
+    color,
+    selectedItem ? selectedItem.position.x.toFixed(3) : '',
+    selectedItem ? selectedItem.position.y.toFixed(3) : '',
+    selectedItem ? selectedItem.position.z.toFixed(3) : '',
+    selectedItem ? selectedItem.rotation.y.toFixed(3) : '',
+    [...colliding].sort().join(','),
+  ].join('|');
+  if (root.userData.highlightKey === key && (!selectedItemId || root.getObjectByName('selection-outline'))) {
+    return;
+  }
+  root.userData.highlightKey = key;
+  disposeNamed(root, 'selection-outline');
+
   root.traverse((obj) => {
     const mesh = obj as THREE.Mesh;
     if (!mesh.isMesh) return;
     for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
       if (!(material instanceof THREE.MeshStandardMaterial)) continue;
-      const selected = Boolean(selectedItemId && mesh.userData.itemId === selectedItemId);
-      if (selected) {
+      const id = mesh.userData.itemId as string | undefined;
+      const selected = Boolean(selectedItemId && id === selectedItemId);
+      const hit = Boolean(id && colliding.has(id));
+      if (selected || hit) {
         if (!material.userData.selectionBackup) {
           material.userData.selectionBackup = {
             color: material.emissive.getHex(),
             intensity: material.emissiveIntensity,
           };
         }
-        material.emissive.setHex(0xf97316);
-        material.emissiveIntensity = 0.08;
+        material.emissive.setHex(hit ? 0xdc2626 : 0xf97316);
+        material.emissiveIntensity = hit ? 0.34 : 0.22;
       } else if (material.userData.selectionBackup) {
         material.emissive.setHex(material.userData.selectionBackup.color);
         material.emissiveIntensity = material.userData.selectionBackup.intensity;
@@ -974,6 +1033,33 @@ export function highlightSelectedItem(root: THREE.Object3D, selectedItemId: stri
       }
     }
   });
+
+  if (!selectedItemId || !selectedItem) return;
+  selectedItem.updateMatrixWorld(true);
+  const bounds = new THREE.Box3().setFromObject(selectedItem);
+  if (bounds.isEmpty()) return;
+  const size = bounds.getSize(new THREE.Vector3());
+  const center = bounds.getCenter(new THREE.Vector3());
+  const outline = new THREE.LineSegments(
+    new THREE.EdgesGeometry(
+      new THREE.BoxGeometry(Math.max(size.x, 0.12) + 0.06, Math.max(size.y, 0.12) + 0.06, Math.max(size.z, 0.12) + 0.06)
+    ),
+    new THREE.LineBasicMaterial({ color, depthTest: false, transparent: true, opacity: 0.98 })
+  );
+  outline.name = 'selection-outline';
+  outline.position.copy(center);
+  outline.renderOrder = 8;
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(Math.max(size.x, size.z) * 0.42, Math.max(size.x, size.z) * 0.42 + 0.045, 40),
+    new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, depthTest: false, transparent: true, opacity: 0.95 })
+  );
+  ring.rotation.x = -Math.PI / 2;
+  // Outline is already placed at the item center, so the ring stays in local space.
+  ring.position.set(0, 0.025 - center.y, 0);
+  ring.name = 'selection-ring';
+  ring.renderOrder = 8;
+  outline.add(ring);
+  root.add(outline);
 }
 
 export function floorPointFromNdc(
@@ -990,6 +1076,46 @@ export function floorPointFromNdc(
   return { x: hit.x, y: hit.z };
 }
 
+export function wallPointFromNdc(
+  camera: THREE.Camera,
+  ndcX: number,
+  ndcY: number,
+  wall: WallId,
+  design: Pick<RoomDesign, 'lengthM' | 'widthM'>
+): { x: number; y: number; height: number } | null {
+  camera.updateMatrixWorld(true);
+  const raycaster = new THREE.Raycaster();
+  raycaster.setFromCamera(new THREE.Vector2(ndcX, ndcY), camera);
+  const plane =
+    wall === 'north'
+      ? new THREE.Plane(new THREE.Vector3(0, 0, 1), 0)
+      : wall === 'south'
+        ? new THREE.Plane(new THREE.Vector3(0, 0, -1), design.widthM)
+        : wall === 'west'
+          ? new THREE.Plane(new THREE.Vector3(1, 0, 0), 0)
+          : new THREE.Plane(new THREE.Vector3(-1, 0, 0), design.lengthM);
+  const hit = new THREE.Vector3();
+  if (!raycaster.ray.intersectPlane(plane, hit)) return null;
+  return { x: hit.x, y: hit.z, height: hit.y };
+}
+
+export function dragPointForItem(
+  camera: THREE.Camera,
+  ndcX: number,
+  ndcY: number,
+  item: PlacedItem | undefined,
+  design: RoomDesign
+): { x: number; y: number; height: number } | null {
+  if (item && snapsToWall(item.kind)) {
+    const wall = wallForAttachedItem(item) ?? nearestWall(design, item.x, item.y);
+    const wallHit = wallPointFromNdc(camera, ndcX, ndcY, wall, design);
+    if (wallHit) return wallHit;
+  }
+  const floor = floorPointFromNdc(camera, ndcX, ndcY);
+  if (!floor) return null;
+  return { x: floor.x, y: floor.y, height: 0 };
+}
+
 export function pickItemId(
   root: THREE.Object3D,
   camera: THREE.Camera,
@@ -1002,10 +1128,37 @@ export function pickItemId(
   raycaster.setFromCamera(new THREE.Vector2(ndcX, ndcY), camera);
   const hits = raycaster.intersectObject(root, true);
   for (const hit of hits) {
+    if (hit.object.name === 'selection-outline' || hit.object.parent?.name === 'selection-outline') continue;
+    if (hit.object.name === 'selection-ring') continue;
     const id = hit.object.userData.itemId as string | undefined;
     if (id) return id;
   }
   return null;
+}
+
+export function pickItemFromScene(
+  root: THREE.Object3D,
+  camera: THREE.Camera,
+  ndcX: number,
+  ndcY: number,
+  design: RoomDesign
+): string | null {
+  const meshHit = pickItemId(root, camera, ndcX, ndcY);
+  if (meshHit) return meshHit;
+  const floor = floorPointFromNdc(camera, ndcX, ndcY);
+  if (!floor) return null;
+  let best: { id: string; dist: number } | null = null;
+  for (const item of design.items) {
+    if (isCeilingKind(item.kind)) continue;
+    const box = itemAabbSafe(item);
+    const pad = 0.1;
+    if (floor.x < box.minX - pad || floor.x > box.maxX + pad || floor.y < box.minY - pad || floor.y > box.maxY + pad) {
+      continue;
+    }
+    const dist = Math.hypot(floor.x - item.x, floor.y - item.y);
+    if (!best || dist < best.dist) best = { id: item.id, dist };
+  }
+  return best?.id ?? null;
 }
 
 export function disposeObject(root: THREE.Object3D): void {
