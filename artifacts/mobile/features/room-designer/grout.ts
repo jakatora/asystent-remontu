@@ -4,6 +4,19 @@ import type { TileGrid } from '@/types/room-designer';
 // The 7.5 mm depth is an editable example from the consumption table,
 // not a thickness taken from the selected tile's specifications.
 export const DEFAULT_DEPTH_MM = 7.5;
+export function labelRate(value: string) {
+  if (!/^\d{1,2}(?:[.,]\d{1,3})?$/.test(value.trim())) return;
+  const n = Number(value.trim().replace(',', '.'));
+  if (n > 0 && n <= 50) return n;
+}
+export function readMosaicRates(value: unknown) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return;
+  const rows = Object.entries(value).filter(
+    ([id, rate]) =>
+      /^[\w:.-]{1,250}$/.test(id) && typeof rate === 'number' && labelRate(String(rate)) === rate
+  );
+  return rows.length ? (Object.fromEntries(rows.slice(0, 100)) as Record<string, number>) : undefined;
+}
 export function groutKg(areaM2: number, widthM: number, heightM: number, grid: TileGrid) {
   return (
     ((1 / widthM + 1 / heightM) * areaM2 * (grid.depthMm ?? DEFAULT_DEPTH_MM) * grid.jointMm * 1650) / 1e6

@@ -51,9 +51,10 @@ export function adhesiveNeed(d: RoomDesign, custom = d.supplyPlans?.adhesive?.kg
   for (const { product, finish, floor, wall } of finishAreas(d)) {
     function add(area: number, isFloor: boolean) {
       if (area <= 0) return;
-      const r = adhesiveRates(product?.tileWM ?? 0, product?.tileHM ?? 0, isFloor);
+      const mosaic = product?.look === 'mozaika';
+      const r = mosaic ? adhesiveRates(0,0,isFloor) : adhesiveRates(product?.tileWM ?? 0, product?.tileHM ?? 0, isFloor);
       parts.push({
-        label: (isFloor ? 'Podłoga' : 'Ściany') + ' · ' + r.size,
+        label: (isFloor ? 'Podłoga' : 'Ściany') + ' · ' + (mosaic ? 'mozaika' : r.size),
         area,
         rate: custom ?? r.kg,
         notch: custom == null ? r.notch : undefined,

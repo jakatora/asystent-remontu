@@ -60,6 +60,8 @@ export interface TileGrid {
   readonly centered: boolean;
   readonly jointMm: number;
   readonly depthMm?: number;
+  /** Label consumption for the complete mosaic. Keyed by finish, separately for floor and walls. */
+  readonly mosaicRates?: Readonly<Record<string, number>>;
   readonly grout: 'light' | 'sand' | 'grey' | 'graphite';
 }
 export type WaterproofingScope = 'wet' | 'room';
@@ -190,6 +192,7 @@ export interface RoomGood {
 }
 
 export interface RoomTile {
+  readonly soldByPiece?: true;
   /** Older projects store ceramic tiles without this field. */
   readonly kind?: 'tile' | 'paint' | 'wallpaper' | 'floor-panel' | 'wall-panel';
   readonly canLiters?: number;

@@ -1,3 +1,4 @@
+import { cartonFor } from '@/features/room-designer/cartons';
 import React, { useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -48,9 +49,10 @@ export function PurchaseMeasure({ design, request, close, save }: Props) {
   const kind = selection.types[target];
   const canQuote = missingCartonPrice(design, selection);
   const rateTitle = basis === 'm2' ? 'Twoja cena za m² (zł)' : 'Twoja cena za karton (zł)';
-  const oldUnit = kind === 'paint' ? 'pusz.' : kind === 'wallpaper' ? 'rol.' : 'opak.';
+  const piece = kind === 'tile' && (cartonFor(good.id)?.soldByPiece || previous?.soldByPiece);
+  const oldUnit = piece ? 'szt.' : kind === 'paint' ? 'pusz.' : kind === 'wallpaper' ? 'rol.' : 'opak.';
   const prefillPrice = good.unit === oldUnit ? price : undefined;
-  const unitName = kind === 'wallpaper' ? 'rolkę' : kind === 'paint' ? 'puszkę' : 'opakowanie';
+  const unitName = piece ? 'sztukę' : kind === 'wallpaper' ? 'rolkę' : kind === 'paint' ? 'puszkę' : 'opakowanie';
   const original =
     good.quantity + ' ' + good.unit + (price != null ? ' × ' + formatPln(price) : ' · brak ceny');
   function layout(fields?: React.ReactNode, tile?: RoomTile, validation?: string) {

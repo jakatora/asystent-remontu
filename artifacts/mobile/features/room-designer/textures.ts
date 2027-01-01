@@ -175,7 +175,7 @@ function cacheKey(parts: Array<string | number | undefined>): string {
   return parts.map((part) => String(part ?? '')).join('|');
 }
 
-function textureFromPixels(canvas: PixelCanvas, repeatX: number, repeatY: number, key: string): THREE.DataTexture {
+function textureFromPixels(canvas: PixelCanvas, repeatX: number, repeatY: number, key: string, finePattern = false): THREE.DataTexture {
   const cached = textureCache.get(key);
   if (cached) return cached;
   const flipped = new Uint8Array(canvas.data.length);
@@ -188,8 +188,10 @@ function textureFromPixels(canvas: PixelCanvas, repeatX: number, repeatY: number
   texture.wrapT = THREE.RepeatWrapping;
   texture.repeat.set(repeatX, repeatY);
   texture.magFilter = THREE.LinearFilter;
-  texture.minFilter = THREE.LinearFilter;
-  texture.generateMipmaps = false;
+  // Average distant tesserae to avoid a flickering pattern at room scale.
+  texture.minFilter = finePattern ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter;
+  texture.generateMipmaps = finePattern;
+  if (finePattern) texture.anisotropy = 4;
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.needsUpdate = true;
   texture.userData.shared = true;
@@ -226,7 +228,7 @@ export function createFloorTexture(
 
   if (tiled && visual) {
     drawSurfaceTiles(canvas, canvasW, canvasH, color, visual, lengthM, widthM);
-    return textureFromPixels(canvas, 1, 1, key);
+    return textureFromPixels(canvas, 1, 1, key, visual.look === 'mozaika');
   }
 
   if (finish === 'oak-panels') {
@@ -329,7 +331,7 @@ export function createWallTexture(finish: WallFinish, color: string, visual?: Fi
   }
   if (visual && visual.tileWM > 0 && visual.tileHM > 0 && (finish === 'tiles' || finish === 'panels' || finish === 'architectural-concrete')) {
     drawSurfaceTiles(canvas, canvasW, canvasH, color, visual, surfaceWM, surfaceHM);
-    return textureFromPixels(canvas, 1, 1, key);
+    return textureFromPixels(canvas, 1, 1, key, visual.look === 'mozaika');
   }
 
   if (finish === 'tiles') {
@@ -375,6 +377,27 @@ function gridKey(visual?: FinishVisual) {
   return g ? [g.centered,g.jointMm,g.grout].join(':') : '';
 }
 
+// Schematic tesserae within the sheet. No quantities are derived from this pattern.
+function drawMosaic(
+  canvas: PixelCanvas, left: number, top: number, bottom: number, w: number, h: number,
+  color: string, visual: FinishVisual, seed: number, bandTop: number
+) {
+  const count = (px:number,m:number)=>Math.max(1,Math.min(16,Math.floor(px/5),Math.round(m/.05)));
+  const cols=count(w,visual.tileWM), rows=count(h,visual.tileHM);
+  const sx=w/cols, sy=h/rows;
+  for(let r=0;r<rows;r++) {
+    const y = Math.max(Math.round(bandTop),Math.round(top+r*sy));
+    const end = Math.min(Math.round(bottom),Math.round(top+(r+1)*sy)-1);
+    if(end<=y)continue;
+    for(let c=0;c<cols;c++){
+      const x=Math.round(left+c*sx);
+      const right=Math.round(left+(c+1)*sx)-1;
+      const tone=Math.round(9*Math.sin((seed+r*27+c*13)*12.41));
+      canvas.fillRect(x,y,Math.max(0,right-x),end-y,shadeRgb(color,tone));
+    }
+  }
+}
+
 function drawSurfaceTiles(
   canvas: PixelCanvas,
   canvasW: number,
@@ -396,15 +419,18 @@ function drawSurfaceTiles(
   const originX = gridOrigin(canvasW,pxW,gapX,!!grid?.centered);
   const originY = canvasH - bandPx + gridOrigin(bandPx,pxH,gapY,!!grid?.centered);
   canvas.fill(color);
-  canvas.fillRect(0,canvasH-bandPx,canvasW,bandPx,grid && gap ? GROUT[grid.grout].color : wood ? shadeRgb(color,-36) : dark ? '#ACB2B7' : shadeRgb(color,-28));
+  canvas.fillRect(0,canvasH-bandPx,canvasW,bandPx,visual.look==='mozaika' ? GROUT[grid?.grout ?? 'grey'].color : grid && gap ? GROUT[grid.grout].color : wood ? shadeRgb(color,-36) : dark ? '#ACB2B7' : shadeRgb(color,-28));
   let row = 0;
   for (let y = originY; y < canvasH; y += pxH+gapY) {
     const shift = -rowOffset(row,visual.offset)*(pxW+gapX);
     let col = 0;
     for (let x = originX; x + shift < canvasW; x += pxW+gapX) {
-      const tone = visual.look === 'mozaika'
-        ? ((col + row) % 2 === 0 ? 36 : -22)
-        : visual.look === 'marmur'
+      if (visual.look === 'mozaika') {
+        drawMosaic(canvas,x+shift,y,y+pxH,pxW,pxH,color,visual,col*37+row*83,canvasH-bandPx);
+        col++;
+        continue;
+      }
+      const tone = visual.look === 'marmur'
           ? ((col + row) % 3) * 10 - 8
           : ((col + row) % 2 === 0 ? (dark ? 8 : 6) : (dark ? -6 : -5));
       const top = Math.max(y, canvasH - bandPx);

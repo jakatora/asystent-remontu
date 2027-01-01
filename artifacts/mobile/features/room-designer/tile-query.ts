@@ -4,6 +4,11 @@ import { isTileTitle } from './search';
 // A tile can be rotated. A door or a cabinet with the same pair of dimensions cannot.
 const pair =
   /(^|[\s(])(\d{1,4}(?:[.,]\d{1,3})?)\s*(mm|cm|m)?\s*(?:x|×|\/|\bna\b)\s*(\d{1,4}(?:[.,]\d{1,3})?)\s*(mm|cm|m)?(?=$|[\s)])/i;
+// Check the size itself. A separate area such as 0,48 m² is not a length unit.
+export function dimensionHasUnit(title: string) {
+  const match = pair.exec(title);
+  return !!(match?.[3] || match?.[5]);
+}
 const bathroom = /(^|\s)(?:do\s+[łl]azienki|[łl]azienkow[aye])(?=$|\s)/gi;
 export function sizeKey(a: number, b: number) {
   const clean = (n: number) => Math.round(n * 1000) / 1000;
@@ -26,6 +31,10 @@ export function tileRequest(input: string, inBathroom = false) {
   const text = (inBathroom ? input.replace(bathroom, ' ') : input).trim().replace(/\s+/g, ' ');
   const match = pair.exec(text);
   // Only rewrite a pair in a tile search. Do not interpret SKUs or fractions in painting tools.
+  // A slug such as "29 8 x 89 8 cm" has lost decimal separators.
+  // Never interpret the middle fragment as an 8 × 89 cm format.
+  if (match && (/\d\s+$/.test(text.slice(0,match.index+match[1].length)) ||
+       /^\s+\d{1,3}\s*(?:cm|mm)\b/i.test(text.slice(match.index+match[0].length)))) return;
   const base = match ? withoutTileSize(text) : text;
   if (!isTileTitle(base)) return;
   if (!match) return { query: text, base, size: undefined };

@@ -14,6 +14,7 @@ import {
 import { Feather } from '@expo/vector-icons';
 import { Txt } from '@/components/ui/Txt';
 import { Colors } from '@/constants/colors';
+import { tileHint, priceForArea } from '@/features/room-designer/tile-hints';
 import { cartonFor, cartonIssue, cartonNotice } from '@/features/room-designer/cartons';
 import { purchaseSurface, type MeasureRequest } from '@/features/room-designer/plan-purchase';
 import type { RoomDesign, RoomGood, RoomTile } from '@/types/room-designer';
@@ -287,15 +288,23 @@ export function SurfaceFields({
     previous?.color ?? (productTerms(good.name).includes('czarn') ? '#202124' : '#BBB5AE')
   );
   const [error, setError] = useState('');
+  const [basis, setBasis] = useState<'unit'|'area'>('unit');
+  const byPiece = kind === 'tile' && !!(partial?.soldByPiece || previous?.soldByPiece);
+  const hint = kind === 'tile' && !facts?.tile && !previous && !partial?.format &&
+      !values[0] && !values[1] ? tileHint(good.name) : undefined;
+  const byArea = kind === 'tile' && basis === 'area';
+  const converted = byArea ? priceForArea(price,values[2]) : undefined;
   const labels =
     kind === 'paint'
       ? ['Puszka (l)', 'Wydajność (m²/l)', 'Warstwy']
       : kind === 'wallpaper'
         ? ['Szer. (cm)', 'Rolka (m)', 'Raport (cm)', 'Przesunięcie (cm)']
-        : ['Szer. (cm)', 'Dł. (cm)', 'Paczka (m²)'];
-  const unit = kind === 'wallpaper' ? 'rolkę' : kind === 'paint' ? 'puszkę' : 'paczkę';
+        : ['Szer. (cm)', 'Dł. (cm)', byPiece ? 'Sztuka (m²)' : 'Paczka (m²)'];
+  const unit = byPiece ? 'sztukę' : kind === 'wallpaper' ? 'rolkę' : kind === 'paint' ? 'puszkę' : 'paczkę';
   const makeDraft = () => {
-    const result = buildSurface(good, kind, values, price, color);
+    if(byArea && price.trim() && converted==null)
+      return {error:'Sprawdź metraż i cenę za m². Wpisz cenę z najwyżej dwoma miejscami po przecinku.'};
+    const result = buildSurface(good, kind, values, byArea ? pl(converted) : price, color, byPiece);
     if ('error' in result) return result;
     const t = result.product;
     if (partial?.pack && price.trim() && Math.abs(t.packageM2-partial.pack)>.0001 && t.packagePricePLN===partial.value)
@@ -323,6 +332,7 @@ export function SurfaceFields({
                 press={() => {
                   if (t === kind) return;
                   pick(t);
+                  setBasis('unit');
                   set(t === 'wallpaper' ? ['', '', '', ''] : ['', '', '']);
                   setPrice('');
                   setError('');
@@ -334,6 +344,15 @@ export function SurfaceFields({
       <Txt style={small}>
         {partial ? cartonNotice(partial) : 'Podaj parametry z opakowania. Sprawdź przeznaczenie produktu. Kolor na planie jest poglądowy.'}
       </Txt>
+      {hint && <View style={{gap:6,alignItems:'flex-start'}}>
+        <Txt style={small}>
+          W nazwie produktu · {pl(hint.width)} × {pl(hint.height)}{hint.assumeCm?' bez jednostki':' cm'}{hint.pack && !byPiece && !values[2] ? ' · '+pl(hint.pack)+' m² / opak.' : ''}. Sprawdź z etykietą.
+        </Txt>
+        <Action id="tile-hint" label={hint.assumeCm?'Przyjmij w cm':'Wstaw z nazwy'} press={()=>{
+          set([pl(hint.width),pl(hint.height),values[2] || (byPiece ? '' : pl(hint.pack))]);
+          setError('');
+        }} />
+      </View>}
       {kind === 'wallpaper' && (
         <Txt style={small}>
           Raport to odstęp między powtórzeniami wzoru. Przy dowolnym pasowaniu wpisz 0 w obu polach wzoru.
@@ -365,10 +384,19 @@ export function SurfaceFields({
           </View>
         ))}
       </View>
-      <Txt style={small}>Cena za {unit} (zł, opcjonalnie)</Txt>
+      {kind === 'tile' && <View style={row}>
+        {(['unit','area'] as const).map(b=><Action key={b} id={'tile-price-'+b}
+          label={b==='area'?'Za m²':'Za '+unit} active={b===basis} press={()=>{
+            if(b===basis)return;
+            setBasis(b);
+            setPrice('');
+            setError('');
+          }}/>)}
+      </View>}
+      <Txt style={small}>Cena za {byArea?'m²':unit} (zł, opcjonalnie)</Txt>
       <TextInput
         testID="measure-price"
-        accessibilityLabel={'Cena za ' + unit}
+        accessibilityLabel={'Cena za ' + (byArea?'m²':unit)}
         value={price}
         keyboardType="decimal-pad"
         maxLength={10}
@@ -387,6 +415,9 @@ export function SurfaceFields({
           setError('');
         }}
       />
+      {converted!=null && <Txt w="medium" style={small} testID="tile-price-converted">
+        {values[2]} m² × {price} zł = {formatPln(converted)} za {unit}
+      </Txt>}
       <View style={row}>
         {['#202124', '#575B60', '#BBB5AE', '#F1EEEA', '#DBBF9B', '#936042', '#486A5D', '#4F657E'].map((c) => (
           <TouchableOpacity

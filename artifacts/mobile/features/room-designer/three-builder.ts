@@ -726,7 +726,7 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
   }
   let floorTop = 0;
   // Keep the procedural texture for dense mosaics instead of creating millions of meshes.
-  if (floorProduct && floorProduct.tileWM > 0 && floorProduct.tileHM > 0 && floorProduct.floorFinish === 'tiles' &&
+  if (floorProduct && floorProduct.tileWM > 0 && floorProduct.tileHM > 0 && floorProduct.floorFinish === 'tiles' && floorProduct.look !== 'mozaika' &&
     roomShapeOf(design)==='rect' && design.lengthM*design.widthM/(floorProduct.tileWM*floorProduct.tileHM)<1200) {
     addFloorTiles(group, design, floorProduct, floorMap);
     floorTop = TILE_TOP;

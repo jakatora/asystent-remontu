@@ -58,6 +58,7 @@ export function validSurface(t: Partial<RoomTile>) {
   const { kind, canLiters, coats, coverageM2PerLiter, repeatCm = 0, shiftCm = 0, widthCm, heightCm } = t;
   const range = (n: unknown, min: number, max: number): n is number =>
     typeof n === 'number' && Number.isFinite(n) && n >= min && n <= max;
+  if (t.soldByPiece != null && (t.soldByPiece !== true || (kind != null && kind !== 'tile'))) return false;
   if (!range(t.packageM2, 0.001, 10000)) return false;
   if (kind == null || kind === 'tile')
     return range(widthCm, 1, 400) && range(heightCm, 1, 400) && t.packageM2 <= 100;
@@ -85,7 +86,8 @@ export function buildSurface(
   kind: SurfaceKind,
   values: string[],
   unitPrice: string,
-  color: string
+  color: string,
+  soldByPiece = false
 ): { error: string } | { product: RoomTile } {
   if (!good.url) return { error: 'Brak adresu karty sklepu.' };
   const parsed = values.map((v) => parseDecimal(v, 0, 10000));
@@ -131,7 +133,7 @@ export function buildSurface(
       ? { product }
       : { error: 'Sprawdź szerokość 15–200 cm, długość 7–100 m i przesunięcie mniejsze od raportu wzoru.' };
   }
-  const product = { ...common, widthCm: a, heightCm: b, packageM2: c };
+  const product = { ...common, widthCm: a, heightCm: b, packageM2: c, soldByPiece: soldByPiece && kind==='tile' ? true as const : undefined };
   return validSurface(product)
     ? { product }
     : {

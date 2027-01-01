@@ -1,3 +1,4 @@
+import { inStoreOnly, storeCondition } from './cartons';
 import type { ShoppingItem } from '@/types/domain';
 import type { RoomDesign } from '@/types/room-designer';
 import { estimateRoomCost, formatPln, unitFor, type CostLine } from './room-cost';
@@ -361,7 +362,8 @@ export function buildOrders(
   );
   for (const order of orders) {
     if (!order.pending) continue;
-    order.delivery = estimateDelivery(
+    order.delivery = !settings.pickup && order.lines.some(l=>!l.done && inStoreOnly(l.url))
+      ? {reason:'stationary'} : estimateDelivery(
       order.store,
       order.subtotal,
       order.missing > 0,
@@ -409,11 +411,13 @@ export function shoppingText(basket: RoomOrders, settings: OrderSettings) {
           (line.amount == null ? 'brak ceny' : asMoney(line.amount))
       );
       if (line.entered) text.push('Cena wpisana do listy.');
+      const condition = storeCondition(line.url);
+      if (condition) text.push(condition+'.');
       if (line.url) text.push(line.url);
     }
     if (!settings.pickup)
       text.push(
-        order.delivery.grosze == null
+        order.delivery.reason === 'stationary' ? 'Ustal odbiór lub transport w sklepie.' : order.delivery.grosze == null
           ? 'Dostawa do potwierdzenia'
           : 'Dostawa wg cennika · ' + asMoney(order.delivery.grosze)
       );

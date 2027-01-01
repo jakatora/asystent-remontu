@@ -18,6 +18,14 @@ W łazience wejdź w **Materiały → Podłoga**, wpisz „czarne płytki do ła
 
 Wyniki obejmują wymiar z nazwy handlowej i wymiar z danych technicznych. W katalogu z 2027-01-01 wyszukiwanie czarnej płytki 60 × 120 cm na podłogę łazienki daje 54 wyniki. Filtr **Tylko dokładny wymiar** pozostawia 51 z wymiarem 60 × 120 cm w karcie. Ukrywa też dalsze wyniki bez zweryfikowanych parametrów. Przy rozbieżności karta wyświetla wymiar do obmiaru, na przykład 59,7 × 119,7 cm w przypadku [Atlet GoodHome](https://www.castorama.pl/gres-morozoodporny-atlet-goodhome-60-x-120-cm-czarny-1-43-m2/5063022738301_CAPL.prd). **Usuń wymiar** przywraca pozostałe słowa i zachowuje wybór sklepu.
 
+## Mozaiki na sztuki i płytki na paczki
+
+W kuchni otwórz **Materiały** i wyszukaj czarną mozaikę [Paradyż Altea](https://www.castorama.pl/mozaika-prasowana-altea-ceramika-paradyz-29-8-x-29-8-cm-nero/3663602238423_CAPL.prd) po numerze 3663602238423. Dla podłogi o powierzchni 10,80 m² z zapasem 10% potrzeba 11,88 m². Jeden arkusz ma 29,8 × 29,8 cm, co daje 0,088804 m² z wymiarów. Aplikacja zaokrągla wynik do 134 sztuk. Przy cenie 27,98 zł za sztukę z 2027-01-01 wartość pozycji wynosi 3 749,32 zł. Przed zakupem sprawdź powierzchnię krycia podaną na arkuszu. Stawka sklepu za m² może być oparta na innym zaokrągleniu. Do kosztu trafiają sztuki razy cena sztuki.
+
+Dla [Sabaudii](https://www.castorama.pl/glazura-sabaudia-32-8-x-89-8-cm-black-1-77-m2/5900199215627_CAPL.prd) na ścianę jednostką zakupu jest paczka 1,77 m². Gdy sklep nie podaje liczby płytek w kartonie, obmiar korzysta z powierzchni paczki. **Zakupy → Oblicz ilość** przenosi pozycję na plan i zastępuje wcześniejszą ręcznie wybraną ilość.
+
+Przy produktach bez kompletu danych wybierz **Ustaw parametry**. Dla płytki [Iznik Timur](https://www.leroymerlin.pl/produkty/cerames-plytki-iznik-20-20-cm-timur-opakowanie-12-szt-0-48-m2-plytki-ceramiczne-z-orientalnymi-motywami-94484245.html) przycisk **Wstaw z nazwy** wpisuje wymiary 20 × 20 cm i 0,48 m² za 12 płytek. Bez jednostki obok wymiarów użyj **Przyjmij w cm** tylko po sprawdzeniu etykiety. Przyciski **Za paczkę**, **Za sztukę** i **Za m²** zależą od formy sprzedaży. Zmiana podstawy ceny czyści pole. Kwotę za m² aplikacja przelicza na bieżąco i zaokrągla do grosza za całą jednostkę zakupu.
+
 ## Przeglądanie bez wpisywania nazwy
 
 W **Materiały → Produkty** pozostaw wyszukiwarkę pustą. Wybierz **Przeglądaj kategorie** lub stuknij nazwę sklepu. W czternastu działach dostępne są karty zapisane w aplikacji. Wybierz na przykład **Narzędzia → Pomiary** i wpisz w polu działu „poziomice 600 mm MAAN” lub kod 5907776919527. Użyj **Tylko z ceną**, aby pominąć pozycje bez wyceny. Rosnące sortowanie ceny dotyczy jednej jednostki sprzedaży, np. sztuki. Używa ceny widocznej w projekcie. Paczki mogą mieć różną zawartość. Do porównania kosztu pokrycia podłogi lub ścian służy obmiar. Tryb **Narzędzia → Narzędzia ze sklepów** zawiera rozpoznane narzędzia.
@@ -30,13 +38,13 @@ Zestawienie działów z 2027-01-01, po odjęciu powtórzeń w obrębie sklepu or
 
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
-| Castorama | 979 | 951 | 979 | 349 |
-| Leroy Merlin | 1 776 | 1 745 | 1 765 | 2 001 |
+| Castorama | 1 275 | 1 247 | 1 270 | 0 |
+| Leroy Merlin | 1 776 | 1 745 | 1 765 | 1 973 |
 | Merkury Market | 3 180 | 3 159 | 3 179 | 159 |
 | Bricomarché | 2 993 | 1 338 | 2 802 | 0 |
-| Łącznie | 8 928 | 7 193 | 8 725 | 2 509 |
+| Łącznie | 9 224 | 7 489 | 9 016 | 2 132 |
 
-W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 2 160 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
+W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 2 132 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
 - Dotknij miniatury z podpisem **Zdjęcie**, aby zobaczyć większy obraz i nazwę produktu bez zmiany projektu. Wybór materiału jest osobną czynnością. Podczas pobierania widać wskaźnik, a przy braku zdjęcia wzór poglądowy lub ikonę.
 - **Na podłogę** lub **Na wszystkie ściany** stosuje wybrany materiał do obmiaru. Żeby zmienić pojedynczą ścianę, najpierw zaznacz jej kierunek w **Ściany**. Przycisk na karcie pokaże nazwę tej ściany. Materiały oznaczone do suchych pomieszczeń nie mają tych akcji w łazience.
@@ -72,7 +80,11 @@ Wymiary są nominalne. Nie uwzględniają luzu obwodowego, szerokości cięcia, 
 
 ### Kolor i zużycie fugi
 
-Przy szerokości od 1 do 12 mm ustaw głębokość spoiny dla podłogi i osobno dla ścian. Początkowe 7,5 mm to przykład z [karty technicznej Atlas, strona 6](https://www.atlas.com.pl/wp-content/uploads/2026/08/atlas_fuga_ceramiczna_plik_karta-techniczna.pdf#page=6). Głębokość trzeba dopasować do projektu. Obliczenie szacunkowe uwzględnia pole netto, oba wymiary płytki, szerokość i głębokość spoiny oraz gęstość 1 650 kg/m³. Gdy nie określono szerokości, pozostaje wcześniejszy szacunek 0,4 kg/m² i przykładowa fuga popielata.
+**Mozaika** ma spoiny również wewnątrz arkusza. W **Układ i docinki płytek** wpisz całkowite zużycie fugi w kg/m² z etykiety, wybierz kolor i naciśnij **Zastosuj układ**. Dla przykładowego zużycia 1,2 kg/m² na 10,80 m² potrzeba 12,96 kg, czyli 7 paczek po 2 kg. Wartość jest zapamiętana dla wybranej mozaiki osobno na podłodze i na ścianach. Ściany z tym samym produktem mają wspólne ustawienie. Bez podanego zużycia w zakupach pozostaje pozycja bez wyceny. Można tam wpisać koszt fugi za m².
+
+Plan 2D i docinki pokazują granice arkuszy. Drobny wzór w 3D jest poglądowy. Zmiana odstępu między arkuszami wpływa na rysunek. Jeśli zmienia też zużycie, zaktualizuj pole kg/m². Przy doborze kleju sprawdź zużycie dla mozaiki na opakowaniu i dostosuj je w zakupach.
+
+Dla **pozostałych płytek** przy szerokości od 1 do 12 mm ustaw głębokość spoiny dla podłogi i osobno dla ścian. Początkowe 7,5 mm to przykład z [karty technicznej Atlas, strona 6](https://www.atlas.com.pl/wp-content/uploads/2026/08/atlas_fuga_ceramiczna_plik_karta-techniczna.pdf#page=6). Głębokość trzeba dopasować do projektu. Obliczenie szacunkowe uwzględnia pole netto, oba wymiary płytki, szerokość i głębokość spoiny oraz gęstość 1 650 kg/m³. Gdy nie określono szerokości, pozostaje wcześniejszy szacunek 0,4 kg/m² i przykładowa fuga popielata.
 
 Wybrane kolory odpowiadają kartom Castoramy dla opakowań 2 kg. Warianty to [biała 001](https://www.castorama.pl/fuga-ceramiczna-atlas-001-biala-2-kg/5905400572254_CAPL.prd), [jasnobeżowa 019](https://www.castorama.pl/fuga-ceramiczna-atlas-019-jasnobezowy-2-kg/5905400572308_CAPL.prd), [szara 035](https://www.castorama.pl/fuga-ceramiczna-atlas-035-szary-2-kg/5905400572452_CAPL.prd) i [grafitowa 037](https://www.castorama.pl/fuga-ceramiczna-atlas-037-grafitowy-2-kg/5905400572506_CAPL.prd). Zużycie tego samego koloru sumujemy przed zaokrągleniem. Różne kolory tworzą osobne pozycje w kosztorysie i zakupach. Odcienie na ekranie są orientacyjne.
 
@@ -250,8 +262,8 @@ Każdy rekord dotyczy karty jednego sklepu. Różne sklepy mogą oferować ten s
 
 | Zestaw | Pozycje | Z ceną | Z adresem zdjęcia |
 | --- | ---: | ---: | ---: |
-| Wykończenia po połączeniu danych według karty | 3 351 | 3 141 | 3 339 |
-| Płytki z częściowymi danymi kartonu | 30 | 27 | 30 |
+| Wykończenia po połączeniu danych według karty | 3 481 | 3 271 | 3 464 |
+| Płytki z częściowymi danymi o jednostce zakupu | 196 | 193 | 196 |
 | Wyposażenie z trzema wymiarami, 22 typy | 1 517 | 1 481 | 1 517 |
 | Wyposażenie wymagające uzupełnienia wymiarów | 313 | 286 | 313 |
 | W tym szafki z umywalką z obu grup wyposażenia | 179 | 173 | 179 |
@@ -278,7 +290,17 @@ Wśród wykończeń jest 106 farb, 391 produktów podłogowych poza kategorią p
 
 Na karcie [Gres Stoneline Outdoor Light Grey 30/60](https://www.merkurymarket.pl/produkt/gres-stoneline-outdoor-light-grey-3060,219528.html) sklep używał zastępczej grafiki. W aplikacji taki produkt ma podgląd wzoru. Przy imporcie ceny i parametrów bez nowego zdjęcia generatory zachowują poprzedni adres dla tej samej karty.
 
-Wśród wykończeń sprawdzono przeznaczenie, wymiary i pokrycie paczki dla 2 716 kart płytek. Cenę ma 2 532 z nich, a odnośnik do zdjęcia 2 715. Dla 13 kart cenę paczki obliczono ze stawki za m². Przykładowe wyszukiwanie „czarna płytka” dla łazienki zwraca 119 gotowych wykończeń podłogi i 106 ściany. Niektóre pasują do obu powierzchni. Osobne listy obejmują 260 materiałów i 284 narzędzia z bazy aplikacji. Indeks nie stanowi gwarancji kompletności, dostępności ani najniższej ceny. Brak ceny oznacza sumę częściową. Kosztorys pojedynczego wnętrza pomija transport. Wybrane stawki uwzględnia wspólna lista zakupów.
+Wśród wykończeń sprawdzono przeznaczenie, wymiary i pokrycie sztuki lub paczki dla 2 846 kart płytek. Cenę ma 2 662 z nich, a odnośnik do zdjęcia 2 840. Dla 13 kart cenę paczki obliczono ze stawki za m². Przykładowe wyszukiwanie „czarna płytka” dla łazienki zwraca 120 gotowych wykończeń podłogi i 110 ściany. Niektóre pasują do obu powierzchni. Osobne listy obejmują 260 materiałów i 284 narzędzia z bazy aplikacji. Indeks nie stanowi gwarancji kompletności, dostępności ani najniższej ceny. Brak ceny oznacza sumę częściową. Kosztorys pojedynczego wnętrza pomija transport. Wybrane stawki uwzględnia wspólna lista zakupów.
+
+### Weryfikacja Castoramy
+
+2027-01-01 z 346 dodatkowych odnośników potwierdzono 296 kart z cenami. 130 ma parametry do obmiaru, w tym 20 mozaik na sztuki i 13 kartonów z podaną powierzchnią bez liczby płytek. Przy czterech mozaikach obliczamy pole z wymiarów i pokazujemy uwagę. Ze 166 kart z częściowymi danymi 97 ma sprzeczne informacje. Obmiar jest dla nich zablokowany. Zastosowanie zewnętrzne oraz brak potwierdzenia do pomieszczeń mokrych są sprawdzane oddzielnie. 50 wycofanych kodów pomijamy w wynikach. Dla [mozaiki Anatolia](https://www.castorama.pl/mozaika-szklana-anatolia-wielokolorowy-28-x-28-cm-matowa/3663602321996_CAPL.prd) numer produktu pozwolił odnaleźć nowy adres.
+
+19 produktów oznaczono jako dostępne tylko w sklepie stacjonarnym. Wspólna lista przypomina o ustaleniu transportu. Dla 12 kolejnych sklep podaje cenę, lecz sposób zakupu wymaga potwierdzenia. Zweryfikowano 291 odnośników do zdjęć z pasującym kodem produktu. Pięć pozostałych pominięto z powodu różnic w kodach. Ceny pochodzą z dnia odczytu. Stan magazynowy i koszt transportu zależą od sklepu.
+
+Dla 1 950 z 2 132 dodatkowych nazw w czterech sieciach można podpowiedzieć rozmiar. W 1 401 przypadkach użytkownik musi potwierdzić założenie o centymetrach. Dla 37 kart nazwa podaje też metraż opakowania i zgodną z nim liczbę sztuk. Nazwy bez przecinków, np. „29 8 x 89 8 cm”, nie stanowią podstawy do wypełnienia pól.
+
+Skrypt `node scripts/designer-cast-tiles.mjs <plik.json>` przyjmuje pełny zestaw sprawdzonych kart. Format danych i kontrole jednostek opisują testy `node --test scripts/designer-cast-tiles.test.mjs`. Generator sprawdza sklep, numer produktu w odnośniku i zdjęciu, jednostkę sprzedaży, metraż oraz spójność cen. Wynik trafia do `designer-cast-tiles.ts`. W indeksie v10 były już wszystkie te kody. Aplikacja dodaje zdjęcia, ceny i ograniczenia lokalnie.
 
 ### Kartony z niepełnymi wymiarami
 
@@ -516,6 +538,7 @@ Ustawienie `QA_FURNITURE=1` dla testu przeglądarkowego włącza scenariusz kuch
 - Scenariusz `QA_SINK=1` sprawdza wybór szafek pod zlew, głębokość blatu, podparcie ociekacza, zmianę sklepu, obie drogi wyboru modelu, ponowne otwarcie projektu i wydruk. Z `QA_SINK_SINGLE=1` sprawdza też brak podparcia obok pojedynczej szafki.
 - Scenariusz `QA_ROW=1` sprawdza zastąpienie przykładowej zabudowy, zmianę długości, zamianę za szerokiej szafki, przestawienie elementów, kolizję z oknem, widok 3D, ponowną edycję, wydruk, dodanie szafki Bricomarché bez ceny oraz zachowanie własnej ceny po ponownym zapisie.
 - Scenariusz `QA_TILE_SIZE=1` sprawdza zamianę jednostek i kolejności boków, wybór i usunięcie formatu, wymiar z karty, filtr dokładny, brak wyników oraz zapis wybranej płytki.
+- Scenariusz `QA_MOSAIC=1` sprawdza mozaikę sprzedawaną na sztuki, niezgodne dane, dostępność stacjonarną i niepotwierdzoną, podpowiedzi z nazwy, przeliczenie z ceny za m², zużycie fugi z etykiety, odtworzenie pokoju, wydruk i oznaczenie zakupu w sklepie stacjonarnym.
 - Scenariusz `QA_ELECTRIC=1` sprawdza gniazdko i włącznik, wyszukiwanie po polsku, kolizję z drzwiami i drugim punktem, zmianę położenia, przełączanie punktów, widok 3D, koszt po ponownym otwarciu oraz wydruk.
 - Scenariusz `QA_BASIN=1` sprawdza ofertę każdego sklepu, brak wysokości, misę na blacie, szafkę wiszącą i stojącą, kolizję z wanną, przeniesienie przy ograniczonym dostępie do WC, edycję, zapis, ponowne otwarcie i wydruk kosztorysu.
 - Scenariusz `QA_MOUNT=1` sprawdza zamianę kolejności wymiarów, wykrycie okna i sufitu, wyrównanie nad umywalką, podgląd 3D, zmianę wysokości po wstawieniu, kosztorys po ponownym otwarciu, wydruk i cienki dywan.

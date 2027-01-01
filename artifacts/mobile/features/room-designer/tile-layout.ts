@@ -1,3 +1,4 @@
+import { readMosaicRates } from './grout';
 import type { FinishProduct } from './finish-catalog';
 import type { RoomDesign, TileDirection, TileGrid, TileOffset } from '@/types/room-designer';
 
@@ -44,7 +45,8 @@ export function readTileGrid(raw: unknown): TileGrid | undefined {
     !Object.prototype.hasOwnProperty.call(GROUT, grout)
   )
     return;
-  return { centered, jointMm, grout, depthMm: depthMm ?? undefined };
+  const mosaicRates = readMosaicRates((raw as TileGrid).mosaicRates);
+  return { centered, jointMm, grout, depthMm: depthMm ?? undefined, ...(mosaicRates && {mosaicRates}) };
 }
 
 // Centre the full run including its internal joints. A barely over-long run thus

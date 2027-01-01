@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RETAIL_TILES } from '@/data/designer-finishes';
+import { ALL_TILES as RETAIL_TILES } from './retail-tiles';
 import { FINISH_CATALOG, filterFinishCatalog, getFinishProduct } from './finish-catalog';
 import { finishScope, quoteSelection } from './surface-measure';
 import { createRoomDesign } from './factory';
@@ -98,7 +98,7 @@ describe('store specifications', () => {
       const piece = (tile.widthCm * tile.lengthCm) / 10000;
       const footprint = piece * (tile.count ?? Math.round(tile.pack / piece));
       if (tile.count == null) {
-        expect(tile.store).toBe('leroymerlin');
+        expect(['leroymerlin','castorama']).toContain(tile.store);
         expect(tile.value).toBeGreaterThan(0);
         expect(Math.abs(tile.pack - footprint)).toBeLessThanOrEqual(Math.min(0.01, tile.pack * 0.005));
       } else {

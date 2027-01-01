@@ -91,6 +91,23 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
       },
       note: usageLabel(qty) + " · " + product.notesPl,
     });
+    if (product.look === 'mozaika') {
+      const area = (design.floorTileGrid?.mosaicRates?.[product.id] ? 0 : floor)
+        + (design.wallTileGrid?.mosaicRates?.[product.id] ? 0 : wall);
+      if (area > 0) {
+        const key = 'mosaic-grout-' + product.id;
+        const price = overrides[key];
+        const quantity = round2(area);
+        lines.push({
+          id: key, editableKey: key, category:'wykonczenie',
+          name: 'Fuga do mozaiki · ' + product.namePl,
+          quantity, unit: 'm²', priceUnit: 'zł/m²', unitPricePLN: price ?? 0,
+          totalPLN: round2(quantity * (price ?? 0)), missing: price == null,
+          priceKind: price == null ? 'sprawdz' : 'orientacyjna',
+          note: 'Powierzchnia mozaiki. Wpisz zużycie w kg/m² w sekcji „Układ i docinki płytek” albo podaj koszt fugi za m².',
+        });
+      }
+    }
   }
 
   const supplies=estimateSupplies(design);

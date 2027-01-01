@@ -102,6 +102,17 @@ export function estimateSupplies(design: RoomDesign): SupplyLine[] {
     for (const { product, floor, wall, finish } of finishAreas(design)) {
       const addGrout = (area: number, grid?: TileGrid) => {
         if (!area) return;
+        if (product?.look === 'mozaika') {
+          // Counting joints on the outside of a sheet misses all the tesserae.
+          const rate = grid?.mosaicRates?.[product.id];
+          if (grid && rate) {
+            const entry = groups.get(grid.grout) ?? { kg: 0, details: new Set<string>() };
+            entry.kg += area * rate;
+            entry.details.add('mozaika · wpisano ' + String(rate).replace('.', ',') + ' kg/m²');
+            groups.set(grid.grout, entry);
+          }
+          return;
+        }
         if (!grid?.jointMm || !product || !(product.tileWM > 0 && product.tileHM > 0)) {
           fallbackM2 += area;
           return;
@@ -130,7 +141,7 @@ export function estimateSupplies(design: RoomDesign): SupplyLine[] {
           'opak.',
           offer.value,
           'orientacyjna',
-          'Szacowane zużycie według karty Atlas · ' +
+          ([...details].some(d=>d.startsWith('mozaika')) ? 'Szacowane zużycie z uwzględnieniem danych użytkownika · ' : 'Szacowane zużycie według karty Atlas · ') +
             kg.toFixed(2).replace('.', ',') +
             ' kg. Fuga ' +
             [...details].join(' / ') +

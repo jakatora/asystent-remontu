@@ -263,11 +263,15 @@ export function layoutLabel(d: RoomDesign, side: CutSurface) {
   const floor = side === 'floor',
     g = floor ? d.floorTileGrid : d.wallTileGrid;
   const shift = floor ? d.floorTileOffset : d.wallTileOffset;
+  const product = floor ? resolveFloorMaterial(d) : resolveWallMaterial(d,side);
+  const rate = product && g?.mosaicRates?.[product.id];
   return [
     g?.centered ? 'Od środka' : 'Od krawędzi',
     shift && shift !== 'brak' ? 'Przesunięcie ' + shift : 'Prosto',
-    g?.jointMm ? 'Fuga ' + g.jointMm + ' mm · ' + GROUT[g.grout].label.toLowerCase() : 'Bez szerokości fugi',
-    ...(g?.jointMm
+    product?.look==='mozaika'
+      ? 'Odstęp między arkuszami ' + (g?.jointMm ?? 0) + ' mm'
+      : g?.jointMm ? 'Fuga ' + g.jointMm + ' mm · ' + GROUT[g.grout].label.toLowerCase() : 'Bez szerokości fugi',
+    ...(product?.look==='mozaika' ? [rate ? 'Fuga '+GROUT[g?.grout ?? 'grey'].label.toLowerCase()+' · '+String(rate).replace('.',',')+' kg/m²' : 'Sprawdź zużycie fugi do mozaiki'] : g?.jointMm
       ? ['Głębokość do wyceny ' + String(g.depthMm ?? DEFAULT_DEPTH_MM).replace('.', ',') + ' mm']
       : []),
   ].join(' · ');
@@ -288,6 +292,7 @@ export function panelCaption(panel: CutPanel) {
 export function cutNotes(plan: CutPlan) {
   if (plan.tooDense) return ['Zbyt drobny format do rozrysowania. Zakupy według metrażu.'];
   return [
+    ...(plan.product.look==='mozaika' ? ['Pola na rysunku oznaczają arkusze mozaiki.'] : []),
     'Pełne pola · ' + plan.whole + '   Docinki · ' + plan.cut + '   Nietypowe · ' + plan.special,
     ...plan.groups.map((g) => g.label + ' · ' + g.count + ' szt.'),
     ...(plan.special ? ['Kształty przy otworach i narożnikach sprawdź na miejscu.'] : []),

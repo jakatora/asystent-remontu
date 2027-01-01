@@ -20,6 +20,7 @@ import { Colors as C } from '@/constants/colors';
 import { Txt } from '@/components/ui/Txt';
 import { Picture } from '@/components/room-designer/ShopSearch';
 import { shoppingRepo } from '@/db/repositories/shopping.repo';
+import { storeCondition } from '@/features/room-designer/cartons';
 import { DELIVERY_POSTCODE_KEY, parseSharedPostcode } from '@/features/pricing/deliveryPostcode';
 import {
   asMoney,
@@ -129,6 +130,7 @@ function Link({ url, label }: { url: string; label: string }) {
 function feeText(order: ShopOrder) {
   const d = order.delivery;
   if (!order.pending) return 'Wszystko odhaczone';
+  if (d.reason === 'stationary') return 'Ustal odbiór lub transport w sklepie';
   if (d.reason === 'pickup') return 'Odbiór własny';
   if (!order.store) return 'Wybierz sklep przed wyceną transportu';
   if (d.reason === 'missing') return 'Do wyceny dostawy potrzebna jest cena produktów';
@@ -226,6 +228,7 @@ function Product({ line, mark, save }: { line: OrderLine; mark: () => void; save
             {line.name}
           </Txt>
           <Txt style={s.small}>{labels.join(' · ')}</Txt>
+          {!!storeCondition(line.url) && <Txt style={s.small}>{storeCondition(line.url)}.</Txt>}
           <Txt w="medium" style={s.label}>
             {quantityText(line.quantity)} {unitFor(line.quantity, line.unit)}
             {line.price != null && line.quantity !== 1 ? ' × ' + asMoney(line.price) : ''}

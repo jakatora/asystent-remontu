@@ -1,8 +1,8 @@
 import type { RoomDesign, RoomGood } from '@/types/room-designer';
 import { deviceAliases } from './electric-kind';
 import { openingTerms, openingProduct } from './opening-products';
-import { CARTONS } from '@/data/designer-cartons';
-import { cartonFor } from './cartons';
+import { CAST_RETIRED } from '@/data/designer-cast-tiles';
+import { ALL_CARTONS, cartonFor, storeCondition } from './cartons';
 import { tapCards, kitchenTap, tapTerms } from './tap-products';
 import { SINKS } from '@/data/designer-sinks';
 import { sinkProduct, sinkTerms, sinkKey } from './sink-products';
@@ -31,10 +31,12 @@ export function asShopGood(hit: Hit, tool = false): RoomGood {
   const model = sinkProduct(sinkKey(hit)) ? undefined : models.get(hit.url);
   const good = toGood(linkedHit(hit) ?? hit);
   const partial = cartonFor(good.id);
+  const condition = storeCondition(hit.url);
+  const storeNote = condition ? ' · '+condition.toLowerCase() : '';
   if (partial && !product) {
     return {...good, name:partial.name, url:partial.sourceUrl, image:partial.image ?? good.image,
-      price:partial.value, unit:partial.pack?'opak.':good.unit, packM2:partial.pack,
-      store:good.store+' · '+partial.fetchedAt.split('-').reverse().join('.')};
+      price:partial.value, unit:partial.unit ?? (partial.pack?'opak.':good.unit), packM2:partial.pack,
+      store:good.store+' · '+partial.fetchedAt.split('-').reverse().join('.')+storeNote};
   }
   const observed = observations.get(hit.url);
   if (!product && !model) {
@@ -58,7 +60,7 @@ export function asShopGood(hit: Hit, tool = false): RoomGood {
     unit: product ? saleUnit(product) : model?.kitUnit ? 'kpl.' : 'szt.',
     packM2: product && saleUnit(product) === 'opak.' ? product.packageM2 : undefined,
     price: product?.packagePricePLN ?? model?.value,
-    store: good.store + (date ? ' · ' + date : ''),
+    store: good.store + (date ? ' · ' + date : '') + storeNote,
   };
 }
 export function measuredGood(good: RoomGood, design: RoomDesign) {
@@ -85,6 +87,7 @@ export const linkedCards: Readonly<Links> = cards;
 // Retired product pages may remain in an older sitemap.
 const withdrawn = new Set<string>([
   ...WITHDRAWN,
+  ...CAST_RETIRED,
   // Leroy Merlin explicitly marks this item as no longer available on 2027-01-01.
   'https://www.leroymerlin.pl/produkty/gres-szkliwiony-hiszpanski-el-molino-betera-black-white-mat-58x58-gat-i-78156284.html',
   // HTTP 404 on 2027-01-01.
@@ -107,7 +110,7 @@ for (const item of MATCHED_CARDS) {
   if (item.value != null)
     observations.set(item.sourceUrl, { value: item.value, unit: item.unit, fetchedAt: item.fetchedAt });
 }
-for (const c of CARTONS) cards[c.sourceUrl]={...cards[c.sourceUrl],name:c.name,image:c.image};
+for (const c of ALL_CARTONS) cards[c.sourceUrl]={...cards[c.sourceUrl],name:c.name,image:c.image};
 for (const p of tapCards.values()) {
   const prior=cards[p.sourceUrl];
   cards[p.sourceUrl]={...prior,name:p.name,image:p.image??prior?.image,ean:p.ean??prior?.ean};

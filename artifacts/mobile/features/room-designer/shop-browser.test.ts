@@ -6,6 +6,7 @@ import {
   productActions,
   searchLocalGoods,
 } from './shop-browser';
+import { cartonFor } from './cartons';
 import { kindFor } from './surface-input';
 import { isWithdrawn } from './local-shop';
 import { ceramicCandidate, isTileTitle } from './search';
@@ -23,7 +24,8 @@ describe('Store browsing and using a product in a room', () => {
     const measured = localDepartment().filter((r) =>
       r.finish?.floorFinish === 'tiles' || r.finish?.wallFinish === 'tiles'
     );
-    expect(new Set([...extra, ...measured].map((r) => r.good.id)).size).toBeGreaterThan(5100);
+    const incomplete = localDepartment().filter(r=>!!cartonFor(r.good.id));
+    expect(new Set([...extra, ...measured, ...incomplete].map((r) => r.good.id)).size).toBeGreaterThan(5100);
     expect(
       extra.every(
         (r) =>
