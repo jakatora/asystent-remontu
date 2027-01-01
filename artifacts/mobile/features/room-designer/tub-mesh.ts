@@ -54,7 +54,7 @@ export function tubMesh(item: PlacedItem, body: string) {
   geometry.computeVertexNormals();
   const acrylic = (color: string) =>
     new THREE.MeshStandardMaterial({ color, roughness: 0.27, metalness: 0.04, envMapIntensity: 0.68 });
-  const bowl = new THREE.Mesh(geometry, [acrylic(body), acrylic('#F7FAFC')]);
+  const bowl = new THREE.Mesh(geometry, [acrylic(body), acrylic('#D7E6EE')]);
   bowl.name = 'tub-basin';
   bowl.castShadow = true;
   bowl.receiveShadow = true;

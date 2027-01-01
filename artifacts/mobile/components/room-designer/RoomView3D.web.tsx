@@ -22,7 +22,7 @@ import {
   viewPointToNdc,
 } from '@/features/room-designer/drag-math';
 import { collidingIds } from '@/features/room-designer/geometry';
-import { canAdjustMount, itemBaseYM, snapsToWall } from '@/features/room-designer/placement';
+import { canAdjustMount, itemBaseYM } from '@/features/room-designer/placement';
 import { applyRoomEnvironment, environmentLevel } from '@/features/room-designer/render-quality';
 import { detailFov } from '@/features/room-designer/detail-camera';
 import { useOrbitCamera } from './useOrbitCamera';
@@ -40,9 +40,11 @@ interface RoomView3DProps {
   cameraPreset: CameraPresetId;
   selectedItemId?: string | null;
   onSelectItem?: (id: string | null) => void;
-  onMoveItem?: (id: string, x: number, y: number, recordHistory: boolean) => void;
-  onRotateItem?: (id: string, stepDeg: 15 | 90, direction?: 1 | -1) => void;
+  onMoveItem?: (id: string, x: number, y: number, recordHistory: boolean, baseM?: number) => void;
+  onRotateItem?: (id: string, stepDeg: 15 | 90, direction?: 1 | -1, recordHistory?: boolean) => void;
   onLiftItem?: (id: string, baseM: number) => void;
+  onFinishItemGesture?: (id: string) => void;
+  onCancelItemGesture?: (id: string) => void;
   captureRef?: React.MutableRefObject<((options?: RoomCaptureOptions) => string | null) | null>;
 }
 
@@ -57,7 +59,7 @@ type DragState = {
   offsetY: number;
   offsetH: number;
   rotateCarry: number;
-  historyStarted: boolean;
+  gestureStarted: boolean;
 };
 
 export function RoomView3D({
@@ -69,10 +71,13 @@ export function RoomView3D({
   onMoveItem,
   onRotateItem,
   onLiftItem,
+  onFinishItemGesture,
+  onCancelItemGesture,
   captureRef,
 }: RoomView3DProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const orbit = useOrbitCamera(design, cameraPreset,selectedItemId,detail,focusWall);
+  const [aspect, setAspect] = useState(1.6);
+  const orbit = useOrbitCamera(design, cameraPreset,selectedItemId,detail,focusWall,aspect);
   const orbitRef = useRef(orbit);
   const designRef = useRef(design);
   const presetRef = useRef(cameraPreset);
@@ -80,7 +85,8 @@ export function RoomView3D({
   const onSelectRef = useRef(onSelectItem);
   const onMoveRef = useRef(onMoveItem);
   const onRotateRef = useRef(onRotateItem);
-  const onLiftRef = useRef(onLiftItem);
+  const onFinishRef = useRef(onFinishItemGesture);
+  const onCancelRef = useRef(onCancelItemGesture);
   const previewLift = useRef<{ id: string; baseM: number } | null>(null);
   const drag = useRef<DragState | null>(null);
   const [colliding, setColliding] = useState(false);
@@ -91,7 +97,8 @@ export function RoomView3D({
   onSelectRef.current = detail ? undefined : onSelectItem;
   onMoveRef.current = detail ? undefined : onMoveItem;
   onRotateRef.current = detail ? undefined : onRotateItem;
-  onLiftRef.current = detail ? undefined : onLiftItem;
+  onFinishRef.current = detail ? undefined : onFinishItemGesture;
+  onCancelRef.current = detail ? undefined : onCancelItemGesture;
 
   const selected = design.items.find((item) => item.id === selectedItemId);
   const hits = collidingIds(design.items, design.heightM);
@@ -127,6 +134,7 @@ export function RoomView3D({
       renderer.setSize(width, height, false);
       camera.aspect = width / Math.max(height, 1);
       camera.updateProjectionMatrix();
+      setAspect(camera.aspect);
     };
     resize();
 
@@ -257,19 +265,16 @@ export function RoomView3D({
       const point = dragPointForItem(camera, ndc.x, ndc.y, item, designRef.current);
       if (!point || !item) return;
       const next = draggedPosition(point, { x: state.offsetX, y: state.offsetY });
-      // First live step records the pre-drag pose; later steps stay off the history stack.
-      // A final recordHistory:true would snapshot the last live pose, so undo would not restore the start.
-      const record = recordHistory ? false : !state.historyStarted;
-      onMoveRef.current?.(itemId, next.x, next.y, record);
-      if (record) state.historyStarted = true;
-      if (snapsToWall(item.kind) || canAdjustMount(item)) {
-        const base = clampMountBase(point.height + state.offsetH, item.heightM, designRef.current.heightM);
-        previewLift.current = { id: itemId, baseM: base };
+      // Height joins the same move only when the item can actually change mount height.
+      // wall-light-point snaps to the wall, but canAdjustMount is false, so baseM stays off.
+      const baseM = canAdjustMount(item)
+        ? clampMountBase(point.height + state.offsetH, item.heightM, designRef.current.heightM)
+        : undefined;
+      onMoveRef.current?.(itemId, next.x, next.y, recordHistory, baseM);
+      state.gestureStarted = true;
+      if (baseM != null) {
+        previewLift.current = recordHistory ? null : { id: itemId, baseM };
         lastPose = '';
-        if (recordHistory) {
-          onLiftRef.current?.(itemId, base);
-          previewLift.current = null;
-        }
       }
     };
     const onPointerDown = (event: PointerEvent) => {
@@ -290,7 +295,7 @@ export function RoomView3D({
         offsetY: offset.y,
         offsetH: item && point ? base - point.height : 0,
         rotateCarry: 0,
-        historyStarted: false,
+        gestureStarted: false,
       };
       canvas.style.cursor = hitId ? 'grabbing' : 'grab';
       canvas.dataset.dragging = hitId ? (drag.current.rotate ? 'rotate' : 'item') : 'camera';
@@ -312,8 +317,8 @@ export function RoomView3D({
         const steps = rotateStepsFromDrag(drag.current.rotateCarry, 15);
         if (steps !== 0) {
           const direction: 1 | -1 = steps > 0 ? 1 : -1;
-          for (let i = 0; i < Math.abs(steps); i++) onRotateRef.current(drag.current.itemId, 15, direction);
-          drag.current = { ...drag.current, rotateCarry: drag.current.rotateCarry - steps * 8 };
+          for (let i = 0; i < Math.abs(steps); i++) onRotateRef.current(drag.current.itemId, 15, direction, false);
+          drag.current = { ...drag.current, rotateCarry: drag.current.rotateCarry - steps * 8, gestureStarted: true };
         }
         return;
       }
@@ -331,14 +336,17 @@ export function RoomView3D({
       canvas.dataset.dragging = '';
       if (!gesture) return;
       if (gesture.itemId && gesture.moved >= 4 && gesture.rotate) {
+        if (gesture.gestureStarted) onFinishRef.current?.(gesture.itemId);
         onSelectRef.current?.(gesture.itemId);
         return;
       }
       if (gesture.itemId && gesture.moved >= 4 && onMoveRef.current && event) {
         applyItemDrag(gesture.itemId, event, gesture, true);
+        onFinishRef.current?.(gesture.itemId);
         onSelectRef.current?.(gesture.itemId);
         return;
       }
+      if (gesture.itemId && gesture.gestureStarted) onFinishRef.current?.(gesture.itemId);
       previewLift.current = null;
       if (gesture.moved >= 5 || !onSelectRef.current) return;
       // Select after pointer-up so a wall item does not reface the camera mid-gesture.
@@ -355,8 +363,12 @@ export function RoomView3D({
     };
     const onPointerUp = (event: PointerEvent) => finishDrag(event);
     const onPointerCancel = () => {
+      const gesture = drag.current;
+      drag.current = null;
       previewLift.current = null;
-      finishDrag(null);
+      canvas.style.cursor = 'grab';
+      canvas.dataset.dragging = '';
+      if (gesture?.itemId && gesture.gestureStarted) onCancelRef.current?.(gesture.itemId);
     };
     const onWheel = (event: WheelEvent) => {
       event.preventDefault();
@@ -390,7 +402,9 @@ export function RoomView3D({
   }, []);
 
   const rotate = (stepDeg: 15 | 90) => {
-    if (selectedItemId) onRotateItem?.(selectedItemId, stepDeg, 1);
+    if (!selectedItemId) return;
+    onRotateItem?.(selectedItemId, stepDeg, 1, false);
+    onFinishItemGesture?.(selectedItemId);
   };
   const lift = (delta: number) => {
     if (!selected || !onLiftItem) return;

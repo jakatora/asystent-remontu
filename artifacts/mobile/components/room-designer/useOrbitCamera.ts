@@ -13,15 +13,16 @@ export function useOrbitCamera(
   preset: CameraPresetId,
   selected?: string | null,
   detail = false,
-  focusWall?:import('@/types/room-designer').WallId
+  focusWall?:import('@/types/room-designer').WallId,
+  aspect = 1.45
 ) {
   const item =
     (detail || preset === 'isometric') && selected ? design.items.find((i) => i.id === selected) : undefined;
   const wall = item ? wallForAttachedItem(item) : focusWall ?? null;
   const focused = detail ? item : undefined;
   const pose = useMemo(
-    () => (focused ? detailCamera(focused, design.heightM) : cameraFacingWall(preset, design, wall)),
-    [preset, design.lengthM, design.widthM, design.heightM, design.shape, design.cutout, wall, focused]
+    () => (focused ? detailCamera(focused, design.heightM) : cameraFacingWall(preset, design, wall, aspect)),
+    [preset, design.lengthM, design.widthM, design.heightM, design.shape, design.cutout, wall, focused, aspect]
   );
   const spherical = useMemo(
     () => cartesianToSpherical(pose.position, pose.target, detail ? 0.12 : 0.8),

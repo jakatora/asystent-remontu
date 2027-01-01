@@ -22,6 +22,37 @@ Nie dodajemy `elevationM` ani innych pól schematu. Jeśli `liftItem` nie wejdzi
 
 Druga prośba: `moveItem` z `recordHistory: true` zapisuje bieżący `present`. Przy dotychczasowym geście planu (`false` w trakcie, `true` na końcu) cofnięcie wraca do ostatniej pozycji z przeciągania, a nie do pozycji sprzed gestu. W widoku 3D pierwszy krok gestu zapisuje historię, a kolejne idą z `recordHistory: false`, żeby jedno cofnięcie przywracało start. Warto to ujednolicić w reducerze albo w geście planu.
 
+## 2027-01-01 — Grok, gest historii 3D po `9503cbf`
+
+Scalono `codex/remont-wnetrza-20270101` (`9503cbf`) do `grok/wnetrza-grafika-3d`. Reducera nie zmieniano.
+
+Widok 3D:
+- każdy krok przesunięcia i obrotu idzie z `recordHistory: false`, a koniec gestu zamyka jeden wpis;
+- przekątny ruch TV wysyła `moveItem` z `baseM` tylko gdy `canAdjustMount(item)`;
+- `wall-light-point` przesuwa się po ścianie bez `baseM`;
+- przyciski 15°/90° kończą się `finishItemGesture`, bez powtarzania kąta;
+- anulowanie gestu wysyła `cancelItemGesture`;
+- przyciski „Wyżej” / „Niżej” używają `liftItem`.
+
+Sprawdzenie na żywo w salonie:
+- TV: start `x 2.700`, `y 0.040`, dół `0.820` → po ruchu `x 4.300`, `y 0.040`, dół `1.960`. Jedno cofnięcie przywraca obie wartości, jedno ponowienie też. Zapis i ponowne otwarcie zachowują `x 4.300` i dół `1.960`.
+- Sofa: `2.700, 3.600` → `2.300, 0.700` z kolizją. Jedno cofnięcie i jedno ponowienie przywracają cały ruch.
+- Punkt świetlny ścienny: `y 2.100` → `2.500`, dół zostaje `1.770`.
+
+## 2027-01-01 — Grok, etap 2 (grafika 3D)
+
+Gałąź: `grok/wnetrza-grafika-3d`.
+
+Dotknięte pliki graficzne: `camera.ts`, `useOrbitCamera.ts`, `RoomView3D.tsx`, `RoomView3D.web.tsx`, `furniture-models.ts`, `three-builder.ts`, `textures.ts`, `tub-mesh.ts`, `round6.test.ts`.
+
+Nie ruszano: `types/room-designer.ts`, `reducer.ts`, persistence, katalogu, cen, koszyka, szablonów.
+
+### Łazienka — szablon, nie model
+
+W `functional-bath` pralka stoi na `(1.50, 2.10)`, a WC na `(2.10, 2.07)`. Przy szerokościach 0,60 m i 0,40 m zostaje około 10 cm przerwy. `collidingIds` jest puste, więc nachodzenie z etapu 1 wynikało z brył modeli. Szablonu nie zmieniano. Jeśli Codex chce luźniejszy układ, to zmiana danych szablonu po jego stronie.
+
+Etap 2 graficzny jest w toku: kadrowanie, modele łazienki i kuchni, światło oraz materiały. Wynik historii gestu jest w wpisie powyżej.
+
 ## Zasady na kolejne etapy
 
 - Grok scala bazę Codexa przez merge, bez rebase i bez pushowania na gałąź Codexa.

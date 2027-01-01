@@ -236,7 +236,8 @@ export function createFloorTexture(
     for (let y = 0; y < 512; y += plankH) {
       canvas.fillRect(0, y, 512, plankH - 2, shadeRgb(color, (y / plankH) % 2 === 0 ? 10 : -8));
       canvas.strokeLine(0, y + plankH - 1, 512, y + plankH - 1, rgbCss(shadeRgb(color, -28)), 2);
-      for (let x = (y / plankH) % 2 === 0 ? 0 : 80; x < 512; x += 160) {
+      const stagger = Math.round(((y / plankH) % 3) * (160 / 3));
+      for (let x = stagger; x < 512; x += 160) {
         canvas.strokeLine(x, y, x, y + plankH, rgbCss(shadeRgb(color, -28)), 2);
       }
       const grain = rgbCss(shadeRgb(color, 18));

@@ -35,7 +35,7 @@ const TILE_BODY = 0.01;
 function addFloorTiles(group: THREE.Group, design: RoomDesign, product: FinishProduct, map: THREE.Texture): void {
   const size = orientedTileSize(product, design.floorTileDirection);
   const surface=tileSurface(design,product,'floor',design.lengthM,design.widthM);
-  const grout = design.floorTileGrid?.jointMm ? 0 : 0.002;
+  const grout = design.floorTileGrid?.jointMm ? Math.max(0.003, design.floorTileGrid.jointMm / 1000) : 0.003;
   for (const tile of layoutTiles(design.lengthM, design.widthM, size.w, size.h, design.floorTileOffset,design.floorTileGrid)) {
     const plank = box(
       Math.max(0.0001, tile.w - grout),
@@ -248,9 +248,11 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
       break;
     }
     case 'fridge': {
-      root.add(box(w, h, d, c, 0, h / 2, 0, { metalness: 0.35, roughness: 0.35 }));
-      root.add(box(w * 0.92, 0.02, 0.02, '#94A3B8', 0, h * 0.62, d / 2 + 0.01));
-      root.add(box(0.03, 0.18, 0.03, '#64748B', w * 0.32, h * 0.72, d / 2 + 0.02));
+      root.add(box(w, h, d, c, 0, h / 2, 0, { metalness: 0.42, roughness: 0.28 }));
+      root.add(box(w * 0.96, h * 0.62, 0.018, lighten(c), 0, h * 0.66, d / 2 + 0.01, { metalness: 0.38, roughness: 0.26 }));
+      root.add(box(w * 0.96, h * 0.3, 0.018, lighten(c), 0, h * 0.18, d / 2 + 0.01, { metalness: 0.38, roughness: 0.26 }));
+      root.add(box(0.028, h * 0.28, 0.04, '#334155', w * 0.36, h * 0.66, d / 2 + 0.036, { metalness: 0.62, roughness: 0.2 }));
+      root.add(box(0.028, h * 0.2, 0.04, '#334155', w * 0.36, h * 0.18, d / 2 + 0.036, { metalness: 0.62, roughness: 0.2 }));
       break;
     }
     case 'washer': {
@@ -410,29 +412,43 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
     case 'ceiling-lamp': {
       const beam=lightPreview(item, design);
       const glow={ emissive: beam.color, emissiveIntensity: item.lightOff ? 0 : design.lightingMood==='evening' ? .85 : .2 };
+      const drop = Math.min(0.72, Math.max(0.42, roomHeight * 0.22));
+      root.add(cyl(0.07, 0.07, 0.02, '#E7E5E4', 0, -0.01, 0));
+      const cord = cyl(0.006, 0.006, drop, '#78716C', 0, -drop / 2, 0);
+      cord.name = 'lamp-cord';
+      root.add(cord);
       if(beam.light?.form==='flush'||beam.light?.form==='ceiling'){
-        const ring=cyl(.5,.5,.75,c,0,-.375,0);
+        const ring=cyl(.22,.22,.08,c,0,-drop-0.04,0);
         ring.name='ceiling-housing';
         root.add(ring);
-        root.add(cyl(.485,.46,.25,'#F1F5F9',0,-.875,0,glow));
+        root.add(cyl(.2,.18,.05,'#F1F5F9',0,-drop-0.1,0,glow));
       }else{
-        root.add(cyl(0.07, 0.07, 0.025, '#E7E5E4', 0, -0.012, 0));
-        root.add(cyl(0.008, 0.008, 0.28, '#A8A29E', 0, -0.16, 0));
-        root.add(cyl(0.16, 0.2, 0.1, c, 0, -0.34, 0, glow));
+        root.add(cyl(0.16, 0.22, 0.12, c, 0, -drop - 0.06, 0, glow));
       }
       break;
     }
     case 'plant': {
       root.add(cyl(0.13, 0.1, 0.22, '#B45309', 0, 0.11, 0));
-      root.add(cyl(0.018, 0.018, h * 0.4, '#166534', 0, h * 0.38, 0));
-      [[0, 0.72, 0, 0.2], [0.12, 0.62, 0.06, 0.14], [-0.1, 0.66, -0.05, 0.15], [0.04, 0.84, -0.08, 0.12]].forEach(
-        ([x, y, z, r]) => {
-          const leaf = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 12), mat(c));
-          leaf.position.set(x, y * h, z);
-          leaf.castShadow = true;
-          root.add(leaf);
-        }
-      );
+      root.add(cyl(0.016, 0.02, h * 0.42, '#3F6212', 0, h * 0.4, 0));
+      const leaves: Array<[number, number, number, number, number]> = [
+        [0.02, 0.62, 0.0, 0.2, 0.4],
+        [0.14, 0.7, 0.05, -0.5, 0.8],
+        [-0.13, 0.68, -0.04, 0.6, -0.7],
+        [0.06, 0.82, -0.1, 0.3, 1.4],
+        [-0.05, 0.86, 0.08, -0.4, -1.2],
+        [0.16, 0.58, -0.08, 0.8, 0.3],
+        [-0.15, 0.56, 0.07, -0.7, 0.2],
+        [0.0, 0.94, 0.02, 0.1, 0.1],
+      ];
+      leaves.forEach(([x, y, z, tilt, yaw], index) => {
+        const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), mat(index % 2 ? lighten(c) : c, { roughness: 0.72 }));
+        leaf.scale.set(0.55, 1.35, 0.18);
+        leaf.position.set(x, y * h, z);
+        leaf.rotation.set(tilt, yaw, tilt * 0.4);
+        leaf.castShadow = true;
+        leaf.name = 'plant-leaf';
+        root.add(leaf);
+      });
       break;
     }
     case 'radiator': {
@@ -465,7 +481,9 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
     }
     case 'wall-tv': {
       root.add(box(w, h, d, '#111827', 0, h / 2, 0, { roughness: 0.28, metalness: 0.2 }));
-      root.add(box(w * 0.92, h * 0.86, 0.012, '#0B1220', 0, h / 2, d / 2 + 0.004, { emissive: '#1E3A5F', emissiveIntensity: 0.35, roughness: 0.12 }));
+      const screen = box(w * 0.92, h * 0.86, 0.012, '#0B1220', 0, h / 2, d / 2 + 0.004, { emissive: '#1E3A5F', emissiveIntensity: 0.35, roughness: 0.12 });
+      screen.name = 'tv-screen';
+      root.add(screen);
       root.add(box(0.18, 0.03, 0.04, '#334155', 0, 0.04, -d * 0.1));
       break;
     }
@@ -515,9 +533,12 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
       break;
     }
     case 'ceiling-light-point': {
+      const drop = Math.min(0.55, Math.max(0.28, roomHeight * 0.16));
       root.add(cyl(0.055, 0.055, 0.02, '#F8FAFC', 0, -0.01, 0));
-      root.add(cyl(0.006, 0.006, 0.16, '#A8A29E', 0, -0.1, 0));
-      root.add(cyl(0.07, 0.09, 0.06, '#FDE68A', 0, -0.2, 0, { emissive: '#FDE68A', emissiveIntensity: 0.4 }));
+      const cord = cyl(0.005, 0.005, drop, '#78716C', 0, -drop / 2, 0);
+      cord.name = 'lamp-cord';
+      root.add(cord);
+      root.add(cyl(0.07, 0.09, 0.06, '#FDE68A', 0, -drop - 0.03, 0, { emissive: '#FDE68A', emissiveIntensity: 0.4 }));
       break;
     }
     case 'wall-light-point': {
@@ -1017,7 +1038,8 @@ export function highlightSelectedItem(
       const id = mesh.userData.itemId as string | undefined;
       const selected = Boolean(selectedItemId && id === selectedItemId);
       const hit = Boolean(id && colliding.has(id));
-      if (selected || hit) {
+      const keepSurface = mesh.name === 'tv-screen' || mesh.name === 'washer-glass' || mesh.name === 'glazing';
+      if ((selected || hit) && !keepSurface) {
         if (!material.userData.selectionBackup) {
           material.userData.selectionBackup = {
             color: material.emissive.getHex(),

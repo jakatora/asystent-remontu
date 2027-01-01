@@ -20,16 +20,15 @@ import {
   pickItemId,
   wallPointFromNdc,
 } from './three-builder';
-import { cameraForPreset } from './camera';
+import { cameraForPreset, roomFov } from './camera';
 import { createArrangement } from './templates';
 import { createEditorState, currentDesign, reduceEditor } from './reducer';
 import { itemBaseYM } from './placement';
-import { cmText, initialMount } from './wall-mount';
-import { isDevice } from './electric-kind';
 
 function cameraFor(design: ReturnType<typeof createArrangement>) {
-  const pose = cameraForPreset('isometric', design);
-  const camera = new THREE.PerspectiveCamera(pose.fov, 1.6, 0.1, 80);
+  const aspect = 1.6;
+  const pose = cameraForPreset('isometric', design, aspect);
+  const camera = new THREE.PerspectiveCamera(roomFov(pose.fov, aspect, 'isometric', design), aspect, 0.1, 80);
   camera.position.set(...pose.position);
   camera.lookAt(...pose.target);
   camera.updateMatrixWorld(true);
@@ -78,12 +77,12 @@ describe('3D drag math', () => {
     const sofa = design.items.find((item) => item.kind === 'sofa')!;
     const root = buildThreeRoom(design, 'isometric');
     const camera = cameraFor(design);
-    const projected = new THREE.Vector3(sofa.x, 0.4, sofa.y).project(camera);
+    const projected = new THREE.Vector3(sofa.x, 0.05, sofa.y).project(camera);
     expect(pickItemId(root, camera, projected.x, projected.y)).toBe(sofa.id);
     expect(pickItemFromScene(root, camera, projected.x, projected.y, design)).toBe(sofa.id);
     const floor = floorPointFromNdc(camera, projected.x, projected.y);
     expect(floor).toBeTruthy();
-    expect(Math.hypot(floor!.x - sofa.x, floor!.y - sofa.y)).toBeLessThan(0.8);
+    expect(Math.hypot(floor!.x - sofa.x, floor!.y - sofa.y)).toBeLessThan(0.2);
   });
 
   it('projects a wall-mounted drag onto the attached wall', () => {
@@ -102,16 +101,15 @@ describe('3D drag math', () => {
     expect(pickItemId(root, camera, projected.x, projected.y)).toBe(tv.id);
   });
 
-  it('records one undo step for a 3D drag and lifts a wall item through mountItem', () => {
+  it('records one undo step for a 3D drag and keeps a diagonal TV move together', () => {
     const design = createArrangement('modern-living');
     const sofa = design.items.find((item) => item.kind === 'sofa')!;
     const tv = design.items.find((item) => item.kind === 'wall-tv')!;
+    const lamp = design.items.find((item) => item.kind === 'wall-light-point')!;
     let state = createEditorState(design);
     const start = { x: sofa.x, y: sofa.y };
-    // First live step records the original pose; later steps do not. A final
-    // recordHistory:true would push the last live pose and undo would miss the start.
-    state = reduceEditor(state, { type: 'moveItem', id: sofa.id, x: sofa.x + 0.4, y: sofa.y - 0.2, recordHistory: true });
-    state = reduceEditor(state, { type: 'moveItem', id: sofa.id, x: sofa.x + 0.8, y: sofa.y - 0.3, recordHistory: false });
+    state = reduceEditor(state, { type: 'moveItem', id: sofa.id, x: sofa.x + 0.4, y: sofa.y - 0.2, recordHistory: false });
+    state = reduceEditor(state, { type: 'moveItem', id: sofa.id, x: sofa.x + 0.8, y: sofa.y - 0.3, recordHistory: true });
     const moved = currentDesign(state).items.find((item) => item.id === sofa.id)!;
     expect(moved.x).not.toBe(start.x);
     state = reduceEditor(state, { type: 'undo' });
@@ -120,13 +118,42 @@ describe('3D drag math', () => {
     expect(restored.y).toBe(start.y);
 
     const beforeLift = itemBaseYM(tv, design.heightM);
-    const draft = initialMount(design, tv);
     const nextBase = clampMountBase(beforeLift + 0.12, tv.heightM, design.heightM);
-    const bottom = isDevice(tv.kind) ? nextBase + tv.heightM / 2 : nextBase;
-    state = reduceEditor(state, { type: 'mountItem', id: tv.id, mount: { ...draft, bottom: cmText(bottom) } });
+    state = createEditorState(design);
+    state = reduceEditor(state, {
+      type: 'moveItem',
+      id: tv.id,
+      x: tv.x + 0.35,
+      y: tv.y,
+      baseM: nextBase,
+      recordHistory: false,
+    });
+    state = reduceEditor(state, {
+      type: 'moveItem',
+      id: tv.id,
+      x: tv.x + 0.7,
+      y: tv.y,
+      baseM: nextBase,
+      recordHistory: true,
+    });
     const lifted = currentDesign(state).items.find((item) => item.id === tv.id)!;
+    expect(lifted.x).not.toBe(tv.x);
     expect(itemBaseYM(lifted, design.heightM)).toBeGreaterThan(beforeLift);
     state = reduceEditor(state, { type: 'undo' });
-    expect(itemBaseYM(currentDesign(state).items.find((item) => item.id === tv.id)!, design.heightM)).toBeCloseTo(beforeLift);
+    const tvBack = currentDesign(state).items.find((item) => item.id === tv.id)!;
+    expect(tvBack.x).toBe(tv.x);
+    expect(itemBaseYM(tvBack, design.heightM)).toBeCloseTo(beforeLift);
+    state = reduceEditor(state, { type: 'redo' });
+    const tvAgain = currentDesign(state).items.find((item) => item.id === tv.id)!;
+    expect(tvAgain.x).toBe(lifted.x);
+    expect(itemBaseYM(tvAgain, design.heightM)).toBeCloseTo(itemBaseYM(lifted, design.heightM));
+
+    const lampBase = itemBaseYM(lamp, design.heightM);
+    state = createEditorState(design);
+    state = reduceEditor(state, { type: 'moveItem', id: lamp.id, x: lamp.x, y: lamp.y - 0.25, recordHistory: false });
+    state = reduceEditor(state, { type: 'moveItem', id: lamp.id, x: lamp.x, y: lamp.y - 0.4, recordHistory: true });
+    const lampMoved = currentDesign(state).items.find((item) => item.id === lamp.id)!;
+    expect(lampMoved.y).not.toBe(lamp.y);
+    expect(itemBaseYM(lampMoved, design.heightM)).toBeCloseTo(lampBase);
   });
 });

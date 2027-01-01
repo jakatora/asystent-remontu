@@ -587,19 +587,26 @@ export default function DesignerEditorScreen() {
                       dispatch({ type: 'selectItem', id: itemId });
                       if (itemId && compact) {setPanel('none');setSceneOptions(false);}
                     }}
-                    onMoveItem={(itemId, x, y, recordHistory) =>
-                      dispatch({ type: 'moveItem', id: itemId, x, y, recordHistory })
+                    onMoveItem={(itemId, x, y, recordHistory, baseM) =>
+                      dispatch({
+                        type: 'moveItem',
+                        id: itemId,
+                        x,
+                        y,
+                        recordHistory,
+                        ...(baseM !== undefined ? { baseM } : {}),
+                      })
                     }
-                    onRotateItem={(itemId, stepDeg, direction = 1) =>
-                      dispatch({ type: 'rotateItem', id: itemId, stepDeg, direction })
+                    onRotateItem={(itemId, stepDeg, direction = 1, recordHistory = true) =>
+                      dispatch({ type: 'rotateItem', id: itemId, stepDeg, direction, recordHistory })
                     }
                     onLiftItem={(itemId, baseM) => {
                       const item = design.items.find((entry) => entry.id === itemId);
                       if (!item || !canAdjustMount(item)) return;
-                      const draft = initialMount(design, item);
-                      const bottom = isDevice(item.kind) ? baseM + item.heightM / 2 : baseM;
-                      dispatch({ type: 'mountItem', id: itemId, mount: { ...draft, bottom: cmText(bottom) } });
+                      dispatch({ type: 'liftItem', id: itemId, baseM });
                     }}
+                    onFinishItemGesture={(itemId) => dispatch({ type: 'finishItemGesture', id: itemId })}
+                    onCancelItemGesture={(itemId) => dispatch({ type: 'cancelItemGesture', id: itemId })}
                     captureRef={captureRef}
                   />
                   {detail && <TouchableOpacity accessibilityRole="button" testID="back-from-detail" onPress={()=>setDetailId(null)}

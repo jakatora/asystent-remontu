@@ -17,24 +17,40 @@ export function roomFov(
   if (preset === 'ceiling' || preset === 'interior' || preset === 'corner') return fov;
   if (preset === 'isometric' && design && aspect > 0) {
     // Project the eight corners at the initial pose only. Re-fitting after a gesture would cancel zoom.
-    const { position, target } = cameraForPreset(preset, design);
-    const horizontal = (position[0] - target[0]) * Math.SQRT2;
-    const rise = position[1] - target[1];
-    const radius = Math.hypot(horizontal, rise);
-    const cos = horizontal / radius,
-      sin = rise / radius;
+    const { position, target } = cameraForPreset(preset, design, aspect);
+    const forward = [
+      target[0] - position[0],
+      target[1] - position[1],
+      target[2] - position[2],
+    ];
+    const fl = Math.hypot(...forward) || 1;
+    const f = forward.map((v) => v / fl);
+    const worldUp = [0, 1, 0];
+    let right = [
+      f[1] * worldUp[2] - f[2] * worldUp[1],
+      f[2] * worldUp[0] - f[0] * worldUp[2],
+      f[0] * worldUp[1] - f[1] * worldUp[0],
+    ];
+    const rl = Math.hypot(...right) || 1;
+    right = right.map((v) => v / rl);
+    const up = [
+      right[1] * f[2] - right[2] * f[1],
+      right[2] * f[0] - right[0] * f[2],
+      right[0] * f[1] - right[1] * f[0],
+    ];
     let tangent = 0;
-    for (const x of [-target[0], target[0]])
-      for (const z of [-target[2], target[2]]) {
-        const offset = (x + z) * Math.SQRT1_2;
-        for (const y of [-target[1], design.heightM - target[1]]) {
-          const depth = radius - offset * cos - y * sin;
-          const vertical = Math.abs(y * cos - offset * sin);
-          const horizontal = Math.abs(x - z) * Math.SQRT1_2;
-          tangent = Math.max(tangent, vertical / depth, horizontal / (aspect * depth));
+    for (const x of [0, design.lengthM])
+      for (const y of [0, design.heightM])
+        for (const z of [0, design.widthM]) {
+          const dx = x - position[0], dy = y - position[1], dz = z - position[2];
+          const depth = dx * f[0] + dy * f[1] + dz * f[2];
+          if (depth <= 0.05) continue;
+          const hx = Math.abs(dx * right[0] + dy * right[1] + dz * right[2]);
+          const vy = Math.abs(dx * up[0] + dy * up[1] + dz * up[2]);
+          tangent = Math.max(tangent, vy / depth, hx / (aspect * depth));
         }
-      }
-    return Math.min(140, (Math.atan(tangent * 1.12) * 360) / Math.PI);
+    // Small margin so the cutaway stays inside the viewport on desktop and phone.
+    return Math.min(140, (Math.atan(tangent * 1.08) * 360) / Math.PI);
   }
   const min = preset === 'top' ? 42 : 57;
   return Math.min(
@@ -45,7 +61,8 @@ export function roomFov(
 
 export function cameraForPreset(
   preset: CameraPresetId,
-  design: Pick<RoomDesign, 'lengthM' | 'widthM' | 'heightM' | 'shape' | 'cutout'>
+  design: Pick<RoomDesign, 'lengthM' | 'widthM' | 'heightM' | 'shape' | 'cutout'>,
+  aspect = 1.45
 ): CameraPose {
   const cx = design.lengthM / 2;
   const cz = design.widthM / 2;
@@ -82,17 +99,23 @@ export function cameraForPreset(
         fov: 58,
       };
     default:
+      const diag = Math.hypot(design.lengthM, design.widthM);
+      const wide = aspect >= 0.9;
       return {
-        position: [cx + span * 1.05, span * 1.18, cz + span * 1.05],
-        target: [cx, design.heightM * 0.46, cz],
-        fov: 42,
+        position: [
+          cx + diag * (wide ? 0.95 : 0.55),
+          design.heightM + diag * (wide ? 0.16 : 0.2),
+          cz + diag * (wide ? 0.95 : 0.72),
+        ],
+        target: [cx, design.heightM * 0.28, cz],
+        fov: wide ? 40 : 46,
       };
   }
 }
 
 /** Rotate the initial cutaway around the room, so it never hides the selected wall. */
-export function cameraFacingWall(preset:CameraPresetId,design:Pick<RoomDesign,'lengthM'|'widthM'|'heightM'>,wall?:WallId|null):CameraPose{
-  const pose=cameraForPreset(preset,design);
+export function cameraFacingWall(preset:CameraPresetId,design:Pick<RoomDesign,'lengthM'|'widthM'|'heightM'>,wall?:WallId|null,aspect=1.45):CameraPose{
+  const pose=cameraForPreset(preset,design,aspect);
   if(preset!=='isometric'||!wall)return pose;
   const [x,y,z]=pose.position;
   return {...pose,position:[wall==='east'?design.lengthM-x:x,y,wall==='south'?design.widthM-z:z]};

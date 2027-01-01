@@ -161,6 +161,9 @@ export function buildFurnitureModel(item: PlacedItem, variant: 'cook' | 'prep' |
     seat.scale.set(1.02, 1.28, 1);
     seat.name = 'toilet-seat';
     root.add(seat);
+    const lid = oval(mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.018, 28), '#FFFFFF', 0, 0.468, 0.1, ceramic), 1.02, 1.28);
+    lid.name = 'toilet-lid';
+    root.add(lid);
     const tank = rounded(Math.min(0.38, w * 0.92), 0.34, 0.16, '#F8FAFC', 0, 0.58, -d * 0.36, 0.03, ceramic);
     tank.name = 'toilet-tank';
     root.add(tank);
@@ -173,6 +176,12 @@ export function buildFurnitureModel(item: PlacedItem, variant: 'cook' | 'prep' |
 
   if (item.kind === 'bathtub') {
     root.add(tubMesh(item,tone.body));
+    const tap = mesh(new THREE.CylinderGeometry(0.014, 0.016, 0.16, 12), '#CBD5E1', w * 0.38, h + 0.06, -d * 0.28, chrome);
+    tap.name = 'tub-tap';
+    root.add(tap);
+    const spout = mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.12, 10), '#CBD5E1', w * 0.38, h + 0.12, -d * 0.18, chrome);
+    spout.rotation.x = Math.PI / 2.2;
+    root.add(spout);
     return root;
   }
 
@@ -297,8 +306,8 @@ export function buildFurnitureModel(item: PlacedItem, variant: 'cook' | 'prep' |
       const x = -w / 2 + (w / fronts) * (i + 0.5);
       root.add(rounded((w / fronts) * 0.88, h * 0.3, 0.022, tone.accent, x, h * 0.28, d / 2 + 0.01, 0.006));
       root.add(rounded((w / fronts) * 0.88, h * 0.26, 0.022, tone.accent, x, h * 0.6, d / 2 + 0.01, 0.006));
-      root.add(rounded(0.12, 0.014, 0.018, '#A8A29E', x, h * 0.28, d / 2 + 0.028, 0.004, chrome));
-      root.add(rounded(0.12, 0.014, 0.018, '#A8A29E', x, h * 0.6, d / 2 + 0.028, 0.004, chrome));
+      root.add(rounded(0.16, 0.018, 0.028, '#334155', x, h * 0.28, d / 2 + 0.034, 0.004, chrome));
+      root.add(rounded(0.16, 0.018, 0.028, '#334155', x, h * 0.6, d / 2 + 0.034, 0.004, chrome));
     }
     if (variant === 'prep' && item.kind === 'kitchen-counter') {
       const prep = rounded(w * 0.92, 0.012, d * 0.82, tone.top, 0, h * 0.9, 0, 0.004, { roughness: 0.24 });
