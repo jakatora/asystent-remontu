@@ -1,7 +1,7 @@
 // Read exact product pages collected with designer-merkury.mjs --beds and
 // individual, checked marketplace cards. Refuse dimensions derived from packaging.
 import { DatabaseSync } from 'node:sqlite';
-import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -287,6 +287,190 @@ export function readMattress(row, lines, day) {
   };
 }
 
+// source: https://www.merkurymarket.pl/koszty-dostawy/
+// Only attach the same-day price of an exact national oversized shipment.
+// Standard courier and pallet prices depend on the weight of the entire order.
+export const cities = [
+  'Bielsko-Biała',
+  'Chrzanów',
+  'Cieszyn',
+  'Dębica',
+  'Jarosław',
+  'Jasło',
+  'Kielce',
+  'Kraków',
+  'Krosno',
+  'Mielec',
+  'Nowy Sącz',
+  'Nowy Targ',
+  'Tychy',
+  'Rybnik',
+  'Rzeszów',
+  'Sanok',
+  'Tarnobrzeg',
+  'Tarnów',
+  'Żywiec',
+];
+export function transport(t, card) {
+  if (
+    !card ||
+    card.store !== 'merkurymarket' ||
+    !card.article ||
+    !card.value ||
+    !Array.isArray(t?.delivery) ||
+    t.article !== card.article ||
+    t.sku !== card.sku ||
+    t.url !== card.sourceUrl ||
+    clean(t.name) !== clean(card.name) ||
+    !t.observed?.startsWith(card.fetchedAt + 'T') ||
+    t.disabled ||
+    !t.cart ||
+    t.offers?.[0]?.[0] !== '1' ||
+    !/^(?:1 op\. = )?1 szt\.?$/i.test(t.offers[0][1]) ||
+    num(t.price?.match(/^(\d+(?:[.,]\d\d?)?) zł \/ szt\.?$/i)?.[1]) !== card.value ||
+    num(t.currentTotal) !== card.value
+  )
+    return {};
+  const rows = t.delivery;
+  const regional =
+    ['małopolskiego', 'podkarpackiego', 'świetokrzyskiego'].every((v) =>
+      rows.includes('na terenie woj. ' + v + ' - 99 zł')
+    ) &&
+    cities.every((city) => {
+      const threshold = ['Kraków', 'Tychy'].includes(city) ? 2000 : 3000;
+      const line = 'na terenie miasta: ' + city + ', powyżej ' + threshold + ' zł dostawa GRATIS! - ';
+      return rows.includes(line + '45 zł') || rows.includes(line + '0 zł');
+    });
+  const rates = rows.filter((s) => s.startsWith('Kurier wielkogabarytowy (dostawa na terenie Polski)'));
+  const bulky = rates.length === 1 && rates[0].match(/ - (99|169) zł$/);
+  return { ...(regional ? { regional: true } : {}), ...(bulky ? { bulkyPLN: Number(bulky[1]) } : {}) };
+}
+
+export function readCastorama({ sourceUrl, image, lines }, day) {
+  const sku = sourceUrl?.match(
+    /^https:\/\/www\.castorama\.pl\/departments\/[^?#/\s]+\/(\d{13})_CAPL\.prd$/
+  )?.[1];
+  if (
+    !sku ||
+    !image?.startsWith('https://media2.castorama.pl/is/image/CastoramaPL/') ||
+    !image.includes('~' + sku + '_') ||
+    !Array.isArray(lines)
+  )
+    return;
+  const find = (regex) => lines.find((l) => regex.test(l))?.match(regex);
+  const name = find(/^# (.+ 1 szt\.?)$/)?.[1];
+  const seller = find(/^Sprzedaje i wysyła przedsiębiorca: 【\d+†([^】]{1,60})】$/)?.[1];
+  const prices = [...new Set(lines.filter((s) => /^[0-9 ]+(?:,\d{1,2})? zł$/.test(s)))];
+  const value = prices.length === 1 && num(prices[0].replace(' zł', '').replaceAll(' ', ''));
+  const prop = (key) => {
+    const entries = [...new Set(lines.filter((l) => l.startsWith(key + ' | ')))];
+    return entries.length === 1 ? entries[0].split(' | ')[1] : undefined;
+  };
+  if (
+    !name ||
+    !value ||
+    !seller ||
+    prop('Kod produktu') !== sku ||
+    prop('Liczba sztuk w opakowaniu') !== '1' ||
+    (!lines.includes('[Input]Dodaj do koszyka') && !lines.includes('[Input][Button: Dodaj do koszyka]'))
+  )
+    return;
+  const names = pairs(name);
+
+  const base = {
+    sourceUrl,
+    store: 'castorama',
+    sku,
+    image,
+    name,
+    seller,
+    currency: 'PLN',
+    fetchedAt: day,
+    value,
+    ...(find(/^(?:\* )?darmowa dostawa$/i) ? { freeShipping: true } : {}),
+  };
+  if (!/łóżk|materac|stelaż/i.test(name)) return;
+  const manual = { ...base, kind: 'manual' };
+  if (!names.length || !sane(names[0]) || !names.every((pair) => same(pair, names[0]))) return manual;
+  const [width, length] = names[0];
+  const cm = (key) => {
+    const m = prop(key)?.match(/^(\d+(?:[.,]\d+)?)\s*(mm|cm)$/);
+    return m ? num(m[1]) / (m[2] === 'mm' ? 10 : 1) : undefined;
+  };
+  if (prop('Typ produktu') === 'Materac' && /materac/i.test(name)) {
+    const widthCm = cm('Szerokość produktu'),
+      lengthCm = cm('Długość produktu'),
+      heightCm = cm('Grubość materaca');
+    const h = name.match(/(?:^| )(\d{1,2})\s*cm(?: |$)/)?.[1];
+    if (widthCm !== width || lengthCm !== length || !fits(heightCm, 4, 50) || (h && Number(h) !== heightCm))
+      return manual;
+    return {
+      ...base,
+      kind: 'mattress',
+      width,
+      length,
+      widthCm,
+      lengthCm,
+      heightCm,
+      firmness: prop('Twardość materaca'),
+    };
+  }
+  if (!/^Łóżko /i.test(name) || !/z materacem/i.test(name)) return manual;
+  const size = find(
+    /Rozmiar pod materac: (\d+)x(\d+) Wysokość: (\d+)\s*cm Głębokość: (\d+)\s*cm Szerokość: (\d+)\s*cm Kolor: (\S+) Materac w komplecie: Tak/i
+  );
+  if (size && (+size[1] !== width || +size[2] !== length)) return manual;
+  const widthCm = size ? +size[5] : cm('Szerokość (cm)'),
+    depthCm = size ? +size[4] : cm('Długość (cm)'),
+    heightCm = size ? +size[3] : cm('Wysokość (cm)');
+  const kit = find(/W skład zestawu wchodzi .{1,120}stelaż.{1,190}materac/i);
+  if (
+    !fits(widthCm, width, width + 50) ||
+    !fits(depthCm, length, length + 60) ||
+    !fits(heightCm, 20, 180) ||
+    !(kit || size) ||
+    find(/(?:bez stelaża|bez materaca|nie zawiera stelaża)/i)
+  )
+    return manual;
+  const support =
+    !!kit || !!find(/unoszonym stelażem|rodzaj stelaża: (?:metalowy|drewniany)|solidny stelaż/i);
+  return {
+    ...base,
+    kind: 'bed',
+    colour: clean(size?.[6] ?? prop('Kolor')),
+    widthCm,
+    depthCm,
+    heightCm,
+    sleep: {
+      width,
+      length,
+      ...(support ? { support: true } : {}),
+      mattress: true,
+      ...(find(/Pojemnik na pościel: Tak/i) ? { storage: true } : {}),
+    },
+  };
+}
+
+// Keep a single preceding observed store price, independent from edits in any room.
+export function compareBedPrices(items, previous) {
+  const byId = new Map(previous.map((c) => [c.store + ':' + c.sku, c]));
+  return items.map((c) => {
+    const old = byId.get(c.store + ':' + c.sku);
+    if (
+      !old ||
+      c.seller !== old.seller ||
+      old.sourceUrl !== c.sourceUrl ||
+      old.currency !== c.currency ||
+      old.fetchedAt > c.fetchedAt ||
+      !old.value ||
+      !c.value
+    )
+      return c;
+    const priorValue = old.value !== c.value ? old.value : old.priorValue;
+    return priorValue && priorValue !== c.value ? { ...c, priorValue } : c;
+  });
+}
+
 export function generate(items) {
   const keys = new Set();
   const emit = (p) => {
@@ -305,7 +489,7 @@ export function generate(items) {
     return '  // source: ' + p.sourceUrl + '\n  ' + JSON.stringify(p) + ',';
   };
   return (
-    "// Generated by scripts/designer-bedroom.mjs. Dimensions are centimetres.\nimport type {BedModel,BedPart} from '@/features/room-designer/bed-products';\n" +
+    "// Generated by scripts/designer-bedroom.mjs. Dimensions are centimetres.\nimport type {BedModel,BedPart,BedManual} from '@/features/room-designer/bed-products';\n" +
     'export const BED_MODELS:readonly BedModel[]=[\n' +
     items
       .filter((c) => c.kind === 'bed')
@@ -314,31 +498,44 @@ export function generate(items) {
     '\n];\n' +
     'export const BED_PARTS:readonly BedPart[]=[\n' +
     items
-      .filter((c) => c.kind !== 'bed')
+      .filter((c) => c.kind === 'mattress' || c.kind === 'support')
+      .map(emit)
+      .join('\n') +
+    '\n];\nexport const BED_MANUAL:readonly BedManual[]=[\n' +
+    items
+      .filter((c) => c.kind === 'manual')
       .map(emit)
       .join('\n') +
     '\n];\n'
   );
 }
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
-  const [dbPath, dir, observations, checked, day, target] = process.argv.slice(2);
+  const [dbPath, dir, observations, checked, day, target, shipping] = process.argv.slice(2);
   const db = new DatabaseSync(dbPath, { readOnly: true });
   const get = db.prepare('select store,sku,url,image,name from products where store=? and sku=?');
   const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
-  const items = read(checked);
+  const items = read(checked)
+    .map((p) => (p.lines ? readCastorama(p, day) : p))
+    .filter(Boolean);
   for (const file of readdirSync(dir)
     .filter((f) => /^\d+\.json$/.test(f))
     .sort()) {
     const t = read(join(dir, file));
     const p = readBed(t, get.get('merkurymarket', t.sku), day);
-    if (p) items.push(p);
+    if (p) items.push(shipping ? { ...p, ...transport(read(join(shipping, file)), p) } : p);
   }
   for (const [sku, lines] of read(observations)) {
     const p = readMattress(get.get('leroymerlin', sku), lines, day);
     if (p) items.push(p);
   }
   db.close();
-  const data = generate(items);
+  const previous = existsSync(target)
+    ? readFileSync(target, 'utf8')
+        .split(/\r?\n/)
+        .filter((s) => /^  \{.*\},$/.test(s))
+        .map((s) => JSON.parse(s.trim().slice(0, -1)))
+    : [];
+  const data = generate(compareBedPrices(items, previous));
   writeFileSync(target, data);
   console.log(
     Object.entries(Object.groupBy(items, (t) => t.store + ' ' + t.kind)).map(([k, a]) => [

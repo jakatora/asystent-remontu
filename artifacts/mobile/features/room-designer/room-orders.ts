@@ -10,7 +10,7 @@ import { bestPacks, packOffers, supplyOffers, supplyOffer } from './supply-range
 import { packName } from './supplies';
 import { pieceCredits } from './piece-credits';
 import { purchaseKey } from './cost-export';
-import { estimateDelivery, type DeliveryEstimate } from './designer-delivery';
+import { groupDelivery, type DeliveryEstimate } from './designer-delivery';
 
 export function pickRooms(rooms: readonly RoomDesign[], ids: readonly string[]) {
   const unique = new Map<string, RoomDesign>();
@@ -372,13 +372,11 @@ export function buildOrders(
   for (const order of orders) {
     if (!order.pending) continue;
     const pending = order.lines.filter(l=>!l.done);
-    order.delivery = order.verifySeller ? {reason:'seller'} : order.seller
-      ? {reason:'marketplace'}
-      : !settings.pickup && pending.some(l=>inStoreOnly(l.url))
+    order.delivery = order.verifySeller ? {reason:'seller'} : !settings.pickup && pending.some(l=>inStoreOnly(l.url))
         ? {reason:'stationary'}
         : !settings.pickup && pending.some(l=>needsStockCheck(l.url))
           ? {reason:'stock'}
-          : estimateDelivery(order.store,order.subtotal,order.missing>0,settings.postcode,settings.area,settings.pickup,now);
+          : groupDelivery(order.store,order.subtotal,order.missing>0,settings,pending,now,order.seller);
     if (order.delivery.grosze == null) unknown++;
     else shipping += order.delivery.grosze;
   }
@@ -434,6 +432,8 @@ export function shoppingText(basket: RoomOrders, settings: OrderSettings) {
       if (line.url) text.push(line.url);
     }
     if(order.verifySeller) text.push('Potwierdź sprzedawcę, możliwość odbioru i koszt wysyłki dla każdej oferty.');
+    else if(order.delivery.reason==='free') text.push('Darmowa dostawa wg oferty · '+asMoney(0));
+    else if(order.delivery.reason==='bulky') text.push('Kurier wielkogabarytowy · '+asMoney(order.delivery.grosze!));
     else if(order.seller) text.push('Tylko online. Sprawdź koszt wysyłki u sprzedawcy.');
     else if (!settings.pickup)
       text.push(

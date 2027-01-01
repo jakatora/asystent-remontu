@@ -82,7 +82,7 @@ describe('Bedroom products', () => {
           expect(partOffers(design, product.sleep, side).length).toBeGreaterThan(0);
       }
     }
-    expect(quotes.get(frame.sourceUrl)).toMatchObject({ total: 3217, frame: 2299, extras: 918 });
+    expect(quotes.get(frame.sourceUrl)).toMatchObject({ total: 3057, frame: 2299, extras: 758 });
     expect(quotes.get(complete.sourceUrl)).toMatchObject({ total: complete.value, extras: 0 });
   });
   it('inserts a whole quote and its transferred accessories with one undo step', () => {

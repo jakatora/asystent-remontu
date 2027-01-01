@@ -21,7 +21,7 @@ import { Txt } from '@/components/ui/Txt';
 import { Picture } from '@/components/room-designer/ShopSearch';
 import { shoppingRepo } from '@/db/repositories/shopping.repo';
 import { storeCondition, cartonContents } from '@/features/room-designer/cartons';
-import { DELIVERY_POSTCODE_KEY, parseSharedPostcode } from '@/features/pricing/deliveryPostcode';
+import { useDestination } from '@/components/room-designer/DeliveryDestination';
 import {
   asMoney,
   unitFor,
@@ -131,6 +131,8 @@ function Link({ url, label }: { url: string; label: string }) {
 function feeText(order: ShopOrder) {
   const d = order.delivery;
   if (!order.pending) return 'Wszystko odhaczone';
+  if (d.reason === 'free') return 'Darmowa dostawa wg oferty';
+  if (d.reason === 'bulky') return 'Kurier wielkogabarytowy · ' + asMoney(d.grosze!);
   if (d.reason === 'stock') return 'Potwierdź dostępność i koszt dostawy w sklepie';
   if (d.reason === 'seller') return 'Potwierdź możliwość odbioru i koszt wysyłki dla każdej oferty.';
   if (d.reason === 'marketplace') return 'Tylko online · sprawdź koszt wysyłki u sprzedawcy';
@@ -320,9 +322,9 @@ function Order({
             <Txt testID={order.verifySeller?'order-check-seller':undefined} w="medium" style={s.label}>
               {feeText(order)}
             </Txt>
-            {d.reason === 'area' && (
+            {(d.reason === 'area'||d.reason==='free'||d.reason==='bulky') && (
               <Txt style={s.small}>
-                {zoneLabel(d.area!)} · {formatPlDate(tariffChecked)}
+                {d.area?zoneLabel(d.area):d.reason==='bulky'?'Opłata za każdą sztukę':'Karta produktu'} · {formatPlDate(tariffChecked)}
                 {d.threshold ? ' · bez opłaty powyżej ' + asMoney(d.threshold) : ''}
               </Txt>
             )}
@@ -344,8 +346,7 @@ export default function Orders() {
   const { width } = useWindowDimensions();
   const wide = width >= 860;
   const [prefs, setPrefs] = useState<Prefs>();
-  const [postcode, setCode] = useState('');
-  const [area, selectArea] = useState<string>();
+  const {postcode,area,edit,choose:selectArea,error:codeError}=useDestination();
   const [mode, setMode] = useState<Mode>('pending');
   const [reviews, setReviews] = useState<{ scope: string; items: ShoppingItem[] }>();
   const [loadingError, fail] = useState(false);
@@ -359,14 +360,13 @@ export default function Orders() {
   useEffect(() => {
     if (isLoading || loaded.current) return;
     let current = true;
-    Promise.all([AsyncStorage.getItem(key), AsyncStorage.getItem(DELIVERY_POSTCODE_KEY)])
-      .then(([raw, zip]) => {
+    AsyncStorage.getItem(key)
+      .then((raw) => {
         if (!current) return;
         const saved = preset(raw);
         const ids = pickRooms(designs, [...saved.ids, ...(room ? [room] : [])]).map((d) => d.id);
         loaded.current = true;
         setPrefs({ ...saved, ids: ids.length || raw ? ids : designs.slice(0, 1).map((d) => d.id) });
-        setCode(parseSharedPostcode(zip) ?? '');
         expand(designs.length <= 4 || !ids.length);
       })
       .catch(() => {
@@ -610,9 +610,7 @@ export default function Orders() {
               keyboardType="number-pad"
               maxLength={6}
               onChangeText={(value) => {
-                const digits = value.replace(/\D/g, '').slice(0, 5);
-                setCode(digits.slice(0, 2) + (digits.length > 2 ? '-' + digits.slice(2) : ''));
-                selectArea(undefined);
+                edit(value);
                 setNotice('');
               }}
               style={{
@@ -629,7 +627,7 @@ export default function Orders() {
             />
             <Txt style={[s.label, { flex: 1 }]}>
               {zone
-                ? zoneLabel(zone)
+                ? zone==='inne'?'Dostawa krajowa':zoneLabel(zone)
                 : postcode.length < 6
                   ? 'Kod pocztowy dostawy'
                   : zones.length
@@ -654,7 +652,7 @@ export default function Orders() {
             </View>
           )}
           <Txt style={s.small}>
-            Szacunek według cennika Merkury Market dla wybranych stref. Pozostałe dostawy sprawdź w sklepach.
+            {codeError?'Nie udało się zapamiętać kodu. ':''}Szacunek dla wybranych ofert i stref bez wniesienia. Sklep potwierdzi cenę przy zamówieniu.
           </Txt>
         </>
       )}

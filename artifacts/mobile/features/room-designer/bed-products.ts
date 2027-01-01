@@ -1,3 +1,4 @@
+import { groupDelivery, type Destination, type DeliveryEstimate } from './designer-delivery';
 import { matchesTerms, productTerms, searchTerms } from './search';
 import { stores } from './store-finishes';
 import { FIXTURES } from '@/data/designer-models';
@@ -5,30 +6,52 @@ import type { FixtureCard } from './fixture-products';
 import type { PlacedItem, RoomDesign, RoomGood } from '@/types/room-designer';
 import type { Store } from './store-finishes';
 import { parseProductLink } from './product-link';
-import { BED_MODELS, BED_PARTS } from '@/data/designer-bedroom';
+import { BED_MANUAL, BED_MODELS, BED_PARTS } from '@/data/designer-bedroom';
 
 export type BedSize = { width: number; length: number };
 export type BedSpec = BedSize & { mattress?: boolean; support?: boolean; storage?: boolean };
-export type BedModel = FixtureCard & { kind: 'bed'; seller?: string; article?: string; sleep: BedSpec };
-export type BedSide = 'mattress' | 'support';
-export type BedPart = BedSize & {
-  kind: BedSide;
-  sourceUrl: string;
-  store: Store;
-  sku: string;
-  image: string;
-  article?: string;
-  seller?: string;
-  name: string;
-  currency: 'PLN';
-  fetchedAt: string;
-  value: number;
-  widthCm: number;
-  lengthCm: number;
-  heightCm: number;
-  firmness?: string;
+export type BedRates = {
+  regional?: boolean;
+  bulkyPLN?: 99 | 169;
+  freeShipping?: boolean;
+  priorValue?: number;
 };
+export type BedModel = FixtureCard &
+  BedRates & { kind: 'bed'; seller?: string; article?: string; sleep: BedSpec };
+export type BedSide = 'mattress' | 'support';
+export type BedPart = BedSize &
+  BedRates & {
+    kind: BedSide;
+    sourceUrl: string;
+    store: Store;
+    sku: string;
+    image: string;
+    article?: string;
+    seller?: string;
+    name: string;
+    currency: 'PLN';
+    fetchedAt: string;
+    value: number;
+    widthCm: number;
+    lengthCm: number;
+    heightCm: number;
+    firmness?: string;
+  };
 export const partKey = (t: { store: Store; sku: string }) => 'store:' + t.store + ':' + t.sku;
+export type BedManual = Pick<
+  BedPart,
+  | 'store'
+  | 'sku'
+  | 'sourceUrl'
+  | 'image'
+  | 'seller'
+  | 'name'
+  | 'currency'
+  | 'fetchedAt'
+  | 'value'
+  | 'freeShipping'
+> & { kind: 'manual' };
+export const manualBedroom = new Map(BED_MANUAL.map((t) => [partKey(t), t]));
 export const bedModels = new Map(BED_MODELS.map((t) => [partKey(t), t]));
 export const roomFixtures: readonly FixtureCard[] = [
   ...FIXTURES.filter((c) => !bedModels.has(partKey(c))),
@@ -43,7 +66,8 @@ export function bedFor(url?: string) {
 export function bedSeller(url?: string) {
   const ref = url && parseProductLink(url);
   if (!ref) return;
-  return (bedModels.get(partKey(ref)) ?? bedParts.get(partKey(ref)))?.seller;
+  return (bedModels.get(partKey(ref)) ?? bedParts.get(partKey(ref)) ?? manualBedroom.get(partKey(ref)))
+    ?.seller;
 }
 export const extraKey = (item: PlacedItem, bed: BedModel, side: BedSide) =>
   'bed-' + item.id + '-' + side + '-' + bed.sku;
@@ -189,56 +213,142 @@ export type BedQuote = {
   extras: number;
   total: number;
   stores: string[];
+  destination?: Destination;
+  shipping?: number;
+  deliveredTotal?: number;
+  parcels?: { label: string; fee: DeliveryEstimate }[];
 };
+export const compareQuotes = (a: BedQuote, b: BedQuote) =>
+  Number(a.deliveredTotal == null) - Number(b.deliveredTotal == null) ||
+  (a.deliveredTotal ?? a.total) - (b.deliveredTotal ?? b.total) ||
+  a.total - b.total;
+const vendor = (c: BedPart | BedModel) => stores[c.store] + (c.seller ? ' · ' + c.seller : '');
+export function priceSet(
+  room: RoomDesign,
+  bed: BedModel,
+  frame: number,
+  owned: boolean,
+  choice: Bedding,
+  destination?: Destination
+): BedQuote {
+  const parts = bedSides.map((s) => partByKey(choice[s])).filter((p): p is BedPart => !!p);
+  const groups = new Map<
+    string,
+    {
+      store: Store;
+      seller?: string;
+      subtotal: number;
+      lines: { sku: string; unit: string; quantity: number }[];
+    }
+  >();
+  let extras = 0;
+  for (const p of [bed, ...parts]) {
+    if (p.kind === 'bed' ? owned : room.ownedItemIds?.includes(partKey(p))) continue;
+    const cents = Math.round((p.kind === 'bed' ? frame : bedPartPrice(room, p)) * 100);
+    if (p.kind !== 'bed') extras += cents;
+    const label = vendor(p);
+    const group = groups.get(label) ?? { store: p.store, seller: p.seller, subtotal: 0, lines: [] };
+    group.subtotal += cents;
+    group.lines.push({ sku: p.sku, unit: 'szt.', quantity: 1 });
+    groups.set(label, group);
+  }
+  const total = ((owned ? 0 : Math.round(frame * 100)) + extras) / 100;
+  const quote: BedQuote = {
+    choice,
+    parts,
+    frame: owned ? 0 : frame,
+    extras: extras / 100,
+    total,
+    stores: [...groups.keys()],
+  };
+  if (!destination) return quote;
+  quote.destination = destination;
+  quote.parcels = Array.from(groups, ([label, g]) => ({
+    label,
+    fee: groupDelivery(g.store, g.subtotal, false, destination, g.lines, destination.now, g.seller),
+  }));
+  if (quote.parcels.every((p) => p.fee.grosze != null)) {
+    const shipping = quote.parcels.reduce((sum, p) => sum + p.fee.grosze!, 0);
+    quote.shipping = shipping / 100;
+    quote.deliveredTotal = (Math.round(total * 100) + shipping) / 100;
+  }
+  return quote;
+}
 
-// Sort only comparable, fully priced sets. Build the short list once per size,
-// even when a large number of upholstered variants share an identical frame.
-export function bedQuotes(room: RoomDesign, cards: readonly { sourceUrl: string }[]) {
+const usable = (g?: RoomGood) => !g || (g.unit === 'szt.' && Number.isInteger(g.quantity) && g.quantity >= 1);
+// A dearer accessory can pass a store threshold or avoid a second shipment.
+// Compare every potentially cheaper complete kit. Never change fixed choices.
+export function bestKit(
+  room: RoomDesign,
+  bed: BedModel,
+  price: number,
+  owned: boolean,
+  base: Bedding,
+  destination?: Destination,
+  cache = new Map<string, BedPart[]>()
+) {
+  const options = (side: BedSide) => {
+    if (bed.sleep[side] || base[side]) return [base[side]];
+    if (bed.sleep[side] == null) return [];
+    const key = side + sleepDimensions(base);
+    if (!cache.has(key))
+      cache.set(
+        key,
+        partOffers(room, base, side).filter((p) => usable(room.goods?.find((g) => g.id === partKey(p))))
+      );
+    return cache.get(key)!.map(partKey);
+  };
+  const mattresses = options('mattress'),
+    supports = options('support');
+  const cost = (key?: string) => {
+    const p = partByKey(key);
+    return p ? Math.round(bedPartPrice(room, p) * 100) : 0;
+  };
+  let best: BedQuote | undefined;
+  for (const mattress of mattresses) {
+    const initial = (owned ? 0 : Math.round(price * 100)) + cost(mattress);
+    for (const support of supports) {
+      if (best?.deliveredTotal != null && initial + cost(support) >= Math.round(best.deliveredTotal * 100))
+        break;
+      const quote = priceSet(room, bed, price, owned, { ...base, mattress, support }, destination);
+      // A required seller without a rate can never be fixed by swapping extras.
+      if (
+        !destination ||
+        (!owned &&
+          bed.seller &&
+          quote.parcels?.some((p) => p.label === vendor(bed) && p.fee.grosze == null) &&
+          !bed.freeShipping)
+      )
+        return quote;
+      if (!best || compareQuotes(quote, best) < 0) best = quote;
+    }
+  }
+  return best;
+}
+export function bedQuotes(
+  room: RoomDesign,
+  cards: readonly { sourceUrl: string }[],
+  destination?: Destination
+) {
   const ready = new Map<string, BedQuote>();
-  const cheapest = new Map<string, BedPart | undefined>();
+  const cache = new Map<string, BedPart[]>();
   for (const card of cards) {
     const bed = bedFor(card.sourceUrl);
     if (!bed || bed.value == null || bedSides.some((k) => bed.sleep[k] == null)) continue;
-    const frameKey = partKey(bed);
-    const listed = room.goods?.find((g) => g.id === frameKey);
-    if (listed && (listed.unit !== 'szt.' || !Number.isInteger(listed.quantity) || listed.quantity < 1))
-      continue;
-    const frame =
-      listed && room.ownedItemIds?.includes(frameKey)
-        ? 0
-        : ((listed && room.priceOverrides?.[frameKey]) ?? listed?.price ?? bed.value);
-    const choice: Bedding = { width: bed.sleep.width, length: bed.sleep.length };
-    const parts: BedPart[] = [];
-    for (const k of bedSides) {
-      if (bed.sleep[k]) continue;
-      const code = k + sleepDimensions(choice);
-      if (!cheapest.has(code))
-        cheapest.set(
-          code,
-          partOffers(room, choice, k).find((p) => {
-            const good = room.goods?.find((g) => g.id === partKey(p));
-            return !good || (good.unit === 'szt.' && Number.isInteger(good.quantity) && good.quantity >= 1);
-          })
-        );
-      const part = cheapest.get(code);
-      if (part) {
-        choice[k] = partKey(part);
-        parts.push(part);
-      }
-    }
-    if (bedSides.some((k) => !bed.sleep[k] && !choice[k])) continue;
-    const extras = parts.reduce((sum, p) => sum + Math.round(bedPartPrice(room, p) * 100), 0) / 100;
-    const storesOfSet = [
-      ...new Set([bed, ...parts].map((p) => stores[p.store] + (p.seller ? ' · ' + p.seller : ''))),
-    ];
-    ready.set(card.sourceUrl, {
-      choice,
-      parts,
+    const key = partKey(bed);
+    const saved = room.goods?.find((g) => g.id === key);
+    if (!usable(saved)) continue;
+    const frame = (saved && room.priceOverrides?.[key]) ?? saved?.price ?? bed.value;
+    const quote = bestKit(
+      room,
+      bed,
       frame,
-      extras,
-      total: Math.round((frame + extras) * 100) / 100,
-      stores: storesOfSet,
-    });
+      !!(saved && room.ownedItemIds?.includes(key)),
+      { width: bed.sleep.width, length: bed.sleep.length },
+      destination,
+      cache
+    );
+    if (quote) ready.set(card.sourceUrl, quote);
   }
   return ready;
 }

@@ -1,4 +1,4 @@
-import {partByKey,bedTerms} from './bed-products';
+import {manualBedroom,partByKey,bedTerms} from './bed-products';
 import {muralCards} from './mural-catalog';
 import type { DesignerRoomType, RoomGood } from '@/types/room-designer';
 import { cartonFor, cartonIssue, marketInfo, tileDetails } from './cartons';
@@ -52,7 +52,7 @@ function entries() {
     const accessory = installationCards.get(url);
     const mixer=bathTap(sinkKey(hit));
     const part=partByKey(sinkKey(hit));
-    const [group, section] = part ? ['furniture',part.kind==='support'?'Stelaże łóżek':'Materace'] as const : muralCards.has(sinkKey(hit)) ? ['walls','Fototapety'] as const : bathManual.has(sinkKey(hit)) ? ['bath','Sprawdź wymiary'] as const :
+    const [group, section] =manualBedroom.has(sinkKey(hit))?['furniture','Sprawdź wymiary'] as const: part ? ['furniture',part.kind==='support'?'Stelaże łóżek':'Materace'] as const : muralCards.has(sinkKey(hit)) ? ['walls','Fototapety'] as const : bathManual.has(sinkKey(hit)) ? ['bath','Sprawdź wymiary'] as const :
       mixer ? ['bath',tapSections[mixer.target]] as const : trayProduct(sinkKey(hit)) ? ['bath','Brodziki'] as const : kitchenTap(sinkKey(hit)) ? ['kitchen','Baterie kuchenne'] as const : cartonFor(sinkKey(hit)) ? ['tiles','Sprawdź parametry'] as const : sinkProduct(sinkKey(hit)) ? ['kitchen','Zlewy'] as const : accessory ? [accessory.group,accessory.section] as const : opening
       ? ['joinery' as const, opening.kind === 'door' ? 'Drzwi' : 'Okna']
       : sectionFor(category, finish, model);

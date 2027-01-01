@@ -41,6 +41,10 @@ describe('Kinds and store selection', () => {
     expect(groupsFor('kuchnia')[0]).toBe('kitchen');
     expect(groupsFor('lazienka')[0]).toBe('tiles');
     expect(groupsFor('pokoj')).toHaveLength(onlineGroups.length);
+    expect(topicTokens(black, '5903855109148')).toEqual(['5903855109148']);
+    expect(topicTokens(black, '0718472888872 Castorama')).toEqual(['0718472888872']);
+    expect(topicTokens(black, '237490')).toEqual(['237490']);
+    expect(topicTokens(black, 'czarny 237490')).toContain('finishcandidate');
     expect(topicTokens(black, 'Czarny 60 × 60 Leroy Merlin')).toEqual(['finishcandidate', 'czarn', '60x60']);
   });
   it('does not starve small shops or discard hits between pages, including the tail', () => {

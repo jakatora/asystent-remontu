@@ -1,4 +1,4 @@
-import {bedParts,bedTerms,bedModels,partKey} from './bed-products';
+import {manualBedroom,bedParts,bedTerms,bedModels,partKey} from './bed-products';
 import {muralCards} from './mural-catalog';
 import {muralsFor} from './mural-layout';
 import type { RoomDesign, RoomGood } from '@/types/room-designer';
@@ -125,7 +125,7 @@ for (const item of MATCHED_CARDS) {
     observations.set(item.sourceUrl, { value: item.value, unit: item.unit, fetchedAt: item.fetchedAt });
 }
 for (const c of ALL_CARTONS) cards[c.sourceUrl]={...cards[c.sourceUrl],name:c.name,image:c.image};
-for (const p of bedParts.values()) {
+for (const p of [...bedParts.values(),...manualBedroom.values()]) {
   cards[p.sourceUrl]={...cards[p.sourceUrl],name:p.name,image:p.image};
   observations.set(p.sourceUrl,{value:p.value,unit:'szt.',fetchedAt:p.fetchedAt});
 }

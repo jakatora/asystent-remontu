@@ -1,4 +1,5 @@
-import {bedDescription,bedFor,sleepDimensions,partKey,bedPartPrice} from '@/features/room-designer/bed-products';
+import {DeliverySummary,PriceChange} from './DeliveryDestination';
+import {bedDescription,bedFor,priceSet,sleepDimensions,partKey,bedPartPrice} from '@/features/room-designer/bed-products';
 import React, { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Linking, Modal, Platform, ScrollView, TextInput, View } from 'react-native';
 import { Txt } from '@/components/ui/Txt';
@@ -278,6 +279,8 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
     setChecked(undefined);
   }
   const barePrice=fields[3]?.trim()?parseDecimal(fields[3],0,99999999):undefined;
+  const quotedBed=quote&&bedFor(selection?.url);
+  const updated=quotedBed&&barePrice!=null&&quote?.destination?priceSet(design,quotedBed,barePrice,!!(transferring&&design.ownedItemIds?.includes(transferring.id)),quote.choice,{...quote.destination,now:Date.now()}):undefined;
   const quoteTotal=quote&&barePrice!=null?quote.extras+(transferring&&design.ownedItemIds?.includes(transferring.id)?0:barePrice):undefined;
   function confirm() {
     if (!selection) return;
@@ -411,6 +414,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                   </Txt>
                 )}
                 {item.kind==='bed'&&!!bedFor(selection.url)&&<Txt style={small}>{bedDescription(bedFor(selection.url))}</Txt>}
+                {item.kind==='bed'&&<PriceChange bed={bedFor(selection.url)}/>}
                 {quote&&<View testID="kit-preview" style={{backgroundColor:Colors.primaryBg,borderRadius:12,padding:12,gap:6}}>
                   <Txt w="bold" style={{fontSize:15,color:Colors.text}}>Zestaw do wstawienia</Txt>
                   {quote.parts.length===0&&<Txt style={small}>Materac i stelaż są już w cenie.</Txt>}
@@ -419,6 +423,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                     <Txt style={small}>{[stores[p.store],p.seller,formatPlDate(p.fetchedAt),formatPln(bedPartPrice(design,p))].filter(Boolean).join(' · ')}</Txt>
                     {design.goods?.some(g=>g.id===partKey(p))&&<Txt style={small}>Przeniesiemy 1 szt. z zakupów.</Txt>}
                   </View>)}
+                  {updated&&<DeliverySummary details linesOnly quote={updated}/>}
                   {quote.parts.length>0&&<Txt style={small}>Dobór według rozmiaru. Sprawdź mocowanie, nośność i wysokość. Po wstawieniu możesz zmienić części.</Txt>}
                 </View>}
                 {!quote&&item.bedding&&item.model?.url!==selection.url&&<Txt style={small}>Zmiana modelu odłączy dotychczasowe części łóżka.</Txt>}
@@ -843,7 +848,11 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
           </ScrollView>
           {selection && (
             <View style={{ borderTopWidth: 1, borderColor: Colors.border, padding: 12, gap: 8 }}>
-              {quoteTotal!=null&&<Txt testID="kit-total" w="semibold" style={{fontSize:14,color:Colors.text}}>Zestaw bez dostawy · {formatPln(quoteTotal)}</Txt>}
+              {updated?.deliveredTotal!=null?
+                <Txt testID="kit-delivery-total" w="bold" style={{fontSize:15,color:Colors.primaryDark}}>Z dostawą · {formatPln(updated.deliveredTotal)}</Txt>:
+                quoteTotal!=null&&<Txt testID="kit-total" w="semibold" style={{fontSize:14,color:Colors.text}}>Zestaw bez dostawy · {formatPln(quoteTotal)}</Txt>}
+              {updated?.shipping==null&&updated&&<DeliverySummary quote={updated}/>}
+              {updated?.shipping!=null&&<Txt style={small}>Produkty {formatPln(updated.total)} + dostawa {formatPln(updated.shipping)}</Txt>}
               {!!error && (
                 <Txt accessibilityRole="alert" style={{ color: '#A61B1B', fontSize: 13 }}>
                   {error}

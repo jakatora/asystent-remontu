@@ -1,3 +1,4 @@
+import { DeliverySummary, DeliveryOptions, PriceChange, type DestinationForm } from './DeliveryDestination';
 import React, { useState } from 'react';
 import {
   View,
@@ -27,6 +28,8 @@ import {
   partLabel,
   partOffers,
   fillBedding,
+  priceSet,
+  bestKit,
   compatible,
   bedPartPrice,
   sleepDimensions,
@@ -46,6 +49,7 @@ const num = (n: number) =>
     .replace(/(,\d)0$/, '$1');
 export type BeddingRequest = { id?: string; key?: string };
 type Props = {
+  form: DestinationForm;
   design: RoomDesign;
   request: BeddingRequest;
   close: () => void;
@@ -81,6 +85,7 @@ function Part({ p, design }: { p: BedPart; design: RoomDesign }) {
         <Txt style={s.small}>
           {edited ? 'Twoja cena' : formatPlDate(p.fetchedAt)} · nr {p.sku}
         </Txt>
+        <PriceChange bed={p} />
       </View>
     </View>
   );
@@ -94,6 +99,7 @@ export function BeddingPicker(props: Props) {
   return <Edit key={id ?? 'empty'} {...props} item={item} beds={beds} select={select} incoming={p} />;
 }
 function Edit({
+  form,
   design,
   close,
   save,
@@ -128,8 +134,6 @@ function Edit({
     item && bed && bed.sleep[k] === false && !choices[k]
       ? design.priceOverrides?.[extraKey(item, bed, k)]
       : undefined;
-  const auto = bed && valid ? fillBedding(design, bed, draft) : draft;
-  for (const k of bedSides) if (manual(k) != null) delete auto[k];
   const incompatible = valid && item && !updateBedding(design, item.id, draft);
   const set = (key: BedSide, value?: string) => {
     setChoices({ ...choices, [key]: value });
@@ -144,6 +148,13 @@ function Edit({
   const total =
     parts.reduce((sum, p) => sum + bedPartPrice(design, p), frame) +
     pending.reduce((v, k) => v + (manual(k) ?? 0), 0);
+  const optimize = valid && bed && form.destination && !missing && !pending.some((k) => manual(k) != null);
+  const suggested =
+    optimize && pending.length ? bestKit(design, bed, frame, !!owned, draft, form.destination) : undefined;
+  const auto = suggested?.choice ?? (bed && valid ? fillBedding(design, bed, draft) : { ...draft });
+  for (const k of bedSides) if (manual(k) != null) delete auto[k];
+  const priced =
+    optimize && !pending.length ? priceSet(design, bed, frame, !!owned, draft, form.destination) : undefined;
   const all = side ? partOffers(design, draft, side) : [];
   const offers = side ? partOffers(design, draft, side, filter, store) : [];
   const back = () => {
@@ -401,10 +412,22 @@ function Edit({
                       </View>
                     );
                   })}
+                {bed && (
+                  <>
+                    <PriceChange bed={bed} />
+                    <DeliveryOptions form={form} />
+                  </>
+                )}
+                {suggested && <DeliverySummary quote={suggested} details />}
+                {priced && <DeliverySummary quote={priced} details />}
                 {valid && pending.some((k) => auto[k]) && (
                   <Action
                     id="bed-cheapest"
-                    label="Dobierz najtańsze brakujące części"
+                    label={
+                      suggested?.deliveredTotal != null
+                        ? 'Dobierz części z dostawą'
+                        : 'Dobierz najtańsze brakujące części'
+                    }
                     press={() => setChoices({ mattress: auto.mattress, support: auto.support })}
                   />
                 )}
@@ -423,10 +446,12 @@ function Edit({
                 )}
                 <View style={s.totals}>
                   <Txt style={s.small}>
-                    {pending.length || missing ? 'Suma częściowa' : 'Zestaw'} · bez dostawy
+                    {priced?.deliveredTotal != null
+                      ? 'Zestaw z dostawą'
+                      : (pending.length || missing ? 'Suma częściowa' : 'Zestaw') + ' · bez dostawy'}
                   </Txt>
                   <Txt testID="bed-total" style={s.title} w="bold">
-                    {formatPln(total)}
+                    {formatPln(priced?.deliveredTotal ?? total)}
                   </Txt>
                 </View>
                 <TouchableOpacity

@@ -146,8 +146,8 @@
     }
   },
   "castorama": {
-    "created": "2027-01-01T13:43:29.108Z",
-    "products": 50049,
+    "created": "2027-01-01T21:07:47.532Z",
+    "products": 50167,
     "counts": {
       "finishcandidate": 1040,
       "gres": 584,
@@ -214,9 +214,9 @@
       "polka": 322,
       "szafka rtv": 3,
       "stolik kawowy": 0,
-      "lozko": 0,
+      "lozko": 40,
       "szafka nocna": 0,
-      "materac": 0,
+      "materac": 78,
       "stol": 66,
       "krzeslo": 28,
       "biurko": 0,
@@ -258,7 +258,7 @@
       "silikon": 112,
       "tasma malarska": 43,
       "folia": 125,
-      "pianka": 62,
+      "pianka": 85,
       "wkret": 121,
       "grzejnik": 281,
       "gniazdo": 297,

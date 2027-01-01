@@ -1,3 +1,4 @@
+import { useDestination } from '@/components/room-designer/DeliveryDestination';
 import { BeddingPicker, type BeddingRequest } from '@/components/room-designer/BeddingPicker';
 import { partByKey } from '@/features/room-designer/bed-products';
 import {CeilingPicker} from '@/components/room-designer/CeilingPicker';
@@ -111,6 +112,7 @@ export default function DesignerEditorScreen() {
   const [editor, setEditor] = useState<EditorState | null>(null);
   const [storeModels,setStoreModels]=useState(false);
   const [openingDraft,editOpening]=useState<OpeningDraft>();
+  const deliveryForm=useDestination();
   const [pendingModel,setPendingModel]=useState<Candidate>();
   const [measureRequest,setMeasureRequest]=useState<MeasureRequest>();
   const [ceilingOpen,showCeiling]=useState<{id?:string}|false>(false);
@@ -456,7 +458,7 @@ export default function DesignerEditorScreen() {
         }}/>}
       {rugRequest&&<RugPicker design={design} request={rugRequest} close={()=>setRugRequest(undefined)}
         save={action=>{dispatch(action);setRugRequest(undefined);setPanel('none');dispatch({type:'setViewMode',viewMode:'plan'});}}/>}
-      {beddingRequest&&<BeddingPicker design={design} request={beddingRequest} close={()=>setBeddingRequest(undefined)}
+      {beddingRequest&&<BeddingPicker form={deliveryForm} design={design} request={beddingRequest} close={()=>setBeddingRequest(undefined)}
         findBed={query=>{setBeddingRequest(undefined);setPanel('catalog');setStoreModels(true);setFurnitureQuery(query);}}
         save={(id,choice)=>{dispatch({type:'setBedding',id,choice});dispatch({type:'selectItem',id});
           setBeddingRequest(undefined);setPanel('none');}} />}
@@ -1149,7 +1151,7 @@ export default function DesignerEditorScreen() {
                     paddingHorizontal: 12,
                   }}
                 />
-                {storeModels?<StoreFurniture design={design} query={furnitureQuery} onQuery={setFurnitureQuery} onChoose={startModel}/>:<>
+                {storeModels?<StoreFurniture form={deliveryForm} design={design} query={furnitureQuery} onQuery={setFurnitureQuery} onChoose={startModel}/>:<>
                 {!!furnitureQuery.trim()&&<FurnitureTab id="search-models" label="Szukaj tej nazwy w sklepach" press={()=>setStoreModels(true)}/>}
                 <Txt style={{ fontSize: 13, color: Colors.textSecondary }}>
                   Wybierz element, a potem przesuń go na planie.

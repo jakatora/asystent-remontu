@@ -31,6 +31,7 @@ if (command === 'pack') {
   const { BATH_TAPS } = await import('../artifacts/mobile/data/designer-bath-taps.ts');
   const { BATH_MANUAL } = await import('../artifacts/mobile/data/designer-bath-manual.ts');
   const { SHOWER_TRAYS } = await import('../artifacts/mobile/data/designer-trays.ts');
+  const { BED_MODELS, BED_MANUAL, BED_PARTS } = await import('../artifacts/mobile/data/designer-bedroom.ts');
   const { FIXTURES } = await import('../artifacts/mobile/data/designer-models.ts');
   const rugs=JSON.parse(readFileSync(new URL('../artifacts/mobile/data/designer-rugs.json',import.meta.url),'utf8'));
   const { PARTIAL_FIXTURES } = await import('../artifacts/mobile/data/designer-partial-models.ts');
@@ -87,6 +88,9 @@ if (command === 'pack') {
     ...KITCHEN_TAPS,
     ...MATCHED_CARDS,
     ...INSTALLATION_CARDS,
+    ...BED_MODELS,
+    ...BED_MANUAL,
+    ...BED_PARTS,
   ])
     add(item.sourceUrl, item);
   // The original, hand-checked finishes are part of the app catalogue too.

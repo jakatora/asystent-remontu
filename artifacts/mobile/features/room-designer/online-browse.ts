@@ -44,7 +44,15 @@ export type StoreCursors = Partial<Record<Store, number>>;
 export function initialCursors(shop?: Store): StoreCursors {
   return Object.fromEntries((shop ? [shop] : catalogStores).map((s) => [s, 0]));
 }
+// A scanned EAN or SKU identifies a product independently of the active category.
+// Keep meaningful dimensions (60x120), colours and model names scoped to the topic.
+export function productNumber(query: string) {
+  const { tokens } = shopQuery(query);
+  return tokens.length === 1 && /^\d{6,14}$/.test(tokens[0]) ? tokens[0] : undefined;
+}
 export function topicTokens(t: Topic, query: string) {
+  const number = productNumber(query);
+  if (number) return [number];
   const words = [...new Set([...t.words.split(' '), ...shopQuery(query).tokens])];
   if (words.length > 12 || words.some((w) => !/^[a-z0-9.]{1,60}$/.test(w))) throw Error('Search too long');
   return words;

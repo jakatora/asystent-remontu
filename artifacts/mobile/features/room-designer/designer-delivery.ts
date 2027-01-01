@@ -1,3 +1,4 @@
+import { BED_MANUAL, BED_MODELS, BED_PARTS } from '@/data/designer-bedroom';
 import type { Store } from './store-finishes';
 
 // Derived from https://download.geonames.org/export/zip/PL.zip (GeoNames, CC BY 4.0).
@@ -37,7 +38,20 @@ export function localZone(code: string, choice?: string) {
 export type DeliveryEstimate = {
   grosze?: number;
   area?: string;
-  reason: 'area' | 'unknown' | 'choose' | 'missing' | 'expired' | 'pickup' | 'other' | 'stationary' | 'marketplace' | 'stock' | 'seller';
+  reason:
+    | 'free'
+    | 'bulky'
+    | 'area'
+    | 'unknown'
+    | 'choose'
+    | 'missing'
+    | 'expired'
+    | 'pickup'
+    | 'other'
+    | 'stationary'
+    | 'marketplace'
+    | 'stock'
+    | 'seller';
   threshold?: number;
 };
 export const tariffChecked = '2027-01-01';
@@ -67,4 +81,78 @@ export function estimateDelivery(
   const threshold = area === 'Kraków' || area === 'Tychy' ? 200000 : 300000;
   if (missing) return { reason: 'missing', area, threshold };
   return { reason: 'area', area, threshold, grosze: productsGrosze > threshold ? 0 : 4500 };
+}
+
+export type Destination = { postcode: string; area?: string; now: number };
+type Parcel = { sku?: string; quantity: number; unit: string };
+const rates = new Map<
+  string,
+  { fetchedAt: string; seller?: string; regional?: boolean; freeShipping?: boolean; bulkyPLN?: number }
+>([...BED_MODELS, ...BED_PARTS, ...BED_MANUAL].map((p) => [p.store + ':' + p.sku, p] as const));
+const servedCities = new Set([
+  'Bielsko-Biała',
+  'Chrzanów',
+  'Cieszyn',
+  'Dębica',
+  'Jarosław',
+  'Jasło',
+  'Kielce',
+  'Kraków',
+  'Krosno',
+  'Mielec',
+  'Nowy Sącz',
+  'Nowy Targ',
+  'Tychy',
+  'Rybnik',
+  'Rzeszów',
+  'Sanok',
+  'Tarnobrzeg',
+  'Tarnów',
+  'Żywiec',
+]);
+export function groupDelivery(
+  store: Store | undefined,
+  subtotal: number,
+  missing: boolean,
+  settings: { postcode: string; area?: string; pickup?: boolean },
+  pending: readonly Parcel[],
+  now: number,
+  seller?: string
+): DeliveryEstimate {
+  const { postcode, area, pickup } = settings;
+  const zone = localZone(postcode, area);
+  const complete =
+    pending.length > 0 &&
+    pending.every((p) => Number.isSafeInteger(p.quantity) && p.quantity > 0 && p.unit === 'szt.');
+  if (seller) {
+    if (
+      !pickup &&
+      store === 'castorama' &&
+      complete &&
+      pending.every((p) => {
+        const card = rates.get(store + ':' + p.sku);
+        return card?.seller === seller && card.freeShipping && card.fetchedAt === tariffChecked;
+      })
+    ) {
+      if (!zone) return { reason: postcodeAreas(postcode).length > 1 ? 'choose' : 'unknown' };
+      return tariffValid(now) ? { reason: 'free', grosze: 0 } : { reason: 'expired' };
+    }
+    return { reason: 'marketplace' };
+  }
+  const local = estimateDelivery(store, subtotal, missing, postcode, area, pickup, now);
+  if (pickup || store !== 'merkurymarket' || !zone || !pending.length) return local;
+  const cards = pending.map((p) => rates.get(store + ':' + p.sku));
+  if (!cards.some(Boolean)) return local;
+  if (!tariffValid(now)) return { reason: 'expired' };
+  if (
+    local.reason === 'area' &&
+    (servedCities.has(zone) || regions.has(zone)) &&
+    cards.every((c) => !c || (c.regional && c.fetchedAt === tariffChecked))
+  )
+    return local;
+  if (complete && cards.every((c) => c?.bulkyPLN && c.fetchedAt === tariffChecked)) {
+    const grosze = pending.reduce((sum, p, i) => sum + cards[i]!.bulkyPLN! * p.quantity * 100, 0);
+    if (Number.isSafeInteger(grosze)) return { reason: 'bulky', grosze };
+  }
+  return local.reason === 'area' ? { reason: 'unknown' } : local;
 }

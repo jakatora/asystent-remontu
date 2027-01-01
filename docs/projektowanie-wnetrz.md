@@ -60,17 +60,17 @@ W **Materiały → Produkty** pozostaw wyszukiwarkę pustą. Wybierz **Przegląd
 
 Po wybraniu **Do zakupów** naciśnij **Ilość** i wpisz liczbę całkowitą od 1 do 9999. Na karcie zobaczysz wartość pozycji przed zapisem. Narzędzia możesz współdzielić przy łączeniu kilku pokoi. Taśmy, folie, kleje i pozostałe materiały zużywalne są sumowane.
 
-Po wskazaniu sklepu **Indeks online** otwiera strony do 20 produktów z indeksu internetowego. Wyniki w obu widokach częściowo się pokrywają. Dla Bricomarché indeks online v10 i lokalne działy mają po 2 993 karty przed filtrowaniem według pomieszczenia. Wyszukiwanie tekstowe łączy oba źródła według pary sklep i SKU. Brak internetu nie usuwa projektu, a zdjęcia spoza pamięci podręcznej wymagają połączenia. Wybierz **Spróbuj ponownie**, aby wrócić do przerwanej strony.
+Po wskazaniu sklepu **Katalog online** pokazuje do 20 produktów na stronie. Jeżeli w polu filtra podasz sam numer produktu (od 6 do 14 cyfr), aplikacja sprawdzi wszystkie działy w wybranym sklepie. Nazwa, kolor i rozmiar zawężają wyniki w wybranym dziale. Wyniki w obu widokach częściowo się pokrywają. Dla Bricomarché indeks online v11 i lokalne działy mają po 2 993 karty przed filtrowaniem według pomieszczenia. Wyszukiwanie tekstowe łączy oba źródła według pary sklep i SKU. Brak internetu nie usuwa projektu, a zdjęcia spoza pamięci podręcznej wymagają połączenia. Wybierz **Spróbuj ponownie**, aby wrócić do przerwanej strony.
 
 Zestawienie działów z 2027-01-01, po odjęciu powtórzeń w obrębie sklepu oraz pozycji oznaczonych jako wycofane. To osobne podsumowanie lokalnego katalogu. Nie dodawaj go do wielkości indeksu.
 
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
-| Castorama | 2 229 | 1 825 | 2 029 | 0 |
+| Castorama | 2 344 | 1 940 | 2 144 | 0 |
 | Leroy Merlin | 4 962 | 4 608 | 4 951 | 313 |
 | Merkury Market | 12 496 | 12 209 | 12 492 | 0 |
 | Bricomarché | 2 993 | 1 339 | 2 807 | 0 |
-| Łącznie | 22 680 | 19 981 | 22 279 | 313 |
+| Łącznie | 22 795 | 20 096 | 22 394 | 313 |
 
 W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 313 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
@@ -272,11 +272,13 @@ Przy regulowanym fotelu aplikacja pokazuje wysokość całego mebla. Jeśli kart
 1. Wybierz **Sypialnia**. W gotowym układzie szafa stoi naprzeciwko łóżka. W **Meble → Modele ze sklepów** wyszukaj „łóżko 160 na 200 Tao”. Rozmiar 160 × 200 cm dotyczy materaca. Do sprawdzenia miejsca w pokoju służy **Maks. wymiary**. Dla tej ramy limit szerokości 160 cm jest za mały, a 167 cm wystarczy.
 2. Wybierz **Ustaw w pokoju**. Jeżeli wstawiasz model w miejsce przykładowego łóżka, użyj **Zastąp · Łóżko**. Po zastosowaniu wybierz **Materac i stelaż**. Ten przycisk znajdziesz również w zakładce **Meble**.
 3. Dla własnej ramy zmierz wewnętrzną szerokość i długość. Wpisz je w centymetrach. Przy gotowym modelu sprawdź, co jest w cenie. Opcja **Mam już** usuwa potrzebę zakupu jednej części przy tym łóżku.
-4. **Dobierz najtańsze brakujące części** wybiera najtańszy dostępny w lokalnym katalogu materac lub stelaż zgodny z rozmiarem, wyłącznie gdy sklep potwierdził brak tej części w zestawie. Dostawę sprawdź osobno. Możesz zmienić propozycję, filtrować sklep i wpisać nazwę, numer albo twardość podaną przez sklep. Dopiero **Zapisz zestaw** aktualizuje pokój.
+4. **Dobierz najtańsze brakujące części** wybiera najtańszy dostępny w lokalnym katalogu materac lub stelaż zgodny z rozmiarem, wyłącznie gdy sklep potwierdził brak tej części w zestawie. Po podaniu kodu i wyborze **Z dostawą** przycisk **Dobierz części z dostawą** uwzględnia progi dostawy, części przypisane wcześniej i te oznaczone jako własne. Możesz zmienić propozycję, filtrować sklep i wpisać nazwę, numer albo twardość podaną przez sklep. Dopiero **Zapisz zestaw** aktualizuje pokój.
 5. Przy materacu lub stelażu w **Materiały → Produkty** oraz w dodatkowych zakupach wybierz **Dobierz do łóżka**. Zapis przenosi jedną sztukę z listy i zachowuje wpisaną cenę. Pozostałe sztuki i akcesoria innych łóżek są nadal sumowane.
 6. **Zbliż w 3D** pokazuje łóżko i wybrane części. W tym widoku mebel, który zasłania wybrany obiekt, może na chwilę zniknąć. **Cały pokój** przywraca widok. Zapis i cofnięcie dotyczą całego zestawu.
 
-**Porównanie pełnych zestawów**. Wpisz „łóżko 160 na 200” i włącz **Najtańsze zestawy łóżek**. Aplikacja sortuje sumę za łóżko i brakujące części z uwzględnieniem cen z projektu. Filtr sklepu dotyczy łóżka. Sprawdź sprzedawców, a potem wybierz **Ustaw zestaw**. Ekran potwierdzenia podaje nazwy części, kwoty i daty. **Wstaw cały zestaw** umieszcza go na planie. Możesz cofnąć całą operację jednym ruchem. Porównanie pomija modele o nieznanym wyposażeniu i koszty dostawy.
+**Porównanie pełnych zestawów**. Wpisz „łóżko 160 na 200” i włącz **Najtańsze zestawy łóżek**. Aplikacja sortuje sumę za łóżko i brakujące części z uwzględnieniem cen z projektu. Filtr sklepu dotyczy łóżka. Sprawdź sprzedawców, a potem wybierz **Ustaw zestaw**. Ekran potwierdzenia podaje nazwy części, kwoty i daty. **Wstaw cały zestaw** umieszcza go na planie. Możesz cofnąć całą operację jednym ruchem. Porównanie pomija modele o nieznanym wyposażeniu.
+
+**Z dostawą**. Wpisz swój kod pocztowy. Dla kodu obejmującego kilka miejscowości wskaż strefę. Na początku listy widzisz pełne kwoty dla jednego zestawu. Pod ceną jest koszt transportu. Na końcu znajdują się oferty wymagające potwierdzenia stawki. Wybierz **Bez dostawy**, by porównać same produkty. Wspólne zakupy przeliczają dostawę dla wszystkich pokoi. Zmiana ceny przy kolejnym imporcie jest widoczna przy łóżku lub części. Sprawdź również cenę zapisaną wcześniej w projekcie.
 
 Zgodność rozmiaru nie gwarantuje dopasowania okuć, mocowania i nośności. Stelaż nominalnie 160 × 200 cm może mieć mniejsze wymiary rzeczywiste. Przed zakupem sprawdź instrukcję ramy, wysokość materaca i zakres dostawy. Gdy opis nie potwierdza zawartości kompletu, aplikacja prosi o sprawdzenie i pomija automatyczny dobór.
 
@@ -334,9 +336,9 @@ Otwórz **Zakupy z pokoi** na liście wnętrz, w zakładce Zakupy w edytorze lub
 - Dla zgodnego produktu, ceny, jednostki i parametrów paczki najpierw sumujemy zapotrzebowanie z zapasem. Zaokrąglamy dopiero końcową liczbę opakowań. Różne ceny są widoczne osobno. Przy dzieleniu narzędzi między pokojami przyjmujemy największą wymaganą liczbę sztuk. Bez zaznaczenia tej opcji liczymy je osobno.
 - Uwzględniamy ilości kupione i posiadane w powiązanym remoncie oraz ręczne poprawki. Po zwiększeniu obmiaru z pięciu kupionych paczek do ośmiu kolejne przekazanie do remontu dodaje trzy brakujące. Nowy model mebla nie dziedziczy statusu poprzedniego produktu.
 - Odhaczenia i własne ceny na wspólnej liście są lokalne i dotyczą wybranych pozycji i ilości. Odhaczenie usuwa pozycję z kwoty pozostałej do wydania. Nie zmienia kosztorysu ani zakupów w powiązanym remoncie. Możesz skopiować lub udostępnić pozostałe produkty wraz z adresami kart. Kod pocztowy nie trafia do treści eksportu.
-- Wybierz odbiór własny albo wpisz kod pocztowy. Przy kodzie obejmującym kilka stref wskaż miejscowość. Strefa jest ustalana lokalnie. Podpowiedź korzysta z kodu zapisanego wcześniej w remoncie. Zmiana na tej liście nie nadpisuje kodu remontu.
+- Wybierz odbiór własny albo wpisz kod pocztowy. Przy kodzie obejmującym kilka stref wskaż miejscowość. Strefa jest ustalana lokalnie. Aplikacja zapamiętuje kod na urządzeniu do kolejnych porównań i zakupów w remoncie. Wyceny są liczone osobno dla każdego koszyka.
 
-Szacunek transportu dla zamówienia z [Merkury Market](https://www.merkurymarket.pl/koszty-dostawy/) opiera się na odczycie z 2027-01-01. Obejmuje wybrane miasta ze stawką 45 zł i bezpłatną dostawą po przekroczeniu progu oraz obsługiwane strefy wojewódzkie ze stawką 99 zł. Nie obejmuje wniesienia, przesyłek kurierskich, pobrania ani wyjątków. Po 30 dniach stawki automatycznie wygasają. Potwierdź kwotę w sklepie. W przypadku [Castoramy](https://www.castorama.pl/informacje/faq/transport), [Leroy Merlin](https://www.leroymerlin.pl/pomoc/w-trakcie-zakupow/) i [Bricomarché](https://www.bricomarche.pl/dostawa) potrzebna jest wycena konkretnego zamówienia. Brak ceny lub wyceny transportu oznacza sumę częściową.
+Szacunek transportu dla zamówienia z [Merkury Market](https://www.merkurymarket.pl/koszty-dostawy/) opiera się na odczycie z 2027-01-01. Obejmuje wybrane miasta ze stawką 45 zł i bezpłatną dostawą po przekroczeniu progu oraz obsługiwane strefy wojewódzkie ze stawką 99 zł. Dla 418 produktów do sypialni potwierdzono ofertę regionalną. Dla 417 z nich potwierdzono również krajowego kuriera wielkogabarytowego. Opłata za każdą sztukę to 99 zł dla 320 kart i 169 zł dla 97 kart. Wniesienie, pobranie i usługi dodatkowe są poza wyceną. Po 30 dniach stawki automatycznie wygasają. Potwierdź kwotę w sklepie. W przypadku [Castoramy](https://www.castorama.pl/informacje/faq/transport), [Leroy Merlin](https://www.leroymerlin.pl/pomoc/w-trakcie-zakupow/) i [Bricomarché](https://www.bricomarche.pl/dostawa) potrzebna jest wycena konkretnego zamówienia. Wyjątek stanowi 115 kart sypialni w Castoramie z jednoznaczną darmową dostawą, gdy każda pozycja zamówienia danego sprzedawcy ma takie oznaczenie. Brak ceny lub wyceny transportu oznacza sumę częściową.
 
 Mapa kodów pochodzi z [GeoNames](https://download.geonames.org/export/zip/PL.zip), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Skrypt `python scripts/designer-postcodes.py ścieżka/do/PL.zip` sprowadza dane do przypisania kodów do stref. W użytej wersji 20 384 kody obejmują 2658 przypisań jednoznacznych w obsługiwanych strefach i 44 wymagające wyboru. Pozostałe kody są poza zasięgiem szacunku.
 
@@ -346,9 +348,9 @@ Mapa kodów pochodzi z [GeoNames](https://download.geonames.org/export/zip/PL.zi
 | --- | ---: | ---: | --- |
 | [Leroy Merlin](https://www.leroymerlin.pl/sitemap-index.xml) | 2 252 746 | 6 665 | 46 plików i uzupełnienia, także marketplace |
 | [Merkury Market](https://www.merkurymarket.pl/sitemap.xml) | 97 022 | 957 | 10 plików |
-| [Castorama](https://www.castorama.pl/static/customsitemapindex.xml) | 50 049 | 1 040 | 1 z 13 plików i uzupełnienia, kolejne pliki zwracały HTTP 503 |
+| [Castorama](https://www.castorama.pl/static/customsitemapindex.xml) | 50 167 | 1 040 | 1 z 13 plików i uzupełnienia, kolejne pliki zwracały HTTP 503 |
 | [Bricomarché](https://www.bricomarche.pl/plytki-i-gresy/gresy/gres-szkliwiony) | 2 993 | 176 | Wybrane odnośniki do kart, pełny spis niedostępny (HTTP 403) |
-| Łącznie | 2 402 810 | 8 838 | 8 351 odnośników do zdjęć w lokalnym zestawie |
+| Łącznie | 2 402 928 | 8 838 | 8 351 odnośników do zdjęć w lokalnym zestawie |
 
 Każdy rekord dotyczy karty jednego sklepu. Różne sklepy mogą oferować ten sam model. Typ płytki w indeksie jest przybliżony na podstawie tytułu. Zdjęcia wymagają połączenia i mogą być niedostępne. Niezależnie od wyszukiwarki kart w aplikacji dostępne są zestawy z parametrami do projektowania. Nie należy dodawać ich liczebności do rozmiaru indeksu.
 
@@ -357,9 +359,10 @@ Każdy rekord dotyczy karty jednego sklepu. Różne sklepy mogą oferować ten s
 | Wykończenia po połączeniu danych według karty | 5 235 | 5 037 | 5 218 |
 | Fototapety w kompletach | 181 | 180 | 181 |
 | Płytki z częściowymi danymi o jednostce zakupu | 1 055 | 800 | 1 055 |
-| Wyposażenie z trzema wymiarami, 22 typy | 2 787 | 2 645 | 2 755 |
-| W tym łóżka z wymiarem miejsca do spania | 340 | 340 | 340 |
-| Materace i stelaże do łóżek | 514 | 514 | 514 |
+| Wyposażenie z trzema wymiarami, 22 typy | 2 796 | 2 654 | 2 764 |
+| W tym łóżka z wymiarem miejsca do spania | 349 | 349 | 349 |
+| Materace i stelaże do łóżek | 532 | 532 | 532 |
+| Sypialnia, sprawdź wymiary przed zakupem | 88 | 88 | 88 |
 | Wyposażenie wymagające uzupełnienia wymiarów | 420 | 335 | 409 |
 | Dywany, w tym 6 324 z potwierdzonym rozmiarem | 6 803 | 6 662 | 6 746 |
 | Osobne brodziki, w tym 110 z wysokością do sprawdzenia | 523 | 458 | 493 |
@@ -401,21 +404,29 @@ Dla [mozaiki Genovia](https://www.castorama.pl/mozaika-genovia-colours-30-x-30-c
 
 ### Karty łóżek i wyposażenia sypialni
 
-Stan odczytu 2027-01-01. Wszystkie 854 karty mają cenę w PLN i adres zdjęcia. Po połączeniu po sklepie i numerze produktu przybyły 852 nowe pozycje. Dwie istniejące karty zyskały informacje o miejscu do spania.
+Stan odczytu 2027-01-01. Wszystkie 969 kart mają cenę w PLN i adres zdjęcia. W tej aktualizacji przybyło 115 ofert Castoramy. Kolumna „Sprawdź” zawiera karty z ceną i zdjęciem do zakupów, wyłączone z automatycznego doboru z powodu niepełnych lub niespójnych danych.
 
-| Sklep | Łóżka | Materace | Stelaże |
-| --- | ---: | ---: | ---: |
-| Merkury Market | 194 | 145 | 79 |
-| Leroy Merlin | 143 | 289 | 1 |
-| Castorama | 3 | 0 | 0 |
-| Bricomarché | 0 | 0 | 0 |
-| Razem | 340 | 434 | 80 |
+| Sklep | Łóżka | Materace | Stelaże | Sprawdź |
+| --- | ---: | ---: | ---: | ---: |
+| Merkury Market | 194 | 145 | 79 | 0 |
+| Leroy Merlin | 143 | 289 | 1 | 0 |
+| Castorama | 12 | 18 | 0 | 88 |
+| Bricomarché | 0 | 0 | 0 | 0 |
+| Razem | 349 | 452 | 80 | 88 |
 
-Dla 302 z 340 łóżek wiadomo, które części są w cenie. 23 z nich zawierają obie części. Przy każdym potwierdzonym braku jest przynajmniej jedna propozycja o zgodnym rozmiarze nominalnym. Dla 160 × 200 cm jest 71 wycenionych kompletów, 72 materace oraz 12 stelaży. Najniższy koszt produktów w pustym projekcie na 2027-01-01 to [łóżko ze stelażem](https://www.leroymerlin.pl/produkty/lozko-metalowe-160x200-dwuosobowe-ze-stelazem-czarne-do-sypialni-70027674.html) za 702 zł i [materac](https://www.merkurymarket.pl/produkt/materac-pure-160-dmpk230111b-h3-bonell,186538.html) za 639 zł. Razem 1341 zł przed dostawą od dwóch sprzedawców.
+Dla 310 z 349 łóżek wiadomo, które części są w cenie. 31 z nich zawiera obie części. Dla 160 × 200 cm są 73 wycenione zestawy, 79 materacy i 12 stelaży. Przy kodach 00-002 i 30-001 da się oszacować dostawę dla 62 z tych zestawów, a we wszystkich rozmiarach dla 191 z 310.
 
- Zera oznaczają brak potwierdzonych kart do doboru w tej wersji. Internetowe wyniki mogą zawierać kolejne pozycje o niepełnej specyfikacji. Oddzielni sprzedawcy mają własne zamówienia z kosztami wysyłki do potwierdzenia.
+Przykład dla nowego projektu i miejsca do spania 160 × 200 cm. Ceny z kart odczytanych 2027-01-01 mogą się zmienić.
 
-Przykłady źródeł to [rama Tao Tao](https://www.merkurymarket.pl/produkt/lozko-tao-tao-160-jodelka-scandi,237969.html), [stelaż Arco](https://www.merkurymarket.pl/produkt/stelaz-arco-160200,111819.html), [łóżko z szufladami](https://www.leroymerlin.pl/produkty/lozko-tapicerowane-160x200-cm-z-4-szufladami-i-drewnianym-stelazem-szara-rama-lozka-do-sypialni-z-wezglowiem-z-2-portami-usb-i-2-gniazdkami-71304696.html) i [komplet Bonni Matia](https://www.castorama.pl/departments/-ko-160x200-z-materacem-i-metalowym-stela-em-bonni-matia-szare-1-szt-/5903855109148_CAPL.prd). Oferty Castoramy są zapisane lokalnie także poza obecnym indeksem serwera. Wszystkie adresy ofert znajdują się w `artifacts/mobile/data/designer-bedroom.ts`.
+| Wybór | Łóżko | Części | Dostawa | Suma |
+| --- | --- | --- | ---: | ---: |
+| Najniższa cena produktów | [Leroy Merlin, rama ze stelażem](https://www.leroymerlin.pl/produkty/lozko-metalowe-160x200-dwuosobowe-ze-stelazem-czarne-do-sypialni-70027674.html) 702 zł | [Materac Tebe Max](https://www.castorama.pl/departments/materac-piankowy-tebe-max-160x200-pianka-poliuretanowa-t25-i-profilowana-pianka-1-szt-/5903631115776_CAPL.prd) 479 zł | do ustalenia | 1181 zł bez dostawy |
+| Z wyceną do 00-002 | [Cosmo C16](https://www.merkurymarket.pl/produkt/lozko-cosmo-c16-dab-riviera,222997.html) 899 zł | Tebe Max 479 zł | 99 zł | 1477 zł |
+| Z wyceną do 30-001 | [Varadero Plus](https://www.merkurymarket.pl/produkt/lozko-varadero-plus-artisangrafit-160x200-11011631,159350.html) 599 zł | Tebe Max 479 zł i [Arco](https://www.merkurymarket.pl/produkt/stelaz-arco-160200,111819.html) 279 zł | 45 zł | 1402 zł |
+
+Zera w tabeli kart oznaczają brak potwierdzonych kart do doboru w tej wersji. Internetowe wyniki mogą zawierać kolejne pozycje o niepełnej specyfikacji. Oddzielni sprzedawcy mają własne zamówienia z kosztami wysyłki do potwierdzenia, o ile oferta nie podaje jednoznacznej stawki.
+
+Przykłady źródeł to [rama Tao Tao](https://www.merkurymarket.pl/produkt/lozko-tao-tao-160-jodelka-scandi,237969.html), [stelaż Arco](https://www.merkurymarket.pl/produkt/stelaz-arco-160200,111819.html), [łóżko z szufladami](https://www.leroymerlin.pl/produkty/lozko-tapicerowane-160x200-cm-z-4-szufladami-i-drewnianym-stelazem-szara-rama-lozka-do-sypialni-z-wezglowiem-z-2-portami-usb-i-2-gniazdkami-71304696.html) i [komplet Bonni Matia](https://www.castorama.pl/departments/-ko-160x200-z-materacem-i-metalowym-stela-em-bonni-matia-szare-1-szt-/5903855109148_CAPL.prd). Oferty Castoramy są zapisane lokalnie i w indeksie serwera v11. Wszystkie adresy ofert znajdują się w `artifacts/mobile/data/designer-bedroom.ts`.
 
 ### Karty farb na sufit
 
@@ -587,6 +598,15 @@ Indeksy testowe v8 i v9 z 2027-01-01 zachowują 2 402 707 kart. W v8 doszło 20 
 
 Spisy [Castoramy](https://www.castorama.pl/static/sitemap_products2.xml) i [Bricomarché](https://www.bricomarche.pl/sitemap/sitemap.xml) ponownie zwróciły odpowiednio HTTP 503 i 403. Z publicznych kategorii Bricomarché zweryfikowano 311 kart kuchennych i akcesoriów, z czego 279 było nowych w wykazie odnośników. Oprócz baterii są tam m.in. okapy i blaty do dodania do zakupów. Część pozycji istniała wcześniej w innych zestawach. Pełne pokrycie wymaga udostępnienia pozostałych spisów lub danych partnerskich.
 
+### Uzupełnienie indeksu do v11
+
+API z 2027-01-01 zawiera 2 402 928 kart. Na bazę v10 nałożono 118 dodatkowych kart Castoramy i 1052 brakujące adresy zdjęć (1047 w Castoramie, 5 w Bricomarché). Warstwa w pamięci serwera zachowuje kolejność i numery wierszy tak jak pełne scalenie. Działa tylko przy zgodnej dacie, licznikach źródeł i ostatnim numerze wiersza v10. Nie zmienia danych na wolumenie. Po pełnej wymianie pliku na v11 lub nowszy nie doda tych kart po raz drugi.
+
+1. Przy następnym imporcie użyj pełnego pliku `catalog-20270101-v11.sqlite` do walidacji. Jeżeli serwer nadal ma fizyczny plik v10, generuj dla niego jedną zbiorczą różnicę względem v10.
+2. Zbuduj `pack`, `delta` i `merge` według instrukcji powyżej. Zweryfikuj, że kolejny przebieg `delta` na scalonej bazie nie wykazuje braków. Dla tej wersji sprawdzono 22 795 kart.
+3. Po sprawdzeniu zastąp pakiet w backendzie w `src/services/remont-designer-v11.json.gz`. Przy zmianie wersji bazowej dostosuj kontrolę w `remont-designer-additions.cjs`. Testy serwera porównują numery produktów, stronicowanie i adresy zdjęć. Dla tej wersji porównano też 196 stron wyników z kopią po scaleniu.
+4. Po wdrożeniu sprawdź wersję API przez wyszukiwarkę. Test `QA_ONLINE=1` z `QA_INDEX_V11=1` sprawdza m.in. kod łóżka 5903855109148, materac 5903631115776 i zdjęcie gresu 0718472888872.
+
 ### Kompaktowy indeks v10
 
 Wersję v10 wdrożono 2027-01-01. W stosunku do v3 doszło 397 kart Bricomarché, 12 Castoramy, 60 odnośników do zdjęć i 5 aliasów. Porównanie 8 928 lokalnych kart z kopią roboczą po scaleniu nie wykazało brakujących pozycji, aliasów ani brakujących zdjęć dostępnych w aplikacji. Indeks udostępnia nazwy i adresy kart, a ceny i wymiary są osobnymi danymi. Sprawdzono czarne płytki z czterech sklepów, nową stronę Bricomarché oraz wyszukiwanie produktu Castoramy po EAN.
@@ -695,16 +715,17 @@ Uruchom testy aplikacji w katalogu mobilnym przez `pnpm test` oraz `pnpm run typ
 
 ### Import łóżek, materacy i stelaży
 
-Odczyt danych z 2027-01-01 obejmuje 481 kart Merkury Market, wybrane strony Leroy Merlin i trzy osobno sprawdzone oferty Castoramy. Dla Merkury Market narzędzie korzysta z lokalnej kopii indeksu. Do Leroy Merlin potrzebny jest JSON z parami numeru artykułu i tablicy wierszy odczytanych z karty. Plik Castoramy zawiera sprawdzone obiekty `BedModel`. Odpowiednie próbki formatów odczytu zawiera `scripts/designer-bedroom.test.mjs`.
+Odczyt danych z 2027-01-01 obejmuje 481 kart Merkury Market, wybrane strony Leroy Merlin i 118 wybranych ofert Castoramy. Dla Merkury Market narzędzie korzysta z lokalnej kopii indeksu. Do Leroy Merlin potrzebny jest JSON z parami numeru artykułu i tablicy wierszy odczytanych z karty. Plik Castoramy zawiera sprawdzone obiekty `BedModel`, `BedPart`, `BedManual` lub wejście do `readCastorama` z adresem oferty, adresem zdjęcia i wierszami karty. Do ponownego odczytu dostaw przygotuj `deliveryIds31.json` z tablicą numerów SKU Merkury Market. Odpowiednie próbki formatów odczytu zawiera `scripts/designer-bedroom.test.mjs`.
 
 ```powershell
 node scripts/designer-merkury.mjs mk-beds30 480 catalog-20270101-v10.sqlite --beds
 node scripts/designer-merkury.mjs mk-beds30 1 catalog-20270101-v10.sqlite --beds 123887
-node scripts/designer-bedroom.mjs catalog-20270101-v10.sqlite mk-beds30 lmWithSupports30.json caBedroom30.json 2027-01-01 artifacts/mobile/data/designer-bedroom.ts
-node --test scripts/designer-bedroom.test.mjs
+node scripts/designer-merkury.mjs mk-delivery31 418 catalog-20270101-v10.sqlite --delivery deliveryIds31.json
+node scripts/designer-bedroom.mjs catalog-20270101-v10.sqlite mk-beds30 lmWithSupports30.json caBedroom31.json 2027-01-01 artifacts/mobile/data/designer-bedroom.ts mk-delivery31
+node --test scripts/designer-bedroom.test.mjs scripts/designer-transport.test.mjs
 ```
 
-Przy nowym odczycie użyj daty i źródeł z tego odczytu. Skrypt odrzuca m.in. niezgodność numeru, nazw i wymiarów, a dane o stelażu obejmują wymiar nominalny i fizyczny. Test `QA_BEDROOM=1` obejmuje wymiary ramy, kompletację, zmianę stelaża, zapis, ponowne otwarcie i przeniesienie materaca z zakupów. Dodaj `QA_BED_QUOTE=1`, aby sprawdzić sortowanie, wybór i zapis gotowych zestawów.
+Przy nowym odczycie użyj daty i źródeł z tego odczytu. Skrypt odrzuca m.in. niezgodność numeru, nazw i wymiarów, a dane o stelażu obejmują wymiar nominalny i fizyczny. Test `QA_BEDROOM=1` obejmuje wymiary ramy, kompletację, zmianę stelaża, zapis, ponowne otwarcie i przeniesienie materaca z zakupów. Dodaj `QA_BED_QUOTE=1`, aby sprawdzić sortowanie, wybór i zapis gotowych zestawów. Wariant `QA_BEDROOM=1` z `QA_BED_DELIVERY=1` porównuje sprzedawców, próg i stawkę transportu, edycję ceny oraz zapamiętanie strefy po ponownym otwarciu listy.
 
 ### Import farb na sufit
 
@@ -801,7 +822,7 @@ Oddzielny katalog `FITTINGS` zawiera obserwacje wyposażenia. Generator zachowuj
 
 Ustawienie `QA_FURNITURE=1` dla testu przeglądarkowego włącza scenariusz kuchni. Obejmuje filtry, odmowę umieszczenia zbyt dużej szafki, dwie warstwy na tej samej ścianie, trwałość po odświeżeniu, zakupy, uzupełnianie parametrów, adres Bricomarché, modele z Castoramy i Leroy Merlin oraz kolejność wymiarów w wyniku online.
 
-- Produkcyjne API działa z `REMONT_DESIGNER_DB=/data/remont-designer-20270101-v10.sqlite`. Bez zmiennej środowiskowej używa wersjonowanego pliku `/data/remont-designer-20270101-v1.sqlite` na wolumenie Railway. Uruchom proces ponownie po podmianie wersji. Brak indeksu oznacza HTTP 503 i przejście klienta do bazy lokalnej.
+- Produkcyjne API udostępnia v11. Wczytuje uzupełnienie do bazy `REMONT_DESIGNER_DB=/data/remont-designer-20270101-v10.sqlite`. Bez zmiennej środowiskowej używa wersjonowanego pliku `/data/remont-designer-20270101-v1.sqlite` na wolumenie Railway. Uruchom proces ponownie po podmianie wersji. Brak indeksu oznacza HTTP 503 i przejście klienta do bazy lokalnej.
 - Produkcja korzysta z istniejącej ścieżki `/api/remont/designer/products`. Klient przesyła znormalizowane słowa `terms`, opcjonalny identyfikator sklepu `store` i kursor `after`. Parametr `EXPO_PUBLIC_DESIGNER_URL` może wskazywać pełny adres tego zasobu. Dla lokalnej wersji web Metro przy ustawionym `REMONT_DESIGNER_DB` udostępnia odpowiednik pod `/api/designer/products`.
 - W okresie przejściowym, gdy forma słowa zmieniła się od utworzenia indeksu, klient pyta o obie pisownie, łączy wyniki po numerze wiersza i przesuwa kursor za ostatnią wyświetloną kartę. W ten sposób zapytanie „panele winylowe” nadal znajduje odmianę zapisaną w starszym indeksie.
 - Wspólny backend PrzetargAI używa tego samego modułu zapytań w `backend/src/services/remont-designer.cjs` i odczytu danych w `remont-product-facts.cjs`. Zapytanie `?store=merkurymarket&facts=151995` działa wyłącznie dla SKU pochodzącego z indeksu. Serwer ustala adres samodzielnie. Przy przebudowie całego modułu `remont-pricing.cjs` zachowaj jedną rejestrację trasy.

@@ -13,6 +13,15 @@ function selection(index, selectionType) {
     .prepare("SELECT store,sku,name,url,image FROM products WHERE store='merkurymarket' ORDER BY id")
     .all();
   db.close();
+  if(selectionType==='--delivery') {
+    const wanted=JSON.parse(readFileSync(process.argv[6],'utf8'));
+    if(!Array.isArray(wanted)||!wanted.every(k=>typeof k==='string'&&/^\d+$/.test(k)))throw Error('Use an array of product IDs');
+    const cards=new Map(rows.map(t=>[t.sku,t]));
+    return [...new Set(wanted)].filter(k=>cards.has(k)).map(k=>{
+      const row=cards.get(k);
+      return [row.store,row.sku,row.name,row.url,row.image];
+    });
+  }
   if (selectionType === '--beds') {
     // Limit a refresh to specific articles when filling missing sleeping sizes.
     const wanted=new Set(process.argv.slice(6));
@@ -256,7 +265,11 @@ for (const [, sku, , url, image] of targets) {
     }
     const price = text(s.match(/<p class="cena cena_hu_produkt[^"]*">([\s\S]{1,1600}?)<\/p>/i)?.[1]);
     const data = { sku, name, url, image, details, price, observed: new Date().toISOString() };
-    if (['--tiles-by-code','--bath-fixtures','--beds'].includes(process.argv[5])) {
+    if(process.argv[5]==='--delivery'){
+      const block=s.match(/<ul>\s*Transporty:\s*<\/ul>([\s\S]{1,25000}?)<li>\s*Odbiór osobisty:/i)?.[1];
+      data.delivery=Array.from((block??'').matchAll(/<li>([^<>]+)<\/li>/gi),m=>text(m[1]));
+    }
+    if (['--tiles-by-code','--bath-fixtures','--beds','--delivery'].includes(process.argv[5])) {
       // Extract only visible product facts and the first three sale increments.
       const picker = s.match(/<select\b[^>]*id="changeCount"[^>]*>([\s\S]*?)<\/select>/i)?.[1] ?? '';
       const nav = s.match(/<div class="breadcrumbs">([\s\S]*?)<div class="breadcrumbhider_left"/i)?.[1] ?? '';

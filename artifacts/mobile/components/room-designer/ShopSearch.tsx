@@ -1,3 +1,4 @@
+import {bedModels,manualBedroom,partByKey,type BedModel,type BedPart} from '@/features/room-designer/bed-products';
 import {paperSize} from '@/features/room-designer/paper-size';
 import {canPlaceMural} from '@/features/room-designer/mural-layout';
 import {isMuralName} from '@/features/room-designer/paper-size';
@@ -515,6 +516,17 @@ function toolIdentity(good: RoomGood) {
   }
 }
 
+export function PriceChange({ bed }: { bed?: BedModel | BedPart }) {
+  if (!bed?.priorValue || !bed.value || bed.priorValue === bed.value) return null;
+  const delta = bed.value - bed.priorValue;
+  return (
+    <Txt testID={'price-delta-' + bed.sku} style={{ ...small, color: Colors.text }} w="semibold">
+      {delta > 0 ? 'Podrożało o ' : 'Staniało o '}
+      {formatPln(Math.abs(delta))}
+      {'\n'}Wcześniej {formatPln(bed.priorValue)}
+    </Txt>
+  );
+}
 export function GoodsCard({
   good,
   design,
@@ -639,6 +651,8 @@ export function GoodsCard({
             {shown.store ?? (good.kind === 'tool' ? 'Narzędzie' : 'Materiał')} ·{' '}
             {price == null ? 'Brak ceny' : formatPln(price) + ' / ' + shown.unit}
           </Txt>
+          {!refresh&&<PriceChange bed={bedModels.get(good.id)??partByKey(good.id)}/>}
+          {manualBedroom.has(good.id)&&<Txt style={small}>Sprawdź wymiary w sklepie. Brakuje danych do automatycznego doboru.</Txt>}
           {code && <Txt style={small}>EAN {code}</Txt>}
           {!!restricted && <Txt style={{...small,color:'#92400E'}} testID="carton-restriction">{restricted}</Txt>}
           {!!spec && <Txt testID="tile-spec" style={small}>{spec}</Txt>}

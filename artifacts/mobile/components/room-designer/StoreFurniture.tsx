@@ -1,4 +1,5 @@
-import {bedDescription,bedFor,bedQuotes} from '@/features/room-designer/bed-products';
+import {DeliverySummary,DeliveryOptions,PriceChange,type DestinationForm} from './DeliveryDestination';
+import {bedDescription,bedFor,bedQuotes,compareQuotes} from '@/features/room-designer/bed-products';
 import React, { useMemo, useState } from 'react';
 import { View, TouchableOpacity, Modal, ScrollView, TextInput } from 'react-native';
 import { Feather } from '@expo/vector-icons';
@@ -37,12 +38,13 @@ const row = {
 };
 const cm = (n: number | null) => (n == null ? '–' : String(n).replace('.', ','));
 type BrowseProps = {
+  form:DestinationForm;
   design: RoomDesign;
   query: string;
   onChoose: (next: Candidate) => void;
   onQuery: (next: string) => void;
 };
-export function StoreFurniture({ design, query, onChoose, onQuery }: BrowseProps) {
+export function StoreFurniture({ form, design, query, onChoose, onQuery }: BrowseProps) {
   const [store, setStore] = useState<Store>();
   const [priced, setPriced] = useState(false);
   const [filters, setFilters] = useState(false);
@@ -57,9 +59,9 @@ export function StoreFurniture({ design, query, onChoose, onQuery }: BrowseProps
   );
   const showSets=cards.some(c=>c.kind==='bed')&&(!!query.trim()||design.roomType==='sypialnia');
   const sets=sortSets&&showSets;
-  const quotes=useMemo(()=>sets?bedQuotes(design,cards.filter(c=>c.kind==='bed')):undefined,[sets,cards,design]);
+  const quotes=useMemo(()=>sets?bedQuotes(design,cards.filter(c=>c.kind==='bed'),form.destination):undefined,[sets,cards,design,form.destination]);
   const list=useMemo(()=>quotes?cards.filter(c=>quotes.has(c.sourceUrl)).sort((a,b)=>
-    quotes.get(a.sourceUrl)!.total-quotes.get(b.sourceUrl)!.total):cards,[cards,quotes]);
+    compareQuotes(quotes.get(a.sourceUrl)!,quotes.get(b.sourceUrl)!)):cards,[cards,quotes]);
   const pick = (g: RoomGood, facts?: ProductFacts) => {
     const next = candidateForGood(g);
     if (next) onChoose({ ...next, facts });
@@ -252,7 +254,12 @@ export function StoreFurniture({ design, query, onChoose, onQuery }: BrowseProps
         {sets?'Łóżko, materac i stelaż':priced ? 'Z ceną za sztukę' : 'Katalog modeli'} · {list.length}
         {priced ? ' · bez dostawy' : ''}
       </Txt>
-      {sets&&<Txt style={small}>Od najniższej sumy bez dostawy. Filtr sklepu dotyczy łóżka. Części mogą pochodzić od innych sprzedawców. Pomijamy niepotwierdzone zestawy.</Txt>}
+      {sets&&<>
+        <DeliveryOptions form={form}/>
+        {list.length>1&&<Txt style={small}>{form.destination?
+          'Z wyceną dostawy · '+[...quotes!.values()].filter(q=>q.deliveredTotal!=null).length+' z '+list.length+'. Zestawy bez stawki są na końcu.':
+          'Od najniższej sumy bez dostawy.'} Filtr sklepu dotyczy łóżka. Części mogą pochodzić od innych sprzedawców.</Txt>}
+      </>}
       {list.slice(0, limit).map((card) => {
         const quote=quotes?.get(card.sourceUrl);
         return (
@@ -295,8 +302,10 @@ export function StoreFurniture({ design, query, onChoose, onQuery }: BrowseProps
             {!!lightLabel(card.light)&&<Txt style={small}>{lightLabel(card.light)}</Txt>}
             {card.table && <Txt style={small}>Po rozłożeniu · {cm(card.table.openCm)} cm</Txt>}
             <Txt w="semibold" style={{ color: Colors.text, fontSize: 14 }}>
-              {quote?'Zestaw · '+formatPln(quote.total):card.value != null ? formatPln(card.value) : 'Brak ceny'}
+              {quote?.deliveredTotal!=null?'Z dostawą · '+formatPln(quote.deliveredTotal):quote?(form.destination?'Bez dostawy · ':'Zestaw · ')+formatPln(quote.total):card.value != null ? formatPln(card.value) : 'Brak ceny'}
             </Txt>
+            {card.kind==='bed'&&<PriceChange bed={bedFor(card.sourceUrl)}/>}
+            <DeliverySummary quote={quote}/>
             {quote&&<Txt testID={'kit-'+card.sku} style={small}>{quote.parts.length?
               'Łóżko '+formatPln(quote.frame)+' + części '+formatPln(quote.extras)+' · '+quote.stores.join(', '):'Obie części w cenie'}</Txt>}
             <Txt w="semibold" style={{ color: Colors.primary, fontSize: 13 }}>

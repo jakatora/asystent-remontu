@@ -77,6 +77,26 @@ module.exports = async function online(page, shot) {
     const lamp = 'store:merkurymarket:237490';
     assert.deepEqual(await list(), [lamp]);
     await focus('shop-card-' + lamp, 'lamp');
+    if (process.env.QA_INDEX_V11 === '1') {
+      await click('online-shop-castorama');
+      for (const [sku, name, pattern] of [
+        ['5903855109148', 'bed', /3299,00 zł/],
+        ['5903631115776', 'mattress', /479,00 zł/],
+        ['5907854113427', 'manual', /Sprawdź wymiary w sklepie/],
+        ['0718472888872', 'finish-photo', /Lausan/i],
+      ]) {
+        const card = 'shop-card-store:castorama:' + sku;
+        await el('online-filter').fill(sku);
+        await el(card).first().waitFor({ timeout: 15000 });
+        const label = await el(card).first().innerText();
+        assert.match(label, pattern);
+        assert.match(await el('online-by-code').innerText(), /Plafony/);
+        if (name === 'bed') assert.match(label, /Podrożało o 140,00 zł/);
+        await page.waitForTimeout(600);
+        await focus(card, name);
+      }
+      await click('online-shop-merkurymarket');
+    }
     await click('online-types');
     await el('online-filter').fill('wiertarki');
     await click('online-kind-wiertarka');

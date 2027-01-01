@@ -12,6 +12,7 @@ import {
   countDate,
   discoverProducts,
   topicTokens,
+  productNumber,
   groupsFor,
   initialCursors,
   topicCount,
@@ -229,7 +230,9 @@ function ResultList({
           {!query && !failed.length && data.current
             ? 'Wyniki w indeksie · ' + fmt(topicCount(topic, shop)) + '. '
             : ''}
-          Lista może zawierać akcesoria. Sprawdź wymiary i dostępność.
+          {productNumber(query)
+            ? 'Sprawdź model i dostępność.'
+            : 'Lista może zawierać akcesoria. Sprawdź wymiary i dostępność.'}
         </Txt>
       )}
       {(pages.length > 1 || hasMore) && nav()}
@@ -275,6 +278,7 @@ export function OnlineCatalog({
   const groups = group ? [group] : groupsFor(cards.design.roomType);
   const topics = groups.flatMap((g) => topicsFor(g, filter));
   const listed = !!group || !!filter.trim();
+  const byCode = productNumber(query);
   const named = shopQuery(query).store;
   const shop = store ?? chosen ?? named;
   const conflict = named && shop !== named;
@@ -293,7 +297,9 @@ export function OnlineCatalog({
           <Action label="‹ Działy" id="online-groups" press={() => select()} />
         ) : null}
         <Txt w="bold" style={{ ...title, flexShrink: 1 }}>
-          {topic?.label ?? (group ? departments[group] : 'Wybierz dział')}
+          {topic && byCode
+            ? 'Wszystkie działy'
+            : (topic?.label ?? (group ? departments[group] : 'Wybierz dział'))}
         </Txt>
       </View>
       {topic ? (
@@ -322,6 +328,11 @@ export function OnlineCatalog({
             </View>
           )}
           {store && <Txt style={small}>{stores[store]}</Txt>}
+          {byCode && !conflict && (
+            <Txt style={small} testID="online-by-code">
+              Wyczyść numer, aby wrócić do kategorii „{topic.label}”.
+            </Txt>
+          )}
           {conflict ? (
             <Txt style={small}>Wybierz ten sam sklep w filtrze i w nazwie.</Txt>
           ) : (
