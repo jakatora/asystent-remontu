@@ -49,7 +49,7 @@ import {
 } from '@/features/room-designer/reducer';
 import { catalogForRoom } from '@/features/room-designer/catalog';
 import {WallMountDialog} from '@/components/room-designer/WallMountPanel';
-import { cmText, initialMount } from '@/features/room-designer/wall-mount';
+import { initialMount } from '@/features/room-designer/wall-mount';
 import { ElectricPicker, type ElectricRequest } from '@/components/room-designer/ElectricPicker';
 import { deviceFor, isDevice } from '@/features/room-designer/electric-kind';
 import { countInstallations, formatInstallationSummary, isInstallationKind, canAdjustMount, itemBaseYM } from '@/features/room-designer/placement';
@@ -715,40 +715,46 @@ export default function DesignerEditorScreen() {
               {!isInstallationKind(selected.kind) && selected.kind !== 'partition' && (
                 <Tool label={selected.model ? 'Zmień model' : 'Wybierz model'} onPress={() => selected.kind==='rug'?setRugRequest({id:selected.id}):setPickingModel(true)} />
               )}
-              <Tool
-                label={t('designer.toolbar.rotate15')}
-                onPress={() => dispatch({ type: 'rotateItem', id: selected.id, stepDeg: 15 })}
-              />
-              <Tool
-                label={t('designer.toolbar.rotate')}
-                onPress={() => dispatch({ type: 'rotateItem', id: selected.id, stepDeg: 90 })}
-              />
-              {canAdjustMount(selected) && (
+              {!show3d && (
                 <>
                   <Tool
-                    label="Wyżej"
-                    onPress={() => {
-                      const draft = initialMount(design, selected);
-                      const next = itemBaseYM(selected, design.heightM) + 0.05;
-                      const bottom = isDevice(selected.kind) ? next + selected.heightM / 2 : next;
-                      dispatch({ type: 'mountItem', id: selected.id, mount: { ...draft, bottom: cmText(bottom) } });
-                    }}
+                    label={t('designer.toolbar.rotate15')}
+                    onPress={() => dispatch({ type: 'rotateItem', id: selected.id, stepDeg: 15 })}
                   />
                   <Tool
-                    label="Niżej"
-                    onPress={() => {
-                      const draft = initialMount(design, selected);
-                      const next = Math.max(0.04, itemBaseYM(selected, design.heightM) - 0.05);
-                      const bottom = isDevice(selected.kind) ? next + selected.heightM / 2 : next;
-                      dispatch({ type: 'mountItem', id: selected.id, mount: { ...draft, bottom: cmText(bottom) } });
-                    }}
+                    label={t('designer.toolbar.rotate')}
+                    onPress={() => dispatch({ type: 'rotateItem', id: selected.id, stepDeg: 90 })}
                   />
+                  {canAdjustMount(selected) && (
+                    <>
+                      <Tool
+                        label="Wyżej"
+                        onPress={() =>
+                          dispatch({
+                            type: 'liftItem',
+                            id: selected.id,
+                            baseM: itemBaseYM(selected, design.heightM) + 0.05,
+                          })
+                        }
+                      />
+                      <Tool
+                        label="Niżej"
+                        onPress={() =>
+                          dispatch({
+                            type: 'liftItem',
+                            id: selected.id,
+                            baseM: Math.max(0.04, itemBaseYM(selected, design.heightM) - 0.05),
+                          })
+                        }
+                      />
+                    </>
+                  )}
+                  <Tool label="←" onPress={() => dispatch({ type: 'nudgeItem', id: selected.id, dx: -0.1, dy: 0 })} />
+                  <Tool label="→" onPress={() => dispatch({ type: 'nudgeItem', id: selected.id, dx: 0.1, dy: 0 })} />
+                  <Tool label="↑" onPress={() => dispatch({ type: 'nudgeItem', id: selected.id, dx: 0, dy: -0.1 })} />
+                  <Tool label="↓" onPress={() => dispatch({ type: 'nudgeItem', id: selected.id, dx: 0, dy: 0.1 })} />
                 </>
               )}
-              <Tool label="←" onPress={() => dispatch({ type: 'nudgeItem', id: selected.id, dx: -0.1, dy: 0 })} />
-              <Tool label="→" onPress={() => dispatch({ type: 'nudgeItem', id: selected.id, dx: 0.1, dy: 0 })} />
-              <Tool label="↑" onPress={() => dispatch({ type: 'nudgeItem', id: selected.id, dx: 0, dy: -0.1 })} />
-              <Tool label="↓" onPress={() => dispatch({ type: 'nudgeItem', id: selected.id, dx: 0, dy: 0.1 })} />
               {!selected.model&&!isDevice(selected.kind)&&<>{(!selected.bedding||selected.bedding.width<=selected.widthM*100-9.99)&&<Tool
                 label="Węziej"
                 onPress={() =>

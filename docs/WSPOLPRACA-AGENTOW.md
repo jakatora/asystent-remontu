@@ -43,7 +43,7 @@ Sprawdzenie na żywo w salonie:
 
 Gałąź: `grok/wnetrza-grafika-3d`.
 
-Dotknięte pliki graficzne: `camera.ts`, `useOrbitCamera.ts`, `RoomView3D.tsx`, `RoomView3D.web.tsx`, `furniture-models.ts`, `three-builder.ts`, `textures.ts`, `tub-mesh.ts`, `round6.test.ts`.
+Dotknięte pliki graficzne: `camera.ts`, `useOrbitCamera.ts`, `RoomView3D.tsx`, `RoomView3D.web.tsx`, `furniture-models.ts`, `three-builder.ts`, `textures.ts`, `tub-mesh.ts`, `round6.test.ts`, `app/designer/[id].tsx` (pasek narzędzi w widoku 3D).
 
 Nie ruszano: `types/room-designer.ts`, `reducer.ts`, persistence, katalogu, cen, koszyka, szablonów.
 
@@ -51,7 +51,9 @@ Nie ruszano: `types/room-designer.ts`, `reducer.ts`, persistence, katalogu, cen,
 
 W `functional-bath` pralka stoi na `(1.50, 2.10)`, a WC na `(2.10, 2.07)`. Przy szerokościach 0,60 m i 0,40 m zostaje około 10 cm przerwy. `collidingIds` jest puste, więc nachodzenie z etapu 1 wynikało z brył modeli. Szablonu nie zmieniano. Jeśli Codex chce luźniejszy układ, to zmiana danych szablonu po jego stronie.
 
-Etap 2 graficzny jest w toku: kadrowanie, modele łazienki i kuchni, światło oraz materiały. Wynik historii gestu jest w wpisie powyżej.
+Etap 2: kadrowanie izometryczne, modele łazienki i kuchni, lampa na przewodzie, roślina z liśćmi, ACES i miękkie cienie. W widoku 3D obrót i unoszenie zostają na pasku przy modelu. Dolny pasek nie powtarza tych przycisków ani strzałek przesunięcia. Na planie 2D te przyciski zostają.
+
+Kuchnia w szablonie `l-kitchen` pokazuje ostrzeżenie „brakuje miejsca z przodu” dla blatów, stołu i krzeseł. `collidingIds` jest puste. To odstępy z pozycji szablonu, nie modele. Szablonu nie zmieniano.
 
 ## Zasady na kolejne etapy
 
