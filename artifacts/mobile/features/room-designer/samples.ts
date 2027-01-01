@@ -1,5 +1,6 @@
 import type { RoomDesign } from '@/types/room-designer';
 import { getFinishProduct } from './finish-catalog';
+import { isWithdrawn } from './withdrawn-products';
 
 export const SAMPLE_LIMIT = 3;
 export type SampleTarget = 'floor' | 'wall';
@@ -28,5 +29,8 @@ export function readSamples(value: unknown): RoomDesign['finishSamples'] {
   return Object.keys(result).length ? result : undefined;
 }
 export function sampleIds(design: RoomDesign, target: SampleTarget) {
-  return (design.finishSamples?.[target] ?? []).filter((id) => suitableSample(id, target, design.roomType));
+  // Keep the old selection in the file but don't recommend buying retired products.
+  return (design.finishSamples?.[target] ?? []).filter(
+    (id) => suitableSample(id, target, design.roomType) && !isWithdrawn(getFinishProduct(id)?.sourceUrl)
+  );
 }

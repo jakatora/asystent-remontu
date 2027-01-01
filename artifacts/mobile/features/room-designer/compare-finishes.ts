@@ -4,13 +4,14 @@ import { estimateRoomCost } from './room-cost';
 import { createEditorState, currentDesign, reduceEditor } from './reducer';
 import { previousPurchase, quoteSelection } from './surface-measure';
 import { sampleIds, type SampleTarget } from './samples';
+import { isWithdrawn } from './withdrawn-products';
 
 // Unknown prices cancel only when the exact same quantity of the same item
 // is missing from each estimate. Never rank an unpriced selection as free.
 function materialBudget(room: RoomDesign) {
   const estimate = estimateRoomCost(room);
   const missing = estimate.lines
-    .filter((l) => l.missing && l.category !== 'robocizna' && !l.owned)
+    .filter((l) => l.category !== 'robocizna' && !l.owned && (l.missing || isWithdrawn(l.url)))
     .map((l) => JSON.stringify([l.editableKey, l.quantity, l.unit, l.url]))
     .sort();
   return {
