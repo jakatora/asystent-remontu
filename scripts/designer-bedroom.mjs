@@ -311,8 +311,8 @@ export const cities = [
   'Tarnów',
   'Żywiec',
 ];
-export function transport(t, card) {
-  if (
+export function matchesTransport(t, card) {
+  return !(
     !card ||
     card.store !== 'merkurymarket' ||
     !card.article ||
@@ -329,8 +329,10 @@ export function transport(t, card) {
     !/^(?:1 op\. = )?1 szt\.?$/i.test(t.offers[0][1]) ||
     num(t.price?.match(/^(\d+(?:[.,]\d\d?)?) zł \/ szt\.?$/i)?.[1]) !== card.value ||
     num(t.currentTotal) !== card.value
-  )
-    return {};
+  );
+}
+export function transport(t, card) {
+  if (!matchesTransport(t, card)) return {};
   const rows = t.delivery;
   const regional =
     ['małopolskiego', 'podkarpackiego', 'świetokrzyskiego'].every((v) =>

@@ -258,7 +258,11 @@ W **Zakupy z pokoi i dostawa** dywany Leroy Merlin z niepotwierdzonym sprzedawc�
 
 ## Meble wprost z katalogu
 
-1. Wybierz **Meble → Modele ze sklepów**. W kuchni skróty prowadzą do szafek dolnych i górnych, słupków, zlewozmywaków i stołów. Działają również wyszukiwanie po numerze lub nazwie, wklejanie odnośnika i filtr sklepu. **Od najtańszych** pokazuje tylko pozycje z ceną za sztukę, bez dostawy. Wyłącz ten filtr, aby zobaczyć także pozostałe karty i wyniki online.
+Wybierz **Meble → Modele ze sklepów → Ceny i dostawa**. Włącz **Z dostawą** i wpisz kod pocztowy. Jeśli pod jednym kodem jest kilka miejscowości, wybierz strefę. Możesz też wybrać **Bez dostawy**, aby porównać same ceny.
+
+Na początku listy zobaczysz najniższe sumy za jedną sztukę z dostawą. Pod każdą sumą sprawdzisz cenę produktu i koszt transportu. Modele z nieznanym kosztem wysyłki są niżej. Po zmianie ceny w podglądzie aplikacja przeliczy sumę. W **Zakupach** połączy produkty od tego samego sprzedawcy z wybranych pokoi i ponownie obliczy koszt dostawy.
+
+1. Wyszukaj model po nazwie lub numerze, wklej odnośnik albo wybierz sklep. W kuchni skróty prowadzą do szafek dolnych i górnych, słupków, zlewozmywaków i stołów. Wyłącz **Ceny i dostawa**, aby zobaczyć również karty bez ceny oraz wyniki online.
 2. Na karcie sprawdź szerokość, głębokość i wysokość w cm. Znak „–” oznacza brak parametru. Przy wyniku online spoza lokalnego zestawu można zmienić typ mebla. Jeśli tytuł zawiera trzy wymiary z jednostką, potwierdź kolejność liczb po sprawdzeniu karty. Sam tytuł nie przesądza, który wymiar opisuje wysokość. Przy dwóch wymiarach z jednostką, np. dla lustra Leroy Merlin 44830884, wybierz **Szer. × wys.** albo **Wys. × szer.**. Uzupełnij głębokość z karty. Podobne podpowiedzi obejmują grzejniki i wanny. Podpowiedź nie zmieni wcześniej wpisanych liczb. Przymiarka dywanu ma osobne pole na grubość w milimetrach.
 3. Wybierz ścianę albo pozostaw ustawienie automatyczne. Projektant szuka wolnego odcinka z uwzględnieniem wnęk, wysokości okien, drzwi i innych przedmiotów. Preferuje wolną przestrzeń przed frontami oraz wyrównanie szafek. Uproszczone bryły nie odwzorowują dokładnego ruchu drzwi i szuflad. Przed zakupem sprawdź luz montażowy, przyłącza i wymagania producenta. Wymiary zabudowy nie obejmują dodatkowego blatu, nóżek i akcesoriów poza wymiarami na karcie.
 4. Na planie liczba w kółku wskazuje nakładające się rzuty, np. szafkę górną nad dolną. Wybierz jedną i użyj **Wybierz** z nazwą drugiej na przesuwanym pasku. Kolor frontu i korpusu możesz zmieniać osobno. Wizualizacja rozpoznaje wybrane oznaczenia otwartych półek, drzwi i szuflad w nazwie. Układ i kolory są poglądowe. Zmiana koloru podglądu nie zmienia produktu w zakupach.
@@ -870,6 +874,19 @@ Generatory zachowują poprzednie rekordy z plików `designer-finishes.ts`, `desi
 `node scripts/designer-openings.mjs openings-lcb.json openings-mk.json` przetwarza tablice odczytów z kart produktów o strukturze `OpeningProduct`. Dołącz obok każdego pliku mapę `checked-<nazwa pliku>` z wynikiem kontroli odnośnika do zdjęcia według adresu karty (`ok` przy potwierdzonym obrazie). Dane wejściowe pozostają poza repozytorium. Parametry i źródła są zachowane w `artifacts/mobile/data/designer-openings.ts`. Import wymaga poprawnych identyfikatorów, źródeł i wymiarów produktu w mm. Minimalny otwór pochodzi z osobnej pozycji specyfikacji. Wykryte sprzeczności cen z tego samego dnia lub powtórzone modele przerywają import. Odczyt z 2027-01-01 zawiera 112 kart Castoramy, 127 Leroy Merlin, 276 Merkury Market i 17 Bricomarché. Dla 15 kart Bricomarché cena pozostaje nieznana.
 
 ## Konfiguracja i testy
+
+### Wycena wyposażenia z dostawą
+
+Odczyt z 2027-01-01 UTC objął kolejne 464 produkty Merkury Market. Wśród nich było 296 kabin, 90 szaf, 32 sofy, 16 stołów, 16 komód i 14 łóżek. [Cennik dostawy](https://www.merkurymarket.pl/koszty-dostawy/) porównano z konkretnymi ofertami.
+
+- Dla 449 kart potwierdzono transport regionalny i krajowy za sztukę. Stawka wyniosła 99 zł dla 406 kart, m.in. [kabiny Beta2](https://www.merkurymarket.pl/produkt/kabina-kwadratowa-beta2-90x90195-black,207703.html), oraz 169 zł dla 43 kart, m.in. [kanapy Dello](https://www.merkurymarket.pl/produkt/kanapa-dello-maya-01-bezowy,237287.html). W Zamościu stawkę miejską dodatkowo potwierdzono dla trzech modeli z tej partii. Dla pozostałych stosujemy dostępną wycenę krajową.
+- Dla 15 kabin, m.in. [Bravo](https://www.merkurymarket.pl/produkt/kabina-prysznicowa-bravo-100x80x195-black,186661.html), sklep pokazał 119 zł za dostawę jednej sztuki. Koszt zależy od wagi przesyłki. Przy większej liczbie sztuk lub innych produktach w zamówieniu kwota pozostaje do potwierdzenia. Wniesienie i pobranie są poza wyceną.
+
+Zapisz karty poleceniem `node scripts/designer-merkury.mjs KATALOG LIMIT BAZA --delivery IDENTYFIKATORY.json`. Plik JSON zawiera tablicę numerów produktów jako tekst. Sprawdź `node scripts/designer-fixture-delivery.mjs KATALOG --preview`. Porównaj pominięte pozycje, daty i ceny z katalogiem. Po weryfikacji uruchom polecenie bez `--preview`.
+
+Uruchom `node --test scripts/designer-fixture-delivery.test.mjs scripts/designer-bedroom.test.mjs`, testy aplikacji oraz `scripts/designer-smoke.cjs` z `QA_MODEL_DELIVERY=1`. Scenariusz sprawdza sortowanie, brak stawki, kod z dwiema strefami, zmianę ceny, ponowne otwarcie projektu oraz dostawę w zakupach.
+
+### Układ pomieszczeń i zamienniki
 
 Uruchom `scripts/designer-smoke.cjs` z `QA_DINING=l-kitchen` lub `QA_DINING=functional-bath`, żeby sprawdzić rzuty, widoki 3D i ponowne otwarcie projektów. Testy `dining-clearance.test.ts` dodatkowo sprawdzają wszystkie cztery aranżacje oraz przypadki z zastawionymi drzwiami i krzesłami.
 

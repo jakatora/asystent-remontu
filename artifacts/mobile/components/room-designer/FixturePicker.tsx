@@ -1,5 +1,6 @@
 import {heatDescription, heatSizeValid, radiatorFor} from '@/features/room-designer/radiators';
 import {DeliverySummary,PriceChange} from './DeliveryDestination';
+import { quoteModel } from '@/features/room-designer/fixture-delivery';
 import {bedDescription,bedFor,priceSet,sleepDimensions,partKey,bedPartPrice} from '@/features/room-designer/bed-products';
 import React, { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Linking, Modal, Platform, ScrollView, TextInput, View } from 'react-native';
@@ -282,6 +283,10 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
     setChecked(undefined);
   }
   const barePrice=fields[3]?.trim()?parseDecimal(fields[3],0,99999999):undefined;
+  const modelQuote = draft?.destination && cardInfo && cardInfo.sourceUrl === draft.model.url && barePrice != null
+    ? quoteModel(cardInfo, barePrice, { ...draft.destination, now: Date.now() },
+        !!(transferring && design.ownedItemIds?.includes(transferring.id)))
+    : undefined;
   const quotedBed=quote&&bedFor(selection?.url);
   const updated=quotedBed&&barePrice!=null&&quote?.destination?priceSet(design,quotedBed,barePrice,!!(transferring&&design.ownedItemIds?.includes(transferring.id)),quote.choice,{...quote.destination,now:Date.now()}):undefined;
   const quoteTotal=quote&&barePrice!=null?quote.extras+(transferring&&design.ownedItemIds?.includes(transferring.id)?0:barePrice):undefined;
@@ -425,6 +430,12 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                 )}
                 {item.kind==='bed'&&!!bedFor(selection.url)&&<Txt style={small}>{bedDescription(bedFor(selection.url))}</Txt>}
                 {item.kind==='bed'&&<PriceChange bed={bedFor(selection.url)}/>}
+                {modelQuote && !modelQuote.owned && (
+                  <View testID="model-delivery-preview" style={{backgroundColor:Colors.primaryBg,borderRadius:12,padding:12,gap:5}}>
+                    <DeliverySummary details={modelQuote.shipping != null} quote={modelQuote}/>
+                    <Txt style={small}>Szacunek dla 1 szt. W zakupach połączymy produkty i ponownie obliczymy dostawę.</Txt>
+                  </View>
+                )}
                 {quote&&<View testID="kit-preview" style={{backgroundColor:Colors.primaryBg,borderRadius:12,padding:12,gap:6}}>
                   <Txt w="bold" style={{fontSize:15,color:Colors.text}}>Zestaw do wstawienia</Txt>
                   {quote.parts.length===0&&<Txt style={small}>Materac i stelaż są już w cenie.</Txt>}

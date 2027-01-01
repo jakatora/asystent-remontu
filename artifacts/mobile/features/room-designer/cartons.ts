@@ -97,14 +97,16 @@ export function inStoreOnly(url?: string) {
 }
 const byKey = new Map(ALL_CARTONS.map((c) => ['store:' + c.store + ':' + c.sku, c]));
 const uncertain = new Set(CAST_CHECK.map((url) => parseProductLink(url)!.sku));
+export function needsCardStockCheck(ref: { store: Store; sku: string }) {
+  return (
+    (ref.store === 'merkurymarket' && toConfirm.has(ref.sku)) ||
+    (ref.store === 'leroymerlin' && unconfirmed.has(ref.sku)) ||
+    (ref.store === 'castorama' && uncertain.has(ref.sku))
+  );
+}
 export function needsStockCheck(url?: string) {
   const ref = url && parseProductLink(url);
-  return (
-    !!ref &&
-    ((ref.store === 'merkurymarket' && toConfirm.has(ref.sku)) ||
-      (ref.store === 'leroymerlin' && unconfirmed.has(ref.sku)) ||
-      (ref.store === 'castorama' && uncertain.has(ref.sku)))
-  );
+  return !!ref && needsCardStockCheck(ref);
 }
 export function storeCondition(url?: string) {
   if (isWithdrawn(url)) return 'Oferta wycofana. Wybierz zamiennik w projekcie';
