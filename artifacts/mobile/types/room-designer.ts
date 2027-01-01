@@ -164,6 +164,8 @@ export interface PlacedItem {
 }
 
 export interface FixtureModel {
+  /** User-selected interpretation of a product outside the measured catalogue. */
+  readonly basinType?: 'counter' | 'bowl' | 'hanging' | 'standing';
   readonly name: string;
   readonly url: string;
   readonly image?: string;

@@ -13,6 +13,11 @@ function selection(index, selectionType) {
     .prepare("SELECT store,sku,name,url,image FROM products WHERE store='merkurymarket' ORDER BY id")
     .all();
   db.close();
+  if (selectionType === '--vanities') {
+    return rows
+      .filter((r) => /szafka.*z umywalką/i.test(r.name) && !/lustr|słupek/i.test(r.name))
+      .map(({store,sku,name,url,image})=>[store,sku,name,url,image]);
+  }
   // A separate run for modular kitchens and bathroom fittings uses the same
   // canonical URL check, request pacing and stop-on-refusal as the tile importer.
   if (selectionType === '--sinks') {
@@ -95,6 +100,12 @@ const keys = new Set([
   'Wymiary komory (mm)',
   'Wymiary otworu (mm)',
   'Kolor frontów',
+  'Kolor frontu',
+  'Umywalka w zestawie',
+  'Zestaw',
+  'Wersja',
+  'Montaż',
+  'Bateria w zestawie',
   'Kolor korpusu',
   'Kolekcja',
   'Wysokość (cm)',

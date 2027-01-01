@@ -1,4 +1,5 @@
 import { buildKitchenTap } from './tap-mesh';
+import { fittedBasinMesh } from './basin-mesh';
 import { sinkDrawing } from './sink-drawing';
 import { visualTopThickness, sinkOutline } from './sink-tops';
 import { sinkFinish, sinkProduct, type SinkCard } from './sink-products';
@@ -194,6 +195,8 @@ export function buildFurnitureModel(item: PlacedItem, variant: 'cook' | 'prep' |
   }
 
   if (item.kind === 'washbasin') {
+    const installed=fittedBasinMesh(item);
+    if(installed)return installed;
     root.add(rounded(0.14, h * 0.58, 0.14, '#E2E8F0', 0, h * 0.29, 0.02, 0.03, ceramic));
     const basin = oval(lathe([[0.02, 0], [w * 0.38, 0.01], [w * 0.46, 0.05], [w * 0.42, 0.1], [w * 0.3, 0.09], [w * 0.22, 0.04]], '#FFFFFF', 0, h * 0.6, 0.04, ceramic), 1.05, 0.92);
     basin.name = 'basin-bowl';

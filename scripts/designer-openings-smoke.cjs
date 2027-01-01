@@ -27,7 +27,10 @@ module.exports = async function testOpenings(page, shot) {
     await click('designer-banner');
     await click('start-lazienka');
     await click('designer-create-submit');
-    await tap('Pokój');
+    // Both the creation screen and the editor have a "Pokój" action.
+    await el('designer-create-submit').waitFor({ state: 'hidden', timeout: 8500 });
+    await page.getByText('Zakupy', { exact: true }).filter({ visible: true }).first().waitFor({ timeout: 8500 });
+    if (!(await el('opening-window-1').first().isVisible())) await tap('Pokój');
     await focus('opening-window-1', 'room');
     await click('opening-door-0');
     await shot('start');

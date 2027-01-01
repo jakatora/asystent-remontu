@@ -6,7 +6,7 @@ import { restoreModel } from './fixture-products';
 import { validSurface } from './surface-input';
 import { getCatalogItem } from './catalog';
 import { minAxisCm } from './dimension-limits';
-import { isInstallationKind, isWallMountedKind } from './placement';
+import { canAdjustMount, isInstallationKind, isWallMountedKind } from './placement';
 import { isLightingMood, isWallFinish } from './walls';
 import { readWallZones } from './wall-zones';
 import {readSupplyPlans} from './supply-range';
@@ -75,6 +75,7 @@ function parseItem(raw: unknown): PlacedItem | null {
   const snapped = (((Math.round(rotation / 15) * 15) % 360) + 360) % 360;
   const furnitureKind = kind as FurnitureKind;
   const model = restoreModel(item.model);
+  const heightM = Math.max(minAxisCm(furnitureKind,2)/100, asNumber(item.heightM, 0.8));
   const minSize = model ? 0.05 : isInstallationKind(furnitureKind) ? 0.06 : 0.2;
   return {
     id: asString(item.id, `itm_${Math.random().toString(36).slice(2, 10)}`),
@@ -87,8 +88,9 @@ function parseItem(raw: unknown): PlacedItem | null {
     y: asNumber(item.y, 1),
     widthM: Math.max(minSize, asNumber(item.widthM, 0.6)),
     depthM: Math.max(isWallMountedKind(furnitureKind)?minAxisCm(furnitureKind,1)/100:minSize, asNumber(item.depthM, 0.6)),
-    mountM: isWallMountedKind(furnitureKind) && typeof item.mountM==='number' && item.mountM>=0 && item.mountM<=100 ? item.mountM : undefined,
-    heightM: Math.max(minAxisCm(furnitureKind,2)/100, asNumber(item.heightM, 0.8)),
+    mountM: canAdjustMount({kind:furnitureKind, model, heightM}) && typeof item.mountM==='number' &&
+      item.mountM >= 0 && (furnitureKind!=='washbasin'||item.mountM>0) && item.mountM<=100 ? item.mountM : undefined,
+    heightM,
     lightOff:(kind==='ceiling-lamp'||kind==='floor-lamp')&&item.lightOff===true?true:undefined,
     rotationDeg: snapped as PlacedItem['rotationDeg'],
     color: asString(item.color, '#64748B'),

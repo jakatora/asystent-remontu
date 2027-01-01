@@ -56,7 +56,7 @@ import { resolveFloorMaterial } from './finish-catalog';
 import {
   isCeilingKind,
   isInstallationKind,
-  isWallMountedKind,
+  canAdjustMount,
   itemBaseYM,
   itemHiddenByCutaway,
   kitchenCounterVariant,
@@ -161,7 +161,7 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
 
   // Wall meshes are centred on the outline. Move the back of a mounted
   // object to the visible surface so a thin pane is never hidden in the wall.
-  if(isWallMountedKind(kind))root.translateZ(WALL_T/2+0.001);
+  if(canAdjustMount(item))root.translateZ(WALL_T/2+0.001);
   const detailed = buildFurnitureModel(item, kind === 'kitchen-counter' ? kitchenCounterVariant(item, design.items) : null);
   if (detailed) {
     root.add(detailed);
@@ -528,7 +528,7 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
     }
     root.add(shell);
   }
-  if (!isCeilingKind(kind) && kind !== 'rug' && !isWallMountedKind(kind) && !isInstallationKind(kind)) {
+  if (!isCeilingKind(kind) && kind !== 'rug' && !canAdjustMount(item) && !isInstallationKind(kind)) {
     const shadow = new THREE.Mesh(
       new THREE.CircleGeometry(Math.max(w, d) * 0.48, 24),
       new THREE.MeshBasicMaterial({ color: '#0F172A', transparent: true, opacity: 0.18, depthWrite: false })

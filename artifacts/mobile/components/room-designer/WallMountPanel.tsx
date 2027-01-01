@@ -1,4 +1,5 @@
 import React from 'react';
+import { mountSuggestion } from '@/features/room-designer/model-fit';
 import {
   View,
   TouchableOpacity,
@@ -22,7 +23,8 @@ import {
   type MountDraft,
   type MountLayout,
 } from '@/features/room-designer/wall-mount';
-import { isWallMountedKind } from '@/features/room-designer/placement';
+import { canAdjustMount } from '@/features/room-designer/placement';
+import { basinKind } from '@/features/room-designer/basin';
 import { matchingCard } from '@/features/room-designer/store-furniture';
 
 const row = {
@@ -194,7 +196,11 @@ type Props = {
   required?: boolean;
 };
 export function WallMountPanel({ design, item, draft, onChange, replaceId, required }: Props) {
-  if (!isWallMountedKind(item.kind)) return null;
+  const suggestion = React.useMemo(
+    () => draft && mountSuggestion(design, item, draft, replaceId),
+    [design, item, draft, replaceId]
+  );
+  if (!canAdjustMount(item)) return null;
   const choices = mountSegments(design);
   const start = draft ?? initialMount(design, item);
   const current = choices.find((s) => s.id === start.segment) ?? choices[0];
@@ -207,7 +213,7 @@ export function WallMountPanel({ design, item, draft, onChange, replaceId, requi
     <View style={{ gap: 9, paddingVertical: 8 }}>
       <View style={{ ...row, justifyContent: 'space-between' }}>
         <Txt w="bold" style={{ ...title, flexShrink: 1 }}>
-          {required ? (item.model?.name ?? item.name) : 'Montaż na ścianie'}
+          {required ? (item.model?.name ?? item.name) : item.kind === 'washbasin' ? 'Wysokość i położenie' : 'Montaż na ścianie'}
         </Txt>
         {!required && (
           <Button
@@ -256,7 +262,7 @@ export function WallMountPanel({ design, item, draft, onChange, replaceId, requi
           </View>
           <View style={{ flexDirection: 'row', gap: 8 }}>
             {(['left', 'bottom'] as const).map((f) => {
-              const label = f === 'left' ? 'Od lewej (cm)' : 'Od podłogi (cm)';
+              const label = f === 'left' ? 'Od lewej (cm)' : basinKind(item)==='counter' ? 'Blat od podłogi (cm)' : 'Od podłogi (cm)';
               return (
                 <View key={f} style={{ flex: 1, minWidth: 0, gap: 4 }}>
                   <Txt w="medium" style={small}>
@@ -295,7 +301,23 @@ export function WallMountPanel({ design, item, draft, onChange, replaceId, requi
             />
           </View>
           {layout ? (
-            <Elevation layout={layout} h={design.heightM} />
+            <>
+              <Elevation layout={layout} h={design.heightM} />
+              {suggestion && (
+                <View style={{ backgroundColor: Colors.primaryBg, padding: 12, borderRadius: 12, gap: 8 }}>
+                  {suggestion.front && (
+                    <Txt w="semibold" style={{ ...small, color: Colors.text }}>
+                      Za mało miejsca z przodu · {suggestion.front}
+                    </Txt>
+                  )}
+                  <Txt style={small}>
+                    Wolne miejsce {suggestion.draft.left} cm od lewej krawędzi. Wysokość pozostanie bez zmian.
+                  </Txt>
+                  <Button id="mount-suggest" label={'Przenieś · ' + suggestion.wall}
+                    press={() => onChange(suggestion.draft)} />
+                </View>
+              )}
+            </>
           ) : (
             <Txt style={{ ...small, color: '#A61B1B' }}>
               Wpisz dwie odległości w centymetrach. Możesz użyć przecinka.

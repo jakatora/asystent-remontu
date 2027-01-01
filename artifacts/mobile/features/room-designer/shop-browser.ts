@@ -6,6 +6,7 @@ import { kitchenTap, tapTerms } from './tap-products';
 import { sinkProduct, sinkTerms, sinkKey } from './sink-products';
 import { openingProduct, openingTerms } from './opening-products';
 import { FIXTURES } from '@/data/designer-models';
+import { basinTerms } from './basin';
 import { PARTIAL_FIXTURES } from '@/data/designer-partial-models';
 import { FINISH_CATALOG, type FinishProduct } from './finish-catalog';
 import { asShopGood, isWithdrawn, linkedCards, installationCards } from './local-shop';
@@ -166,6 +167,7 @@ function matchCard(entry: Entry, tokens: string[]) {
           finish?.searchKeywords,
           finish?.formatLabel,
           model?.series,
+          basinTerms(model),
           model?.colour,
           lightKeywords(model?.light),
           linkedCards[good.url!]?.ean,

@@ -9,6 +9,15 @@ import {
 } from './room-cost';
 import { openingProduct, openingFit, sizeLabel, sizeCm, swingConflicts, passageConflicts } from './opening-products';
 import { sinkNotes } from './sink-layout';
+import { basinDetails } from './basin';
+
+function basinNotes(design:RoomDesign){
+  return design.items.flatMap(item=>{
+    const info=basinDetails(item);
+    if(!info)return [];
+    return [[item.model?.name,info.title,info.line,info.role!=='standing'&&item.mountM==null?'Przykładowa wysokość montażu':undefined,info.note].filter(Boolean).join(' · ')];
+  });
+}
 import { kitchenNotes } from './kitchen-elevation';
 import { productName } from './supplies';
 import { stores } from './store-finishes';
@@ -146,6 +155,8 @@ export function buildRoomCostSummary(design: RoomDesign): string {
     );
   for (const row of kitchenNotes(design)) lines.push(row.title,row.hint,...row.lines,'');
   if (sinkNotes(design).length) lines.push('Zlewozmywaki', ...sinkNotes(design), '');
+  const basins=basinNotes(design);
+  if (basins.length) lines.push('Umywalki i szafki', ...basins, '');
   lines.push(...mountingNotes(design));
   for (const info of joineryNotes(design)) lines.push(...info,'');
   for (const sheet of savedLayouts(design))
@@ -240,6 +251,7 @@ export function buildRoomCostHtml(design: RoomDesign, imageUri?: string | null):
     <p>Ceny orientacyjne. Sprawdź aktualną cenę w sklepie przed zakupem.</p>
     ${packNotes(cost.lines).map(([label,note])=>'<p class="usage"><strong>'+escapeHtml(label)+'</strong><br>'+escapeHtml(note)+'</p>').join('')}
     ${sinkNotes(design).map(l=>'<h2>Zlewozmywak w zabudowie</h2><p class="usage">'+escapeHtml(l)+'</p>').join('')}
+    ${basinNotes(design).map(l=>'<h2>Umywalka w łazience</h2><p class="usage">'+escapeHtml(l)+'</p>').join('')}
     ${kitchenNotes(design).map(row=>'<h2>Zabudowa kuchenna · '+escapeHtml(row.title)+'</h2><p class="usage">'+escapeHtml(row.hint)+'</p>'+row.lines.map(l=>'<p class="usage">'+escapeHtml(l)+'</p>').join('')).join('')}
     ${printJoinery(design)}
     ${printMounts(design)}

@@ -11,7 +11,6 @@ if (existsSync(out)) {
   for (const line of readFileSync(out, 'utf8').split('\n')) {
     if (!line.startsWith('  {')) continue;
     const fact = JSON.parse(line.trim().replace(/,$/, ''));
-    if (fact.kind === 'washbasin' && fact.heightCm > fact.depthCm) continue;
     add(fact);
   }
   if (!existing.size) throw Error('Previous snapshot unreadable');
@@ -43,7 +42,9 @@ function add(f) {
     )
   )
     return;
-  if (f.kind === 'washbasin' && f.heightCm > f.depthCm) return;
+  if (f.vanity) {
+    if (!verifiedVanity(f) || f.heightCm == null) throw Error('Invalid washstand ' + f.sku);
+  } else if (f.kind === 'washbasin' && f.heightCm > f.depthCm) return;
   if (
     f.heightCm > 500 ||
     (f.value != null && (!Number.isFinite(f.value) || f.value <= 0 || f.value > 100000))
@@ -64,6 +65,25 @@ function add(f) {
   if (existing.get(f.sourceUrl)?.fetchedAt > f.fetchedAt) return;
   if (!f.image) f.image = existing.get(f.sourceUrl)?.image;
   existing.set(f.sourceUrl, f);
+}
+// A set has a different height from a bowl. Never promote sink-only measurements
+// or shipping dimensions to the external size of an assembled cabinet.
+function verifiedVanity(f) {
+  const ref = parseProductLink(f.sourceUrl);
+  const hosts = {
+    castorama: 'media2.castorama.pl', leroymerlin: 'media.adeo.com',
+    bricomarche: 'api.bricomarche.pl', merkurymarket: 'www.merkurymarket.pl',
+  };
+  return ref && ref.url === f.sourceUrl && ref.sku === f.sku && ref.store === f.store &&
+    f.kind === 'washbasin' && ['hanging','standing'].includes(f.vanity) &&
+    /szafk.*umywalk|umywalk.*szafk/i.test(f.name) && !/naroż|lustro/i.test(f.name) &&
+    f.currency === 'PLN' && /^\d{4}-\d\d-\d\d$/.test(f.fetchedAt) &&
+    f.image?.startsWith('https://' + hosts[f.store] + '/') &&
+    (f.store !== 'castorama' || f.image.includes('~' + f.sku + '_')) &&
+    (f.value == null || (Number.isFinite(f.value) && f.value > 0 && f.value <= 100000)) &&
+    f.widthCm >= 25 && f.widthCm <= 250 && f.depthCm >= 15 && f.depthCm <= 100 &&
+    (f.basinDimensions ? f.heightCm === null && f.store === 'leroymerlin' && f.value != null
+      : Number.isFinite(f.heightCm) && f.heightCm >= 30 && f.heightCm <= 120);
 }
 function lightFacts(d, kind, name) {
   if (!['ceiling-lamp', 'floor-lamp'].includes(kind)) return;
@@ -262,7 +282,11 @@ for (const file of readdirSync(dir).filter((f) => /^\d+\.json$/.test(f))) {
 }
 for (const path of other)
   for (const fact of JSON.parse(readFileSync(path, 'utf8'))) {
-    if (fact.kind === 'mirror' && fact.depthCm == null) {
+    if (fact.vanity && fact.heightCm == null) {
+      if (!verifiedVanity(fact)) throw Error('Invalid partial washstand ' + fact.sku);
+      if (!existing.has(fact.sourceUrl) && (partial.get(fact.sourceUrl)?.fetchedAt ?? '') <= fact.fetchedAt)
+        partial.set(fact.sourceUrl, fact);
+    } else if (fact.kind === 'mirror' && fact.depthCm == null) {
       const ref = parseProductLink(fact.sourceUrl);
       const host = {
         leroymerlin: 'media.adeo.com',

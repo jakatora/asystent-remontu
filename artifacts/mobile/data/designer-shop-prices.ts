@@ -1805,6 +1805,8 @@ const batch2: readonly ShopPrice[] = [
   {"store":"bricomarche","sku":"szafka-wiszaca-rubid-60-szara-dsm","sourceUrl":"https://www.bricomarche.pl/szafka-wiszaca-rubid-60-szara-dsm","currency":"PLN","unit":"szt.","value":289,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/szafka-wiszaca-slupek-gaja-c32-1d0s-0nw-dsm-dab-craft-zloty
   {"store":"bricomarche","sku":"szafka-wiszaca-slupek-gaja-c32-1d0s-0nw-dsm-dab-craft-zloty","sourceUrl":"https://www.bricomarche.pl/szafka-wiszaca-slupek-gaja-c32-1d0s-0nw-dsm-dab-craft-zloty","currency":"PLN","unit":"szt.","value":339,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/szafka-z-umywalka-venus-50-cm
+  {"store":"bricomarche","sku":"szafka-z-umywalka-venus-50-cm","sourceUrl":"https://www.bricomarche.pl/szafka-z-umywalka-venus-50-cm","currency":"PLN","unit":"szt.","value":287,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/szafka-wiszaca-venus-a30-dsm-l-p-1d0s-biala
   {"store":"bricomarche","sku":"szafka-wiszaca-venus-a30-dsm-l-p-1d0s-biala","sourceUrl":"https://www.bricomarche.pl/szafka-wiszaca-venus-a30-dsm-l-p-1d0s-biala","currency":"PLN","unit":"szt.","value":157,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/szczypce-do-glazury-200-mm-topex

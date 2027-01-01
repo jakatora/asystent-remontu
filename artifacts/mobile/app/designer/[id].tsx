@@ -37,7 +37,7 @@ import {
 } from '@/features/room-designer/reducer';
 import { catalogForRoom } from '@/features/room-designer/catalog';
 import {WallMountDialog} from '@/components/room-designer/WallMountPanel';
-import { countInstallations, formatInstallationSummary, isInstallationKind, isWallMountedKind } from '@/features/room-designer/placement';
+import { countInstallations, formatInstallationSummary, isInstallationKind, canAdjustMount } from '@/features/room-designer/placement';
 import { findVariantSiblings } from '@/features/room-designer/variants';
 import { isTypingTarget, shortcutFromKeyboardEvent } from '@/features/room-designer/shortcuts';
 import { CAMERA_PRESETS } from '@/features/room-designer/camera';
@@ -584,7 +584,7 @@ export default function DesignerEditorScreen() {
             >
               <Tool label="Gotowe" onPress={() => dispatch({ type: 'selectItem', id: null })} />
               {isSinkBase(selected) && <Tool label={selected.fittedSink?'Edytuj zlew':'Dobierz zlew'} onPress={()=>setSinkRequest({id:selected.id})} />}
-              {isWallMountedKind(selected.kind)&&<Tool label="Montaż" onPress={()=>setMounting(true)} />}
+              {canAdjustMount(selected)&&<Tool label="Montaż" onPress={()=>setMounting(true)} />}
               {stacked.map(other=><Tool key={other.id} label={'Wybierz · '+other.name} onPress={()=>dispatch({type:'selectItem',id:other.id})}/>)}
               {!isInstallationKind(selected.kind) && selected.kind !== 'partition' && (
                 <Tool label={selected.model ? 'Zmień model' : 'Wybierz model'} onPress={() => setPickingModel(true)} />
@@ -676,7 +676,7 @@ export default function DesignerEditorScreen() {
               }
             }}
           />}
-          {selected&&mounting&&isWallMountedKind(selected.kind)&&<WallMountDialog key={selected.id} design={design} item={selected}
+          {selected&&mounting&&canAdjustMount(selected)&&<WallMountDialog key={selected.id} design={design} item={selected}
             close={()=>setMounting(false)} save={mount=>{dispatch({type:'mountItem',id:selected.id,mount});setMounting(false)}}/>}
           {selected && pickingModel && (
             <FixturePicker item={selected} design={design} onClose={() => setPickingModel(false)} dispatch={dispatch} />

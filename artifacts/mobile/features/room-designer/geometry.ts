@@ -1,7 +1,7 @@
 import { getCatalogItem } from './catalog';
 import { wallSegments } from './room-shape';
 import { WALL_IDS } from './walls';
-import { itemBaseYM,isInstallationKind, isWallMountedKind, snapItemToWall, snapsToWall } from './placement';
+import { itemBaseYM,isInstallationKind, isWallMountedKind, snapItemToWall, attachesToWall, canAdjustMount } from './placement';
 import {
   outlineBounds,
   pointInRoom,
@@ -244,7 +244,7 @@ function sameHeight(a:PlacedItem,b:PlacedItem,roomHeight?:number){
   const aa=collisionLayer(a.kind),bb=collisionLayer(b.kind);
   if(aa==='none'||bb==='none')return false;
   if(roomHeight==null)return aa===bb;
-  if(aa==='floor'&&bb==='floor')return true;
+  if(aa==='floor'&&bb==='floor'&&!canAdjustMount(a)&&!canAdjustMount(b))return true;
   const y=itemBaseYM(a,roomHeight),otherY=itemBaseYM(b,roomHeight);
   return y<otherY+b.heightM-1e-5 && otherY<y+a.heightM-1e-5;
 }
@@ -319,7 +319,7 @@ export function findClearanceIssues(design: RoomDesign): ClearanceIssue[] {
 
   for (const item of design.items) {
     if (isNonCollidingKind(item.kind)) continue;
-    if (itemOutOfBounds(design, item) || (isWallMountedKind(item.kind) && itemBaseYM(item,design.heightM)+item.heightM>design.heightM+1e-5)) {
+    if (itemOutOfBounds(design, item) || (canAdjustMount(item) && itemBaseYM(item,design.heightM)+item.heightM>design.heightM+1e-5)) {
       issues.push({ itemId: item.id, reason: 'bounds' });
     }
     if (collisions.has(item.id)) {
@@ -412,7 +412,7 @@ function fitItems(design: RoomDesign, checkFront: boolean, newItem?: PlacedItem)
     // Fit large pieces first, including their working space, before filling gaps.
     displaced.push(...ordered);
   } else for (const original of ordered) {
-    const item = snapsToWall(original.kind) ? snapItemToWall(design, original) : original;
+    const item = attachesToWall(original) ? snapItemToWall(design, original) : original;
     const box = itemAabb(item);
     const layer = collisionLayer(item.kind);
     if (footprintInsideRoom(design, item) && !occupied.some(o => sameHeight(o.item,item,design.heightM) && aabbOverlap(box,o.box,o.layer==='wall'||layer==='wall'?1e-5:0.01)) &&
@@ -428,7 +428,7 @@ function fitItems(design: RoomDesign, checkFront: boolean, newItem?: PlacedItem)
     const clearance = getCatalogItem(item.kind).clearanceFrontM;
     const { width, depth } = itemFootprint(item);
     const others = occupied.filter(o => sameHeight(o.item,item,design.heightM));
-    const attached = snapsToWall(item.kind);
+    const attached = attachesToWall(item);
     let best: PlacedItem | undefined;
     let score = Infinity;
     // Include exact edges and the previous axes as well as a bounded grid for large rooms.

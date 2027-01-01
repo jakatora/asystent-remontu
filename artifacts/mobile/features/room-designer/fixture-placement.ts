@@ -11,7 +11,7 @@ import {
   clearanceOutOfBounds,
   frontClearanceBox,
 } from './geometry';
-import { itemBaseYM, isWallMountedKind } from './placement';
+import { itemBaseYM, isWallMountedKind, canAdjustMount, snapItemToWall, wallForRotation } from './placement';
 import { mountLayout, type MountDraft } from './wall-mount';
 import { wallSegments } from './room-shape';
 
@@ -59,6 +59,7 @@ export function wantsWall(item: Pick<PlacedItem, 'kind'>) {
     isWallMountedKind(item.kind) ||
     [
       'bathtub',
+      'washbasin',
       'shower',
       'kitchen-counter',
       'fridge',
@@ -211,13 +212,18 @@ export function placePurchasedModel(
     return plan && !plan.error ? plan.placed : undefined;
   }
   if (wall) return wallPlacement(design, item, wall);
+  if (item.kind === 'washbasin' && canAdjustMount(item)) {
+    const attached=snapItemToWall(design,item,wallForRotation(item.rotationDeg));
+    if (fitsAtPosition(design,attached)) return attached;
+    return wallPlacement(design,item,'auto');
+  }
   const old = design.items.find((x) => x.id === item.id);
   if (
     old &&
     old.widthM === item.widthM &&
     old.depthM === item.depthM &&
     old.heightM === item.heightM &&
-    (!isWallMountedKind(item.kind) || fitsAtPosition(design, item))
+    ((!isWallMountedKind(item.kind) && item.kind !== 'washbasin') || fitsAtPosition(design, item))
   )
     return item;
   const room = { ...design, items: design.items.filter((x) => x.id !== item.id) };

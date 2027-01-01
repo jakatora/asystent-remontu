@@ -1,4 +1,5 @@
 import { pointInPolygon, roomOutline, roomShapeOf, wallSegments } from './room-shape';
+import { basinAdjustable, basinBase } from './basin';
 import type { FurnitureKind, InstallationCounts, PlacedItem, RoomDesign, WallId } from '@/types/room-designer';
 
 export const WALL_MOUNTED_KINDS: readonly FurnitureKind[] = [
@@ -33,6 +34,14 @@ export function isWallMountedKind(kind: FurnitureKind): boolean {
   return (WALL_MOUNTED_KINDS as readonly string[]).includes(kind);
 }
 
+export function canAdjustMount(item: Pick<PlacedItem, 'kind'|'heightM'|'model'|'mountM'>) {
+  return isWallMountedKind(item.kind) || basinAdjustable(item);
+}
+
+export function attachesToWall(item: PlacedItem) {
+  return snapsToWall(item.kind) || basinAdjustable(item);
+}
+
 export function isInstallationKind(kind: FurnitureKind): boolean {
   return (INSTALLATION_KINDS as readonly string[]).includes(kind);
 }
@@ -58,6 +67,7 @@ export function mountCenterM(kind: FurnitureKind, roomHeightM: number, itemHeigh
 
 export function itemBaseYM(item: PlacedItem, roomHeightM: number): number {
   if (isCeilingKind(item.kind)) return roomHeightM;
+  if (item.kind === 'washbasin') return basinBase(item);
   if (isWallMountedKind(item.kind) && item.mountM!=null && Number.isFinite(item.mountM) && item.mountM>=0) return item.mountM;
   if (snapsToWall(item.kind) || item.kind === 'wall-tv') {
     return Math.max(0.04, mountCenterM(item.kind, roomHeightM, item.heightM) - item.heightM / 2);

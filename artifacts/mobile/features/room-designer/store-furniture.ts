@@ -1,4 +1,5 @@
 import { FIXTURES } from '@/data/designer-models';
+import { basinTerms } from './basin';
 import { PARTIAL_FIXTURES } from '@/data/designer-partial-models';
 import type { FixtureCard, PartialFixtureCard } from './fixture-products';
 import { getCatalogItem } from './catalog';
@@ -17,6 +18,7 @@ export type Candidate = {
   facts?: ProductFacts;
 };
 export function fixtureLabel(card: PartialFixtureCard) {
+  if(card.vanity)return card.vanity==='standing'?'Zestaw stojący':'Zestaw wiszący';
   if(card.light?.form==='flush')return 'Plafon';
   if(card.light?.form==='pendant')return 'Lampa wisząca';
   if (card.cabinet === 'upper') return 'Szafka górna';
@@ -58,7 +60,7 @@ const index = cards.map((card) => {
         : '';
   return {
     card,
-    tokens: productTerms([card.name, label, variants, card.colour, card.series, card.sku,lightKeywords(card.light)].join(' ')),
+    tokens: productTerms([card.name, label, variants, basinTerms(card), card.colour, card.series, card.sku,lightKeywords(card.light)].join(' ')),
   };
 });
 export function sizeLimits(fields: readonly string[]) {
@@ -135,6 +137,11 @@ const hints: [RegExp, FurnitureKind][] = [
 ];
 export function suggestKind(name: string) {
   const words = searchTerms(name).join(' ');
+  if (words.includes('szafka') && words.includes('umywalka')) {
+    if (/\bz\s+(?:\w+\s+){0,2}(?:umywalk[aą]|szafk[aą])(?=$|[\s,-])/iu.test(name)) return 'washbasin';
+    if (/\b(bez|pod|do)\s+umywalk/iu.test(name))
+      return /wisz[aą]c/iu.test(name) ? 'wall-cabinet' : undefined;
+  }
   return hints.find(([expression]) => expression.test(words))?.[1];
 }
 export function candidateForGood(good: RoomGood): Candidate | undefined {

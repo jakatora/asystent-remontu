@@ -96,7 +96,7 @@ export function StoreFurniture({ design, query, onChoose, onQuery }: BrowseProps
     design.roomType === 'kuchnia'
       ? ['Szafka dolna', 'Szafka górna', 'Słupek', 'Zlewozmywak', 'Stół']
       : design.roomType === 'lazienka'
-        ? ['Kabina', 'Wanna', 'Umywalka', 'Lustro', 'Grzejnik']
+        ? ['Kabina', 'Wanna', 'Szafka z umywalką', 'Umywalka', 'Lustro', 'Grzejnik']
         : design.roomType === 'sypialnia'
           ? ['Łóżko', 'Szafa', 'Szafka nocna']
           : ['Sofa', 'Fotel', 'Stolik', 'Szafa', 'Biurko'];
@@ -270,8 +270,10 @@ export function StoreFurniture({ design, query, onChoose, onQuery }: BrowseProps
               {stores[card.store]} · {formatPlDate(card.fetchedAt)}
             </Txt>
             <Txt style={small}>
-              {[card.widthCm, card.depthCm, card.heightCm].map(cm).join(' × ')}
-              {card.maxHeightCm ? '–' + cm(card.maxHeightCm) : ''} cm
+              {card.basinDimensions
+                ? 'Misa ' + [card.widthCm, card.depthCm].map(cm).join(' × ') + ' cm · sprawdź zestaw'
+                : [card.widthCm, card.depthCm, card.heightCm].map(cm).join(' × ') +
+                  (card.maxHeightCm ? '–' + cm(card.maxHeightCm) : '') + ' cm'}
               {card.minHeight && !card.maxHeightCm ? ' · wys. min.' : ''}
             </Txt>
             {!!lightLabel(card.light)&&<Txt style={small}>{lightLabel(card.light)}</Txt>}

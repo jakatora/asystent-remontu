@@ -11,6 +11,11 @@ export type FixtureCard = {
   name: string;
   kind: FurnitureKind;
   colour?: string;
+  vanity?: 'standing' | 'hanging';
+  basinDimensions?: true;
+  front?: string;
+  tapIncluded?: boolean;
+  kitUnit?: true;
   mirrorShape?: 'round'|'oval';
   light?: {
     form:'floor'|'flush'|'pendant'|'ceiling';
@@ -53,7 +58,7 @@ export function restoreModel(raw: unknown): FixtureModel | undefined {
   if (typeof name !== 'string' || name.trim().length === 0 || typeof url !== 'string') return;
   const ref = parseProductLink(url);
   if (!ref) return;
-  const table = (raw as Partial<FixtureModel>).table;
+  const { table, basinType } = raw as Partial<FixtureModel>;
   const validTable =
     table &&
     table.closedCm < table.openCm &&
@@ -61,6 +66,7 @@ export function restoreModel(raw: unknown): FixtureModel | undefined {
       (n) => typeof n === 'number' && Number.isFinite(n) && n >= 5 && n <= 600
     );
   return {
+    basinType: basinType && ['counter','bowl','hanging','standing'].includes(basinType) ? basinType : undefined,
     table: validTable
       ? { closedCm: table.closedCm, openCm: table.openCm, depthCm: table.depthCm, heightCm: table.heightCm }
       : undefined,

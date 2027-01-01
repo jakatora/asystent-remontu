@@ -138,6 +138,7 @@ export function sectionFor(path: string, finish?: FinishProduct, model?: Partial
     }
   }
   if (model) {
+    if (model.vanity) return ['bath','Szafki z umywalką'];
     if (model.cabinet)
       return [
         'kitchen',

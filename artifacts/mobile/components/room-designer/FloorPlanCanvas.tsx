@@ -4,7 +4,7 @@ import {wallItemsBlockingOpenings} from '@/features/room-designer/openings-audit
 import React, { useMemo, useRef, useState } from 'react';
 import { PanResponder, View } from 'react-native';
 import { openingProduct, productTone, passageConflicts, swingConflicts, swingPlan } from '@/features/room-designer/opening-products';
-import Svg, { Circle, G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, Ellipse, G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
 import {
   collidingIds,
   findClearanceIssues,
@@ -325,6 +325,12 @@ export function FloorPlanCanvas({
                   opacity={0.92}
                 />
               )}
+              {item.kind==='washbasin'&&item.model&&!stack.length&&(
+                <G transform={'rotate('+(-item.rotationDeg)+' '+cx+' '+cy+')'}>
+                  <Ellipse cx={cx} cy={cy} rx={item.widthM*scale*.38} ry={item.depthM*scale*.34} fill="#E0F2FE" stroke="#64748B" strokeWidth={0.9} />
+                  <Circle cx={cx} cy={cy} r={Math.max(1,Math.min(2,item.widthM*scale*.05))} fill="#475569" />
+                </G>
+              )}
               {onTop && drawW >= 13 && drawH >= 13 && (
                 <G>
                   <Circle
@@ -347,7 +353,7 @@ export function FloorPlanCanvas({
                   </SvgText>
                 </G>
               )}
-              {!item.fittedSink && !stack.length &&
+              {!item.fittedSink && !stack.length && !(item.kind==='washbasin'&&item.model) &&
                 !install &&
                 !wallMounted &&
                 item.kind !== 'ceiling-lamp' &&

@@ -26,7 +26,7 @@ import {
   isInstallationKind,
   nextKitchenCounterVariant,
   snapItemToWall,
-  snapsToWall,
+  attachesToWall,
   wallForRotation,
 } from './placement';
 import { canRedo, canUndo, createHistory, pushHistory, redoHistory, undoHistory, type HistoryState } from './history';
@@ -212,7 +212,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       if (!item) return state;
       const snapped = snapItemPosition(design, item, action.x, action.y);
       const moved = { ...item, x: snapped.x, y: snapped.y };
-      const placed = snapsToWall(item.kind) ? snapItemToWall(design, moved) : moved;
+      const placed = attachesToWall(item) ? snapItemToWall(design, moved) : moved;
       const items = design.items.map((entry) => (entry.id === action.id ? placed : entry));
       return commit(state, touch(design, { items }), action.recordHistory !== false);
     }
@@ -224,7 +224,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       const rotated: PlacedItem = { ...item, rotationDeg };
       const snapped = snapItemPosition(design, rotated, rotated.x, rotated.y);
       const next = { ...rotated, x: snapped.x, y: snapped.y };
-      const placed = snapsToWall(item.kind) ? snapItemToWall(design, next, wallForRotation(next.rotationDeg)) : next;
+      const placed = attachesToWall(item) ? snapItemToWall(design, next, wallForRotation(next.rotationDeg)) : next;
       const items = design.items.map((entry) => (entry.id === action.id ? placed : entry));
       return commit(state, touch(design, { items }));
     }
@@ -291,12 +291,16 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
         const colour=changeModel&&card?.kind===current.kind?swatch(card.colour):undefined;
         const accent=changeModel&&card?.kind===current.kind?swatch(card.caseColour):undefined;
         const named=card?.kind===current.kind?fixtureLabel(card):getCatalogItem(current.kind).namePl;
-        const base={...current, fittedSink:changeModel?undefined:current.fittedSink, kitchenRow:changeModel?undefined:current.kitchenRow,widthM,depthM,heightM,model,name:named,color:colour??current.color,materials:changeModel&&card?.cabinet?{body:colour,accent}:current.materials};
+        const base={...current, fittedSink:changeModel?undefined:current.fittedSink, kitchenRow:changeModel?undefined:current.kitchenRow,
+          mountM: current.kind==='washbasin'&&(changeModel || model.basinType!==current.model?.basinType)?undefined:current.mountM,
+          widthM,depthM,heightM,model,name:named,color:colour??current.color,
+          materials:changeModel&&(card?.cabinet||card?.vanity)?{body:colour,accent}:current.materials};
         const placed=placePurchasedModel(design,base,action.wall,replaceId,action.mount);
         if(!placed)return state;
         next=placed;
       } else {
         next={...next,name:getCatalogItem(current.kind).namePl};
+        if(current.kind==='washbasin')next={...next,mountM:undefined,heightM:getCatalogItem(current.kind).heightM};
       }
       // Only replace an existing object after the solver confirms the new one fits.
       // One history entry restores the whole room, including manual prices and shopping quantities.
@@ -316,7 +320,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       const resized: PlacedItem = { ...item, widthM, depthM };
       const snapped = snapItemPosition(design, resized, resized.x, resized.y);
       const moved = { ...resized, x: snapped.x, y: snapped.y };
-      const placed = snapsToWall(item.kind) ? snapItemToWall(design, moved) : moved;
+      const placed = attachesToWall(item) ? snapItemToWall(design, moved) : moved;
       const items = design.items.map((entry) => (entry.id === action.id ? placed : entry));
       return commit(state, touch(design, { items }));
     }
@@ -486,7 +490,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       const next = nudgeItem(item, action.dx, action.dy);
       const snapped = snapItemPosition(design, item, next.x, next.y);
       const moved = { ...item, x: snapped.x, y: snapped.y };
-      const placed = snapsToWall(item.kind) ? snapItemToWall(design, moved) : moved;
+      const placed = attachesToWall(item) ? snapItemToWall(design, moved) : moved;
       const items = design.items.map((entry) => (entry.id === action.id ? placed : entry));
       return commit(state, touch(design, { items }));
     }

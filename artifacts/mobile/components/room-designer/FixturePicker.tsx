@@ -7,7 +7,7 @@ import {
   furnitureMatches,
   identifiedFixture,
   restoreModel,
-  type FixtureCard,
+  type PartialFixtureCard,
 } from '@/features/room-designer/fixture-products';
 import { looksLikeLink, parseProductLink } from '@/features/room-designer/product-link';
 import { linkedHit, asShopGood, observedPrice, isWithdrawn } from '@/features/room-designer/local-shop';
@@ -28,13 +28,14 @@ import {
 } from '@/features/room-designer/product-facts';
 import { canReplace, wantsWall, type FurnitureWall } from '@/features/room-designer/fixture-placement';
 import { pairDimensions, pairOptions } from '@/features/room-designer/pair-dimensions';
-import { completeCard, sizeHint, type Candidate } from '@/features/room-designer/store-furniture';
+import { completeCard, matchingCard, sizeHint, type Candidate } from '@/features/room-designer/store-furniture';
+import { basinDetails } from '@/features/room-designer/basin';
 import { WALL_IDS, WALL_LABELS_PL } from '@/features/room-designer/walls';
 import { Action, Picture, ShopSearch, endpoint } from './ShopSearch';
 import { ModelFitPreview } from './ModelFitPreview';
 import { lightLabel } from '@/features/room-designer/lamp-data';
 import {WallMountPanel} from './WallMountPanel';
-import {isWallMountedKind} from '@/features/room-designer/placement';
+import {canAdjustMount} from '@/features/room-designer/placement';
 import {mountLayout,type MountDraft} from '@/features/room-designer/wall-mount';
 import { checkFit, dimensionFields } from '@/features/room-designer/model-fit';
 
@@ -58,7 +59,7 @@ const input = {
   borderColor: Colors.border,
 };
 const pl = (n: number) => String(Math.round(n * 100) / 100).replace('.', ',');
-function modelFor(card: FixtureCard): FixtureModel {
+function modelFor(card: PartialFixtureCard): FixtureModel {
   return {
     name: card.name,
     url: card.sourceUrl,
@@ -73,8 +74,10 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
   const [query, setQuery] = useState('');
   const [store, setStore] = useState<Store>();
   const [selection, select] = useState<FixtureModel | undefined>(draft?.model);
-  const cardInfo = selection && identifiedFixture(item.kind, selection.url);
-  const heightChoice = cardInfo?.minHeight ? cardInfo : undefined;
+  const cardInfo = selection && matchingCard(selection.url);
+  const manualBasin = item.kind === 'washbasin' && !cardInfo;
+  const vanity = !!cardInfo?.vanity || (manualBasin && (selection?.basinType === 'standing' || selection?.basinType === 'hanging'));
+  const heightChoice = cardInfo?.minHeight && completeCard(cardInfo) ? cardInfo : undefined;
   const [mount,setMount]=useState<MountDraft>();
   const [wall, setWall] = useState<FurnitureWall | undefined>(draft && wantsWall(item) ? 'auto' : undefined);
   const [replaceId, setReplaceId] = useState<string>();
@@ -95,13 +98,18 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
     item.kind === 'dining-table' || item.kind === 'coffee-table'
       ? (selection?.table ?? cardInfo?.table)
       : undefined;
-  const fit = React.useMemo(
-    () => checkFit(design, item, fields, wall, replaceId, table,mount),
-    [design, item, fields, wall, replaceId, table,mount]
-  );
   const [mw,md,mh]=dimensionFields(item.kind,fields);
-  const mountedItem=isWallMountedKind(item.kind)&&mw&&md&&mh?
-    {...(fit.state==='placed'?fit.placed:item),widthM:mw/100,depthM:md/100,heightM:mh/100,model:selection}:undefined;
+  const previewItem=React.useMemo(()=>({...item,model:selection,
+    mountM:item.kind==='washbasin'&&(selection?.url!==item.model?.url || selection?.basinType!==item.model?.basinType)?undefined:item.mountM,
+  }),[item,selection]);
+  const fit = React.useMemo(
+    () => checkFit(design, previewItem, fields, wall, replaceId, table,mount),
+    [design, previewItem, fields, wall, replaceId, table,mount]
+  );
+  const sized = mw&&md&&mh ? (fit.state==='placed'?fit.placed:
+    {...previewItem,widthM:mw/100,depthM:md/100,heightM:mh/100}) : undefined;
+  const mountedItem=sized&&canAdjustMount(sized)?sized:undefined;
+  const basin=sized&&basinDetails(sized);
   const [checked, setChecked] = useState<ProductFacts>();
   const [applied, setApplied] = useState<ProductFacts>();
   const [notice, setNotice] = useState('');
@@ -195,8 +203,10 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
   function choose(model: FixtureModel, facts?: ProductFacts) {
     setMount(undefined);
     const found = identifiedFixture(item.kind, model.url);
+    const partial = matchingCard(model.url);
     const saved = item.model?.url === model.url;
-    const source = saved ? item.model! : found ? modelFor(found) : model;
+    const source = saved ? item.model! : found ? modelFor(found)
+      : partial?.kind === item.kind && partial.vanity ? modelFor(partial) : model;
     const list = alreadyOnList(design, source.url);
     const price = saved
       ? (design.priceOverrides?.[item.id] ?? source.price)
@@ -206,8 +216,10 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
     const dims =
       !saved && found
         ? [found.widthCm, found.depthCm, found.heightCm]
-        : [item.widthM * 100, item.depthM * 100, item.heightM * 100];
-    setFields([...dims.map(pl), price == null ? '' : pl(price)]);
+        : !saved&&partial?.basinDimensions&&item.kind==='washbasin'
+          ? [partial.widthCm,partial.depthCm,null]
+          : [item.widthM * 100, item.depthM * 100, item.heightM * 100];
+    setFields([...dims.map(n=>n==null?'':pl(n)), price == null ? '' : pl(price)]);
     setChecked(facts);
     setApplied(undefined);
     edited.current.clear();
@@ -265,11 +277,13 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
     const [width, depth, height] = dimensionFields(item.kind,fields);
     const price = fields[3].trim() ? parseDecimal(fields[3], 0, 99999999) : undefined;
     if (!width || !depth || !height) {
+      if (vanity && !height && !fields[2]?.trim()) return setError('Wpisz wysokość zestawu z umywalką.');
       if (item.kind === 'mirror') return setError('Wpisz szerokość i wysokość od 5 cm oraz głębokość od 0,1 cm.');
       if (item.kind === 'rug') return setError('Wpisz szerokość i głębokość od 5 cm oraz grubość od 0,1 cm.');
       if (item.kind === 'ceiling-lamp') return setError('Szerokość i głębokość od 5 cm, wysokość od 1 cm. Maksymalnie 2000 cm.');
       return setError('Wymiary muszą mieć od 5 do 2000 cm.');
     }
+    if (manualBasin && !selection.basinType) return setError('Wybierz rodzaj umywalki, aby ustawić ją na planie.');
     if (height > design.heightM * 100 + 1e-6) return setError('Model jest wyższy od pomieszczenia.');
     if (fields[3].trim() && (price == null || !/^\d+(?:[,.]\d{1,2})?$/.test(fields[3].trim())))
       return setError('Sprawdź cenę za sztukę.');
@@ -322,7 +336,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
         >
           <View style={{ ...row, padding: 14, borderBottomWidth: 1, borderColor: Colors.border }}>
             <Txt w="semibold" style={{ flex: 1, fontSize: 17, color: Colors.text }}>
-              {item.name} · {selection ? 'Wymiary' : 'Wybierz model'}
+              {vanity ? 'Wymiary zestawu' : item.name + ' · ' + (selection ? 'Wymiary' : 'Wybierz model')}
             </Txt>
             <Action label="Zamknij" press={onClose} />
           </View>
@@ -345,7 +359,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                     </Txt>
                   </View>
                 </View>
-                <Txt style={small}>
+                {(!cardInfo?.basinDimensions || !!notice) && <Txt style={small}>
                   {notice ||
                     (fit.state === 'input'
                       ? 'Sprawdź kartę produktu i uzupełnij trzy wymiary w centymetrach.'
@@ -354,7 +368,28 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                         : draft
                           ? 'Sprawdź wpisane wymiary i typ mebla przed ustawieniem na planie.'
                           : 'Poniżej są wymiary z planu. Porównaj je z kartą produktu.')}
-                </Txt>
+                </Txt>}
+                {manualBasin && (
+                  <View style={{gap:7}} testID="basin-choices">
+                    <Txt w="semibold" style={{...small,color:Colors.text}}>Co zawiera produkt?</Txt>
+                    <View style={{...row,flexWrap:'wrap'}}>
+                      {([['counter','Misa nablatowa'],['bowl','Sama umywalka'],['hanging','Z szafką wiszącą'],['standing','Z szafką stojącą']] as const).map(([role,label]) =>
+                        <Action key={role} id={'basin-choose-'+role} active={selection.basinType===role}
+                          label={label} press={()=>{
+                            select({...selection,basinType:role});
+                            setMount(undefined);
+                            setError('');
+                          }} />
+                      )}
+                    </View>
+                    {!selection.basinType && <Txt style={small}>Wybierz rodzaj produktu, żeby dopasować podgląd.</Txt>}
+                  </View>
+                )}
+                {cardInfo?.basinDimensions && item.kind==='washbasin' && (
+                  <Txt testID="basin-partial" w="semibold" style={small}>
+                    Sklep podaje wymiary misy. Sprawdź szerokość i głębokość całego zestawu i wpisz jego wysokość bez opakowania.
+                  </Txt>
+                )}
                 {!!lightLabel(cardInfo?.light) && <Txt testID="light-specifications" w="semibold" style={small}>{lightLabel(cardInfo?.light)}</Txt>}
                 {item.kind==='mirror' && <Txt style={small}>Podaj głębokość całego lustra z ramą i półką. Dla tafli o grubości 4 mm wpisz 0,4 cm. Sprawdź też odstęp od ściany po zamocowaniu.</Txt>}
                 {item.kind==='ceiling-lamp' && <View style={{backgroundColor:Colors.surfaceAlt,borderRadius:12,padding:10,gap:5}}>
@@ -512,7 +547,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                       ))}
                     </View>
                   )}
-                  {['Szer. (cm)', 'Gł. (cm)', item.kind === 'rug' ? 'Grub. (cm)' : 'Wys. (cm)', 'Cena za sztukę (zł)'].map((label, i) => (
+                  {['Szer. (cm)', 'Gł. (cm)', item.kind === 'rug' ? 'Grub. (cm)' : 'Wys. (cm)', vanity?'Cena zestawu (zł)':'Cena za sztukę (zł)'].map((label, i) => (
                     <View key={label} style={{ flexGrow: 1, flexBasis: i === 3 ? '100%' : 74, gap: 4 }}>
                       <Txt style={small}>{label}</Txt>
                       <TextInput
@@ -576,6 +611,14 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                         {'\n'}Po zatwierdzeniu ten element zniknie z planu i kosztorysu. Zmianę można cofnąć.
                       </Txt>
                     )}
+                  </View>
+                )}
+                {basin&&(
+                  <View testID="basin-summary" style={{gap:5,padding:12,borderRadius:12,backgroundColor:Colors.primaryBg}}>
+                    <Txt w="semibold" style={{...small,color:Colors.text}}>{basin.title}</Txt>
+                    {!mount&&<Txt w="semibold" style={{...small,color:Colors.primaryDark}}>{basin.line}</Txt>}
+                    {mountedItem&&!mount&&<Txt style={small}>{mountedItem.mountM==null?'Wysokość montażu jest przykładowa. ':''}Zmień ją w „Ustaw dokładnie”.</Txt>}
+                    <Txt style={small}>{basin.note}</Txt>
                   </View>
                 )}
                 {mountedItem&&<WallMountPanel design={design} item={mountedItem} draft={mount} replaceId={replaceId} onChange={v=>{setMount(v);setError('')}}/>}
@@ -773,7 +816,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                 </Txt>
               )}
               <Action
-                active
+                active={fit.state === 'placed' && (!manualBasin || !!selection.basinType)}
                 label={replacement ? 'Zastąp na planie' : 'Zastosuj na planie'}
                 id="fixture-apply"
                 press={confirm}

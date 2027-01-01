@@ -1,5 +1,5 @@
 import type { PlacedItem, RoomDesign, WallId } from '@/types/room-designer';
-import { isWallMountedKind, itemBaseYM, rotationForWall, wallForRotation, isCeilingKind } from './placement';
+import { canAdjustMount, itemBaseYM, rotationForWall, wallForRotation, isCeilingKind } from './placement';
 import { clampOpening, footprintInsideRoom, itemAabb, collisionLayer } from './geometry';
 import { mainSegment, wallSegments } from './room-shape';
 import { WALL_LABELS_PL } from './walls';
@@ -84,7 +84,9 @@ const overLabels: Partial<Record<PlacedItem['kind'], string>> = {
 };
 export function mountAnchors(d: RoomDesign, item: PlacedItem, replaceId?: string) {
   return d.items.flatMap((other) => {
-    const label = overLabels[other.kind];
+    const label = item.kind === 'washbasin'
+      ? other.kind === 'mirror' ? 'Pod lustrem' : undefined
+      : overLabels[other.kind];
     if (!label || other.id === replaceId || other.id === item.id) return [];
     const s = mountSegments(d)
       .filter((s) => s.wall === wallForRotation(other.rotationDeg))
@@ -106,7 +108,7 @@ export function atWall(wall: Segment, item: PlacedItem, start: number, base: num
   const sign = flip(wall.wall) ? -1 : 1;
   return {
     ...item,
-    mountM: isWallMountedKind(item.kind) ? base : undefined,
+    mountM: canAdjustMount(item) ? base : undefined,
     rotationDeg: rotationForWall(wall.wall),
     x: wall.x1 + (horizontal(wall) ? center * sign : wall.wall === 'west' ? inset : -inset),
     y: wall.y1 + (!horizontal(wall) ? center * sign : wall.wall === 'north' ? inset : -inset),
@@ -114,7 +116,7 @@ export function atWall(wall: Segment, item: PlacedItem, start: number, base: num
 }
 export function mountLayout(d: RoomDesign, item: PlacedItem, draft: MountDraft, replaceId?: string) {
   const wall = mountSegments(d).find((s) => s.id === draft.segment);
-  if (!wall || !isWallMountedKind(item.kind)) return;
+  if (!wall || !canAdjustMount(item)) return;
   const left = parseDecimal(draft.left, 0, 10000);
   const bottom = parseDecimal(draft.bottom, 0, 10000);
   if (
@@ -180,7 +182,9 @@ export function mountLayout(d: RoomDesign, item: PlacedItem, draft: MountDraft, 
   }
   const conflict = other.find((p) => p.conflict);
   const error =
-    end > wall.length + EPS
+    item.kind === 'washbasin' && base <= 0
+      ? 'Podaj wysokość dolnej krawędzi nad podłogą.'
+      : end > wall.length + EPS
       ? 'Element wychodzi poza ścianę o ' + cmText(end - wall.length) + ' cm.'
       : top > d.heightM + EPS
         ? 'Element wystaje nad sufit o ' + cmText(top - d.heightM) + ' cm.'
@@ -194,7 +198,7 @@ export function mountLayout(d: RoomDesign, item: PlacedItem, draft: MountDraft, 
 export type MountLayout = NonNullable<ReturnType<typeof mountLayout>>;
 export function mountLines(d: RoomDesign) {
   return d.items
-    .filter((i) => isWallMountedKind(i.kind))
+    .filter((i) => canAdjustMount(i))
     .flatMap((i) => {
       const plan = mountLayout(d, i, initialMount(d, i));
       if (!plan) return [];

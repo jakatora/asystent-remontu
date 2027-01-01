@@ -54,7 +54,7 @@ export function asShopGood(hit: Hit, tool = false): RoomGood {
     ...good,
     name: product?.namePl ?? model!.name,
     image: product?.image ?? model?.image ?? good.image,
-    unit: product ? saleUnit(product) : 'szt.',
+    unit: product ? saleUnit(product) : model?.kitUnit ? 'kpl.' : 'szt.',
     packM2: product && saleUnit(product) === 'opak.' ? product.packageM2 : undefined,
     price: product?.packagePricePLN ?? model?.value,
     store: good.store + (date ? ' · ' + date : ''),

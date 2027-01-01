@@ -8,6 +8,7 @@ import { storeLabel } from './store-finishes';
 import { computeRoomAreas } from './geometry';
 import { saleUnit, resolveFloorMaterial } from './finish-catalog';
 import { getFixturePrice, tierPrice } from './fixture-prices';
+import { basinCard, basinDetails } from './basin';
 import { estimateSupplies, type SupplyLine } from './supplies';
 import { finishAreas, quantityOnSurfaces, usageLabel } from './surface-measure';
 import { isInstallationKind } from './placement';
@@ -193,6 +194,8 @@ function itemCostLine(item: PlacedItem, design: RoomDesign, overrides: Readonly<
   const edited = overrides[item.id] != null || (!item.model && overrides[`kind:${item.kind}`] != null);
   const owned = design.ownedItemIds?.includes(item.id) === true;
   const name = item.model?.name ?? item.name;
+  const basin = basinDetails(item);
+  const kit = basinCard(item)?.kitUnit;
   const missing = !owned && fixtureMissing(item, design);
   const manual = edited || !!(item.model && item.model.price != null && !item.model.fetchedAt);
   return {
@@ -203,8 +206,8 @@ function itemCostLine(item: PlacedItem, design: RoomDesign, overrides: Readonly<
     image: item.model?.image,
     missing,
     quantity: 1,
-    unit: 'szt.',
-    priceUnit: 'zł/szt.',
+    unit: kit ? 'kpl.' : 'szt.',
+    priceUnit: kit ? 'zł/kpl.' : 'zł/szt.',
     unitPricePLN: unit,
     owned,
     totalPLN: owned ? 0 : unit,
@@ -212,7 +215,7 @@ function itemCostLine(item: PlacedItem, design: RoomDesign, overrides: Readonly<
       tiered.priceKind === 'orientacyjna' ? 'orientacyjna' : ref.priceKind,
     editableKey: item.id,
     note: owned ? 'Mam już' : item.model
-      ? [storeLabel(item.model.url), manual ? 'Twoja cena' : item.model.fetchedAt ? formatPlDate(item.model.fetchedAt) : '', missing ? 'Brak ceny' : ''].filter(Boolean).join(' · ')
+      ? [storeLabel(item.model.url), manual ? 'Twoja cena' : item.model.fetchedAt ? formatPlDate(item.model.fetchedAt) : '', missing ? 'Brak ceny' : '',basin?.line,basin?.note].filter(Boolean).join(' · ')
       : edited ? 'Cena poprawiona przez użytkownika' : tiered.note,
   };
 }

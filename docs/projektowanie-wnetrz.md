@@ -24,11 +24,11 @@ Zestawienie działów z 2027-01-01, po odjęciu powtórzeń w obrębie sklepu or
 
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
-| Castorama | 961 | 935 | 961 | 349 |
-| Leroy Merlin | 1 737 | 1 706 | 1 726 | 2 001 |
-| Merkury Market | 3 074 | 3 052 | 3 073 | 159 |
-| Bricomarché | 2 890 | 1 240 | 2 696 | 0 |
-| Łącznie | 8 662 | 6 933 | 8 456 | 2 509 |
+| Castorama | 979 | 951 | 979 | 349 |
+| Leroy Merlin | 1 776 | 1 745 | 1 765 | 2 001 |
+| Merkury Market | 3 180 | 3 159 | 3 179 | 159 |
+| Bricomarché | 2 890 | 1 242 | 2 699 | 0 |
+| Łącznie | 8 825 | 7 097 | 8 622 | 2 509 |
 
 W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 2 160 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
@@ -124,6 +124,14 @@ Blat na rysunku jest poglądowy. Koszt blatu, jego wycięcia, montażu i dostawy
 4. Jeżeli bateria jest w zestawie, wybierz **Zostaw tylko zestaw**. Możesz też zacząć od **Dobierz do zlewu** w produktach lub zakupach. Zapis przenosi jedną sztukę z listy na plan i zachowuje własną cenę. Zmiana szafki w edytorze pozostawia zamontowany zestaw w poprzedniej szafce.
 
 Przykład z 2027-01-01. Do powyższego zestawu za 1 466,99 zł dodano [baterię GoodHome Gevuina](https://www.castorama.pl/bateria-zlewozmywakowa-goodhome-gevuina-ruchoma-wylewka-czarna/3663602482017_CAPL.prd) za 308 zł. Razem to 1 774,99 zł przed doliczeniem blatu, usług i dostawy. Po ponownym otwarciu edytora zobaczysz wartość zlewu i baterii 1 007,99 zł. Szafki są już na planie i pozostają w kosztorysie pokoju.
+
+## Umywalki i szafki
+
+1. Otwórz **Meble → Modele ze sklepów → Szafka z umywalką** w łazience. Wpisz nazwę, numer albo „szafka wisząca z umywalką”. Wybierz **Ustaw w pokoju**. Możesz dodać nowy element lub zastąpić umywalkę z gotowego układu.
+2. Sprawdź wymiary całego produktu i cenę. Jeśli sklep podaje wymiary misy, sprawdź szerokość i głębokość zestawu z szafką i wpisz brakującą wysokość. Przy produkcie spoza katalogu modeli wybierz rodzaj umywalki lub szafki.
+3. Dla zestawu wiszącego wybierz **Ustaw dokładnie**. Podaj odległość od lewej krawędzi ściany, patrząc na nią od środka, i wysokość dolnej krawędzi nad podłogą. Dla misy nablatowej podajesz wysokość blatu. Początkowa górna krawędź na 85 cm to przykład do zmiany. Sprawdź instrukcję wybranego modelu oraz położenie odpływu i przyłączy.
+4. Jeśli brakuje miejsca, projektant szuka wolnego ustawienia na tej samej lub innej ścianie. **Przenieś** zmienia położenie na podglądzie z zachowaniem wysokości. Zapisz wybór przyciskiem **Zastąp na planie** lub **Zastosuj na planie**. Do korekty służy **Montaż**.
+5. Otwórz **Zakupy** i sprawdź wymiary montażu w wydruku. Szafka i umywalka sprzedawane w jednym zestawie tworzą jedną pozycję. Przy samej misie nablatowej widoczny w 3D blat jest poglądowy. Dobierz go osobno. Sprawdź też, czy oferta obejmuje baterię i syfon.
 
 ## Montaż na ścianach
 
@@ -229,13 +237,14 @@ Każdy rekord dotyczy karty jednego sklepu. Różne sklepy mogą oferować ten s
 | --- | ---: | ---: | ---: |
 | Wykończenia po połączeniu danych według karty | 3 351 | 3 141 | 3 339 |
 | Płytki z częściowymi danymi kartonu | 30 | 27 | 30 |
-| Wyposażenie z trzema wymiarami, 22 typy | 1 367 | 1 336 | 1 367 |
-| Wyposażenie wymagające uzupełnienia wymiarów | 285 | 258 | 285 |
+| Wyposażenie z trzema wymiarami, 22 typy | 1 517 | 1 481 | 1 517 |
+| Wyposażenie wymagające uzupełnienia wymiarów | 313 | 286 | 313 |
+| W tym szafki z umywalką z obu grup wyposażenia | 179 | 173 | 179 |
 | Zlewozmywaki | 264 | 254 | 264 |
 | Baterie kuchenne | 198 | 70 | 198 |
 | Drzwi wewnętrzne | 416 | 401 | 416 |
 | Okna, w tym 84 ze znanym minimalnym otworem | 116 | 116 | 116 |
-| Lokalne karty Bricomarché ze 154 kategorii | 2 791 | 1 239 | 2 580 |
+| Lokalne karty Bricomarché ze 154 kategorii | 2 791 | 1 240 | 2 581 |
 | Karty Castoramy powiązane z Bricomarché po kodzie produktu | 121 | 121 | 121 |
 
 Zestawy częściowo się pokrywają. Dodatkowe karty pochodzą z publicznych kategorii Bricomarché, między innymi [pędzli i wałków](https://www.bricomarche.pl/farby-i-lakiery/akcesoria-do-malowania/pedzle-i-walki) i [klejów do płytek](https://www.bricomarche.pl/plytki-i-gresy/kleje-do-plytek). Przechowywane są nazwa, adres produktu i kategorii, opcjonalny adres zdjęcia w `data/designer-links.json` oraz oddzielnie cena, sklep, jednostka, źródło i data w `data/designer-shop-prices.ts`. Wyszukanie działa też przy awarii usługi. Do indeksu v2 trafiły także dodatkowe karty z aplikacji. Cena z karty może się różnić od ceny w wybranym sklepie.
@@ -246,7 +255,7 @@ Dla 121 produktów z kodem EAN w obu sklepach aplikacja ma szczegółowe karty z
 
 Import lokalnych kart Brico uruchom poleceniem `node scripts/designer-brico-cards.mjs obserwacje.json zdjecia.json`. Pierwszy plik zawiera tablicę obserwacji z polami `name`, `sourceUrl`, `category`, opcjonalnie `image`, `ean` oraz `value`, `unit` i `fetchedAt` dla cen w PLN. Drugi plik przypisuje adresy produktów do sprawdzonych adresów obrazów. Import zachowuje wcześniejsze karty i odrzuca sprzeczne ceny z tego samego dnia. Odrębny plik `data/designer-compared.ts` zawiera karty z drugiej sieci oraz wyłączenia. Testy kontrolują zgodność identyfikatorów i różnice w groszach.
 
-Pełne wymiary ma 1 136 modeli Merkury Market, 105 Leroy Merlin, 81 Castoramy i 45 Bricomarché. Wśród nich jest 616 elementów zabudowy kuchennej, w tym 277 szafek dolnych, 261 górnych i 78 słupków. Częściowe wymiary ma 246 kart Merkury Market, 29 Bricomarché, 9 Leroy Merlin i jedna Castoramy. Wszystkie 1 652 pozycje mają odnośnik do zdjęcia. Brakujących parametrów nie przypisujemy automatycznie na podstawie tytułu ani wymiarów paczki. Karty z niejednoznacznymi wymiarami i rozpoznane narożne szafki GR/DRL pominięto przy tworzeniu gotowych brył.
+Pełne wymiary ma 1 242 modeli Merkury Market, 116 Leroy Merlin, 99 Castoramy i 60 Bricomarché. Wśród nich jest 616 elementów zabudowy kuchennej, w tym 277 szafek dolnych, 261 górnych i 78 słupków. Częściowe wymiary ma 246 kart Merkury Market, 37 Leroy Merlin, 29 Bricomarché i jedna Castoramy. Każda z 1 830 pozycji ma odnośnik do zdjęcia. Brakujących parametrów nie przypisujemy automatycznie na podstawie tytułu ani wymiarów paczki. Karty z niejednoznacznymi wymiarami i rozpoznane narożne szafki GR/DRL pominięto przy tworzeniu gotowych brył.
 
 Wśród 199 luster 41 ma trzy wymiary. Dla pozostałych 158 sprawdź brakujące dane przed dodaniem na plan. Osobno dostępne są m.in. 24 szafki lustrzane i 28 modeli WC z trzema wymiarami. W przypadku płaskich luster bez ramy i półki za głębokość przyjmujemy grubość lustra podaną przez sklep. Sama grubość tafli nie opisuje obrysu zabudowy ani uchwytów.
 
@@ -325,6 +334,8 @@ Kandydat v6 z 2027-01-01 dodaje do v5 po 9 kart Bricomarché i Castoramy. Lokaln
 
 Kandydat v7 z 2027-01-01 zawiera 2 402 707 kart. Do v6 doszły 272 karty Bricomarché i 23 adresy zdjęć Castoramy. Ponowne porównanie 8 662 pozycji z aplikacji nie wykazało różnic. W porównaniu z produkcją v3 pozostaje 306 nowych kart, 39 adresów zdjęć i 5 aliasów. Serwer nadal używa v3.
 
+Indeksy testowe v8 i v9 z 2027-01-01 zachowują 2 402 707 kart. W v8 doszło 20 adresów zdjęć szafek z umywalką, w v9 zdjęcie Venus. Porównanie 8 825 kart aplikacji z v9 nie wykazało różnic. Względem serwera v3 to 306 dodatkowych kart, 60 nowych adresów zdjęć i 5 aliasów. Ceny i wymiary pochodzą z danych aplikacji.
+
 Spisy [Castoramy](https://www.castorama.pl/static/sitemap_products2.xml) i [Bricomarché](https://www.bricomarche.pl/sitemap/sitemap.xml) ponownie zwróciły odpowiednio HTTP 503 i 403. Z publicznych kategorii Bricomarché zweryfikowano 311 kart kuchennych i akcesoriów, z czego 279 było nowych w wykazie odnośników. Oprócz baterii są tam m.in. okapy i blaty do dodania do zakupów. Część pozycji istniała wcześniej w innych zestawach. Pełne pokrycie wymaga udostępnienia pozostałych spisów lub danych partnerskich.
 
 ### Kategorie i oprawy oświetleniowe
@@ -395,6 +406,22 @@ node scripts/designer-taps.mjs baterie.json sprawdzone-zdjecia.json
 
 Pierwszy plik zawiera pełną tablicę `TapCard`, drugi mapuje potwierdzone adresy kart na adresy zdjęć. Import sprawdza sklep, SKU, pola liczbowe i adresy zdjęć. Wysokość całkowita i zasięg są niezależne, podane w milimetrach. Testy porównują też adresy, jednostki i ceny z ofertami w dziale kuchennym.
 
+### Zestawy łazienkowe
+
+Dane z 2027-01-01 obejmują 72 zestawy stojące i 107 wiszących. Wszystkie 179 adresów zdjęć zwróciło obraz podczas weryfikacji. W tej grupie jest 31 ofert z jednostką „kpl.” oraz 105 ofert z potwierdzonym brakiem baterii.
+
+| Sklep i przykładowa karta | Zestawy | Pełne wymiary | Z ceną |
+| --- | ---: | ---: | ---: |
+| [Merkury Market · Bel 60](https://www.merkurymarket.pl/produkt/szafka-z-umywalka-bel-60-cm-dab-zloty,236349.html) | 107 | 107 | 107 |
+| [Leroy Merlin · Udine](https://www.leroymerlin.pl/produkty/szafka-z-umywalka-udine-w-kolorze-kaszmir-70108154.html) | 39 | 11 | 39 |
+| [Castorama · Cersanit Canta](https://www.castorama.pl/szafka-z-umywalka-cersanit-canta-80-cm-biala/5901771099758_CAPL.prd) | 18 | 18 | 16 |
+| [Bricomarché · Iga 60](https://www.bricomarche.pl/zestaw-szafka-z-umywalka-iga-60-cm-biala) | 15 | 15 | 11 |
+| Łącznie | 179 | 151 | 173 |
+
+Polecenie `node scripts/designer-merkury.mjs karty-umywalek 109 index.sqlite --vanities` wybiera zestawy bez luster i słupków. Zweryfikuj skład, typ, obrys i jednostkę oferty. Z 109 kart Merkury Market włączono 107. Boston 231601 zastępuje wcześniejszy model zwykłej szafki. Przekaż sprawdzone rekordy z adresami źródeł i zdjęć przez `node scripts/designer-models.mjs katalog-wykończeń zestawy.json`.
+
+W 28 kartach Leroy Merlin pola szerokości i głębokości dotyczą misy. Znacznik `basinDimensions` wymusza wprowadzenie wysokości zestawu. W [Venus 50](https://www.bricomarche.pl/szafka-z-umywalka-venus-50-cm) szerokość misy i szafki się różnią. Karta ma zdjęcie i cenę, ale wymaga ręcznego ustalenia wymiarów. Nie wliczono jej do 179 modeli.
+
 ### Wyposażenie łazienki
 
 `node scripts/designer-furniture.mjs index.sqlite mirror-cards 126 --bathroom` pobiera karty z Merkury Market. Zapis z 2027-01-01 zawiera 126 luster, 24 szafki lustrzane i 40 kompaktów. Sprawdź, czy podano wymiary całego produktu. Odrzuć przeliczniki centymetrowe dla zamówień na wymiar, np. 155289, a także wymiary samego opakowania.
@@ -455,6 +482,7 @@ Ustawienie `QA_FURNITURE=1` dla testu przeglądarkowego włącza scenariusz kuch
 - Scenariusz `QA_TAPS=1` sprawdza cztery sklepy, wysokość, zasięg, zmianę szafki, zestaw ze zlewem, zapis, koszyk, podgląd 2D i 3D oraz wydruk.
 - Scenariusz `QA_SINK=1` sprawdza wybór szafek pod zlew, głębokość blatu, podparcie ociekacza, zmianę sklepu, obie drogi wyboru modelu, ponowne otwarcie projektu i wydruk. Z `QA_SINK_SINGLE=1` sprawdza też brak podparcia obok pojedynczej szafki.
 - Scenariusz `QA_ROW=1` sprawdza zastąpienie przykładowej zabudowy, zmianę długości, zamianę za szerokiej szafki, przestawienie elementów, kolizję z oknem, widok 3D, ponowną edycję, wydruk, dodanie szafki Bricomarché bez ceny oraz zachowanie własnej ceny po ponownym zapisie.
+- Scenariusz `QA_BASIN=1` sprawdza ofertę każdego sklepu, brak wysokości, misę na blacie, szafkę wiszącą i stojącą, kolizję z wanną, przeniesienie przy ograniczonym dostępie do WC, edycję, zapis, ponowne otwarcie i wydruk kosztorysu.
 - Scenariusz `QA_MOUNT=1` sprawdza zamianę kolejności wymiarów, wykrycie okna i sufitu, wyrównanie nad umywalką, podgląd 3D, zmianę wysokości po wstawieniu, kosztorys po ponownym otwarciu, wydruk i cienki dywan.
 - Scenariusz `QA_LAMPS=1` sprawdza parametry plafonu, odległość od podłogi, wieczorny podgląd, stan przełącznika po odczycie pokoju i cenę na liście zakupów.
 - Scenariusz `QA_OPENINGS=1` w `scripts/designer-smoke.cjs` sprawdza wybór z czterech sieci, filtry, zbyt mały otwór, kolizję mebli, zmianę kierunku, zapis, wymianę drzwi i usunięcie okna, zakupy oraz wydruk.
