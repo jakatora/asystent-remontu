@@ -51,6 +51,7 @@ import { GoodsCard } from '@/components/room-designer/ShopSearch';
 import { FixturePicker } from '@/components/room-designer/FixturePicker';
 import { fixtureMissing } from '@/features/room-designer/fixture-products';
 import { WallZonePanel } from '@/components/room-designer/WallZonePanel';
+import { TileCutPlanner } from '@/components/room-designer/TileCutPlanner';
 import { FinishCatalogPanel } from '@/components/room-designer/FinishCatalogPanel';
 import { RoomCostBreakdown, RoomCostSummary } from '@/components/room-designer/RoomCostPanel';
 import { shoppingRepo } from '@/db/repositories/shopping.repo';
@@ -1225,6 +1226,7 @@ export default function DesignerEditorScreen() {
                 {!extras && finishTarget==='wall' && (
                   <WallZonePanel key={accentWall} design={design} wall={accentWall} dispatch={dispatch}/>
                 )}
+                {!extras && <TileCutPlanner design={design} target={finishTarget} wall={accentWall} dispatch={dispatch}/>}
                 <FinishCatalogPanel
                   design={design}
                   onSample={(materialId,replaceId)=>dispatch({ type:'toggleSample',target:finishTarget,materialId,replaceId })}

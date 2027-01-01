@@ -1,43 +1,31 @@
 import * as THREE from 'three';
 import { cameraForPreset, wallsHiddenForCamera } from './camera';
 import { createFloorTexture, createWallTexture, floorRoughness } from './textures';
-import { layoutTiles, orientedTileSize } from './tile-layout';
+import { GROUT, layoutTiles, orientedTileSize } from './tile-layout';
 import { wallFaces } from './wall-zones';
-import { mainSegment, type WallSegment } from './room-shape';
+import { mainSegment, outlineBounds, type WallSegment } from './room-shape';
 import { buildFurnitureModel } from './furniture-models';
 import { openingStart, pointInPolygon, roomOutline, roomShapeOf, wallSegments } from './room-shape';
 import type { FinishProduct } from './finish-catalog';
 import type { TileDirection } from '@/types/room-designer';
 
-function floorMatClearMap(floor: THREE.Mesh): void {
+function floorMatClearMap(floor: THREE.Mesh, grout: string): void {
   const material = floor.material;
     if (material instanceof THREE.MeshStandardMaterial) {
     material.map = null;
-    material.color.set('#5C4638');
+    material.color.set(grout);
     material.needsUpdate = true;
   }
 }
 
 function addFloorTiles(group: THREE.Group, design: RoomDesign, product: FinishProduct, map: THREE.Texture): void {
   const size = orientedTileSize(product, design.floorTileDirection);
-  const grout = 0.006;
-  for (const tile of layoutTiles(design.lengthM, design.widthM, size.w, size.h, design.floorTileOffset)) {
-    if (roomShapeOf(design) !== 'rect') {
-      const outline = roomOutline(design);
-      const cx = tile.x + tile.w / 2;
-      const cy = tile.y + tile.h / 2;
-      let inside = false;
-      for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
-        const yi = outline[i].y;
-        const yj = outline[j].y;
-        if (yi > cy !== yj > cy && cx < ((outline[j].x - outline[i].x) * (cy - yi)) / (yj - yi) + outline[i].x) inside = !inside;
-      }
-      if (!inside) continue;
-    }
+  const grout = design.floorTileGrid?.jointMm ? 0 : 0.002;
+  for (const tile of layoutTiles(design.lengthM, design.widthM, size.w, size.h, design.floorTileOffset,design.floorTileGrid)) {
     const plank = box(
-      Math.max(0.02, tile.w - grout),
+      Math.max(0.0001, tile.w - grout),
       0.008,
-      Math.max(0.02, tile.h - grout),
+      Math.max(0.0001, tile.h - grout),
       '#FFFFFF',
       tile.x + tile.w / 2,
       0.012,
@@ -522,10 +510,17 @@ function wallGroup(design:RoomDesign,segment:WallSegment,name:string){
   for(const face of wallFaces(design,segment)){
     const {width,height,product,finish,color}=face;
     const visual=product?{...product,...orientedVisual(product,design.wallTileDirection),
-      offset:design.wallTileOffset,surfaceWM:width,surfaceHM:height}:undefined;
+      offset:design.wallTileOffset,grid:finish==='tiles'?design.wallTileGrid:undefined,surfaceWM:width,surfaceHM:height}:undefined;
     const material=mat('#FFFFFF',{roughness:product?.surface==='polysk'?.12:finish==='tiles'?.35:finish==='slats'?.55:.82});
     material.map=createWallTexture(finish,color,visual);
     const mesh=new THREE.Mesh(new THREE.BoxGeometry(width,height,WALL_T),material);
+    // Both sides use increasing plan coordinates. BoxGeometry mirrors its
+    // back face, moving staggered cuts away from south/west openings.
+    if (finish==='tiles' && product) {
+      const positions=mesh.geometry.getAttribute('position');
+      const uv=mesh.geometry.getAttribute('uv');
+      for (let i=0;i<positions.count;i++) uv.setX(i,positions.getX(i)/width+0.5);
+    }
     mesh.name=face.outside?'zone-paint':'zone-main';
     mesh.position.set(face.cx,face.cy,face.cz);
     if (!face.across) mesh.rotation.y=-Math.PI/2;
@@ -647,9 +642,11 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
 
   const floorProduct = resolveFloorMaterial(design);
   const floorVisual = floorProduct
-    ? { ...floorProduct, ...orientedVisual(floorProduct, design.floorTileDirection), offset: design.floorTileOffset }
+    ? { ...floorProduct, ...orientedVisual(floorProduct, design.floorTileDirection), offset: design.floorTileOffset, grid: design.floorFinish==='tiles'?design.floorTileGrid:undefined }
     : undefined;
-  const floorMap = createFloorTexture(design.floorFinish, design.floorColor, design.lengthM, design.widthM, floorVisual);
+  const bounds = outlineBounds(roomOutline(design));
+  const mapWidth=bounds.maxX-bounds.minX, mapHeight=bounds.maxY-bounds.minY;
+  const floorMap = createFloorTexture(design.floorFinish, design.floorColor, mapWidth, mapHeight, floorVisual);
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(design.lengthM, design.widthM),
     (() => {
@@ -671,7 +668,7 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
     const shaped = new THREE.Mesh(new THREE.ShapeGeometry(shape), floor.material);
     // ShapeGeometry UVs are given in metres, unlike PlaneGeometry's normalised UVs.
     const uv = shaped.geometry.getAttribute('uv');
-    for(let i=0;i<uv.count;i++) uv.setXY(i,uv.getX(i)/design.lengthM,1+uv.getY(i)/design.widthM);
+    for(let i=0;i<uv.count;i++) uv.setXY(i,(uv.getX(i)-bounds.minX)/mapWidth,1+(uv.getY(i)+bounds.minY)/mapHeight);
     floor.geometry.dispose();
     shaped.rotation.x = -Math.PI / 2;
     shaped.name = 'floor';
@@ -682,7 +679,7 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
   if (floorProduct && floorProduct.tileWM > 0 && floorProduct.tileHM > 0 && floorProduct.floorFinish === 'tiles' &&
     roomShapeOf(design)==='rect' && design.lengthM*design.widthM/(floorProduct.tileWM*floorProduct.tileHM)<1200) {
     addFloorTiles(group, design, floorProduct, floorMap);
-    floorMatClearMap(floor);
+    floorMatClearMap(floor,design.floorTileGrid?.jointMm ? GROUT[design.floorTileGrid.grout].color : '#5C4638');
   }
 
   const surround = new THREE.Mesh(

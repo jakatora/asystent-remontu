@@ -25,12 +25,12 @@ Zestawienie działów z 2027-01-01, po odjęciu powtórzeń w obrębie sklepu or
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
 | Castorama | 767 | 745 | 767 | 349 |
-| Leroy Merlin | 800 | 786 | 789 | 2 710 |
+| Leroy Merlin | 1 421 | 1 407 | 1 410 | 2 089 |
 | Merkury Market | 1 815 | 1 799 | 1 814 | 159 |
 | Bricomarché | 2 596 | 1 188 | 2 403 | 0 |
-| Łącznie | 5 978 | 4 518 | 5 773 | 3 218 |
+| Łącznie | 6 599 | 5 139 | 6 394 | 2 597 |
 
-W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. 2 869 z nich mają adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
+W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 2 248 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
 - Dotknij miniatury z podpisem **Zdjęcie**, aby zobaczyć większy obraz i nazwę produktu bez zmiany projektu. Wybór materiału jest osobną czynnością. Podczas pobierania widać wskaźnik, a przy braku zdjęcia wzór poglądowy lub ikonę.
 - **Na podłogę** lub **Na wszystkie ściany** stosuje wybrany materiał do obmiaru. Żeby zmienić pojedynczą ścianę, najpierw zaznacz jej kierunek w **Ściany**. Przycisk na karcie pokaże nazwę tej ściany. Materiały oznaczone do suchych pomieszczeń nie mają tych akcji w łazience.
@@ -44,6 +44,23 @@ W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomie
 3. Przełączaj próbki i **Przed zmianą**, obracaj pokój lub wybierz **Z góry**. Dla ścian możesz zobaczyć rysunek od frontu z zakresem płytek i otworami. Przy nieregularnym obrysie rysunek pokazuje najdłuższy odcinek. Kolor i wzór w 3D są poglądowe. Dotknij zdjęcia wybranej karty, by obejrzeć fotografię ze sklepu.
 4. Koszt samego materiału uwzględnia wszystkie jego zastosowania w pokoju, a opis przy zdjęciu wskazuje zapotrzebowanie dla wybranej powierzchni. Różnice kwot odnoszą się do kosztorysu całego pokoju, z uwzględnieniem wspólnych paczek, materiałów pomocniczych oraz ręcznych cen. Transport i robocizna są pominięte. Porównanie jest dostępne, gdy każda próbka ma cenę i dodatni obmiar, a ewentualne inne pozycje bez ceny są identyczne we wszystkich wariantach.
 5. Dopiero **Zastosuj** przenosi wybraną opcję na plan i do zakupów. Wspólny koszt z transportem sprawdź w **Zakupach z pokoi**.
+
+## Układ i docinki płytek
+
+W **Materiały** wybierz płytkę na podłogę albo ścianę. Otwórz **Układ i docinki płytek** nad nazwą wybranego produktu. Porównaj start od krawędzi i od środka, obróć format prostokątny o 90° lub przesuń kolejne rzędy o ½ albo ⅓. Wybierz szerokość fugi od 0 do 12 mm i jeden z czterech kolorów. Przy 0 mm obmiar pomija szerokość spoiny. Na wizualizacji granice pozostają widoczne.
+
+- Zielone pola to całe płytki. Pomarańczowe są prostokątnymi docinkami. Stuknij wymiar pod rysunkiem, aby podświetlić pasujące pola. Fiolet oznacza kształty przy otworach i narożnikach, które należy sprawdzić w pomieszczeniu.
+- Dla docinek prostokątnych poniżej 5 cm aplikacja pokazuje ostrzeżenie. Jeśli zmiana początku układu zwiększa minimalną szerokość bez dodatkowych nietypowych pól, pokazuje też wynik porównania. Na odcinku 242 cm przy płytce 60 cm bez fugi alternatywą dla paska 2 cm są dwa skrajne pasy po 31 cm.
+- Plan uwzględnia wnęki, narożniki, strefy, okna i drzwi. Odcinki ścian mają własne rysunki. Liczby dotyczą wszystkich odcinków wybranej strony. Ustawienia podłogi są oddzielne. Ściany z płytkami mają wspólną fugę, kierunek, przesunięcie i sposób centrowania.
+- **Zastosuj układ** zapisuje zmiany jako jeden krok historii. Zamknięcie krzyżykiem odrzuca podgląd. W **Zakupy → Eksportuj kosztorys** pojawia się schemat z wymiarami i liczbą pól.
+
+Wymiary są nominalne. Nie uwzględniają luzu obwodowego, szerokości cięcia, krzywizn ani ponownego użycia odpadów. Liczby pól nie przeliczamy na kartony. Liczbę kartonów wyznacza metraż netto z zapasem. Dla siatki przekraczającej limit 6 000 pól obliczeniowych pozostaje obmiar bez szczegółowego rysunku.
+
+### Kolor i zużycie fugi
+
+Przy szerokości od 1 do 12 mm ustaw głębokość spoiny dla podłogi i osobno dla ścian. Początkowe 7,5 mm to przykład z [karty technicznej Atlas, strona 6](https://www.atlas.com.pl/wp-content/uploads/2026/08/atlas_fuga_ceramiczna_plik_karta-techniczna.pdf#page=6). Głębokość trzeba dopasować do projektu. Obliczenie szacunkowe uwzględnia pole netto, oba wymiary płytki, szerokość i głębokość spoiny oraz gęstość 1 650 kg/m³. Gdy nie określono szerokości, pozostaje wcześniejszy szacunek 0,4 kg/m² i przykładowa fuga popielata.
+
+Wybrane kolory odpowiadają kartom Castoramy dla opakowań 2 kg. Warianty to [biała 001](https://www.castorama.pl/fuga-ceramiczna-atlas-001-biala-2-kg/5905400572254_CAPL.prd), [jasnobeżowa 019](https://www.castorama.pl/fuga-ceramiczna-atlas-019-jasnobezowy-2-kg/5905400572308_CAPL.prd), [szara 035](https://www.castorama.pl/fuga-ceramiczna-atlas-035-szary-2-kg/5905400572452_CAPL.prd) i [grafitowa 037](https://www.castorama.pl/fuga-ceramiczna-atlas-037-grafitowy-2-kg/5905400572506_CAPL.prd). Zużycie tego samego koloru sumujemy przed zaokrągleniem. Różne kolory tworzą osobne pozycje w kosztorysie i zakupach. Odcienie na ekranie są orientacyjne.
 
 ## Płytki na części ściany
 
@@ -117,7 +134,7 @@ Każdy rekord dotyczy karty jednego sklepu. Różne sklepy mogą oferować ten s
 
 | Zestaw | Pozycje | Z ceną | Z adresem zdjęcia |
 | --- | ---: | ---: | ---: |
-| Wykończenia po połączeniu danych według karty | 2 623 | 2 461 | 2 611 |
+| Wykończenia po połączeniu danych według karty | 3 244 | 3 082 | 3 232 |
 | Wyposażenie z trzema wymiarami, 20 typów | 668 | 651 | 668 |
 | Wyposażenie wymagające uzupełnienia wymiarów | 116 | 116 | 116 |
 | Lokalne karty Bricomarché ze 143 kategorii | 2 512 | 1 187 | 2 319 |
@@ -137,7 +154,9 @@ Wśród wykończeń jest 106 farb, 391 produktów podłogowych poza kategorią p
 
 Na karcie [Gres Stoneline Outdoor Light Grey 30/60](https://www.merkurymarket.pl/produkt/gres-stoneline-outdoor-light-grey-3060,219528.html) sklep używał zastępczej grafiki. W aplikacji taki produkt ma podgląd wzoru. Przy imporcie ceny i parametrów bez nowego zdjęcia generatory zachowują poprzedni adres dla tej samej karty.
 
-Wśród wykończeń 1 987 kart płytek przeszło kontrolę przeznaczenia, wymiarów i pokrycia paczki. Spośród nich 1 852 mają cenę i 1 986 ma odnośnik do zdjęcia. Dla 13 kart cenę paczki obliczono ze stawki za m². Przykładowe wyszukiwanie „czarna płytka” dla łazienki zwraca 109 gotowych wykończeń podłogi i 87 ściany. Niektóre pasują do obu powierzchni. Osobne listy obejmują 260 materiałów i 284 narzędzia z bazy aplikacji. Indeks nie stanowi gwarancji kompletności, dostępności ani najniższej ceny. Brak ceny oznacza sumę częściową. Kosztorys pojedynczego wnętrza pomija transport. Wybrane stawki uwzględnia wspólna lista zakupów.
+Wśród wykończeń sprawdzono przeznaczenie, wymiary i pokrycie paczki dla 2 608 kart płytek. Cenę ma 2 473 z nich, a odnośnik do zdjęcia 2 607. Dla 13 kart cenę paczki obliczono ze stawki za m². Przykładowe wyszukiwanie „czarna płytka” dla łazienki zwraca 115 gotowych wykończeń podłogi i 90 ściany. Niektóre pasują do obu powierzchni. Osobne listy obejmują 260 materiałów i 284 narzędzia z bazy aplikacji. Indeks nie stanowi gwarancji kompletności, dostępności ani najniższej ceny. Brak ceny oznacza sumę częściową. Kosztorys pojedynczego wnętrza pomija transport. Wybrane stawki uwzględnia wspólna lista zakupów.
+
+2027-01-01 uzupełniono 621 dalszych kart Leroy Merlin. Każda zawiera cenę kartonu, metraż, wymiary i sprawdzony adres zdjęcia. W 481 przypadkach sklep pominął liczbę sztuk, jak przy [Halcon Barnaby White](https://www.leroymerlin.pl/produkty/gres-szkliwiony-hiszpanski-halcon-barnaby-white-lappato-60x120-gat-i-79347809.html). Przy 86 kartach brakuje potwierdzenia do pomieszczeń mokrych. Te pozycje nie są podpowiadane do łazienki. W ostatnim zestawie pominięto osiem niespójnych wycen i jedną kartę bez ceny.
 
 2027-01-01 dodano specyfikacje 404 płytek z Castoramy i 613 z Leroy Merlin. Numery produktów pochodzą z indeksów, a parametry z publicznych kart, np. [Rava GoodHome](https://www.castorama.pl/gres-rava-goodhome-30-x-30-cm-grafit-1-35-m2/5063022581426_CAPL.prd) i [Alchemia Khaki](https://www.leroymerlin.pl/produkty/glazura-alchemia-khaki-struktura-29-8x89-8-paradyz-82806641.html). Sprawdzono adresy zdjęć wszystkich 1 017 pozycji. Część nowo rozpoznanych kart miała już wpis w aplikacji. Wśród nowych obserwacji 517 nie miało wystarczającego potwierdzenia do pomieszczeń mokrych, a 5 miało wyraźne ograniczenie. Te pozycje pomijamy w gotowych propozycjach do łazienki. Weryfikacja obejmuje odczyt publicznych danych, również ze zbuforowanych stron. Filtr wyklucza 21 dalszych kart ze statusem wycofania w Castoramie, także po wklejeniu adresu z innym opisem tego samego kodu.
 
@@ -175,6 +194,8 @@ Użyj nowych nazw plików dla pakietu i wyniku. Polecenie merge tworzy oddzieln�
 
 Dla nowych obserwacji Castoramy i Leroy Merlin przekaż plik JSON jako kolejny argument `designer-finishes.mjs`. Pola `shop, sku, url, name, image, date` identyfikują kartę i dzień odczytu. Pola `w, h, count, pack, use, area, room, wet` opisują szerokość i długość w cm, liczbę płytek, metraż paczki i deklaracje sklepu. `priceM` i `pricePack` dotyczą tej samej oferty w PLN. Flaga `requireWetProof: true` wymusza sprawdzenie przeznaczenia do łazienki i pomija sprzeczne ceny. Przy braku potwierdzenia pozostaw pole puste. Nie ustalaj danych na podstawie samego adresu.
 
+Jeżeli w karcie Leroy Merlin widnieje metraż paczki i obie zgodne ceny, ale liczba sztuk nie jest podana, przekaż `count: null`, `cartonAreaOnly: true` i `requireWetProof: true`. Odchylenie metrażu od pełnej wielokrotności pola płytki nie może przekraczać 0,5% ani 0,01 m². Wynik kontroli nie uzupełnia liczby sztuk w ofercie. Brak danych o zastosowaniu w łazience wyklucza taką sugestię.
+
 Używaj nowych katalogów obserwacji poza repozytorium. Skrypty pomijają już odczytane karty. Ostatni argument liczbowy ogranicza liczbę odczytów płytek lub pozycji na rodzaj wyposażenia. Import kart Merkury Market wymaga dostępu do publicznych stron sklepu. Po odmowie dostępu nie kontynuuj odczytów.
 
 ```powershell
@@ -210,6 +231,7 @@ Ustawienie `QA_FURNITURE=1` dla testu przeglądarkowego włącza scenariusz kuch
 - W okresie przejściowym, gdy forma słowa zmieniła się od utworzenia indeksu, klient pyta o obie pisownie, łączy wyniki po numerze wiersza i przesuwa kursor za ostatnią wyświetloną kartę. W ten sposób zapytanie „panele winylowe” nadal znajduje odmianę zapisaną w starszym indeksie.
 - Wspólny backend PrzetargAI używa tego samego modułu zapytań w `backend/src/services/remont-designer.cjs` i odczytu danych w `remont-product-facts.cjs`. Zapytanie `?store=merkurymarket&facts=151995` działa wyłącznie dla SKU pochodzącego z indeksu. Serwer ustala adres samodzielnie. Przy przebudowie całego modułu `remont-pricing.cjs` zachowaj jedną rejestrację trasy.
 - W `artifacts/mobile` uruchom `pnpm run typecheck` i `pnpm test`. Osobne testy API i skrypt `designer-verify.mjs` sprawdzają wyszukiwanie, stronicowanie i brak danych.
+- Scenariusz `QA_CUTS=1` w `scripts/designer-smoke.cjs` sprawdza ofertę 79347809, anulowanie, obrót, fugę, podświetlanie docinek, okno, pas płytek, wydruk, odtworzenie i ostrzeżenie po zmianie wymiaru pokoju.
 - Scenariusz `QA_SECTIONS=1` sprawdza działy, EAN, sortowanie, ilość z walidacją i podsumowaniem, pracę po utracie sieci, zmianę sklepu dla dwóch sztuk i powtórne wczytanie projektu.
 - Scenariusz `QA_BROWSE=1` dla `scripts/designer-smoke.cjs` sprawdza działy, filtr cen, cztery sklepy online, nawigację, utratę połączenia i ponowienie zapytania. Następnie stosuje Calacata Gold z Bricomarché, wyszukuje czarną płytkę bez sieci, zamienia wannę na kabinę GoodHome Beloya i po ponownym otwarciu sprawdza cenę modelu w wyposażeniu. Opcja `QA_ZONES=1` obejmuje odjęcie części okna od pasa płytek, wycenę farby, wydruk i przywrócenie po zapisie.
 - Test przeglądarkowy wymaga Playwright w środowisku testowym oraz lokalnej wersji aplikacji. Przykładowe wywołanie z repozytorium to `node scripts/designer-smoke.cjs http://127.0.0.1:8099/designer G:/Projekty/QA-remont 390 844`. Opcjonalne `QA_BROWSER` wskazuje Chrome, a `QA_CHECK_TOOL_PRICE=1` sprawdza ofertę narzędzia, cenę paczki płytek oraz odczyt wymiarów i ceny kabiny w sieci. Test celowo symuluje też awarię katalogu. Zmienna `QA_SURFACES=1` uruchamia drugi scenariusz z salonem, zamianą dodatkowego zakupu na obmiar, panelami, farbą, tapetami, walidacją i produktami Bricomarché z listy lokalnej. Parametry i cena testowego wpisu ręcznego służą wyłącznie do sprawdzenia formularza.

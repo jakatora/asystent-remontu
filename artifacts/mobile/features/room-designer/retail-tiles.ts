@@ -13,7 +13,7 @@ export type TileFact = {
   image?: string;
   widthCm: number;
   lengthCm: number;
-  count: number;
+  count: number | null;
   pack: number;
   use: 'floor' | 'wall' | 'both';
   colour?: string;
@@ -79,7 +79,7 @@ function asTile(fact: TileFact, previous?: FinishProduct): FinishProduct {
   const label = [
     stores[fact.store],
     fact.ean ? 'EAN ' + fact.ean : fact.store === 'bricomarche' ? '' : fact.sku,
-    fact.count + ' szt. w paczce',
+    fact.count == null ? 'Sklep podaje metraż kartonu bez liczby sztuk' : fact.count + ' szt. w paczce',
     fact.colour,
     fact.calculated ? 'Cenę paczki wyliczono z ceny za m²' : '',
     fact.wetUnknown ? 'Brak potwierdzenia do pomieszczeń mokrych' : fact.dryOnly ? 'Poza pomieszczeniami mokrymi' : '',
@@ -98,6 +98,7 @@ function asTile(fact: TileFact, previous?: FinishProduct): FinishProduct {
     tileHM: h / 100,
     formatLabel,
     packageM2: fact.pack,
+    piecesPerPack: fact.count ?? undefined,
     packagePricePLN: fact.value ?? undefined,
     pricePerM2: fact.priceM2 ?? undefined,
     priceKind: fact.value == null ? 'sprawdz' : fact.calculated ? 'orientacyjna' : 'zweryfikowana',

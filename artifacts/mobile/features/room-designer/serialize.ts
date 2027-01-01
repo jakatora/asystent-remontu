@@ -6,6 +6,7 @@ import { isInstallationKind } from './placement';
 import { isLightingMood, isWallFinish } from './walls';
 import { readWallZones } from './wall-zones';
 import { readSamples } from './samples';
+import { readTileGrid } from './tile-layout';
 import type {
   DesignerRoomType,
   FloorFinish,
@@ -294,6 +295,8 @@ export function parseDesign(raw: string): RoomDesign | null {
         : undefined,
       priceOverrides: parsePriceOverrides(data.priceOverrides),
       includeLabor: data.includeLabor === true,
+      floorTileGrid: readTileGrid(data.floorTileGrid),
+      wallTileGrid: readTileGrid(data.wallTileGrid),
       floorTileDirection:
         data.floorTileDirection === 'wpoprzek'
           ? 'wpoprzek'

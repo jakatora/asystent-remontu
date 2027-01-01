@@ -1,7 +1,9 @@
 import * as THREE from 'three';
-import type { FloorFinish, WallFinish } from '@/types/room-designer';
+import { GROUT, gridOrigin, rowOffset } from './tile-layout';
+import type { FloorFinish, WallFinish, TileGrid } from '@/types/room-designer';
 
 export interface FinishVisual {
+  readonly grid?: TileGrid;
   readonly tileWM: number;
   readonly tileHM: number;
   readonly look: string;
@@ -215,7 +217,7 @@ export function createFloorTexture(
   // to-scale layout of a specific product needs a room-sized texture.
   const canvasW = tiled ? 1024 : 512;
   const canvasH = tiled ? Math.min(1536,Math.max(256, Math.round(1024 * (widthM / Math.max(lengthM, 0.1))))) : 512;
-  const key = cacheKey(['floor', finish, color, lengthM, widthM, visual?.tileWM, visual?.tileHM, visual?.look, visual?.surface, visual?.offset, visual?.tileBandM, canvasW, canvasH]);
+  const key = cacheKey(['floor', finish, color, lengthM, widthM, visual?.tileWM, visual?.tileHM, visual?.look, visual?.surface, visual?.offset, visual?.tileBandM, gridKey(visual), canvasW, canvasH]);
   const cached = textureCache.get(key);
   if (cached) return cached;
 
@@ -291,7 +293,7 @@ export function createWallTexture(finish: WallFinish, color: string, visual?: Fi
   const canvasW = measured ? 512 : 256;
   // Narrow returns in a niche can be only a few centimetres wide.
   const canvasH = measured ? Math.min(1024,Math.max(128, Math.round(canvasW * (surfaceHM / surfaceWM)))) : 256;
-  const key = cacheKey(['wall', finish, color, surfaceWM, surfaceHM, visual?.tileWM, visual?.tileHM, visual?.look, visual?.surface, visual?.offset, visual?.tileBandM, visual?.roll?.repeatCm,visual?.roll?.shiftCm,visual?.roll?.widthM,visual?.roll?visual.searchKeywords:'',canvasW,canvasH]);
+  const key = cacheKey(['wall', finish, color, surfaceWM, surfaceHM, visual?.tileWM, visual?.tileHM, visual?.look, visual?.surface, visual?.offset, visual?.tileBandM, gridKey(visual), visual?.roll?.repeatCm,visual?.roll?.shiftCm,visual?.roll?.widthM,visual?.roll?visual.searchKeywords:'',canvasW,canvasH]);
   const cached = textureCache.get(key);
   if (cached) return cached;
 
@@ -368,6 +370,11 @@ export function createWallTexture(finish: WallFinish, color: string, visual?: Fi
   return textureFromPixels(canvas, 2, 2, key);
 }
 
+function gridKey(visual?: FinishVisual) {
+  const g=visual?.grid;
+  return g ? [g.centered,g.jointMm,g.grout].join(':') : '';
+}
+
 function drawSurfaceTiles(
   canvas: PixelCanvas,
   canvasW: number,
@@ -381,27 +388,34 @@ function drawSurfaceTiles(
   const pxH = Math.max(4, (visual.tileHM / surfaceHM) * canvasH);
   const dark = isDark(color);
   const wood = visual.look==='drewno';
-  const groutPx = wood ? .65 : Math.max(1, Math.round(Math.min(canvasW, canvasH) / 360));
+  const grid=visual.grid;
+  const gap = (grid?.jointMm??0)/1000;
+  const groutPx = gap ? 0 : wood ? .65 : Math.max(1, Math.round(Math.min(canvasW, canvasH) / 360));
   const bandPx = visual.tileBandM != null ? Math.min(canvasH, (visual.tileBandM / surfaceHM) * canvasH) : canvasH;
+  const gapX = gap * canvasW / surfaceWM, gapY = gap * canvasH / surfaceHM;
+  const originX = gridOrigin(canvasW,pxW,gapX,!!grid?.centered);
+  const originY = canvasH - bandPx + gridOrigin(bandPx,pxH,gapY,!!grid?.centered);
   canvas.fill(color);
-  canvas.fillRect(0, canvasH - bandPx, canvasW, bandPx, wood ? shadeRgb(color,-36) : dark ? '#ACB2B7' : shadeRgb(color, -28));
-  const shiftFrac = visual.offset === '1/2' ? 0.5 : visual.offset === '1/3' ? 1 / 3 : visual.look === 'cegielka' ? 0.5 : 0;
+  canvas.fillRect(0,canvasH-bandPx,canvasW,bandPx,grid && gap ? GROUT[grid.grout].color : wood ? shadeRgb(color,-36) : dark ? '#ACB2B7' : shadeRgb(color,-28));
   let row = 0;
-  for (let y = canvasH - bandPx; y < canvasH + pxH; y += pxH) {
-    const shift = (row * shiftFrac * pxW) % Math.max(pxW, 1);
+  for (let y = originY; y < canvasH; y += pxH+gapY) {
+    const shift = -rowOffset(row,visual.offset)*(pxW+gapX);
     let col = 0;
-    for (let x = -pxW; x < canvasW + pxW; x += pxW) {
+    for (let x = originX; x + shift < canvasW; x += pxW+gapX) {
       const tone = visual.look === 'mozaika'
         ? ((col + row) % 2 === 0 ? 36 : -22)
         : visual.look === 'marmur'
           ? ((col + row) % 3) * 10 - 8
           : ((col + row) % 2 === 0 ? (dark ? 8 : 6) : (dark ? -6 : -5));
       const top = Math.max(y, canvasH - bandPx);
+      // Round both edges to the same grid and keep thin joints visible even
+      // when the texture has fewer pixels than the surface has millimetres.
+      const left = gap ? Math.round(x+shift) : x + shift + groutPx;
+      const startY = gap ? Math.round(top) : top + groutPx;
+      const endX = gap ? Math.round(x+shift+pxW+gapX)-Math.max(1,Math.round(gapX)) : left+Math.max(2,pxW-groutPx*2);
+      const endY = gap ? Math.round(y+pxH+gapY)-Math.max(1,Math.round(gapY)) : Math.min(y+pxH,canvasH)-groutPx;
       canvas.fillRect(
-        x + shift + groutPx,
-        top + groutPx,
-        Math.max(2, pxW - groutPx * 2),
-        Math.max(2, Math.min(pxH, canvasH - top) - groutPx * 2),
+        left, startY, Math.max(0,endX-left), Math.max(0,endY-startY),
         shadeRgb(color, tone)
       );
       if (wood) {

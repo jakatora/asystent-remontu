@@ -10,6 +10,7 @@ import {
 import { parseProductLink } from './product-link';
 import { resolveWallMaterial } from './finish-catalog';
 import { tiledSides, zoneSettings, zoneArea, zonePaint, zoneFits } from './wall-zones';
+import { cutPlan, cutDrawing, cutNotes, panelCaption, rectangleLabel, layoutLabel, type CutSurface } from './tile-cuts';
 import { wallDrawing, drawingSvg } from './wall-drawing';
 import type { RoomDesign } from '@/types/room-designer';
 
@@ -45,6 +46,35 @@ function wallNotes(design: RoomDesign) {
   });
 }
 
+function savedLayouts(d: RoomDesign) {
+  const sides: CutSurface[] = [];
+  if (d.floorTileGrid) sides.push('floor');
+  if (d.wallTileGrid) sides.push(...tiledSides(d, 'all'));
+  return sides.flatMap(side => {
+    const plan = cutPlan(d,side);
+    if (!plan) return [];
+    return [{plan, title:'Układ płytek · '+plan.label, lines:[
+      plan.product.namePl, rectangleLabel(plan.width,plan.height)+' · '+layoutLabel(d,side), ...cutNotes(plan)
+    ]}];
+  });
+}
+
+function printLayouts(d:RoomDesign) {
+  return savedLayouts(d).map(({plan,title,lines})=>{
+    const charts = plan.panels.map(panel=>{
+      const drawing = cutDrawing(panel);
+      return '<div class="tile-chart"><svg viewBox="'+drawing.viewBox+'" xmlns="http://www.w3.org/2000/svg">'+
+        drawing.paths.map(p=>'<path d="'+p.d+'" fill="'+p.fill+'" stroke="#475569" stroke-width="'+drawing.stroke+'"/>').join('')+
+        '</svg><p>'+escapeHtml(panelCaption(panel))+'</p></div>';
+    }).join('');
+    return '<section class="tile-sheet"><h2>'+escapeHtml(title)+'</h2><p>'+lines.slice(0,2).map(escapeHtml).join('<br>')+
+      '</p>'+charts+ (charts?'<p class="tile-key">Zielone pola są pełne, pomarańczowe wymagają docięcia, fioletowe mają nietypowy kształt.</p>':'')+
+      '<p><strong>'+escapeHtml(lines[2])+'</strong></p>'+
+      lines.slice(3,3+plan.groups.length).map(line=>'<span class="cut-size">'+escapeHtml(line)+'</span>').join('')+
+      lines.slice(3+plan.groups.length).map(line=>'<p class="tile-key">'+escapeHtml(line)+'</p>').join('')+'</section>';
+  }).join('');
+}
+
 export function buildRoomCostSummary(design: RoomDesign): string {
   const cost = estimateRoomCost(design);
   const lines = [
@@ -59,6 +89,8 @@ export function buildRoomCostSummary(design: RoomDesign): string {
       'Zakres płytek na ścianach · powierzchnie netto',
       ...zones.flatMap((zone) => [zone.drawing.caption, ...zone.lines, ''])
     );
+  for (const sheet of savedLayouts(design))
+    lines.push(sheet.title, ...sheet.plan.panels.map(panelCaption), ...sheet.lines, '');
   for (const category of ORDER) {
     const rows = cost.lines.filter((line) => line.category === category);
     if (rows.length === 0) continue;
@@ -110,6 +142,13 @@ export function buildRoomCostHtml(design: RoomDesign, imageUri?: string | null):
     .wall-zone div{min-width:0}
     .wall-zone p:first-of-type{color:#475569}
     h2{break-after:avoid}
+    .tile-sheet,.tile-chart{break-inside:avoid}
+    .tile-sheet{border-top:1px solid #cbd5e1;padding-top:8px;overflow-wrap:anywhere}
+    .tile-sheet p{font-size:14px;line-height:1.55;margin:6px 0}
+    .tile-chart{text-align:center;background:#f8fafc;padding:12px;margin:10px 0}
+    .tile-chart svg{width:100%;height:230px}
+    .tile-key{color:#475569}
+    .cut-size{display:inline-block;border:1px solid #e2e8f0;border-radius:6px;margin:2px 6px 2px 0;padding:5px 8px;font-size:14px;max-width:100%}
     @media screen and (max-width:520px){.wall-zone{flex-direction:column;gap:8px}}
     @media print{img{max-height:320px;object-fit:contain}svg{print-color-adjust:exact}}
     @media print{button,.no-print{display:none !important}}
@@ -138,6 +177,7 @@ export function buildRoomCostHtml(design: RoomDesign, imageUri?: string | null):
     ${sections}
     <p class="total">${cost.missingCount ? 'Suma częściowa (bez ceny ' + cost.missingCount + ')' : 'Razem'}: ${formatPln(cost.totalPLN)}</p>
     <p>Ceny orientacyjne. Sprawdź aktualną cenę w sklepie przed zakupem.</p>
+    ${printLayouts(design)}
   </body></html>`;
 }
 

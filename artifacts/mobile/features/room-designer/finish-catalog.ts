@@ -28,6 +28,7 @@ export interface FinishProduct {
   readonly floorFinish?: FloorFinish;
   readonly wallFinish?: WallFinish;
   readonly packageM2: number;
+  readonly piecesPerPack?: number;
   readonly packagePricePLN?: number;
   readonly pricePerM2?: number;
   readonly priceKind: PriceKind;

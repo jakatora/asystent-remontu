@@ -97,6 +97,7 @@ export type EditorAction =
       target: 'floor' | 'wall';
       direction?: RoomDesign['floorTileDirection'];
       offset?: RoomDesign['floorTileOffset'];
+      grid?: RoomDesign['floorTileGrid'];
     }
   | { type: 'setWallTileHeight'; heightM?: number }
   | { type: 'setWallZone'; wall: WallId|'all'; zone:Omit<WallTileZone,'paintId'> }
@@ -562,10 +563,12 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
           design,
           action.target === 'floor'
             ? {
+                floorTileGrid: action.grid ?? design.floorTileGrid,
                 floorTileDirection: action.direction ?? design.floorTileDirection,
                 floorTileOffset: action.offset ?? design.floorTileOffset,
               }
             : {
+                wallTileGrid: action.grid ?? design.wallTileGrid,
                 wallTileDirection: action.direction ?? design.wallTileDirection,
                 wallTileOffset: action.offset ?? design.wallTileOffset,
               }

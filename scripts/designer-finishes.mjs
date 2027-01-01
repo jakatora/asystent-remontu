@@ -36,9 +36,15 @@ function add(row) {
     return skip('outside');
   if (![w, h, pack].every((n) => Number.isFinite(n) && n > 0) || w > 400 || h > 400 || pack > 100)
     return skip('missingDimensions');
-  if (!Number.isInteger(count) || count < 1 || count > 1000) return skip('missingCount');
-  const expected = (w * h * count) / 10000;
-  if (Math.abs(expected - pack) > Math.max(0.01, 0.045 * expected)) return skip('inconsistentPack');
+  // Some Leroy Merlin cards explicitly sell by carton and state coverage but
+  // omit the piece count. Check geometry, never display the inferred integer.
+  const carton = shop === 'leroymerlin' && row.cartonAreaOnly === true && count === null &&
+    priceM > 0 && pricePack > 0 && row.requireWetProof === true;
+  const pieces = carton ? Math.round((10000 * pack) / (w * h)) : count;
+  if (!Number.isInteger(pieces) || pieces < 1 || pieces > 1000) return skip('missingCount');
+  const expected = (w * h * pieces) / 10000;
+  const tolerance = carton ? Math.min(0.01, 0.005 * pack) : Math.max(0.01, 0.045 * expected);
+  if (Math.abs(expected - pack) > tolerance) return skip('inconsistentPack');
   const rate = priceM > 0 && priceM <= 10000 ? priceM : null;
   const price = rate && Math.round((rate * pack + 1e-8) * 100) / 100;
   const consistent = !pricePack || (price && Math.abs(price - pricePack) < 0.021);

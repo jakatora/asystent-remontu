@@ -282,6 +282,8 @@ export function RoomView3D({
               designNow.floorTileDirection,
               designNow.wallTileDirection,
               designNow.floorTileOffset,
+              designNow.floorTileGrid,
+              designNow.wallTileGrid,
               designNow.wallTileOffset,
               designNow.wallTileHeightM,
               designNow.wallTileZones,

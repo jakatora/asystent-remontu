@@ -56,6 +56,12 @@ export type FurnitureKind =
 export type FloorFinish = 'oak-panels' | 'tiles' | 'concrete' | 'carpet' | 'parquet';
 export type TileDirection = 'wzdluz' | 'wpoprzek';
 export type TileOffset = 'brak' | '1/2' | '1/3';
+export interface TileGrid {
+  readonly centered: boolean;
+  readonly jointMm: number;
+  readonly depthMm?: number;
+  readonly grout: 'light' | 'sand' | 'grey' | 'graphite';
+}
 export type WaterproofingScope = 'wet' | 'room';
 export type WallFinish = 'paint' | 'wallpaper' | 'panels' | 'tiles' | 'slats' | 'brick' | 'architectural-concrete';
 
@@ -179,6 +185,8 @@ export interface RoomTile {
 }
 
 export interface RoomDesign {
+  readonly floorTileGrid?: TileGrid;
+  readonly wallTileGrid?: TileGrid;
   readonly goods?: readonly RoomGood[];
   readonly tiles?: readonly RoomTile[];
   /** Saved catalogue references only. Samples aren't purchases or applied finishes. */

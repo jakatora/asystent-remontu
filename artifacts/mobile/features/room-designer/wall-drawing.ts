@@ -2,7 +2,7 @@ import type { RoomDesign, WallId, WallTileZone } from '@/types/room-designer';
 import { resolveWallSurface, WALL_LABELS_PL } from './walls';
 import { shapedWallLength, wallSegments } from './room-shape';
 import { resolveWallMaterial } from './finish-catalog';
-import { offsetFraction, orientedTileSize } from './tile-layout';
+import { GROUT, layoutTiles, orientedTileSize } from './tile-layout';
 import { zonePaint, paintBase } from './wall-zones';
 
 const px = (m: number) => Math.round(m * 1000) / 10;
@@ -27,11 +27,8 @@ export function wallDrawing(d: RoomDesign, side: WallId, z: WallTileZone) {
   const product = resolveWallMaterial(d, side);
   const color = product?.color ?? resolveWallSurface(d, side).color;
   const size = product && orientedTileSize(product, d.wallTileDirection);
-  const col = Math.max(1, px(size?.w || 0.3)),
-    row = Math.max(1, px(size?.h || 0.3));
-  const rows = Math.ceil(height / row),
-    cols = Math.ceil(width / col);
-  const grout = parseInt(color.slice(1, 3), 16) > 160 ? '#475569' : '#ffffff';
+  const sizing = d.wallTileGrid;
+  const grout = sizing?.jointMm ? GROUT[sizing.grout].color : parseInt(color.slice(1, 3), 16) > 160 ? '#475569' : '#ffffff';
   const multi = wallSegments(d).filter((p) => p.wall === side).length > 1;
   const caption =
     WALL_LABELS_PL[side] + ' · ' + cm(w) + ' × ' + cm(h) + ' cm' + (multi ? ' · najdłuższy odcinek' : '');
@@ -41,17 +38,14 @@ export function wallDrawing(d: RoomDesign, side: WallId, z: WallTileZone) {
   let grid = '';
   if (width > 0 && height > 0) {
     shapes.push({ x, y, width, height, fill: color, stroke: '#C2410C', strokeWidth: 2.5 });
-    if (rows * cols < 550)
-      for (let i = 0; i < rows; i++) {
-        const at = y + row * i,
-          dy = Math.min(row, y + height - at);
-        const shift = (i * offsetFraction(d.wallTileOffset)) % 1;
-        if (i) grid += 'M' + x + ' ' + at + 'h' + width;
-        for (let j = 0; j <= cols; j++) {
-          const line = x + (j + shift) * col;
-          if (line > x && line < x + width) grid += 'M' + line + ' ' + at + 'v' + dy;
-        }
+    const tw=size?.w || .3, th=size?.h || .3;
+    if (width*height/(10000*tw*th)<550) {
+      for (const tile of layoutTiles(width/100,height/100,tw,th,d.wallTileOffset,sizing)) {
+        const left=x+px(tile.x), top=y+px(tile.y);
+        if (tile.x>0) grid += 'M'+left+' '+top+'v'+px(tile.h);
+        if (tile.y>0) grid += 'M'+left+' '+top+'h'+px(tile.w);
       }
+    }
   }
   const holes: Rectangle[] = d.openings
     .filter((o) => o.wall === side)

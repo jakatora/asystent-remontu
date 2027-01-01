@@ -19,7 +19,11 @@ describe('Store browsing and using a product in a room', () => {
   it('separates additional titles from all known product identities without inventing prices or coverage', () => {
     const known = new Set(localDepartment().map((r) => r.good.id));
     const extra = additionalTiles();
-    expect(extra.length).toBeGreaterThan(3000);
+    // Verified offers move from title-only search to the measured department.
+    const measured = localDepartment().filter((r) =>
+      r.finish?.floorFinish === 'tiles' || r.finish?.wallFinish === 'tiles'
+    );
+    expect(new Set([...extra, ...measured].map((r) => r.good.id)).size).toBeGreaterThan(5100);
     expect(
       extra.every(
         (r) =>

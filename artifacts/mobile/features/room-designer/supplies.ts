@@ -1,7 +1,8 @@
 import { computeRoomAreas } from './geometry';
 import { resolveFloorMaterial, resolveWallMaterial } from './finish-catalog';
 import { finishAreas } from './surface-measure';
-import type { RoomDesign } from '@/types/room-designer';
+import { DEFAULT_DEPTH_MM, groutKg, groutOffers } from './grout';
+import type { TileGrid, RoomDesign } from '@/types/room-designer';
 
 export interface SupplyLine {
   readonly packDemand: number;
@@ -53,15 +54,38 @@ export function estimateSupplies(design: RoomDesign): SupplyLine[] {
         'https://www.castorama.pl/klej-wysokoelastyczny-atlas-plus-odksztalcalny-25-kg/5905400658866_CAPL.prd'
       )
     );
-    lines.push(
+    const groups = new Map<TileGrid['grout'], {kg:number; details:Set<string>}>();
+    let fallbackM2 = 0;
+    for (const {product,floor,wall} of finishAreas(design)) {
+      const addGrout = (area:number, grid?:TileGrid) => {
+        if (!area) return;
+        if (!grid?.jointMm || !product || !(product.tileWM>0 && product.tileHM>0)) {
+          fallbackM2 += area;
+          return;
+        }
+        const entry = groups.get(grid.grout) ?? {kg:0, details:new Set<string>()};
+        entry.kg += groutKg(area, product.tileWM, product.tileHM, grid);
+        entry.details.add(grid.jointMm + ' mm, głębokość ' + String(grid.depthMm??DEFAULT_DEPTH_MM).replace('.',',') + ' mm');
+        groups.set(grid.grout,entry);
+      };
+      if (tiledFloor) addGrout(floor,design.floorTileGrid);
+      if (product?.wallFinish === 'tiles') addGrout(wall,design.wallTileGrid);
+    }
+    for (const [color,{kg,details}] of groups) {
+      const offer=groutOffers[color];
+      lines.push(supply('supply-grout-'+color,offer.name,kg/2,'opak.',offer.value,'orientacyjna',
+        'Szacowane zużycie według karty Atlas · '+ kg.toFixed(2).replace('.',',')+' kg. Fuga '+
+        [...details].join(' / ')+'. Cena za 2 kg z dnia '+offer.fetchedAt+'.',offer.sourceUrl));
+    }
+    if(fallbackM2>0) lines.push(
       supply(
         'supply-grout',
         'Fuga Atlas 202 popielaty 2 kg',
-        (tiledM2 * 0.4) / 2,
+        (fallbackM2 * 0.4) / 2,
         'opak.',
         39.98,
         'orientacyjna',
-        `Powierzchnia płytek ${tiledM2.toFixed(2).replace('.', ',')} m². Cena opakowania z karty sklepu. Zużycie 0,4 kg/m² jest orientacyjne. Sprawdzono ${D}.`,
+        `Bez podanej szerokości fugi · ${fallbackM2.toFixed(2).replace('.', ',')} m². Orientacyjnie 0,4 kg/m². Sprawdzono ${D}.`,
         'https://www.castorama.pl/fuga-ceramiczna-atlas-202-popielaty-2-kg/5905400572674_CAPL.prd'
       )
     );

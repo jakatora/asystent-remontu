@@ -13,7 +13,7 @@ import { isInstallationKind, isWallMountedKind, visiblePlanItems } from '@/featu
 import { stackedWith } from '@/features/room-designer/fixture-placement';
 import { Colors } from '@/constants/colors';
 import { resolveFloorMaterial } from '@/features/room-designer/finish-catalog';
-import { layoutTiles, orientedTileSize } from '@/features/room-designer/tile-layout';
+import { GROUT, layoutTiles, orientedTileSize } from '@/features/room-designer/tile-layout';
 import { roomOutline, roomShapeOf, openingStart, outlineBounds } from '@/features/room-designer/room-shape';
 import { ClipPath, Defs, Polygon } from 'react-native-svg';
 import type { PlacedItem, RoomDesign } from '@/types/room-designer';
@@ -337,17 +337,20 @@ function floorTileLines(design: RoomDesign, originX: number, originY: number, sc
   const material = resolveFloorMaterial(design);
   if (!material || material.tileWM <= 0 || material.tileHM <= 0) return null;
   const size = orientedTileSize(material, design.floorTileDirection);
-  if (size.w * scale < 4 || size.h * scale < 4 || (design.lengthM * design.widthM) / (size.w * size.h) > 2400)
+  const {minX,minY,maxX,maxY} = outlineBounds(roomOutline(design));
+  const width=maxX-minX, height=maxY-minY;
+  if (size.w * scale < 4 || size.h * scale < 4 || (width * height) / (size.w * size.h) > 2400)
     return null;
-  return layoutTiles(design.lengthM, design.widthM, size.w, size.h, design.floorTileOffset).map((tile, index) => (
+  const grid=design.floorFinish==='tiles'?design.floorTileGrid:undefined;
+  return layoutTiles(width,height, size.w, size.h, design.floorTileOffset,grid).map((tile, index) => (
     <Rect
       key={`tile-${index}`}
-      x={originX + tile.x * scale}
-      y={originY + tile.y * scale}
+      x={originX + (minX + tile.x) * scale}
+      y={originY + (minY + tile.y) * scale}
       width={tile.w * scale}
       height={tile.h * scale}
       fill="none"
-      stroke={floorLineColor(design.floorColor)}
+      stroke={grid?.jointMm?GROUT[grid.grout].color:floorLineColor(design.floorColor)}
       strokeWidth={1}
     />
   ));

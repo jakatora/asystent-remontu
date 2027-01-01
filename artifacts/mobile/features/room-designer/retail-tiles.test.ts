@@ -8,6 +8,13 @@ import { parseProductLink } from './product-link';
 import { estimateRoomCost } from './room-cost';
 
 describe('store specifications', () => {
+  it('uses the declared carton area without inferring the number of pieces from dimensions', () => {
+    const product = getFinishProduct('tile:store:leroymerlin:79347809');
+    expect(product).toMatchObject({ packageM2: 1.44, floorFinish: 'tiles', tileWM: 0.6, tileHM: 1.2 });
+    expect(product?.piecesPerPack).toBeUndefined();
+    expect(product?.notesPl).toContain('bez liczby sztuk');
+    expect(filterFinishCatalog({roomType:'lazienka'})).toContain(product);
+  });
   it('distinguishes missing wet-room information from explicit suitability and keeps it out of bathroom suggestions',()=>{
     const incomplete=RETAIL_TILES.filter(t=>t.wetUnknown);
     expect(incomplete.length).toBeGreaterThan(0);
@@ -34,7 +41,15 @@ describe('store specifications', () => {
       const key = tile.store + ':' + tile.sku;
       expect(ids.has(key)).toBe(false);
       ids.add(key);
-      const footprint = (tile.widthCm * tile.lengthCm * tile.count) / 10000;
+      const piece = (tile.widthCm * tile.lengthCm) / 10000;
+      const footprint = piece * (tile.count ?? Math.round(tile.pack / piece));
+      if (tile.count == null) {
+        expect(tile.store).toBe('leroymerlin');
+        expect(tile.value).toBeGreaterThan(0);
+        expect(Math.abs(tile.pack - footprint)).toBeLessThanOrEqual(Math.min(0.01, tile.pack * 0.005));
+      } else {
+        expect(Number.isInteger(tile.count) && tile.count > 0).toBe(true);
+      }
       expect(tile.pack).toBeGreaterThan(0);
       expect(Math.abs(tile.pack - footprint)).toBeLessThanOrEqual(Math.max(0.01, footprint * 0.045));
       if (tile.value == null) continue;
