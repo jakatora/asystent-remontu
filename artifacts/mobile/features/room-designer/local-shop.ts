@@ -1,3 +1,4 @@
+import { radiatorFor, heatTerms } from './radiators';
 import {manualBedroom,bedParts,bedTerms,bedModels,partKey} from './bed-products';
 import {muralCards} from './mural-catalog';
 import {muralsFor} from './mural-layout';
@@ -17,8 +18,7 @@ import { INSTALLATION_CARDS } from '@/data/designer-supplies';
 import { SHOP_PRICES } from '@/data/designer-shop-prices';
 import { MATCHED_CARDS, WITHDRAWN } from '@/data/designer-compared';
 import { RUG_CARDS, RETIRED_RUGS, rugTerms } from './rug-cards';
-import { roomFixtures as FIXTURES } from './bed-products';
-import { PARTIAL_FIXTURES } from '@/data/designer-partial-models';
+import { roomFixtures as FIXTURES, incompleteFixtures } from './all-fixtures';
 import { parseProductLink } from './product-link';
 import { ceilingPaint, saleUnit, FINISH_CATALOG, resolveFloorMaterial, resolveWallMaterial } from './finish-catalog';
 import { WALL_IDS } from './walls';
@@ -32,7 +32,7 @@ const observations = new Map<string, { value: number; fetchedAt: string; unit: '
   SHOP_PRICES.map((p) => [p.sourceUrl, p])
 );
 export const observedPrice = (url: string) => observations.get(url);
-const models = new Map([...FIXTURES, ...PARTIAL_FIXTURES.filter(p=>!bedModels.has(partKey(p))), ...RUG_CARDS].map((p) => [p.sourceUrl, p]));
+const models = new Map([...FIXTURES, ...incompleteFixtures, ...RUG_CARDS].map((p) => [p.sourceUrl, p]));
 export function asShopGood(hit: Hit, tool = false): RoomGood {
   const product = finishes.get(hit.url);
   const model = sinkProduct(sinkKey(hit)) ? undefined : models.get(hit.url);
@@ -258,7 +258,7 @@ export function supplementalHits(query: string, store?: Store) {
     const indexed = new Map<string, Hit>();
     function add(url: string, name: string, image?: string) {
       const ref = parseProductLink(url);
-      if (ref && (ref.store === 'bricomarche' || bedModels.has(partKey(ref)) || cards[url] || marketInfo(url)) && !withdrawn.has(url))
+      if (ref && (ref.store === 'bricomarche' || radiatorFor(url) || bedModels.has(partKey(ref)) || cards[url] || marketInfo(url)) && !withdrawn.has(url))
         indexed.set(url, { ...ref, name, image: image ?? indexed.get(url)?.image });
     }
     for (const [url, c] of Object.entries(cards)) add(url, c.name, c.image);
@@ -268,7 +268,7 @@ export function supplementalHits(query: string, store?: Store) {
       const opening=openingProduct('store:'+hit.store+':'+hit.sku);
       return {
         hit,
-        terms: kitchenTap(sinkKey(hit)) ? tapTerms(kitchenTap(sinkKey(hit))!) : sinkProduct(sinkKey(hit)) ? sinkTerms(sinkProduct(sinkKey(hit))!) : opening?openingTerms(opening):productTerms([hit.name,models.get(hit.url)?.kind==='bed'||bedParts.has(sinkKey(hit))?bedTerms(hit.url):'',rugTerms(models.get(hit.url)),models.get(hit.url)?.colour, hit.sku, marketInfo(sinkKey(hit))?.article, cards[hit.url]?.ean, deviceAliases(hit.name)].join(' ')),
+        terms: kitchenTap(sinkKey(hit)) ? tapTerms(kitchenTap(sinkKey(hit))!) : sinkProduct(sinkKey(hit)) ? sinkTerms(sinkProduct(sinkKey(hit))!) : opening?openingTerms(opening):productTerms([hit.name,heatTerms(hit.url),models.get(hit.url)?.kind==='bed'||bedParts.has(sinkKey(hit))?bedTerms(hit.url):'',rugTerms(models.get(hit.url)),models.get(hit.url)?.colour, hit.sku, marketInfo(sinkKey(hit))?.article, cards[hit.url]?.ean, deviceAliases(hit.name)].join(' ')),
       };
     });
   }

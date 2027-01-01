@@ -1,3 +1,4 @@
+import {heatDescription, heatSizeValid, radiatorFor} from '@/features/room-designer/radiators';
 import {DeliverySummary,PriceChange} from './DeliveryDestination';
 import {bedDescription,bedFor,priceSet,sleepDimensions,partKey,bedPartPrice} from '@/features/room-designer/bed-products';
 import React, { useEffect, useRef, useState } from 'react';
@@ -78,11 +79,12 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
   const [store, setStore] = useState<Store>();
   const [selection, select] = useState<FixtureModel | undefined>(draft?.model);
   const cardInfo = selection && matchingCard(selection.url);
+  const heater=cardInfo?.heat ? radiatorFor(selection?.url) : undefined;
   const quote=draft&&draft.model.url===selection?.url?draft.bedQuote:undefined;
   const manualBasin = item.kind === 'washbasin' && !cardInfo;
   const vanity = !!cardInfo?.vanity || (manualBasin && (selection?.basinType === 'standing' || selection?.basinType === 'hanging'));
   const heightChoice = cardInfo?.minHeight && completeCard(cardInfo) ? cardInfo : undefined;
-  const [mount,setMount]=useState<MountDraft>();
+  const [mount,setMount]=useState<MountDraft | undefined>(draft?.mount);
   const [wall, setWall] = useState<FurnitureWall | undefined>(draft && wantsWall(item) ? 'auto' : undefined);
   const [replaceId, setReplaceId] = useState<string>();
   const options = draft ? design.items.filter((old) => canReplace(old, item)) : [];
@@ -150,7 +152,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
   // Only fill a new draft. In particular, never replace typed fields (even
   // deliberately cleared ones) if a slow response arrives after the user edits.
   useEffect(() => {
-    if (!draft || !canLookup(draft.model.url) || (draft.card && !draft.facts)) return;
+    if (!draft || draft.card?.heat || !canLookup(draft.model.url) || (draft.card && !draft.facts)) return;
     let active = true;
     setBusy(true);
     async function read() {
@@ -210,7 +212,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
     const partial = matchingCard(model.url);
     const saved = item.model?.url === model.url;
     const source = saved ? item.model! : found ? modelFor(found)
-      : partial?.kind === item.kind && (partial.vanity || partial.bath) ? modelFor(partial) : model;
+      : partial?.kind === item.kind && (partial.vanity || partial.bath || partial.heat) ? modelFor(partial) : model;
     const list = alreadyOnList(design, source.url);
     const price = saved
       ? (design.priceOverrides?.[item.id] ?? source.price)
@@ -220,13 +222,13 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
     const dims =
       !saved && found
         ? [found.widthCm, found.depthCm, found.heightCm]
-        : !saved && partial?.kind === item.kind && partial.bath
+        : !saved && partial?.kind === item.kind && (partial.bath || partial.heat)
           ? [partial.widthCm, partial.depthCm, partial.heightCm]
           : !saved && partial?.basinDimensions && item.kind === 'washbasin'
             ? [partial.widthCm, partial.depthCm, null]
             : [item.widthM * 100, item.depthM * 100, cabinHeight(item) * 100];
     setFields([...dims.map(n=>n==null?'':pl(n)), price == null ? '' : pl(price)]);
-    setChecked(facts);
+    setChecked(partial?.heat ? undefined : facts);
     setApplied(undefined);
     edited.current.clear();
     setNotice('');
@@ -270,6 +272,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
     }
   }
   function applyFacts(facts: ProductFacts) {
+    if(heater)return;
     const dims = modelFields(item.kind, facts);
     setFields((previous) => fillModelFields(item.kind, facts, previous));
     setFromStore(!!dims);
@@ -286,6 +289,8 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
     if (!selection) return;
     const [width, depth, height] = dimensionFields(item.kind,fields);
     const price = fields[3].trim() ? parseDecimal(fields[3], 0, 99999999) : undefined;
+    if (heater && (!width || !depth || !height || !heatSizeValid(heater,item.kind,width,depth,height)))
+      return setError('Wpisz odległość od ściany do przodu grzejnika od '+pl(heater.depthCm??1)+' do 100 cm.');
     if (!width || !depth || !height) {
       if (vanity && !height && !fields[2]?.trim()) return setError('Wpisz wysokość zestawu z umywalką.');
       if (item.kind === 'mirror') return setError('Wpisz szerokość i wysokość od 5 cm oraz głębokość od 0,1 cm.');
@@ -382,7 +387,12 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                     ? 'Zmiana modelu lub podstawy kabiny usunie przypisanie brodzika.'
                     : 'Wpisz wysokość samej kabiny. Do zestawu doliczamy ' + pl(item.showerBase.liftCm) + ' cm brodzika nad podłogą.'}
                 </Txt>}
-                {(!cardInfo?.basinDimensions || !!notice) && <Txt style={small}>
+                {heater && <View style={{gap:5}} testID="heat-dimensions">
+                  {!!heatDescription(heater.heat)&&<Txt w="semibold" style={{...small,color:Colors.text}}>{heatDescription(heater.heat)}</Txt>}
+                  <Txt style={small}>{heater.depthCm ? 'Korpus ma '+pl(heater.depthCm)+' cm głębokości. Na planie uwzględnij też odstęp za grzejnikiem.' : 'Brakuje wiarygodnej głębokości. Zmierz odległość od ściany do przedniej krawędzi grzejnika wraz z uchwytami.'}</Txt>
+                  <Txt style={small}>Szerokość i wysokość pochodzą z karty sklepu. Podgląd 3D jest uproszczony.</Txt>
+                </View>}
+                {!heater && (!cardInfo?.basinDimensions || !!notice) && <Txt style={small}>
                   {notice ||
                     (fit.state === 'input'
                       ? cardInfo?.bath?.walkIn ? 'Uzupełnij brakujące wymiary w centymetrach.' : 'Sprawdź kartę produktu i uzupełnij trzy wymiary w centymetrach.'
@@ -443,7 +453,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                 )}
                 <View style={{ ...row, flexWrap: 'wrap' }}>
                   {changeKind && <Action label="Zmień typ" press={changeKind} />}
-                  {canLookup(selection.url) && !checked && (
+                  {!heater && canLookup(selection.url) && !checked && (
                     <Action
                       id="read-model"
                       label={busy ? 'Sprawdzam…' : 'Sprawdź dane'}
@@ -585,13 +595,14 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                       ))}
                     </View>
                   )}
-                  {['Szer. (cm)', cardInfo?.bath?.walkIn?'Strefa (cm)':'Gł. (cm)', item.kind === 'rug' ? 'Grub. (cm)' : 'Wys. (cm)', quote?'Cena samego łóżka (zł)':vanity?'Cena zestawu (zł)':'Cena za sztukę (zł)'].map((label, i) => (
-                    <View key={label} style={{ flexGrow: 1, flexBasis: i === 3 ? '100%' : 74, gap: 4 }}>
+                  {['Szer. (cm)', heater?'Od ściany (cm)':cardInfo?.bath?.walkIn?'Strefa (cm)':'Gł. (cm)', item.kind === 'rug' ? 'Grub. (cm)' : 'Wys. (cm)', quote?'Cena samego łóżka (zł)':vanity?'Cena zestawu (zł)':'Cena za sztukę (zł)'].map((label, i) => (
+                    <View key={label} style={{ flexGrow: 1, flexBasis: i === 3 ? '100%' : heater&&i===1?98:74, gap: 4 }}>
                       <Txt style={small}>{label}</Txt>
                       <TextInput
                         testID={'model-field-' + i}
                         accessibilityLabel={label}
                         style={input}
+                        editable={!heater||i===1||i===3}
                         value={fields[i]}
                         maxLength={11}
                         placeholder={i === 3 ? 'Brak ceny' : undefined}

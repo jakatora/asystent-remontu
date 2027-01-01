@@ -1,0 +1,111 @@
+// QA_HEAT=1. Check real catalog data, windows, conflicts, projection and persistence.
+const assert = require('node:assert/strict');
+
+module.exports = async function run(page, shot) {
+  const tap = (t) =>
+    page.getByText(t, { exact: true }).filter({ visible: true }).first().click({ timeout: 8000 });
+  const el = (id) => page.getByTestId(id).first();
+  const click = (id) => el(id).click({ timeout: 8000 });
+  const wait = (ms) => page.waitForTimeout(ms);
+  async function check(name, id) {
+    if (id)
+      await el(id).evaluate((node) => node.scrollIntoView({ block: 'center' }), undefined, { timeout: 8500 });
+    await wait(550);
+    assert(await page.evaluate(() => document.body.scrollWidth <= window.innerWidth + 1), 'width overflow');
+    await shot(name);
+  }
+  try {
+    await tap('Dalej');
+    await wait(300);
+    await tap('Pomiń');
+    await click('designer-banner');
+    await click('start-sypialnia');
+    await click('designer-starter');
+    await click('designer-create-submit');
+    await tap('Meble');
+    await click('heat-plan');
+    await check('catalog');
+    const field = el('heat-search');
+    await field.fill('czarny grzejnik łazienkowy');
+    await click('heat-bath');
+    await click('heat-more');
+    await click('heat-store-bricomarche');
+    await check('filters', 'heat-store-bricomarche');
+    await click('heat-window-0');
+    await el('heat-gap').fill('12');
+    const sku = 'grzejnik-lazienkowy-czarny-mat-70-x-40-cm-go-on';
+    assert.equal(await el('heat-use-' + sku).count(), 0);
+    await el('heat-gap').fill('7,5');
+    await check('under', 'heat-window-info');
+    assert.match(await el('heat-window-info').innerText(), /120 × 72,5 cm/);
+    await check('product', 'heat-card-' + sku);
+    assert.match(await el('heat-card-' + sku).innerText(), /89,99 zł/);
+    await click('heat-use-' + sku);
+    await check('manual', 'heat-dimensions');
+    await tap('Wróć do modeli');
+    assert.equal(await field.inputValue(), 'czarny grzejnik łazienkowy');
+    assert.equal(await el('heat-gap').inputValue(), '7,5');
+    await click('heat-use-' + sku);
+    assert.equal(await el('model-field-1').inputValue(), '');
+    await click('fixture-apply');
+    assert.match(await page.locator('body').innerText(), /odległość od ściany/);
+    await el('model-field-1').fill('11,5');
+    await el('mount-bottom').fill('23');
+    await check('overlap', 'mount-conflict');
+    assert.match(await el('mount-conflict').innerText(), /okno/);
+    await el('mount-bottom').fill('10');
+    await check('fit', 'mount-readout');
+    assert.match(await el('mount-readout').innerText(), /10 cm · góra 80 cm/);
+    await click('fixture-apply');
+    await el('fixture-apply').waitFor({ state: 'hidden', timeout: 6500 });
+    await wait(600);
+    await tap('2D');
+    await check('placed');
+    await tap('Zbliż w 3D');
+    await wait(1400);
+    await check('scene');
+    await page.reload();
+    await tap('Materiały');
+    await tap('Zakupy');
+    await click('cost-group-wyposazenie');
+    const item = page.getByText(/Grzejnik łazienkowy czarny mat 70/i).last();
+    await item.evaluate((node) => node.scrollIntoView({ block: 'center' }), undefined, { timeout: 8500 });
+    await check('shopping');
+    assert.match(await page.locator('body').innerText(), /89,99 zł/);
+    await tap('Meble');
+    await click('heat-plan');
+    await click('heat-window-0');
+    await field.fill('2000000712222');
+    assert.equal(await el('heat-count').innerText(), 'Modele · 0');
+    await click('heat-reset');
+    await click('heat-full');
+    await field.fill('91894267');
+    await check('leroy', 'heat-card-91894267');
+    await field.fill('3663602428725');
+    await check('castorama', 'heat-card-3663602428725');
+    await field.fill('162916');
+    await check('market', 'heat-card-162916');
+    await click('heat-use-162916');
+    await check('steel', 'heat-dimensions');
+    assert.equal(await el('model-field-0').inputValue(), '180');
+    assert.equal(await el('model-field-1').inputValue(), '16');
+    await el('model-field-1').fill('8');
+    await click('fixture-apply');
+    assert.match(await page.locator('body').innerText(), /od 16 do 100 cm/);
+    await el('model-field-1').fill('18');
+    await click('mount-mode');
+    await click('mount-seg-1');
+    await click('mount-center');
+    await click('fixture-apply');
+    await el('fixture-apply').waitFor({ state: 'hidden', timeout: 6500 });
+    await wait(600);
+    await tap('2D');
+    await tap('Zbliż w 3D');
+    await wait(1350);
+    await check('panel');
+  } catch (e) {
+    await shot('failed');
+    console.log((await page.locator('body').innerText()).slice(-900));
+    throw e;
+  }
+};

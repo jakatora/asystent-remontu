@@ -1,3 +1,4 @@
+import {RadiatorPicker} from '@/components/room-designer/RadiatorPicker';
 import { useDestination } from '@/components/room-designer/DeliveryDestination';
 import { BeddingPicker, type BeddingRequest } from '@/components/room-designer/BeddingPicker';
 import { partByKey } from '@/features/room-designer/bed-products';
@@ -121,6 +122,7 @@ export default function DesignerEditorScreen() {
   const [focusWall,setFocusWall]=useState<WallId>();
   const [rugRequest,setRugRequest]=useState<RugRequest>();
   function startModel(c:Candidate){if(c.kind==='rug')setRugRequest({selection:c});else setPendingModel(c)}
+  const [heatOpen,setHeatOpen]=useState(false);
   const [beddingRequest,setBeddingRequest]=useState<BeddingRequest>();
   const [bathTapRequest,setBathTapRequest]=useState<BathTapRequest>();
   const [trayRequest, setTrayRequest] = useState<TrayRequest>();
@@ -194,7 +196,7 @@ export default function DesignerEditorScreen() {
   );
 
   useEffect(() => {
-    if (Platform.OS !== 'web' || !editor || electric || measureRequest || placementPreview || beddingRequest || tubPicker || ceilingOpen || patternRequest || muralRequest || rugRequest || trayRequest || bathTapRequest || sinkRequest || mounting || pickingModel || pendingModel) return;
+    if (Platform.OS !== 'web' || !editor || electric || measureRequest || placementPreview || heatOpen || beddingRequest || tubPicker || ceilingOpen || patternRequest || muralRequest || rugRequest || trayRequest || bathTapRequest || sinkRequest || mounting || pickingModel || pendingModel) return;
     const onKey = (event: KeyboardEvent) => {
       if (isTypingTarget(event.target)) return;
       const shortcut = shortcutFromKeyboardEvent(event);
@@ -218,7 +220,7 @@ export default function DesignerEditorScreen() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [dispatch, editor, pickingModel, pendingModel,mounting,placementPreview,beddingRequest,tubPicker,ceilingOpen,patternRequest,muralRequest,rugRequest,trayRequest,bathTapRequest,sinkRequest,measureRequest,electric]);
+  }, [dispatch, editor, pickingModel, pendingModel,mounting,placementPreview,heatOpen,beddingRequest,tubPicker,ceilingOpen,patternRequest,muralRequest,rugRequest,trayRequest,bathTapRequest,sinkRequest,measureRequest,electric]);
 
   const persist = useCallback(async () => {
     if (!design) return;
@@ -458,6 +460,7 @@ export default function DesignerEditorScreen() {
         }}/>}
       {rugRequest&&<RugPicker design={design} request={rugRequest} close={()=>setRugRequest(undefined)}
         save={action=>{dispatch(action);setRugRequest(undefined);setPanel('none');dispatch({type:'setViewMode',viewMode:'plan'});}}/>}
+      {heatOpen&&<RadiatorPicker visible={!pendingModel} design={design} close={()=>setHeatOpen(false)} choose={startModel}/>}
       {beddingRequest&&<BeddingPicker form={deliveryForm} design={design} request={beddingRequest} close={()=>setBeddingRequest(undefined)}
         findBed={query=>{setBeddingRequest(undefined);setPanel('catalog');setStoreModels(true);setFurnitureQuery(query);}}
         save={(id,choice)=>{dispatch({type:'setBedding',id,choice});dispatch({type:'selectItem',id});
@@ -784,6 +787,7 @@ export default function DesignerEditorScreen() {
           {pendingModel&&<InsertFurniture design={design} selection={pendingModel}
             onClose={()=>setPendingModel(undefined)}
             onApply={action=>{
+              if(heatOpen)setHeatOpen(false);
               dispatch(action);
               if(compact){
                 dispatch({type:'setViewMode',viewMode:'plan'});
@@ -1131,6 +1135,7 @@ export default function DesignerEditorScreen() {
                 <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>
                   <FurnitureTab id="show-basic" active={!storeModels} label="Elementy" press={()=>setStoreModels(false)}/>
                   <FurnitureTab id="electric-plan" label="Gniazdka i włączniki" press={()=>setElectric({})}/>
+                  <FurnitureTab id="heat-plan" label="Grzejniki" press={()=>setHeatOpen(true)}/>
                   {(design.roomType==='sypialnia'||design.items.some(i=>i.kind==='bed'))&&<FurnitureTab id="bed-plan" label="Materac i stelaż" press={()=>setBeddingRequest({})}/>}
                   <FurnitureTab id="rug-plan" label="Dywany" press={()=>setRugRequest({})}/>
                   <FurnitureTab id="show-products" active={storeModels} label="Modele ze sklepów" press={()=>setStoreModels(true)}/>

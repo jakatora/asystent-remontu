@@ -1,7 +1,6 @@
 import { groupDelivery, type Destination, type DeliveryEstimate } from './designer-delivery';
 import { matchesTerms, productTerms, searchTerms } from './search';
 import { stores } from './store-finishes';
-import { FIXTURES } from '@/data/designer-models';
 import type { FixtureCard } from './fixture-products';
 import type { PlacedItem, RoomDesign, RoomGood } from '@/types/room-designer';
 import type { Store } from './store-finishes';
@@ -53,10 +52,7 @@ export type BedManual = Pick<
 > & { kind: 'manual' };
 export const manualBedroom = new Map(BED_MANUAL.map((t) => [partKey(t), t]));
 export const bedModels = new Map(BED_MODELS.map((t) => [partKey(t), t]));
-export const roomFixtures: readonly FixtureCard[] = [
-  ...FIXTURES.filter((c) => !bedModels.has(partKey(c))),
-  ...BED_MODELS,
-];
+export {roomFixtures} from './all-fixtures';
 export const bedParts = new Map(BED_PARTS.map((t) => [partKey(t), t]));
 export const partByKey = (key?: string) => (key ? bedParts.get(key) : undefined);
 export function bedFor(url?: string) {

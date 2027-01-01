@@ -261,7 +261,12 @@ for (const [, sku, , url, image] of targets) {
       /<div class="label">([^<]+)<\/div>\s*<div class="value [^"]*">([^<]+)<\/div>/g
     )) {
       const field = text(label).replace(/:+$/, '');
-      if (keys.has(field)) details[field] = text(raw);
+      // Delivery snapshots also need the exact dimensions and mounting parameters of bulky items.
+      if (keys.has(field) || (process.argv[5]==='--delivery' && /(?:wysokość|głębokość|szerokość|długość|odległość|wymiary|rodzaj|moc|zasilanie|montaż|przyłącz|podłącze|rozstaw|kolor|marka|orientac|profil|przeznaczenie|grzejnika|^typ)/iu.test(field))) {
+        const value=text(raw);
+        if (Object.hasOwn(details,field) && details[field]!==value && process.argv[5]==='--delivery') details[field]=null;
+        else details[field]=value;
+      }
     }
     const price = text(s.match(/<p class="cena cena_hu_produkt[^"]*">([\s\S]{1,1600}?)<\/p>/i)?.[1]);
     const data = { sku, name, url, image, details, price, observed: new Date().toISOString() };

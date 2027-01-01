@@ -1,3 +1,4 @@
+import {radiatorMesh} from './radiator-mesh';
 import { tileSurface } from './tile-photo';
 import {addMural} from './mural-mesh';
 import { detailCamera, detailHiddenWalls } from './detail-camera';
@@ -481,15 +482,10 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
       root.add(frame,glass);
       break;
     }
-    case 'towel-radiator': {
-      root.add(box(w, h, 0.04, '#CBD5E1', 0, h / 2, -d / 2 + 0.02, { metalness: 0.35, roughness: 0.32 }));
-      root.add(box(0.035, h, 0.05, '#94A3B8', -w / 2 + 0.03, h / 2, 0.01, { metalness: 0.4, roughness: 0.3 }));
-      root.add(box(0.035, h, 0.05, '#94A3B8', w / 2 - 0.03, h / 2, 0.01, { metalness: 0.4, roughness: 0.3 }));
-      for (let i = 0; i < 7; i++) {
-        root.add(box(w * 0.82, 0.028, 0.04, '#F8FAFC', 0, 0.1 + i * ((h - 0.2) / 6), 0.03, { metalness: 0.35, roughness: 0.28 }));
-      }
+    case 'wall-radiator':
+    case 'towel-radiator':
+      root.add(radiatorMesh(item));
       break;
-    }
     case 'wall-cabinet': {
       root.add(box(w, h, d, c, 0, h / 2, 0));
       root.add(box(0.015, h * 0.82, 0.02, '#E7E5E4', 0, h / 2, d / 2 + 0.006));
@@ -1016,6 +1012,7 @@ export function disposeObject(root: THREE.Object3D): void {
   const recycled=new Set<THREE.Texture>();
   root.traverse((obj) => {
     const mesh = obj as THREE.Mesh;
+    if (mesh instanceof THREE.InstancedMesh) mesh.dispose();
     if (mesh.geometry) mesh.geometry.dispose();
     const material = mesh.material;
     if (Array.isArray(material)) material.forEach((entry) => entry.dispose());

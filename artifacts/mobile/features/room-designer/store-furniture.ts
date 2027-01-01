@@ -1,9 +1,9 @@
-import {bedModels,bedTerms,partKey} from './bed-products';
+import { heatTerms } from './radiators';
+import {bedTerms} from './bed-products';
 import { bathSearch } from './shower-trays';
 import { RUG_CARDS, rugTerms } from './rug-cards';
-import { roomFixtures as FIXTURES } from './bed-products';
+import { roomFixtures as FIXTURES, incompleteFixtures } from './all-fixtures';
 import { basinTerms } from './basin';
-import { PARTIAL_FIXTURES } from '@/data/designer-partial-models';
 import type { FixtureCard, PartialFixtureCard } from './fixture-products';
 import { getCatalogItem } from './catalog';
 import { lightKeywords,matchesTerms, productTerms, searchTerms } from './search';
@@ -15,6 +15,7 @@ import type { Store } from './store-finishes';
 import type { DesignerRoomType, FixtureModel, FurnitureKind, RoomGood } from '@/types/room-designer';
 
 export type Candidate = {
+  mount?: import('./wall-mount').MountDraft;
   bedQuote?: import('./bed-products').BedQuote;
   model: FixtureModel;
   kind?: FurnitureKind;
@@ -49,7 +50,7 @@ export function candidateForCard(card: PartialFixtureCard): Candidate {
   };
 }
 
-const cards: readonly PartialFixtureCard[] = [...FIXTURES, ...PARTIAL_FIXTURES.filter(p=>!bedModels.has(partKey(p))), ...RUG_CARDS];
+const cards: readonly PartialFixtureCard[] = [...FIXTURES, ...incompleteFixtures, ...RUG_CARDS];
 const byProduct = new Map(cards.map((c) => [c.store + ':' + c.sku, c]));
 export function matchingCard(url: string) {
   const product = parseProductLink(url);
@@ -65,7 +66,7 @@ const index = cards.map((card) => {
         : '';
   return {
     card,
-    tokens: productTerms([card.name, label, variants,rugTerms(card), bathSearch(card), basinTerms(card), card.kind==='bed'?bedTerms(card.sourceUrl):'',card.colour, card.series, card.sku,lightKeywords(card.light)].join(' ')),
+    tokens: productTerms([card.name, label, variants,heatTerms(card.sourceUrl),rugTerms(card), bathSearch(card), basinTerms(card), card.kind==='bed'?bedTerms(card.sourceUrl):'',card.colour, card.series, card.sku,lightKeywords(card.light)].join(' ')),
   };
 });
 export function sizeLimits(fields: readonly string[]) {
@@ -200,6 +201,9 @@ export function swatch(colour?: string) {
     [/^bial|^white/, '#EBEAE6'],
     [/^grafit|^antracyt/, '#484A4E'],
     [/^szar|grey/, '#939694'],
+    [/^chrom|^srebr|^stal/, '#A7B3BC'],
+    [/^zlot|^mosia/, '#BC975D'],
+    [/^cappuccino|^kawow/, '#B6A392'],
     [/^krem|^kaszmir|^bez/, '#D6C4B1'],
     [/^zielon|^szalwi/, '#84947D'],
     [/^dab|^artisan|^wotan|^craft|^lancelot/, '#BE9367'],

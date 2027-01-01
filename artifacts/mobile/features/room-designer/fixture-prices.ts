@@ -41,6 +41,7 @@ export const FIXTURE_PRICES: readonly FixturePriceRef[] = [
   { kind: 'ceiling-lamp', unitPricePLN: 159, priceKind: 'orientacyjna', productLabel: 'Lampa sufitowa', sourceUrl: 'https://www.castorama.pl/s/lampa%20sufitowa', fetchedAt: D, notePl: 'Cena orientacyjna.' },
   { kind: 'plant', unitPricePLN: 49, priceKind: 'orientacyjna', productLabel: 'Roślina', sourceUrl: 'https://www.castorama.pl/s/roslina', fetchedAt: D, notePl: 'Cena orientacyjna.' },
   { kind: 'radiator', unitPricePLN: 289, priceKind: 'orientacyjna', productLabel: 'Grzejnik', sourceUrl: 'https://www.castorama.pl/s/grzejnik', fetchedAt: D, notePl: 'Cena orientacyjna.' },
+  { kind: 'wall-radiator', unitPricePLN: 289, priceKind: 'orientacyjna', productLabel: 'Grzejnik ścienny', sourceUrl: 'https://www.castorama.pl/s/grzejnik', fetchedAt: D, notePl: 'Cena orientacyjna.' },
   { kind: 'partition', unitPricePLN: 180, priceKind: 'orientacyjna', productLabel: 'Ścianka działowa za m²', sourceUrl: 'https://www.castorama.pl/s/plyta%20gipsowa', fetchedAt: D, notePl: 'Cena orientacyjna.' },
   { kind: 'rug', unitPricePLN: 199, priceKind: 'orientacyjna', productLabel: 'Dywan', sourceUrl: 'https://www.castorama.pl/s/dywan', fetchedAt: D, notePl: 'Cena orientacyjna.' },
   { kind: 'wall-tv', unitPricePLN: 1499, priceKind: 'orientacyjna', productLabel: 'Telewizor', sourceUrl: 'https://www.castorama.pl/s/telewizor', fetchedAt: D, notePl: 'Cena orientacyjna.' },

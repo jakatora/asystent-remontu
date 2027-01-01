@@ -1,3 +1,4 @@
+import {centerBelow,windowSpaces} from '@/features/room-designer/radiator-fit';
 import React from 'react';
 import { isDevice } from '@/features/room-designer/electric-kind';
 import { mountSuggestion } from '@/features/room-designer/model-fit';
@@ -229,6 +230,10 @@ export function WallMountPanel({ design, item, draft, onChange, replaceId, requi
           />
         )}
       </View>
+      {(item.kind==='wall-radiator'||item.kind==='towel-radiator')&&<View style={row}>
+        {windowSpaces(design).map((w,i)=><Button key={w.id} id={'heat-center-'+i} label={'Pod oknem · '+w.name}
+         press={()=>onChange(centerBelow(w,item.widthM,start.bottom))}/>)}
+      </View>}
       {!!anchors.length && (
         <View style={row}>
           {anchors.map((a, i) => (

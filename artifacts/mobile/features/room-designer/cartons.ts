@@ -1,3 +1,4 @@
+import {radiatorFor} from './radiators';
 import {bedSeller} from './bed-products';
 import {CEILING_PAINTS} from '@/data/designer-ceiling-paints';
 import {MURALS,PAPER_ROLLS} from '@/data/designer-murals';
@@ -63,6 +64,8 @@ export function checkPaintSeller(store?:string,sku?:string){
 export function sellerFor(url?: string) {
   const bed=bedSeller(url);
   if(bed)return bed;
+  const seller=radiatorFor(url)?.seller;
+  if(seller)return seller;
   const ref = url && parseProductLink(url);
   return ref && ref.store === 'leroymerlin' ? sellers.get(ref.sku) : undefined;
 }

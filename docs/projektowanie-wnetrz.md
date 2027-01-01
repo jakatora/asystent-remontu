@@ -66,11 +66,11 @@ Zestawienie działów z 2027-01-01, po odjęciu powtórzeń w obrębie sklepu or
 
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
-| Castorama | 2 344 | 1 940 | 2 144 | 0 |
-| Leroy Merlin | 4 962 | 4 608 | 4 951 | 313 |
-| Merkury Market | 12 496 | 12 209 | 12 492 | 0 |
-| Bricomarché | 2 993 | 1 339 | 2 807 | 0 |
-| Łącznie | 22 795 | 20 096 | 22 394 | 313 |
+| Castorama | 2 473 | 2 069 | 2 273 | 0 |
+| Leroy Merlin | 5 101 | 4 747 | 5 090 | 313 |
+| Merkury Market | 13 037 | 12 750 | 13 033 | 0 |
+| Bricomarché | 2 993 | 1 355 | 2 808 | 0 |
+| Łącznie | 23 604 | 20 921 | 23 204 | 313 |
 
 W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 313 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
@@ -267,6 +267,15 @@ Przy regulowanym fotelu aplikacja pokazuje wysokość całego mebla. Jeśli kart
 - Przy [stole ST28 z Merkury Market](https://www.merkurymarket.pl/produkt/stol-rozkladany-st28-160200x80cm-dab-wotan,106564.html) wybierz **Złożony** lub **Rozłożony**. W pozycji złożonej przerywany obrys sprawdza większy blat w tym samym miejscu bez przesuwania pozostałych mebli. Zakładamy symetryczne rozłożenie. Dwa ustawienia są dostępne, gdy sklep jednoznacznie podaje obie długości. W zakupach pozostaje jeden stół.
 - Po odświeżeniu strony przeglądarka może odzyskać ostatnią zmianę sprzed automatycznego zapisu, jeżeli lokalna pamięć jest dostępna. Aplikacja używa tylko nowszej kopii tego samego pokoju. Na telefonie przy przejściu do tła wykonywana jest dodatkowa próba zapisu.
 
+## Grzejnik pod oknem lub na wybranej ścianie
+
+1. W pokoju otwórz **Meble → Grzejniki**. Wpisz np. „czarny grzejnik łazienkowy”, „kaloryfer 120 na 60” lub numer produktu. **Sklep i rozstaw** zawęża wyniki do jednej sieci i podanej wartości w mm. Przycisk **Z głębokością** pokazuje tylko modele z trzema wymiarami.
+2. Jeśli masz okno na planie, wybierz **Pod oknem**. Przy kilku oknach wskaż właściwe. Ustaw odległość dolnej krawędzi od podłogi i minimalne miejsce do parapetu. Dla okna 120 cm z parapetem 90 cm oraz wpisanych odstępów 10 i 7,5 cm zostaje 120 × 72,5 cm. To przykład planowania. Wymagania montażowe sprawdź w instrukcji konkretnego produktu.
+3. Lista jest uporządkowana według ceny za sztukę bez transportu. Karta pokazuje sklep, datę odczytu, zdjęcie i dostępne parametry. Przy braku głębokości wynik jest wstępny. **Ustaw pod oknem** wyśrodkuje wybrany model. **Wróć do modeli** pozwala zmienić wybór bez utraty filtrów.
+4. W polu **Od ściany** wpisz całkowity wymiar z uchwytami. Domyślna wartość, jeśli jest dostępna, odpowiada głębokości korpusu. Sprawdź widok ściany od frontu. Przy kolizji z oknem lub meblem popraw położenie. Po zatwierdzeniu użyj **Montaż** albo **Zbliż w 3D**. Produkt i cena trafią do zakupów razem z pokojem.
+
+Bryła 3D pokazuje gabaryty i orientacyjny wygląd. Potwierdź zgodność przyłączy i warunki pomiaru mocy u producenta. Wartość **ΔT50** oznaczamy osobno. Samo dopasowanie do miejsca nie określa wymaganej mocy grzejnika.
+
 ## Sypialnia i zakupy do łóżka
 
 1. Wybierz **Sypialnia**. W gotowym układzie szafa stoi naprzeciwko łóżka. W **Meble → Modele ze sklepów** wyszukaj „łóżko 160 na 200 Tao”. Rozmiar 160 × 200 cm dotyczy materaca. Do sprawdzenia miejsca w pokoju służy **Maks. wymiary**. Dla tej ramy limit szerokości 160 cm jest za mały, a 167 cm wystarczy.
@@ -359,11 +368,11 @@ Każdy rekord dotyczy karty jednego sklepu. Różne sklepy mogą oferować ten s
 | Wykończenia po połączeniu danych według karty | 5 235 | 5 037 | 5 218 |
 | Fototapety w kompletach | 181 | 180 | 181 |
 | Płytki z częściowymi danymi o jednostce zakupu | 1 055 | 800 | 1 055 |
-| Wyposażenie z trzema wymiarami, 22 typy | 2 796 | 2 654 | 2 764 |
+| Wyposażenie z trzema wymiarami, 24 typy | 3 161 | 3 019 | 3 129 |
 | W tym łóżka z wymiarem miejsca do spania | 349 | 349 | 349 |
 | Materace i stelaże do łóżek | 532 | 532 | 532 |
 | Sypialnia, sprawdź wymiary przed zakupem | 88 | 88 | 88 |
-| Wyposażenie wymagające uzupełnienia wymiarów | 420 | 335 | 409 |
+| Wyposażenie wymagające uzupełnienia wymiarów | 882 | 797 | 871 |
 | Dywany, w tym 6 324 z potwierdzonym rozmiarem | 6 803 | 6 662 | 6 746 |
 | Osobne brodziki, w tym 110 z wysokością do sprawdzenia | 523 | 458 | 493 |
 | Wyposażenie łazienki z Merkury Market tylko do zakupów | 47 | 47 | 47 |
@@ -384,7 +393,7 @@ Dla 121 produktów z kodem EAN w obu sklepach aplikacja ma szczegółowe karty z
 
 Import lokalnych kart Brico uruchom poleceniem `node scripts/designer-brico-cards.mjs obserwacje.json zdjecia.json`. Pierwszy plik zawiera tablicę obserwacji z polami `name`, `sourceUrl`, `category`, opcjonalnie `image`, `ean` oraz `value`, `unit` i `fetchedAt` dla cen w PLN. Drugi plik przypisuje adresy produktów do sprawdzonych adresów obrazów. Import zachowuje wcześniejsze karty i odrzuca sprzeczne ceny z tego samego dnia. Odrębny plik `data/designer-compared.ts` zawiera karty z drugiej sieci oraz wyłączenia. Testy kontrolują zgodność identyfikatorów i różnice w groszach.
 
-Pełne wymiary ma 1 976 modeli Merkury Market, 116 Leroy Merlin, 263 Castoramy i 94 Bricomarché. Wśród nich jest 616 elementów zabudowy kuchennej, w tym 277 szafek dolnych, 261 górnych i 78 słupków. Częściowe wymiary ma 266 kart Merkury Market, 37 Leroy Merlin, 41 Bricomarché i 76 Castoramy. Wśród 2 869 kart wyposażenia jest 2 826 z adresem zdjęcia. Nie przypisujemy wymiarów paczki do bryły. W przypadku 11 kabin przyjęto jednoznaczne trzy wymiary z tytułu produktu, co sygnalizuje opis w aplikacji. Karty z niejednoznacznymi wymiarami i rozpoznane narożne szafki GR/DRL pominięto przy tworzeniu gotowych brył.
+Pełne wymiary ma 2 335 modeli Merkury Market, 326 Leroy Merlin, 404 Castoramy i 96 Bricomarché. Wśród nich jest 616 elementów zabudowy kuchennej, w tym 277 szafek dolnych, 261 górnych i 78 słupków. Częściowe wymiary ma 640 kart Merkury Market, 109 Leroy Merlin, 57 Bricomarché i 76 Castoramy. Wśród 4 043 kart wyposażenia jest 4 000 z adresem zdjęcia. Nie przypisujemy wymiarów paczki do bryły. W przypadku 11 kabin przyjęto jednoznaczne trzy wymiary z tytułu produktu, co sygnalizuje opis w aplikacji. Karty z niejednoznacznymi wymiarami i rozpoznane narożne szafki GR/DRL pominięto przy tworzeniu gotowych brył.
 
 Wśród 199 luster 41 ma trzy wymiary. Dla pozostałych 158 sprawdź brakujące dane przed dodaniem na plan. Osobno dostępne są m.in. 24 szafki lustrzane i 28 modeli WC z trzema wymiarami. W przypadku płaskich luster bez ramy i półki za głębokość przyjmujemy grubość lustra podaną przez sklep. Sama grubość tafli nie opisuje obrysu zabudowy ani uchwytów.
 
@@ -401,6 +410,20 @@ Zestaw z 2027-01-01 zawiera 3 764 warianty do obmiaru, w tym 3 754 z importów i
 Z 156 dopasowań na podłogę i 130 na ściany dla „czarnej płytki” w łazience 82 pasują w obu miejscach. Dla 204 różnych kart ustawiono kadr startowy. W 11 przypadkach wzór pochodzi z dodatkowego zdjęcia tej samej oferty. Na innych kartach można samodzielnie włączyć powtarzanie zdjęcia po sprawdzeniu, co przedstawia.
 
 Dla [mozaiki Genovia](https://www.castorama.pl/mozaika-genovia-colours-30-x-30-cm-czarna/3663602994237_CAPL.prd) rysunek wykorzystuje arkusz 295 × 295 mm, a koszt i ilość bazują na deklaracji 0,09 m² i cenie 24,98 zł za sztukę z 2027-01-01. Fuga między arkuszami i szacowanie zużycia wewnątrz mozaiki to odrębne ustawienia.
+
+### Karty grzejników
+
+Odczyt z 2027-01-01. Poniższe oferty mają wymiary frontu, cenę w PLN i adres zdjęcia. Są już uwzględnione w zestawieniu modeli. Dane zastąpiły 38 wcześniejszych kart z częściowymi wymiarami. Aplikacja nie przyjmuje wymiarów opakowania ani nie przelicza podejrzanych wartości na inną jednostkę.
+
+| Sklep | Karty | Z głębokością | Wymagają pomiaru |
+| --- | ---: | ---: | ---: |
+| Merkury Market | 579 | 167 | 412 |
+| Leroy Merlin | 139 | 67 | 72 |
+| Castorama | 129 | 129 | 0 |
+| Bricomarché | 18 | 2 | 16 |
+| Razem | 865 | 365 | 500 |
+
+Rozstaw jest dostępny dla 631 kart. Moc dla ΔT50 potwierdzono na 131 kartach. Na 654 innych zapisano moc bez oznaczenia ΔT50. 63 oferty Leroy Merlin mają odrębnego sprzedawcę. Zakupy z pokoi uwzględniają sprawdzone stawki regionalne dla 579 grzejników Merkury Market. Dla 220 z nich karta potwierdza również kuriera gabarytowego za 99 zł od sztuki. Wycena zależy od strefy, daty i całej zawartości zamówienia. Jeżeli nie da się ustalić kwoty, aplikacja pozostawia dostawę do sprawdzenia.
 
 ### Karty łóżek i wyposażenia sypialni
 
@@ -600,10 +623,10 @@ Spisy [Castoramy](https://www.castorama.pl/static/sitemap_products2.xml) i [Bric
 
 ### Uzupełnienie indeksu do v11
 
-API z 2027-01-01 zawiera 2 402 928 kart. Na bazę v10 nałożono 118 dodatkowych kart Castoramy i 1052 brakujące adresy zdjęć (1047 w Castoramie, 5 w Bricomarché). Warstwa w pamięci serwera zachowuje kolejność i numery wierszy tak jak pełne scalenie. Działa tylko przy zgodnej dacie, licznikach źródeł i ostatnim numerze wiersza v10. Nie zmienia danych na wolumenie. Po pełnej wymianie pliku na v11 lub nowszy nie doda tych kart po raz drugi.
+API z 2027-01-01 zawiera 2 402 928 kart. Na bazę v10 nałożono 118 dodatkowych kart Castoramy i 1 182 brakujące adresy zdjęć (1 176 w Castoramie, 6 w Bricomarché), w tym 130 adresów z kart grzejników. Warstwa w pamięci serwera zachowuje kolejność i numery wierszy tak jak pełne scalenie. Działa tylko przy zgodnej dacie, licznikach źródeł i ostatnim numerze wiersza v10. Nie zmienia danych na wolumenie. Po pełnej wymianie pliku na v11 lub nowszy nie doda tych kart po raz drugi.
 
-1. Przy następnym imporcie użyj pełnego pliku `catalog-20270101-v11.sqlite` do walidacji. Jeżeli serwer nadal ma fizyczny plik v10, generuj dla niego jedną zbiorczą różnicę względem v10.
-2. Zbuduj `pack`, `delta` i `merge` według instrukcji powyżej. Zweryfikuj, że kolejny przebieg `delta` na scalonej bazie nie wykazuje braków. Dla tej wersji sprawdzono 22 795 kart.
+1. Przy następnym imporcie użyj pełnego pliku `catalog-20270101-v11-heat.sqlite` do walidacji. Jeżeli serwer nadal ma fizyczny plik v10, generuj dla niego jedną zbiorczą różnicę względem v10.
+2. Zbuduj `pack`, `delta` i `merge` według instrukcji powyżej. Zweryfikuj, że kolejny przebieg `delta` na scalonej bazie nie wykazuje braków. Dla tej wersji sprawdzono 23 604 karty.
 3. Po sprawdzeniu zastąp pakiet w backendzie w `src/services/remont-designer-v11.json.gz`. Przy zmianie wersji bazowej dostosuj kontrolę w `remont-designer-additions.cjs`. Testy serwera porównują numery produktów, stronicowanie i adresy zdjęć. Dla tej wersji porównano też 196 stron wyników z kopią po scaleniu.
 4. Po wdrożeniu sprawdź wersję API przez wyszukiwarkę. Test `QA_ONLINE=1` z `QA_INDEX_V11=1` sprawdza m.in. kod łóżka 5903855109148, materac 5903631115776 i zdjęcie gresu 0718472888872.
 
@@ -712,6 +735,18 @@ W 28 kartach Leroy Merlin pola szerokości i głębokości dotyczą misy. Znaczn
 W pliku `artifacts/mobile/data/designer-tile-photos.ts` każdy wpis podaje źródło, identyfikator i adres główny zdjęcia. Zmiana adresu wyłącza automatyczny kadr. Opcjonalne współrzędne oznaczają środek i szerokość detalu w ułamkach obrazu przed obrotem. Przy podmianie karty sprawdź oba kierunki układania i białe marginesy. Projekt przechowuje tylko ustawienia użytkownika. Zdjęcia pozostają na serwerach sklepów.
 
 Uruchom testy aplikacji w katalogu mobilnym przez `pnpm test` oraz `pnpm run typecheck`. Dla testów przeglądarki ustaw `QA_TILE_PHOTO=1` w skrypcie `scripts/designer-smoke.cjs`. Powtórz z dodatkową zmienną `QA_TILE_GALLERY=1`, aby obejrzeć m.in. kadry z galerii, awers próbki cementowej i sprzedaż mozaiki na sztuki.
+
+### Import kart grzejników
+
+Pełny indeks v11 jest bazą do weryfikacji. Pliki robocze przechowuj poza repozytorium. Do odczytu w Merkury Market przygotuj listę identyfikatorów w JSON. Dla pozostałych sieci podaj tablice obiektów z polami `store`, `sku`, `url`, `lines` oraz adresem zdjęcia `image`, gdy brakuje go w indeksie. Wiersze muszą dotyczyć bieżącej oferty oraz jej tabeli parametrów. Przykłady zawiera `scripts/designer-radiators.test.mjs`.
+
+```powershell
+node scripts/designer-merkury.mjs mk-radiators32 610 catalog-20270101-v11.sqlite --delivery radiatorIds32.json
+node scripts/designer-radiators.mjs catalog-20270101-v11.sqlite mk-radiators32 2027-01-01 artifacts/mobile/data/designer-radiators.ts heat-ca.json heat-lm.json heat-lx.json heat-br.json
+node --test scripts/designer-radiators.test.mjs
+```
+
+Użyj daty odpowiadającej odczytowi. Sprawdź liczbę kart każdej sieci przed podmianą w aplikacji. W stalowych panelach Merkury Market długość potwierdzona nazwą określa szerokość na ścianie. Karty o sprzecznych wymiarach lub niejednoznacznych cenach nie trafiają do dopasowania. Scenariusz `QA_HEAT=1` sprawdza m.in. wybór okna, zmianę filtrów, konflikt, oba podglądy 3D, koszt po ponownym otwarciu oraz karty czterech sieci.
 
 ### Import łóżek, materacy i stelaży
 

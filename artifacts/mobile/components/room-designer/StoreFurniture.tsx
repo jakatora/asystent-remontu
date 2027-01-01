@@ -1,3 +1,4 @@
+import {heatDescription} from '@/features/room-designer/radiators';
 import {DeliverySummary,DeliveryOptions,PriceChange,type DestinationForm} from './DeliveryDestination';
 import {bedDescription,bedFor,bedQuotes,compareQuotes} from '@/features/room-designer/bed-products';
 import React, { useMemo, useState } from 'react';
@@ -299,6 +300,7 @@ export function StoreFurniture({ form, design, query, onChoose, onQuery }: Brows
               {card.minHeight && !card.maxHeightCm ? ' · wys. min.' : ''}
             </Txt>
             {card.kind==='bed' && !!bedFor(card.sourceUrl) && <Txt style={small}>{bedDescription(bedFor(card.sourceUrl))}</Txt>}
+            {card.heat&&!!heatDescription(card.heat)&&<Txt style={small}>{heatDescription(card.heat)}</Txt>}
             {!!lightLabel(card.light)&&<Txt style={small}>{lightLabel(card.light)}</Txt>}
             {card.table && <Txt style={small}>Po rozłożeniu · {cm(card.table.openCm)} cm</Txt>}
             <Txt w="semibold" style={{ color: Colors.text, fontSize: 14 }}>

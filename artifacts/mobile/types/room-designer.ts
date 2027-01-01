@@ -41,6 +41,7 @@ export type FurnitureKind =
   | 'ceiling-lamp'
   | 'plant'
   | 'radiator'
+  | 'wall-radiator'
   | 'partition'
   | 'rug'
   | 'wall-tv'

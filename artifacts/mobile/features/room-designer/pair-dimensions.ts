@@ -1,7 +1,7 @@
 // An incomplete title is never a measured model. Only suggest the two axes
 // for products with a conventional face or footprint, after user confirmation.
 export function pairDimensions(kind: string, title: string) {
-  const face = ['mirror', 'radiator', 'towel-radiator'].includes(kind);
+  const face = ['mirror', 'radiator', 'wall-radiator', 'towel-radiator'].includes(kind);
   if (!face && !['bathtub', 'rug'].includes(kind)) return;
   if (
     /\b(opakowani\w*|paczka|karton|zestaw\w*|komplet\w*|szt|materac\w*)\b|\d\s*(?:[–—/+-]|\bdo\b)\s*\d|[+±]/i.test(

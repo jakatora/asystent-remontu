@@ -1,3 +1,4 @@
+import { heatTerms } from './radiators';
 import {manualBedroom,partByKey,bedTerms} from './bed-products';
 import {muralCards} from './mural-catalog';
 import type { DesignerRoomType, RoomGood } from '@/types/room-designer';
@@ -11,9 +12,8 @@ import { kitchenTap, tapTerms } from './tap-products';
 import { sinkProduct, sinkTerms, sinkKey } from './sink-products';
 import { openingProduct, openingTerms } from './opening-products';
 import { RUG_CARDS,rugTerms } from './rug-cards';
-import { roomFixtures as FIXTURES } from './bed-products';
+import { roomFixtures as FIXTURES, incompleteFixtures } from './all-fixtures';
 import { basinTerms } from './basin';
-import { PARTIAL_FIXTURES } from '@/data/designer-partial-models';
 import { FINISH_CATALOG, type FinishProduct } from './finish-catalog';
 import { deviceAliases } from './electric-kind';
 import { asShopGood, isWithdrawn, linkedCards, installationCards } from './local-shop';
@@ -62,7 +62,7 @@ function entries() {
   // Prefer entries whose verified metadata allows applying them to the plan.
   for (const p of FINISH_CATALOG) add(p.sourceUrl, p);
   for (const m of muralCards.values()) add(m.sourceUrl);
-  for (const m of [...FIXTURES, ...PARTIAL_FIXTURES, ...RUG_CARDS]) add(m.sourceUrl, undefined, m);
+  for (const m of [...FIXTURES, ...incompleteFixtures, ...RUG_CARDS]) add(m.sourceUrl, undefined, m);
   for (const url of Object.keys(linkedCards)) add(url);
   const score = (r: Entry) =>
     Number(r.good.price != null) * 4 + Number(!!r.good.image) * 2 + Number(!!(r.finish || r.model));
@@ -175,7 +175,7 @@ function matchCard(entry: Entry, tokens: string[]) {
     : productTerms(
         [
           good.name,
-          model?.kind==='bed'||partByKey(good.id)?bedTerms(good.url):'',
+          heatTerms(good.url),model?.kind==='bed'||partByKey(good.id)?bedTerms(good.url):'',
           deviceAliases(good.name),
           good.id.split(':').pop(),
           marketInfo(good.id)?.article,

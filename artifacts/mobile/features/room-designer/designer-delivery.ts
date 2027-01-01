@@ -1,3 +1,4 @@
+import { HEAT_CARDS } from '@/data/designer-radiators';
 import { BED_MANUAL, BED_MODELS, BED_PARTS } from '@/data/designer-bedroom';
 import type { Store } from './store-finishes';
 
@@ -88,7 +89,7 @@ type Parcel = { sku?: string; quantity: number; unit: string };
 const rates = new Map<
   string,
   { fetchedAt: string; seller?: string; regional?: boolean; freeShipping?: boolean; bulkyPLN?: number }
->([...BED_MODELS, ...BED_PARTS, ...BED_MANUAL].map((p) => [p.store + ':' + p.sku, p] as const));
+>([...BED_MODELS, ...BED_PARTS, ...BED_MANUAL, ...HEAT_CARDS].map((p) => [p.store + ':' + p.sku, p] as const));
 const servedCities = new Set([
   'Bielsko-Biała',
   'Chrzanów',

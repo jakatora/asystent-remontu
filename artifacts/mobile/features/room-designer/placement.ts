@@ -7,6 +7,7 @@ export const WALL_MOUNTED_KINDS: readonly FurnitureKind[] = [
   'wall-tv',
   'mirror',
   'towel-radiator',
+  'wall-radiator',
   'wall-cabinet',
   'range-hood',
 ];
@@ -61,6 +62,7 @@ export function snapsToWall(kind: FurnitureKind): boolean {
 
 export function mountCenterM(kind: FurnitureKind, roomHeightM: number, itemHeightM: number): number {
   if (isCeilingKind(kind)) return roomHeightM;
+  if (kind === 'wall-radiator') return Math.min(roomHeightM-itemHeightM/2,itemHeightM/2+0.1);
   const preset = MOUNT_CENTER_M[kind];
   if (preset != null) return Math.min(roomHeightM - itemHeightM / 2 - 0.05, Math.max(itemHeightM / 2 + 0.08, preset));
   return itemHeightM / 2;

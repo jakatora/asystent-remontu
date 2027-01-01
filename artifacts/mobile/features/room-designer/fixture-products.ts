@@ -1,7 +1,7 @@
 import type { FixtureModel, FurnitureKind, PlacedItem, RoomDesign, RoomGood } from '@/types/room-designer';
 import { parseProductLink } from './product-link';
 import type { Store } from './store-finishes';
-import { roomFixtures as FIXTURES } from './bed-products';
+import { roomFixtures as FIXTURES } from './all-fixtures';
 import { browseFixtures, completeCard } from './store-furniture';
 
 export type FixtureCard = {
@@ -11,6 +11,7 @@ export type FixtureCard = {
   name: string;
   kind: FurnitureKind;
   colour?: string;
+  heat?: import('./radiators').HeatSpec;
   rug?: import('./rug-size').RugInfo;
   bath?: import('./shower-trays').BathSpec;
   vanity?: 'standing' | 'hanging';

@@ -85,7 +85,7 @@ const overLabels: Partial<Record<PlacedItem['kind'], string>> = {
   stove: 'Nad kuchenką',
 };
 export function mountAnchors(d: RoomDesign, item: PlacedItem, replaceId?: string) {
-  if(isDevice(item.kind))return [];
+  if(isDevice(item.kind)||item.kind==='towel-radiator'||item.kind==='wall-radiator')return [];
   return d.items.flatMap((other) => {
     const label = item.kind === 'washbasin'
       ? other.kind === 'mirror' ? 'Pod lustrem' : undefined

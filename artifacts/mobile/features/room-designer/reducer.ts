@@ -1,3 +1,4 @@
+import {heatSizeValid, radiatorFor} from './radiators';
 import {updateBedding,bedSizeFits,bedFor,bedSides,extraKey} from './bed-products';
 import {ceilingPaint} from './finish-catalog';
 import {readTilePhotos,tileSource,type TryTile} from './tile-photo';
@@ -333,6 +334,8 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
         if (![widthM, depthM, heightM].every((n,i) => Number.isFinite(n) && n >= minAxisCm(current.kind,i)/100 && n <= 20) || heightM > design.heightM) return state;
         const model = restoreModel(action.model);
         if (!model) return state;
+        const heater=radiatorFor(model.url);
+        if(heater&&!heatSizeValid(heater,current.kind,widthM*100,depthM*100,heightM*100))return state;
         if (isDevice(current.kind) && (!action.mount || deviceKind(model.name)!==current.kind)) return state;
         const previous = alreadyOnList(design, model.url);
         if (previous && model.url !== current.model?.url) {
@@ -403,7 +406,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
     case 'resizeItem': {
       const item = design.items.find((entry) => entry.id === action.id);
       if (!item) return state;
-      if(isDevice(item.kind)||item.showerBase||(item.kind==='rug'&&item.model))return state;
+      if(radiatorFor(item.model?.url)||isDevice(item.kind)||item.showerBase||(item.kind==='rug'&&item.model))return state;
       const widthM = Math.max(0.2, Math.min(action.widthM, design.lengthM));
       const depthM = Math.max(0.2, Math.min(action.depthM, design.widthM));
       const resized: PlacedItem = { ...item, widthM, depthM };

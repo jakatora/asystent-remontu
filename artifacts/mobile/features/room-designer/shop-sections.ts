@@ -97,6 +97,7 @@ const furniture: Partial<Record<PartialFixtureCard['kind'], Section>> = {
   'ceiling-light-point': ['lighting', 'Sufitowe'],
   'wall-light-point': ['lighting', 'Ścienne i meblowe'],
   radiator: ['systems', 'Ogrzewanie'],
+  'wall-radiator': ['systems', 'Ogrzewanie'],
   outlet: ['systems', 'Elektryka'],
   'light-switch': ['systems', 'Elektryka'],
   rug: ['decor', 'Dywany i wykładziny'],
