@@ -10,6 +10,7 @@ import type { Store } from '@/features/room-designer/store-finishes';
 import { isTileTitle, productTerms } from '@/features/room-designer/search';
 import { asShopGood, measuredGood, supplementalHits } from '@/features/room-designer/local-shop';
 import { buildSurface, fits, kindFor, titles, type SurfaceKind } from '@/features/room-designer/surface-input';
+import { matchingCard } from '@/features/room-designer/store-furniture';
 import { FINISH_CATALOG } from '@/features/room-designer/finish-catalog';
 import {
   parseCatalogRefreshIdentity,
@@ -244,6 +245,7 @@ function SurfaceFields({
 
 interface Props {
   toolSearch?: boolean;
+  skipFixtures?: boolean;
   searchKind?: SurfaceKind;
   design: RoomDesign;
   onGood: (good: RoomGood) => void;
@@ -390,7 +392,9 @@ export function GoodsCard({ good, design, onGood, onTile, target, chooseModel }:
             </Txt>
           </>
         )}
-        {chooseModel && <Action active label="Wybierz model" press={() => chooseModel(good)} />}
+        {chooseModel && (
+          <Action id={'pick-online-' + good.id} active label="Wybierz model" press={() => chooseModel(good)} />
+        )}
         {!chooseModel && !inUse && (
           <Action
             active
@@ -476,6 +480,7 @@ export function ShopSearch({ query, store, ...props }: Props & { query: string; 
   const relevant = (rows: Page['items']) =>
     rows
       .filter((hit) => !props.searchKind || kindFor(hit.name, props.target) === props.searchKind)
+      .filter((hit) => !props.skipFixtures || !matchingCard(hit.url))
       .filter((hit) => !props.chooseModel || !isTileTitle(hit.name))
       .filter((hit) => !props.onTile || (!direct.has(hit.url) && (!tilesOnly || isTileTitle(hit.name))))
       .map((hit) => asShopGood(hit, props.toolSearch));

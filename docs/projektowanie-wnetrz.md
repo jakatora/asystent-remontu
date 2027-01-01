@@ -12,6 +12,15 @@ Stan na 2027-01-01. Funkcje z gałęzi `cursor/room-interior-designer-1ffa` (f38
 6. W **Materiałach → Produkty** są inne materiały i narzędzia. Dla obsługiwanych narzędzi przycisk **Sprawdź cenę** pobiera oferty zgodne z identyfikatorem i opakowaniem. Cena podana ręcznie ma pierwszeństwo.
 7. **Zakupy** pokazują obmiar, zapas, pełne paczki lub puszki, ceny i brakujące wyceny. Można włączyć szacunek robocizny i przygotować wydruk. Powiązany projekt pozwala przenieść pozycje do listy remontu. Aktualizacja jest transakcyjna i osobna dla każdego pokoju. Zachowuje zakupy oznaczone jako kupione, posiadane i ręczne korekty. Robocizna nie jest pozycją zakupową.
 
+## Meble wprost z katalogu
+
+1. Wybierz **Meble → Modele ze sklepów**. W kuchni skróty prowadzą do szafek dolnych i górnych, słupków, zlewozmywaków i stołów. Działają również wyszukiwanie po numerze lub nazwie, wklejanie odnośnika i filtr sklepu. **Od najtańszych** pokazuje tylko pozycje z ceną za sztukę, bez dostawy. Wyłącz ten filtr, aby zobaczyć także pozostałe karty i wyniki online.
+2. Na karcie sprawdź szerokość, głębokość i wysokość w cm. Znak „–” oznacza brak parametru. Przy wyniku online spoza lokalnego zestawu można zmienić typ mebla. Jeśli tytuł zawiera trzy wymiary z jednostką, potwierdź kolejność liczb po sprawdzeniu karty. Sam tytuł nie przesądza, który wymiar opisuje wysokość.
+3. Wybierz ścianę albo pozostaw ustawienie automatyczne. Projektant szuka wolnego odcinka z uwzględnieniem wnęk, wysokości okien, drzwi i innych przedmiotów. Preferuje wolną przestrzeń przed frontami oraz wyrównanie szafek. Uproszczone bryły nie odwzorowują dokładnego ruchu drzwi i szuflad. Przed zakupem sprawdź luz montażowy, przyłącza i wymagania producenta. Wymiary zabudowy nie obejmują dodatkowego blatu, nóżek i akcesoriów poza wymiarami na karcie.
+4. Na planie liczba w kółku wskazuje nakładające się rzuty, np. szafkę górną nad dolną. Wybierz jedną i użyj **Wybierz** z nazwą drugiej na przesuwanym pasku. Kolor frontu i korpusu możesz zmieniać osobno. Wizualizacja rozpoznaje wybrane oznaczenia otwartych półek, drzwi i szuflad w nazwie. Układ i kolory są poglądowe. Zmiana koloru podglądu nie zmienia produktu w zakupach.
+5. **Zmień model → Edytuj model** pozwala poprawić wymiary lub cenę. Dla obsługiwanych produktów Merkury Market po sprawdzeniu karty widać różnicę względem wpisanej ceny. Zatwierdzenie nowych danych wymaga wyboru proponowanej wartości i zastosowania na planie.
+6. Gdy zabraknie miejsca przed meblem, jego obrys wyjdzie poza pokój lub elementy się nałożą, naciśnij **Pokaż na planie**. Widok 2D wskaże mebel do poprawy. Jeśli problem dotyczy kilku elementów, użyj **Następny**. Komunikat zniknie po usunięciu przyczyny.
+
 ## Malowanie, tapetowanie i panele
 
 - Wybierz powierzchnię, następnie kategorię lub wpisz nazwę, np. „panele winylowe Verde”, „tapeta 234144” albo „biała farba 10 l”. Sklep można też wpisać w zapytaniu, np. „pędzel płaski Brico”.
@@ -42,10 +51,13 @@ Każdy rekord dotyczy karty jednego sklepu. Różne sklepy mogą oferować ten s
 | Zestaw | Pozycje | Z ceną | Z adresem zdjęcia |
 | --- | ---: | ---: | ---: |
 | Wykończenia po połączeniu danych według karty | 1 617 | 1 465 | 1 605 |
-| Wyposażenie z trzema wymiarami, 18 typów | 144 | 130 | 144 |
+| Wyposażenie z trzema wymiarami, 19 typów | 477 | 462 | 477 |
+| Wyposażenie wymagające uzupełnienia wymiarów | 110 | 110 | 110 |
 | Lokalne karty Bricomarché z 23 kategorii | 418 | 176 | 346 |
 
 Zestawy częściowo się pokrywają. Dodatkowe karty pochodzą z publicznych kategorii Bricomarché, między innymi [pędzli i wałków](https://www.bricomarche.pl/farby-i-lakiery/akcesoria-do-malowania/pedzle-i-walki) i [klejów do płytek](https://www.bricomarche.pl/plytki-i-gresy/kleje-do-plytek). Przechowywane są nazwa, adres produktu i kategorii, opcjonalny adres zdjęcia w `data/designer-links.json` oraz oddzielnie cena, sklep, jednostka, źródło i data w `data/designer-shop-prices.ts`. Wyszukanie działa też przy awarii usługi. Lokalny zestaw nie zwiększa liczby kart na serwerze. Cena z karty może się różnić od ceny w wybranym sklepie.
+
+Z pełnymi wymiarami dostępnych jest 335 modeli Merkury Market, 67 Leroy Merlin, 44 Castoramy i 31 Bricomarché. Wśród nich jest 197 elementów zabudowy kuchennej, w tym 83 szafki dolne, 92 górne i 22 słupki. Pozostałe 110 kart z częściowymi wymiarami pochodzi z Merkury Market. Wszystkie 587 pozycji ma odnośnik do zdjęcia. Brakujące wymiary nie są wyliczane z nazwy ani wymiarów paczki. Karty z niejednoznacznymi wymiarami i rozpoznane narożne szafki GR/DRL pominięto przy tworzeniu gotowych brył.
 
 Wśród wykończeń jest 106 farb, 391 produktów podłogowych poza kategorią płytek, 62 tapety i 66 paneli ściennych. Generator przyjął 613 kart spoza ceramiki, w tym 541 z Merkury Market. Część pokrywa się z wcześniejszą bazą. 79 kart pominięto z powodu danych rolki lub wzoru, dwie z powodu wymiarów. Przy rozbieżności ceny za metr z ceną paczki pozostaje bezpośrednia cena opakowania.
 
@@ -71,6 +83,8 @@ Skrypt pobierania zgłasza kod błędu także dla niepełnego zestawu. Sprawdź 
 
 ### Parametry materiałów i wyposażenia
 
+2027-01-01 zapytania HEAD potwierdziły odpowiedź ze zdjęciem dla 587 z 587 adresów wyposażenia. Sklepy mogą zmieniać te adresy. Obejrzenie przykładów w interfejsie uzupełnia kontrolę dostępności.
+
 Używaj nowych katalogów obserwacji poza repozytorium. Skrypty pomijają już odczytane karty. Ostatni argument liczbowy ogranicza liczbę odczytów płytek lub pozycji na rodzaj wyposażenia. Import kart Merkury Market wymaga dostępu do publicznych stron sklepu. Po odmowie dostępu nie kontynuuj odczytów.
 
 ```powershell
@@ -80,11 +94,17 @@ node scripts/designer-merkury.mjs $env:SURFACES 650 $env:INDEX
 node scripts/designer-surfaces.mjs $env:SURFACES
 node scripts/designer-furniture.mjs $env:INDEX $env:MODELS 4
 node scripts/designer-models.mjs $env:MODELS
+node scripts/designer-merkury.mjs $env:FITTINGS 415 $env:INDEX --fixtures
+node scripts/designer-models.mjs $env:FITTINGS
 ```
 
 Generatory zachowują poprzednie rekordy z plików `designer-finishes.ts`, `designer-surfaces.ts` i `designer-models.ts`. Użyj różnych katalogów `TILES`, `SURFACES` i `MODELS`. Każdy odczyt ma adres źródła, datę, identyfikator sklepu i walutę. Opcjonalne kolejne ścieżki po katalogu obserwacji przyjmują tablice JSON z danymi z kart pozostałych sklepów. Pola opisują funkcje `add` w generatorach. Przed aktualizacją sprawdź liczbę pominiętych pozycji, stare karty i spójność jednostek. Nie formatuj wygenerowanych tablic automatycznie, bo generator czyta po jednym rekordzie na linię.
 
 ## Konfiguracja i testy
+
+Oddzielny katalog `FITTINGS` zawiera obserwacje wyposażenia. Generator zachowuje także wcześniejsze dane z `designer-partial-models.ts`. Karta z trzema potwierdzonymi wymiarami zastępuje częściową o tym samym adresie. Opcjonalny argument po `$env:FITTINGS` to plik JSON z kolejnymi obserwacjami innych sklepów.
+
+Ustawienie `QA_FURNITURE=1` dla testu przeglądarkowego włącza scenariusz kuchni. Obejmuje filtry, odmowę umieszczenia zbyt dużej szafki, dwie warstwy na tej samej ścianie, trwałość po odświeżeniu, zakupy, uzupełnianie parametrów, adres Bricomarché, modele z Castoramy i Leroy Merlin oraz kolejność wymiarów w wyniku online.
 
 - API używa `REMONT_DESIGNER_DB` lub wersjonowanego pliku `/data/remont-designer-20270101-v1.sqlite` na wolumenie Railway. Uruchom proces ponownie po podmianie wersji. Brak indeksu oznacza HTTP 503 i przejście klienta do bazy lokalnej.
 - Produkcja korzysta z istniejącej ścieżki `/api/remont/designer/products`. Klient przesyła znormalizowane słowa `terms`, opcjonalny identyfikator sklepu `store` i kursor `after`. Parametr `EXPO_PUBLIC_DESIGNER_URL` może wskazywać pełny adres tego zasobu. Dla lokalnej wersji web Metro przy ustawionym `REMONT_DESIGNER_DB` udostępnia odpowiednik pod `/api/designer/products`.

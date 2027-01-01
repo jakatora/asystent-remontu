@@ -4,6 +4,22 @@ import { buildRoomCostHtml } from './cost-export';
 import { createArrangement } from './templates';
 
 describe('round 12 native textures and export', () => {
+  it('covers the far corner of each repeating pattern even before choosing a store product', () => {
+    const colour = '#BABABA';
+    const patterns = [
+      ...(['oak-panels', 'parquet', 'tiles', 'concrete'] as const).map(f => createFloorTexture(f, colour, 3.2, 2.2)),
+      ...(['tiles', 'panels', 'slats', 'brick', 'wallpaper'] as const).map(f => createWallTexture(f, colour)),
+    ];
+    for (const texture of patterns) {
+      const { width, height, data } = texture.image;
+      const colours = new Set<number>();
+      for (let y = height / 2; y < height; y++) {
+        for (let x = width / 2; x < width; x++) colours.add(data[(width * y + x) * 4]);
+      }
+      expect(colours.size).toBeGreaterThan(1);
+    }
+  });
+
   it('builds procedural textures without a DOM canvas', () => {
     expect(typeof document).toBe('undefined');
     const floor = createFloorTexture('tiles', '#F8FAFC', 2.8, 2.4, {

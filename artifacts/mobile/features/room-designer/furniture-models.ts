@@ -182,6 +182,51 @@ export function buildFurnitureModel(item: PlacedItem, variant: 'cook' | 'prep' |
     return root;
   }
 
+  // A purchased cabinet is a single module, with no implied hob, sink or worktop.
+  if (item.model && (item.kind==='kitchen-counter'||item.kind==='wall-cabinet'||
+      (item.kind==='wardrobe'&&/szafka kuchenn|słupek kuchenn/i.test(item.model.name)))) {
+    const base = item.kind === 'wall-cabinet' ? 0 : Math.min(h * 0.12, 0.1);
+    if (base) root.add(rounded(w * 0.94, base, d * 0.9, shade(tone.body, -26), 0, base / 2, 0, 0.005));
+    const label = item.model.name;
+    if (/\botw\b|\botwarta\b/i.test(label)) {
+      // Keep open modules visibly hollow rather than fitting a door across the opening.
+      const t = Math.min(0.016, w / 6, d / 6, (h - base) / 8);
+      root.add(rounded(w, h - base, t, tone.accent, 0, (h + base) / 2, (t - d) / 2, 0.002));
+      for (const sign of [-1, 1]) {
+        root.add(rounded(t, h - base, d, tone.body, sign * (w - t) / 2, (h + base) / 2, 0, 0.002));
+      }
+      for (let i = 0; i <= 3; i++) {
+        const y = base + t / 2 + i * (h - base - t) / 3;
+        const shelf = rounded(w - 2 * t, t, d, tone.body, 0, y, 0, 0.002);
+        shelf.name = 'open-shelf';
+        root.add(shelf);
+      }
+      return root;
+    }
+    root.add(rounded(w, h - base, d * 0.95, tone.accent, 0, (h + base) / 2, -d * 0.025, 0.005));
+    const drawers = Number(label.match(/\b([1-6])\s+(?:równe\s+)?szuflad|(?:^|\D)([1-6])s\b/i)?.slice(1).find(Boolean) ?? 0);
+    const doors = Number(label.match(/\b([1-4])d(?:[1-4]s)?\b/i)?.[1] ?? (w > 0.56 ? 2 : 1));
+    const front = (cols: number, bottom: number, height: number, handle: number) => {
+      const fw = w / cols;
+      for (let i = 0; i < cols; i++) {
+        const x = -w / 2 + fw * (i + 0.5);
+        const y = bottom + height / 2;
+        const panel = rounded(fw - 0.006, height - 0.006, 0.018, tone.body, x, y, d / 2 - 0.01, 0.003);
+        panel.name = 'cabinet-front';
+        root.add(panel);
+        root.add(rounded(Math.min(0.14, fw * 0.56), 0.012, 0.02, '#B2AEA8', x, y + handle * height, d / 2 + 0.009, 0.003, chrome));
+      }
+    };
+    if (drawers > 1) {
+      const fh = (h - base) / drawers;
+      for (let j = 0; j < drawers; j++) front(1, base + j * fh, fh, 0.24);
+    } else {
+      const top = drawers ? (h - base) * 0.24 : 0;
+      if (top) front(1, h - top, top, 0);
+      front(doors, base, h - base - top, item.kind === 'wall-cabinet' ? -0.34 : 0.34);
+    }
+    return root;
+  }
   if (item.kind === 'kitchen-counter' || item.kind === 'sink') {
     root.add(rounded(w * 0.96, 0.1, d * 0.92, '#44403C', 0, 0.05, -0.01, 0.01));
     root.add(rounded(w, h * 0.72, d * 0.96, tone.body, 0, h * 0.44, 0, 0.012));

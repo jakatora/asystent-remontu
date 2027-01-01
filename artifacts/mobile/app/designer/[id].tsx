@@ -14,6 +14,10 @@ import { Feather } from '@expo/vector-icons';
 import { useRoomDesigner } from '@/context/RoomDesignerContext';
 import { useApp } from '@/context/AppContext';
 import { useLanguage } from '@/context/LanguageContext';
+import { stackedWith, positionCopy } from '@/features/room-designer/fixture-placement';
+import { StoreFurniture, InsertFurniture } from '@/components/room-designer/StoreFurniture';
+import { Action as FurnitureTab } from '@/components/room-designer/ShopSearch';
+import type { Candidate } from '@/features/room-designer/store-furniture';
 import { FloorPlanCanvas } from '@/components/room-designer/FloorPlanCanvas';
 import { resolveFloorMaterial, resolveWallMaterial } from '@/features/room-designer/finish-catalog';
 import { RoomView3D } from '@/components/room-designer/RoomView3D';
@@ -35,7 +39,7 @@ import { findVariantSiblings } from '@/features/room-designer/variants';
 import { isTypingTarget, shortcutFromKeyboardEvent } from '@/features/room-designer/shortcuts';
 import { CAMERA_PRESETS } from '@/features/room-designer/camera';
 import { FLOOR_FINISHES, STYLE_PRESETS, WALL_COLORS, WALL_FINISHES } from '@/features/room-designer/presets';
-import { computeRoomAreas, findClearanceIssues, collidingIds } from '@/features/room-designer/geometry';
+import { computeRoomAreas, findClearanceIssues } from '@/features/room-designer/geometry';
 import { LIGHTING_MOODS, WALL_IDS, WALL_LABELS_PL, resolveWallSurface } from '@/features/room-designer/walls';
 import { clearanceGuides, formatClearanceGuide } from '@/features/room-designer/clearance';
 import { downloadDataUrl, snapshotFileName } from '@/features/room-designer/snapshot';
@@ -69,6 +73,8 @@ export default function DesignerEditorScreen() {
   const compact = width < 760;
 
   const [editor, setEditor] = useState<EditorState | null>(null);
+  const [storeModels,setStoreModels]=useState(false);
+  const [pendingModel,setPendingModel]=useState<Candidate>();
   const [pickingModel, setPickingModel] = useState(false);
   const [sceneOptions, setSceneOptions] = useState(false);
   const [panel, setPanel] = useState<Panel>('none');
@@ -114,14 +120,13 @@ export default function DesignerEditorScreen() {
   const design = editor ? currentDesign(editor) : null;
   const areas = useMemo(() => (design ? computeRoomAreas(design) : null), [design]);
   const issues = useMemo(() => (design ? findClearanceIssues(design) : []), [design]);
-  const collisions = useMemo(() => (design ? collidingIds(design.items) : new Set<string>()), [design]);
   const installationSummary = useMemo(
     () => (design ? formatInstallationSummary(countInstallations(design.items)) : ''),
     [design]
   );
 
   useEffect(() => {
-    if (Platform.OS !== 'web' || !editor || pickingModel) return;
+    if (Platform.OS !== 'web' || !editor || pickingModel || pendingModel) return;
     const onKey = (event: KeyboardEvent) => {
       if (isTypingTarget(event.target)) return;
       const shortcut = shortcutFromKeyboardEvent(event);
@@ -145,7 +150,7 @@ export default function DesignerEditorScreen() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [dispatch, editor, pickingModel]);
+  }, [dispatch, editor, pickingModel, pendingModel]);
 
   const persist = useCallback(async () => {
     if (!design) return;
@@ -198,8 +203,17 @@ export default function DesignerEditorScreen() {
 
   const selected =
     compact && panel !== 'none' ? null : (design.items.find((item) => item.id === editor.selectedItemId) ?? null);
+  const stacked=selected?stackedWith(design.items,selected):[];
   const phonePanel = compact && panel !== 'none';
   const showPlan = editor.viewMode === 'plan' || (editor.viewMode === 'split' && !phonePanel);
+  const problems = issues.filter((issue, i) => issues.findIndex(other => other.itemId === issue.itemId) === i);
+  const focus = problems.findIndex(issue => issue.itemId === selected?.id);
+  const problem = problems[Math.max(0, focus)];
+  const problemItem = problem && design.items.find(item => item.id === problem.itemId);
+  const located = showPlan && focus >= 0;
+  const problemLabel = problem?.reason === 'front'
+    ? t('designer.problem.front')
+    : problem?.reason === 'bounds' ? t('designer.problem.bounds') : t('designer.problem.overlap');
   const show3d = editor.viewMode === '3d' || editor.viewMode === 'split';
   const splitRow = editor.viewMode === 'split' && wide;
   const facing = accentWall === 'all' ? design.wallFinish : resolveWallSurface(design,accentWall).finish;
@@ -459,18 +473,39 @@ export default function DesignerEditorScreen() {
             )}
           </View>
 
-          {(collisions.size > 0 || issues.length > 0) && (
-            <View
+          {problemItem && (
+            <TouchableOpacity
+              testID="locate-problem"
+              accessibilityRole="button"
+              disabled={located && problems.length === 1}
+              onPress={() => {
+                const next = located ? problems[(focus + 1) % problems.length] : problem;
+                dispatch({ type: 'selectItem', id: next.itemId });
+                dispatch({ type: 'setViewMode', viewMode: 'plan' });
+                if (compact) setPanel('none');
+              }}
               style={{
                 marginHorizontal: 12,
                 marginBottom: 8,
                 backgroundColor: Colors.dangerBg,
                 borderRadius: 10,
                 padding: 8,
+                minHeight: 40,
+                flexDirection: 'row',
+                gap: 8,
+                alignItems: 'center',
               }}
             >
-              <Txt w="medium" style={{ fontSize: 12, color: '#A61B1B' }}>{t('designer.collision')}</Txt>
-            </View>
+              <Txt w="medium" style={{ flex: 1, fontSize: 13, color: '#A61B1B' }}>
+                {problemItem.name} · {problemLabel}
+              </Txt>
+              {(!located || problems.length > 1) && (
+                <Txt w="semibold" style={{ fontSize: 13, color: '#A61B1B' }}>
+                  {located ? t('designer.problem.next') : t('designer.problem.show')}
+                  {problems.length > 1 ? ' ' + (Math.max(0, focus) + 1) + '/' + problems.length : ''} →
+                </Txt>
+              )}
+            </TouchableOpacity>
           )}
 
           <RoomCostSummary design={design} compact={phonePanel} onPress={() => setPanel('summary')} />
@@ -497,6 +532,7 @@ export default function DesignerEditorScreen() {
               contentContainerStyle={{ paddingHorizontal: 12, gap: 8, paddingBottom: 8, alignItems: 'center' }}
             >
               <Tool label="Gotowe" onPress={() => dispatch({ type: 'selectItem', id: null })} />
+              {stacked.map(other=><Tool key={other.id} label={'Wybierz · '+other.name} onPress={()=>dispatch({type:'selectItem',id:other.id})}/>)}
               {!isInstallationKind(selected.kind) && selected.kind !== 'partition' && (
                 <Tool label={selected.model ? 'Zmień model' : 'Wybierz model'} onPress={() => setPickingModel(true)} />
               )}
@@ -512,7 +548,7 @@ export default function DesignerEditorScreen() {
               <Tool label="→" onPress={() => dispatch({ type: 'nudgeItem', id: selected.id, dx: 0.1, dy: 0 })} />
               <Tool label="↑" onPress={() => dispatch({ type: 'nudgeItem', id: selected.id, dx: 0, dy: -0.1 })} />
               <Tool label="↓" onPress={() => dispatch({ type: 'nudgeItem', id: selected.id, dx: 0, dy: 0.1 })} />
-              <Tool
+              {!selected.model&&<><Tool
                 label="Węziej"
                 onPress={() =>
                   dispatch({
@@ -556,9 +592,18 @@ export default function DesignerEditorScreen() {
                   })
                 }
               />
+              </>}
               <Tool
                 label={t('designer.toolbar.duplicate')}
-                onPress={() => dispatch({ type: 'duplicateItem', id: selected.id })}
+                onPress={() => {
+                  if (selected.model && !positionCopy(design, selected, 'preview-copy')) {
+                    const message = 'Brakuje miejsca na kolejną sztukę. Przesuń inne elementy i spróbuj ponownie.';
+                    if (Platform.OS === 'web') window.alert(message);
+                    else Alert.alert('Brak miejsca', message);
+                    return;
+                  }
+                  dispatch({ type: 'duplicateItem', id: selected.id });
+                }}
               />
               <Tool
                 label={t('designer.toolbar.remove')}
@@ -568,13 +613,24 @@ export default function DesignerEditorScreen() {
             </ScrollView>
           )}
 
+          {pendingModel&&<InsertFurniture design={design} selection={pendingModel}
+            onClose={()=>setPendingModel(undefined)}
+            onApply={action=>{
+              dispatch(action);
+              if(compact){
+                dispatch({type:'setViewMode',viewMode:'plan'});
+                setPanel('none');
+              }
+            }}
+          />}
           {selected && pickingModel && (
             <FixturePicker item={selected} design={design} onClose={() => setPickingModel(false)} dispatch={dispatch} />
           )}
           {selected && (
-            <View style={{ marginHorizontal: 12, marginBottom: 6, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <View style={{ marginHorizontal: 12, marginBottom: 6, flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              {width < 460 && selected.model && <Txt w="semibold" numberOfLines={2} style={{ width:'100%', fontSize:13, color:Colors.text }}>{selected.model.name}</Txt>}
               <Txt numberOfLines={3} style={{ fontSize: 12, color: Colors.text, flex: 1 }}>
-                {selected.model?.name ?? selected.name} ·{' '}
+                {width < 460 && selected.model ? '' : (selected.model?.name ?? selected.name) + ' · '}
                 {design.ownedItemIds?.includes(selected.id)
                   ? 'mam już'
                   : fixtureMissing(selected, design) ? 'brak ceny'
@@ -636,7 +692,7 @@ export default function DesignerEditorScreen() {
                     'body',
                     selected.kind === 'sofa' || selected.kind === 'bed' || selected.kind === 'chair'
                       ? 'Tapicerka'
-                      : selected.kind === 'kitchen-counter' || selected.kind === 'wardrobe'
+                      : selected.kind === 'kitchen-counter' || selected.kind === 'wall-cabinet' || selected.kind === 'wardrobe'
                         ? 'Fronty'
                         : 'Kolor',
                   ],
@@ -644,14 +700,14 @@ export default function DesignerEditorScreen() {
                     'accent',
                     selected.kind === 'bed'
                       ? 'Stelaż'
-                      : selected.kind === 'kitchen-counter' || selected.kind === 'wardrobe'
+                      : selected.kind === 'kitchen-counter' || selected.kind === 'wall-cabinet' || selected.kind === 'wardrobe'
                         ? 'Korpus'
                         : 'Akcent',
                   ],
                   ['top', 'Blat'],
                 ] as const
               )
-                .filter(([slot]) => slot !== 'top' || selected.kind === 'kitchen-counter' || selected.kind === 'sink')
+                .filter(([slot]) => slot !== 'top' || (selected.kind === 'kitchen-counter' && !selected.model) || selected.kind === 'sink')
                 .map(([slot, label]) => (
                   <TouchableOpacity
                     key={slot}
@@ -667,10 +723,15 @@ export default function DesignerEditorScreen() {
                       borderRadius: 999,
                       paddingHorizontal: 10,
                       paddingVertical: 4,
-                      backgroundColor: selected.materials?.[slot] ?? Colors.surface,
+                      backgroundColor: Colors.surface,
+                      flexDirection:'row',
+                      alignItems:'center',
+                      minHeight:32,
+                      gap:6,
                     }}
                   >
-                    <Txt style={{ fontSize: 11, color: Colors.text }}>{label}</Txt>
+                    <View style={{ width:15, height:15, borderRadius:8, borderWidth:1, borderColor:Colors.border, backgroundColor:selected.materials?.[slot] ?? selected.color }}/>
+                    <Txt style={{ fontSize: 12, color: Colors.text }}>{label}</Txt>
                   </TouchableOpacity>
                 ))}
             </View>
@@ -1031,11 +1092,15 @@ export default function DesignerEditorScreen() {
             )}
             {panel === 'catalog' && (
               <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 12, gap: 10 }}>
+                <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>
+                  <FurnitureTab id="show-basic" active={!storeModels} label="Elementy" press={()=>setStoreModels(false)}/>
+                  <FurnitureTab id="show-products" active={storeModels} label="Modele ze sklepów" press={()=>setStoreModels(true)}/>
+                </View>
                 <TextInput
                   testID="find-furniture"
                   value={furnitureQuery}
                   onChangeText={setFurnitureQuery}
-                  placeholder="Szukaj mebli i wyposażenia"
+                  placeholder={storeModels?'Nazwa, numer produktu lub link':'Szukaj mebli i wyposażenia'}
                   accessibilityLabel="Szukaj mebli i wyposażenia"
                   placeholderTextColor={Colors.textMuted}
                   style={{
@@ -1047,6 +1112,8 @@ export default function DesignerEditorScreen() {
                     paddingHorizontal: 12,
                   }}
                 />
+                {storeModels?<StoreFurniture design={design} query={furnitureQuery} onQuery={setFurnitureQuery} onChoose={setPendingModel}/>:<>
+                {!!furnitureQuery.trim()&&<FurnitureTab id="search-models" label="Szukaj tej nazwy w sklepach" press={()=>setStoreModels(true)}/>}
                 <Txt style={{ fontSize: 13, color: Colors.textSecondary }}>
                   Wybierz element, a potem przesuń go na planie.
                 </Txt>
@@ -1109,6 +1176,7 @@ export default function DesignerEditorScreen() {
                       </TouchableOpacity>
                     ))}
                 </View>
+                </>}
               </ScrollView>
             )}
             {panel === 'finish' && (

@@ -211,7 +211,9 @@ export function createFloorTexture(
   visual?: FinishVisual
 ): THREE.DataTexture {
   const tiled = Boolean(visual && visual.tileWM > 0 && visual.tileHM > 0 && (finish === 'tiles' || visual.look === 'drewno'));
-  const canvasW = 1024;
+  // The generic patterns below draw a complete 512 px repeat. Only the
+  // to-scale layout of a specific product needs a room-sized texture.
+  const canvasW = tiled ? 1024 : 512;
   const canvasH = tiled ? Math.min(1536,Math.max(256, Math.round(1024 * (widthM / Math.max(lengthM, 0.1))))) : 512;
   const key = cacheKey(['floor', finish, color, lengthM, widthM, visual?.tileWM, visual?.tileHM, visual?.look, visual?.surface, visual?.offset, visual?.tileBandM, canvasW, canvasH]);
   const cached = textureCache.get(key);
@@ -280,9 +282,15 @@ export function createFloorTexture(
 export function createWallTexture(finish: WallFinish, color: string, visual?: FinishVisual): THREE.DataTexture {
   const surfaceWM = visual?.surfaceWM && visual.surfaceWM > 0 ? visual.surfaceWM : 2.4;
   const surfaceHM = visual?.surfaceHM && visual.surfaceHM > 0 ? visual.surfaceHM : 2.6;
-  const canvasW = 512;
+  const measured = Boolean(
+    (finish === 'wallpaper' && visual?.roll) ||
+      (visual && visual.tileWM > 0 && visual.tileHM > 0 &&
+        (finish === 'tiles' || finish === 'panels' || finish === 'architectural-concrete'))
+  );
+  // Generic wall patterns are 256 px square repeats, independent of wall size.
+  const canvasW = measured ? 512 : 256;
   // Narrow returns in a niche can be only a few centimetres wide.
-  const canvasH = Math.min(1024,Math.max(128, Math.round(512 * (surfaceHM / surfaceWM))));
+  const canvasH = measured ? Math.min(1024,Math.max(128, Math.round(canvasW * (surfaceHM / surfaceWM)))) : 256;
   const key = cacheKey(['wall', finish, color, surfaceWM, surfaceHM, visual?.tileWM, visual?.tileHM, visual?.look, visual?.surface, visual?.offset, visual?.tileBandM, visual?.roll?.repeatCm,visual?.roll?.shiftCm,visual?.roll?.widthM,visual?.roll?visual.searchKeywords:'',canvasW,canvasH]);
   const cached = textureCache.get(key);
   if (cached) return cached;

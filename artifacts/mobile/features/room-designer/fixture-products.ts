@@ -1,8 +1,8 @@
 import type { FixtureModel, FurnitureKind, PlacedItem, RoomDesign, RoomGood } from '@/types/room-designer';
 import { parseProductLink } from './product-link';
-import { storeLabel, type Store } from './store-finishes';
+import type { Store } from './store-finishes';
 import { FIXTURES } from '@/data/designer-models';
-import { matchesTerms, productTerms, searchTerms } from './search';
+import { browseFixtures, completeCard } from './store-furniture';
 
 export type FixtureCard = {
   sourceUrl: string;
@@ -11,6 +11,9 @@ export type FixtureCard = {
   name: string;
   kind: FurnitureKind;
   colour?: string;
+  caseColour?: string;
+  cabinet?: 'lower' | 'upper' | 'tower';
+  series?: string;
   image?: string;
   widthCm: number;
   depthCm: number;
@@ -19,14 +22,13 @@ export type FixtureCard = {
   currency: 'PLN';
   fetchedAt: string;
 };
+export type PartialFixtureCard = Omit<FixtureCard, 'widthCm' | 'heightCm' | 'depthCm'> & {
+  widthCm: number | null;
+  depthCm: number | null;
+  heightCm: number | null;
+};
 export function furnitureMatches(kind: FurnitureKind, text: string, store?: Store) {
-  const tokens = searchTerms(text);
-  return FIXTURES.filter(
-    (f) =>
-      f.kind === kind &&
-      (!store || f.store === store) &&
-      matchesTerms(productTerms([f.name, f.colour, f.sku, storeLabel(f.sourceUrl)].join(' ')), tokens)
-  );
+  return browseFixtures('inne', text, store, kind).filter(completeCard);
 }
 
 export function identifiedFixture(kind: FurnitureKind, url: string) {

@@ -1,0 +1,158 @@
+import { FIXTURES } from '@/data/designer-models';
+import { PARTIAL_FIXTURES } from '@/data/designer-partial-models';
+import type { FixtureCard, PartialFixtureCard } from './fixture-products';
+import { getCatalogItem } from './catalog';
+import { matchesTerms, productTerms, searchTerms } from './search';
+import { shopQuery } from './products';
+import { parseProductLink } from './product-link';
+import type { Store } from './store-finishes';
+import type { DesignerRoomType, FixtureModel, FurnitureKind, RoomGood } from '@/types/room-designer';
+
+export type Candidate = { model: FixtureModel; kind?: FurnitureKind; card?: PartialFixtureCard };
+export function fixtureLabel(card: PartialFixtureCard) {
+  if (card.cabinet === 'upper') return 'Szafka górna';
+  if (card.cabinet === 'lower') return 'Szafka dolna';
+  if (card.cabinet === 'tower') return 'Słupek kuchenny';
+  return getCatalogItem(card.kind).namePl;
+}
+export function completeCard(card: PartialFixtureCard): card is FixtureCard {
+  return card.widthCm != null && card.depthCm != null && card.heightCm != null;
+}
+export function candidateForCard(card: PartialFixtureCard): Candidate {
+  return {
+    card,
+    kind: card.kind,
+    model: { url: card.sourceUrl, name: card.name, image: card.image, price: card.value, fetchedAt: card.fetchedAt },
+  };
+}
+
+const cards: readonly PartialFixtureCard[] = [...FIXTURES, ...PARTIAL_FIXTURES];
+const byProduct = new Map(cards.map((c) => [c.store + ':' + c.sku, c]));
+export function matchingCard(url: string) {
+  const product = parseProductLink(url);
+  return product && byProduct.get(product.store + ':' + product.sku);
+}
+const index = cards.map((card) => {
+  const label = fixtureLabel(card);
+  const variants =
+    card.cabinet === 'upper'
+      ? 'wisząca wiszące górne górny'
+      : card.cabinet === 'lower'
+        ? 'stojąca stojące dolne dolny'
+        : '';
+  return { card, tokens: productTerms([card.name, label, variants, card.colour, card.series, card.sku].join(' ')) };
+});
+export function browseFixtures(
+  room: DesignerRoomType,
+  query: string,
+  filter?: Store,
+  kind?: FurnitureKind,
+  priced = false
+) {
+  const { tokens, store } = shopQuery(query, filter);
+  const rank = (c: PartialFixtureCard) => {
+    const relevant = c.cabinet ? room === 'kuchnia' : getCatalogItem(c.kind).roomTypes.includes(room);
+    return (
+      (relevant ? 0 : 8) +
+      (completeCard(c) ? 0 : 4) +
+      (c.value == null ? 2 : 0) +
+      (room === 'kuchnia' && !c.cabinet ? 1 : 0)
+    );
+  };
+  return index
+    .filter(
+      ({ card, tokens: words }) =>
+        (!store || store === card.store) &&
+        (!kind || kind === card.kind) &&
+        (!priced || card.value != null) &&
+        matchesTerms(words, tokens)
+    )
+    .map((row) => row.card)
+    .sort((a, b) => (priced ? a.value! - b.value! : rank(a) - rank(b)));
+}
+
+const hints: [RegExp, FurnitureKind][] = [
+  [/\bszafka\b.*\b(rtv|telewizyjna)\b/, 'tv-stand'],
+  [/\bszafka\b.*\bnocn/, 'nightstand'],
+  [/\b(szafka|szafek)\b.*\b(wiszac|gorn)/, 'wall-cabinet'],
+  [/\b(szafka|zabudowa)\b.*\b(kuchenn|dolna)/, 'kitchen-counter'],
+  [/\bkabina\b.*\b(prysznic|natrysk)/, 'shower'],
+  [/\b(umywalka)\b/, 'washbasin'],
+  [/\b(wanna)\b/, 'bathtub'],
+  [/\b(kompakt wc|miska wc|toaleta)\b/, 'toilet'],
+  [/\b(zlew|zlewozmywak)\b/, 'sink'],
+  [/\blustro\b/, 'mirror'],
+  [/\bgrzejnik lazienk/, 'towel-radiator'],
+  [/\bgrzejnik\b/, 'radiator'],
+  [/\b(sofa|kanapa|naroznik)\b/, 'sofa'],
+  [/\b(krzeslo|fotel) (biurow|gaming)/, 'office-chair'],
+  [/\bfotel\b/, 'armchair'],
+  [/\bkrzeslo\b/, 'chair'],
+  [/\b(komoda|kredens)\b/, 'dresser'],
+  [/\bszafa\b/, 'wardrobe'],
+  [/\b(regal|biblioteczka)\b/, 'shelf'],
+  [/\blozko\b/, 'bed'],
+  [/\bbiurko\b/, 'desk'],
+  [/\bstolik\b/, 'coffee-table'],
+  [/\bstol\b/, 'dining-table'],
+  [/\blodowka\b/, 'fridge'],
+  [/\bpralka\b/, 'washer'],
+  [/\bokap\b/, 'range-hood'],
+  [/\blampa podlog/, 'floor-lamp'],
+  [/\blampa sufit/, 'ceiling-lamp'],
+  [/\bdywan\b/, 'rug'],
+];
+export function suggestKind(name: string) {
+  const words = searchTerms(name).join(' ');
+  return hints.find(([expression]) => expression.test(words))?.[1];
+}
+export function candidateForGood(good: RoomGood): Candidate | undefined {
+  if (!good.url) return;
+  const card = matchingCard(good.url);
+  if (card) return candidateForCard(card);
+  return {
+    model: {
+      name: good.name,
+      url: good.url,
+      image: good.image,
+      price: good.unit === 'szt.' ? good.price : undefined,
+    },
+    kind: suggestKind(good.name),
+  };
+}
+
+// A triple in a name is a hint, never a trusted dimension order. Avoid ranges,
+// implicit units, multi-pack titles and widths/heights read from URL slugs.
+export function sizeHint(title: string): number[] | undefined {
+  const values = Array.from(
+    title.matchAll(
+      /(?:^|[^\d.,×x/-])(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*(mm|cm|m)\b/gi
+    )
+  );
+  if (
+    values.length !== 1 ||
+    /\d\s*(?:[x×]|[-–/])\s*\d+(?:[.,]\d+)?\s*[x×]\s*\d+(?:[.,]\d+)?\s*[x×]/i.test(title) ||
+    /\b(opakowanie|opakowania|paczka|karton)\b/i.test(title)
+  )
+    return;
+  const m = values[0];
+  const unit = m[4].toLowerCase();
+  const dimensions = m
+    .slice(1, 4)
+    .map((n) => Math.round(Number(n.replace(',', '.')) * (unit === 'mm' ? 10 : unit === 'm' ? 10000 : 100)) / 100);
+  if (dimensions.every((n) => n >= 5 && n <= 600)) return dimensions;
+}
+export function swatch(colour?: string) {
+  if (!colour) return;
+  const words = searchTerms(colour);
+  const palette: [RegExp, string][] = [
+    [/^czarn|^black/, '#363637'],
+    [/^bial|^white/, '#EBEAE6'],
+    [/^grafit|^antracyt/, '#484A4E'],
+    [/^szar|grey/, '#939694'],
+    [/^krem|^kaszmir|^bez/, '#D6C4B1'],
+    [/^zielon|^szalwi/, '#84947D'],
+    [/^dab|^artisan|^wotan/, '#BE9367'],
+  ];
+  return palette.find(([re]) => words.some((w) => re.test(w)))?.[1];
+}

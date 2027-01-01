@@ -16,10 +16,15 @@ import { stores, storeLabel, type Store } from '@/features/room-designer/store-f
 import type { EditorAction } from '@/features/room-designer/reducer';
 import type { FixtureModel, PlacedItem, RoomDesign, RoomGood } from '@/types/room-designer';
 import { canLookup, fetchProductFacts, modelFields, type ProductFacts } from '@/features/room-designer/product-facts';
+import { placePurchasedModel, wantsWall, type FurnitureWall } from '@/features/room-designer/fixture-placement';
+import { completeCard, sizeHint, type Candidate } from '@/features/room-designer/store-furniture';
+import { WALL_IDS, WALL_LABELS_PL } from '@/features/room-designer/walls';
 import { Action, Picture, ShopSearch, endpoint } from './ShopSearch';
 
 interface Props {
   item: PlacedItem;
+  draft?: Candidate;
+  changeKind?: () => void;
   design: RoomDesign;
   onClose: () => void;
   dispatch: (action: EditorAction) => void;
@@ -40,16 +45,32 @@ function modelFor(card: FixtureCard): FixtureModel {
   return { name: card.name, url: card.sourceUrl, price: card.value, fetchedAt: card.fetchedAt, image: card.image };
 }
 
-export function FixturePicker({ item, design, onClose, dispatch }: Props) {
+export function FixturePicker({ item, design, onClose, dispatch, draft, changeKind }: Props) {
   const [query, setQuery] = useState('');
   const [store, setStore] = useState<Store>();
-  const [selection, select] = useState<FixtureModel>();
-  const [fields, setFields] = useState<string[]>([]);
+  const [selection, select] = useState<FixtureModel | undefined>(draft?.model);
+  const [wall, setWall] = useState<FurnitureWall | undefined>(draft && wantsWall(item) ? 'auto' : undefined);
+  const [shownCount, setShownCount] = useState(12);
+  const [fields, setFields] = useState<string[]>(() => {
+    if (!draft) return [];
+    const card = draft.card;
+    const listed = alreadyOnList(design, draft.model.url);
+    const price = listed
+      ? (design.priceOverrides?.[listed.id] ?? listed.price ?? draft.model.price)
+      : draft.model.price;
+    return [card?.widthCm, card?.depthCm, card?.heightCm, price].map((n) => (n == null ? '' : pl(n)));
+  });
   const [error, setError] = useState('');
   const [checked, setChecked] = useState<ProductFacts>();
   const [busy, setBusy] = useState(false);
-  const [fromStore, setFromStore] = useState(false);
-  const ready = furnitureMatches(item.kind, query, store);
+  const [fromStore, setFromStore] = useState(!!draft?.card && completeCard(draft.card));
+  const hint = selection && !fromStore && !draft?.card && !item.model ? sizeHint(selection.name) : undefined;
+  const before = parseDecimal(fields[3] ?? '', 0, 99999999);
+  const diff =
+    before != null && checked?.piecePLN != null
+      ? Math.round(100 * checked.piecePLN) - Math.round(100 * before)
+      : undefined;
+  const ready = selection ? [] : furnitureMatches(item.kind, query, store);
   const linkMode = looksLikeLink(query);
   const parsed = linkMode ? parseProductLink(query) : undefined;
   const link = parsed && (linkedHit(parsed) ?? parsed);
@@ -119,8 +140,21 @@ export function FixturePicker({ item, design, onClose, dispatch }: Props) {
     if (height > design.heightM * 100 + 1e-6) return setError('Model jest wyższy od pomieszczenia.');
     if (fields[3].trim() && (price == null || !/^\d+(?:[,.]\d{1,2})?$/.test(fields[3].trim())))
       return setError('Sprawdź cenę za sztukę.');
+    const placed = placePurchasedModel(
+      design,
+      { ...item, widthM: width / 100, depthM: depth / 100, heightM: height / 100 },
+      wall
+    );
+    if (!placed)
+      return setError(
+        wall
+          ? 'Brak wolnego miejsca przy tej ścianie. Zmień ścianę lub przesuń pozostałe elementy.'
+          : 'Ten model nie mieści się w pomieszczeniu. Sprawdź wymiary lub wybierz inny model.'
+      );
     dispatch({
       type: 'bindModel',
+      draft: draft ? item : undefined,
+      wall,
       id: item.id,
       widthM: width / 100,
       depthM: depth / 100,
@@ -180,9 +214,14 @@ export function FixturePicker({ item, design, onClose, dispatch }: Props) {
                 <Txt style={small}>
                   {fromStore
                     ? 'Wymiary z karty sklepu. Na planie zobaczysz uproszczony model.'
-                    : 'Poniżej są wymiary z planu. Sprawdź je na karcie produktu i wprowadź właściwe wartości.'}
+                    : draft?.card
+                      ? 'Uzupełnij brakujące wymiary. Na planie zobaczysz uproszczony model.'
+                      : draft
+                        ? 'Sprawdź na karcie produktu wymiary i dopasuj rodzaj elementu.'
+                        : 'Poniżej są wymiary z planu. Sprawdź je na karcie produktu i wprowadź właściwe wartości.'}
                 </Txt>
                 <View style={{ ...row, flexWrap: 'wrap' }}>
+                  {changeKind && <Action label="Zmień typ" press={changeKind} />}
                   {canLookup(selection.url) && !checked && (
                     <Action
                       id="read-model"
@@ -197,6 +236,15 @@ export function FixturePicker({ item, design, onClose, dispatch }: Props) {
                     <Txt w="semibold" style={{ color: Colors.text }}>
                       Merkury Market · {formatPln(checked.piecePLN)}
                     </Txt>
+                    {diff != null && (
+                      <Txt w="semibold" style={{ fontSize: 14, color: Colors.text }}>
+                        {diff === 0
+                          ? 'Cena bez zmian'
+                          : (diff > 0 ? 'Drożej o ' : 'Taniej o ') +
+                            formatPln(Math.abs(diff) / 100) +
+                            ' względem wpisanej ceny'}
+                      </Txt>
+                    )}
                     <Txt style={small}>
                       {modelFields(item.kind, checked)?.map(pl).join(' × ')}
                       {modelFields(item.kind, checked) ? ' cm · ' : ''}
@@ -210,6 +258,26 @@ export function FixturePicker({ item, design, onClose, dispatch }: Props) {
                   </View>
                 )}
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+                  {hint && (
+                    <View style={{ gap: 6, flexBasis: '100%' }}>
+                      <Txt style={small}>
+                        W nazwie podano {hint.map(pl).join(' × ')} cm. Sprawdź kolejność i wybierz, co oznaczają te
+                        liczby.
+                      </Txt>
+                      <View style={{ ...row, flexWrap: 'wrap' }}>
+                        <Action
+                          id="hint-wdh"
+                          label="Szer. × gł. × wys."
+                          press={() => setFields([...hint.map(pl), fields[3]])}
+                        />
+                        <Action
+                          id="hint-whd"
+                          label="Szer. × wys. × gł."
+                          press={() => setFields([pl(hint[0]), pl(hint[2]), pl(hint[1]), fields[3]])}
+                        />
+                      </View>
+                    </View>
+                  )}
                   {['Szer. (cm)', 'Gł. (cm)', 'Wys. (cm)', 'Cena za sztukę (zł)'].map((label, i) => (
                     <View key={label} style={{ flexGrow: 1, flexBasis: i === 3 ? '100%' : 74, gap: 4 }}>
                       <Txt style={small}>{label}</Txt>
@@ -222,17 +290,72 @@ export function FixturePicker({ item, design, onClose, dispatch }: Props) {
                         placeholder={i === 3 ? 'Brak ceny' : undefined}
                         placeholderTextColor={Colors.textMuted}
                         keyboardType="decimal-pad"
-                        onChangeText={(v) => setFields(fields.map((n, j) => (i === j ? v : n)))}
+                        onChangeText={(v) => {
+                          setError('');
+                          setFields(fields.map((n, j) => (i === j ? v : n)));
+                        }}
                       />
                     </View>
                   ))}
                 </View>
+                {wantsWall(item) && (
+                  <View style={{ gap: 6 }}>
+                    <Txt w="semibold" style={{ fontSize: 14, color: Colors.text }}>
+                      Ustawienie przy ścianie
+                    </Txt>
+                    <View style={{ ...row, flexWrap: 'wrap' }}>
+                      {!draft && (
+                        <Action
+                          label="Blisko obecnego miejsca"
+                          active={!wall}
+                          press={() => {
+                            setWall(undefined);
+                            setError('');
+                          }}
+                        />
+                      )}
+                      <Action
+                        id="attach-auto"
+                        label="Automatycznie"
+                        active={wall === 'auto'}
+                        press={() => {
+                          setWall('auto');
+                          setError('');
+                        }}
+                      />
+                      {WALL_IDS.map((w) => (
+                        <Action
+                          key={w}
+                          id={'attach-' + w}
+                          label={WALL_LABELS_PL[w]}
+                          active={wall === w}
+                          press={() => {
+                            setWall(w);
+                            setError('');
+                          }}
+                        />
+                      ))}
+                    </View>
+                    {!!wall && (
+                      <Txt style={small}>
+                        Szukamy miejsca z dostępem do frontów. Uwzględniamy wysokość okien i innych szafek.
+                      </Txt>
+                    )}
+                  </View>
+                )}
                 {transferring && (
                   <Txt style={small}>Jedna sztuka z listy zakupów zostanie przypisana do tego elementu.</Txt>
                 )}
-                {!!error && <Txt style={{ color: '#A61B1B', fontSize: 13 }}>{error}</Txt>}
-                <Action active label="Zastosuj na planie" id="fixture-apply" press={confirm} />
-                {!busy && <Action label="Wróć do modeli" press={() => select(undefined)} />}
+                {!busy && (
+                  <Action
+                    label="Wróć do modeli"
+                    press={() => {
+                      setWall(undefined);
+                      if (draft) onClose();
+                      else select(undefined);
+                    }}
+                  />
+                )}
               </>
             ) : (
               <>
@@ -295,7 +418,7 @@ export function FixturePicker({ item, design, onClose, dispatch }: Props) {
                         ? 'Z wymiarami · ' + ready.length
                         : 'Wpisz nazwę produktu lub wklej link do karty sklepu.'}
                     </Txt>
-                    {ready.map((f) => (
+                    {ready.slice(0, shownCount).map((f) => (
                       <View
                         key={f.sourceUrl}
                         style={{ padding: 12, borderWidth: 1, borderRadius: 14, borderColor: Colors.border, gap: 9 }}
@@ -323,6 +446,9 @@ export function FixturePicker({ item, design, onClose, dispatch }: Props) {
                         />
                       </View>
                     ))}
+                    {ready.length > shownCount && (
+                      <Action label="Więcej modeli" press={() => setShownCount(shownCount + 12)} />
+                    )}
                     {query.trim().length >= 3 && (
                       <ShopSearch
                         key={query + store}
@@ -339,6 +465,16 @@ export function FixturePicker({ item, design, onClose, dispatch }: Props) {
               </>
             )}
           </ScrollView>
+          {selection && (
+            <View style={{ borderTopWidth: 1, borderColor: Colors.border, padding: 12, gap: 8 }}>
+              {!!error && (
+                <Txt accessibilityRole="alert" style={{ color: '#A61B1B', fontSize: 13 }}>
+                  {error}
+                </Txt>
+              )}
+              <Action active label="Zastosuj na planie" id="fixture-apply" press={confirm} />
+            </View>
+          )}
         </View>
       </KeyboardAvoidingView>
     </Modal>

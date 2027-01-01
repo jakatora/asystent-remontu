@@ -484,6 +484,20 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
       root.add(box(w, h, d, c, 0, h / 2, 0));
   }
 
+  if (item.model && root.children.length) {
+    // Normalize the illustrative mesh, including handles and legs, before adding the contact shadow.
+    const shell = new THREE.Group();
+    shell.name = 'purchased-model';
+    shell.add(...root.children.slice());
+    const bounds = new THREE.Box3().setFromObject(shell);
+    const size = bounds.getSize(new THREE.Vector3());
+    if (Math.min(size.x, size.y, size.z) > 0) {
+      shell.scale.set(w / size.x, h / size.y, d / size.z);
+      const center = bounds.getCenter(new THREE.Vector3());
+      shell.position.set(-center.x*shell.scale.x, -(isCeilingKind(kind)?bounds.max.y:bounds.min.y)*shell.scale.y, -center.z*shell.scale.z);
+    }
+    root.add(shell);
+  }
   if (!isCeilingKind(kind) && kind !== 'rug' && !isWallMountedKind(kind) && !isInstallationKind(kind)) {
     const shadow = new THREE.Mesh(
       new THREE.CircleGeometry(Math.max(w, d) * 0.48, 24),

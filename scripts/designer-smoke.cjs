@@ -222,8 +222,12 @@ async function scenario(page, shot, destination) {
       .getByTestId('find-model')
       .fill('https://www.merkurymarket.pl/produkt/kabina-prysznicowa-vito-100x80x190-chrom,236759.html');
     await page.getByTestId('choose-linked-model').click();
+    await page.getByTestId('model-field-3').fill('99999');
     await page.getByTestId('read-model').click();
     await page.getByTestId('accept-model').waitFor({ timeout: 18000 });
+    await page.getByText(/Taniej o .+ względem wpisanej ceny/).waitFor({ timeout: 3000 });
+    await page.getByTestId('model-field-3').fill('1');
+    await page.getByText(/Drożej o .+ względem wpisanej ceny/).waitFor({ timeout: 3000 });
     await shot('check-model');
     await page.getByTestId('accept-model').click();
     assert.equal(await page.getByTestId('model-field-0').inputValue(), '100');
@@ -258,7 +262,8 @@ async function scenario(page, shot, destination) {
     };
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 100000 });
     await page.getByText('Dalej', { exact: true }).first().waitFor({ timeout: 80000 });
-    if (process.env.QA_SURFACES === '1') await require('./designer-surfaces-smoke.cjs')(page, shot);
+    if (process.env.QA_FURNITURE === '1') await require('./designer-furniture-smoke.cjs')(page, shot);
+    else if (process.env.QA_SURFACES === '1') await require('./designer-surfaces-smoke.cjs')(page, shot);
     else await scenario(page, shot, destination);
     assert.deepEqual(errors, []);
     console.log('Designer shopping smoke passed', width, height);

@@ -1,6 +1,7 @@
 import type { RoomDesign, RoomGood } from '@/types/room-designer';
 import { SHOP_PRICES } from '@/data/designer-shop-prices';
 import { FIXTURES } from '@/data/designer-models';
+import { PARTIAL_FIXTURES } from '@/data/designer-partial-models';
 import { parseProductLink } from './product-link';
 import { saleUnit, FINISH_CATALOG, resolveFloorMaterial, resolveWallMaterial } from './finish-catalog';
 import { WALL_IDS } from './walls';
@@ -11,7 +12,7 @@ import { type Store } from './store-finishes';
 const finishes = new Map(FINISH_CATALOG.map((p) => [p.sourceUrl, p]));
 const observations = new Map(SHOP_PRICES.map((p) => [p.sourceUrl, p]));
 export const observedPrice = (url: string) => observations.get(url);
-const models = new Map(FIXTURES.map((p) => [p.sourceUrl, p]));
+const models = new Map([...FIXTURES, ...PARTIAL_FIXTURES].map((p) => [p.sourceUrl, p]));
 export function asShopGood(hit: Hit, tool = false): RoomGood {
   const product = finishes.get(hit.url);
   const model = models.get(hit.url);
@@ -67,7 +68,7 @@ export function supplementalHits(query: string, store?: Store) {
     }
     for (const [url, c] of Object.entries(cards)) add(url, c.name, c.image);
     for (const p of FINISH_CATALOG) add(p.sourceUrl, p.namePl, p.image);
-    for (const m of FIXTURES) add(m.sourceUrl, m.name, m.image);
+    for (const m of models.values()) add(m.sourceUrl, m.name, m.image);
     cached = Array.from(indexed.values(), (hit) => ({
       hit,
       terms: productTerms(hit.name + ' ' + hit.sku + ' bricomarche'),

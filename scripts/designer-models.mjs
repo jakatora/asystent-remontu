@@ -17,6 +17,13 @@ if (existsSync(out)) {
 }
 const n = (s) => (/^[\d]+(?:[,.]\d+)?$/.test(s) ? Number(s.replace(',', '.')) : null);
 function add(f) {
+  // GR/DRL are corner units. A rectangular body would obstruct adjacent cabinets.
+  if (f.cabinet && /\b(GR|DRL)\b/i.test(f.name)) return;
+  if (f.cabinet === 'lower' && f.heightCm >= 160) {
+    if (!/\bsłupek\b/i.test(f.name)) return;
+    f.kind = 'wardrobe';
+    f.cabinet = 'tower';
+  }
   const ref = parseProductLink(f.sourceUrl);
   if (
     !ref ||
@@ -46,10 +53,37 @@ function add(f) {
   if (!f.image) f.image = existing.get(f.sourceUrl)?.image;
   existing.set(f.sourceUrl, f);
 }
+function classifyFixture(name, d) {
+  if (/^szafka kuchenna /i.test(name)) {
+    if (/\bfront\b|\bnaroż|\b\d+x\d+\s+gn|\bzaślep|\bcokół|\bblenda|\b(GR|DRL)\b/i.test(name)) return;
+    if (d['Typ kuchni'] === 'szafki kuchenne górne') return 'wall-cabinet';
+    if (d['Typ kuchni'] === 'szafki kuchenne dolne') return 'kitchen-counter';
+    if (d['Typ kuchni'] === 'szafki kuchenne kolumnowe') return 'wardrobe';
+  }
+  if (/^szafka wisząca /i.test(name)) return 'wall-cabinet';
+  if (/^umywalka /i.test(name)) return 'washbasin';
+  if (/^kabina prysznicowa /i.test(name)) return 'shower';
+  if (/^wanna /i.test(name)) return 'bathtub';
+  if (/^lustro /i.test(name)) return 'mirror';
+  if (/^grzejnik łazienkowy /i.test(name)) return 'towel-radiator';
+  if (/^zlewozmywak /i.test(name)) return 'sink';
+}
+
+const partialOut = new URL('../artifacts/mobile/data/designer-partial-models.ts', import.meta.url);
+const partial = new Map();
+if (existsSync(partialOut)) {
+  for (const line of readFileSync(partialOut, 'utf8').split('\n')) {
+    if (line.startsWith('  {')) {
+      const row = JSON.parse(line.trim().replace(/,$/, ''));
+      partial.set(row.sourceUrl, row);
+    }
+  }
+}
+
 for (const file of readdirSync(dir).filter((f) => /^\d+\.json$/.test(f))) {
   const {
     sku,
-    kind,
+    kind: initialKind,
     name,
     url,
     image,
@@ -57,10 +91,16 @@ for (const file of readdirSync(dir).filter((f) => /^\d+\.json$/.test(f))) {
     observed,
     details: d,
   } = JSON.parse(readFileSync(join(dir, file), 'utf8'));
+  const kind = initialKind ?? classifyFixture(name, d);
+  if (!kind) continue;
   const value = n(price?.match(/^([\d,]+) zł \/ szt\.?$/i)?.[1]);
-  const w = n(d['Szerokość (cm)']),
-    depth = n(d['Głębokość (cm)']),
-    length = n(d['Długość (cm)'] || d['Długość przed rozłożeniem (cm)']),
+  const mm = (raw) => {
+    const v = n(raw);
+    return v == null ? null : v / 10;
+  };
+  const w = n(d['Szerokość całkowita (cm)'] || d['Szerokość (cm)']) ?? mm(d['Szerokość (mm)']),
+    depth = n(d['Głębokość całkowita (cm)'] || d['Głębokość (cm)']),
+    length = n(d['Długość (cm)'] || d['Długość przed rozłożeniem (cm)']) ?? mm(d['Długość (mm)']),
     height = n(
       d['Wysokość całkowita (cm)'] ||
         d['Wysokość (cm)'] ||
@@ -70,7 +110,7 @@ for (const file of readdirSync(dir).filter((f) => /^\d+\.json$/.test(f))) {
   const horizontal = ['bathtub', 'bed', 'dining-table', 'coffee-table', 'shower', 'sink'].includes(kind);
   const widthCm = horizontal && length && kind !== 'bed' ? length : w;
   const depthCm = horizontal && length ? (kind === 'bed' ? length : w) : depth;
-  add({
+  const fact = {
     sourceUrl: url,
     fetchedAt: observed.slice(0, 10),
     store: 'merkurymarket',
@@ -78,13 +118,32 @@ for (const file of readdirSync(dir).filter((f) => /^\d+\.json$/.test(f))) {
     name,
     image,
     kind,
-    colour: d.Kolor,
+    colour: d.Kolor ?? d['Kolor frontów'] ?? d['Kolor korpusu'],
+    caseColour: d['Typ kuchni'] ? d['Kolor korpusu'] : undefined,
+    cabinet: d['Typ kuchni']
+      ? { 'wall-cabinet': 'upper', 'kitchen-counter': 'lower', wardrobe: 'tower' }[kind]
+      : undefined,
+    series: d['Typ kuchni'] ? d['Kolekcja'] : undefined,
     widthCm,
     depthCm,
     heightCm: height,
     currency: 'PLN',
-    value,
-  });
+    value: value ?? undefined,
+  };
+  if (!initialKind && (!widthCm || !depthCm || !height)) {
+    const ref = parseProductLink(url);
+    const sizes = [widthCm, depthCm, height].filter((v) => v != null);
+    if (
+      ref?.store !== 'merkurymarket' ||
+      ref.sku !== sku ||
+      ref.url !== url ||
+      !image?.startsWith('https://www.merkurymarket.pl/gfx/merkurymarket/_thumbs/')
+    )
+      continue;
+    if (!sizes.length || !sizes.every((v) => Number.isFinite(v) && v >= 5 && v <= 600) || !value || value > 100000)
+      continue;
+    if ((partial.get(url)?.fetchedAt ?? '') <= fact.fetchedAt) partial.set(url, fact);
+  } else add(fact);
 }
 for (const path of other) for (const fact of JSON.parse(readFileSync(path, 'utf8'))) add(fact);
 const sorted = [...existing.values()].sort((a, b) => a.sourceUrl.localeCompare(b.sourceUrl, 'en'));
@@ -100,4 +159,19 @@ writeFileSync(
     '',
   ].join('\n')
 );
+for (const url of existing.keys()) partial.delete(url);
+writeFileSync(
+  partialOut,
+  [
+    '// Individually observed fields only. Missing dimensions must be supplied by the user.',
+    "import type { PartialFixtureCard } from '@/features/room-designer/fixture-products';",
+    'export const PARTIAL_FIXTURES: readonly PartialFixtureCard[] = [',
+    ...[...partial.values()]
+      .sort((a, b) => a.sourceUrl.localeCompare(b.sourceUrl, 'en'))
+      .map((f) => '  // source: ' + f.sourceUrl + '\n  ' + JSON.stringify(f) + ','),
+    '];',
+    '',
+  ].join('\n')
+);
+console.log('Partial', partial.size);
 console.log('Models', sorted.length, 'types', new Set(sorted.map((f) => f.kind)).size);

@@ -7,19 +7,35 @@ const out = process.argv[2];
 if (!out) throw Error('Specify a snapshot directory');
 mkdirSync(out, { recursive: true });
 // Optional 4th argument selects other finishes from a previously verified full index.
-function surfaces(index) {
+function selection(index, cabinets) {
   const db = new DatabaseSync(index, { readOnly: true });
   const rows = db
     .prepare("SELECT store,sku,name,url,image FROM products WHERE store='merkurymarket' ORDER BY id")
     .all();
   db.close();
-  const classes = [
-    /^panele? podłogow/i,
-    /^panele? winylow/i,
-    /^panele? ścienn/i,
-    /^tapeta /i,
-    /^farba (?:barwy natury|do wnętrz|lateksow|akrylow.*wewn|ceramiczn)/i,
-  ];
+  // A separate run for modular kitchens and bathroom fittings uses the same
+  // canonical URL check, request pacing and stop-on-refusal as the tile importer.
+  const classes = cabinets
+    ? [
+        /^szafka kuchenna (?:valorous|fando|economic|emilia) /i,
+        /^szafka kuchenna (?:stilo|luna) /i,
+        /^szafka kuchenna (?:max|kate|adele|cremona) /i,
+        /^szafka wisząca /i,
+        /^umywalka (?:nablatowa|meblowa|wisząca) /i,
+        /^zlewozmywak /i,
+        /^grzejnik łazienkowy /i,
+        /^lustro (?:łazienkowe|wiszące|okrągłe|prostokątne|z oświetleniem) /i,
+        /^kabina prysznicowa /i,
+        /^wanna (?:prostokątna|wolnostojąca) /i,
+        /^szafka kuchenna (?!valorous |fando |economic |emilia |stilo |luna |max |kate |adele |cremona )/i,
+      ]
+    : [
+        /^panele? podłogow/i,
+        /^panele? winylow/i,
+        /^panele? ścienn/i,
+        /^tapeta /i,
+        /^farba (?:barwy natury|do wnętrz|lateksow|akrylow.*wewn|ceramiczn)/i,
+      ];
   const groups = classes.map((re) => rows.filter((r) => re.test(r.name)));
   const targets = [];
   for (let i = 0; i < Math.max(...groups.map((g) => g.length)); i++) {
@@ -32,7 +48,7 @@ function surfaces(index) {
   return targets;
 }
 const targets = process.argv[4]
-  ? surfaces(process.argv[4])
+  ? selection(process.argv[4], process.argv[5] === '--fixtures')
   : JSON.parse(readFileSync(new URL('../artifacts/mobile/data/designer-tiles.json', import.meta.url)))
       .filter(([shop, , name]) => shop === 'merkurymarket' && /^(gres|glazura|terakota|płytka|mozaika) /i.test(name))
       .sort((a, b) => Number(/black|czarn|nero/i.test(b[2])) - Number(/black|czarn|nero/i.test(a[2])));
@@ -43,6 +59,15 @@ const text = (s) =>
     .replace(/\s+/g, ' ')
     .trim();
 const keys = new Set([
+  'Typ kuchni',
+  'Kolor frontów',
+  'Kolor korpusu',
+  'Kolekcja',
+  'Wysokość (cm)',
+  'Głębokość (cm)',
+  'Wysokość całkowita (cm)',
+  'Szerokość całkowita (cm)',
+  'Głębokość całkowita (cm)',
   'Długość (cm)',
   'Szerokość (cm)',
   'Przeznaczenie',

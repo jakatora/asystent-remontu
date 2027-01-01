@@ -1,6 +1,8 @@
 import { nowISO } from '@/shared/lib/date';
 import { generateId } from '@/shared/lib/id';
 import { getCatalogItem } from './catalog';
+import { placePurchasedModel, positionCopy, type FurnitureWall } from './fixture-placement';
+import { matchingCard, fixtureLabel, swatch } from './store-furniture';
 import { restoreModel, alreadyOnList } from './fixture-products';
 import { createOpening, createPlacedItem } from './factory';
 import {
@@ -56,7 +58,7 @@ export type EditorAction =
   | { type: 'setDimensions'; name?: string; lengthM: number; widthM: number; heightM: number }
   | { type: 'setSnap'; enabled: boolean }
   | { type: 'addItem'; kind: FurnitureKind }
-  | { type: 'bindModel'; id: string; model: NonNullable<PlacedItem['model']>; widthM:number; depthM:number; heightM:number }
+  | { type: 'bindModel'; id: string; draft?:PlacedItem; wall?:FurnitureWall; model: NonNullable<PlacedItem['model']>; widthM:number; depthM:number; heightM:number }
   | { type: 'unbindModel'; id: string }
   | { type: 'selectItem'; id: string | null }
   | { type: 'selectOpening'; id: string | null }
@@ -204,7 +206,10 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
 
     case 'bindModel':
     case 'unbindModel': {
-      const current = design.items.find(i => i.id === action.id);
+      const draft=action.type==='bindModel'?action.draft:undefined;
+      const existing=design.items.find(i=>i.id===action.id);
+      if(draft&&(draft.id!==action.id||existing))return state;
+      const current=draft??existing;
       if (!current) return state;
       const priceOverrides = { ...design.priceOverrides };
       delete priceOverrides[current.id];
@@ -222,14 +227,21 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
           const manual = priceOverrides[previous.id] ?? previous.price;
           if (manual != null && model.price == null) priceOverrides[current.id] = manual;
         }
-        next = placeAdditionalItem(
-          { ...design, items: design.items.filter(i => i.id !== current.id) },
-          { ...current, widthM, depthM, heightM, model }
-        );
+        const card=matchingCard(model.url);
+        const changeModel=model.url!==current.model?.url;
+        const colour=changeModel&&card?.kind===current.kind?swatch(card.colour):undefined;
+        const accent=changeModel&&card?.kind===current.kind?swatch(card.caseColour):undefined;
+        const named=card?.kind===current.kind?fixtureLabel(card):getCatalogItem(current.kind).namePl;
+        const base={...current,widthM,depthM,heightM,model,name:named,color:colour??current.color,materials:changeModel&&card?.cabinet?{body:colour,accent}:current.materials};
+        const placed=placePurchasedModel(design,base,action.wall);
+        if(!placed)return state;
+        next=placed;
+      } else {
+        next={...next,name:getCatalogItem(current.kind).namePl};
       }
-      return commit(state, touch(design, {
-        items: design.items.map(i => i.id === current.id ? next : i), goods, priceOverrides,
-      }));
+      const items=draft?[...design.items,next]:design.items.map(i=>i.id===current.id?next:i);
+      const updated=commit(state,touch(design,{items,goods,priceOverrides}));
+      return draft ? {...updated,selectedItemId:next.id,selectedOpeningId:null}:updated;
     }
 
     case 'resizeItem': {
@@ -297,13 +309,13 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
     case 'duplicateItem': {
       const item = design.items.find((entry) => entry.id === action.id);
       if (!item) return state;
-      const copy: PlacedItem = { ...item, id: generateId('itm') };
-      const placed = placeAdditionalItem(design, { ...copy, x: copy.x + 0.3, y: copy.y + 0.3 });
+      const placed = positionCopy(design,item,generateId('itm'));
+      if(!placed)return state;
       return {
         ...commit(state, touch(design, {
           items: [...design.items, placed],
           priceOverrides: design.priceOverrides?.[item.id] == null ? design.priceOverrides :
-            { ...design.priceOverrides, [copy.id]: design.priceOverrides[item.id] },
+            { ...design.priceOverrides, [placed.id]: design.priceOverrides[item.id] },
         })),
         selectedItemId: placed.id,
       };

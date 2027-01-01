@@ -10,6 +10,7 @@ import {
 } from '@/features/room-designer/geometry';
 import { getCatalogItem } from '@/features/room-designer/catalog';
 import { isInstallationKind, isWallMountedKind, visiblePlanItems } from '@/features/room-designer/placement';
+import { stackedWith } from '@/features/room-designer/fixture-placement';
 import { Colors } from '@/constants/colors';
 import { resolveFloorMaterial } from '@/features/room-designer/finish-catalog';
 import { layoutTiles, orientedTileSize } from '@/features/room-designer/tile-layout';
@@ -35,7 +36,7 @@ export function FloorPlanCanvas({
   onMoveItem,
 }: FloorPlanCanvasProps) {
   const [size, setSize] = useState({ width: 320, height: 280 });
-  const dragRef = useRef<{ id: string; offsetX: number; offsetY: number } | null>(null);
+  const dragRef = useRef<{ moved: boolean; id: string; offsetX: number; offsetY: number } | null>(null);
   const collisions = useMemo(() => collidingIds(design.items), [design.items]);
   const clearance = useMemo(() => new Set(findClearanceIssues(design).map((issue) => issue.itemId)), [design]);
   const planItems = useMemo(() => visiblePlanItems(design), [design]);
@@ -95,17 +96,21 @@ export function FloorPlanCanvas({
           }
           onSelectOpening?.(null);
           const world = toWorld(locationX, locationY);
-          dragRef.current = { id: item.id, offsetX: world.x - item.x, offsetY: world.y - item.y };
+          dragRef.current = { moved: false, id: item.id, offsetX: world.x - item.x, offsetY: world.y - item.y };
           onSelectItem(item.id);
         },
-        onPanResponderMove: (evt) => {
-          if (!dragRef.current) return;
+        onPanResponderMove: (evt, gesture) => {
+          if (!dragRef.current || (!dragRef.current.moved && Math.hypot(gesture.dx, gesture.dy) < 4)) return;
+          dragRef.current.moved = true;
           const { locationX, locationY } = evt.nativeEvent;
           const world = toWorld(locationX, locationY);
           onMoveItem(dragRef.current.id, world.x - dragRef.current.offsetX, world.y - dragRef.current.offsetY, false);
         },
         onPanResponderRelease: (evt) => {
-          if (!dragRef.current) return;
+          if (!dragRef.current?.moved) {
+            dragRef.current = null;
+            return;
+          }
           const { locationX, locationY } = evt.nativeEvent;
           const world = toWorld(locationX, locationY);
           onMoveItem(dragRef.current.id, world.x - dragRef.current.offsetX, world.y - dragRef.current.offsetY, true);
@@ -188,7 +193,9 @@ export function FloorPlanCanvas({
             />
           );
         })}
-        {planItems.map((item) => {
+        {planItems.map((item, index) => {
+          const stack = stackedWith(planItems, item);
+          const onTop = stack.length > 0 && stack.every((other) => planItems.indexOf(other) < index);
           const box = itemAabb(item);
           const tl = toScreen(box.minX, box.minY);
           const footprint = itemFootprint(item);
@@ -257,7 +264,30 @@ export function FloorPlanCanvas({
                   opacity={0.92}
                 />
               )}
-              {!install &&
+              {onTop && drawW >= 13 && drawH >= 13 && (
+                <G>
+                  <Circle
+                    cx={cx}
+                    cy={cy}
+                    r={8}
+                    fill={selected ? Colors.primary : '#FFF'}
+                    stroke="#293447"
+                    strokeWidth={1}
+                  />
+                  <SvgText
+                    x={cx}
+                    y={cy + 3}
+                    fill={selected ? '#FFF' : '#152235'}
+                    fontSize={10}
+                    fontWeight="700"
+                    textAnchor="middle"
+                  >
+                    {String(stack.length + 1)}
+                  </SvgText>
+                </G>
+              )}
+              {!stack.length &&
+                !install &&
                 !wallMounted &&
                 item.kind !== 'ceiling-lamp' &&
                 item.kind !== 'rug' &&
