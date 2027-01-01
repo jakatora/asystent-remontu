@@ -1,4 +1,5 @@
-import { withdrawnTiles } from './tile-offers';
+import { isWithdrawn } from './withdrawn-products';
+export { isWithdrawn } from './withdrawn-products';
 import { radiatorFor, heatTerms } from './radiators';
 import {manualBedroom,bedParts,bedTerms,bedModels,partKey} from './bed-products';
 import {muralCards} from './mural-catalog';
@@ -7,7 +8,6 @@ import type { RoomDesign, RoomGood } from '@/types/room-designer';
 import { bathTapCards } from './bath-tap-products';
 import { deviceAliases } from './electric-kind';
 import { openingTerms, openingProduct } from './opening-products';
-import { CAST_RETIRED } from '@/data/designer-cast-tiles';
 import { SHOWER_TRAYS } from '@/data/designer-trays';
 import { BATH_MANUAL } from '@/data/designer-bath-manual';
 import { ALL_CARTONS, cartonFor, marketInfo, storeCondition } from './cartons';
@@ -17,8 +17,8 @@ import { sinkProduct, sinkTerms, sinkKey } from './sink-products';
 import { OPENING_MODELS } from '@/data/designer-openings';
 import { INSTALLATION_CARDS } from '@/data/designer-supplies';
 import { SHOP_PRICES } from '@/data/designer-shop-prices';
-import { MATCHED_CARDS, WITHDRAWN } from '@/data/designer-compared';
-import { RUG_CARDS, RETIRED_RUGS, rugTerms } from './rug-cards';
+import { MATCHED_CARDS } from '@/data/designer-compared';
+import { RUG_CARDS, rugTerms } from './rug-cards';
 import { roomFixtures as FIXTURES, incompleteFixtures } from './all-fixtures';
 import { parseProductLink } from './product-link';
 import { ceilingPaint, saleUnit, FINISH_CATALOG, resolveFloorMaterial, resolveWallMaterial } from './finish-catalog';
@@ -98,29 +98,6 @@ export function measuredGood(good: RoomGood, design: RoomDesign) {
 type Links = Record<string, { name: string; image?: string; ean?: string; category?: string }>;
 const cards: Links = { ...require('../../data/designer-links.json') };
 export const linkedCards: Readonly<Links> = cards;
-// Retired product pages may remain in an older sitemap.
-const withdrawn = new Set<string>([
-  ...WITHDRAWN,
-  ...CAST_RETIRED,
-  ...withdrawnTiles,
-  ...RETIRED_RUGS,
-  // Leroy Merlin explicitly marks this item as no longer available on 2027-01-01.
-  'https://www.leroymerlin.pl/produkty/gres-szkliwiony-hiszpanski-el-molino-betera-black-white-mat-58x58-gat-i-78156284.html',
-  // HTTP 404 on 2027-01-01.
-  'https://www.merkurymarket.pl/produkt/zlew-danton-750x420-beton-bateria,31499.html',
-  'https://www.merkurymarket.pl/produkt/zlew-danton-750x420-czarny-bateria,31498.html',
-  'https://www.merkurymarket.pl/produkt/zlew-danton-750x420-bateria,31497.html',
-]);
-const withdrawnCodes = new Set(
-  [...withdrawn].map((url) => parseProductLink(url))
-    .filter(Boolean)
-    .map((p) => p!.store + ':' + p!.sku)
-);
-export function isWithdrawn(url: string) {
-  if (withdrawn.has(url)) return true;
-  const ref = parseProductLink(url);
-  return !!ref && withdrawnCodes.has(ref.store + ':' + ref.sku);
-}
 for (const item of MATCHED_CARDS) {
   cards[item.sourceUrl] = { name: item.name, image: item.image, ean: item.sku };
   if (item.value != null)
@@ -164,7 +141,7 @@ const pairs = new Map<string, string[]>();
 for (const m of muralCards.values()) cards[m.sourceUrl]={...cards[m.sourceUrl],name:m.name,image:m.image};
 for (const p of RUG_CARDS) cards[p.sourceUrl]={...cards[p.sourceUrl],name:p.name,image:p.image,ean:p.rug?.ean??cards[p.sourceUrl]?.ean};
 for (const [url, card] of Object.entries(cards)) {
-  if (!card.ean || withdrawn.has(url)) continue;
+  if (!card.ean || isWithdrawn(url)) continue;
   const rows = pairs.get(card.ean) ?? [];
   rows.push(url);
   pairs.set(card.ean, rows);
@@ -260,7 +237,7 @@ export function supplementalHits(query: string, store?: Store) {
     const indexed = new Map<string, Hit>();
     function add(url: string, name: string, image?: string) {
       const ref = parseProductLink(url);
-      if (ref && (ref.store === 'bricomarche' || radiatorFor(url) || bedModels.has(partKey(ref)) || cards[url] || marketInfo(url)) && !withdrawn.has(url))
+      if (ref && (ref.store === 'bricomarche' || radiatorFor(url) || bedModels.has(partKey(ref)) || cards[url] || marketInfo(url)) && !isWithdrawn(url))
         indexed.set(url, { ...ref, name, image: image ?? indexed.get(url)?.image });
     }
     for (const [url, c] of Object.entries(cards)) add(url, c.name, c.image);
