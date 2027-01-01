@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { cameraForPreset, wallsHiddenForCamera } from './camera';
 import { createFloorTexture, createWallTexture, floorRoughness } from './textures';
-import { layoutTiles, orientedTileSize, wallTileHeightM } from './tile-layout';
+import { layoutTiles, orientedTileSize } from './tile-layout';
+import { wallFaces } from './wall-zones';
+import { mainSegment, type WallSegment } from './room-shape';
 import { buildFurnitureModel } from './furniture-models';
 import { openingStart, pointInPolygon, roomOutline, roomShapeOf, wallSegments } from './room-shape';
 import type { FinishProduct } from './finish-catalog';
@@ -56,8 +58,7 @@ function orientedVisual(product: FinishProduct, direction: TileDirection | undef
   const size = orientedTileSize(product, direction);
   return { tileWM: size.w, tileHM: size.h };
 }
-import { resolveWallSurface } from './walls';
-import { resolveFloorMaterial, resolveWallMaterial } from './finish-catalog';
+import { resolveFloorMaterial } from './finish-catalog';
 import {
   isCeilingKind,
   isInstallationKind,
@@ -515,43 +516,31 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
   group.add(root);
 }
 
+function wallGroup(design:RoomDesign,segment:WallSegment,name:string){
+  const root=new THREE.Group();
+  root.name=name;
+  for(const face of wallFaces(design,segment)){
+    const {width,height,product,finish,color}=face;
+    const visual=product?{...product,...orientedVisual(product,design.wallTileDirection),
+      offset:design.wallTileOffset,surfaceWM:width,surfaceHM:height}:undefined;
+    const material=mat('#FFFFFF',{roughness:product?.surface==='polysk'?.12:finish==='tiles'?.35:finish==='slats'?.55:.82});
+    material.map=createWallTexture(finish,color,visual);
+    const mesh=new THREE.Mesh(new THREE.BoxGeometry(width,height,WALL_T),material);
+    mesh.name=face.outside?'zone-paint':'zone-main';
+    mesh.position.set(face.cx,face.cy,face.cz);
+    if (!face.across) mesh.rotation.y=-Math.PI/2;
+    mesh.receiveShadow=true;
+    mesh.castShadow=true;
+    root.add(mesh);
+  }
+  return root;
+}
+
 function addWall(group: THREE.Group, design: RoomDesign, wall: WallId, hidden: readonly WallId[]): void {
   const visible = !hidden.includes(wall);
   const h = design.heightM;
-  const surface = resolveWallSurface(design, wall);
-  const wallProduct = resolveWallMaterial(design, wall);
-  const wallSpan = wall === 'north' || wall === 'south' ? design.lengthM : design.widthM;
-  const wallSize = wallProduct
-    ? {
-        ...wallProduct,
-        ...orientedVisual(wallProduct, design.wallTileDirection),
-        offset: design.wallTileOffset,
-        tileBandM: wallProduct.wallFinish === 'tiles' ? wallTileHeightM(design) : undefined,
-        surfaceWM: wallSpan,
-        surfaceHM: design.heightM,
-      }
-    : undefined;
-  const wallMap = createWallTexture(surface.finish, surface.color, wallSize);
-  const wallMat = mat('#FFFFFF', {
-    roughness: wallProduct?.surface === 'polysk' ? 0.12 : surface.finish === 'tiles' ? 0.35 : surface.finish === 'slats' ? 0.55 : 0.82,
-  });
-  if (wallMap) wallMat.map = wallMap;
-
-  let mesh: THREE.Mesh;
-  if (wall === 'north') mesh = new THREE.Mesh(new THREE.BoxGeometry(design.lengthM, h, WALL_T), wallMat);
-  else if (wall === 'south') mesh = new THREE.Mesh(new THREE.BoxGeometry(design.lengthM, h, WALL_T), wallMat);
-  else if (wall === 'west') mesh = new THREE.Mesh(new THREE.BoxGeometry(WALL_T, h, design.widthM), wallMat);
-  else mesh = new THREE.Mesh(new THREE.BoxGeometry(WALL_T, h, design.widthM), wallMat);
-
-  if (wall === 'north') mesh.position.set(design.lengthM / 2, h / 2, 0);
-  else if (wall === 'south') mesh.position.set(design.lengthM / 2, h / 2, design.widthM);
-  else if (wall === 'west') mesh.position.set(0, h / 2, design.widthM / 2);
-  else mesh.position.set(design.lengthM, h / 2, design.widthM / 2);
-
-  mesh.name = `wall-${wall}`;
+  const mesh=wallGroup(design,mainSegment(design,wall),`wall-${wall}`);
   mesh.visible = visible;
-  mesh.receiveShadow = true;
-  mesh.castShadow = true;
   group.add(mesh);
 
   const board =
@@ -607,75 +596,48 @@ function addWallSegment(
   hidden: readonly WallId[],
   camera: readonly [number, number, number]
 ): void {
-  const dx = segment.x2 - segment.x1;
-  const dy = segment.y2 - segment.y1;
-  const length = Math.max(0.05, Math.hypot(dx, dy));
-  const surface = resolveWallSurface(design, segment.wall);
-  const wallProduct = resolveWallMaterial(design, segment.wall);
-  const wallMap = createWallTexture(surface.finish, surface.color, wallProduct ? { ...wallProduct, surfaceWM: length, surfaceHM: design.heightM, tileBandM: wallProduct.wallFinish === 'tiles' ? wallTileHeightM(design) : undefined } : undefined);
-  const wallMat = mat('#FFFFFF', { roughness: surface.finish === 'tiles' ? 0.22 : 0.82, metalness: surface.finish === 'tiles' ? 0.08 : 0.02 });
-  if (wallMap) wallMat.map = wallMap;
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(length, design.heightM, WALL_T), wallMat);
-  mesh.position.set((segment.x1 + segment.x2) / 2, design.heightM / 2, (segment.y1 + segment.y2) / 2);
-  mesh.rotation.y = -Math.atan2(dy, dx);
-  mesh.name = `wall-${segment.wall}-${segment.id}`;
+  const mesh=wallGroup(design,segment,`wall-${segment.wall}-${segment.id}`);
   mesh.visible = !segmentFacesCamera(design, segment, camera, hidden);
-  mesh.receiveShadow = true;
-  mesh.castShadow = true;
   group.add(mesh);
 }
 
-function openingAnchor(design: RoomDesign, opening: RoomOpening): { x: number; y: number; z: number; alongX: boolean } {
-  const y = opening.sillM + opening.heightM / 2;
-  const start=openingStart(design,opening);
-  return {
-    x:start.x+(start.along?opening.widthM/2:opening.wall==='west'?.02:-.02),
-    y,
-    z:start.y+(!start.along?opening.widthM/2:opening.wall==='north'?.02:-.02),
-    alongX:start.along,
-  };
-}
-
+// The local +Z axis always faces into the room. Keep the glass, rails and
+// casing on separate planes, including on the east and south walls.
 function addOpening(group: THREE.Group, design: RoomDesign, opening: RoomOpening, hidden: readonly WallId[]): void {
   const root = new THREE.Group();
   root.name = opening.id;
-  const anchor = openingAnchor(design, opening);
-  root.position.set(anchor.x, 0, anchor.z);
-  const frame = '#F8FAFC';
-  const along = anchor.alongX;
-
-  if (opening.kind === 'door') {
-    const doorW = opening.widthM;
-    const doorH = opening.heightM;
-    if (along) {
-      root.add(box(doorW + 0.1, doorH + 0.06, 0.08, frame, 0, doorH / 2, 0));
-      root.add(box(doorW - 0.04, doorH - 0.04, 0.04, '#8B5E34', 0, doorH / 2, 0.02));
-      root.add(box(doorW * 0.7, doorH * 0.38, 0.01, '#A16207', 0, doorH * 0.68, 0.045));
-      root.add(box(doorW * 0.7, doorH * 0.28, 0.01, '#A16207', 0, doorH * 0.28, 0.045));
-      root.add(cyl(0.018, 0.018, 0.05, '#D6D3D1', doorW * 0.32, doorH * 0.48, 0.06));
-    } else {
-      root.add(box(0.08, doorH + 0.06, doorW + 0.1, frame, 0, doorH / 2, 0));
-      root.add(box(0.04, doorH - 0.04, doorW - 0.04, '#8B5E34', 0.02, doorH / 2, 0));
-      root.add(cyl(0.018, 0.018, 0.05, '#D6D3D1', 0.06, doorH * 0.48, doorW * 0.32));
-    }
-  } else {
-    const winW = opening.widthM;
-    const winH = opening.heightM;
-    const y = opening.sillM + winH / 2;
-    if (along) {
-      root.add(box(winW + 0.08, winH + 0.08, 0.08, frame, 0, y, 0));
-      root.add(box(winW - 0.04, winH - 0.04, 0.02, '#BAE6FD', 0, y, 0.03, { transparent: true, opacity: 0.38, roughness: 0.05, metalness: 0.1, emissive: '#FDE68A', emissiveIntensity: 0.18 }));
-      root.add(box(0.03, winH - 0.04, 0.03, frame, 0, y, 0.04));
-      root.add(box(winW - 0.04, 0.03, 0.03, frame, 0, y, 0.04));
-    } else {
-      root.add(box(0.08, winH + 0.08, winW + 0.08, frame, 0, y, 0));
-      root.add(box(0.02, winH - 0.04, winW - 0.04, '#BAE6FD', 0.03, y, 0, { transparent: true, opacity: 0.38, roughness: 0.05, emissive: '#FDE68A', emissiveIntensity: 0.18 }));
-      root.add(box(0.03, winH - 0.04, 0.03, frame, 0.04, y, 0));
-      root.add(box(0.03, 0.03, winW - 0.04, frame, 0.04, y, 0));
-    }
+  const { wall, widthM:w, heightM:h, sillM }=opening;
+  const start=openingStart(design,opening);
+  root.position.set(start.x+(start.along?w/2:0),sillM,start.y+(start.along?0:w/2));
+  root.rotation.y={north:0,east:-Math.PI/2,south:Math.PI,west:Math.PI/2}[wall];
+  const front=WALL_T/2;
+  const frame='#F8FAFC';
+  const unit=Math.min(.055,w*.12,h*.12);
+  root.add(box(w,h,.025,'#CBD5E1',0,h/2,front+.014));
+  for (const sign of [-1,1]) {
+    root.add(box(unit,h,.06,frame,sign*(w-unit)/2,h/2,front+.032));
   }
-
-  root.visible = !hidden.includes(opening.wall);
+  root.add(box(w-2*unit,unit,.06,frame,0,h-unit/2,front+.032));
+  if(opening.kind==='door'){
+    const panel=box(w-2*unit,h-unit,.025,'#A9764C',0,(h-unit)/2,front+.039);
+    panel.name='leaf';
+    root.add(panel);
+    root.add(box(w*.63,h*.44,.012,'#8C5D3C',0,h*.67,front+.055));
+    root.add(box(w*.63,h*.26,.012,'#8C5D3C',0,h*.24,front+.055));
+    root.add(box(.03,.034,.07,'#364152',w*.33,h*.48,front+.09));
+    root.add(box(.135,.024,.027,'#364152',w*.27,h*.48,front+.126));
+  }else{
+    const glass=box(w-2*unit,h-2*unit,.016,'#9FD3EF',0,h/2,front+.037,{
+      roughness:.14,metalness:.08,emissive:'#A2D8F8',emissiveIntensity:design.lightingMood==='evening'?.07:.32,
+    });
+    glass.name='glazing';
+    root.add(glass);
+    root.add(box(w-2*unit,unit,.06,frame,0,unit/2,front+.032));
+    if(w>.84)root.add(box(.042,h-2*unit,.029,frame,0,h/2,front+.052));
+    if(h>1.1)root.add(box(w-2*unit,.035,.021,frame,0,h*.72,front+.054));
+    root.add(box(w+.066,.032,.144,'#E2E8F0',0,.007,front+.078));
+  }
+  root.visible=!hidden.includes(wall);
   group.add(root);
 }
 
@@ -842,6 +804,12 @@ export function updateWallCutaway(
       if (mesh) mesh.visible = visible;
     });
   });
+  if (roomShapeOf(design) !== 'rect') {
+    for(const segment of wallSegments(design)){
+      const node=root.getObjectByName(`wall-${segment.wall}-${segment.id}`);
+      if(node)node.visible=!segmentFacesCamera(design,segment,cameraPosition,hidden);
+    }
+  }
   design.openings.forEach((opening) => {
     const mesh = root.getObjectByName(opening.id);
     if (mesh) mesh.visible = !hidden.includes(opening.wall);

@@ -136,6 +136,7 @@ export function RoomView3D({
           current.floorTileOffset,
           current.wallTileOffset,
           current.wallTileHeightM,
+          current.wallTileZones,
         ],
         preset: presetRef.current,
       });

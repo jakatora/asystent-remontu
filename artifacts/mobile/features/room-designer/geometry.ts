@@ -99,17 +99,20 @@ export function openingAreaM2(opening: RoomOpening): number {
 type AreaInput = Pick<RoomDesign, 'lengthM' | 'widthM' | 'heightM' | 'openings' | 'shape' | 'cutout' | 'niche'>;
 
 /** Clip openings to the actual covered height and subtract their union once. */
-export function wallNetM2(design: AreaInput, wall: WallId, height = design.heightM) {
+export function wallNetM2(design: AreaInput, wall: WallId, height = design.heightM,
+  span?: { startM:number; endM:number }) {
   const top = clamp(height, 0, design.heightM);
-  const run = wallSegments(design)
+  const openingSpan = shapedWallLength(design, wall);
+  const left = span ? clamp(span.startM,0,openingSpan) : 0;
+  const right = span ? clamp(span.endM,left,openingSpan) : openingSpan;
+  const run = span ? right-left : wallSegments(design)
     .filter((s) => s.wall === wall)
     .reduce((n, s) => n + Math.hypot(s.x2 - s.x1, s.y2 - s.y1), 0);
-  const openingSpan = shapedWallLength(design, wall);
   const holes = design.openings
     .filter((o) => o.wall === wall)
     .map((o) => ({
-      x: Math.max(0, o.offsetM),
-      right: Math.min(openingSpan, o.offsetM + o.widthM),
+      x: Math.max(left, o.offsetM),
+      right: Math.min(right, o.offsetM + o.widthM),
       y: Math.max(0, o.sillM),
       end: Math.min(top, o.sillM + o.heightM),
     }))

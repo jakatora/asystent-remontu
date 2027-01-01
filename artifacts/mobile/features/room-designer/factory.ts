@@ -152,6 +152,7 @@ export function createRoomDesign(input: CreateDesignInput): RoomDesign {
     input.heightM ?? meta.defaultHeightM
   );
   const style = getStylePreset(input.stylePreset ?? 'scandinavian');
+  const bathroomFloor = input.roomType === 'lazienka' && input.stylePreset == null;
   const now = nowISO();
   const base: RoomDesign = {
     id: generateId('dsn'),
@@ -172,8 +173,8 @@ export function createRoomDesign(input: CreateDesignInput): RoomDesign {
     wallColor: style.wallColor,
     wallFinish: style.wallFinish,
     lightingMood: 'studio',
-    floorFinish: style.floorFinish,
-    floorColor: style.floorColor,
+    floorFinish: bathroomFloor ? 'tiles' : style.floorFinish,
+    floorColor: bathroomFloor ? '#D1D5DB' : style.floorColor,
     stylePreset: style.id,
     gridM: DEFAULT_GRID_M,
     snapEnabled: true,

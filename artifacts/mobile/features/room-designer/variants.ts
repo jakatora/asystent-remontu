@@ -1,3 +1,4 @@
+import { finishAreas, quantityOnSurfaces } from './surface-measure';
 import { computeRoomAreas } from './geometry';
 import { estimateFlooringM2, estimatePaintLiters } from './materials-bridge';
 import { countInstallations, isInstallationKind } from './placement';
@@ -14,7 +15,15 @@ export function compareDesign(design: RoomDesign): DesignComparison {
     floorFinish: design.floorFinish,
     wallColor: design.wallColor,
     floorColor: design.floorColor,
-    paintLiters: estimatePaintLiters(areas.netWallM2),
+    paintLiters:
+      Math.round(
+        finishAreas(design)
+          .filter((g) => g.finish === 'paint')
+          .reduce((n, g) => {
+            const liters = g.product ? quantityOnSurfaces(design, g.product, g.wall, g.sides).liters : undefined;
+            return n + (liters ?? estimatePaintLiters(g.wall));
+          }, 0) * 10
+      ) / 10,
     flooringM2: estimateFlooringM2(areas.floorM2),
     installations: countInstallations(design.items),
   };

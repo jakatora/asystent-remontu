@@ -7,6 +7,7 @@ import {
   estimateRoomCost,
   formatPln,
   formatPlNumber,
+  unitFor,
   type CostCategory,
 } from '@/features/room-designer/room-cost';
 import type { RoomDesign } from '@/types/room-designer';
@@ -147,7 +148,7 @@ export function RoomCostBreakdown({
                               ? 0
                               : 2
                           )}{' '}
-                          {line.unit === 'worek' && line.quantity !== 1 ? 'worków' : line.unit} ·{' '}
+                          {unitFor(line.quantity,line.unit)} ·{' '}
                           {line.missing ? 'Brak ceny' : formatPln(line.totalPLN)}
                         </Txt>
                       </View>

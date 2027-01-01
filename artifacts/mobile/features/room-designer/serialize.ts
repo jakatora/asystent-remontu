@@ -4,6 +4,7 @@ import { validSurface } from './surface-input';
 import { getCatalogItem } from './catalog';
 import { isInstallationKind } from './placement';
 import { isLightingMood, isWallFinish } from './walls';
+import { readWallZones } from './wall-zones';
 import type {
   DesignerRoomType,
   FloorFinish,
@@ -260,6 +261,7 @@ export function parseDesign(raw: string): RoomDesign | null {
       floorMaterialId: typeof data.floorMaterialId === 'string' ? data.floorMaterialId : undefined,
       wallMaterialId: typeof data.wallMaterialId === 'string' ? data.wallMaterialId : undefined,
       wallMaterialOverrides: parseMaterialOverrides(data.wallMaterialOverrides),
+      wallTileZones: readWallZones(data.wallTileZones),
       goods: Array.isArray(data.goods)
         ? data.goods.filter(
             (g) =>

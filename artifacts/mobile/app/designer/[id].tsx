@@ -48,6 +48,7 @@ import { RoomFields, OutlineFields } from '@/components/room-designer/RoomFields
 import { GoodsCard } from '@/components/room-designer/ShopSearch';
 import { FixturePicker } from '@/components/room-designer/FixturePicker';
 import { fixtureMissing } from '@/features/room-designer/fixture-products';
+import { WallZonePanel } from '@/components/room-designer/WallZonePanel';
 import { FinishCatalogPanel } from '@/components/room-designer/FinishCatalogPanel';
 import { RoomCostBreakdown, RoomCostSummary } from '@/components/room-designer/RoomCostPanel';
 import { shoppingRepo } from '@/db/repositories/shopping.repo';
@@ -1213,6 +1214,9 @@ export default function DesignerEditorScreen() {
                     ))}
                   </View>
                 )}
+                {!extras && finishTarget==='wall' && (
+                  <WallZonePanel key={accentWall} design={design} wall={accentWall} dispatch={dispatch}/>
+                )}
                 <FinishCatalogPanel
                   design={design}
                   target={finishTarget}
@@ -1277,25 +1281,6 @@ export default function DesignerEditorScreen() {
                         onPress={() => dispatch({ type: 'setTileLayout', target: finishTarget, offset: '1/3' })}
                       />
                     </View>}
-                    {finishTarget === 'wall' && showLayout && (
-                      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                        <Chip
-                          label="Do sufitu"
-                          active={design.wallTileHeightM == null}
-                          onPress={() => dispatch({ type: 'setWallTileHeight', heightM: undefined })}
-                        />
-                        <Chip
-                          label="Do 1,2 m"
-                          active={design.wallTileHeightM === 1.2}
-                          onPress={() => dispatch({ type: 'setWallTileHeight', heightM: 1.2 })}
-                        />
-                        <Chip
-                          label="Własna 1,8 m"
-                          active={design.wallTileHeightM === 1.8}
-                          onPress={() => dispatch({ type: 'setWallTileHeight', heightM: 1.8 })}
-                        />
-                      </View>
-                    )}
                     {design.roomType === 'lazienka' && (
                       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                         <Chip

@@ -25,6 +25,7 @@ import { getStylePreset } from './presets';
 import { getFinishProduct } from './finish-catalog';
 import { asFinish } from './store-finishes';
 import { transferPurchase } from './surface-measure';
+import { tiledSides, zoneFits, zonePaint, zoneSettings, zoneArea, zonesAfterFinish } from './wall-zones';
 import { validSurface, fits } from './surface-input';
 import type {
   CameraPresetId,
@@ -39,6 +40,7 @@ import type {
   StylePresetId,
   ViewMode,
   WallFinish,
+  WallTileZone,
   WallId,
 } from '@/types/room-designer';
 import { applyWallSurfaceToAll, setAccentWall } from './walls';
@@ -94,6 +96,8 @@ export type EditorAction =
       offset?: RoomDesign['floorTileOffset'];
     }
   | { type: 'setWallTileHeight'; heightM?: number }
+  | { type: 'setWallZone'; wall: WallId|'all'; zone:Omit<WallTileZone,'paintId'> }
+  | { type: 'setZonePaint'; wall: WallId|'all'; materialId?:string }
   | { type: 'setWaterproofingScope'; scope: 'wet' | 'room' }
   | { type: 'applyStyle'; stylePreset: StylePresetId }
   | { type: 'undo' }
@@ -361,11 +365,13 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
           state,
           touch(design, {
             wallOverrides: setAccentWall(design, action.wall, surface),
+            wallTileZones: zonesAfterFinish(design, surface.finish, action.wall),
             wallMaterialOverrides: remaining,
           })
         );
       }
-      return commit(state, touch(design, applyWallSurfaceToAll(design, surface)));
+      return commit(state, touch(design, {...applyWallSurfaceToAll(design, surface),
+        wallTileZones: zonesAfterFinish(design,surface.finish)}));
     }
 
     case 'applyWallFinishToAll':
@@ -373,10 +379,10 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
         state,
         touch(
           design,
-          applyWallSurfaceToAll(design, {
+          {...applyWallSurfaceToAll(design, {
             color: action.wallColor ?? design.wallColor,
             finish: action.wallFinish ?? design.wallFinish,
-          })
+          }),wallTileZones:zonesAfterFinish(design,action.wallFinish??design.wallFinish)}
         )
       );
 
@@ -421,7 +427,8 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       const material = asFinish(tile)!;
       const prior=design.tiles?.find(t=>t.id===tile.id);
       if(prior && (prior.kind??'tile') !== (tile.kind??'tile') &&
-        [design.floorMaterialId,design.wallMaterialId,...Object.values(design.wallMaterialOverrides??{})].includes(tile.id))return state;
+        [design.floorMaterialId,design.wallMaterialId,...Object.values(design.wallMaterialOverrides??{}),
+          ...Object.values(design.wallTileZones??{}).map(z=>z?.paintId)].includes(tile.id))return state;
       const tiles = [...(design.tiles ?? []).filter((t) => t.id !== tile.id), tile];
       const surface = { color: tile.color, finish: material.wallFinish ?? 'tiles' as const };
       if (action.target === 'floor')
@@ -435,6 +442,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
           touch(design, {
             tiles,
             wallMaterialOverrides: { ...design.wallMaterialOverrides, [action.wall]: tile.id },
+            wallTileZones: zonesAfterFinish(design, surface.finish, action.wall),
             wallOverrides: setAccentWall(design, action.wall, surface),
           })
         );
@@ -443,6 +451,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
         touch(design, {
           tiles,
           wallMaterialId: tile.id,
+          wallTileZones: zonesAfterFinish(design, surface.finish),
           wallFinish: surface.finish,
           wallColor: tile.color,
           wallOverrides: undefined,
@@ -475,6 +484,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
           touch(design, {
             ...transferPurchase(design,product),
             wallMaterialOverrides: { ...(design.wallMaterialOverrides ?? {}), [action.wall]: product.id },
+            wallTileZones: zonesAfterFinish(design,product.wallFinish??design.wallFinish,action.wall),
             wallOverrides: setAccentWall(design, action.wall, {
               color: product.color,
               finish: product.wallFinish ?? design.wallFinish,
@@ -487,6 +497,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
         touch(design, {
           ...transferPurchase(design,product),
           wallMaterialId: product.id,
+          wallTileZones: zonesAfterFinish(design,product.wallFinish??design.wallFinish),
           wallMaterialOverrides: undefined,
           wallColor: product.color,
           wallFinish: product.wallFinish ?? design.wallFinish,
@@ -531,7 +542,26 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       );
 
     case 'setWallTileHeight':
-      return commit(state, touch(design, { wallTileHeightM: action.heightM }));
+      return commit(state, touch(design, { wallTileHeightM: action.heightM, wallTileZones: undefined }));
+
+    case 'setWallZone': {
+      const sides=tiledSides(design,action.wall);
+      if (!sides.length || (action.wall==='all' && action.zone.startM!=null)
+          || sides.some(w=>!zoneFits(design,w,action.zone))
+          || !sides.some(w=>zoneArea(design,w,action.zone).tiles>1e-8)) return state;
+      const wallTileZones={...design.wallTileZones};
+      for (const w of sides) wallTileZones[w]={...action.zone,paintId:zoneSettings(design,w).paintId};
+      return commit(state,touch(design,{wallTileZones}));
+    }
+
+    case 'setZonePaint': {
+      const sides=tiledSides(design,action.wall).filter(w=>zoneArea(design,w).paint>1e-8);
+      const product=zonePaint(design,action.materialId);
+      if (!sides.length || (action.materialId!=null&&!product))return state;
+      const wallTileZones={...design.wallTileZones};
+      for(const w of sides)wallTileZones[w]={...zoneSettings(design,w),paintId:product?.id};
+      return commit(state,touch(design,{wallTileZones,...(product?transferPurchase(design,product):{})}));
+    }
 
     case 'setWaterproofingScope':
       return commit(state, touch(design, { waterproofingScope: action.scope }));
@@ -548,6 +578,8 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
         state,
         touch(design, {
           stylePreset: style.id,
+          wallTileZones: undefined,
+          wallTileHeightM: undefined,
           wallColor: style.wallColor,
           wallFinish: style.wallFinish,
           wallOverrides: undefined,

@@ -6,6 +6,7 @@ import { PARTIAL_FIXTURES } from '@/data/designer-partial-models';
 import { parseProductLink } from './product-link';
 import { saleUnit, FINISH_CATALOG, resolveFloorMaterial, resolveWallMaterial } from './finish-catalog';
 import { WALL_IDS } from './walls';
+import { tiledSides, zoneArea, zonePaint, zoneSettings } from './wall-zones';
 import { productTerms, matchesTerms, isTileTitle } from './search';
 import { toGood, shopQuery, type Hit } from './products';
 import { stores, type Store } from './store-finishes';
@@ -48,7 +49,9 @@ export function measuredGood(good: RoomGood, design: RoomDesign) {
   if (!good.url) return false;
   return (
     resolveFloorMaterial(design)?.sourceUrl === good.url ||
-    WALL_IDS.some((w) => resolveWallMaterial(design, w)?.sourceUrl === good.url)
+    WALL_IDS.some((w) => resolveWallMaterial(design, w)?.sourceUrl === good.url) ||
+    tiledSides(design, 'all').some(w=>zonePaint(design,zoneSettings(design,w).paintId)?.sourceUrl===good.url &&
+      zoneArea(design,w).paint>1e-8)
   );
 }
 type Links = Record<string, { name: string; image?: string; ean?: string }>;

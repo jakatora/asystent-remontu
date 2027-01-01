@@ -11,7 +11,7 @@ import {
 } from './finish-catalog';
 import { alreadyOnList } from './fixture-products';
 import { wallSegments } from './room-shape';
-import { wallTileHeightM } from './tile-layout';
+import { zoneArea, zonePaint, zoneSettings } from './wall-zones';
 
 // Buy the same SKU only once when an extra item becomes a measured surface.
 export function previousPurchase(design: RoomDesign, product: FinishProduct) {
@@ -33,8 +33,10 @@ export function transferPurchase(design: RoomDesign, product: FinishProduct): Pa
 }
 
 export function surfaceArea(design: RoomDesign, wall: WallId | 'all', tiled: boolean) {
-  const height = tiled ? wallTileHeightM(design) : design.heightM;
-  return (wall === 'all' ? WALL_IDS : [wall]).reduce((total, side) => total + wallNetM2(design, side, height), 0);
+  return (wall === 'all' ? WALL_IDS : [wall]).reduce(
+    (total, side) => total + (tiled ? zoneArea(design, side).tiles : wallNetM2(design, side)),
+    0
+  );
 }
 
 interface Group {
@@ -55,14 +57,22 @@ export function finishAreas(design: RoomDesign): Group[] {
     wall: 0,
     sides: [],
   });
-  for (const side of WALL_IDS) {
-    const product = resolveWallMaterial(design, side);
-    const finish = product?.wallFinish ?? resolveWallSurface(design, side).finish;
+  const addWall = (side: WallId, product: FinishProduct | undefined, finish: string, area: number) => {
+    if (area <= 1e-8) return;
     const key = product?.id ?? 'wall:' + finish;
     const group: Group = groups.get(key) ?? { product, finish, floor: 0, wall: 0, sides: [] };
     group.sides.push(side);
-    group.wall += surfaceArea(design, side, finish === 'tiles');
+    group.wall += area;
     groups.set(key, group);
+  };
+  for (const side of WALL_IDS) {
+    const product = resolveWallMaterial(design, side);
+    const finish = product?.wallFinish ?? resolveWallSurface(design, side).finish;
+    if (finish === 'tiles') {
+      const { tiles, paint } = zoneArea(design, side);
+      addWall(side, product, finish, tiles);
+      addWall(side, zonePaint(design, zoneSettings(design, side).paintId), 'paint', paint);
+    } else addWall(side, product, finish, wallNetM2(design, side));
   }
   return [...groups.values()].filter((g) => g.wall + g.floor > 1e-8);
 }
@@ -97,7 +107,7 @@ export function quantityOnSurfaces(
     withWasteM2: Math.round((strips * gap * widthM) / 10) / 100,
     strips,
     stripsPerRoll: perRoll,
-    packDemand: areaM2>0?strips/perRoll:0,
+    packDemand: areaM2 > 0 ? strips / perRoll : 0,
     packages,
     unitPricePLN: unit,
     totalPLN: unit == null ? null : Math.round(packages * unit * 100) / 100,

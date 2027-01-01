@@ -12,6 +12,17 @@ Stan na 2027-01-01. Funkcje z gałęzi `cursor/room-interior-designer-1ffa` (f38
 6. W **Materiałach → Produkty** są inne materiały i narzędzia. Dla obsługiwanych narzędzi przycisk **Sprawdź cenę** pobiera oferty zgodne z identyfikatorem i opakowaniem. Cena podana ręcznie ma pierwszeństwo.
 7. **Zakupy** pokazują obmiar, zapas, pełne paczki lub puszki, ceny i brakujące wyceny. Można włączyć szacunek robocizny i przygotować wydruk. Powiązany projekt pozwala przenieść pozycje do listy remontu. Aktualizacja jest transakcyjna i osobna dla każdego pokoju. Zachowuje zakupy oznaczone jako kupione, posiadane i ręczne korekty. Robocizna nie jest pozycją zakupową.
 
+## Płytki na części ściany
+
+Nowa łazienka z domyślnymi ustawieniami zaczyna z podłogą z płytek bez ceny i modelu. Zapisane pokoje i jawnie wybrane style zachowują poprzednie ustawienia.
+
+1. W **Materiałach → Ściany** wybierz stronę i płytkę. Otwórz **Zasięg płytek**. Możesz użyć całej ściany, wysokości 120 lub 180 cm albo pasa nad blatem od 90 do 150 cm. Dla wszystkich stron zmiana obejmuje wyłącznie ściany wykończone płytkami.
+2. **Własny zakres** przyjmuje dolną i górną krawędź w centymetrach od podłogi. Na pojedynczej ścianie opcja **Fragment** pozwala podać również początek i koniec mierzone od lewej lub od góry planu. W pomieszczeniu z wnęką lub wycięciem fragment i otwory leżą na najdłuższym odcinku. Przy pełnej szerokości obmiar obejmuje także krótsze odcinki z tej samej strony.
+3. **Dobierz farbę** pozwala wykończyć pozostałą część ściany. Jeżeli wcześniej wybrano farbę na całą ścianę, wraca ona poza pasem płytek. Identyczną farbę w pokoju sumujemy przed zaokrągleniem do puszek. Brak produktu lub ceny nie oznacza bezpłatnego malowania.
+4. Wymiary na rysunku i wydruku dotyczą powierzchni netto. Odliczamy część otworów, która przecina daną strefę, łącznie z przypadkami nakładania się otworów. Do zamówienia doliczamy zapas. Rysunek jest poglądowy, nie zastępuje planu cięcia. Po zmniejszeniu pokoju pole wykraczające poza ścianę jest przycinane, a ustawienia pozostają zapisane.
+
+Scenariusz `QA_ZONES=1` sprawdza pole przecinające okno, błędne wymiary, wybór farby, ponowne otwarcie, powrót do pełnej ściany oraz eksport rysunku i kosztorysu. Dla szerokości 1140 px zapisuje również PDF A4.
+
 ## Meble wprost z katalogu
 
 1. Wybierz **Meble → Modele ze sklepów**. W kuchni skróty prowadzą do szafek dolnych i górnych, słupków, zlewozmywaków i stołów. Działają również wyszukiwanie po numerze lub nazwie, wklejanie odnośnika i filtr sklepu. **Od najtańszych** pokazuje tylko pozycje z ceną za sztukę, bez dostawy. Wyłącz ten filtr, aby zobaczyć także pozostałe karty i wyniki online.

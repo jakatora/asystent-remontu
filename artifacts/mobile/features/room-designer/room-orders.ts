@@ -1,6 +1,6 @@
 import type { ShoppingItem } from '@/types/domain';
 import type { RoomDesign } from '@/types/room-designer';
-import { estimateRoomCost, formatPln, type CostLine } from './room-cost';
+import { estimateRoomCost, formatPln, unitFor, type CostLine } from './room-cost';
 import { parseProductLink } from './product-link';
 import { stores, type Store } from './store-finishes';
 import { purchaseKey } from './cost-export';
@@ -75,12 +75,7 @@ interface Candidate {
 }
 export const asMoney = (grosze: number) => formatPln(grosze / 100);
 export const quantityText = (n: number) => String(Number(n.toFixed(3))).replace('.', ',');
-export function unitFor(quantity: number, unit: string) {
-  if (unit !== 'worek' || quantity === 1) return unit;
-  return quantity % 10 >= 2 && quantity % 10 <= 4 && !(quantity % 100 >= 12 && quantity % 100 <= 14)
-    ? 'worki'
-    : 'worków';
-}
+export { unitFor };
 const cents = (n: number) => Math.round(n * 100);
 const rounded = (n: number) => Math.round(n * 1e8) / 1e8;
 function linkedLines(design: RoomDesign, line: CostLine, rows: readonly ShoppingItem[]) {

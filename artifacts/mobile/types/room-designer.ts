@@ -58,6 +58,16 @@ export type TileDirection = 'wzdluz' | 'wpoprzek';
 export type TileOffset = 'brak' | '1/2' | '1/3';
 export type WaterproofingScope = 'wet' | 'room';
 export type WallFinish = 'paint' | 'wallpaper' | 'panels' | 'tiles' | 'slats' | 'brick' | 'architectural-concrete';
+
+/** Vertical distances from the floor. Optional horizontal distances use the
+ * same origin as doors and windows on the longest uninterrupted wall run. */
+export interface WallTileZone {
+  readonly bottomM: number;
+  readonly topM?: number;
+  readonly startM?: number;
+  readonly endM?: number;
+  readonly paintId?: string;
+}
 export type LightingMood = 'day' | 'evening' | 'studio';
 
 export interface WallSurface {
@@ -202,6 +212,7 @@ export interface RoomDesign {
   readonly wallTileOffset?: TileOffset;
   /** Wall tile height in meters. Missing means up to the ceiling. */
   readonly wallTileHeightM?: number;
+  readonly wallTileZones?: Partial<Record<WallId, WallTileZone>>;
   readonly waterproofingScope?: WaterproofingScope;
   readonly stylePreset: StylePresetId;
   readonly gridM: number;

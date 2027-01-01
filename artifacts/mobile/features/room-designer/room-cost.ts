@@ -293,6 +293,13 @@ export function formatPln(value: number): string {
   return `${formatPlNumber(value, 2)} zł`;
 }
 
+export function unitFor(quantity: number, unit: string) {
+  if (unit !== 'worek' || quantity === 1) return unit;
+  return quantity % 10 >= 2 && quantity % 10 <= 4 && !(quantity % 100 >= 12 && quantity % 100 <= 14)
+    ? 'worki'
+    : 'worków';
+}
+
 export function formatPlNumber(value: number, digits = 2): string {
   return value.toFixed(digits).replace('.', ',');
 }

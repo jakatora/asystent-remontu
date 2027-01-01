@@ -1,8 +1,49 @@
-import { categoryLabel, estimateRoomCost, formatPln, formatPlNumber, type CostCategory, type CostLine } from './room-cost';
+import {
+  categoryLabel,
+  estimateRoomCost,
+  formatPln,
+  formatPlNumber,
+  unitFor,
+  type CostCategory,
+  type CostLine,
+} from './room-cost';
 import { parseProductLink } from './product-link';
+import { resolveWallMaterial } from './finish-catalog';
+import { tiledSides, zoneSettings, zoneArea, zonePaint, zoneFits } from './wall-zones';
+import { wallDrawing, drawingSvg } from './wall-drawing';
 import type { RoomDesign } from '@/types/room-designer';
 
 const ORDER: CostCategory[] = ['podloga', 'sciany', 'wykonczenie', 'wyposazenie', 'instalacje', 'robocizna'];
+
+function wallNotes(design: RoomDesign) {
+  const cm = (n: number) => String(Math.round(n * 1000) / 10).replace('.', ',');
+  return tiledSides(design, 'all').flatMap((w) => {
+    const z = zoneSettings(design, w);
+    if (z.bottomM === 0 && (z.topM ?? design.heightM) >= design.heightM && z.startM == null && zoneFits(design, w, z))
+      return [];
+    const product = resolveWallMaterial(design, w);
+    const paint = zonePaint(design, z.paintId);
+    const net = zoneArea(design, w);
+    const range = cm(z.bottomM) + '–' + cm(z.topM ?? design.heightM) + ' cm od podłogi';
+    const width =
+      z.startM == null
+        ? 'cała szerokość'
+        : cm(z.startM) +
+          '–' +
+          cm(z.endM!) +
+          ' cm ' +
+          (w === 'north' || w === 'south' ? 'od lewej' : 'od góry') +
+          ' na najdłuższym odcinku planu';
+    const drawing = wallDrawing(design, w, z);
+    const lines = [
+      range + ' · ' + width,
+      formatPlNumber(net.tiles) + ' m² — ' + (product?.namePl ?? 'Płytki'),
+      net.paint > 1e-8 ? formatPlNumber(net.paint) + ' m² — ' + (paint?.namePl ?? 'Farba do wyboru') : '',
+      zoneFits(design, w, z) ? '' : 'Zakres przycięty do ściany, sprawdź wymiary',
+    ].filter(Boolean);
+    return [{ drawing, lines }];
+  });
+}
 
 export function buildRoomCostSummary(design: RoomDesign): string {
   const cost = estimateRoomCost(design);
@@ -12,6 +53,12 @@ export function buildRoomCostSummary(design: RoomDesign): string {
     `${cost.missingCount ? 'Suma częściowa' : 'Suma'}: ${formatPln(cost.totalPLN)}${cost.missingCount ? ' · Bez ceny: ' + cost.missingCount : ''}`,
     '',
   ];
+  const zones = wallNotes(design);
+  if (zones.length)
+    lines.push(
+      'Zakres płytek na ścianach · powierzchnie netto',
+      ...zones.flatMap((zone) => [zone.drawing.caption, ...zone.lines, ''])
+    );
   for (const category of ORDER) {
     const rows = cost.lines.filter((line) => line.category === category);
     if (rows.length === 0) continue;
@@ -19,7 +66,7 @@ export function buildRoomCostSummary(design: RoomDesign): string {
       `${categoryLabel(category)}: ${rows.every((l) => l.missing) ? 'Brak ceny' : formatPln(cost.byCategory[category])}`
     );
     for (const line of rows) {
-      const unit = line.unit === 'worek' && line.quantity !== 1 ? 'worków' : line.unit;
+      const unit = unitFor(line.quantity,line.unit);
       lines.push(
         `- ${line.name}: ${formatPlNumber(line.quantity, Number.isInteger(line.quantity) ? 0 : 2)} ${unit}${line.missing ? ' · Brak ceny' : ` × ${formatPln(line.unitPricePLN)} = ${formatPln(line.totalPLN)}`}${line.url ? ' · ' + line.url : ''}`
       );
@@ -31,12 +78,13 @@ export function buildRoomCostSummary(design: RoomDesign): string {
 
 export function buildRoomCostHtml(design: RoomDesign, imageUri?: string | null): string {
   const cost = estimateRoomCost(design);
+  const zones = wallNotes(design);
   const sections = ORDER.map((category) => {
     const rows = cost.lines.filter((line) => line.category === category);
     if (rows.length === 0) return '';
     const body = rows
       .map((line) => {
-        const unit = line.unit === 'worek' && line.quantity !== 1 ? 'worków' : line.unit;
+        const unit = unitFor(line.quantity,line.unit);
         return `<tr><td>${escapeHtml(line.name)}${line.url?.startsWith('https://') ? `<br><a href="${escapeHtml(line.url)}">Karta produktu</a>` : ''}</td><td>${formatPlNumber(line.quantity, Number.isInteger(line.quantity) ? 0 : 2)} ${escapeHtml(unit)}</td><td>${line.missing ? '—' : formatPln(line.unitPricePLN)}</td><td>${line.missing ? 'Brak ceny' : formatPln(line.totalPLN)}</td></tr>`;
       })
       .join('');
@@ -56,12 +104,37 @@ export function buildRoomCostHtml(design: RoomDesign, imageUri?: string | null):
     button{background:#C2410C;color:white;border:0;border-radius:8px;padding:10px 14px;font-size:15px}
     tr{break-inside:avoid}td{overflow-wrap:anywhere}a{color:#9a3412}
     @media(max-width:500px){body{margin:12px}th,td{font-size:13px;padding:7px 3px}}
+    .wall-zone{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid #e2e8f0;break-inside:avoid}
+    .wall-zone svg{width:148px;height:108px;flex-shrink:0}
+    .wall-zone p{font-size:14px;line-height:1.45;margin:4px 0;overflow-wrap:anywhere}
+    .wall-zone div{min-width:0}
+    .wall-zone p:first-of-type{color:#475569}
+    h2{break-after:avoid}
+    @media screen and (max-width:520px){.wall-zone{flex-direction:column;gap:8px}}
+    @media print{img{max-height:320px;object-fit:contain}svg{print-color-adjust:exact}}
     @media print{button,.no-print{display:none !important}}
   </style></head><body>
     <button class="no-print" onclick="window.print()">Drukuj / PDF</button>
     <h1>Kosztorys pomieszczenia</h1>
     <p>${escapeHtml(design.name)} · ${formatPlNumber(design.lengthM)} × ${formatPlNumber(design.widthM)} × ${formatPlNumber(design.heightM)} m</p>
     ${image}
+    ${
+      zones.length
+        ? '<h2>Zakres płytek na ścianach · powierzchnie netto</h2>' +
+          zones
+            .map(
+              ({ drawing, lines }) =>
+                '<section class="wall-zone">' +
+                drawingSvg(drawing) +
+                '<div><strong>' +
+                escapeHtml(drawing.caption) +
+                '</strong>' +
+                lines.map((line) => '<p>' + escapeHtml(line) + '</p>').join('') +
+                '</div></section>'
+            )
+            .join('')
+        : ''
+    }
     ${sections}
     <p class="total">${cost.missingCount ? 'Suma częściowa (bez ceny ' + cost.missingCount + ')' : 'Razem'}: ${formatPln(cost.totalPLN)}</p>
     <p>Ceny orientacyjne. Sprawdź aktualną cenę w sklepie przed zakupem.</p>
@@ -74,17 +147,22 @@ function escapeHtml(value: string): string {
 
 // A slot on a plan is reusable. A paid-for cabinet must not discharge
 // the requirement for a different product later put in the same slot.
-export function purchaseKey(line:CostLine) {
-  const base=line.id.startsWith('supply-')?line.id:'designer-cost-'+line.editableKey;
-  const model = line.url && (line.category==='wyposazenie'||line.category==='instalacje') ? parseProductLink(line.url) : undefined;
-  return model ? {materialId:base+':sku:'+model.store+':'+model.sku,legacyId:base,modelUrl:model.url} : {materialId:base};
+export function purchaseKey(line: CostLine) {
+  const base = line.id.startsWith('supply-') ? line.id : 'designer-cost-' + line.editableKey;
+  const model =
+    line.url && (line.category === 'wyposazenie' || line.category === 'instalacje')
+      ? parseProductLink(line.url)
+      : undefined;
+  return model
+    ? { materialId: base + ':sku:' + model.store + ':' + model.sku, legacyId: base, modelUrl: model.url }
+    : { materialId: base };
 }
 
 export function shoppingLinesFromCost(design: RoomDesign): Array<{
   materialId: string;
-  legacyId?:string;
-  modelUrl?:string;
-  tool:boolean;
+  legacyId?: string;
+  modelUrl?: string;
+  tool: boolean;
   name: string;
   quantity: number;
   unit: string;
@@ -98,12 +176,12 @@ export function shoppingLinesFromCost(design: RoomDesign): Array<{
   for (const line of cost.lines) {
     if (line.owned || line.category === 'robocizna' || line.quantity <= 0) continue;
     const key = purchaseKey(line);
-    const {materialId} = key;
+    const { materialId } = key;
     if (seen.has(materialId)) continue;
     seen.add(materialId);
     rows.push({
       ...key,
-      tool: design.goods?.some(g=>g.id===line.id&&g.kind==='tool')??false,
+      tool: design.goods?.some((g) => g.id === line.id && g.kind === 'tool') ?? false,
       name: line.name,
       quantity: line.quantity,
       unit: line.unit,

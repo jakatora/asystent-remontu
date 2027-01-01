@@ -284,6 +284,7 @@ export function RoomView3D({
               designNow.floorTileOffset,
               designNow.wallTileOffset,
               designNow.wallTileHeightM,
+              designNow.wallTileZones,
             ],
             preset: presetRef.current,
           });
