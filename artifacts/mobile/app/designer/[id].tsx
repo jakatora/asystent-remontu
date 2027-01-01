@@ -20,7 +20,7 @@ import {
   type EditorState,
 } from '@/features/room-designer/reducer';
 import { catalogForRoom } from '@/features/room-designer/catalog';
-import { countInstallations, formatInstallationSummary } from '@/features/room-designer/placement';
+import { countInstallations, formatInstallationSummary, snapsToWall } from '@/features/room-designer/placement';
 import { findVariantSiblings } from '@/features/room-designer/variants';
 import { isTypingTarget, shortcutFromKeyboardEvent } from '@/features/room-designer/shortcuts';
 import { CAMERA_PRESETS } from '@/features/room-designer/camera';
@@ -410,6 +410,12 @@ export default function DesignerEditorScreen() {
                 >
                   <Tool label={t('designer.toolbar.rotate15')} onPress={() => dispatch({ type: 'rotateItem', id: selected.id, stepDeg: 15 })} />
                   <Tool label={t('designer.toolbar.rotate')} onPress={() => dispatch({ type: 'rotateItem', id: selected.id, stepDeg: 90 })} />
+                  {snapsToWall(selected.kind) && (
+                    <>
+                      <Tool label={t('designer.toolbar.liftUp')} onPress={() => dispatch({ type: 'liftItem', id: selected.id, deltaM: 0.1 })} />
+                      <Tool label={t('designer.toolbar.liftDown')} onPress={() => dispatch({ type: 'liftItem', id: selected.id, deltaM: -0.1 })} />
+                    </>
+                  )}
                   <Tool
                     label={t('designer.toolbar.color')}
                     onPress={() => {
@@ -426,8 +432,17 @@ export default function DesignerEditorScreen() {
                   <Tool label="↓" onPress={() => dispatch({ type: 'nudgeItem', id: selected.id, dx: 0, dy: 0.1 })} />
                 </View>
               )}
+              <View
+                testID="drag-hint"
+                pointerEvents="none"
+                style={{ position: 'absolute', top: 10, right: 10, maxWidth: 240, backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 6 }}
+              >
+                <Txt style={{ fontSize: 11, color: Colors.text }}>
+                  {selected ? t('designer.drag.selected') : t('designer.drag.hint')}
+                </Txt>
+              </View>
               {selected && clearanceGuides(design, selected.id) && (
-                <View style={{ position: 'absolute', top: 10, left: 10, backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 6 }}>
+                <View testID="clearance-guide" style={{ position: 'absolute', top: 10, left: 10, backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 6 }}>
                   <Txt style={{ fontSize: 11, color: Colors.text }}>{formatClearanceGuide(clearanceGuides(design, selected.id)!)}</Txt>
                 </View>
               )}

@@ -59,7 +59,9 @@ export function mountCenterM(kind: FurnitureKind, roomHeightM: number, itemHeigh
 export function itemBaseYM(item: PlacedItem, roomHeightM: number): number {
   if (isCeilingKind(item.kind)) return roomHeightM;
   if (snapsToWall(item.kind) || item.kind === 'wall-tv') {
-    return Math.max(0.04, mountCenterM(item.kind, roomHeightM, item.heightM) - item.heightM / 2);
+    const base = Math.max(0.04, mountCenterM(item.kind, roomHeightM, item.heightM) - item.heightM / 2);
+    const lifted = base + (item.elevationM ?? 0);
+    return Math.min(Math.max(0.04, lifted), Math.max(0.04, roomHeightM - item.heightM - 0.04));
   }
   return 0;
 }

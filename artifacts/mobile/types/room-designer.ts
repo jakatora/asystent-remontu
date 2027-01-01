@@ -127,6 +127,8 @@ export interface PlacedItem {
   readonly variant?: KitchenCounterVariant;
   /** Optional furniture finishes: body, fronts or upholstery, countertop. */
   readonly materials?: ItemMaterials;
+  /** Extra height above the default wall mount, metres. */
+  readonly elevationM?: number;
 }
 
 export interface RoomDesign {

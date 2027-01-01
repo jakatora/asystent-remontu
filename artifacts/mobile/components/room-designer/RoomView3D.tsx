@@ -1,17 +1,20 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PanResponder, PixelRatio, View } from 'react-native';
 import { GLView, type ExpoWebGLRenderingContext } from 'expo-gl';
 import * as THREE from 'three';
 import {
   buildThreeRoom,
   disposeObject,
-  floorPointFromNdc,
+  dragPointForItem,
   highlightSelectedItem,
   lightingBackground,
-  pickItemId,
+  pickItemFromScene,
+  updatePlacementGuides,
   updateWallCutaway,
 } from '@/features/room-designer/three-builder';
 import { cameraForPreset } from '@/features/room-designer/camera';
+import { draggedPosition, grabOffset, nativeTouchToNdc } from '@/features/room-designer/drag-math';
+import { collidingIds } from '@/features/room-designer/geometry';
 import { applyRoomEnvironment } from '@/features/room-designer/render-quality';
 import { useOrbitCamera } from './useOrbitCamera';
 import { SvgRoomFallback } from './SvgRoomFallback';
@@ -111,7 +114,7 @@ export function RoomView3D({
     frame: number;
     builtKey: string;
   } | null>(null);
-  const last = useRef({ x: 0, y: 0, moved: 0, localX: 0, localY: 0, itemId: null as string | null, pinch: 0 });
+  const last = useRef({ x: 0, y: 0, moved: 0, localX: 0, localY: 0, itemId: null as string | null, pinch: 0, offsetX: 0, offsetY: 0 });
   const sizeRef = useRef({ width: 320, height: 280 });
   const alive = useRef(true);
 
@@ -131,75 +134,111 @@ export function RoomView3D({
     };
   }, [captureRef]);
 
-  const pan = PanResponder.create({
-    onStartShouldSetPanResponder: () => true,
-    onMoveShouldSetPanResponder: () => true,
-    onPanResponderGrant: (evt) => {
-      const current = stateRef.current;
-      const localX = evt.nativeEvent.locationX;
-      const localY = evt.nativeEvent.locationY;
-      let itemId: string | null = null;
-      if (current) {
-        const ndcX = (localX / Math.max(sizeRef.current.width, 1)) * 2 - 1;
-        const ndcY = -(localY / Math.max(sizeRef.current.height, 1)) * 2 + 1;
-        itemId = pickItemId(current.root, current.camera, ndcX, ndcY);
-        if (itemId) onSelectRef.current?.(itemId);
-      }
-      const touches = evt.nativeEvent.touches ?? [];
-      const pinch = touches.length >= 2 ? Math.hypot(touches[0].pageX - touches[1].pageX, touches[0].pageY - touches[1].pageY) : 0;
-      last.current = {
-        x: evt.nativeEvent.pageX,
-        y: evt.nativeEvent.pageY,
-        moved: 0,
-        localX,
-        localY,
-        itemId,
-        pinch,
-      };
-    },
-    onPanResponderMove: (evt) => {
-      const touches = evt.nativeEvent.touches ?? [];
-      if (touches.length >= 2) {
-        const pinch = Math.hypot(touches[0].pageX - touches[1].pageX, touches[0].pageY - touches[1].pageY);
-        if (last.current.pinch > 0) orbitRef.current.zoom((last.current.pinch - pinch) * 0.02);
-        last.current = { ...last.current, pinch, moved: last.current.moved + 1 };
-        return;
-      }
-      const dx = evt.nativeEvent.pageX - last.current.x;
-      const dy = evt.nativeEvent.pageY - last.current.y;
-      last.current = {
-        ...last.current,
-        x: evt.nativeEvent.pageX,
-        y: evt.nativeEvent.pageY,
-        moved: last.current.moved + Math.hypot(dx, dy),
-        pinch: 0,
-      };
-      if (last.current.moved < 5) return;
-      if (last.current.itemId && onMoveRef.current && stateRef.current) {
-        const ndcX = (evt.nativeEvent.locationX / Math.max(sizeRef.current.width, 1)) * 2 - 1;
-        const ndcY = -(evt.nativeEvent.locationY / Math.max(sizeRef.current.height, 1)) * 2 + 1;
-        const point = floorPointFromNdc(stateRef.current.camera, ndcX, ndcY);
-        if (point) onMoveRef.current(last.current.itemId, point.x, point.y, false);
-        return;
-      }
-      orbitRef.current.orbit(dx, dy);
-    },
-    onPanResponderRelease: () => {
-      const current = stateRef.current;
-      if (!current) return;
-      if (last.current.itemId && last.current.moved >= 5 && onMoveRef.current) {
-        const ndcX = (last.current.localX / Math.max(sizeRef.current.width, 1)) * 2 - 1;
-        const ndcY = -(last.current.localY / Math.max(sizeRef.current.height, 1)) * 2 + 1;
-        const point = floorPointFromNdc(current.camera, ndcX, ndcY);
-        if (point) onMoveRef.current(last.current.itemId, point.x, point.y, true);
-        return;
-      }
-      if (last.current.moved >= 6 || !onSelectRef.current) return;
-      const ndcX = (last.current.localX / Math.max(sizeRef.current.width, 1)) * 2 - 1;
-      const ndcY = -(last.current.localY / Math.max(sizeRef.current.height, 1)) * 2 + 1;
-      onSelectRef.current(pickItemId(current.root, current.camera, ndcX, ndcY));
-    },
-  });
+  const touchNdc = (localX: number, localY: number, gl: ExpoWebGLRenderingContext) =>
+    nativeTouchToNdc(
+      localX,
+      localY,
+      sizeRef.current.width,
+      sizeRef.current.height,
+      gl.drawingBufferWidth,
+      gl.drawingBufferHeight,
+      PixelRatio.get()
+    );
+
+  const pan = useMemo(
+    () =>
+      PanResponder.create({
+        onStartShouldSetPanResponder: () => true,
+        onMoveShouldSetPanResponder: () => true,
+        onPanResponderTerminationRequest: () => false,
+        onPanResponderGrant: (evt) => {
+          const current = stateRef.current;
+          const localX = evt.nativeEvent.locationX;
+          const localY = evt.nativeEvent.locationY;
+          let itemId: string | null = null;
+          let offsetX = 0;
+          let offsetY = 0;
+          if (current) {
+            const ndc = touchNdc(localX, localY, current.gl);
+            itemId = pickItemFromScene(current.root, current.camera, ndc.x, ndc.y, designRef.current);
+            const item = itemId ? designRef.current.items.find((entry) => entry.id === itemId) : undefined;
+            const point = dragPointForItem(current.camera, ndc.x, ndc.y, item, designRef.current);
+            if (item && point) {
+              const offset = grabOffset(item, point);
+              offsetX = offset.x;
+              offsetY = offset.y;
+            }
+            if (itemId) onSelectRef.current?.(itemId);
+          }
+          const touches = evt.nativeEvent.touches ?? [];
+          const pinch = touches.length >= 2 ? Math.hypot(touches[0].pageX - touches[1].pageX, touches[0].pageY - touches[1].pageY) : 0;
+          last.current = {
+            x: evt.nativeEvent.pageX,
+            y: evt.nativeEvent.pageY,
+            moved: 0,
+            localX,
+            localY,
+            itemId,
+            pinch,
+            offsetX,
+            offsetY,
+          };
+        },
+        onPanResponderMove: (evt) => {
+          const touches = evt.nativeEvent.touches ?? [];
+          if (touches.length >= 2) {
+            const pinch = Math.hypot(touches[0].pageX - touches[1].pageX, touches[0].pageY - touches[1].pageY);
+            if (last.current.pinch > 0) orbitRef.current.zoom((last.current.pinch - pinch) * 0.02);
+            last.current = { ...last.current, pinch, moved: last.current.moved + 1 };
+            return;
+          }
+          const dx = evt.nativeEvent.pageX - last.current.x;
+          const dy = evt.nativeEvent.pageY - last.current.y;
+          last.current = {
+            ...last.current,
+            x: evt.nativeEvent.pageX,
+            y: evt.nativeEvent.pageY,
+            localX: evt.nativeEvent.locationX,
+            localY: evt.nativeEvent.locationY,
+            moved: last.current.moved + Math.hypot(dx, dy),
+            pinch: 0,
+          };
+          if (last.current.moved < 5) return;
+          if (last.current.itemId && onMoveRef.current && stateRef.current) {
+            const ndc = touchNdc(last.current.localX, last.current.localY, stateRef.current.gl);
+            const item = designRef.current.items.find((entry) => entry.id === last.current.itemId);
+            const point = dragPointForItem(stateRef.current.camera, ndc.x, ndc.y, item, designRef.current);
+            if (point) {
+              const next = draggedPosition(point, { x: last.current.offsetX, y: last.current.offsetY });
+              onMoveRef.current(last.current.itemId, next.x, next.y, false);
+            }
+            return;
+          }
+          orbitRef.current.orbit(dx, dy);
+        },
+        onPanResponderRelease: () => {
+          const current = stateRef.current;
+          if (!current) return;
+          if (last.current.itemId && last.current.moved >= 5 && onMoveRef.current) {
+            const ndc = touchNdc(last.current.localX, last.current.localY, current.gl);
+            const item = designRef.current.items.find((entry) => entry.id === last.current.itemId);
+            const point = dragPointForItem(current.camera, ndc.x, ndc.y, item, designRef.current);
+            if (point) {
+              const next = draggedPosition(point, { x: last.current.offsetX, y: last.current.offsetY });
+              onMoveRef.current(last.current.itemId, next.x, next.y, true);
+            }
+            return;
+          }
+          if (last.current.moved >= 6 || !onSelectRef.current) return;
+          const ndc = touchNdc(last.current.localX, last.current.localY, current.gl);
+          onSelectRef.current(pickItemFromScene(current.root, current.camera, ndc.x, ndc.y, designRef.current));
+        },
+        onPanResponderTerminate: () => {
+          last.current = { ...last.current, itemId: null, moved: 0 };
+        },
+      }),
+    []
+  );
 
   const onContextCreate = useCallback((gl: ExpoWebGLRenderingContext) => {
     try {
@@ -262,7 +301,9 @@ export function RoomView3D({
         }
         applyCamera();
         updateWallCutaway(current.root, designNow, [current.camera.position.x, current.camera.position.y, current.camera.position.z], presetRef.current);
-        highlightSelectedItem(current.root, selectedRef.current);
+        const hits = collidingIds(designNow.items);
+        highlightSelectedItem(current.root, selectedRef.current, hits);
+        updatePlacementGuides(current.root, designNow, selectedRef.current, hits);
         current.renderer.setClearColor(lightingBackground(designNow.lightingMood), 1);
         current.renderer.render(current.scene, current.camera);
         current.gl.endFrameEXP();

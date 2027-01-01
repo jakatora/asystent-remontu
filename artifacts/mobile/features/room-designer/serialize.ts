@@ -67,6 +67,7 @@ function parseItem(raw: unknown): PlacedItem | null {
     color: asString(item.color, '#64748B'),
     variant: parseCounterVariant(item.variant),
     materials: parseItemMaterials(item.materials),
+    elevationM: typeof item.elevationM === 'number' && Number.isFinite(item.elevationM) ? item.elevationM : undefined,
   };
 }
 

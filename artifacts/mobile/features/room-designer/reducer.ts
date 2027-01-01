@@ -52,6 +52,8 @@ export interface EditorState {
   readonly selectedOpeningId: string | null;
   readonly viewMode: ViewMode;
   readonly cameraPreset: CameraPresetId;
+  /** Design snapshot taken at the start of a live drag, so undo restores the pre-drag layout. */
+  readonly liveBase?: RoomDesign | null;
 }
 
 export type EditorAction =
@@ -78,6 +80,7 @@ export type EditorAction =
   | { type: 'setLightingMood'; lightingMood: LightingMood }
   | { type: 'setShowInstallations'; enabled: boolean }
   | { type: 'nudgeItem'; id: string; dx: number; dy: number }
+  | { type: 'liftItem'; id: string; deltaM: number }
   | { type: 'setFloorFinish'; floorFinish?: FloorFinish; floorColor?: string }
   | { type: 'setFloorMaterial'; materialId: string }
   | { type: 'setWallMaterial'; materialId: string; wall?: WallId }
@@ -125,15 +128,25 @@ function findFreeSpot(design: RoomDesign, item: PlacedItem): { x: number; y: num
 }
 
 function commit(state: EditorState, next: RoomDesign, recordHistory = true): EditorState {
+  if (!recordHistory) {
+    return {
+      ...state,
+      liveBase: state.liveBase ?? state.history.present,
+      history: { ...state.history, present: next },
+    };
+  }
+  const base = state.liveBase ?? state.history.present;
   return {
     ...state,
-    history: recordHistory ? pushHistory(state.history, next) : { ...state.history, present: next },
+    liveBase: null,
+    history: pushHistory({ ...state.history, present: base }, next),
   };
 }
 
 export function createEditorState(design: RoomDesign): EditorState {
   return {
     history: createHistory(design),
+    liveBase: null,
     selectedItemId: null,
     selectedOpeningId: null,
     viewMode: 'split',
@@ -146,7 +159,7 @@ export function currentDesign(state: EditorState): RoomDesign {
 }
 
 export function editorCanUndo(state: EditorState): boolean {
-  return canUndo(state.history);
+  return Boolean(state.liveBase) || canUndo(state.history);
 }
 
 export function editorCanRedo(state: EditorState): boolean {
@@ -347,6 +360,14 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       return commit(state, touch(design, { items }));
     }
 
+    case 'liftItem': {
+      const item = design.items.find((entry) => entry.id === action.id);
+      if (!item || !snapsToWall(item.kind)) return state;
+      const next = Math.max(-0.8, Math.min(1.2, (item.elevationM ?? 0) + action.deltaM));
+      const items = design.items.map((entry) => (entry.id === action.id ? { ...entry, elevationM: Math.round(next * 100) / 100 } : entry));
+      return commit(state, touch(design, { items }));
+    }
+
     case 'setFloorFinish':
       return commit(
         state,
@@ -455,6 +476,9 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
     }
 
     case 'undo':
+      if (state.liveBase) {
+        return { ...state, liveBase: null, history: { ...state.history, present: state.liveBase }, selectedItemId: null, selectedOpeningId: null };
+      }
       return { ...state, history: undoHistory(state.history), selectedItemId: null, selectedOpeningId: null };
 
     case 'redo':
