@@ -1,7 +1,7 @@
 import type { FixtureModel, FurnitureKind, PlacedItem, RoomDesign, RoomGood } from '@/types/room-designer';
 import { parseProductLink } from './product-link';
 import type { Store } from './store-finishes';
-import { FIXTURES } from '@/data/designer-models';
+import { roomFixtures as FIXTURES } from './bed-products';
 import { browseFixtures, completeCard } from './store-furniture';
 
 export type FixtureCard = {

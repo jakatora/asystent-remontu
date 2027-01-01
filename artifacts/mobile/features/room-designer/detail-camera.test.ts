@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { createPlacedItem } from './factory';
+import { buildThreeRoom, updateWallCutaway } from './three-builder';
+import { createPlacedItem, createRoomDesign } from './factory';
 import { detailCamera, detailFov, detailHiddenWalls } from './detail-camera';
 import { cartesianToSpherical, sphericalToCartesian } from './camera';
 import type { PlacedItem } from '@/types/room-designer';
@@ -32,6 +33,23 @@ describe('Detail camera', () => {
     p.forEach((v, i) => expect(v).toBeCloseTo(pose.position[i]));
     expect(detailFov(53, 0.52)).toBeGreaterThan(53);
     expect(detailFov(53, 1.5)).toBeCloseTo(53);
+  });
+  it('hides an intervening wardrobe only while zoomed into the bed', () => {
+    const room = createRoomDesign({ roomType: 'sypialnia', withStarterLayout: true });
+    const bed = room.items.find((p) => p.kind === 'bed')!;
+    const wardrobe = room.items.find((p) => p.kind === 'wardrobe')!;
+    const root = buildThreeRoom(room);
+    const object = root.getObjectByName('item-' + wardrobe.id)!;
+    const position = detailCamera(bed, room.heightM).position;
+    updateWallCutaway(root, room, position, 'isometric', bed.id);
+    expect(object.visible).toBe(false);
+    expect(root.getObjectByName('item-' + bed.id)?.visible).toBe(true);
+    updateWallCutaway(root, room, [2.2, 1.3, 1.8], 'isometric', bed.id);
+    expect(object.visible).toBe(true);
+    updateWallCutaway(root, room, position, 'isometric', bed.id);
+    expect(object.visible).toBe(false);
+    updateWallCutaway(root, room, position, 'isometric');
+    expect(object.visible).toBe(true);
   });
   it('hides only crossed walls at close range, including corner views', () => {
     const room = { lengthM: 3, widthM: 2 };

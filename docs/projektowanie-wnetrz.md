@@ -66,11 +66,11 @@ Zestawienie działów z 2027-01-01, po odjęciu powtórzeń w obrębie sklepu or
 
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
-| Castorama | 2 226 | 1 822 | 2 026 | 0 |
-| Leroy Merlin | 4 529 | 4 175 | 4 518 | 313 |
-| Merkury Market | 12 080 | 11 793 | 12 076 | 0 |
+| Castorama | 2 229 | 1 825 | 2 029 | 0 |
+| Leroy Merlin | 4 962 | 4 608 | 4 951 | 313 |
+| Merkury Market | 12 496 | 12 209 | 12 492 | 0 |
 | Bricomarché | 2 993 | 1 339 | 2 807 | 0 |
-| Łącznie | 21 828 | 19 129 | 21 427 | 313 |
+| Łącznie | 22 680 | 19 981 | 22 279 | 313 |
 
 W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 313 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
@@ -267,6 +267,19 @@ Przy regulowanym fotelu aplikacja pokazuje wysokość całego mebla. Jeśli kart
 - Przy [stole ST28 z Merkury Market](https://www.merkurymarket.pl/produkt/stol-rozkladany-st28-160200x80cm-dab-wotan,106564.html) wybierz **Złożony** lub **Rozłożony**. W pozycji złożonej przerywany obrys sprawdza większy blat w tym samym miejscu bez przesuwania pozostałych mebli. Zakładamy symetryczne rozłożenie. Dwa ustawienia są dostępne, gdy sklep jednoznacznie podaje obie długości. W zakupach pozostaje jeden stół.
 - Po odświeżeniu strony przeglądarka może odzyskać ostatnią zmianę sprzed automatycznego zapisu, jeżeli lokalna pamięć jest dostępna. Aplikacja używa tylko nowszej kopii tego samego pokoju. Na telefonie przy przejściu do tła wykonywana jest dodatkowa próba zapisu.
 
+## Sypialnia i zakupy do łóżka
+
+1. Wybierz **Sypialnia**. W gotowym układzie szafa stoi naprzeciwko łóżka. W **Meble → Modele ze sklepów** wyszukaj „łóżko 160 na 200 Tao”. Rozmiar 160 × 200 cm dotyczy materaca. Do sprawdzenia miejsca w pokoju służy **Maks. wymiary**. Dla tej ramy limit szerokości 160 cm jest za mały, a 167 cm wystarczy.
+2. Wybierz **Ustaw w pokoju**. Jeżeli wstawiasz model w miejsce przykładowego łóżka, użyj **Zastąp · Łóżko**. Po zastosowaniu wybierz **Materac i stelaż**. Ten przycisk znajdziesz również w zakładce **Meble**.
+3. Dla własnej ramy zmierz wewnętrzną szerokość i długość. Wpisz je w centymetrach. Przy gotowym modelu sprawdź, co jest w cenie. Opcja **Mam już** usuwa potrzebę zakupu jednej części przy tym łóżku.
+4. **Dobierz najtańsze brakujące części** wybiera najtańszy dostępny w lokalnym katalogu materac lub stelaż zgodny z rozmiarem, wyłącznie gdy sklep potwierdził brak tej części w zestawie. Dostawę sprawdź osobno. Możesz zmienić propozycję, filtrować sklep i wpisać nazwę, numer albo twardość podaną przez sklep. Dopiero **Zapisz zestaw** aktualizuje pokój.
+5. Przy materacu lub stelażu w **Materiały → Produkty** oraz w dodatkowych zakupach wybierz **Dobierz do łóżka**. Zapis przenosi jedną sztukę z listy i zachowuje wpisaną cenę. Pozostałe sztuki i akcesoria innych łóżek są nadal sumowane.
+6. **Zbliż w 3D** pokazuje łóżko i wybrane części. W tym widoku mebel, który zasłania wybrany obiekt, może na chwilę zniknąć. **Cały pokój** przywraca widok. Zapis i cofnięcie dotyczą całego zestawu.
+
+**Porównanie pełnych zestawów**. Wpisz „łóżko 160 na 200” i włącz **Najtańsze zestawy łóżek**. Aplikacja sortuje sumę za łóżko i brakujące części z uwzględnieniem cen z projektu. Filtr sklepu dotyczy łóżka. Sprawdź sprzedawców, a potem wybierz **Ustaw zestaw**. Ekran potwierdzenia podaje nazwy części, kwoty i daty. **Wstaw cały zestaw** umieszcza go na planie. Możesz cofnąć całą operację jednym ruchem. Porównanie pomija modele o nieznanym wyposażeniu i koszty dostawy.
+
+Zgodność rozmiaru nie gwarantuje dopasowania okuć, mocowania i nośności. Stelaż nominalnie 160 × 200 cm może mieć mniejsze wymiary rzeczywiste. Przed zakupem sprawdź instrukcję ramy, wysokość materaca i zakres dostawy. Gdy opis nie potwierdza zawartości kompletu, aplikacja prosi o sprawdzenie i pomija automatyczny dobór.
+
 ## Malowanie sufitu
 
 1. Wybierz **Materiały → Sufit**. Możesz też wybrać **Na sufit** przy odpowiedniej farbie na liście ścian, produktów lub zakupów. Wyszukaj „biała farba 9 l”, „Dulux Idealny” lub kod koloru, np. „H0912”. W łazience aplikacja pokazuje tylko warianty z potwierdzonym zastosowaniem.
@@ -344,7 +357,9 @@ Każdy rekord dotyczy karty jednego sklepu. Różne sklepy mogą oferować ten s
 | Wykończenia po połączeniu danych według karty | 5 235 | 5 037 | 5 218 |
 | Fototapety w kompletach | 181 | 180 | 181 |
 | Płytki z częściowymi danymi o jednostce zakupu | 1 055 | 800 | 1 055 |
-| Wyposażenie z trzema wymiarami, 22 typy | 2 449 | 2 307 | 2 417 |
+| Wyposażenie z trzema wymiarami, 22 typy | 2 787 | 2 645 | 2 755 |
+| W tym łóżka z wymiarem miejsca do spania | 340 | 340 | 340 |
+| Materace i stelaże do łóżek | 514 | 514 | 514 |
 | Wyposażenie wymagające uzupełnienia wymiarów | 420 | 335 | 409 |
 | Dywany, w tym 6 324 z potwierdzonym rozmiarem | 6 803 | 6 662 | 6 746 |
 | Osobne brodziki, w tym 110 z wysokością do sprawdzenia | 523 | 458 | 493 |
@@ -383,6 +398,24 @@ Zestaw z 2027-01-01 zawiera 3 764 warianty do obmiaru, w tym 3 754 z importów i
 Z 156 dopasowań na podłogę i 130 na ściany dla „czarnej płytki” w łazience 82 pasują w obu miejscach. Dla 204 różnych kart ustawiono kadr startowy. W 11 przypadkach wzór pochodzi z dodatkowego zdjęcia tej samej oferty. Na innych kartach można samodzielnie włączyć powtarzanie zdjęcia po sprawdzeniu, co przedstawia.
 
 Dla [mozaiki Genovia](https://www.castorama.pl/mozaika-genovia-colours-30-x-30-cm-czarna/3663602994237_CAPL.prd) rysunek wykorzystuje arkusz 295 × 295 mm, a koszt i ilość bazują na deklaracji 0,09 m² i cenie 24,98 zł za sztukę z 2027-01-01. Fuga między arkuszami i szacowanie zużycia wewnątrz mozaiki to odrębne ustawienia.
+
+### Karty łóżek i wyposażenia sypialni
+
+Stan odczytu 2027-01-01. Wszystkie 854 karty mają cenę w PLN i adres zdjęcia. Po połączeniu po sklepie i numerze produktu przybyły 852 nowe pozycje. Dwie istniejące karty zyskały informacje o miejscu do spania.
+
+| Sklep | Łóżka | Materace | Stelaże |
+| --- | ---: | ---: | ---: |
+| Merkury Market | 194 | 145 | 79 |
+| Leroy Merlin | 143 | 289 | 1 |
+| Castorama | 3 | 0 | 0 |
+| Bricomarché | 0 | 0 | 0 |
+| Razem | 340 | 434 | 80 |
+
+Dla 302 z 340 łóżek wiadomo, które części są w cenie. 23 z nich zawierają obie części. Przy każdym potwierdzonym braku jest przynajmniej jedna propozycja o zgodnym rozmiarze nominalnym. Dla 160 × 200 cm jest 71 wycenionych kompletów, 72 materace oraz 12 stelaży. Najniższy koszt produktów w pustym projekcie na 2027-01-01 to [łóżko ze stelażem](https://www.leroymerlin.pl/produkty/lozko-metalowe-160x200-dwuosobowe-ze-stelazem-czarne-do-sypialni-70027674.html) za 702 zł i [materac](https://www.merkurymarket.pl/produkt/materac-pure-160-dmpk230111b-h3-bonell,186538.html) za 639 zł. Razem 1341 zł przed dostawą od dwóch sprzedawców.
+
+ Zera oznaczają brak potwierdzonych kart do doboru w tej wersji. Internetowe wyniki mogą zawierać kolejne pozycje o niepełnej specyfikacji. Oddzielni sprzedawcy mają własne zamówienia z kosztami wysyłki do potwierdzenia.
+
+Przykłady źródeł to [rama Tao Tao](https://www.merkurymarket.pl/produkt/lozko-tao-tao-160-jodelka-scandi,237969.html), [stelaż Arco](https://www.merkurymarket.pl/produkt/stelaz-arco-160200,111819.html), [łóżko z szufladami](https://www.leroymerlin.pl/produkty/lozko-tapicerowane-160x200-cm-z-4-szufladami-i-drewnianym-stelazem-szara-rama-lozka-do-sypialni-z-wezglowiem-z-2-portami-usb-i-2-gniazdkami-71304696.html) i [komplet Bonni Matia](https://www.castorama.pl/departments/-ko-160x200-z-materacem-i-metalowym-stela-em-bonni-matia-szare-1-szt-/5903855109148_CAPL.prd). Oferty Castoramy są zapisane lokalnie także poza obecnym indeksem serwera. Wszystkie adresy ofert znajdują się w `artifacts/mobile/data/designer-bedroom.ts`.
 
 ### Karty farb na sufit
 
@@ -659,6 +692,19 @@ W 28 kartach Leroy Merlin pola szerokości i głębokości dotyczą misy. Znaczn
 W pliku `artifacts/mobile/data/designer-tile-photos.ts` każdy wpis podaje źródło, identyfikator i adres główny zdjęcia. Zmiana adresu wyłącza automatyczny kadr. Opcjonalne współrzędne oznaczają środek i szerokość detalu w ułamkach obrazu przed obrotem. Przy podmianie karty sprawdź oba kierunki układania i białe marginesy. Projekt przechowuje tylko ustawienia użytkownika. Zdjęcia pozostają na serwerach sklepów.
 
 Uruchom testy aplikacji w katalogu mobilnym przez `pnpm test` oraz `pnpm run typecheck`. Dla testów przeglądarki ustaw `QA_TILE_PHOTO=1` w skrypcie `scripts/designer-smoke.cjs`. Powtórz z dodatkową zmienną `QA_TILE_GALLERY=1`, aby obejrzeć m.in. kadry z galerii, awers próbki cementowej i sprzedaż mozaiki na sztuki.
+
+### Import łóżek, materacy i stelaży
+
+Odczyt danych z 2027-01-01 obejmuje 481 kart Merkury Market, wybrane strony Leroy Merlin i trzy osobno sprawdzone oferty Castoramy. Dla Merkury Market narzędzie korzysta z lokalnej kopii indeksu. Do Leroy Merlin potrzebny jest JSON z parami numeru artykułu i tablicy wierszy odczytanych z karty. Plik Castoramy zawiera sprawdzone obiekty `BedModel`. Odpowiednie próbki formatów odczytu zawiera `scripts/designer-bedroom.test.mjs`.
+
+```powershell
+node scripts/designer-merkury.mjs mk-beds30 480 catalog-20270101-v10.sqlite --beds
+node scripts/designer-merkury.mjs mk-beds30 1 catalog-20270101-v10.sqlite --beds 123887
+node scripts/designer-bedroom.mjs catalog-20270101-v10.sqlite mk-beds30 lmWithSupports30.json caBedroom30.json 2027-01-01 artifacts/mobile/data/designer-bedroom.ts
+node --test scripts/designer-bedroom.test.mjs
+```
+
+Przy nowym odczycie użyj daty i źródeł z tego odczytu. Skrypt odrzuca m.in. niezgodność numeru, nazw i wymiarów, a dane o stelażu obejmują wymiar nominalny i fizyczny. Test `QA_BEDROOM=1` obejmuje wymiary ramy, kompletację, zmianę stelaża, zapis, ponowne otwarcie i przeniesienie materaca z zakupów. Dodaj `QA_BED_QUOTE=1`, aby sprawdzić sortowanie, wybór i zapis gotowych zestawów.
 
 ### Import farb na sufit
 

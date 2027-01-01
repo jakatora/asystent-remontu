@@ -72,10 +72,10 @@ const STARTER_SPOTS: Record<DesignerRoomType, ReadonlyArray<{ kind: FurnitureKin
     { kind: 'plant', x: 0.88, y: 0.55 },
   ],
   sypialnia: [
-    { kind: 'bed', x: 0.5, y: 0.38 },
-    { kind: 'nightstand', x: 0.18, y: 0.18 },
-    { kind: 'nightstand', x: 0.82, y: 0.18 },
-    { kind: 'wardrobe', x: 0.5, y: 0.88 },
+    { kind: 'bed', x: 0.26, y: 0.5, rotationDeg: 90 },
+    { kind: 'nightstand', x: 0.08, y: 0.17, rotationDeg: 90 },
+    { kind: 'nightstand', x: 0.08, y: 0.83, rotationDeg: 90 },
+    { kind: 'wardrobe', x: 0.92, y: 0.5, rotationDeg: 270 },
   ],
   lazienka: [
     { kind: 'bathtub', x: 0.38, y: 0.22 },
@@ -193,13 +193,18 @@ export function createRoomDesign(input: CreateDesignInput): RoomDesign {
 
 function copyContents(design: RoomDesign) {
   const ids = new Map(design.items.map(item => [item.id, generateId('itm')]));
+  const copyKey=(key:string)=>{
+    const part=/^bed-(.+)-(mattress|support)-(\d+)$/.exec(key);
+    if(part && ids.has(part[1]))return 'bed-'+ids.get(part[1])+'-'+part[2]+'-'+part[3];
+    return ids.get(key)??key;
+  };
   const priceOverrides = design.priceOverrides && Object.fromEntries(
-    Object.entries(design.priceOverrides).map(([key,value]) => [ids.get(key) ?? key, value])
+    Object.entries(design.priceOverrides).map(([key,value]) => [copyKey(key), value])
   );
   return {
     items: design.items.map(item => ({...item,id:ids.get(item.id)!})),
     openings: design.openings.map(opening => ({...opening,id:generateId('opn')})),
-    ownedItemIds: design.ownedItemIds?.map(id => ids.get(id) ?? id),
+    ownedItemIds: design.ownedItemIds?.map(copyKey),
     priceOverrides,
   };
 }

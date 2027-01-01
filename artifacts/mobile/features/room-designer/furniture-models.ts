@@ -1,3 +1,4 @@
+import { bedFor,partByKey } from './bed-products';
 import { tubMesh } from './tub-mesh';
 import { buildKitchenTap } from './tap-mesh';
 import { fittedBasinMesh } from './basin-mesh';
@@ -345,6 +346,33 @@ export function buildFurnitureModel(item: PlacedItem, variant: 'cook' | 'prep' |
   }
 
   if (item.kind === 'bed') {
+    const spec = bedFor(item.model?.url)?.sleep;
+    const size = spec ?? item.bedding;
+    if (size) {
+      // The outside footprint belongs to the frame. Only the mattress uses the sleeping dimensions.
+      const mw = Math.min(w, size.width/100), md = Math.min(d, size.length/100);
+      const rail = Math.min(.055,Math.max(.018,(w-mw)/2)), head=Math.min(.085,Math.max(.018,(d-md)*.6));
+      const y = Math.min(h*.48,.30);
+      const add = (name:string,mesh:THREE.Object3D) => { mesh.name=name;root.add(mesh); };
+      add('headboard',rounded(w,h,head,tone.accent,0,h/2,-d/2+head/2,.016));
+      for(const sign of [-1,1]) add('rail',rounded(rail,y,d,tone.accent,sign*(w-rail)/2,y/2,0,.012));
+      add('rail',rounded(w,y*.8,head,tone.accent,0,y*.6,d/2-head/2,.012));
+      if(spec?.storage) add('storage',rounded(w-2*rail,.045,d-2*head,tone.body,0,.05,0,.009));
+      if(spec?.support || item.bedding?.support) {
+        const part = partByKey(item.bedding?.support);
+        const length = part?part.lengthCm/100:md;
+        const span = part?part.widthCm/100:mw;
+        for(let i=0;i<14;i++)add('slat',rounded(span,.018,length/22,'#CEAD83',0,y-.025,length*((i+.5)/14-.5),.004));
+      }
+      if(spec?.mattress || item.bedding?.mattress) {
+        const thickness = (partByKey(item.bedding?.mattress)?.heightCm??17)/100;
+        const top=y-.016+thickness;
+        add('mattress',rounded(mw,thickness,md,'#F8FAFC',0,top-thickness/2,0,.022));
+        add('blanket',rounded(mw*.99,.045,md*.62,tone.body,0,top+.018,md*.175,.018));
+        for(const offset of mw>=1.2?[-.23,.23]:[0])add('pillow',rounded(mw*(mw>=1.2?.4:.72),.095,.3,'#FFFFFF',offset*mw,top+.046,-md*.34,.04));
+      }
+      return root;
+    }
     root.add(rounded(w, 0.14, d, tone.accent, 0, 0.1, 0, 0.03));
     root.add(rounded(0.06, 0.16, 0.06, tone.accent, -w * 0.42, 0.08, d * 0.42, 0.015));
     root.add(rounded(0.06, 0.16, 0.06, tone.accent, w * 0.42, 0.08, d * 0.42, 0.015));

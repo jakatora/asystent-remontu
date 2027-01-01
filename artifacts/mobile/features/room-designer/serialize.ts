@@ -1,3 +1,4 @@
+import {readBedding} from './bed-products';
 import { ceilingPaint } from './finish-catalog';
 import {readTilePhotos} from './tile-photo';
 import { readMurals } from './mural-layout';
@@ -103,7 +104,7 @@ function parseItem(raw: unknown): PlacedItem | null {
     variant: parseCounterVariant(item.variant),
     materials: parseItemMaterials(item.materials),
   };
-  return {...placed, tubProfile:readTubProfile(placed,item.tubProfile), bathTap: readBathTap(item.bathTap,placed), showerBase: readBase(item.showerBase, placed)};
+  return {...placed, bedding:readBedding(placed,item.bedding), tubProfile:readTubProfile(placed,item.tubProfile), bathTap: readBathTap(item.bathTap,placed), showerBase: readBase(item.showerBase, placed)};
 }
 
 function parseItemMaterials(raw: unknown): PlacedItem['materials'] {

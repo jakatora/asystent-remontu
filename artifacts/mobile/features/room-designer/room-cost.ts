@@ -1,3 +1,4 @@
+import {extraKey,partByKey,partLabel,bedDescription,bedFor,bedSides,purchasesWithBedding,sleepDimensions} from './bed-products';
 import { muralNote, muralPurchases, muralsFor } from './mural-layout';
 import {rugMeasurement} from './rug-layout';
 import {bathTap, bathTapInfo} from './bath-tap-products';
@@ -119,7 +120,8 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
   const supplies=estimateSupplies(design);
   const automatic=new Set(supplies.map(s=>s.sourceUrl));
   const goods=purchasesWithTrays(design, purchasesWithSinks(design, purchasesWithOpenings(design)));
-  for (const good of muralPurchases(design,purchasesWithBathTaps(design,goods))) {
+  for (const good of purchasesWithBedding(design,muralPurchases(design,purchasesWithBathTaps(design,goods)))) {
+    const part=partByKey(good.id);
     const pictures=muralsFor(design,good.id).map(w=>muralNote(design,w,design.murals![w]!));
     if(good.url&&automatic.has(good.url))continue;
     const owned=design.ownedItemIds?.includes(good.id);
@@ -139,7 +141,7 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
     lines.push({
       id: good.id,
       editableKey: good.id,
-      category: pictures.length ? 'sciany' : tray || mixer ? 'wyposazenie' : 'wykonczenie',
+      category: pictures.length ? 'sciany' : tray || mixer || part ? 'wyposazenie' : 'wykonczenie',
       name: good.name+(owned?' · mam już':''),
       quantity: good.quantity,
       unit: pictures.length?'kpl.':good.unit,
@@ -148,7 +150,7 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
       owned, totalPLN: owned ? 0 : round2((price ?? 0) * good.quantity),
       missing: !owned && price == null,
       priceKind: price == null ? 'sprawdz' : 'orientacyjna',
-      note: [good.store ?? 'Dodano z katalogu',...pictures,bathManual.has(good.id)?'Przed zakupem potwierdź wymiary, kształt i skład zestawu.':'',mixer&&bathTapInfo(mixer),mixer&&overrides[good.id]!=null?'Twoja cena':'',tapNotes.length?'Na planie '+tapNotes.length+' szt.':'',...tapNotes,tray&&trayInfo(tray),trayCount?'Pod kabiną '+trayCount+' szt.':'',installed.length?'Na planie '+installed.length+' szt.':'',fitIssue?.note, sinks.length?'W zabudowie '+sinks.length+' szt.':'',sink&&(overrides[good.id]!=null?'Twoja cena':price!=null?sink.fetchedAt.split('-').reverse().join('.'):''),placementIssue].filter(Boolean).join(' · '),
+      note: [good.store ?? 'Dodano z katalogu',...pictures,part && (sleepDimensions(part)+(part.kind==='support'?' · sprawdź mocowanie':'') ),bathManual.has(good.id)?'Przed zakupem potwierdź wymiary, kształt i skład zestawu.':'',mixer&&bathTapInfo(mixer),mixer&&overrides[good.id]!=null?'Twoja cena':'',tapNotes.length?'Na planie '+tapNotes.length+' szt.':'',...tapNotes,tray&&trayInfo(tray),trayCount?'Pod kabiną '+trayCount+' szt.':'',installed.length?'Na planie '+installed.length+' szt.':'',fitIssue?.note, sinks.length?'W zabudowie '+sinks.length+' szt.':'',sink&&(overrides[good.id]!=null?'Twoja cena':price!=null?sink.fetchedAt.split('-').reverse().join('.'):''),placementIssue].filter(Boolean).join(' · '),
       url: good.url,
       image: good.image,
     });
@@ -157,6 +159,19 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
   for (const item of design.items) {
     if (!design.showInstallations && isInstallationKind(item.kind) && !item.model) continue;
     lines.push(itemCostLine(item, design, overrides));
+    const bed=item.kind==='bed' ? bedFor(item.model?.url) : undefined;
+    if (bed) for (const side of bedSides) {
+      // Only a retailer's explicit exclusion creates an outstanding purchase.
+      if (bed.sleep[side]!==false || item.bedding?.[side]) continue;
+      const key=extraKey(item,bed,side);
+      const owned=design.ownedItemIds?.includes(key);
+      if(owned)continue;
+      const rate=overrides[key];
+      lines.push({id:key,editableKey:key,category:'wyposazenie',quantity:1,unit:'szt.',priceUnit:'zł/szt.',
+        name:partLabel(side)+' '+sleepDimensions(bed.sleep)+' · do wyboru',
+        unitPricePLN:rate??0,totalPLN:rate??0,missing:rate==null,priceKind:rate==null?'sprawdz':'orientacyjna',
+        note:bed.name+' · poza zestawem. Zaznacz łóżko i wybierz „Materac i stelaż”.'});
+    }
   }
 
   for (const supply of supplies) {
@@ -247,7 +262,7 @@ function itemCostLine(item: PlacedItem, design: RoomDesign, overrides: Readonly<
       tiered.priceKind === 'orientacyjna' ? 'orientacyjna' : ref.priceKind,
     editableKey: item.id,
     note: owned ? 'Mam już' : item.model
-      ? [storeLabel(item.model.url), manual ? 'Twoja cena' : item.model.fetchedAt ? formatPlDate(item.model.fetchedAt) : '', missing ? 'Brak ceny' : '',rugMeasurement(item),bathInfo(bathFor(item)),basin?.line,basin?.note].filter(Boolean).join(' · ')
+      ? [storeLabel(item.model.url), manual ? 'Twoja cena' : item.model.fetchedAt ? formatPlDate(item.model.fetchedAt) : '', missing ? 'Brak ceny' : '',rugMeasurement(item),item.kind==='bed'&&bedDescription(bedFor(item.model.url)),bathInfo(bathFor(item)),basin?.line,basin?.note].filter(Boolean).join(' · ')
       : edited ? 'Cena poprawiona przez użytkownika' : tiered.note,
   };
 }

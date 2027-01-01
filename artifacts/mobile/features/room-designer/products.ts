@@ -176,7 +176,9 @@ export async function searchShops(
 }
 
 export function shopQuery(query: string, store?: Store, original = false) {
-  const raw=/\bdywan(?:y)?\b/i.test(query)?query.replace(/(\d)\s+na\s+(?=\d)/gi,'$1x'):query;
+  const bedding=/(?:[łl][oó][żz]k[oa]|materac(?:e|em)?|stela[żz](?:e|em)?)(?=\s|$)/i.test(query);
+  const raw=bedding?query.replace(/(\d)\s+na\s+(?=\d)/gi,'$1x')
+    .replace(/\b(\d{2,3})0\s*[x×]\s*(\d{3})0\s*mm\b/gi,'$1x$2'): /\bdywan(?:y)?\b/i.test(query)?query.replace(/(\d)\s+na\s+(?=\d)/gi,'$1x'):query;
   const words = termsForIndex(tileRequest(raw)?.query ?? raw, original);
   // Store names are metadata in the full-text index, never part of a retailer's product title.
   const aliases: Record<Store, string[]> = {

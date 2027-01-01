@@ -1,3 +1,4 @@
+import {bedDescription,bedFor,sleepDimensions,partKey,bedPartPrice} from '@/features/room-designer/bed-products';
 import React, { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Linking, Modal, Platform, ScrollView, TextInput, View } from 'react-native';
 import { Txt } from '@/components/ui/Txt';
@@ -76,6 +77,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
   const [store, setStore] = useState<Store>();
   const [selection, select] = useState<FixtureModel | undefined>(draft?.model);
   const cardInfo = selection && matchingCard(selection.url);
+  const quote=draft&&draft.model.url===selection?.url?draft.bedQuote:undefined;
   const manualBasin = item.kind === 'washbasin' && !cardInfo;
   const vanity = !!cardInfo?.vanity || (manualBasin && (selection?.basinType === 'standing' || selection?.basinType === 'hanging'));
   const heightChoice = cardInfo?.minHeight && completeCard(cardInfo) ? cardInfo : undefined;
@@ -275,6 +277,8 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
     setError('');
     setChecked(undefined);
   }
+  const barePrice=fields[3]?.trim()?parseDecimal(fields[3],0,99999999):undefined;
+  const quoteTotal=quote&&barePrice!=null?quote.extras+(transferring&&design.ownedItemIds?.includes(transferring.id)?0:barePrice):undefined;
   function confirm() {
     if (!selection) return;
     const [width, depth, height] = dimensionFields(item.kind,fields);
@@ -286,9 +290,12 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
       if (item.kind === 'ceiling-lamp') return setError('Szerokość i głębokość od 5 cm, wysokość od 1 cm. Maksymalnie 2000 cm.');
       return setError('Wymiary muszą mieć od 5 do 2000 cm.');
     }
+    const sleep=item.kind==='bed'?bedFor(selection.url)?.sleep??(item.model?.url===selection.url?item.bedding:undefined):undefined;
+    if(sleep&&(width<sleep.width||depth<sleep.length))return setError('Rama nie może być mniejsza niż miejsce na materac '+sleepDimensions(sleep)+'.');
     if (manualBasin && !selection.basinType) return setError('Wybierz rodzaj umywalki, aby ustawić ją na planie.');
     if (fit.state === 'tall') return setError(item.showerBase && item.model?.url===selection.url
       ? 'Kabina z brodzikiem przekracza wysokość pokoju.' : 'Model jest wyższy od pomieszczenia.');
+    if(quote&&price==null)return setError('Wpisz cenę łóżka, aby porównać zestaw.');
     if (fields[3].trim() && (price == null || !/^\d+(?:[,.]\d{1,2})?$/.test(fields[3].trim())))
       return setError('Sprawdź cenę za sztukę.');
     if(mount&&mountedItem&&fit.state!=='placed')
@@ -304,6 +311,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
     dispatch({
       type: 'bindModel',
       draft: draft ? item : undefined,
+      bedding:quote?.choice,
       replaceId,
       wall,
       mount,
@@ -402,6 +410,19 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                     Sklep podaje wymiary misy. Sprawdź szerokość i głębokość całego zestawu i wpisz jego wysokość bez opakowania.
                   </Txt>
                 )}
+                {item.kind==='bed'&&!!bedFor(selection.url)&&<Txt style={small}>{bedDescription(bedFor(selection.url))}</Txt>}
+                {quote&&<View testID="kit-preview" style={{backgroundColor:Colors.primaryBg,borderRadius:12,padding:12,gap:6}}>
+                  <Txt w="bold" style={{fontSize:15,color:Colors.text}}>Zestaw do wstawienia</Txt>
+                  {quote.parts.length===0&&<Txt style={small}>Materac i stelaż są już w cenie.</Txt>}
+                  {quote.parts.map(p=><View key={p.sku} style={{gap:3}}>
+                    <Txt style={small} w="semibold">{p.name}</Txt>
+                    <Txt style={small}>{[stores[p.store],p.seller,formatPlDate(p.fetchedAt),formatPln(bedPartPrice(design,p))].filter(Boolean).join(' · ')}</Txt>
+                    {design.goods?.some(g=>g.id===partKey(p))&&<Txt style={small}>Przeniesiemy 1 szt. z zakupów.</Txt>}
+                  </View>)}
+                  {quote.parts.length>0&&<Txt style={small}>Dobór według rozmiaru. Sprawdź mocowanie, nośność i wysokość. Po wstawieniu możesz zmienić części.</Txt>}
+                </View>}
+                {!quote&&item.bedding&&item.model?.url!==selection.url&&<Txt style={small}>Zmiana modelu odłączy dotychczasowe części łóżka.</Txt>}
+                {replacement?.bedding&&<Txt style={small}>Zastąpienie łóżka odłączy jego dotychczasowy zestaw.</Txt>}
                 {!!lightLabel(cardInfo?.light) && <Txt testID="light-specifications" w="semibold" style={small}>{lightLabel(cardInfo?.light)}</Txt>}
                 {item.kind==='mirror' && <Txt style={small}>Podaj głębokość całego lustra z ramą i półką. Dla tafli o grubości 4 mm wpisz 0,4 cm. Sprawdź też odstęp od ściany po zamocowaniu.</Txt>}
                 {item.kind==='ceiling-lamp' && <View style={{backgroundColor:Colors.surfaceAlt,borderRadius:12,padding:10,gap:5}}>
@@ -559,7 +580,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                       ))}
                     </View>
                   )}
-                  {['Szer. (cm)', cardInfo?.bath?.walkIn?'Strefa (cm)':'Gł. (cm)', item.kind === 'rug' ? 'Grub. (cm)' : 'Wys. (cm)', vanity?'Cena zestawu (zł)':'Cena za sztukę (zł)'].map((label, i) => (
+                  {['Szer. (cm)', cardInfo?.bath?.walkIn?'Strefa (cm)':'Gł. (cm)', item.kind === 'rug' ? 'Grub. (cm)' : 'Wys. (cm)', quote?'Cena samego łóżka (zł)':vanity?'Cena zestawu (zł)':'Cena za sztukę (zł)'].map((label, i) => (
                     <View key={label} style={{ flexGrow: 1, flexBasis: i === 3 ? '100%' : 74, gap: 4 }}>
                       <Txt style={small}>{label}</Txt>
                       <TextInput
@@ -822,6 +843,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
           </ScrollView>
           {selection && (
             <View style={{ borderTopWidth: 1, borderColor: Colors.border, padding: 12, gap: 8 }}>
+              {quoteTotal!=null&&<Txt testID="kit-total" w="semibold" style={{fontSize:14,color:Colors.text}}>Zestaw bez dostawy · {formatPln(quoteTotal)}</Txt>}
               {!!error && (
                 <Txt accessibilityRole="alert" style={{ color: '#A61B1B', fontSize: 13 }}>
                   {error}
@@ -829,7 +851,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
               )}
               <Action
                 active={fit.state === 'placed' && (!manualBasin || !!selection.basinType)}
-                label={replacement ? 'Zastąp na planie' : 'Zastosuj na planie'}
+                label={quote?(replacement?'Zastąp zestawem':'Wstaw cały zestaw'):replacement ? 'Zastąp na planie' : 'Zastosuj na planie'}
                 id="fixture-apply"
                 press={confirm}
               />

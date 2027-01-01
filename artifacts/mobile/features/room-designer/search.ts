@@ -136,6 +136,7 @@ const forms: Record<string, string> = {
   kable: 'kabel',
   gniazdka: 'gniazdko',
   stelaze: 'stelaz',
+  materace: 'materac',
   syfony: 'syfon',
   polki: 'polka',
   blaty: 'blat',

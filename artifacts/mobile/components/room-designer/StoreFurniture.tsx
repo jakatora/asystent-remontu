@@ -1,3 +1,4 @@
+import {bedDescription,bedFor,bedQuotes} from '@/features/room-designer/bed-products';
 import React, { useMemo, useState } from 'react';
 import { View, TouchableOpacity, Modal, ScrollView, TextInput } from 'react-native';
 import { Feather } from '@expo/vector-icons';
@@ -49,10 +50,16 @@ export function StoreFurniture({ design, query, onChoose, onQuery }: BrowseProps
   const [bounds, setBounds] = useState(['', '', '']);
   const limits = useMemo(() => sizeLimits(bounds), [bounds]);
   const [limit, setLimit] = useState(8);
-  const list = useMemo(
+  const [sortSets,setSortSets]=useState(false);
+  const cards = useMemo(
     () => browseFixtures(design.roomType, query, store, undefined, priced).filter(limits.allows),
     [query, store, priced, design.roomType, limits]
   );
+  const showSets=cards.some(c=>c.kind==='bed')&&(!!query.trim()||design.roomType==='sypialnia');
+  const sets=sortSets&&showSets;
+  const quotes=useMemo(()=>sets?bedQuotes(design,cards.filter(c=>c.kind==='bed')):undefined,[sets,cards,design]);
+  const list=useMemo(()=>quotes?cards.filter(c=>quotes.has(c.sourceUrl)).sort((a,b)=>
+    quotes.get(a.sourceUrl)!.total-quotes.get(b.sourceUrl)!.total):cards,[cards,quotes]);
   const pick = (g: RoomGood, facts?: ProductFacts) => {
     const next = candidateForGood(g);
     if (next) onChoose({ ...next, facts });
@@ -129,13 +136,17 @@ export function StoreFurniture({ design, query, onChoose, onQuery }: BrowseProps
           label="Od najtańszych"
           press={() => {
             setLimit(8);
+            setSortSets(false);
             setPriced(!priced);
           }}
         />
+        {showSets&&<Action id="bed-sets" label="Najtańsze zestawy łóżek" active={sets}
+          press={()=>{setLimit(8);setPriced(false);setSortSets(!sets);}}/>}
         {!!query && (
           <Action
             label="Wyczyść"
             press={() => {
+              setSortSets(false);
               onQuery('');
               setLimit(8);
             }}
@@ -238,15 +249,18 @@ export function StoreFurniture({ design, query, onChoose, onQuery }: BrowseProps
         </View>
       )}
       <Txt style={small}>
-        {priced ? 'Z ceną za sztukę' : 'Katalog modeli'} · {list.length}
+        {sets?'Łóżko, materac i stelaż':priced ? 'Z ceną za sztukę' : 'Katalog modeli'} · {list.length}
         {priced ? ' · bez dostawy' : ''}
       </Txt>
-      {list.slice(0, limit).map((card) => (
+      {sets&&<Txt style={small}>Od najniższej sumy bez dostawy. Filtr sklepu dotyczy łóżka. Części mogą pochodzić od innych sprzedawców. Pomijamy niepotwierdzone zestawy.</Txt>}
+      {list.slice(0, limit).map((card) => {
+        const quote=quotes?.get(card.sourceUrl);
+        return (
         <TouchableOpacity
           accessibilityRole="button"
           testID={'plan-model-' + card.store + '-' + card.sku}
           key={card.sourceUrl}
-          onPress={() => onChoose(candidateForCard(card))}
+          onPress={() => onChoose({...candidateForCard(card),bedQuote:quote})}
           style={{
             flexDirection: 'row',
             alignItems: 'center',
@@ -270,34 +284,38 @@ export function StoreFurniture({ design, query, onChoose, onQuery }: BrowseProps
               {stores[card.store]} · {formatPlDate(card.fetchedAt)}
             </Txt>
             <Txt style={small}>
+              {card.kind==='bed'?'Rama · ':''}
               {card.kind==='rug' ? (card.widthCm && card.depthCm ? cm(card.widthCm)+' × '+cm(card.depthCm)+' cm'+(card.rug?.suggested?' · z nazwy':'') : 'Sprawdź rozmiar') : card.basinDimensions
                 ? 'Misa ' + [card.widthCm, card.depthCm].map(cm).join(' × ') + ' cm · sprawdź zestaw'
                 : [card.widthCm, card.depthCm, card.heightCm].map(cm).join(' × ') +
                   (card.maxHeightCm ? '–' + cm(card.maxHeightCm) : '') + ' cm'}
               {card.minHeight && !card.maxHeightCm ? ' · wys. min.' : ''}
             </Txt>
+            {card.kind==='bed' && !!bedFor(card.sourceUrl) && <Txt style={small}>{bedDescription(bedFor(card.sourceUrl))}</Txt>}
             {!!lightLabel(card.light)&&<Txt style={small}>{lightLabel(card.light)}</Txt>}
             {card.table && <Txt style={small}>Po rozłożeniu · {cm(card.table.openCm)} cm</Txt>}
             <Txt w="semibold" style={{ color: Colors.text, fontSize: 14 }}>
-              {card.value != null ? formatPln(card.value) : 'Brak ceny'}
+              {quote?'Zestaw · '+formatPln(quote.total):card.value != null ? formatPln(card.value) : 'Brak ceny'}
             </Txt>
+            {quote&&<Txt testID={'kit-'+card.sku} style={small}>{quote.parts.length?
+              'Łóżko '+formatPln(quote.frame)+' + części '+formatPln(quote.extras)+' · '+quote.stores.join(', '):'Obie części w cenie'}</Txt>}
             <Txt w="semibold" style={{ color: Colors.primary, fontSize: 13 }}>
-              {card.kind==='rug' ? 'Przymierz w pokoju' : completeCard(card) ? 'Ustaw w pokoju' : 'Uzupełnij wymiary'} →
+              {quote?'Ustaw zestaw':card.kind==='rug' ? 'Przymierz w pokoju' : completeCard(card) ? 'Ustaw w pokoju' : 'Uzupełnij wymiary'} →
             </Txt>
           </View>
         </TouchableOpacity>
-      ))}
+      );})}
       {limit < list.length && <Action label="Więcej modeli" press={() => setLimit(limit + 10)} />}
       {!list.length && (
         <Txt style={small}>
-          {limits.enabled
+          {sets?'Brak pełnych zestawów. Wyłącz porównanie albo zmień rozmiar.':limits.enabled
             ? 'Brak pasujących modeli. Zmień limit lub usuń go, by przeszukać także oferty bez wymiarów.'
             : priced
               ? 'Wyłącz sortowanie cenowe, aby zobaczyć również produkty bez ceny.'
               : 'Wpisz inną nazwę, numer produktu lub wklej link.'}
         </Txt>
       )}
-      {!priced && !limits.enabled && query.trim().length >= 3 && (
+      {!sets && !priced && !limits.enabled && query.trim().length >= 3 && (
         <ShopSearch
           key={query + store}
           query={query.trim()}

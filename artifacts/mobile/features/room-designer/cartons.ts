@@ -1,3 +1,4 @@
+import {bedSeller} from './bed-products';
 import {CEILING_PAINTS} from '@/data/designer-ceiling-paints';
 import {MURALS,PAPER_ROLLS} from '@/data/designer-murals';
 import { LM_REVIEWED, LM_REVIEW_PARTIAL } from '@/data/designer-lm-reviewed';
@@ -60,6 +61,8 @@ export function checkPaintSeller(store?:string,sku?:string){
   return store==='leroymerlin' && !!sku && unconfirmedPaintSellers.has(sku);
 }
 export function sellerFor(url?: string) {
+  const bed=bedSeller(url);
+  if(bed)return bed;
   const ref = url && parseProductLink(url);
   return ref && ref.store === 'leroymerlin' ? sellers.get(ref.sku) : undefined;
 }

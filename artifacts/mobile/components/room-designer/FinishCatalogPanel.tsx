@@ -1,3 +1,4 @@
+import { partByKey } from '@/features/room-designer/bed-products';
 import {tileSource} from '@/features/room-designer/tile-photo';
 import type { PatternRequest } from './TilePatternPicker';
 import {canPlaceMural} from '@/features/room-designer/mural-layout';
@@ -111,6 +112,7 @@ export function FinishCatalogPanel({
   onPattern,
   onMural,
   onDevice,
+  onBedding,
   onBathTap,
   onTray,
   onSink,
@@ -133,6 +135,7 @@ export function FinishCatalogPanel({
   onPattern:(v:PatternRequest)=>void;
   onMural:(good:RoomGood)=>void;
   onDevice:(good:RoomGood)=>void;
+  onBedding:(key:string)=>void;
   onBathTap:(key:string)=>void;
   onTray:(key:string)=>void;
   onSink:(key:string)=>void;
@@ -365,6 +368,7 @@ export function FinishCatalogPanel({
           </Txt>;
           if(canPlaceMural(good))return <Action id={'use-'+good.id} label="Przymierz na ścianie" press={()=>onMural(good)}/>;
           if(deviceFor(good))return <Action id={'use-'+good.id} label="Umieść na ścianie" press={()=>onDevice(good)}/>;
+          if(partByKey(good.id))return <Action id={'use-'+good.id} label="Dobierz do łóżka" press={()=>onBedding(good.id)}/>;
           if(bathTap(good.id))return <Action id={'use-'+good.id} label="Dobierz do wyposażenia" press={()=>onBathTap(good.id)}/>;
           if(trayProduct(good.id))return <Action id={'use-'+good.id} label="Dobierz do kabiny" press={()=>onTray(good.id)}/>;
           if(kitchenTap(good.id))return <Action id={'use-'+good.id} label="Dobierz do zlewu" press={()=>onSink(good.id)}/>;

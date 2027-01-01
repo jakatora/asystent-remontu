@@ -1,3 +1,5 @@
+import { BeddingPicker, type BeddingRequest } from '@/components/room-designer/BeddingPicker';
+import { partByKey } from '@/features/room-designer/bed-products';
 import {CeilingPicker} from '@/components/room-designer/CeilingPicker';
 import { TilePatternPicker,type PatternRequest } from '@/components/room-designer/TilePatternPicker';
 import { MuralPicker, type MuralRequest } from '@/components/room-designer/MuralPicker';
@@ -117,6 +119,7 @@ export default function DesignerEditorScreen() {
   const [focusWall,setFocusWall]=useState<WallId>();
   const [rugRequest,setRugRequest]=useState<RugRequest>();
   function startModel(c:Candidate){if(c.kind==='rug')setRugRequest({selection:c});else setPendingModel(c)}
+  const [beddingRequest,setBeddingRequest]=useState<BeddingRequest>();
   const [bathTapRequest,setBathTapRequest]=useState<BathTapRequest>();
   const [trayRequest, setTrayRequest] = useState<TrayRequest>();
   const [sinkRequest, setSinkRequest] = useState<SinkRequest>();
@@ -189,7 +192,7 @@ export default function DesignerEditorScreen() {
   );
 
   useEffect(() => {
-    if (Platform.OS !== 'web' || !editor || electric || measureRequest || placementPreview || tubPicker || ceilingOpen || patternRequest || muralRequest || rugRequest || trayRequest || bathTapRequest || sinkRequest || mounting || pickingModel || pendingModel) return;
+    if (Platform.OS !== 'web' || !editor || electric || measureRequest || placementPreview || beddingRequest || tubPicker || ceilingOpen || patternRequest || muralRequest || rugRequest || trayRequest || bathTapRequest || sinkRequest || mounting || pickingModel || pendingModel) return;
     const onKey = (event: KeyboardEvent) => {
       if (isTypingTarget(event.target)) return;
       const shortcut = shortcutFromKeyboardEvent(event);
@@ -213,7 +216,7 @@ export default function DesignerEditorScreen() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [dispatch, editor, pickingModel, pendingModel,mounting,placementPreview,tubPicker,ceilingOpen,patternRequest,muralRequest,rugRequest,trayRequest,bathTapRequest,sinkRequest,measureRequest,electric]);
+  }, [dispatch, editor, pickingModel, pendingModel,mounting,placementPreview,beddingRequest,tubPicker,ceilingOpen,patternRequest,muralRequest,rugRequest,trayRequest,bathTapRequest,sinkRequest,measureRequest,electric]);
 
   const persist = useCallback(async () => {
     if (!design) return;
@@ -453,6 +456,10 @@ export default function DesignerEditorScreen() {
         }}/>}
       {rugRequest&&<RugPicker design={design} request={rugRequest} close={()=>setRugRequest(undefined)}
         save={action=>{dispatch(action);setRugRequest(undefined);setPanel('none');dispatch({type:'setViewMode',viewMode:'plan'});}}/>}
+      {beddingRequest&&<BeddingPicker design={design} request={beddingRequest} close={()=>setBeddingRequest(undefined)}
+        findBed={query=>{setBeddingRequest(undefined);setPanel('catalog');setStoreModels(true);setFurnitureQuery(query);}}
+        save={(id,choice)=>{dispatch({type:'setBedding',id,choice});dispatch({type:'selectItem',id});
+          setBeddingRequest(undefined);setPanel('none');}} />}
       {bathTapRequest&&<BathTapPicker design={design} request={bathTapRequest} close={()=>setBathTapRequest(undefined)}
         save={action=>{dispatch(action);setBathTapRequest(undefined);setPanel('none');}} />}
       {trayRequest && <TrayPicker design={design} request={trayRequest} close={()=>setTrayRequest(undefined)}
@@ -673,6 +680,7 @@ export default function DesignerEditorScreen() {
               {proposal && (!located||problems.length>1) && <Tool label="Zobacz propozycję" onPress={()=>previewPlacement(true)}/>}
               {!detail && <Tool label="Zbliż w 3D" onPress={()=>{setPanel('none');setSceneOptions(false);setDetailId(selected.id);}}/>}
               {selected.kind==='bathtub'&&!tubShape(selected)&&<Tool label="Obrys wanny" onPress={()=>showTubPicker(true)}/>}
+              {selected.kind==='bed'&&<Tool label="Materac i stelaż" onPress={()=>setBeddingRequest({id:selected.id})}/>}
               {canFitTap(selected)&&!hasMixer(selected)&&<Tool label={selected.bathTap?'Edytuj baterię':'Dobierz baterię'} onPress={()=>setBathTapRequest({id:selected.id})}/>}
               {selected.kind==='shower' && !bathFor(selected)?.walkIn && (
                 <Tool label={selected.showerBase?'Edytuj brodzik':bathFor(selected)?.trayIncluded?'Brodzik w zestawie':'Dobierz brodzik'} onPress={()=>setTrayRequest({id:selected.id})}/>
@@ -697,7 +705,7 @@ export default function DesignerEditorScreen() {
               <Tool label="→" onPress={() => dispatch({ type: 'nudgeItem', id: selected.id, dx: 0.1, dy: 0 })} />
               <Tool label="↑" onPress={() => dispatch({ type: 'nudgeItem', id: selected.id, dx: 0, dy: -0.1 })} />
               <Tool label="↓" onPress={() => dispatch({ type: 'nudgeItem', id: selected.id, dx: 0, dy: 0.1 })} />
-              {!selected.model&&!isDevice(selected.kind)&&<><Tool
+              {!selected.model&&!isDevice(selected.kind)&&<>{(!selected.bedding||selected.bedding.width<=selected.widthM*100-9.99)&&<Tool
                 label="Węziej"
                 onPress={() =>
                   dispatch({
@@ -708,7 +716,8 @@ export default function DesignerEditorScreen() {
                   })
                 }
               />
-              <Tool
+              }
+              {(!selected.bedding||selected.bedding.length<=selected.depthM*100-9.99)&&<Tool
                 label="Płycej"
                 onPress={() =>
                   dispatch({
@@ -719,6 +728,7 @@ export default function DesignerEditorScreen() {
                   })
                 }
               />
+              }
               <Tool
                 label={t('designer.toolbar.wider')}
                 onPress={() =>
@@ -1119,6 +1129,7 @@ export default function DesignerEditorScreen() {
                 <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>
                   <FurnitureTab id="show-basic" active={!storeModels} label="Elementy" press={()=>setStoreModels(false)}/>
                   <FurnitureTab id="electric-plan" label="Gniazdka i włączniki" press={()=>setElectric({})}/>
+                  {(design.roomType==='sypialnia'||design.items.some(i=>i.kind==='bed'))&&<FurnitureTab id="bed-plan" label="Materac i stelaż" press={()=>setBeddingRequest({})}/>}
                   <FurnitureTab id="rug-plan" label="Dywany" press={()=>setRugRequest({})}/>
                   <FurnitureTab id="show-products" active={storeModels} label="Modele ze sklepów" press={()=>setStoreModels(true)}/>
                 </View>
@@ -1261,6 +1272,7 @@ export default function DesignerEditorScreen() {
                   onPattern={setPatternRequest}
                   onMural={good=>setMuralRequest({wall:accentWall,good})}
                   onDevice={good=>setElectric({good})}
+                  onBedding={key=>setBeddingRequest({key})}
                   onBathTap={key=>setBathTapRequest({key})}
                   onTray={key=>setTrayRequest({key})}
                   onSink={shopKey=>setSinkRequest(kitchenTap(shopKey)?{tapKey:shopKey}:{shopKey})}
@@ -1518,6 +1530,7 @@ export default function DesignerEditorScreen() {
                       if(canPlaceMural(entry))return <ShopAction id={'fit-saved-'+id} label="Przymierz na ścianie" press={()=>setMuralRequest({wall:accentWall,good:entry})}/>;
                       if(deviceFor(entry))return <ShopAction id={'fit-saved-'+id} label="Umieść na ścianie" press={()=>setElectric({good:entry})}/>;
                       const request={id,facts};
+                      if(partByKey(id))return <ShopAction id={'fit-saved-'+id} label="Dobierz do łóżka" press={()=>setBeddingRequest({key:id})}/>;
                       const surface=purchaseSurface(design,request);
                       if(surface) return <>
                         <ShopAction id={'measure-saved-'+id} label="Oblicz ilość" press={()=>setMeasureRequest(request)} />

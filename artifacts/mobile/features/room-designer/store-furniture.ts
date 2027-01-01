@@ -1,6 +1,7 @@
+import {bedModels,bedTerms,partKey} from './bed-products';
 import { bathSearch } from './shower-trays';
 import { RUG_CARDS, rugTerms } from './rug-cards';
-import { FIXTURES } from '@/data/designer-models';
+import { roomFixtures as FIXTURES } from './bed-products';
 import { basinTerms } from './basin';
 import { PARTIAL_FIXTURES } from '@/data/designer-partial-models';
 import type { FixtureCard, PartialFixtureCard } from './fixture-products';
@@ -14,6 +15,7 @@ import type { Store } from './store-finishes';
 import type { DesignerRoomType, FixtureModel, FurnitureKind, RoomGood } from '@/types/room-designer';
 
 export type Candidate = {
+  bedQuote?: import('./bed-products').BedQuote;
   model: FixtureModel;
   kind?: FurnitureKind;
   card?: PartialFixtureCard;
@@ -47,7 +49,7 @@ export function candidateForCard(card: PartialFixtureCard): Candidate {
   };
 }
 
-const cards: readonly PartialFixtureCard[] = [...FIXTURES, ...PARTIAL_FIXTURES, ...RUG_CARDS];
+const cards: readonly PartialFixtureCard[] = [...FIXTURES, ...PARTIAL_FIXTURES.filter(p=>!bedModels.has(partKey(p))), ...RUG_CARDS];
 const byProduct = new Map(cards.map((c) => [c.store + ':' + c.sku, c]));
 export function matchingCard(url: string) {
   const product = parseProductLink(url);
@@ -63,7 +65,7 @@ const index = cards.map((card) => {
         : '';
   return {
     card,
-    tokens: productTerms([card.name, label, variants,rugTerms(card), bathSearch(card), basinTerms(card), card.colour, card.series, card.sku,lightKeywords(card.light)].join(' ')),
+    tokens: productTerms([card.name, label, variants,rugTerms(card), bathSearch(card), basinTerms(card), card.kind==='bed'?bedTerms(card.sourceUrl):'',card.colour, card.series, card.sku,lightKeywords(card.light)].join(' ')),
   };
 });
 export function sizeLimits(fields: readonly string[]) {
@@ -140,6 +142,7 @@ const hints: [RegExp, FurnitureKind][] = [
 ];
 export function suggestKind(name: string) {
   const words = searchTerms(name).join(' ');
+  if (/^(materac|stelaz|narzuta|posciel|pokrowiec|przescieradlo|ochraniacz|hamak)\b/.test(words) && /\blozko\b/.test(words)) return;
   if(/^dywan\b/.test(words))return 'rug';
   if (words.includes('szafka') && words.includes('umywalka')) {
     if (/\bz\s+(?:\w+\s+){0,2}(?:umywalk[aą]|szafk[aą])(?=$|[\s,-])/iu.test(name)) return 'washbasin';

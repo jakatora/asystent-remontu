@@ -1,3 +1,4 @@
+import {partByKey,bedTerms} from './bed-products';
 import {muralCards} from './mural-catalog';
 import type { DesignerRoomType, RoomGood } from '@/types/room-designer';
 import { cartonFor, cartonIssue, marketInfo, tileDetails } from './cartons';
@@ -10,7 +11,7 @@ import { kitchenTap, tapTerms } from './tap-products';
 import { sinkProduct, sinkTerms, sinkKey } from './sink-products';
 import { openingProduct, openingTerms } from './opening-products';
 import { RUG_CARDS,rugTerms } from './rug-cards';
-import { FIXTURES } from '@/data/designer-models';
+import { roomFixtures as FIXTURES } from './bed-products';
 import { basinTerms } from './basin';
 import { PARTIAL_FIXTURES } from '@/data/designer-partial-models';
 import { FINISH_CATALOG, type FinishProduct } from './finish-catalog';
@@ -50,7 +51,8 @@ function entries() {
     const opening = openingProduct('store:' + hit.store + ':' + hit.sku);
     const accessory = installationCards.get(url);
     const mixer=bathTap(sinkKey(hit));
-    const [group, section] = muralCards.has(sinkKey(hit)) ? ['walls','Fototapety'] as const : bathManual.has(sinkKey(hit)) ? ['bath','Sprawdź wymiary'] as const :
+    const part=partByKey(sinkKey(hit));
+    const [group, section] = part ? ['furniture',part.kind==='support'?'Stelaże łóżek':'Materace'] as const : muralCards.has(sinkKey(hit)) ? ['walls','Fototapety'] as const : bathManual.has(sinkKey(hit)) ? ['bath','Sprawdź wymiary'] as const :
       mixer ? ['bath',tapSections[mixer.target]] as const : trayProduct(sinkKey(hit)) ? ['bath','Brodziki'] as const : kitchenTap(sinkKey(hit)) ? ['kitchen','Baterie kuchenne'] as const : cartonFor(sinkKey(hit)) ? ['tiles','Sprawdź parametry'] as const : sinkProduct(sinkKey(hit)) ? ['kitchen','Zlewy'] as const : accessory ? [accessory.group,accessory.section] as const : opening
       ? ['joinery' as const, opening.kind === 'door' ? 'Drzwi' : 'Okna']
       : sectionFor(category, finish, model);
@@ -173,6 +175,7 @@ function matchCard(entry: Entry, tokens: string[]) {
     : productTerms(
         [
           good.name,
+          model?.kind==='bed'||partByKey(good.id)?bedTerms(good.url):'',
           deviceAliases(good.name),
           good.id.split(':').pop(),
           marketInfo(good.id)?.article,

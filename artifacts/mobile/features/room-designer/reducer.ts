@@ -1,3 +1,4 @@
+import {updateBedding,bedSizeFits,bedFor,bedSides,extraKey} from './bed-products';
 import {ceilingPaint} from './finish-catalog';
 import {readTilePhotos,tileSource,type TryTile} from './tile-photo';
 import { muralChange } from './mural-layout';
@@ -80,6 +81,7 @@ export interface EditorState {
 export type EditorAction =
   | { type:'applyClearance';id:string }
   | { type:'tubProfile';id:string;profile:PlacedItem['tubProfile'] }
+  | {type:'setBedding';id:string;choice?:PlacedItem['bedding']}
   | { type:'fitBathTap';id:string;choice?:PlacedItem['bathTap'];price?:number }
   | { type: 'fitTray'; id: string; choice?: PlacedItem['showerBase'] }
   | { type: 'fitSink'; id: string; spec?: FittedSink; create?: KitchenDraft }
@@ -91,7 +93,7 @@ export type EditorAction =
   | { type: 'addItem'; kind: FurnitureKind }
   | { type: 'mountItem'; id:string; mount:MountDraft }
   | { type:'mural'; wall:WallId; from?:WallId; mural?:WallMural; price?:number }
-  | { type: 'bindModel'; id: string; rugPosition?: { x:number;y:number;rotationDeg:number;unitPrice?:number }; mount?:MountDraft; draft?:PlacedItem; replaceId?:string; wall?:FurnitureWall; model: NonNullable<PlacedItem['model']>; widthM:number; depthM:number; heightM:number }
+  | { type: 'bindModel'; id: string; bedding?:PlacedItem['bedding']; rugPosition?: { x:number;y:number;rotationDeg:number;unitPrice?:number }; mount?:MountDraft; draft?:PlacedItem; replaceId?:string; wall?:FurnitureWall; model: NonNullable<PlacedItem['model']>; widthM:number; depthM:number; heightM:number }
   | { type: 'unbindModel'; id: string }
   | { type: 'selectItem'; id: string | null }
   | { type: 'selectOpening'; id: string | null }
@@ -272,6 +274,10 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       if(current.tubProfile===tubProfile||tubProfile!==action.profile)return state;
       return commit(state,touch(design,{items:design.items.map(i=>i===current?{...i,tubProfile}:i)}));
     }
+    case 'setBedding': {
+      const patch=updateBedding(design,action.id,action.choice);
+      return patch?commit(state,touch(design,patch)):state;
+    }
     case 'fitBathTap': {
       const patch = fitBathTap(design, action.id, action.choice, action.price);
       return patch ? commit(state, touch(design,patch)) : state;
@@ -321,7 +327,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       const priceOverrides = { ...design.priceOverrides };
       delete priceOverrides[current.id];
       let goods = design.goods;
-      let next: PlacedItem = { ...current, model: undefined, tubProfile:undefined, fittedSink: undefined, kitchenRow: undefined, bathTap:undefined, showerBase: undefined, heightM:current.showerBase?cabinHeight(current):current.heightM };
+      let next: PlacedItem = { ...current, model: undefined, bedding:undefined, tubProfile:undefined, fittedSink: undefined, kitchenRow: undefined, bathTap:undefined, showerBase: undefined, heightM:current.showerBase?cabinHeight(current):current.heightM };
       if (action.type === 'bindModel') {
         const { widthM, depthM, heightM } = action;
         if (![widthM, depthM, heightM].every((n,i) => Number.isFinite(n) && n >= minAxisCm(current.kind,i)/100 && n <= 20) || heightM > design.heightM) return state;
@@ -334,7 +340,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
           goods = design.goods?.map(g => g.id === previous.id ? { ...g, quantity: g.quantity - 1 } : g)
             .filter(g => g.quantity > 0);
           const manual = current.kind==='rug' && action.rugPosition ? previous.price : priceOverrides[previous.id] ?? previous.price;
-          if (manual != null && (model.price == null || (current.kind==='rug' && !action.rugPosition && priceOverrides[previous.id]!=null))) priceOverrides[current.id] = manual;
+          if (manual != null && (model.price == null || (current.kind==='bed' && priceOverrides[previous.id]!=null) || (current.kind==='rug' && !action.rugPosition && priceOverrides[previous.id]!=null))) priceOverrides[current.id] = manual;
         }
         const card=matchingCard(model.url);
         const changeModel=model.url!==current.model?.url;
@@ -343,10 +349,12 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
         const named=card?.kind===current.kind?fixtureLabel(card):getCatalogItem(current.kind).namePl;
         const size = sizeWithBase(current, model.url, widthM, depthM, heightM);
         if (size.heightM > design.heightM) return state;
-        const base={...current, ...size, tubProfile:changeModel?undefined:current.tubProfile, bathTap:changeModel?undefined:current.bathTap, fittedSink:changeModel?undefined:current.fittedSink, kitchenRow:changeModel?undefined:current.kitchenRow,
+        const base={...current, ...size, bedding:changeModel?undefined:current.bedding, tubProfile:changeModel?undefined:current.tubProfile, bathTap:changeModel?undefined:current.bathTap, fittedSink:changeModel?undefined:current.fittedSink, kitchenRow:changeModel?undefined:current.kitchenRow,
           mountM: current.kind==='washbasin'&&(changeModel || model.basinType!==current.model?.basinType)?undefined:current.mountM,
           model,name:named,color:colour??current.color,
           materials:changeModel&&(card?.cabinet||card?.vanity)?{body:colour,accent}:current.materials};
+        const sleep=current.kind==='bed' ? bedFor(model.url)?.sleep??base.bedding : undefined;
+        if (sleep && !bedSizeFits(base,sleep)) return state;
         let placed:PlacedItem|undefined;
         if(current.kind==='rug'&&action.rugPosition) {
           const {x,y,rotationDeg,unitPrice}=action.rugPosition;
@@ -369,7 +377,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       const items = draft && replaceId === undefined ? [...design.items, next] :
         design.items.map(i => i.id === (replaceId ?? current.id) ? next : i);
       let ownedItemIds = replaceId === undefined ? design.ownedItemIds : design.ownedItemIds?.filter(id => id !== replaceId);
-      if ((isDevice(next.kind) || (next.kind==='rug'&&next.model)) && next.model?.url !== current.model?.url) {
+      if ((isDevice(next.kind) || next.kind==='bed' || (next.kind==='rug'&&next.model)) && next.model?.url !== current.model?.url) {
         const previous = next.model && alreadyOnList(design,next.model.url);
         const owned=new Set(ownedItemIds);
         // Ownership belongs to the unit moved from the shopping list, never a new SKU.
@@ -381,8 +389,14 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
         if(previous?.quantity===1)delete priceOverrides[previous.id];
         ownedItemIds=[...owned];
       }
-      const updated=commit(state,touch(design,{items,goods,priceOverrides,ownedItemIds,
-        showInstallations:isDevice(next.kind)&&next.model ? true:design.showInstallations}));
+      let applied=touch(design,{items,goods,priceOverrides,ownedItemIds,
+        showInstallations:isDevice(next.kind)&&next.model ? true:design.showInstallations});
+      if(action.type==='bindModel'&&action.bedding){
+        const patch=updateBedding(applied,next.id,action.bedding);
+        if(!patch)return state;
+        applied={...applied,...patch};
+      }
+      const updated=commit(state,applied);
       return draft || isDevice(next.kind) ? {...updated,selectedItemId:next.id,selectedOpeningId:null}:updated;
     }
 
@@ -393,6 +407,8 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       const widthM = Math.max(0.2, Math.min(action.widthM, design.lengthM));
       const depthM = Math.max(0.2, Math.min(action.depthM, design.widthM));
       const resized: PlacedItem = { ...item, widthM, depthM };
+      const sleep=item.kind==='bed'?bedFor(item.model?.url)?.sleep??item.bedding:undefined;
+      if (sleep && !bedSizeFits(resized,sleep)) return state;
       const snapped = snapItemPosition(design, resized, resized.x, resized.y);
       const moved = { ...resized, x: snapped.x, y: snapped.y };
       const placed = attachesToWall(item) ? snapItemToWall(design, moved) : moved;
@@ -771,6 +787,14 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       return commit(state, touch(design, { includeLabor: action.enabled }));
 
     case 'toggleItemOwned': {
+      if(action.id.startsWith('bed-'))for(const item of design.items){
+        const bed=item.kind==='bed'&&bedFor(item.model?.url);
+        if(!bed)continue;
+        const side=bedSides.find(k=>extraKey(item,bed,k)===action.id&&bed.sleep[k]===false);
+        if(!side)continue;
+        const patch=updateBedding(design,item.id,{width:bed.sleep.width,length:bed.sleep.length,...item.bedding,[side]:'owned'});
+        return patch?commit(state,touch(design,patch)):state;
+      }
       const owned = new Set(design.ownedItemIds ?? []);
       if (owned.has(action.id)) owned.delete(action.id);
       else owned.add(action.id);

@@ -142,6 +142,8 @@ export interface PlacedItem {
   readonly lightOff?: boolean;
   /** Bottom edge above finished floor for a manually mounted object, in metres. */
   readonly mountM?: number;
+  /** Confirmed sleep surface in cm and product IDs or 'owned' for each accessory. */
+  readonly bedding?: {readonly width:number; readonly length:number; readonly mattress?:string; readonly support?:string};
   /** Bathroom mixer fixed to this fixture. Wall centre is above the finished floor. */
   readonly bathTap?: {
     readonly key:string;

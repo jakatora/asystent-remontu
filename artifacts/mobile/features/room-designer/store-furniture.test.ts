@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
-import { FIXTURES } from '@/data/designer-models';
+import { roomFixtures as FIXTURES, bedModels, partKey } from './bed-products';
 import { PARTIAL_FIXTURES } from '@/data/designer-partial-models';
 import {
   browseFixtures,
@@ -97,7 +97,7 @@ describe('Store gallery and kitchen layout', () => {
   });
   it('distinguishes known dimensions and partial listings for every imported SKU', () => {
     const ids = new Set();
-    for (const c of [...FIXTURES, ...PARTIAL_FIXTURES]) {
+    for (const c of [...FIXTURES, ...PARTIAL_FIXTURES.filter(p=>!bedModels.has(partKey(p)))]) {
       expect(parseProductLink(c.sourceUrl)).toMatchObject({ store: c.store, sku: c.sku });
       expect(matchingCard(c.sourceUrl)).toBe(c);
       expect(ids.has(c.store + c.sku)).toBe(false);

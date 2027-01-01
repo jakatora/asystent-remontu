@@ -13,6 +13,32 @@ function selection(index, selectionType) {
     .prepare("SELECT store,sku,name,url,image FROM products WHERE store='merkurymarket' ORDER BY id")
     .all();
   db.close();
+  if (selectionType === '--beds') {
+    // Limit a refresh to specific articles when filling missing sleeping sizes.
+    const wanted=new Set(process.argv.slice(6));
+    if(wanted.size)return rows.filter(t=>wanted.has(t.sku)&&/^(?:łóżko|stelaż|materac) /i.test(t.name))
+      .map(row=>[row.store,row.sku,row.name,row.url,row.image]);
+    // Prefer a cross section of sizes and series to hundreds of upholstery variants.
+    function diversify(list) {
+      const bySeries = new Map();
+      for (const t of list) {
+        const series = t.name.toLowerCase().split(/\s+/).slice(0, 2).join(' ');
+        if (!bySeries.has(series)) bySeries.set(series, []);
+        bySeries.get(series).push(t);
+      }
+      return [...bySeries.values()].flatMap(group => group.map((row, i) => ({row, i})))
+        .sort((a,b) => a.i-b.i).map(t => t.row);
+    }
+    const beds = diversify(rows.filter(t=>/^łóżko /i.test(t.name) && !/piętrow|turystycz|polowe|dmuchan|antresol/i.test(t.name)));
+    const supports = diversify(rows.filter(t=>/^stelaż /i.test(t.name) && /\d{2,3}\s*[x×/]\s*\d{3}/i.test(t.name)));
+    const mattresses = diversify(rows.filter(t=>/^materac /i.test(t.name) && !/dmuchan|turystycz|ogrodow|nawierzchniow/i.test(t.name)));
+    const all=[];
+    while (beds.length || supports.length || mattresses.length) {
+      for (const row of [...beds.splice(0,3),...mattresses.splice(0,2),...supports.splice(0,1)])
+        all.push([row.store,row.sku,row.name,row.url,row.image]);
+    }
+    return all;
+  }
   if (selectionType === '--bath-fixtures') {
     // Collect a cross-section first, so even an interrupted refresh covers all groups.
     const groups = [/^brodzik /i, /^kabina /i, /^wanna /i].map(re => rows.filter(r => re.test(r.name)));
@@ -106,6 +132,15 @@ const text = (s) =>
     .replace(/\s+/g, ' ')
     .trim();
 const keys = new Set([
+  'Rozmiar materaca',
+  'Wymiar stelaża',
+  'Powierzchnia spania (cm)',
+  'Materac w komplecie',
+  'Schowek na pościel',
+  'Rodzaj asortymentu',
+  'Twardość materacy',
+  'Regulowane',
+  'Rodzaj materaca',
   'Kształt',
   'Kształt brodzika',
   'Kształt wanny',
@@ -221,7 +256,7 @@ for (const [, sku, , url, image] of targets) {
     }
     const price = text(s.match(/<p class="cena cena_hu_produkt[^"]*">([\s\S]{1,1600}?)<\/p>/i)?.[1]);
     const data = { sku, name, url, image, details, price, observed: new Date().toISOString() };
-    if (['--tiles-by-code','--bath-fixtures'].includes(process.argv[5])) {
+    if (['--tiles-by-code','--bath-fixtures','--beds'].includes(process.argv[5])) {
       // Extract only visible product facts and the first three sale increments.
       const picker = s.match(/<select\b[^>]*id="changeCount"[^>]*>([\s\S]*?)<\/select>/i)?.[1] ?? '';
       const nav = s.match(/<div class="breadcrumbs">([\s\S]*?)<div class="breadcrumbhider_left"/i)?.[1] ?? '';

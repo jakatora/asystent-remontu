@@ -1,6 +1,6 @@
 import { tileSurface } from './tile-photo';
 import {addMural} from './mural-mesh';
-import { detailHiddenWalls } from './detail-camera';
+import { detailCamera, detailHiddenWalls } from './detail-camera';
 import { bathMixerMesh } from './bath-tap-mesh';
 import { bathFor, trayProduct, showerOutline } from './shower-trays';
 import { buildSinkTops } from './sink-tops';
@@ -887,6 +887,39 @@ function addLighting(group: THREE.Group, design: RoomDesign): void {
   group.add(bounce);
 }
 
+// A room may be accessible on the plan while a tall cabinet blocks the close-up.
+// Test a finite sight line against the rotated footprint of each blocker, including
+// the case where the camera starts inside it. The next cutaway restores visibility.
+function hideDetailBlockers(root:THREE.Object3D, design:RoomDesign, camera:readonly [number,number,number], focus:PlacedItem) {
+  const centre = detailCamera(focus, design.heightM).target;
+  const angle = focus.rotationDeg * Math.PI / 180;
+  const direction = new THREE.Vector3(), start = new THREE.Vector3(), end = new THREE.Vector3();
+  const ray = new THREE.Ray(), hit = new THREE.Vector3(), bounds = new THREE.Box3();
+  const axis = new THREE.Vector3(0,1,0);
+  for (const other of design.items) {
+    if (other.id === focus.id || other.heightM < .15 || other.kind === 'rug') continue;
+    const mesh = root.getObjectByName('item-' + other.id);
+    if (!mesh?.visible) continue;
+    const turn = -other.rotationDeg * Math.PI/180;
+    const base = itemBaseYM(other, design.heightM);
+    bounds.min.set(-other.widthM/2, base, -other.depthM/2);
+    bounds.max.set(other.widthM/2, base+other.heightM, other.depthM/2);
+    start.set(camera[0]-other.x,camera[1],camera[2]-other.y).applyAxisAngle(axis,turn);
+    for(const offset of [0,-.32,.32]){
+      const lateral = offset * focus.widthM;
+      end.set(centre[0]-other.x+lateral*Math.cos(angle), centre[1], centre[2]-other.y-lateral*Math.sin(angle)).applyAxisAngle(axis,turn);
+      direction.subVectors(end,start);
+      const distance = direction.length();
+      ray.set(start, direction.normalize());
+      if (bounds.containsPoint(start) ||
+          (ray.intersectBox(bounds, hit) && start.distanceTo(hit)<distance-.015)) {
+        mesh.visible=false;
+        break;
+      }
+    }
+  }
+}
+
 export function updateWallCutaway(
   root: THREE.Object3D,
   design: RoomDesign,
@@ -915,6 +948,8 @@ export function updateWallCutaway(
   applyCutawayVisibility(root, design, hidden);
   applyCutawayLights(root, design, hidden);
   if (detailId) {
+    const focus=design.items.find(i=>i.id===detailId);
+    if(focus)hideDetailBlockers(root,design,cameraPosition,focus);
     const object = root.getObjectByName('item-' + detailId);
     if (object) object.visible=true;
   }
