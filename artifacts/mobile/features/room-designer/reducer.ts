@@ -1,3 +1,4 @@
+import {readTilePhotos,tileSource,type TryTile} from './tile-photo';
 import { muralChange } from './mural-layout';
 import type { WallMural } from '@/types/room-designer';
 import { clearanceProposal } from './clearance-proposal';
@@ -112,6 +113,7 @@ export type EditorAction =
   | { type: 'setShowInstallations'; enabled: boolean }
   | { type: 'nudgeItem'; id: string; dx: number; dy: number }
   | { type: 'setFloorFinish'; floorFinish?: FloorFinish; floorColor?: string }
+  | TryTile
   | { type: 'setFloorMaterial'; materialId: string; checked?:RoomGood }
   | { type: 'toggleSample'; target: 'floor'|'wall'; materialId: string; replaceId?: string }
   | { type: 'setWallMaterial'; materialId: string; wall?: WallId; checked?:RoomGood }
@@ -684,6 +686,22 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       if (next.length) finishSamples[target]=next;
       else delete finishSamples[target];
       return commit(state,touch(design,{ finishSamples: Object.keys(finishSamples).length ? finishSamples : undefined }));
+    }
+
+    case 'tryTile': {
+      const {materialId,target,photo,wall,grid,offset,direction}=action;
+      const product=getFinishProduct(materialId);
+      if(!product||!tileSource(product)||!readTilePhotos({[materialId]:photo}))return state;
+      const picked=reduceEditor(state, target==='floor'
+        ?{type:'setFloorMaterial',materialId}
+        :{type:'setWallMaterial',materialId,wall});
+      if(picked===state)return state;
+      const layout=reduceEditor(picked,{type:'setTileLayout',target,direction,grid,offset});
+      const previous={...design.tilePhotos};
+      delete previous[materialId];
+      const tilePhotos=readTilePhotos({[materialId]:photo,...previous});
+      // One undo restores both the previous purchase and the previous drawing.
+      return commit(state,touch(currentDesign(layout),{tilePhotos}));
     }
 
     case 'setFloorMaterial': {

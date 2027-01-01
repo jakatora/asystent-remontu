@@ -1,3 +1,4 @@
+import { tileSurface } from './tile-photo';
 import {addMural} from './mural-mesh';
 import { detailHiddenWalls } from './detail-camera';
 import { bathMixerMesh } from './bath-tap-mesh';
@@ -22,6 +23,7 @@ function floorMatClearMap(floor: THREE.Mesh, grout: string): void {
   const material = floor.material;
     if (material instanceof THREE.MeshStandardMaterial) {
     material.map = null;
+    delete material.userData.tilePhoto;
     material.color.set(grout);
     material.needsUpdate = true;
   }
@@ -31,6 +33,7 @@ const TILE_TOP = 0.017;
 const TILE_BODY = 0.01;
 function addFloorTiles(group: THREE.Group, design: RoomDesign, product: FinishProduct, map: THREE.Texture): void {
   const size = orientedTileSize(product, design.floorTileDirection);
+  const surface=tileSurface(design,product,'floor',design.lengthM,design.widthM);
   const grout = design.floorTileGrid?.jointMm ? 0 : 0.002;
   for (const tile of layoutTiles(design.lengthM, design.widthM, size.w, size.h, design.floorTileOffset,design.floorTileGrid)) {
     const plank = box(
@@ -48,6 +51,7 @@ function addFloorTiles(group: THREE.Group, design: RoomDesign, product: FinishPr
     for(let i=0;i<positions.count;i++){
       uv.setXY(i,(positions.getX(i)+plank.position.x)/design.lengthM,1-(positions.getZ(i)+plank.position.z)/design.widthM);
     }
+    if(surface) (plank.material as THREE.MeshStandardMaterial).userData.tilePhoto=surface;
     plank.castShadow = false;
     group.add(plank);
   }
@@ -579,6 +583,7 @@ function wallGroup(design:RoomDesign,segment:WallSegment,name:string){
       offset:design.wallTileOffset,grid:finish==='tiles'?design.wallTileGrid:undefined,surfaceWM:width,surfaceHM:height}:undefined;
     const material=mat('#FFFFFF',{roughness:product?.surface==='polysk'?.12:finish==='tiles'?.35:finish==='slats'?.55:.82});
     material.map=createWallTexture(finish,color,visual);
+    if(finish==='tiles' && product) material.userData.tilePhoto=tileSurface(design,product,'wall',width,height);
     const mesh=new THREE.Mesh(new THREE.BoxGeometry(width,height,WALL_T),material);
     // Both sides use increasing plan coordinates. BoxGeometry mirrors its
     // back face, moving staggered cuts away from south/west openings.
@@ -725,6 +730,7 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
       // The texture already contains the colour. A second tint would darken wood and wallpaper.
       const floorMat = mat('#FFFFFF', { roughness: floorRoughness(design.floorFinish, floorProduct?.surface) });
       if (floorMap) floorMat.map = floorMap;
+      if(floorProduct&&design.floorFinish==='tiles') floorMat.userData.tilePhoto=tileSurface(design,floorProduct,'floor',mapWidth,mapHeight);
       floorMat.side = THREE.DoubleSide;
       return floorMat;
     })()
@@ -955,6 +961,7 @@ export function pickItemId(
 }
 
 export function disposeObject(root: THREE.Object3D): void {
+  const recycled=new Set<THREE.Texture>();
   root.traverse((obj) => {
     const mesh = obj as THREE.Mesh;
     if (mesh.geometry) mesh.geometry.dispose();
@@ -962,7 +969,10 @@ export function disposeObject(root: THREE.Object3D): void {
     if (Array.isArray(material)) material.forEach((entry) => entry.dispose());
     else if (material) {
       const std = material as THREE.MeshStandardMaterial;
-      if (std.map && std.map.userData?.shared !== true) std.map.dispose();
+      if (std.map && std.map.userData?.shared !== true && !recycled.has(std.map)) {
+        recycled.add(std.map);
+        std.map.dispose();
+      }
       material.dispose();
     }
   });

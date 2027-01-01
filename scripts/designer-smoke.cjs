@@ -274,7 +274,8 @@ async function scenario(page, shot, destination) {
     };
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 100000 });
     await page.getByText('Dalej', { exact: true }).first().waitFor({ timeout: 80000 });
-    if(process.env.QA_MURAL==='1') await require('./designer-mural-smoke.cjs')(page, shot);
+    if(process.env.QA_TILE_PHOTO==='1') await require('./designer-tile-photo-smoke.cjs')(page, shot);
+    else if(process.env.QA_MURAL==='1') await require('./designer-mural-smoke.cjs')(page, shot);
     else if (process.env.QA_RUG === '1') await require('./designer-rug-smoke.cjs')(page, shot);
     else if (process.env.QA_MIXER === '1') await require('./designer-mixer-smoke.cjs')(page, shot);
     else if (process.env.QA_MK_BATH === '1') await require('./designer-mk-bath-smoke.cjs')(page, shot);

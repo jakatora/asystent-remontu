@@ -1,3 +1,4 @@
+import { TilePatternPicker,type PatternRequest } from '@/components/room-designer/TilePatternPicker';
 import { MuralPicker, type MuralRequest } from '@/components/room-designer/MuralPicker';
 import { canPlaceMural } from '@/features/room-designer/mural-layout';
 import { ClearancePreview } from '@/components/room-designer/ClearancePreview';
@@ -109,6 +110,7 @@ export default function DesignerEditorScreen() {
   const [openingDraft,editOpening]=useState<OpeningDraft>();
   const [pendingModel,setPendingModel]=useState<Candidate>();
   const [measureRequest,setMeasureRequest]=useState<MeasureRequest>();
+  const [patternRequest,setPatternRequest]=useState<PatternRequest>();
   const [muralRequest,setMuralRequest]=useState<MuralRequest>();
   const [focusWall,setFocusWall]=useState<WallId>();
   const [rugRequest,setRugRequest]=useState<RugRequest>();
@@ -181,7 +183,7 @@ export default function DesignerEditorScreen() {
   );
 
   useEffect(() => {
-    if (Platform.OS !== 'web' || !editor || electric || measureRequest || placementPreview || tubPicker || muralRequest || rugRequest || trayRequest || bathTapRequest || sinkRequest || mounting || pickingModel || pendingModel) return;
+    if (Platform.OS !== 'web' || !editor || electric || measureRequest || placementPreview || tubPicker || patternRequest || muralRequest || rugRequest || trayRequest || bathTapRequest || sinkRequest || mounting || pickingModel || pendingModel) return;
     const onKey = (event: KeyboardEvent) => {
       if (isTypingTarget(event.target)) return;
       const shortcut = shortcutFromKeyboardEvent(event);
@@ -205,7 +207,7 @@ export default function DesignerEditorScreen() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [dispatch, editor, pickingModel, pendingModel,mounting,placementPreview,tubPicker,muralRequest,rugRequest,trayRequest,bathTapRequest,sinkRequest,measureRequest,electric]);
+  }, [dispatch, editor, pickingModel, pendingModel,mounting,placementPreview,tubPicker,patternRequest,muralRequest,rugRequest,trayRequest,bathTapRequest,sinkRequest,measureRequest,electric]);
 
   const persist = useCallback(async () => {
     if (!design) return;
@@ -421,6 +423,12 @@ export default function DesignerEditorScreen() {
       {tubPicker&&selected?.kind==='bathtub'&&<TubProfilePicker item={selected}
         close={()=>showTubPicker(false)}
         choose={profile=>{dispatch({type:'tubProfile',id:selected.id,profile});showTubPicker(false);}}/>}
+      {patternRequest&&<TilePatternPicker design={design} request={patternRequest} close={()=>setPatternRequest(undefined)}
+        save={action=>{
+          dispatch(action);setPatternRequest(undefined);setPanel('none');setDetailId(null);setFocusWall(action.wall);
+          dispatch({type:'setCameraPreset',cameraPreset:'isometric'});
+          dispatch({type:'setViewMode',viewMode:'3d'});
+        }}/>}
       {muralRequest&&<MuralPicker design={design} request={muralRequest} close={()=>setMuralRequest(undefined)}
         save={action=>{
           dispatch(action);setMuralRequest(undefined);
@@ -1235,6 +1243,7 @@ export default function DesignerEditorScreen() {
                   onModel={startModel}
                   onOpening={key=>editOpening(pickOpening(design,key))}
                   onMeasureSaved={setMeasureRequest}
+                  onPattern={setPatternRequest}
                   onMural={good=>setMuralRequest({wall:accentWall,good})}
                   onDevice={good=>setElectric({good})}
                   onBathTap={key=>setBathTapRequest({key})}

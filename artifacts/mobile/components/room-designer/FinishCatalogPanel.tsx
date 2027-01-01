@@ -1,3 +1,5 @@
+import {tileSource} from '@/features/room-designer/tile-photo';
+import type { PatternRequest } from './TilePatternPicker';
 import {canPlaceMural} from '@/features/room-designer/mural-layout';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Linking, TextInput, TouchableOpacity, View } from 'react-native';
@@ -105,6 +107,7 @@ export function FinishCatalogPanel({
   onSample,
   onModel,
   onOpening,
+  onPattern,
   onMural,
   onDevice,
   onBathTap,
@@ -125,6 +128,7 @@ export function FinishCatalogPanel({
   onPick: (product: FinishProduct, surface?: 'floor' | 'wall', checked?: RoomGood) => void;
   onModel: (candidate: Candidate) => void;
   onOpening:(key:string)=>void;
+  onPattern:(v:PatternRequest)=>void;
   onMural:(good:RoomGood)=>void;
   onDevice:(good:RoomGood)=>void;
   onBathTap:(key:string)=>void;
@@ -987,6 +991,7 @@ export function FinishCatalogPanel({
                     </Txt>
                   </TouchableOpacity>
                 </View>
+                {!!tileSource(item)&&<Action id={'try-photo-'+item.id} label="Przymierz wzór" press={()=>onPattern({product:item,target,wall:accentWall})}/>}
                 <Action id={'compare-'+item.id}
                   label={samples.includes(item.id)?'W porównaniu · zobacz w 3D':'+ Porównaj w pokoju'}
                   press={()=>compare(item.id)}/>

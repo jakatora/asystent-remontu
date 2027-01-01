@@ -1,3 +1,4 @@
+import {readTilePhotos} from './tile-photo';
 import { readMurals } from './mural-layout';
 import { readTubProfile } from './tub-profile';
 import { restoreSink } from './sink-layout';
@@ -328,6 +329,7 @@ export function parseDesign(raw: string): RoomDesign | null {
       supplyPlans:readSupplyPlans(data.supplyPlans),
       priceOverrides: parsePriceOverrides(data.priceOverrides),
       includeLabor: data.includeLabor === true,
+      tilePhotos: readTilePhotos(data.tilePhotos),
       floorTileGrid: readTileGrid(data.floorTileGrid),
       wallTileGrid: readTileGrid(data.wallTileGrid),
       floorTileDirection:

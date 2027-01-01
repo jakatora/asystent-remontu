@@ -56,6 +56,13 @@ export type FurnitureKind =
 export type FloorFinish = 'oak-panels' | 'tiles' | 'concrete' | 'carpet' | 'parquet';
 export type TileDirection = 'wzdluz' | 'wpoprzek';
 export type TileOffset = 'brak' | '1/2' | '1/3';
+/** Crop preferences for the same product on any surface in one room. No remote URLs in saved rooms. */
+export interface TilePhoto {
+  readonly enabled: boolean;
+  readonly turn: 0 | 1 | 2 | 3;
+  readonly zoom: number;
+}
+
 export interface TileGrid {
   readonly centered: boolean;
   readonly jointMm: number;
@@ -242,6 +249,7 @@ export interface RoomTile {
 }
 
 export interface RoomDesign {
+  readonly tilePhotos?: Readonly<Record<string, TilePhoto>>;
   readonly floorTileGrid?: TileGrid;
   readonly wallTileGrid?: TileGrid;
   readonly goods?: readonly RoomGood[];

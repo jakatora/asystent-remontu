@@ -1,3 +1,4 @@
+import {loadTilePhotos} from '@/features/room-designer/tile-texture';
 import {loadMuralPhotos} from '@/features/room-designer/mural-texture';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { PanResponder, PixelRatio, View } from 'react-native';
@@ -228,6 +229,7 @@ export function RoomView3D({
         const root = buildThreeRoom(designRef.current, presetRef.current);
         scene.add(root);
         loadMuralPhotos(root);
+        loadTilePhotos(root);
         stateRef.current = {
           renderer,
           scene,
@@ -286,6 +288,7 @@ export function RoomView3D({
               designNow.floorMaterialId,
               designNow.wallMaterialId,
               designNow.wallMaterialOverrides,
+              designNow.tilePhotos,
               designNow.floorTileDirection,
               designNow.wallTileDirection,
               designNow.floorTileOffset,
@@ -303,6 +306,7 @@ export function RoomView3D({
             current.root = buildThreeRoom(designNow, presetRef.current);
             current.scene.add(current.root);
             loadMuralPhotos(current.root);
+            loadTilePhotos(current.root);
             current.builtKey = nextKey;
           }
           if (current.gl.drawingBufferWidth > 0 && current.gl.drawingBufferHeight > 0) {

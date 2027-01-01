@@ -12,6 +12,14 @@ Stan na 2027-01-01. Funkcje z gałęzi `cursor/room-interior-designer-1ffa` (f38
 6. W **Materiałach → Produkty** są inne materiały i narzędzia. Dla obsługiwanych narzędzi przycisk **Sprawdź cenę** pobiera oferty zgodne z identyfikatorem i opakowaniem. Cena podana ręcznie ma pierwszeństwo.
 7. **Zakupy** pokazują obmiar, zapas, pełne paczki lub puszki, ceny i brakujące wyceny. Można włączyć szacunek robocizny i przygotować wydruk. Powiązany projekt pozwala przenieść pozycje do listy remontu. Aktualizacja jest transakcyjna i osobna dla każdego pokoju. Zachowuje zakupy oznaczone jako kupione, posiadane i ręczne korekty. Robocizna nie jest pozycją zakupową.
 
+## Wzory płytek ze zdjęć
+
+1. W łazience wybierz **Materiały → Podłoga**, wpisz „czarna płytka” lub „Kazan Gold Black” i naciśnij **Przymierz wzór**. Na ścianach sprawdź np. glazurę Scarlet o kodzie 5902610514098. Wybór strony w przymiarce wszystkich ścian zmienia oglądany fragment. Przycisk zapisu podaje, gdzie znajdzie się materiał.
+2. Przełączaj **Zdjęcie sklepu** i **Plan docinek**. Przyjrzyj się krawędziom i otworom. Wybierz kierunek, przesunięcie rzędów, początek układania, szerokość i kolor fugi. Kierunek i siatka są wspólne dla ścian. Podłoga ma odrębne ustawienia. Obrót i powiększenie zdjęcia dotyczą jednego produktu w całym pokoju. Nie zmieniają wymiarów, ilości ani kosztu.
+3. Na dole zobaczysz powierzchnię, ilość z zapasem i koszt samego produktu, jeśli znana jest cena. Zamknij okno bez zmian lub zastosuj wybór i obejrzyj pomieszczenie w 3D. Jedno cofnięcie przywraca poprzedni materiał i układ. Transport sprawdzisz we wspólnych zakupach.
+
+Powielamy jedną próbkę. Użylenie, rozkład dekorów i odcień partii mogą być różne. Przy braku zdjęcia pozostaje schemat docinek i kolor poglądowy w 3D. W przeglądarce zdjęcia Merkury Market widać w przymiarce, a w 3D zastępuje je przybliżony wzór. Do użycia zdjęć na tej powierzchni WebGL potrzebowałby zgody serwera na odczyt przez przeglądarkę.
+
 ## Wyszukiwanie płytek po wymiarze
 
 W łazience wejdź w **Materiały → Podłoga**, wpisz „czarne płytki do łazienki” i wybierz jeden z popularnych formatów. Wyszukiwarka przyjmuje również „czarna płytka 60 na 120 cm”, „120×60”, „60/120”, „600x1200 mm” i „0,6 × 1,2 m” jako różne zapisy wymiaru przy nazwie płytki. Kolejność boków nie zmienia listy dopasowań. Kierunek układania ustawiasz osobno. Zamiana boków nie dotyczy mebli, okien ani drzwi.
@@ -360,6 +368,14 @@ Na karcie [Gres Stoneline Outdoor Light Grey 30/60](https://www.merkurymarket.pl
 
 Wśród wykończeń sprawdzono przeznaczenie, wymiary i pokrycie sztuki lub paczki dla 3 754 kart płytek. Cenę mają 3 582 z nich, a odnośnik do zdjęcia 3 748. Ceny zakupu pochodzą z kart produktów. Przykładowe wyszukiwanie „czarna płytka” dla łazienki zwraca 156 gotowych wykończeń podłogi i 130 ściany. Niektóre pasują do obu powierzchni. Osobne listy obejmują 260 materiałów i 284 narzędzia z bazy aplikacji. Indeks nie stanowi gwarancji kompletności, dostępności ani najniższej ceny. Brak ceny oznacza sumę częściową. Kosztorys pojedynczego wnętrza pomija transport. Wybrane stawki uwzględnia wspólna lista zakupów.
 
+### Zdjęcia płytek i wzory do przymiarki
+
+Zestaw z 2027-01-01 zawiera 3 764 warianty do obmiaru, w tym 3 754 z importów i dziesięć dodatkowych pozycji bazowych. 3 592 mają cenę opakowania lub sztuki. Przymiarka ze zdjęciem obejmuje 3 758 pozycji. Pięć zdjęć Castoramy zawiera kod inny niż kod oferty, a jedna karta Merkury Market ma grafikę zastępczą. Te pozycje zachowują schematyczny podgląd.
+
+Z 156 dopasowań na podłogę i 130 na ściany dla „czarnej płytki” w łazience 82 pasują w obu miejscach. Dla 204 różnych kart ustawiono kadr startowy. W 11 przypadkach wzór pochodzi z dodatkowego zdjęcia tej samej oferty. Na innych kartach można samodzielnie włączyć powtarzanie zdjęcia po sprawdzeniu, co przedstawia.
+
+Dla [mozaiki Genovia](https://www.castorama.pl/mozaika-genovia-colours-30-x-30-cm-czarna/3663602994237_CAPL.prd) rysunek wykorzystuje arkusz 295 × 295 mm, a koszt i ilość bazują na deklaracji 0,09 m² i cenie 24,98 zł za sztukę z 2027-01-01. Fuga między arkuszami i szacowanie zużycia wewnątrz mozaiki to odrębne ustawienia.
+
 ### Karty fototapet i tapet w rolkach
 
 Wśród 308 sprawdzanych stron Leroy Merlin 181 miało zgodny tytuł, numer artykułu, sprzedawcę i wymiar fototapety z tabeli, a 12 zawierało potwierdzony wymiar rolki z pasowaniem 0 cm. Ceny z dnia odczytu 2027-01-01 są dostępne dla 180 fototapet i 12 rolek. Koszyk rozdziela sprzedawców. Dla marketplace wysyłka wymaga potwierdzenia.
@@ -621,6 +637,12 @@ Dane z 2027-01-01 obejmują 72 zestawy stojące i 107 wiszących. Wszystkie 179 
 Polecenie `node scripts/designer-merkury.mjs karty-umywalek 109 index.sqlite --vanities` wybiera zestawy bez luster i słupków. Zweryfikuj skład, typ, obrys i jednostkę oferty. Z 109 kart Merkury Market włączono 107. Boston 231601 zastępuje wcześniejszy model zwykłej szafki. Przekaż sprawdzone rekordy z adresami źródeł i zdjęć przez `node scripts/designer-models.mjs katalog-wykończeń zestawy.json`.
 
 W 28 kartach Leroy Merlin pola szerokości i głębokości dotyczą misy. Znacznik `basinDimensions` wymusza wprowadzenie wysokości zestawu. W [Venus 50](https://www.bricomarche.pl/szafka-z-umywalka-venus-50-cm) szerokość misy i szafki się różnią. Karta ma zdjęcie i cenę, ale wymaga ręcznego ustalenia wymiarów. Nie wliczono jej do 179 modeli.
+
+### Kontrola wzorów płytek
+
+W pliku `artifacts/mobile/data/designer-tile-photos.ts` każdy wpis podaje źródło, identyfikator i adres główny zdjęcia. Zmiana adresu wyłącza automatyczny kadr. Opcjonalne współrzędne oznaczają środek i szerokość detalu w ułamkach obrazu przed obrotem. Przy podmianie karty sprawdź oba kierunki układania i białe marginesy. Projekt przechowuje tylko ustawienia użytkownika. Zdjęcia pozostają na serwerach sklepów.
+
+Uruchom testy aplikacji w katalogu mobilnym przez `pnpm test` oraz `pnpm run typecheck`. Dla testów przeglądarki ustaw `QA_TILE_PHOTO=1` w skrypcie `scripts/designer-smoke.cjs`. Powtórz z dodatkową zmienną `QA_TILE_GALLERY=1`, aby obejrzeć m.in. kadry z galerii, awers próbki cementowej i sprzedaż mozaiki na sztuki.
 
 ### Import fototapet i rolek
 

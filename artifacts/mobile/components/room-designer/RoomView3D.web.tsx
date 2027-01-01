@@ -1,3 +1,4 @@
+import {loadTilePhotos} from '@/features/room-designer/tile-texture';
 import {loadMuralPhotos} from '@/features/room-designer/mural-texture';
 import React, { createElement, useEffect, useRef } from 'react';
 import { View } from 'react-native';
@@ -92,6 +93,7 @@ export function RoomView3D({
     let lastPose = '';
     const refresh = () => { lastPose=''; };
     loadMuralPhotos(root,refresh);
+    loadTilePhotos(root,refresh);
     let lastW = 0;
     let lastH = 0;
     const tick = () => {
@@ -139,6 +141,7 @@ export function RoomView3D({
           current.floorMaterialId,
           current.wallMaterialId,
           current.wallMaterialOverrides,
+          current.tilePhotos,
           current.floorTileDirection,
           current.wallTileDirection,
           current.floorTileOffset,
@@ -156,6 +159,7 @@ export function RoomView3D({
         root = buildThreeRoom(current, presetRef.current);
         scene.add(root);
         loadMuralPhotos(root,refresh);
+        loadTilePhotos(root,refresh);
         builtKey = nextKey;
       }
       const cam = orbitRef.current;
