@@ -36,6 +36,19 @@ Stan na 2027-01-01. Funkcje z gałęzi `cursor/room-interior-designer-1ffa` (f38
 
 W przypadku obsługiwanych produktów Merkury Market przyciski **Sprawdź cenę paczki** i **Sprawdź dane** odczytują dane z karty. Wynik może pochodzić z pamięci podręcznej z ostatnich sześciu godzin. Dla tej samej paczki wyświetla się różnica względem kosztorysu. Nową cenę lub wymiary trzeba przyjąć. Bez potwierdzenia jednostki lub przy sprzecznych danych aplikacja nie podmienia ceny. Ceny z pozostałych sieci w katalogu wykończeń i modeli to datowane odczyty. Dla nieznanych cen można podać własne kwoty.
 
+## Zakupy z pokoi
+
+Otwórz **Zakupy z pokoi** na liście wnętrz, w zakładce Zakupy w edytorze lub z koszyka całego remontu. Wybierz kilka pokoi. Z jednej grupy wariantów możesz zaznaczyć tylko jeden. Wspólna lista dotyczy konkretnych produktów i wykończeń z wybranych wnętrz. Porównanie zamienników dla prac remontowych jest osobnym widokiem. Nie sumuj obu wycen, jeśli zawierają te same zakupy.
+
+- Dla zgodnego produktu, ceny, jednostki i parametrów paczki najpierw sumujemy zapotrzebowanie z zapasem. Zaokrąglamy dopiero końcową liczbę opakowań. Różne ceny są widoczne osobno. Przy dzieleniu narzędzi między pokojami przyjmujemy największą wymaganą liczbę sztuk. Bez zaznaczenia tej opcji liczymy je osobno.
+- Uwzględniamy ilości kupione i posiadane w powiązanym remoncie oraz ręczne poprawki. Po zwiększeniu obmiaru z pięciu kupionych paczek do ośmiu kolejne przekazanie do remontu dodaje trzy brakujące. Nowy model mebla nie dziedziczy statusu poprzedniego produktu.
+- Odhaczenia i własne ceny na wspólnej liście są lokalne i dotyczą wybranych pozycji i ilości. Odhaczenie usuwa pozycję z kwoty pozostałej do wydania. Nie zmienia kosztorysu ani zakupów w powiązanym remoncie. Możesz skopiować lub udostępnić pozostałe produkty wraz z adresami kart. Kod pocztowy nie trafia do treści eksportu.
+- Wybierz odbiór własny albo wpisz kod pocztowy. Przy kodzie obejmującym kilka stref wskaż miejscowość. Strefa jest ustalana lokalnie. Podpowiedź korzysta z kodu zapisanego wcześniej w remoncie. Zmiana na tej liście nie nadpisuje kodu remontu.
+
+Szacunek transportu dla zamówienia z [Merkury Market](https://www.merkurymarket.pl/koszty-dostawy/) opiera się na odczycie z 2027-01-01. Obejmuje wybrane miasta ze stawką 45 zł i bezpłatną dostawą po przekroczeniu progu oraz obsługiwane strefy wojewódzkie ze stawką 99 zł. Nie obejmuje wniesienia, przesyłek kurierskich, pobrania ani wyjątków. Po 30 dniach stawki automatycznie wygasają. Potwierdź kwotę w sklepie. W przypadku [Castoramy](https://www.castorama.pl/informacje/faq/transport), [Leroy Merlin](https://www.leroymerlin.pl/pomoc/w-trakcie-zakupow/) i [Bricomarché](https://www.bricomarche.pl/dostawa) potrzebna jest wycena konkretnego zamówienia. Brak ceny lub wyceny transportu oznacza sumę częściową.
+
+Mapa kodów pochodzi z [GeoNames](https://download.geonames.org/export/zip/PL.zip), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Skrypt `python scripts/designer-postcodes.py ścieżka/do/PL.zip` sprowadza dane do przypisania kodów do stref. W użytej wersji 20 384 kody obejmują 2658 przypisań jednoznacznych w obsługiwanych strefach i 44 wymagające wyboru. Pozostałe kody są poza zasięgiem szacunku.
+
 ## Pokrycie danych
 
 | Źródło | Karty w indeksie | Karty w lokalnej wyszukiwarce płytek | Zakres |
@@ -53,9 +66,16 @@ Każdy rekord dotyczy karty jednego sklepu. Różne sklepy mogą oferować ten s
 | Wykończenia po połączeniu danych według karty | 1 617 | 1 465 | 1 605 |
 | Wyposażenie z trzema wymiarami, 19 typów | 477 | 462 | 477 |
 | Wyposażenie wymagające uzupełnienia wymiarów | 110 | 110 | 110 |
-| Lokalne karty Bricomarché z 23 kategorii | 418 | 176 | 346 |
+| Lokalne karty Bricomarché z 62 kategorii | 1 018 | 331 | 941 |
+| Karty Castoramy powiązane z Bricomarché po kodzie produktu | 18 | 18 | 18 |
 
 Zestawy częściowo się pokrywają. Dodatkowe karty pochodzą z publicznych kategorii Bricomarché, między innymi [pędzli i wałków](https://www.bricomarche.pl/farby-i-lakiery/akcesoria-do-malowania/pedzle-i-walki) i [klejów do płytek](https://www.bricomarche.pl/plytki-i-gresy/kleje-do-plytek). Przechowywane są nazwa, adres produktu i kategorii, opcjonalny adres zdjęcia w `data/designer-links.json` oraz oddzielnie cena, sklep, jednostka, źródło i data w `data/designer-shop-prices.ts`. Wyszukanie działa też przy awarii usługi. Lokalny zestaw nie zwiększa liczby kart na serwerze. Cena z karty może się różnić od ceny w wybranym sklepie.
+
+Wśród lokalnych kart Bricomarché 514 zawiera sprawdzony numer EAN. Można wyszukać go w polu produktów. Listy lokalne otwierają się w czasie oczekiwania na odpowiedź serwera. Nowe kategorie obejmują m.in. narzędzia glazurnicze, oświetlenie, armaturę i meble łazienkowe. Karty z niepełnymi wymiarami nie tworzą automatycznie wymiarowego modelu.
+
+Dla 18 powiązanych produktów tytuły z obu sklepów prowadzą do ofert z tym samym kodem. Dwie pary mają odczyty cen jednostkowych z obu sieci z tego samego dnia. Przykład to słupek Claso z kodem 5902115748943 w [Bricomarché](https://www.bricomarche.pl/slupek-claso-bialy-dsm) i [Castoramie](https://www.castorama.pl/slupek-lazienkowy-wysoki-cersanit-claso-bialy/5902115748943_CAPL.prd). Różnica dotyczy jednej sztuki bez transportu. Pozostałe pary nie mają obu cen. Nie wyliczamy różnicy między różnymi jednostkami, przy ręcznej korekcie ani dla towaru oznaczonego jako wycofany. Po wklejeniu znanego adresu wycofanej karty aplikacja szuka w innym sklepie produktu z potwierdzonym kodem EAN. Dołączenie go do listy zawsze wymaga decyzji użytkownika. Weryfikacja obejmuje wybrane karty. Nie ma gwarancji stanu magazynowego. Daty w danych oznaczają dzień odczytu, także z kopii publicznej karty.
+
+Import lokalnych kart Brico uruchom poleceniem `node scripts/designer-brico-cards.mjs obserwacje.json zdjecia.json`. Pierwszy plik zawiera tablicę obserwacji z polami `name`, `sourceUrl`, `category`, opcjonalnie `image`, `ean` oraz `value`, `unit` i `fetchedAt` dla cen w PLN. Drugi plik przypisuje adresy produktów do sprawdzonych adresów obrazów. Import zachowuje wcześniejsze karty i odrzuca sprzeczne ceny z tego samego dnia. Odrębny plik `data/designer-compared.ts` zawiera karty z drugiej sieci oraz wyłączenia. Testy kontrolują zgodność identyfikatorów i różnice w groszach.
 
 Z pełnymi wymiarami dostępnych jest 335 modeli Merkury Market, 67 Leroy Merlin, 44 Castoramy i 31 Bricomarché. Wśród nich jest 197 elementów zabudowy kuchennej, w tym 83 szafki dolne, 92 górne i 22 słupki. Pozostałe 110 kart z częściowymi wymiarami pochodzi z Merkury Market. Wszystkie 587 pozycji ma odnośnik do zdjęcia. Brakujące wymiary nie są wyliczane z nazwy ani wymiarów paczki. Karty z niejednoznacznymi wymiarami i rozpoznane narożne szafki GR/DRL pominięto przy tworzeniu gotowych brył.
 
@@ -63,7 +83,7 @@ Wśród wykończeń jest 106 farb, 391 produktów podłogowych poza kategorią p
 
 Na karcie [Gres Stoneline Outdoor Light Grey 30/60](https://www.merkurymarket.pl/produkt/gres-stoneline-outdoor-light-grey-3060,219528.html) sklep używał zastępczej grafiki. W aplikacji taki produkt ma podgląd wzoru. Przy imporcie ceny i parametrów bez nowego zdjęcia generatory zachowują poprzedni adres dla tej samej karty.
 
-Wśród wykończeń 970 kart płytek przeszło kontrolę przeznaczenia, wymiarów i pokrycia paczki. Dla 13 kart cenę paczki obliczono ze stawki za m². Przykładowe wyszukiwanie „czarna płytka” dla łazienki zwraca 103 gotowe wykończenia podłogi i 86 ściany. Niektóre pasują do obu powierzchni. Osobne listy obejmują 260 materiałów i 284 narzędzia z bazy aplikacji. Indeks nie stanowi gwarancji kompletności, dostępności ani najniższej ceny. Brak ceny oznacza sumę częściową. Kosztorys wnętrza nie dolicza transportu.
+Wśród wykończeń 970 kart płytek przeszło kontrolę przeznaczenia, wymiarów i pokrycia paczki. Dla 13 kart cenę paczki obliczono ze stawki za m². Przykładowe wyszukiwanie „czarna płytka” dla łazienki zwraca 103 gotowe wykończenia podłogi i 86 ściany. Niektóre pasują do obu powierzchni. Osobne listy obejmują 260 materiałów i 284 narzędzia z bazy aplikacji. Indeks nie stanowi gwarancji kompletności, dostępności ani najniższej ceny. Brak ceny oznacza sumę częściową. Kosztorys pojedynczego wnętrza pomija transport. Wybrane stawki uwzględnia wspólna lista zakupów.
 
 Do pełnego pokrycia potrzebne są kompletne dane produktowe sieci z aktualizacjami, przeznaczeniem, powierzchnią paczki, EAN, ofertą, datą, stanem lokalnym i zgodą na wykorzystanie zdjęć. Dla Castoramy i Bricomarché potrzebny jest również pełny wykaz kart. Zmiany asortymentu wymagają odświeżenia indeksu. Importy nie uruchamiają się automatycznie.
 
@@ -101,6 +121,8 @@ node scripts/designer-models.mjs $env:FITTINGS
 Generatory zachowują poprzednie rekordy z plików `designer-finishes.ts`, `designer-surfaces.ts` i `designer-models.ts`. Użyj różnych katalogów `TILES`, `SURFACES` i `MODELS`. Każdy odczyt ma adres źródła, datę, identyfikator sklepu i walutę. Opcjonalne kolejne ścieżki po katalogu obserwacji przyjmują tablice JSON z danymi z kart pozostałych sklepów. Pola opisują funkcje `add` w generatorach. Przed aktualizacją sprawdź liczbę pominiętych pozycji, stare karty i spójność jednostek. Nie formatuj wygenerowanych tablic automatycznie, bo generator czyta po jednym rekordzie na linię.
 
 ## Konfiguracja i testy
+
+`QA_ORDERS=1` uruchamia test dwóch pokoi. Obejmuje wspólne paczki, wieloznaczny kod, koszt dostawy, odbiór, uzupełnianie cen, kopiowanie, odhaczanie, ponowne otwarcie i wejście z koszyka remontu. Test cen strefowych dotyczy okresu ważności cennika.
 
 Oddzielny katalog `FITTINGS` zawiera obserwacje wyposażenia. Generator zachowuje także wcześniejsze dane z `designer-partial-models.ts`. Karta z trzema potwierdzonymi wymiarami zastępuje częściową o tym samym adresie. Opcjonalny argument po `$env:FITTINGS` to plik JSON z kolejnymi obserwacjami innych sklepów.
 

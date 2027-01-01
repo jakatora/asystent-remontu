@@ -77,9 +77,46 @@ module.exports = async function surfaces(page, shot) {
       .first()
       .scrollIntoViewIfNeeded();
     await shot('saved');
-    await page.route('**/designer/products**', (route) => route.abort());
+    let resume;
+    const delay = new Promise((resolve) => {
+      resume = resolve;
+    });
+    await page.route('**/designer/products**', async (route) => {
+      await delay;
+      await route.abort();
+    });
     await tap('Materiały');
     await tap('Produkty');
+    await field.fill('5901878209944');
+    const wedges = page.getByTestId('add-good-store:bricomarche:kliny-do-glazury-spec');
+    await wedges.scrollIntoViewIfNeeded({ timeout: 5000 });
+    assert.match(await body(), /24,99 zł \/ szt\./);
+    assert.match(await body(), /Szukam kolejnych produktów/);
+    await shot('barcode');
+    await wedges.click();
+    resume();
+    await field.fill('Słupek Claso');
+    await page
+      .getByText(/Bricomarché · taniej o 23,00 zł/)
+      .first()
+      .waitFor({ timeout: 5000 });
+    const cabinet = page.getByTestId('shop-card-store:bricomarche:slupek-claso-bialy-dsm');
+    await cabinet.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    assert.match(await body(), /498,00 zł/);
+    assert.match(await body(), /475,00 zł/);
+    await shot('same-product');
+    await field.fill('https://www.castorama.pl/folia-w-plynie-primacol-15-kg/5906725205186_CAPL.prd');
+    await page
+      .getByText(/Sklep oznaczył ten produkt jako wycofany/)
+      .first()
+      .waitFor({ timeout: 5000 });
+    assert.equal(await page.getByTestId('add-good-store:castorama:5906725205186').count(), 0);
+    const alternative = page.getByTestId('add-good-store:bricomarche:folia-w-plynie-15-kg-primacol-professional');
+    await alternative.scrollIntoViewIfNeeded({ timeout: 5000 });
+    assert.match(await body(), /299,00 zł \/ szt\./);
+    await shot('withdrawn');
+    await alternative.click();
+    await field.fill('');
     await tap('Narzędzia');
     await field.fill('pędzel płaski Brico');
     await page
@@ -105,6 +142,8 @@ module.exports = async function surfaces(page, shot) {
     const saved = page.getByText(/Pędzel płaski 1" GO\/ON!/).first();
     await saved.scrollIntoViewIfNeeded({ timeout: 5500 });
     assert.match(await body(), /Klej do płytek Glazurnik/);
+    assert.match(await body(), /Kliny do glazury Spec/);
+    assert.match(await body(), /Folia w płynie 15 kg Primacol Professional/);
     await shot('tool-restored');
   } catch (e) {
     await shot('failed');

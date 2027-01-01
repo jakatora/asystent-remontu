@@ -97,6 +97,7 @@ export function quantityOnSurfaces(
     withWasteM2: Math.round((strips * gap * widthM) / 10) / 100,
     strips,
     stripsPerRoll: perRoll,
+    packDemand: areaM2>0?strips/perRoll:0,
     packages,
     unitPricePLN: unit,
     totalPLN: unit == null ? null : Math.round(packages * unit * 100) / 100,

@@ -1,16 +1,19 @@
 import type { RoomDesign, RoomGood } from '@/types/room-designer';
 import { SHOP_PRICES } from '@/data/designer-shop-prices';
+import { MATCHED_CARDS, WITHDRAWN } from '@/data/designer-compared';
 import { FIXTURES } from '@/data/designer-models';
 import { PARTIAL_FIXTURES } from '@/data/designer-partial-models';
 import { parseProductLink } from './product-link';
 import { saleUnit, FINISH_CATALOG, resolveFloorMaterial, resolveWallMaterial } from './finish-catalog';
 import { WALL_IDS } from './walls';
-import { productTerms, matchesTerms } from './search';
+import { productTerms, matchesTerms, isTileTitle } from './search';
 import { toGood, shopQuery, type Hit } from './products';
-import { type Store } from './store-finishes';
+import { stores, type Store } from './store-finishes';
 
 const finishes = new Map(FINISH_CATALOG.map((p) => [p.sourceUrl, p]));
-const observations = new Map(SHOP_PRICES.map((p) => [p.sourceUrl, p]));
+const observations = new Map<string, { value: number; fetchedAt: string; unit: 'szt.' | 'opak.' }>(
+  SHOP_PRICES.map((p) => [p.sourceUrl, p])
+);
 export const observedPrice = (url: string) => observations.get(url);
 const models = new Map([...FIXTURES, ...PARTIAL_FIXTURES].map((p) => [p.sourceUrl, p]));
 export function asShopGood(hit: Hit, tool = false): RoomGood {
@@ -48,8 +51,45 @@ export function measuredGood(good: RoomGood, design: RoomDesign) {
     WALL_IDS.some((w) => resolveWallMaterial(design, w)?.sourceUrl === good.url)
   );
 }
-type Links = Record<string, { name: string; category: string; image?: string }>;
-const cards = require('../../data/designer-links.json') as Links;
+type Links = Record<string, { name: string; image?: string; ean?: string }>;
+const cards: Links = { ...require('../../data/designer-links.json') };
+const withdrawn = new Set<string>(WITHDRAWN);
+export const isWithdrawn = (url: string) => withdrawn.has(url);
+for (const item of MATCHED_CARDS) {
+  cards[item.sourceUrl] = { name: item.name, image: item.image, ean: item.sku };
+  if (item.value != null)
+    observations.set(item.sourceUrl, { value: item.value, unit: item.unit, fetchedAt: item.fetchedAt });
+}
+const pairs = new Map<string, string[]>();
+for (const [url, card] of Object.entries(cards)) {
+  if (!card.ean || withdrawn.has(url)) continue;
+  const rows = pairs.get(card.ean) ?? [];
+  rows.push(url);
+  pairs.set(card.ean, rows);
+}
+export function barcode(url?: string) {
+  return url ? cards[url]?.ean : undefined;
+}
+// Only compare the same verified GTIN, sale unit and observation date.
+// Never apply a discount to an edited or historical price from a saved room.
+export function cheaperOffer(good: RoomGood, price?: number) {
+  const code = barcode(good.url);
+  const own = good.url && observations.get(good.url);
+  if (!code || !own || price !== own.value || good.unit !== own.unit || isWithdrawn(good.url!)) return;
+  const store = parseProductLink(good.url!)?.store;
+  const quotes = (pairs.get(code) ?? [])
+    .flatMap((url) => {
+      const other = parseProductLink(url)?.store;
+      const offer = observations.get(url);
+      if (!other || other === store || !offer || offer.unit !== own.unit || offer.fetchedAt !== own.fetchedAt)
+        return [];
+      return [
+        { store: stores[other], amount: offer.value, delta: Math.round((offer.value - own.value) * 100) / 100 },
+      ];
+    })
+    .sort((a, b) => a.amount - b.amount);
+  return quotes[0]?.delta > 0 ? quotes[0] : undefined;
+}
 export function linkedHit(hit: Hit): Hit | undefined {
   const card = cards[hit.url];
   if (card) return { ...hit, name: card.name, image: card.image };
@@ -59,22 +99,41 @@ export function linkedHit(hit: Hit): Hit | undefined {
 let cached: { hit: Hit; terms: string[] }[] | undefined;
 export function supplementalHits(query: string, store?: Store) {
   const parsed = shopQuery(query, store);
-  if (parsed.store && parsed.store !== 'bricomarche') return [];
+  if (parsed.store && parsed.store !== 'bricomarche' && parsed.store !== 'castorama') return [];
   if (!cached) {
     const indexed = new Map<string, Hit>();
     function add(url: string, name: string, image?: string) {
       const ref = parseProductLink(url);
-      if (ref?.store === 'bricomarche') indexed.set(url, { ...ref, name, image: image ?? indexed.get(url)?.image });
+      if (ref && (ref.store === 'bricomarche' || cards[url]) && !withdrawn.has(url))
+        indexed.set(url, { ...ref, name, image: image ?? indexed.get(url)?.image });
     }
     for (const [url, c] of Object.entries(cards)) add(url, c.name, c.image);
     for (const p of FINISH_CATALOG) add(p.sourceUrl, p.namePl, p.image);
     for (const m of models.values()) add(m.sourceUrl, m.name, m.image);
     cached = Array.from(indexed.values(), (hit) => ({
       hit,
-      terms: productTerms(hit.name + ' ' + hit.sku + ' bricomarche'),
+      terms: productTerms([hit.name, hit.sku, cards[hit.url]?.ean].join(' ')),
     }));
   }
   const terms = parsed.tokens;
   if (!terms.length) return [];
-  return cached.filter((row) => matchesTerms(row.terms, terms)).map((row) => row.hit);
+  const tilesOnly = terms.includes('plytka') && isTileTitle(query);
+  const found = new Map<string, Hit>();
+  const accept = (hit: Hit) => (!parsed.store || parsed.store === hit.store) && (!tilesOnly || isTileTitle(hit.name));
+  for (const { hit, terms: words } of cached) {
+    if (!matchesTerms(words, terms) || found.has(hit.url)) continue;
+    const code = barcode(hit.url);
+    const matches = code ? pairs.get(code) : undefined;
+    if (!matches || matches.length < 2) {
+      if (accept(hit)) found.set(hit.url, hit);
+      continue;
+    }
+    // Alternate shop titles may use completely different wording for the same barcode.
+    for (const url of matches) {
+      const ref = parseProductLink(url);
+      const sibling = ref && linkedHit(ref);
+      if (sibling && accept(sibling)) found.set(url, sibling);
+    }
+  }
+  return Array.from(found.values());
 }

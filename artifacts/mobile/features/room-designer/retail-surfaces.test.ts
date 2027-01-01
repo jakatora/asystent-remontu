@@ -14,7 +14,9 @@ import { searchShops, shopQuery, toGood } from './products';
 import { estimateSupplies } from './supplies';
 import { isTileTitle } from './search';
 
-import { supplementalHits, asShopGood, linkedHit } from './local-shop';
+import { supplementalHits, asShopGood, linkedHit, barcode, cheaperOffer, isWithdrawn } from './local-shop';
+import { MATCHED_CARDS, WITHDRAWN } from '@/data/designer-compared';
+import { candidateForGood, suggestKind } from './store-furniture';
 import { SHOP_PRICES } from '@/data/designer-shop-prices';
 import links from '@/data/designer-links.json';
 
@@ -47,11 +49,16 @@ describe('Non-ceramic products from shop cards', () => {
     }
   });
   it('validates offline store links, matching pasted cards and tool searches with shop names', () => {
-    expect(new Set(Object.values(links).map((c) => c.category)).size).toBeGreaterThanOrEqual(23);
+    expect(new Set(Object.values(links).map((c) => c.category)).size).toBeGreaterThanOrEqual(62);
     for (const [url, card] of Object.entries(links)) {
       expect(parseProductLink(url)?.store).toBe('bricomarche');
       expect(card.category).toMatch(/^https:\/\/www\.bricomarche\.pl\//);
       expect(card.name.trim()).not.toBe('');
+      if ('ean' in card) {
+        expect(card.ean).toMatch(/^(?:\d{8}|\d{12,14})$/);
+        const check = [...card.ean].reverse().reduce((sum, digit, n) => sum + Number(digit) * (n % 2 ? 3 : 1), 0);
+        expect(check % 10).toBe(0);
+      }
       if ('image' in card) expect(card.image).toMatch(/^https:\/\/api\.bricomarche\.pl\/api\/images\//);
     }
     const brush = supplementalHits('pędzelek płaski Brico')[0];
@@ -59,6 +66,15 @@ describe('Non-ceramic products from shop cards', () => {
     expect(linkedHit(parseProductLink(brush.url)!)).toMatchObject(brush);
     expect(asShopGood(brush, true)).toMatchObject({ kind: 'tool', quantity: 1, unit: 'szt.' });
     expect(supplementalHits('pędzel Castorama')).toEqual([]);
+  });
+  it('searches by barcode and Polish plurals, keeping tile tools out of the tile list', () => {
+    const [wedges] = supplementalHits('5901878209944');
+    expect(wedges.name).toBe('Kliny do glazury Spec');
+    expect(supplementalHits('5901878209944', 'castorama')).toEqual([]);
+    expect(asShopGood(wedges)).toMatchObject({ price: 24.99, unit: 'szt.' });
+    expect(supplementalHits('przyssawki do szyb MAAN Brico').length).toBeGreaterThan(1);
+    expect(supplementalHits('płytki Brico').every((hit) => isTileTitle(hit.name))).toBe(true);
+    expect(supplementalHits('płytki Calacata Brico').length).toBeGreaterThan(0);
   });
   it('keeps the dated per-piece and per-pack prices tied to their own shop cards', () => {
     const seen = new Set<string>();
@@ -77,6 +93,34 @@ describe('Non-ceramic products from shop cards', () => {
     expect(good).toMatchObject({ price: observed.value, unit: 'opak.' });
     const design = { ...room(), goods: [{ ...good, quantity: 2 }] };
     expect(estimateRoomCost(design).lines.find((l) => l.url === hit.url)?.totalPLN).toBeCloseTo(2 * observed.value);
+  });
+  it('links only matching product codes, keeps store and price units, and excludes withdrawn cards', () => {
+    for (const row of MATCHED_CARDS) {
+      expect(parseProductLink(row.sourceUrl)).toMatchObject({ store: row.store, sku: row.sku });
+      expect(row.image).toContain('~' + row.sku + '_');
+      const offers = supplementalHits(row.sku);
+      expect(new Set(offers.map((hit) => hit.store))).toEqual(new Set(['castorama', 'bricomarche']));
+      expect(offers.every((hit) => barcode(hit.url) === row.sku)).toBe(true);
+      expect(row.value).toBeGreaterThan(0);
+    }
+    for (const url of WITHDRAWN) {
+      expect(isWithdrawn(url)).toBe(true);
+      expect(supplementalHits(parseProductLink(url)!.sku, 'castorama')).toHaveLength(0);
+    }
+    const [claso] = supplementalHits('Słupek Claso Brico');
+    const cabinet = asShopGood(claso);
+    expect(cheaperOffer(cabinet, cabinet.price)).toEqual({ store: 'Castorama', amount: 498, delta: 23 });
+    expect(cheaperOffer(cabinet, 490)).toBeUndefined();
+    expect(cheaperOffer({ ...cabinet, unit: 'opak.' }, cabinet.price)).toBeUndefined();
+    const [pencil] = supplementalHits('rysik do glazury Castorama');
+    const tool = asShopGood(pencil, true);
+    expect(cheaperOffer(tool, tool.price)).toEqual({ store: 'Bricomarché', amount: 8.99, delta: 0.01 });
+    expect(suggestKind('Plafon LED Pirius')).toBe('ceiling-lamp');
+    const [lamp] = supplementalHits('lampy podłogowe Magical Castorama');
+    expect(candidateForGood(asShopGood(lamp))).toMatchObject({
+      kind: 'floor-lamp',
+      model: { price: 77.48, fetchedAt: '2027-01-01' },
+    });
   });
   it('replaces loose packs with a measured surface once, retaining a matching price and undo history', () => {
     for (const target of ['floor', 'wall'] as const) {

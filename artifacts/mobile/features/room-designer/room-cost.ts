@@ -27,6 +27,8 @@ export interface CostLine {
   readonly owned?: boolean;
   readonly url?: string;
   readonly image?: string;
+  /** Before rounding. Only demands with the same physical pack can share a remainder. */
+  readonly packDemand?: { readonly packs:number; readonly basis:string };
 }
 
 export interface RoomCostEstimate {
@@ -76,6 +78,11 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
       editableKey: product.id,
       url: product.sourceUrl,
       image: product.image,
+      packDemand: {
+        packs: qty.packDemand,
+        basis: JSON.stringify([product.category, product.tileWM, product.tileHM, product.packageM2, product.canLiters,
+          product.roll, qty.stripsPerRoll, product.roll ? design.heightM : undefined]),
+      },
       note: usageLabel(qty) + " · " + product.notesPl,
     });
   }
@@ -110,6 +117,7 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
     const unit = override ?? supply.unitPricePLN;
     lines.push({
       url: supply.sourceUrl,
+      packDemand: {packs:supply.packDemand, basis:supply.id},
       id: supply.id,
       category: 'wykonczenie',
       name: supply.name,

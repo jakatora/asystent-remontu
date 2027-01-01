@@ -6,7 +6,7 @@ import { canLookup, fetchProductFacts } from '@/features/room-designer/product-f
 import { Action, GoodsCard, Picture, ShopSearch, endpoint } from './ShopSearch';
 import { stores, storeLabel, storeFor, type Store } from '@/features/room-designer/store-finishes';
 import { looksLikeLink, parseProductLink } from '@/features/room-designer/product-link';
-import { linkedHit, asShopGood } from '@/features/room-designer/local-shop';
+import { linkedHit, asShopGood, isWithdrawn, supplementalHits, barcode } from '@/features/room-designer/local-shop';
 import { knownTile } from '@/features/room-designer/products';
 import { matchesTerms, productTerms, searchTerms } from '@/features/room-designer/search';
 import { MATERIAL_PRICES } from '@/data/prices/materials';
@@ -142,6 +142,11 @@ export function FinishCatalogPanel({
   const linkMode = looksLikeLink(query);
   const link = useMemo(() => (linkMode ? parseProductLink(query) : undefined), [query, linkMode]);
   const known = useMemo(() => link && (linkedHit(link) ?? knownTile(link)), [link]);
+  const withdrawn = !!link && isWithdrawn(link.url);
+  const alternatives = useMemo(() => {
+    if (!withdrawn || !link || link.store !== 'castorama') return [];
+    return supplementalHits(link.sku).filter((hit) => hit.store !== link.store && barcode(hit.url) === link.sku);
+  }, [withdrawn, link]);
   const direct =
     link &&
     FINISH_CATALOG.find((product) => {
@@ -272,8 +277,8 @@ export function FinishCatalogPanel({
           placeholder={
             extras
               ? tools
-                ? 'Pędzel lub link'
-                : 'Fuga lub link'
+                ? 'Pędzel, kod EAN lub link'
+                : 'Fuga, kod EAN lub link'
               : target === 'wall'
                 ? 'Farba, tapeta, płytki lub link'
                 : 'Czarna płytka, panele lub link'
@@ -421,7 +426,23 @@ export function FinishCatalogPanel({
           </FilterGroup>
         </View>
       )}
-      {linkMode && !ready ? (
+      {withdrawn ? (
+        <>
+          <Txt style={{ color: Colors.textSecondary, fontSize: 13, lineHeight: 19 }}>
+            Sklep oznaczył ten produkt jako wycofany.
+            {alternatives.length ? ' Ten sam kod EAN znaleźliśmy w innym sklepie.' : ' Wybierz inną ofertę.'}
+          </Txt>
+          {alternatives.map((hit) => (
+            <GoodsCard
+              key={hit.url}
+              good={asShopGood(hit, extras && tools)}
+              design={design}
+              onGood={onGood}
+              target={target}
+            />
+          ))}
+        </>
+      ) : linkMode && !ready ? (
         !link ? (
           <Txt style={{ color: Colors.textSecondary, fontSize: 13 }}>
             Wklej bezpośredni link do produktu z Castoramy, Leroy Merlin, Merkury Market lub Bricomarché.
@@ -461,7 +482,9 @@ export function FinishCatalogPanel({
         )
       ) : extras ? (
         <>
-          <Txt style={{ fontSize: 13, color: Colors.textSecondary }}>W aplikacji · {goods.length}</Txt>
+          {!!goods.length && (
+            <Txt style={{ fontSize: 13, color: Colors.textSecondary }}>Katalog podstawowy · {goods.length}</Txt>
+          )}
           {goods.slice(0, limit || 6).map((good) => (
             <GoodsCard key={good.id} good={good} design={design} onGood={onGood} target={target} />
           ))}

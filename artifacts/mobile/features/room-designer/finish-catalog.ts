@@ -699,6 +699,7 @@ export function interleaveByColor(items: readonly FinishProduct[]): FinishProduc
 }
 
 export interface FinishQuantity {
+  readonly packDemand:number;
   readonly areaM2: number;
   readonly withWasteM2: number;
   readonly packages: number;
@@ -723,6 +724,7 @@ export function quantityForFinish(product: FinishProduct, areaM2: number, unitPr
     return {
       areaM2: round2(area),
       withWasteM2: round2(area * (1 + product.wasteRatio)),
+      packDemand:required / product.canLiters,
       packages,
       liters,
       unitPricePLN: unit,
@@ -735,6 +737,7 @@ export function quantityForFinish(product: FinishProduct, areaM2: number, unitPr
   return {
     areaM2: round2(area),
     withWasteM2: round2(withWaste),
+    packDemand: withWaste / product.packageM2,
     packages,
     unitPricePLN: unit,
     totalPLN: unit == null ? null : round2(packages * unit),

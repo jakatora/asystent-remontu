@@ -19,25 +19,68 @@ export function shoppingCommands(design: RoomDesign, makeId: () => string, now: 
   ];
   for (const item of lines) {
     const material = prefix + item.materialId;
-    const type = item.materialId.startsWith('designer-cost-tool:') ? 'tool' : 'material';
+    const type = item.tool ? 'tool' : 'material';
+    if (item.legacyId && item.modelUrl) {
+      // Upgrade only a matching pre-SKU record. Do not copy a previous
+      // model's custom price, purchase status or ownership to its replacement.
+      commands.push({
+        sql: `UPDATE shopping_items SET material_id=? WHERE project_id=? AND material_id=?
+          AND substr(notes,-length(?))=? AND unit=?
+          AND NOT EXISTS(SELECT 1 FROM shopping_items WHERE project_id=? AND material_id=?)`,
+        params: [
+          material,
+          project,
+          prefix + item.legacyId,
+          item.modelUrl,
+          item.modelUrl,
+          item.unit,
+          project,
+          material,
+        ],
+      });
+    }
+    // Multiple paid rows can cover successive increases in demand. Keep their IDs,
+    // unit prices and quantities. Only the outstanding row follows a new measurement.
+    const delta = `WITH required(qty) AS (
+      SELECT ROUND(? - COALESCE(SUM(COALESCE(custom_quantity,quantity)),0),6)
+      FROM shopping_items WHERE project_id=? AND material_id=? AND unit=? AND (purchased=1 OR owned=1)
+    ) `;
+    const measure = [item.quantity, project, material, item.unit];
+    const outstanding = 'project_id=? AND material_id=? AND purchased=0 AND owned=0';
     commands.push(
       {
-        sql: `UPDATE shopping_items SET name=?,quantity=?,unit=?,estimated_price=?,notes=?,item_type=?
-        WHERE project_id=? AND material_id=? AND purchased=0 AND owned=0`,
-        params: [item.name, item.quantity, item.unit, item.estimatedPrice, item.notes, type, project, material],
+        sql:
+          delta +
+          `DELETE FROM shopping_items WHERE ${outstanding}
+          AND custom_price IS NULL AND custom_quantity IS NULL
+          AND ((SELECT qty FROM required)<=0 OR id<>(
+            SELECT id FROM shopping_items WHERE ${outstanding}
+            ORDER BY (custom_price IS NOT NULL OR custom_quantity IS NOT NULL) DESC,created_at,id LIMIT 1
+          ))`,
+        params: [...measure, project, material, project, material],
       },
       {
-        sql: `INSERT INTO shopping_items (id,project_id,material_id,name,quantity,unit,estimated_price,purchased,notes,created_at,owned,item_type,tier)
-        SELECT ?,?,?,?,?,?,?,0,?,?,0,?,'standard'
-        WHERE NOT EXISTS (SELECT 1 FROM shopping_items WHERE project_id=? AND material_id=?)`,
+        sql:
+          delta +
+          `UPDATE shopping_items SET name=?,quantity=(SELECT qty FROM required),unit=?,
+          estimated_price=ROUND(?*(SELECT qty FROM required),2),notes=?,item_type=?
+          WHERE ${outstanding} AND (SELECT qty FROM required)>0`,
+        params: [...measure, item.name, item.unit, item.unitPrice, item.notes, type, project, material],
+      },
+      {
+        sql:
+          delta +
+          `INSERT INTO shopping_items (id,project_id,material_id,name,quantity,unit,estimated_price,purchased,notes,created_at,owned,item_type,tier)
+          SELECT ?,?,?,?,qty,?,ROUND(?*qty,2),0,?,?,0,?,'standard' FROM required
+          WHERE qty>0 AND NOT EXISTS (SELECT 1 FROM shopping_items WHERE ${outstanding})`,
         params: [
+          ...measure,
           makeId(),
           project,
           material,
           item.name,
-          item.quantity,
           item.unit,
-          item.estimatedPrice,
+          item.unitPrice,
           item.notes,
           now,
           type,

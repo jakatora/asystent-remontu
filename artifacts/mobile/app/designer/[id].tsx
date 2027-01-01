@@ -1439,6 +1439,15 @@ export default function DesignerEditorScreen() {
             )}
             {panel === 'summary' && (
               <ScrollView contentContainerStyle={{ padding: 12, gap: 6 }}>
+                <TouchableOpacity testID="room-orders" accessibilityRole="button"
+                  style={{flexDirection:'row',alignItems:'center',gap:9,padding:12,borderRadius:12,backgroundColor:Colors.primaryBg}}
+                  onPress={()=>void persist()
+                    .then(()=>router.push({pathname:'/designer/orders',params:{room:design.id}}))
+                    .catch(()=>setShoppingNote('Nie udało się zapisać pokoju. Spróbuj ponownie.'))}>
+                  <Feather name="shopping-cart" size={18} color={Colors.primary}/>
+                  <Txt w="semibold" style={{flex:1,fontSize:14,color:Colors.primaryDark}}>Zakupy z pokoi i dostawa</Txt>
+                  <Feather name="chevron-right" size={18} color={Colors.primary}/>
+                </TouchableOpacity>
                 <SummaryRow label={t('designer.summary.floor')} value={`${formatPlNumber(areas.floorM2)} m²`} />
                 <SummaryRow label={t('designer.summary.walls')} value={`${formatPlNumber(areas.netWallM2)} m²`} />
                 <SummaryRow label={t('designer.summary.ceiling')} value={`${formatPlNumber(areas.ceilingM2)} m²`} />

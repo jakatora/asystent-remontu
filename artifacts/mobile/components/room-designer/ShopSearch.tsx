@@ -6,9 +6,16 @@ import { Colors } from '@/constants/colors';
 import type { RoomDesign, RoomGood, RoomTile } from '@/types/room-designer';
 import { packedResults, searchShops, type Page } from '@/features/room-designer/products';
 import { refreshCatalogProduct, pricingApiBaseUrl } from '@/features/pricing/pricingApi';
-import type { Store } from '@/features/room-designer/store-finishes';
+import { storeLabel, type Store } from '@/features/room-designer/store-finishes';
 import { isTileTitle, productTerms } from '@/features/room-designer/search';
-import { asShopGood, measuredGood, supplementalHits } from '@/features/room-designer/local-shop';
+import {
+  asShopGood,
+  barcode,
+  cheaperOffer,
+  isWithdrawn,
+  measuredGood,
+  supplementalHits,
+} from '@/features/room-designer/local-shop';
 import { buildSurface, fits, kindFor, titles, type SurfaceKind } from '@/features/room-designer/surface-input';
 import { matchingCard } from '@/features/room-designer/store-furniture';
 import { FINISH_CATALOG } from '@/features/room-designer/finish-catalog';
@@ -299,6 +306,8 @@ export function GoodsCard({ good, design, onGood, onTile, target, chooseModel }:
         : undefined;
   const shown = saved ?? fromShop ?? good;
   const price = design.priceOverrides?.[good.id] ?? shown.price;
+  const code = barcode(shown.url);
+  const less = design.priceOverrides?.[good.id] == null ? cheaperOffer(shown, price) : undefined;
   const busy = refresh === 'Sprawdzam cenę…';
   const loadCard = async () => {
     if (busy || !good.url) return;
@@ -347,8 +356,13 @@ export function GoodsCard({ good, design, onGood, onTile, target, chooseModel }:
     }
   };
   const inUse = measuredGood(good, design);
+  if (good.url && isWithdrawn(good.url))
+    return <Txt style={small}>Sklep oznaczył ten produkt jako wycofany. Wybierz inną ofertę.</Txt>;
   return (
-    <View style={{ gap: 8, padding: 12, borderWidth: 1, borderColor: Colors.border, borderRadius: 12 }}>
+    <View
+      testID={'shop-card-' + good.id}
+      style={{ gap: 8, padding: 12, borderWidth: 1, borderColor: Colors.border, borderRadius: 12 }}
+    >
       <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
         <Picture uri={good.image} />
         <View style={{ flex: 1, gap: 4 }}>
@@ -359,8 +373,20 @@ export function GoodsCard({ good, design, onGood, onTile, target, chooseModel }:
             {shown.store ?? (good.kind === 'tool' ? 'Narzędzie' : 'Materiał')} ·{' '}
             {price == null ? 'Brak ceny' : formatPln(price) + ' / ' + shown.unit}
           </Txt>
+          {code && <Txt style={small}>EAN {code}</Txt>}
         </View>
       </View>
+      {less && (
+        <View style={{ backgroundColor: Colors.successBg, padding: 9, borderRadius: 9 }}>
+          <Txt w="semibold" style={{ fontSize: 13, lineHeight: 19, color: '#146039' }}>
+            {storeLabel(shown.url)} · taniej o {formatPln(less.delta)}
+          </Txt>
+          <Txt style={small}>
+            {less.store} · {formatPln(less.amount)} / {shown.unit}
+            {'\n'}Ceny bez dostawy
+          </Txt>
+        </View>
+      )}
       {refresh && <Txt style={small}>{refresh}</Txt>}
       {offer && (
         <Txt style={small}>
@@ -474,26 +500,32 @@ export function ShopSearch({ query, store, ...props }: Props & { query: string; 
     };
   }, [query, store, after, retry, offline]);
   if (query.length < 3) return null;
-  if (status === 'load') return <Txt style={small}>Szukam w katalogach sklepów…</Txt>;
-  if (!page) return null;
+  const pending = status === 'load' || !page;
   const tilesOnly = isTileTitle(query);
   const relevant = (rows: Page['items']) =>
     rows
+      .filter((hit) => !isWithdrawn(hit.url))
       .filter((hit) => !props.searchKind || kindFor(hit.name, props.target) === props.searchKind)
       .filter((hit) => !props.skipFixtures || !matchingCard(hit.url))
       .filter((hit) => !props.chooseModel || !isTileTitle(hit.name))
       .filter((hit) => !props.onTile || (!direct.has(hit.url) && (!tilesOnly || isTileTitle(hit.name))))
       .map((hit) => asShopGood(hit, props.toolSearch));
   const local = relevant(supplementalHits(query, store));
-  const items = relevant(page.items);
+  const items = pending ? [] : relevant(page.items);
   const shifted = local.slice(0, localLimit);
+  // Keep the first local hits in place when a slow remote page arrives during a tap.
   const shown = Array.from(
-    new Map([...loaded, ...items.slice(0, 2), ...shifted, ...items.slice(2)].map((g) => [g.id, g] as const)).values()
+    new Map(
+      [...loaded, ...shifted.slice(0, 2), ...items.slice(0, 2), ...shifted.slice(2), ...items.slice(2)].map(
+        (g) => [g.id, g] as const
+      )
+    ).values()
   );
+  if (pending && !shown.length) return <Txt style={small}>Szukam w katalogach sklepów…</Txt>;
   return (
     <View style={{ gap: 10 }}>
       <Txt w="semibold" style={{ fontSize: 15, color: Colors.text }}>
-        Inne wyniki ze sklepów
+        Produkty ze sklepów
       </Txt>
       {offline && (
         <View style={row}>
@@ -515,8 +547,10 @@ export function ShopSearch({ query, store, ...props }: Props & { query: string; 
           )}
         </View>
       )}
-      <Txt style={small}>Wyniki według nazw. Dostępność i parametry wymagają potwierdzenia w sklepie.</Txt>
-      {!shown.length && !page.after && <Txt style={small}>Brak kolejnych wyników. Spróbuj krótszej nazwy.</Txt>}
+      <Txt style={small}>Wyniki według nazwy lub kodu. Sprawdź dostępność i parametry w sklepie.</Txt>
+      {!pending && !shown.length && !page?.after && (
+        <Txt style={small}>Brak kolejnych wyników. Spróbuj krótszej nazwy.</Txt>
+      )}
       {shown.map((good) => (
         <GoodsCard
           key={good.id}
@@ -525,10 +559,11 @@ export function ShopSearch({ query, store, ...props }: Props & { query: string; 
           onTile={kindFor(good.name, props.target) ? props.onTile : undefined}
         />
       ))}
+      {pending && <Txt style={small}>Szukam kolejnych produktów w sklepach…</Txt>}
       <View style={row}>
         {local.length > localLimit && (
           <Action
-            label={'Więcej z Bricomarché (' + (local.length - localLimit) + ')'}
+            label={'Więcej zapisanych kart (' + (local.length - localLimit) + ')'}
             press={() => setLocalLimit(localLimit + 12)}
           />
         )}
@@ -542,7 +577,7 @@ export function ShopSearch({ query, store, ...props }: Props & { query: string; 
             }}
           />
         )}
-        {!!page.after && (
+        {!pending && !!page?.after && (
           <Action
             label="Pokaż więcej"
             press={() => {

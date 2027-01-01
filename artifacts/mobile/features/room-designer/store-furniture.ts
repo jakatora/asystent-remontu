@@ -5,6 +5,7 @@ import { getCatalogItem } from './catalog';
 import { matchesTerms, productTerms, searchTerms } from './search';
 import { shopQuery } from './products';
 import { parseProductLink } from './product-link';
+import { observedPrice } from './local-shop';
 import type { Store } from './store-finishes';
 import type { DesignerRoomType, FixtureModel, FurnitureKind, RoomGood } from '@/types/room-designer';
 
@@ -99,7 +100,7 @@ const hints: [RegExp, FurnitureKind][] = [
   [/\bpralka\b/, 'washer'],
   [/\bokap\b/, 'range-hood'],
   [/\blampa podlog/, 'floor-lamp'],
-  [/\blampa sufit/, 'ceiling-lamp'],
+  [/\b(lampa (sufit|wisza)|plafon)/, 'ceiling-lamp'],
   [/\bdywan\b/, 'rug'],
 ];
 export function suggestKind(name: string) {
@@ -110,12 +111,14 @@ export function candidateForGood(good: RoomGood): Candidate | undefined {
   if (!good.url) return;
   const card = matchingCard(good.url);
   if (card) return candidateForCard(card);
+  const observation = observedPrice(good.url);
   return {
     model: {
       name: good.name,
       url: good.url,
       image: good.image,
       price: good.unit === 'szt.' ? good.price : undefined,
+      fetchedAt: observation?.unit === 'szt.' && good.price === observation.value ? observation.fetchedAt : undefined,
     },
     kind: suggestKind(good.name),
   };

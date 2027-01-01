@@ -4,6 +4,7 @@ import { finishAreas } from './surface-measure';
 import type { RoomDesign } from '@/types/room-designer';
 
 export interface SupplyLine {
+  readonly packDemand: number;
   readonly id: string;
   readonly name: string;
   readonly quantity: number;
@@ -32,7 +33,7 @@ export function estimateSupplies(design: RoomDesign): SupplyLine[] {
     floor?.category === 'podlogi' ||
     (!floor && (design.floorFinish === 'oak-panels' || design.floorFinish === 'parquet'));
   const vinyl =
-    /\b(spc|lvt)\b|winylow/i.test(floor?.namePl??'') ||
+    /\b(spc|lvt)\b|winylow/i.test(floor?.namePl ?? '') ||
     floor?.id.includes('vinyl') === true ||
     floor?.id.includes('spc') === true ||
     floor?.id.includes('kronostep') === true ||
@@ -40,12 +41,11 @@ export function estimateSupplies(design: RoomDesign): SupplyLine[] {
 
   const tiledM2 = (tiledFloor ? areas.floorM2 : 0) + wallTileM2;
   if (tiledM2 > 0) {
-    const bags = Math.ceil((tiledM2 * 1.1) / 7);
     lines.push(
       supply(
         'supply-adhesive',
         'Klej Atlas Plus 25 kg',
-        bags,
+        (tiledM2 * 1.1) / 7,
         'worek',
         63.98,
         'zweryfikowana',
@@ -53,13 +53,11 @@ export function estimateSupplies(design: RoomDesign): SupplyLine[] {
         'https://www.castorama.pl/klej-wysokoelastyczny-atlas-plus-odksztalcalny-25-kg/5905400658866_CAPL.prd'
       )
     );
-    const groutKg = Math.ceil(tiledM2 * 0.4 * 10) / 10;
-    const groutPacks = Math.max(1, Math.ceil(groutKg / 2));
     lines.push(
       supply(
         'supply-grout',
         'Fuga Atlas 202 popielaty 2 kg',
-        groutPacks,
+        (tiledM2 * 0.4) / 2,
         'opak.',
         39.98,
         'orientacyjna',
@@ -71,13 +69,11 @@ export function estimateSupplies(design: RoomDesign): SupplyLine[] {
 
   if (painted || tiledM2 > 0) {
     const primeM2 = painted + tiledM2;
-    const liters = Math.ceil((primeM2 / 12) * 1.1 * 10) / 10;
-    const cans = Math.max(1, Math.ceil(liters / 5));
     lines.push(
       supply(
         'supply-primer',
         'Grunt Dragon 5 l',
-        cans,
+        ((primeM2 / 12) * 1.1) / 5,
         'szt.',
         69.99,
         'zweryfikowana',
@@ -88,12 +84,11 @@ export function estimateSupplies(design: RoomDesign): SupplyLine[] {
   }
 
   if (design.roomType === 'lazienka' || design.roomType === 'kuchnia' || tiledWall) {
-    const tubes = Math.max(1, Math.ceil((areas.perimeterM * 1.1) / 12));
     lines.push(
       supply(
         'supply-silicone',
         'Silikon sanitarny Soudal 280 ml',
-        tubes,
+        (areas.perimeterM * 1.1) / 12,
         'szt.',
         19.98,
         'zweryfikowana',
@@ -107,7 +102,6 @@ export function estimateSupplies(design: RoomDesign): SupplyLine[] {
     const wetM2 =
       design.waterproofingScope === 'room' ? areas.floorM2 + areas.netWallM2 : wetZoneM2(design, areas.floorM2);
     const kg = wetM2 * 1.1;
-    const packs = Math.max(1, Math.ceil(kg / 5));
     const scope =
       design.waterproofingScope === 'room'
         ? 'całe pomieszczenie'
@@ -116,7 +110,7 @@ export function estimateSupplies(design: RoomDesign): SupplyLine[] {
       supply(
         'supply-waterproofing',
         'Folia w płynie Ceresit CL 51 5 kg',
-        packs,
+        kg / 5,
         'szt.',
         118,
         'zweryfikowana',
@@ -130,12 +124,11 @@ export function estimateSupplies(design: RoomDesign): SupplyLine[] {
   if (floating && !integrated) {
     const need = areas.floorM2 * 1.05;
     if (vinyl) {
-      const packs = Math.max(1, Math.ceil(need / 6));
       lines.push(
         supply(
           'supply-underlay-vinyl',
           'Podkład Volden XPS LVT 1 mm',
-          packs,
+          need / 6,
           'opak.',
           112.38,
           'zweryfikowana',
@@ -144,12 +137,11 @@ export function estimateSupplies(design: RoomDesign): SupplyLine[] {
         )
       );
     } else {
-      const packs = Math.max(1, Math.ceil(need / 6.99));
       lines.push(
         supply(
           'supply-underlay-laminate',
           'Podkład Volden włókno drzewne 5 mm',
-          packs,
+          need / 6.99,
           'opak.',
           83.74,
           'zweryfikowana',
@@ -160,19 +152,18 @@ export function estimateSupplies(design: RoomDesign): SupplyLine[] {
     }
   }
   if (floating && !tiledFloor) {
-      const pieces = Math.max(1, Math.ceil((areas.perimeterM * 1.1) / 2.2));
-      lines.push(
-        supply(
-          'supply-skirting',
-          'Listwa MDF GoodHome 60 mm 2,2 m',
-          pieces,
-          'szt.',
-          37.98,
-          'zweryfikowana',
-          `Długość 2,2 m z karty produktu, zapas 10%. Sprawdzono ${D}.`,
-          'https://www.castorama.pl/listwa-mdf-goodhome-60-mm-biala-lakierowana-decor-4/5059340804392_CAPL.prd'
-        )
-      );
+    lines.push(
+      supply(
+        'supply-skirting',
+        'Listwa MDF GoodHome 60 mm 2,2 m',
+        (areas.perimeterM * 1.1) / 2.2,
+        'szt.',
+        37.98,
+        'zweryfikowana',
+        `Długość 2,2 m z karty produktu, zapas 10%. Sprawdzono ${D}.`,
+        'https://www.castorama.pl/listwa-mdf-goodhome-60-mm-biala-lakierowana-decor-4/5059340804392_CAPL.prd'
+      )
+    );
   }
 
   return lines;
@@ -217,16 +208,18 @@ export function tiledWallProductAreaM2(design: RoomDesign): number {
 function supply(
   id: string,
   name: string,
-  quantity: number,
+  packDemand: number,
   unit: string,
   unitPricePLN: number,
   priceKind: SupplyLine['priceKind'],
   note: string,
   sourceUrl: string
 ): SupplyLine {
+  const quantity = Math.max(1, Math.ceil(packDemand - 1e-9));
   return {
     id,
     name,
+    packDemand,
     quantity,
     unit,
     unitPricePLN,

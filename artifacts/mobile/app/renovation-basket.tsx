@@ -17,6 +17,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Feather } from '@expo/vector-icons';
 import { useApp } from '@/context/AppContext';
 import { useLanguage } from '@/context/LanguageContext';
+import { useRoomDesigner } from '@/context/RoomDesignerContext';
 import { Txt } from '@/components/ui/Txt';
 import { Button } from '@/components/ui/Button';
 import { Colors } from '@/constants/colors';
@@ -39,6 +40,7 @@ import {BasketPlanButton} from '@/features/renovation/BasketPlanButton';
 import { readMaterialStock } from '@/features/pricing/materialStockStorage';
 
 export default function RenovationBasketScreen() {
+  const { designs }=useRoomDesigner();
   const { projects, selectedQualityTier, selectedRegion, refreshProjects } = useApp();
   const { language } = useLanguage();
   const pl = language === 'pl';
@@ -162,6 +164,11 @@ export default function RenovationBasketScreen() {
     <ScrollView ref={scrollRef} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" style={{ flex: 1, backgroundColor: Colors.background }} contentContainerStyle={{ width:'100%', maxWidth:960, alignSelf:'center', padding: 20, paddingBottom: 60, gap: 18 }}>
       <View style={{ gap: 8 }}>
         <Txt w="bold" style={{ fontSize: 24 }}>{pl ? 'Kup razem do całego remontu' : 'Buy together for your renovation'}</Txt>
+        {!!designs.length && <Pressable accessibilityRole="button" onPress={()=>router.push('/designer/orders')}
+          style={{padding:12,borderRadius:12,backgroundColor:Colors.primaryBg}}>
+          <Txt w="semibold" style={{color:Colors.primaryDark}}>{pl?'Zakupy z projektanta wnętrz →':'Interior designer shopping list →'}</Txt>
+          <Txt style={{fontSize:13,lineHeight:19,color:Colors.textSecondary}}>{pl?'Sprawdź konkretne modele i wspólne paczki. Pozycji wysłanych z pokoju do tego remontu nie doliczaj drugi raz.':'See selected models and shared packs. Avoid counting items synced from the room twice.'}</Txt>
+        </Pressable>}
         <Txt style={{ color: Colors.textSecondary, lineHeight: 22 }}>{pl ? 'Wybierz prace i pomieszczenia. Zsumujemy potrzebne materiały, dobierzemy opakowania raz i porównamy cały zestaw z dostawami.' : 'Choose works and rooms. We combine material requirements, round to packs once and compare the complete basket including deliveries.'}</Txt>
       </View>
       {hasBasket && <PurchaseOverview snapshot={lastPurchase?.scope===purchaseScope?lastPurchase.snapshot:null} includesTools={toolPurchases.length>0} omissions={pendingTools+unpricedTools.length+rentedTools.length} onDetails={()=>scrollRef.current?.scrollTo({y:comparisonY.current,animated:false})}/>}

@@ -1,4 +1,5 @@
-import { categoryLabel, estimateRoomCost, formatPln, formatPlNumber, type CostCategory } from './room-cost';
+import { categoryLabel, estimateRoomCost, formatPln, formatPlNumber, type CostCategory, type CostLine } from './room-cost';
+import { parseProductLink } from './product-link';
 import type { RoomDesign } from '@/types/room-designer';
 
 const ORDER: CostCategory[] = ['podloga', 'sciany', 'wykonczenie', 'wyposazenie', 'instalacje', 'robocizna'];
@@ -71,12 +72,24 @@ function escapeHtml(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+// A slot on a plan is reusable. A paid-for cabinet must not discharge
+// the requirement for a different product later put in the same slot.
+export function purchaseKey(line:CostLine) {
+  const base=line.id.startsWith('supply-')?line.id:'designer-cost-'+line.editableKey;
+  const model = line.url && (line.category==='wyposazenie'||line.category==='instalacje') ? parseProductLink(line.url) : undefined;
+  return model ? {materialId:base+':sku:'+model.store+':'+model.sku,legacyId:base,modelUrl:model.url} : {materialId:base};
+}
+
 export function shoppingLinesFromCost(design: RoomDesign): Array<{
   materialId: string;
+  legacyId?:string;
+  modelUrl?:string;
+  tool:boolean;
   name: string;
   quantity: number;
   unit: string;
   estimatedPrice: number;
+  unitPrice: number;
   notes: string;
 }> {
   const cost = estimateRoomCost(design);
@@ -84,15 +97,18 @@ export function shoppingLinesFromCost(design: RoomDesign): Array<{
   const rows = [];
   for (const line of cost.lines) {
     if (line.owned || line.category === 'robocizna' || line.quantity <= 0) continue;
-    const materialId = line.id.startsWith('supply-') ? line.id : `designer-cost-${line.editableKey}`;
+    const key = purchaseKey(line);
+    const {materialId} = key;
     if (seen.has(materialId)) continue;
     seen.add(materialId);
     rows.push({
-      materialId,
+      ...key,
+      tool: design.goods?.some(g=>g.id===line.id&&g.kind==='tool')??false,
       name: line.name,
       quantity: line.quantity,
       unit: line.unit,
       estimatedPrice: line.totalPLN,
+      unitPrice: line.unitPricePLN,
       notes: [line.missing ? 'Brak ceny' : null, line.note, line.url].filter(Boolean).join(' · '),
     });
   }

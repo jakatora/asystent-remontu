@@ -103,6 +103,17 @@ export default function DesignerListScreen() {
           </TouchableOpacity>
         </View>
 
+        {designs.length > 0 && (
+          <TouchableOpacity accessibilityRole="button" testID="designer-orders" onPress={()=>router.push('/designer/orders')}
+            style={{backgroundColor: Colors.primaryBg, borderRadius:14, padding:14, flexDirection:'row',alignItems:'center',gap:12,marginBottom:20}}>
+            <Feather name="shopping-cart" size={22} color={Colors.primary}/>
+            <View style={{flex:1,gap:3}}>
+              <Txt w="semibold" style={{fontSize:16,color:Colors.primaryDark}}>Zakupy z pokoi</Txt>
+              <Txt style={{fontSize:13,lineHeight:18,color:Colors.textSecondary}}>Połącz paczki, sprawdź dostawę i odhaczaj zakupy według sklepu.</Txt>
+            </View>
+            <Feather name="chevron-right" size={19} color={Colors.primary}/>
+          </TouchableOpacity>
+        )}
         <Txt w="bold" style={{ fontSize: 16, color: Colors.text, marginBottom: 10 }}>
           Co projektujesz?
         </Txt>
