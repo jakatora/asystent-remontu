@@ -111,7 +111,12 @@ describe('Store gallery and kitchen layout', () => {
     for (const c of PARTIAL_FIXTURES) {
       expect(completeCard(c)).toBe(false);
       expect([c.widthCm, c.heightCm, c.depthCm].some((n) => n != null && n > 0)).toBe(true);
-      expect(c.value).toBeGreaterThan(0);
+      if(c.value==null){
+        expect(c).toMatchObject({store:'bricomarche',kind:'mirror',depthCm:null});
+        expect(c.widthCm).toBeGreaterThan(0);
+        expect(c.heightCm).toBeGreaterThan(0);
+        expect(browseFixtures('lazienka',c.sku,c.store,c.kind,true)).not.toContain(c);
+      }else expect(c.value).toBeGreaterThan(0);
     }
     expect(
       browseFixtures('kuchnia', 'szafka dolna Valorous Merkury Market').some((f) => f.sku === '238046')

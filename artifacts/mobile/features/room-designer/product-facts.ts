@@ -1,3 +1,4 @@
+import {minAxisCm} from './dimension-limits';
 import type { FixtureModel, FurnitureKind } from '@/types/room-designer';
 import { parseProductLink } from './product-link';
 
@@ -132,7 +133,7 @@ export function observedModelFields(kind: FurnitureKind, data: ProductFacts) {
     ? [null, w, h]
     : [(along && l) || w, along && l ? w : (kind === 'bed' || ((kind === 'floor-lamp'||kind === 'ceiling-lamp') && !d)) && l ? l : d, h];
   if (kind === 'washbasin' && d && h && h > d) return;
-  return fields.map((n,i) => (n != null && positive(n) && n >= (i===2&&kind==='ceiling-lamp'?1:5) && n <= 600 ? n : undefined));
+  return fields.map((n,i) => (n != null && positive(n) && n >= minAxisCm(kind,i) && n <= 600 ? n : undefined));
 }
 export function modelFields(kind: FurnitureKind, data: ProductFacts) {
   const fields = observedModelFields(kind, data);

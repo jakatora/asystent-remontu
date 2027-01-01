@@ -58,6 +58,7 @@ export function mountCenterM(kind: FurnitureKind, roomHeightM: number, itemHeigh
 
 export function itemBaseYM(item: PlacedItem, roomHeightM: number): number {
   if (isCeilingKind(item.kind)) return roomHeightM;
+  if (isWallMountedKind(item.kind) && item.mountM!=null && Number.isFinite(item.mountM) && item.mountM>=0) return item.mountM;
   if (snapsToWall(item.kind) || item.kind === 'wall-tv') {
     return Math.max(0.04, mountCenterM(item.kind, roomHeightM, item.heightM) - item.heightM / 2);
   }
@@ -128,7 +129,7 @@ export function snapItemToWall(
   if (roomShapeOf(design) !== 'rect') {
     return snapItemToOutline(design, item);
   }
-  const inset = Math.max(0.04, item.depthM / 2);
+  const inset = item.kind==='mirror' ? item.depthM/2 : Math.max(0.04, item.depthM / 2);
   const halfW = item.widthM / 2;
   if (wall === 'north') {
     return {
@@ -196,7 +197,7 @@ function snapItemToOutline(
     nx = -nx;
     ny = -ny;
   }
-  const inset = Math.max(0.04, item.depthM / 2);
+  const inset = item.kind==='mirror' ? item.depthM/2 : Math.max(0.04, item.depthM / 2);
   const along = Math.max(0.08, Math.min(len - 0.08, ((item.x - best.x1) * dx + (item.y - best.y1) * dy) / len));
   const rotationDeg = Math.abs(nx) > Math.abs(ny) ? (nx > 0 ? 90 : 270) : ny > 0 ? 0 : 180;
   return {

@@ -37,7 +37,7 @@ export function RoomView3D({
   captureRef,
 }: RoomView3DProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const orbit = useOrbitCamera(design, cameraPreset);
+  const orbit = useOrbitCamera(design, cameraPreset,selectedItemId);
   const orbitRef = useRef(orbit);
   const designRef = useRef(design);
   const presetRef = useRef(cameraPreset);

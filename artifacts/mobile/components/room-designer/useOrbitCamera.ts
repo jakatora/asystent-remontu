@@ -1,19 +1,26 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { cartesianToSpherical, cameraForPreset, sphericalToCartesian } from '@/features/room-designer/camera';
+import { wallForAttachedItem } from '@/features/room-designer/placement';
+import {
+  cartesianToSpherical,
+  cameraFacingWall,
+  sphericalToCartesian,
+} from '@/features/room-designer/camera';
 import type { CameraPresetId, RoomDesign } from '@/types/room-designer';
 
-export function useOrbitCamera(design: RoomDesign, preset: CameraPresetId) {
-  const pose = useMemo(() => cameraForPreset(preset, design), [preset, design.lengthM, design.widthM, design.heightM]);
-  const spherical = useMemo(
-    () => cartesianToSpherical(pose.position, pose.target),
-    [pose]
+export function useOrbitCamera(design: RoomDesign, preset: CameraPresetId, selected?: string | null) {
+  const item = preset === 'isometric' && selected ? design.items.find((i) => i.id === selected) : undefined;
+  const wall = item ? wallForAttachedItem(item) : null;
+  const pose = useMemo(
+    () => cameraFacingWall(preset, design, wall),
+    [preset, design.lengthM, design.widthM, design.heightM, wall]
   );
+  const spherical = useMemo(() => cartesianToSpherical(pose.position, pose.target), [pose]);
 
   const [theta, setTheta] = useState(spherical.theta);
   const [phi, setPhi] = useState(spherical.phi);
   const [radius, setRadius] = useState(spherical.radius);
   const [target, setTarget] = useState<[number, number, number]>([...pose.target]);
-  const poseKey=[preset,design.lengthM,design.widthM,design.heightM].join("/");
+  const poseKey = [preset, design.lengthM, design.widthM, design.heightM, wall].join('/');
   const lastPreset = useRef(poseKey);
 
   if (lastPreset.current !== poseKey) {

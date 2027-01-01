@@ -92,7 +92,7 @@ export function RoomView3D({
   onMoveItem,
   captureRef,
 }: RoomView3DProps) {
-  const orbit = useOrbitCamera(design, cameraPreset);
+  const orbit = useOrbitCamera(design, cameraPreset,selectedItemId);
   const orbitRef = useRef(orbit);
   const designRef = useRef(design);
   const presetRef = useRef(cameraPreset);
@@ -344,7 +344,7 @@ export function RoomView3D({
   );
 
   if (failed) {
-    return <SvgRoomFallback design={design} cameraPreset={cameraPreset} />;
+    return <SvgRoomFallback design={design} cameraPreset={cameraPreset} selectedItemId={selectedItemId} />;
   }
 
   return (

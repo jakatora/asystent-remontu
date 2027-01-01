@@ -27,11 +27,15 @@ import {
   type ProductFacts,
 } from '@/features/room-designer/product-facts';
 import { canReplace, wantsWall, type FurnitureWall } from '@/features/room-designer/fixture-placement';
+import { pairDimensions, pairOptions } from '@/features/room-designer/pair-dimensions';
 import { completeCard, sizeHint, type Candidate } from '@/features/room-designer/store-furniture';
 import { WALL_IDS, WALL_LABELS_PL } from '@/features/room-designer/walls';
 import { Action, Picture, ShopSearch, endpoint } from './ShopSearch';
 import { ModelFitPreview } from './ModelFitPreview';
 import { lightLabel } from '@/features/room-designer/lamp-data';
+import {WallMountPanel} from './WallMountPanel';
+import {isWallMountedKind} from '@/features/room-designer/placement';
+import {mountLayout,type MountDraft} from '@/features/room-designer/wall-mount';
 import { checkFit, dimensionFields } from '@/features/room-designer/model-fit';
 
 interface Props {
@@ -71,6 +75,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
   const [selection, select] = useState<FixtureModel | undefined>(draft?.model);
   const cardInfo = selection && identifiedFixture(item.kind, selection.url);
   const heightChoice = cardInfo?.minHeight ? cardInfo : undefined;
+  const [mount,setMount]=useState<MountDraft>();
   const [wall, setWall] = useState<FurnitureWall | undefined>(draft && wantsWall(item) ? 'auto' : undefined);
   const [replaceId, setReplaceId] = useState<string>();
   const options = draft ? design.items.filter((old) => canReplace(old, item)) : [];
@@ -91,9 +96,12 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
       ? (selection?.table ?? cardInfo?.table)
       : undefined;
   const fit = React.useMemo(
-    () => checkFit(design, item, fields, wall, replaceId, table),
-    [design, item, fields, wall, replaceId, table]
+    () => checkFit(design, item, fields, wall, replaceId, table,mount),
+    [design, item, fields, wall, replaceId, table,mount]
   );
+  const [mw,md,mh]=dimensionFields(item.kind,fields);
+  const mountedItem=isWallMountedKind(item.kind)&&mw&&md&&mh?
+    {...(fit.state==='placed'?fit.placed:item),widthM:mw/100,depthM:md/100,heightM:mh/100,model:selection}:undefined;
   const [checked, setChecked] = useState<ProductFacts>();
   const [applied, setApplied] = useState<ProductFacts>();
   const [notice, setNotice] = useState('');
@@ -170,6 +178,10 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
     );
   }
   const hint = selection && !fromStore && !draft?.card && !item.model ? sizeHint(selection.name) : undefined;
+  const pair = selection && !fromStore && !draft?.card && !item.model && !hint && !busy
+    ? pairDimensions(item.kind, selection.name)
+    : undefined;
+  const optionsFromTitle = pair ? pairOptions(pair, fields) : [];
   const before = parseDecimal(fields[3] ?? '', 0, 99999999);
   const diff =
     before != null && checked?.piecePLN != null
@@ -181,6 +193,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
   const link = parsed && (linkedHit(parsed) ?? parsed);
   const transferring = selection && selection.url !== item.model?.url && alreadyOnList(design, selection.url);
   function choose(model: FixtureModel, facts?: ProductFacts) {
+    setMount(undefined);
     const found = identifiedFixture(item.kind, model.url);
     const saved = item.model?.url === model.url;
     const source = saved ? item.model! : found ? modelFor(found) : model;
@@ -251,10 +264,17 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
     if (!selection) return;
     const [width, depth, height] = dimensionFields(item.kind,fields);
     const price = fields[3].trim() ? parseDecimal(fields[3], 0, 99999999) : undefined;
-    if (!width || !depth || !height) return setError(item.kind==='ceiling-lamp'?'Szerokość i głębokość od 5 cm, wysokość od 1 cm. Maksymalnie 2000 cm.':'Wymiary muszą mieć od 5 do 2000 cm.');
+    if (!width || !depth || !height) {
+      if (item.kind === 'mirror') return setError('Wpisz szerokość i wysokość od 5 cm oraz głębokość od 0,1 cm.');
+      if (item.kind === 'rug') return setError('Wpisz szerokość i głębokość od 5 cm oraz grubość od 0,1 cm.');
+      if (item.kind === 'ceiling-lamp') return setError('Szerokość i głębokość od 5 cm, wysokość od 1 cm. Maksymalnie 2000 cm.');
+      return setError('Wymiary muszą mieć od 5 do 2000 cm.');
+    }
     if (height > design.heightM * 100 + 1e-6) return setError('Model jest wyższy od pomieszczenia.');
     if (fields[3].trim() && (price == null || !/^\d+(?:[,.]\d{1,2})?$/.test(fields[3].trim())))
       return setError('Sprawdź cenę za sztukę.');
+    if(mount&&mountedItem&&fit.state!=='placed')
+      return setError(mountLayout(design,mountedItem,mount,replaceId)?.error??'Sprawdź odległości od krawędzi i podłogi.');
     if (fit.state !== 'placed')
       return setError(
         !replaceId && options.length
@@ -268,6 +288,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
       draft: draft ? item : undefined,
       replaceId,
       wall,
+      mount,
       id: item.id,
       widthM: width / 100,
       depthM: depth / 100,
@@ -335,6 +356,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                           : 'Poniżej są wymiary z planu. Porównaj je z kartą produktu.')}
                 </Txt>
                 {!!lightLabel(cardInfo?.light) && <Txt testID="light-specifications" w="semibold" style={small}>{lightLabel(cardInfo?.light)}</Txt>}
+                {item.kind==='mirror' && <Txt style={small}>Podaj głębokość całego lustra z ramą i półką. Dla tafli o grubości 4 mm wpisz 0,4 cm. Sprawdź też odstęp od ściany po zamocowaniu.</Txt>}
                 {item.kind==='ceiling-lamp' && <View style={{backgroundColor:Colors.surfaceAlt,borderRadius:12,padding:10,gap:5}}>
                   {fit.state==='placed' && <Txt w="semibold" testID="lamp-clearance" style={{...small,color:Colors.text}}>
                     Dolna krawędź {pl((design.heightM-fit.placed.heightM)*100)} cm nad podłogą
@@ -413,6 +435,30 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                       </View>
                     </View>
                   )}
+                  {pair && optionsFromTitle.length > 0 && (
+                    <View style={{ gap: 6, flexBasis: '100%' }}>
+                      <Txt style={small}>
+                        W nazwie podano {pair.sizes.map(pl).join(' × ')} cm. Sprawdź kolejność na karcie
+                        i wybierz, jak wpisać wymiary. Osobno sprawdź {pair.remaining}.
+                      </Txt>
+                      <View style={{ ...row, flexWrap: 'wrap' }}>
+                        {optionsFromTitle.map(option => (
+                          <Action
+                            key={option.label}
+                            id={option.reverse ? 'pair-reversed' : 'pair-direct'}
+                            label={option.label}
+                            press={() => {
+                              edited.current.add(0);
+                              edited.current.add(pair.axis);
+                              setFields(prev => prev.map((v, i) => v.trim() ? v :
+                                i === 0 ? pl(option.width) : i === pair.axis ? pl(option.second) : v));
+                              setError('');
+                            }}
+                          />
+                        ))}
+                      </View>
+                    </View>
+                  )}
                   {heightChoice && (
                     <View style={{ ...row, flexBasis: '100%', flexWrap: 'wrap' }}>
                       <Txt style={{ ...small, flexBasis: '100%' }}>
@@ -466,7 +512,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                       ))}
                     </View>
                   )}
-                  {['Szer. (cm)', 'Gł. (cm)', 'Wys. (cm)', 'Cena za sztukę (zł)'].map((label, i) => (
+                  {['Szer. (cm)', 'Gł. (cm)', item.kind === 'rug' ? 'Grub. (cm)' : 'Wys. (cm)', 'Cena za sztukę (zł)'].map((label, i) => (
                     <View key={label} style={{ flexGrow: 1, flexBasis: i === 3 ? '100%' : 74, gap: 4 }}>
                       <Txt style={small}>{label}</Txt>
                       <TextInput
@@ -532,7 +578,8 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                     )}
                   </View>
                 )}
-                {wantsWall(item) && (
+                {mountedItem&&<WallMountPanel design={design} item={mountedItem} draft={mount} replaceId={replaceId} onChange={v=>{setMount(v);setError('')}}/>}
+                {wantsWall(item) && !mount && (
                   <View style={{ gap: 6 }}>
                     <Txt w="semibold" style={{ fontSize: 14, color: Colors.text }}>
                       Ustawienie przy ścianie
@@ -579,7 +626,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                     )}
                   </View>
                 )}
-                {(!error || fit.state === 'placed') && <ModelFitPreview design={design} fit={fit} />}
+                {(!mount||fit.state==='placed')&&(!error || fit.state === 'placed') && <ModelFitPreview design={design} fit={fit} />}
                 {transferring && (
                   <Txt style={small}>Jedna sztuka z listy zakupów zostanie przypisana do tego elementu.</Txt>
                 )}

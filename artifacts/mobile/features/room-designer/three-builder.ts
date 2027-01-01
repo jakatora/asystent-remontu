@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { cameraForPreset, wallsHiddenForCamera } from './camera';
+import {matchingCard} from './store-furniture';
 import { lightPreview } from './lamp-data';
 import { openingProduct,productTone } from './opening-products';
 import { createFloorTexture, createWallTexture, floorRoughness } from './textures';
@@ -20,17 +21,19 @@ function floorMatClearMap(floor: THREE.Mesh, grout: string): void {
   }
 }
 
+const TILE_TOP = 0.017;
+const TILE_BODY = 0.01;
 function addFloorTiles(group: THREE.Group, design: RoomDesign, product: FinishProduct, map: THREE.Texture): void {
   const size = orientedTileSize(product, design.floorTileDirection);
   const grout = design.floorTileGrid?.jointMm ? 0 : 0.002;
   for (const tile of layoutTiles(design.lengthM, design.widthM, size.w, size.h, design.floorTileOffset,design.floorTileGrid)) {
     const plank = box(
       Math.max(0.0001, tile.w - grout),
-      0.008,
+      TILE_BODY,
       Math.max(0.0001, tile.h - grout),
       '#FFFFFF',
       tile.x + tile.w / 2,
-      0.012,
+      TILE_TOP - TILE_BODY / 2,
       tile.y + tile.h / 2,
       {map,roughness:floorRoughness('tiles',product.surface)}
     );
@@ -141,11 +144,11 @@ function addLegs(root: THREE.Group, w: number, d: number, legH: number, color: s
   });
 }
 
-function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, design: RoomDesign): void {
+function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, design: RoomDesign, floorTop: number): void {
   const root = new THREE.Group();
   root.name = `item-${item.id}`;
   root.userData.itemId = item.id;
-  const yBase = itemBaseYM(item, roomHeight);
+  const yBase = item.kind === 'rug' ? floorTop : itemBaseYM(item, roomHeight);
   root.position.set(item.x, yBase, item.y);
   root.rotation.y = (item.rotationDeg * Math.PI) / 180;
 
@@ -155,6 +158,9 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
   const c = item.color;
   const kind: FurnitureKind = item.kind;
 
+  // Wall meshes are centred on the outline. Move the back of a mounted
+  // object to the visible surface so a thin pane is never hidden in the wall.
+  if(isWallMountedKind(kind))root.translateZ(WALL_T/2+0.001);
   const detailed = buildFurnitureModel(item, kind === 'kitchen-counter' ? kitchenCounterVariant(item, design.items) : null);
   if (detailed) {
     root.add(detailed);
@@ -424,9 +430,14 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
     case 'partition':
       root.add(box(w, h, d, c, 0, h / 2, 0));
       break;
-    case 'rug':
-      root.add(box(w, 0.015, d, c, 0, 0.01, 0, { roughness: 0.95 }));
+    case 'rug': {
+      // Preserve very thin rugs even if the tile pattern uses raised meshes.
+      const rug = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c, { roughness: 0.95 }));
+      rug.position.y = h / 2;
+      rug.receiveShadow = true;
+      root.add(rug);
       break;
+    }
     case 'wall-tv': {
       root.add(box(w, h, d, '#111827', 0, h / 2, 0, { roughness: 0.28, metalness: 0.2 }));
       root.add(box(w * 0.92, h * 0.86, 0.012, '#0B1220', 0, h / 2, d / 2 + 0.004, { emissive: '#1E3A5F', emissiveIntensity: 0.35, roughness: 0.12 }));
@@ -434,8 +445,19 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
       break;
     }
     case 'mirror': {
-      root.add(box(w, h, d, '#E2E8F0', 0, h / 2, 0, { metalness: 0.15, roughness: 0.35 }));
-      root.add(box(w * 0.88, h * 0.88, 0.01, '#DBEAFE', 0, h / 2, d / 2 + 0.004, { metalness: 0.55, roughness: 0.08 }));
+      const curve=item.model&&matchingCard(item.model.url)?.mirrorShape;
+      const frame=box(w,h,d,'#CBD5E1',0,h/2,0);
+      const glass=box(w*.96,h*.96,d*.1,'#CDE2F1',0,h/2,d*.49,{metalness:.58,roughness:.08});
+      if(curve){
+        for(const [mesh,scale,depth] of [[frame,1,d],[glass,.96,d*.1]] as const){
+          mesh.geometry.dispose();
+          mesh.geometry=new THREE.CylinderGeometry(.5,.5,1,48);
+          mesh.rotation.x=Math.PI/2;
+          mesh.scale.set(w*scale,depth,h*scale);
+        }
+      }
+      glass.name='mirror-glass';
+      root.add(frame,glass);
       break;
     }
     case 'towel-radiator': {
@@ -485,6 +507,12 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
       root.add(box(w, h, d, c, 0, h / 2, 0));
   }
 
+  if (kind==='wall-cabinet' && /^szafka lustrzana /i.test(item.model?.name??'')){
+    const front=new THREE.Box3().setFromObject(root.children[0]);
+    const glass=box(w*.96,h*.96,.004,'#CDE2F1',0,h/2,front.max.z+.003,{metalness:.6,roughness:.09});
+    glass.name='mirror-glass';
+    root.add(glass);
+  }
   if (item.model && root.children.length) {
     // Normalize the illustrative mesh, including handles and legs, before adding the contact shadow.
     const shell = new THREE.Group();
@@ -692,10 +720,12 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
     shaped.receiveShadow = true;
     group.add(shaped);
   }
+  let floorTop = 0;
   // Keep the procedural texture for dense mosaics instead of creating millions of meshes.
   if (floorProduct && floorProduct.tileWM > 0 && floorProduct.tileHM > 0 && floorProduct.floorFinish === 'tiles' &&
     roomShapeOf(design)==='rect' && design.lengthM*design.widthM/(floorProduct.tileWM*floorProduct.tileHM)<1200) {
     addFloorTiles(group, design, floorProduct, floorMap);
+    floorTop = TILE_TOP;
     floorMatClearMap(floor,design.floorTileGrid?.jointMm ? GROUT[design.floorTileGrid.grout].color : '#5C4638');
   }
 
@@ -718,7 +748,7 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
     wallSegments(design).forEach((segment) => addWallSegment(group, design, segment, hidden, camera.position));
   }
   design.openings.forEach((opening) => addOpening(group, design, opening, hidden));
-  visiblePlanItems(design).forEach((item) => addFurniture(group, item, design.heightM, design));
+  visiblePlanItems(design).forEach((item) => addFurniture(group, item, design.heightM, design, floorTop));
   applyCutawayVisibility(group, design, hidden);
 
   addLighting(group, design);

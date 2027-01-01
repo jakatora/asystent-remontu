@@ -131,6 +131,8 @@ export interface PlacedItem {
   /** Chosen model and store, stored with the room so a later catalogue change cannot alter the quote. */
   readonly model?: FixtureModel;
   readonly lightOff?: boolean;
+  /** Bottom edge above finished floor for a manually mounted object, in metres. */
+  readonly mountM?: number;
   /** Centre of the item on the floor plan, metres. */
   readonly x: number;
   readonly y: number;

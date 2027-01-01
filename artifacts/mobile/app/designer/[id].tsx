@@ -36,7 +36,8 @@ import {
   type EditorState,
 } from '@/features/room-designer/reducer';
 import { catalogForRoom } from '@/features/room-designer/catalog';
-import { countInstallations, formatInstallationSummary, isInstallationKind } from '@/features/room-designer/placement';
+import {WallMountDialog} from '@/components/room-designer/WallMountPanel';
+import { countInstallations, formatInstallationSummary, isInstallationKind, isWallMountedKind } from '@/features/room-designer/placement';
 import { findVariantSiblings } from '@/features/room-designer/variants';
 import { isTypingTarget, shortcutFromKeyboardEvent } from '@/features/room-designer/shortcuts';
 import { CAMERA_PRESETS } from '@/features/room-designer/camera';
@@ -83,6 +84,7 @@ export default function DesignerEditorScreen() {
   const [storeModels,setStoreModels]=useState(false);
   const [openingDraft,editOpening]=useState<OpeningDraft>();
   const [pendingModel,setPendingModel]=useState<Candidate>();
+  const [mounting,setMounting]=useState(false);
   const [pickingModel, setPickingModel] = useState(false);
   const [sceneOptions, setSceneOptions] = useState(false);
   const [panel, setPanel] = useState<Panel>('none');
@@ -135,7 +137,7 @@ export default function DesignerEditorScreen() {
   );
 
   useEffect(() => {
-    if (Platform.OS !== 'web' || !editor || pickingModel || pendingModel) return;
+    if (Platform.OS !== 'web' || !editor || mounting || pickingModel || pendingModel) return;
     const onKey = (event: KeyboardEvent) => {
       if (isTypingTarget(event.target)) return;
       const shortcut = shortcutFromKeyboardEvent(event);
@@ -159,7 +161,7 @@ export default function DesignerEditorScreen() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [dispatch, editor, pickingModel, pendingModel]);
+  }, [dispatch, editor, pickingModel, pendingModel,mounting]);
 
   const persist = useCallback(async () => {
     if (!design) return;
@@ -226,6 +228,7 @@ export default function DesignerEditorScreen() {
   const problemItem = problem && design.items.find(item => item.id === problem.itemId);
   const located = showPlan && focus >= 0;
   const problemLabel = problem?.reason === 'swing' ? t('designer.problem.swing')
+    : problem?.reason === 'wall' ? 'zasłania okno lub drzwi'
     : problem?.reason === 'passage' ? t('designer.problem.passage')
     : problem?.reason === 'front'
     ? t('designer.problem.front')
@@ -553,6 +556,7 @@ export default function DesignerEditorScreen() {
               contentContainerStyle={{ paddingHorizontal: 12, gap: 8, paddingBottom: 8, alignItems: 'center' }}
             >
               <Tool label="Gotowe" onPress={() => dispatch({ type: 'selectItem', id: null })} />
+              {isWallMountedKind(selected.kind)&&<Tool label="Montaż" onPress={()=>setMounting(true)} />}
               {stacked.map(other=><Tool key={other.id} label={'Wybierz · '+other.name} onPress={()=>dispatch({type:'selectItem',id:other.id})}/>)}
               {!isInstallationKind(selected.kind) && selected.kind !== 'partition' && (
                 <Tool label={selected.model ? 'Zmień model' : 'Wybierz model'} onPress={() => setPickingModel(true)} />
@@ -644,6 +648,8 @@ export default function DesignerEditorScreen() {
               }
             }}
           />}
+          {selected&&mounting&&isWallMountedKind(selected.kind)&&<WallMountDialog key={selected.id} design={design} item={selected}
+            close={()=>setMounting(false)} save={mount=>{dispatch({type:'mountItem',id:selected.id,mount});setMounting(false)}}/>}
           {selected && pickingModel && (
             <FixturePicker item={selected} design={design} onClose={() => setPickingModel(false)} dispatch={dispatch} />
           )}

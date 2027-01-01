@@ -12,6 +12,7 @@ import {
   itemAabb,
   wallLength,
 } from './geometry';
+import {wallItemsBlockingOpenings} from './openings-audit';
 import { openingStart } from './room-shape';
 
 export type OpeningProduct = {
@@ -211,7 +212,7 @@ export function layoutIssues(d: RoomDesign) {
     ...swingConflicts(d, o).map((item) => ({ itemId: item.id, reason: 'swing' as const })),
     ...passageConflicts(d, o).map((item) => ({ itemId: item.id, reason: 'passage' as const })),
   ]);
-  return [...issues, ...findClearanceIssues(d)];
+  return [...wallItemsBlockingOpenings(d).map(({itemId})=>({itemId,reason:'wall' as const})), ...issues, ...findClearanceIssues(d)];
 }
 export function asOpeningPurchase(p: OpeningProduct): RoomGood {
   return {

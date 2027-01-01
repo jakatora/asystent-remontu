@@ -11,6 +11,7 @@ export type FixtureCard = {
   name: string;
   kind: FurnitureKind;
   colour?: string;
+  mirrorShape?: 'round'|'oval';
   light?: {
     form:'floor'|'flush'|'pendant'|'ceiling';
     lumens?:number;

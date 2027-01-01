@@ -1,3 +1,4 @@
+import {wallItemsBlockingOpenings} from '@/features/room-designer/openings-audit';
 import React, { useMemo, useRef, useState } from 'react';
 import { PanResponder, View } from 'react-native';
 import { openingProduct, productTone, passageConflicts, swingConflicts, swingPlan } from '@/features/room-designer/opening-products';
@@ -39,12 +40,16 @@ export function FloorPlanCanvas({
 }: FloorPlanCanvasProps) {
   const [size, setSize] = useState({ width: 320, height: 280 });
   const dragRef = useRef<{ moved: boolean; id: string; offsetX: number; offsetY: number } | null>(null);
-  const collisions = useMemo(() => collidingIds(design.items), [design.items]);
+  const collisions = useMemo(() => collidingIds(design.items,design.heightM), [design.items,design.heightM]);
   const clearance = useMemo(() => new Set(findClearanceIssues(design).map((issue) => issue.itemId)), [design]);
   const obstructions = useMemo(() => {
     const items = new Set<string>();
     const passage = new Set<string>();
     const swing = new Set<string>();
+    for(const entry of wallItemsBlockingOpenings(design)){
+      items.add(entry.itemId);
+      swing.add(entry.openingId);
+    }
     for (const o of design.openings) {
       for (const item of passageConflicts(design,o)) {
         items.add(item.id);
@@ -79,7 +84,11 @@ export function FloorPlanCanvas({
     for (let i = planItems.length - 1; i >= 0; i--) {
       const item = planItems[i];
       const box = itemAabb(item);
-      if (world.x >= box.minX && world.x <= box.maxX && world.y >= box.minY && world.y <= box.maxY) {
+      // Hit-test at least the visible wall symbol, even for a 3 mm mirror.
+      const wall=isWallMountedKind(item.kind);
+      const dx=wall?Math.max(0,9/scale-(box.maxX-box.minX)/2):0;
+      const dy=wall?Math.max(0,7/scale-(box.maxY-box.minY)/2):0;
+      if (world.x >= box.minX-dx && world.x <= box.maxX+dx && world.y >= box.minY-dy && world.y <= box.maxY+dy) {
         return item;
       }
     }
@@ -232,7 +241,7 @@ export function FloorPlanCanvas({
               y={along ? start.y - 4 : start.y}
               width={Math.max(0, along ? length : 8)}
               height={Math.max(0, along ? 8 : length)}
-              fill={opening.kind === 'door' ? tone??'#92400E' : '#38BDF8'}
+              fill={blocked?'#B91C1C':opening.kind === 'door' ? tone??'#92400E' : '#38BDF8'}
               stroke={opening.id === selectedOpeningId ? Colors.primary : tone?'#475569':'transparent'}
               strokeWidth={opening.id === selectedOpeningId ? 2 : tone?1:0}
             />

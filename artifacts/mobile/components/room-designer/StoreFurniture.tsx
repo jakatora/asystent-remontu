@@ -209,7 +209,7 @@ export function StoreFurniture({ design, query, onChoose, onQuery }: BrowseProps
                 .filter(Boolean)
                 .join(' · ') +
               '. Pokazujemy modele z podanymi wymiarami w wybranych polach.'
-            : 'Wpisz od 5 do 2000 cm (wysokość od 1 cm) lub pozostaw puste pole.'}
+            : 'Szerokość od 5 cm, głębokość od 0,1 cm i wysokość od 1 cm. Maksymalnie 2000 cm.'}
         </Txt>
       )}
       {filters && (

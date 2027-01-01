@@ -3,6 +3,8 @@ import { generateId } from '@/shared/lib/id';
 import { openingProduct, openingError, openingFit, hingesFor } from './opening-products';
 import { cheaperPurchase } from './local-shop';
 import { getCatalogItem } from './catalog';
+import {minAxisCm} from './dimension-limits';
+import {mountLayout,type MountDraft} from './wall-mount';
 import { placePurchasedModel, positionCopy, type FurnitureWall } from './fixture-placement';
 import { matchingCard, fixtureLabel, swatch } from './store-furniture';
 import { restoreModel, alreadyOnList } from './fixture-products';
@@ -63,7 +65,8 @@ export type EditorAction =
   | { type: 'setDimensions'; name?: string; lengthM: number; widthM: number; heightM: number }
   | { type: 'setSnap'; enabled: boolean }
   | { type: 'addItem'; kind: FurnitureKind }
-  | { type: 'bindModel'; id: string; draft?:PlacedItem; replaceId?:string; wall?:FurnitureWall; model: NonNullable<PlacedItem['model']>; widthM:number; depthM:number; heightM:number }
+  | { type: 'mountItem'; id:string; mount:MountDraft }
+  | { type: 'bindModel'; id: string; mount?:MountDraft; draft?:PlacedItem; replaceId?:string; wall?:FurnitureWall; model: NonNullable<PlacedItem['model']>; widthM:number; depthM:number; heightM:number }
   | { type: 'unbindModel'; id: string }
   | { type: 'selectItem'; id: string | null }
   | { type: 'selectOpening'; id: string | null }
@@ -215,6 +218,13 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       return commit(state, touch(design, { items }));
     }
 
+    case 'mountItem': {
+      const current=design.items.find(i=>i.id===action.id);
+      if(!current)return state;
+      const layout=mountLayout(design,current,action.mount);
+      if(!layout||layout.error)return state;
+      return commit(state,touch(design,{items:design.items.map(i=>i===current?layout.placed:i)}));
+    }
     case 'bindModel':
     case 'unbindModel': {
       const draft=action.type==='bindModel'?action.draft:undefined;
@@ -230,7 +240,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       let next: PlacedItem = { ...current, model: undefined };
       if (action.type === 'bindModel') {
         const { widthM, depthM, heightM } = action;
-        if (![widthM, depthM, heightM].every((n,i) => Number.isFinite(n) && n >= (i===2&&current.kind==='ceiling-lamp'?0.01:0.05) && n <= 20) || heightM > design.heightM) return state;
+        if (![widthM, depthM, heightM].every((n,i) => Number.isFinite(n) && n >= minAxisCm(current.kind,i)/100 && n <= 20) || heightM > design.heightM) return state;
         const model = restoreModel(action.model);
         if (!model) return state;
         const previous = alreadyOnList(design, model.url);
@@ -246,7 +256,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
         const accent=changeModel&&card?.kind===current.kind?swatch(card.caseColour):undefined;
         const named=card?.kind===current.kind?fixtureLabel(card):getCatalogItem(current.kind).namePl;
         const base={...current,widthM,depthM,heightM,model,name:named,color:colour??current.color,materials:changeModel&&card?.cabinet?{body:colour,accent}:current.materials};
-        const placed=placePurchasedModel(design,base,action.wall,replaceId);
+        const placed=placePurchasedModel(design,base,action.wall,replaceId,action.mount);
         if(!placed)return state;
         next=placed;
       } else {

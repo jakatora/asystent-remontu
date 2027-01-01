@@ -3,6 +3,8 @@
 // node scripts/designer-extend.mjs pack facts.json.gz
 // node scripts/designer-extend.mjs merge facts.json.gz old.sqlite new.sqlite
 import { strict as assert } from 'node:assert';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 import { constants, copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { gzipSync, gunzipSync } from 'node:zlib';
@@ -56,6 +58,31 @@ if (command === 'pack') {
     ...MATCHED_CARDS,
   ])
     add(item.sourceUrl, item);
+  // The original, hand-checked finishes are part of the app catalogue too.
+  // Resolve its Expo aliases only in the local pack step. The standalone
+  // server-side merge must continue to work with just Node and the bundle.
+  const require = createRequire(import.meta.url);
+  const previous = process.env.TSX_TSCONFIG_PATH;
+  process.env.TSX_TSCONFIG_PATH = fileURLToPath(
+    new URL('../artifacts/mobile/tsconfig.json', import.meta.url)
+  );
+  const unregister = require('tsx/cjs/api').register();
+  try {
+    const { FINISH_CATALOG } = require('../artifacts/mobile/features/room-designer/finish-catalog.ts');
+    for (const item of FINISH_CATALOG) {
+      const ref = parseProductLink(item.sourceUrl);
+      if (ref && !all.has(identity(ref))) add(item.sourceUrl, { name: item.namePl, image: item.image });
+    }
+    const { localDepartment } = require('../artifacts/mobile/features/room-designer/shop-browser.ts');
+    for (const { good } of localDepartment()) {
+      const ref = parseProductLink(good.url);
+      assert(ref && all.has(identity(ref)), 'Missing app product: ' + good.id);
+    }
+  } finally {
+    unregister();
+    if (previous == null) delete process.env.TSX_TSCONFIG_PATH;
+    else process.env.TSX_TSCONFIG_PATH = previous;
+  }
   const bundle = { created: new Date().toISOString(), rows: [...all.values()] };
   writeFileSync(facts, gzipSync(JSON.stringify(bundle)), { flag: 'wx' });
   console.log(all.size, 'distinct cards');

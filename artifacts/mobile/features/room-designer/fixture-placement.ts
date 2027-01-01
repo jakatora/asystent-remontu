@@ -12,6 +12,7 @@ import {
   frontClearanceBox,
 } from './geometry';
 import { itemBaseYM, isWallMountedKind } from './placement';
+import { mountLayout, type MountDraft } from './wall-mount';
 import { wallSegments } from './room-shape';
 
 export type FurnitureWall = 'auto' | WallId;
@@ -31,7 +32,7 @@ function blocksAtHeight(design: RoomDesign, item: PlacedItem) {
   for (const raw of design.openings) {
     const opening = clampOpening(design, raw);
     if (opening.sillM >= above - epsilon || opening.sillM + opening.heightM <= below + epsilon) continue;
-    blocks.push(openingClearance(design,opening));
+    blocks.push(openingClearance(design, opening));
   }
   return blocks;
 }
@@ -44,7 +45,12 @@ export function stackedWith(items: readonly PlacedItem[], item: PlacedItem) {
     ? []
     : items.filter((other) => {
         const otherLayer = collisionLayer(other.kind);
-        return otherLayer !== 'none' && otherLayer !== layer && aabbOverlap(box, itemAabb(other));
+        return (
+          item.id !== other.id &&
+          otherLayer !== 'none' &&
+          (otherLayer !== layer || layer === 'wall') &&
+          aabbOverlap(box, itemAabb(other), 1e-5)
+        );
       });
 }
 
@@ -175,10 +181,14 @@ export function canReplace(old: PlacedItem, candidate: PlacedItem) {
 
 // Keep the centre and rotation fixed. Running the placement solver again here
 // could silently move the table to a different part of the room.
-export function fitsAtPosition(design:RoomDesign,item:PlacedItem,replaceId?:string) {
-  if (!footprintInsideRoom(design,item) || item.heightM + itemBaseYM(item,design.heightM)>design.heightM+epsilon) return false;
-  const room = replaceId ? {...design,items:design.items.filter(i=>i.id!==replaceId)} : design;
-  return !blocksAtHeight(room,item).some(b=>aabbOverlap(b,itemAabb(item),epsilon));
+export function fitsAtPosition(design: RoomDesign, item: PlacedItem, replaceId?: string) {
+  if (
+    !footprintInsideRoom(design, item) ||
+    item.heightM + itemBaseYM(item, design.heightM) > design.heightM + epsilon
+  )
+    return false;
+  const room = replaceId ? { ...design, items: design.items.filter((i) => i.id !== replaceId) } : design;
+  return !blocksAtHeight(room, item).some((b) => aabbOverlap(b, itemAabb(item), epsilon));
 }
 
 /** A free-standing model can use the normal layout solver. Never scale a purchased
@@ -187,7 +197,8 @@ export function placePurchasedModel(
   design: RoomDesign,
   item: PlacedItem,
   wall?: FurnitureWall,
-  replaceId?: string
+  replaceId?: string,
+  mount?: MountDraft
 ): PlacedItem | undefined {
   if (replaceId !== undefined) {
     const old = design.items.find((x) => x.id === replaceId);
@@ -195,9 +206,19 @@ export function placePurchasedModel(
     item = { ...item, x: old.x, y: old.y, rotationDeg: old.rotationDeg };
     design = { ...design, items: design.items.filter((x) => x !== old) };
   }
+  if (mount) {
+    const plan = mountLayout(design, item, mount);
+    return plan && !plan.error ? plan.placed : undefined;
+  }
   if (wall) return wallPlacement(design, item, wall);
   const old = design.items.find((x) => x.id === item.id);
-  if (old && old.widthM === item.widthM && old.depthM === item.depthM && old.heightM === item.heightM)
+  if (
+    old &&
+    old.widthM === item.widthM &&
+    old.depthM === item.depthM &&
+    old.heightM === item.heightM &&
+    (!isWallMountedKind(item.kind) || fitsAtPosition(design, item))
+  )
     return item;
   const room = { ...design, items: design.items.filter((x) => x.id !== item.id) };
   const excluded = collisionLayer(item.kind) === 'none' ? [] : blocksAtHeight(room, item);

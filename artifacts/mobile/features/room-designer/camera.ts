@@ -79,6 +79,14 @@ export function cameraForPreset(
   }
 }
 
+/** Rotate the initial cutaway around the room, so it never hides the selected wall. */
+export function cameraFacingWall(preset:CameraPresetId,design:Pick<RoomDesign,'lengthM'|'widthM'|'heightM'>,wall?:WallId|null):CameraPose{
+  const pose=cameraForPreset(preset,design);
+  if(preset!=='isometric'||!wall)return pose;
+  const [x,y,z]=pose.position;
+  return {...pose,position:[wall==='east'?design.lengthM-x:x,y,wall==='south'?design.widthM-z:z]};
+}
+
 /**
  * Hide walls whose outward normal faces the camera so the interior stays visible.
  * Interior preset keeps every wall.

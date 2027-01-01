@@ -29,7 +29,7 @@ export function ModelFitPreview({ design, fit }: { design: RoomDesign; fit: Mode
   const y = Math.min(bounds.minY, outline?.minY ?? Infinity) - 0.08;
   const w = Math.max(bounds.maxX, outline?.maxX ?? -Infinity) - x + 0.08;
   const h = Math.max(bounds.maxY, outline?.maxY ?? -Infinity) - y + 0.08;
-  const blocked = warnings.some((v) => v.reason === 'bounds' || v.reason === 'overlap');
+  const blocked = warnings.some((v) => v.reason === 'bounds' || v.reason === 'overlap' || v.reason === 'wall');
   const caution = warnings.length > 0 || unfolds === false;
   return (
     <View testID="fit-preview" style={{ gap: 6, padding: 10, borderRadius: 12, backgroundColor: '#F3F6F9' }}>
@@ -123,9 +123,11 @@ export function ModelFitPreview({ design, fit }: { design: RoomDesign; fit: Mode
           Linia przerywana zakłada rozłożenie symetryczne.
         </Txt>
       )}
+      {warnings.some(w => w.reason === 'wall') &&
+        <Txt style={small}>Element zasłania okno lub drzwi. Zmień ścianę albo wysokość montażu.</Txt>}
       {warnings.some(w => w.reason==='swing')
         ? <Txt style={small}>Mebel w zasięgu drzwi. Zmień ustawienie lub kierunek otwierania.</Txt>
-        : warnings.length > 0 && <Txt style={small}>Sprawdź przejścia i przestrzeń przed meblami.</Txt>}
+        : warnings.some(w => w.reason !== 'wall') && <Txt style={small}>Sprawdź przejścia i przestrzeń przed meblami.</Txt>}
     </View>
   );
 }

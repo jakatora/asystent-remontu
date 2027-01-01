@@ -54,9 +54,9 @@ function openingPosition(design: RoomDesign, opening: RoomDesign['openings'][num
   ];
 }
 
-export function buildSceneGraph(design: RoomDesign, cameraPreset: CameraPresetId = 'isometric'): SceneGraph {
+export function buildSceneGraph(design: RoomDesign, cameraPreset: CameraPresetId = 'isometric',position?:readonly [number,number,number]): SceneGraph {
   const camera = cameraForPreset(cameraPreset, design);
-  const hiddenWalls = wallsHiddenForCamera(camera.position, design, cameraPreset);
+  const hiddenWalls = wallsHiddenForCamera(position??camera.position, design, cameraPreset);
   const meshes: SceneMesh[] = [
     {
       id: 'floor',

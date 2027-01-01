@@ -1,7 +1,7 @@
 import { getCatalogItem } from './catalog';
 import { wallSegments } from './room-shape';
 import { WALL_IDS } from './walls';
-import { isInstallationKind, isWallMountedKind, snapItemToWall, snapsToWall } from './placement';
+import { itemBaseYM,isInstallationKind, isWallMountedKind, snapItemToWall, snapsToWall } from './placement';
 import {
   outlineBounds,
   pointInRoom,
@@ -240,7 +240,16 @@ export function footprintInsideRoom(
   );
 }
 
-export function findCollisions(items: readonly PlacedItem[]): CollisionHit[] {
+function sameHeight(a:PlacedItem,b:PlacedItem,roomHeight?:number){
+  const aa=collisionLayer(a.kind),bb=collisionLayer(b.kind);
+  if(aa==='none'||bb==='none')return false;
+  if(roomHeight==null)return aa===bb;
+  if(aa==='floor'&&bb==='floor')return true;
+  const y=itemBaseYM(a,roomHeight),otherY=itemBaseYM(b,roomHeight);
+  return y<otherY+b.heightM-1e-5 && otherY<y+a.heightM-1e-5;
+}
+
+export function findCollisions(items: readonly PlacedItem[],roomHeight?:number): CollisionHit[] {
   const hits: CollisionHit[] = [];
   for (let i = 0; i < items.length; i++) {
     const a = items[i];
@@ -249,8 +258,8 @@ export function findCollisions(items: readonly PlacedItem[]): CollisionHit[] {
     const boxA = itemAabb(a);
     for (let j = i + 1; j < items.length; j++) {
       const b = items[j];
-      if (collisionLayer(b.kind) !== layerA) continue;
-      if (aabbOverlap(boxA, itemAabb(b))) {
+      if (!sameHeight(a,b,roomHeight)) continue;
+      if (aabbOverlap(boxA, itemAabb(b),layerA==='wall'||collisionLayer(b.kind)==='wall'?1e-5:0.01)) {
         hits.push({ itemId: a.id, otherId: b.id });
       }
     }
@@ -258,9 +267,9 @@ export function findCollisions(items: readonly PlacedItem[]): CollisionHit[] {
   return hits;
 }
 
-export function collidingIds(items: readonly PlacedItem[]): Set<string> {
+export function collidingIds(items: readonly PlacedItem[],roomHeight?:number): Set<string> {
   const ids = new Set<string>();
-  for (const hit of findCollisions(items)) {
+  for (const hit of findCollisions(items,roomHeight)) {
     ids.add(hit.itemId);
     ids.add(hit.otherId);
   }
@@ -306,11 +315,11 @@ export function clearanceOutOfBounds(design: RoomDesign, item: PlacedItem): bool
 
 export function findClearanceIssues(design: RoomDesign): ClearanceIssue[] {
   const issues: ClearanceIssue[] = [];
-  const collisions = collidingIds(design.items);
+  const collisions = collidingIds(design.items,design.heightM);
 
   for (const item of design.items) {
     if (isNonCollidingKind(item.kind)) continue;
-    if (itemOutOfBounds(design, item)) {
+    if (itemOutOfBounds(design, item) || (isWallMountedKind(item.kind) && itemBaseYM(item,design.heightM)+item.heightM>design.heightM+1e-5)) {
       issues.push({ itemId: item.id, reason: 'bounds' });
     }
     if (collisions.has(item.id)) {
@@ -385,14 +394,14 @@ export function openingClearance(design:RoomDesign, raw:RoomOpening) {
 function fitItems(design: RoomDesign, checkFront: boolean, newItem?: PlacedItem): PlacedItem[] {
   const bounds = outlineBounds(roomOutline(design));
   const result = new Map<string, PlacedItem>();
-  const occupied: { layer: ReturnType<typeof collisionLayer>; box: ReturnType<typeof itemAabb>; front?: ReturnType<typeof itemAabb> }[] = [];
+  const occupied: { item:PlacedItem;layer: ReturnType<typeof collisionLayer>; box: ReturnType<typeof itemAabb>; front?: ReturnType<typeof itemAabb> }[] = [];
   const doors = design.openings.filter(o => o.kind === 'door').map(o => openingClearance(design,o));
   const reserve = (item: PlacedItem) => {
     result.set(item.id, item);
     const layer = collisionLayer(item.kind);
     if (layer === 'none') return;
     const clearance = getCatalogItem(item.kind).clearanceFrontM;
-    occupied.push({ layer, box: itemAabb(item), front: clearance ? frontClearanceBox(item, clearance) : undefined });
+    occupied.push({ item, layer, box: itemAabb(item), front: clearance ? frontClearanceBox(item, clearance) : undefined });
   };
   const ordered = [...design.items].sort((a, b) => b.widthM * b.depthM - a.widthM * a.depthM);
   const displaced: PlacedItem[] = [];
@@ -406,7 +415,7 @@ function fitItems(design: RoomDesign, checkFront: boolean, newItem?: PlacedItem)
     const item = snapsToWall(original.kind) ? snapItemToWall(design, original) : original;
     const box = itemAabb(item);
     const layer = collisionLayer(item.kind);
-    if (footprintInsideRoom(design, item) && !occupied.some(o => o.layer === layer && aabbOverlap(box, o.box)) &&
+    if (footprintInsideRoom(design, item) && !occupied.some(o => sameHeight(o.item,item,design.heightM) && aabbOverlap(box,o.box,o.layer==='wall'||layer==='wall'?1e-5:0.01)) &&
         !(layer === 'floor' && doors.some(d => aabbOverlap(box, d)))) {
       reserve(item);
     } else {
@@ -418,7 +427,7 @@ function fitItems(design: RoomDesign, checkFront: boolean, newItem?: PlacedItem)
     const layer = collisionLayer(item.kind);
     const clearance = getCatalogItem(item.kind).clearanceFrontM;
     const { width, depth } = itemFootprint(item);
-    const others = occupied.filter(o => o.layer === layer);
+    const others = occupied.filter(o => sameHeight(o.item,item,design.heightM));
     const attached = snapsToWall(item.kind);
     let best: PlacedItem | undefined;
     let score = Infinity;
@@ -439,7 +448,7 @@ function fitItems(design: RoomDesign, checkFront: boolean, newItem?: PlacedItem)
       let cost = Math.hypot(candidate.x - item.x, candidate.y - item.y);
       if (cost >= score || !footprintInsideRoom(design, candidate)) continue;
       const box = itemAabb(candidate);
-      if (others.some(o => aabbOverlap(box, o.box))) continue;
+      if (others.some(o => aabbOverlap(box, o.box,o.layer==='wall'||layer==='wall'?1e-5:0.01))) continue;
       if (layer === 'floor' && doors.some(d => aabbOverlap(box, d))) cost += 50;
       if (item.kind === 'fridge' && cost > 0) {
         const toWall = Math.min(box.minX - bounds.minX, bounds.maxX - box.maxX, box.minY - bounds.minY, bounds.maxY - box.maxY);
@@ -469,7 +478,7 @@ export function placeAdditionalItem(design: RoomDesign, item: PlacedItem): Place
 export function constrainItemsToRoom(design: RoomDesign): PlacedItem[] {
   const preferred = fitItems(design, true);
   // Never trade a physical collision for a little more space in front of a cabinet.
-  if (!findCollisions(preferred).length) return preferred;
+  if (!findCollisions(preferred,design.heightM).length) return preferred;
   const fallback = fitItems(design, false);
-  return findCollisions(fallback).length < findCollisions(preferred).length ? fallback : preferred;
+  return findCollisions(fallback,design.heightM).length < findCollisions(preferred,design.heightM).length ? fallback : preferred;
 }

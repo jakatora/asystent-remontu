@@ -1,6 +1,7 @@
 // Produce verified fixture cards. Dimensions are the room footprint, not shipping dimensions.
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { minAxisCm } from '../artifacts/mobile/features/room-designer/dimension-limits.ts';
 import { parseProductLink } from '../artifacts/mobile/features/room-designer/product-link.ts';
 const [dir, ...other] = process.argv.slice(2);
 if (!dir) throw Error('Supply observations directory');
@@ -38,7 +39,7 @@ function add(f) {
     throw Error('Invalid source');
   if (
     ![f.widthCm, f.depthCm, f.heightCm].every(
-      (x, i) => Number.isFinite(x) && x >= (i === 2 && f.kind === 'ceiling-lamp' ? 1 : 5) && x <= 600
+      (x, i) => Number.isFinite(x) && x >= minAxisCm(f.kind, i) && x <= 600
     )
   )
     return;
@@ -131,15 +132,21 @@ for (const file of readdirSync(dir).filter((f) => /^\d+\.json$/.test(f))) {
     const v = n(raw);
     return v == null ? null : v / 10;
   };
-  const w = n(d['Szerokość całkowita (cm)'] || d['Szerokość (cm)']) ?? mm(d['Szerokość (mm)']),
-    depth = n(d['Głębokość całkowita (cm)'] || d['Głębokość (cm)']),
+  const shape = d['Kształt lustra'] ?? d['Kształt'];
+  const round = kind === 'mirror' && /^okrąg/i.test(shape);
+  const diam = round ? (n(d['Średnica (cm)']) ?? mm(d['Średnica (mm)'])) : null;
+  const w = n(d['Szerokość całkowita (cm)'] || d['Szerokość (cm)']) ?? mm(d['Szerokość (mm)']) ?? diam,
+    depth = n(d['Głębokość całkowita (cm)'] || d['Głębokość (cm)']) ?? mm(d['Głębokość (mm)']),
     length = n(d['Długość (cm)'] || d['Długość przed rozłożeniem (cm)']) ?? mm(d['Długość (mm)']),
-    height = n(
-      d['Całkowita wysokość krzesła (cm)'] ||
-        d['Wysokość całkowita (cm)'] ||
-        d['Wysokość (cm)'] ||
-        d['Wysokość całkowita minimalna']
-    );
+    height =
+      n(
+        d['Całkowita wysokość krzesła (cm)'] ||
+          d['Wysokość całkowita (cm)'] ||
+          d['Wysokość (cm)'] ||
+          d['Wysokość całkowita minimalna']
+      ) ??
+      mm(d['Wysokość (mm)']) ??
+      diam;
   const horizontal = ['bathtub', 'bed', 'dining-table', 'coffee-table', 'shower', 'sink'].includes(kind);
   const shortSideOnly = ['coffee-table', 'dining-table'].includes(kind) && !length && !depth;
   const widthCm = shortSideOnly ? null : horizontal && length && kind !== 'bed' ? length : w;
@@ -172,6 +179,14 @@ for (const file of readdirSync(dir).filter((f) => /^\d+\.json$/.test(f))) {
     name,
     image,
     kind,
+    mirrorShape:
+      kind === 'mirror'
+        ? round && height === widthCm
+          ? 'round'
+          : /^owal/i.test(shape)
+            ? 'oval'
+            : undefined
+        : undefined,
     light: lightFacts(d, kind, name),
     colour: d.Kolor ?? d['Kolor frontów'] ?? d['Kolor korpusu'],
     caseColour: d['Typ kuchni'] ? d['Kolor korpusu'] : undefined,
@@ -205,6 +220,7 @@ for (const file of readdirSync(dir).filter((f) => /^\d+\.json$/.test(f))) {
         'chair',
         'desk',
         'office-chair',
+        'mirror',
         'floor-lamp',
         'ceiling-lamp',
       ].includes(kind)
@@ -222,8 +238,7 @@ for (const file of readdirSync(dir).filter((f) => /^\d+\.json$/.test(f))) {
     if (
       !sizes.length ||
       ![widthCm, depthCm, height].every(
-        (v, i) =>
-          v == null || (Number.isFinite(v) && v >= (i === 2 && kind === 'ceiling-lamp' ? 1 : 5) && v <= 600)
+        (v, i) => v == null || (Number.isFinite(v) && v >= minAxisCm(kind, i) && v <= 600)
       ) ||
       !value ||
       value > 100000
@@ -232,7 +247,34 @@ for (const file of readdirSync(dir).filter((f) => /^\d+\.json$/.test(f))) {
     if ((partial.get(url)?.fetchedAt ?? '') <= fact.fetchedAt) partial.set(url, fact);
   } else add(fact);
 }
-for (const path of other) for (const fact of JSON.parse(readFileSync(path, 'utf8'))) add(fact);
+for (const path of other)
+  for (const fact of JSON.parse(readFileSync(path, 'utf8'))) {
+    if (fact.kind === 'mirror' && fact.depthCm == null) {
+      const ref = parseProductLink(fact.sourceUrl);
+      const host = {
+        leroymerlin: 'media.adeo.com',
+        bricomarche: 'api.bricomarche.pl',
+        castorama: 'media2.castorama.pl',
+      }[fact.store];
+      if (
+        !ref ||
+        ref.sku !== fact.sku ||
+        ref.url !== fact.sourceUrl ||
+        ref.store !== fact.store ||
+        !host ||
+        !fact.image?.startsWith('https://' + host + '/') ||
+        !fact.name ||
+        !/^\d{4}-\d\d-\d\d$/.test(fact.fetchedAt) ||
+        fact.currency !== 'PLN' ||
+        ![fact.widthCm, fact.heightCm].every((n) => Number.isFinite(n) && n >= 5 && n <= 600)
+      )
+        throw Error('Invalid mirror');
+      if (fact.value == null && fact.store !== 'bricomarche') continue;
+      if (fact.value != null && (!Number.isFinite(fact.value) || fact.value <= 0 || fact.value > 100000))
+        continue;
+      if ((partial.get(fact.sourceUrl)?.fetchedAt ?? '') <= fact.fetchedAt) partial.set(fact.sourceUrl, fact);
+    } else add(fact);
+  }
 const sorted = [...existing.values()].sort((a, b) => a.sourceUrl.localeCompare(b.sourceUrl, 'en'));
 if (!sorted.length) throw Error('No models');
 writeFileSync(

@@ -3,7 +3,8 @@ import { clampOpening, clampRoomDimensions, DEFAULT_GRID_M } from './geometry';
 import { restoreModel } from './fixture-products';
 import { validSurface } from './surface-input';
 import { getCatalogItem } from './catalog';
-import { isInstallationKind } from './placement';
+import { minAxisCm } from './dimension-limits';
+import { isInstallationKind, isWallMountedKind } from './placement';
 import { isLightingMood, isWallFinish } from './walls';
 import { readWallZones } from './wall-zones';
 import { readSamples } from './samples';
@@ -69,8 +70,9 @@ function parseItem(raw: unknown): PlacedItem | null {
     x: asNumber(item.x, 1),
     y: asNumber(item.y, 1),
     widthM: Math.max(minSize, asNumber(item.widthM, 0.6)),
-    depthM: Math.max(minSize, asNumber(item.depthM, 0.6)),
-    heightM: Math.max(furnitureKind==='ceiling-lamp'?0.01:0.05, asNumber(item.heightM, 0.8)),
+    depthM: Math.max(isWallMountedKind(furnitureKind)?minAxisCm(furnitureKind,1)/100:minSize, asNumber(item.depthM, 0.6)),
+    mountM: isWallMountedKind(furnitureKind) && typeof item.mountM==='number' && item.mountM>=0 && item.mountM<=100 ? item.mountM : undefined,
+    heightM: Math.max(minAxisCm(furnitureKind,2)/100, asNumber(item.heightM, 0.8)),
     lightOff:(kind==='ceiling-lamp'||kind==='floor-lamp')&&item.lightOff===true?true:undefined,
     rotationDeg: snapped as PlacedItem['rotationDeg'],
     color: asString(item.color, '#64748B'),

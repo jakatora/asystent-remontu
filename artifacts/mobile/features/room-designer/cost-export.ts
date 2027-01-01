@@ -8,6 +8,7 @@ import {
   type CostLine,
 } from './room-cost';
 import { openingProduct, openingFit, sizeLabel, sizeCm, swingConflicts, passageConflicts } from './opening-products';
+import { mountLines } from './wall-mount';
 import { WALL_LABELS_PL } from './walls';
 import { parseProductLink } from './product-link';
 import { resolveWallMaterial } from './finish-catalog';
@@ -67,6 +68,14 @@ function joineryNotes(design:RoomDesign){
   });
 }
 
+function mountingNotes(d:RoomDesign){
+ const rows=mountLines(d);
+ return rows.length?['Montaż na ścianach · patrząc od strony pokoju',...rows.flatMap(r=>[r.wall+' · '+r.name,r.details,...(r.error?[r.error]:[])])]:[];
+}
+function printMounts(d:RoomDesign){
+ const [heading,...lines]=mountingNotes(d);
+ return heading?'<h2>'+escapeHtml(heading)+'</h2><p style="overflow-wrap:anywhere">'+lines.map(escapeHtml).join('<br>')+'</p>':'';
+}
 function printJoinery(d:RoomDesign){
   const sections=joineryNotes(d);
   return sections.length?'<h2>Drzwi i okna</h2>'+sections.map(([first,...lines])=>
@@ -116,6 +125,7 @@ export function buildRoomCostSummary(design: RoomDesign): string {
       'Zakres płytek na ścianach · powierzchnie netto',
       ...zones.flatMap((zone) => [zone.drawing.caption, ...zone.lines, ''])
     );
+  lines.push(...mountingNotes(design));
   for (const info of joineryNotes(design)) lines.push(...info,'');
   for (const sheet of savedLayouts(design))
     lines.push(sheet.title, ...sheet.plan.panels.map(panelCaption), ...sheet.lines, '');
@@ -206,6 +216,7 @@ export function buildRoomCostHtml(design: RoomDesign, imageUri?: string | null):
     <p class="total">${cost.missingCount ? 'Suma częściowa (bez ceny ' + cost.missingCount + ')' : 'Razem'}: ${formatPln(cost.totalPLN)}</p>
     <p>Ceny orientacyjne. Sprawdź aktualną cenę w sklepie przed zakupem.</p>
     ${printJoinery(design)}
+    ${printMounts(design)}
     ${printLayouts(design)}
   </body></html>`;
 }

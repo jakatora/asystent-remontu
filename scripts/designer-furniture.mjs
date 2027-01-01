@@ -29,6 +29,14 @@ const kinds = {
   'lampa podłogowa': 'floor-lamp',
   lustro: 'mirror',
 };
+if (area === '--bathroom') {
+  for (const key of Object.keys(kinds)) delete kinds[key];
+  Object.assign(kinds, {
+    lustro: 'mirror',
+    'szafka lustrzana': 'wall-cabinet',
+    kompakt: 'toilet',
+  });
+}
 if (area === '--lighting') {
   for (const key of Object.keys(kinds)) delete kinds[key];
   Object.assign(kinds, {
@@ -60,6 +68,7 @@ const byType = Object.entries(kinds).map(([keyword, kind]) =>
         !/ogrodow|turystycz|dziecięc|zabawk|stelaż do|\bsiedzisko|fotelik|zapasow|wieszak|regał na wino|\bkomplet|zestaw|ze stołem|z krzesłami|ława do|ława ogrodowa|łóżko piętrowe/i.test(
           p.name
         ) &&
+        !(kind === 'mirror' && /stojąc|kosmetycz|wolnostoj|stołow|ścienne na pasku|zegar|podłogow/i.test(p.name)) &&
         !(kind === 'armchair' && /biurowy|gamingow/i.test(p.name)) &&
         !(kind === 'chair' && /biurowe/.test(p.name.toLowerCase()))
     )
@@ -95,6 +104,20 @@ const keys = new Set([
   'Głębokość krzesła (cm)',
   'Wymiary',
   'Średnica (cm)',
+  'Średnica (mm)',
+  'Grubość (cm)',
+  'Grubość (mm)',
+  'Głębokość (mm)',
+  'Wysokość (mm)',
+  'Szerokość (mm)',
+  'Długość (mm)',
+  'Kształt',
+  'Kształt lustra',
+  'Oświetlenie',
+  'Rodzaj montażu',
+  'Sposób montażu',
+  'Szerokość lustra (cm)',
+  'Wysokość lustra (cm)',
   'Podwieszenie (cm)',
   'Barwa światła',
   'Całościowy strumień świetlny',

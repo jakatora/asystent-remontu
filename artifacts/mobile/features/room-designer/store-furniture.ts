@@ -62,7 +62,7 @@ const index = cards.map((card) => {
   };
 });
 export function sizeLimits(fields: readonly string[]) {
-  const max = fields.map((v,i) => (v.trim() ? parseDecimal(v, i===2?1:5, 2000) : null));
+  const max = fields.map((v,i) => (v.trim() ? parseDecimal(v, i===2?1:i===1?0.1:5, 2000) : null));
   return {
     enabled: fields.some((v) => !!v.trim()),
     valid: fields.every((v, i) => !v.trim() || max[i] != null),
@@ -104,6 +104,7 @@ export function browseFixtures(
 const hints: [RegExp, FurnitureKind][] = [
   [/\bszafka\b.*\b(rtv|telewizyjna)\b/, 'tv-stand'],
   [/\b(szafka|stolik)\b.*\bnocn/, 'nightstand'],
+  [/\bszafka lustrzan/, 'wall-cabinet'],
   [/\b(szafka|szafek)\b.*\b(wiszac|gorn)/, 'wall-cabinet'],
   [/\b(szafka|zabudowa)\b.*\b(kuchenn|dolna)/, 'kitchen-counter'],
   [/\bkabina\b.*\b(prysznic|natrysk)/, 'shower'],

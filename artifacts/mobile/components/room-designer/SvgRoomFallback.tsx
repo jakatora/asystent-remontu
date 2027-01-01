@@ -8,6 +8,7 @@ import type { CameraPresetId, RoomDesign } from '@/types/room-designer';
 interface Props {
   design: RoomDesign;
   cameraPreset: CameraPresetId;
+  selectedItemId?:string|null;
 }
 
 function project(
@@ -41,8 +42,8 @@ function project(
   return { x: width / 2 + cx * scale, y: height / 2 - cy * scale, z: cz };
 }
 
-export function SvgRoomFallback({ design, cameraPreset }: Props) {
-  const orbit = useOrbitCamera(design, cameraPreset);
+export function SvgRoomFallback({ design, cameraPreset,selectedItemId }: Props) {
+  const orbit = useOrbitCamera(design, cameraPreset,selectedItemId);
   const [size, setSize] = useState({ width: 320, height: 280 });
   const last = React.useRef({ x: 0, y: 0 });
   const pan = PanResponder.create({
@@ -56,7 +57,7 @@ export function SvgRoomFallback({ design, cameraPreset }: Props) {
     },
   });
 
-  const graph = useMemo(() => buildSceneGraph(design, cameraPreset), [design, cameraPreset]);
+  const graph = useMemo(() => buildSceneGraph(design, cameraPreset,orbit.position), [design, cameraPreset,orbit.position]);
 
   const faces = graph.meshes
     .filter((mesh) => mesh.visible)
