@@ -9,7 +9,7 @@ import { installedSink, sinkLocal, sinkWorktops } from '@/features/room-designer
 import {wallItemsBlockingOpenings} from '@/features/room-designer/openings-audit';
 import React, { useMemo, useRef, useState } from 'react';
 import { curvedRug, rugContains, rugSurface } from '@/features/room-designer/rug-layout';
-import { PanResponder, View } from 'react-native';
+import { PanResponder, Platform, View, type GestureResponderEvent } from 'react-native';
 import { openingProduct, productTone, passageConflicts, swingConflicts, swingPlan } from '@/features/room-designer/opening-products';
 import Svg, { Circle, Ellipse, G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
 import {
@@ -49,7 +49,10 @@ export function FloorPlanCanvas({
   onMoveItem,
 }: FloorPlanCanvasProps) {
   const [size, setSize] = useState({ width: 320, height: 280 });
-  const dragRef = useRef<{ moved: boolean; id: string; offsetX: number; offsetY: number } | null>(null);
+  const dragRef = useRef<{
+    id: string; x: number; y: number; pageX: number; pageY: number; scale: number;
+    lastX: number; lastY: number; moved: boolean;
+  } | null>(null);
   const collisions = useMemo(() => collidingIds(design.items,design.heightM), [design.items,design.heightM]);
   const clearance = useMemo(() => new Set(findClearanceIssues(design).map((issue) => issue.itemId)), [design]);
   const obstructions = useMemo(() => {
@@ -121,46 +124,50 @@ export function FloorPlanCanvas({
     return null;
   };
 
-  const pan = useMemo(
-    () =>
-      PanResponder.create({
-        onStartShouldSetPanResponder: () => true,
-        onMoveShouldSetPanResponder: () => true,
-        onPanResponderGrant: (evt) => {
-          const { locationX, locationY } = evt.nativeEvent;
-          const item = hitItem(locationX, locationY);
-          if (!item) {
-            const opening = hitOpening(locationX, locationY);
-            onSelectItem(null);
-            onSelectOpening?.(opening?.id ?? null);
-            dragRef.current = null;
-            return;
-          }
-          onSelectOpening?.(null);
-          const world = toWorld(locationX, locationY);
-          dragRef.current = { moved: false, id: item.id, offsetX: world.x - item.x, offsetY: world.y - item.y };
-          onSelectItem(item.id);
-        },
-        onPanResponderMove: (evt, gesture) => {
-          if (!dragRef.current || (!dragRef.current.moved && Math.hypot(gesture.dx, gesture.dy) < 4)) return;
-          dragRef.current.moved = true;
-          const { locationX, locationY } = evt.nativeEvent;
-          const world = toWorld(locationX, locationY);
-          onMoveItem(dragRef.current.id, world.x - dragRef.current.offsetX, world.y - dragRef.current.offsetY, false);
-        },
-        onPanResponderRelease: (evt) => {
-          if (!dragRef.current?.moved) {
-            dragRef.current = null;
-            return;
-          }
-          const { locationX, locationY } = evt.nativeEvent;
-          const world = toWorld(locationX, locationY);
-          onMoveItem(dragRef.current.id, world.x - dragRef.current.offsetX, world.y - dragRef.current.offsetY, true);
+  // Selection and collision notices can resize the canvas during a drag. Measure the
+  // full pointer displacement in the scale captured at touch-down, not each new layout.
+  const pan = useMemo(() => {
+    const update = (evt: GestureResponderEvent, release: boolean) => {
+      const drag = dragRef.current;
+      if (!drag) return;
+      const { pageX, pageY } = evt.nativeEvent;
+      const dx = pageX - drag.pageX;
+      const dy = pageY - drag.pageY;
+      if (Number.isFinite(dx) && Number.isFinite(dy) && (drag.moved || Math.hypot(dx, dy) >= 4)) {
+        drag.moved = true;
+        drag.lastX = drag.x + dx / drag.scale;
+        drag.lastY = drag.y + dy / drag.scale;
+      }
+      if (drag.moved) onMoveItem(drag.id, drag.lastX, drag.lastY, release);
+      if (release) dragRef.current = null;
+    };
+    return PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      onPanResponderGrant: (evt) => {
+        const { locationX, locationY, pageX, pageY } = evt.nativeEvent;
+        const item = hitItem(locationX, locationY);
+        if (!item) {
+          const opening = hitOpening(locationX, locationY);
+          onSelectItem(null);
+          onSelectOpening?.(opening?.id ?? null);
           dragRef.current = null;
-        },
-      }),
-    [design, planItems, originX, originY, scale, onMoveItem, onSelectItem, onSelectOpening]
-  );
+          return;
+        }
+        onSelectOpening?.(null);
+        const { id, x, y } = item;
+        dragRef.current = { id, x, y, pageX, pageY, scale, lastX: x, lastY: y, moved: false };
+        onSelectItem(id);
+      },
+      onPanResponderMove: (evt) => update(evt, false),
+      onPanResponderRelease: (evt) => update(evt, true),
+      onPanResponderTerminate: () => {
+        const drag = dragRef.current;
+        if (drag?.moved) onMoveItem(drag.id, drag.lastX, drag.lastY, true);
+        dragRef.current = null;
+      },
+    });
+  }, [design, planItems, originX, originY, scale, onMoveItem, onSelectItem, onSelectOpening]);
 
   const gridLines: React.ReactNode[] = [];
   if (design.snapEnabled) {
@@ -182,6 +189,7 @@ export function FloorPlanCanvas({
         flex: 1,
         width: '100%',
         height: '100%',
+        ...(Platform.OS === 'web' ? { userSelect: 'none' as const, touchAction: 'none' as const } : {}),
         backgroundColor: '#F8FAFC',
         borderRadius: 16,
         overflow: 'hidden',
@@ -195,7 +203,7 @@ export function FloorPlanCanvas({
       {...pan.panHandlers}
       testID="floor-plan-canvas"
     >
-      <Svg width={size.width} height={size.height}>
+      <Svg width={size.width} height={size.height} pointerEvents="none">
         {roomShapeOf(design) === 'rect' ? (
           <Rect
             x={originX}
