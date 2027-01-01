@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import { TILE_PHOTOS } from '../../data/designer-tile-photos';
+import { withdrawnTiles } from './tile-offers';
+import { parseProductLink } from './product-link';
 import {
   saleUnit,
   quantityForFinish,
@@ -73,7 +75,16 @@ describe('Room tile photographs', () => {
     }
     expect([...black].filter(checkedPhoto).length).toBeGreaterThanOrEqual(204);
     expect(hosts.size).toBe(4);
-    expect(FINISH_CATALOG.filter(tileSource).length).toBeGreaterThanOrEqual(3758);
+    // Two Castorama cards are no longer sold, but saved designs still need their previews.
+    const active = FINISH_CATALOG.filter(tileSource);
+    const savedOnly = [...withdrawnTiles].map((url) => {
+      const { store, sku } = parseProductLink(url)!;
+      const previous = getFinishProduct('tile:store:' + store + ':' + sku)!;
+      expect(tileSource(previous)).toBeDefined();
+      return previous;
+    });
+    expect(active.length).toBeGreaterThanOrEqual(3756);
+    expect(new Set([...active, ...savedOnly].map((t) => t.id)).size).toBeGreaterThanOrEqual(3758);
   });
   it('does not auto-apply a new gallery photo, a showroom or an unknown host', () => {
     const other = { ...p, image: square.image };

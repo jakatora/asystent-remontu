@@ -1,3 +1,4 @@
+import { reviewedTiles, withdrawnTiles } from './tile-offers';
 import type { ColorFamily, FinishLook, FinishProduct, FinishSurface } from './finish-catalog';
 import { stores, type Store } from './store-finishes';
 import { parseProductLink } from './product-link';
@@ -10,7 +11,7 @@ import { RETAIL_TILES } from '@/data/designer-finishes';
 
 const refreshed = new Set([...MK_TILES, ...MK_PARTIAL].map((t) => t.sourceUrl));
 export const ALL_TILES = [
-  ...RETAIL_TILES.filter((t) => !refreshed.has(t.sourceUrl)),
+  ...reviewedTiles.filter((t) => !refreshed.has(t.sourceUrl) && !withdrawnTiles.has(t.sourceUrl)),
   ...CAST_TILES,
   ...MK_TILES,
   ...LM_TILES,
@@ -197,8 +198,9 @@ function identity(url: string) {
 // observation contradicts the old pack. Keep only the original geometry.
 export function priorTileVersions() {
   const review = new Set(MK_PARTIAL.map((t) => t.sourceUrl));
-  return RETAIL_TILES.filter((t) => review.has(t.sourceUrl)).map((t) => {
+  return RETAIL_TILES.filter((t) => review.has(t.sourceUrl) || withdrawnTiles.has(t.sourceUrl)).map((t) => {
     const item = asTile({ ...t, value: null, priceM2: null });
+    if (withdrawnTiles.has(t.sourceUrl)) return { ...item, formatNote: 'Produkt wycofany ze sprzedaży. Wybierz zamiennik.' };
     return { ...item, formatNote: 'Poprzedni metraż paczki. Sprawdź dane w sklepie przed zakupem.' };
   });
 }
@@ -206,7 +208,7 @@ export function priorTileVersions() {
 // Keep hand-curated identifiers so existing rooms, price overrides and saved shopping rows still resolve.
 export function withRetailTiles(base: readonly FinishProduct[]): FinishProduct[] {
   const facts = new Map(ALL_TILES.map((row) => [identity(row.sourceUrl), row]));
-  const catalog = base.map((item) => {
+  const catalog = base.filter((item) => !withdrawnTiles.has(item.sourceUrl)).map((item) => {
     const key = identity(item.sourceUrl);
     const current = facts.get(key);
     if (!current) return item;

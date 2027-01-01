@@ -66,11 +66,11 @@ Zestawienie działów z 2027-01-01, po odjęciu powtórzeń w obrębie sklepu or
 
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
-| Castorama | 2 473 | 2 069 | 2 273 | 0 |
-| Leroy Merlin | 5 101 | 4 747 | 5 090 | 313 |
+| Castorama | 2 471 | 2 078 | 2 271 | 0 |
+| Leroy Merlin | 5 101 | 4 759 | 5 090 | 313 |
 | Merkury Market | 13 037 | 12 750 | 13 033 | 0 |
 | Bricomarché | 2 993 | 1 355 | 2 808 | 0 |
-| Łącznie | 23 604 | 20 921 | 23 204 | 313 |
+| Łącznie | 23 602 | 20 942 | 23 202 | 313 |
 
 W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 313 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
@@ -365,7 +365,7 @@ Każdy rekord dotyczy karty jednego sklepu. Różne sklepy mogą oferować ten s
 
 | Zestaw | Pozycje | Z ceną | Z adresem zdjęcia |
 | --- | ---: | ---: | ---: |
-| Wykończenia po połączeniu danych według karty | 5 235 | 5 037 | 5 218 |
+| Wykończenia po połączeniu danych według karty | 5 233 | 5 058 | 5 216 |
 | Fototapety w kompletach | 181 | 180 | 181 |
 | Płytki z częściowymi danymi o jednostce zakupu | 1 055 | 800 | 1 055 |
 | Wyposażenie z trzema wymiarami, 24 typy | 3 161 | 3 019 | 3 129 |
@@ -401,11 +401,11 @@ Wśród wykończeń jest 940 farb, 391 produktów podłogowych poza kategorią p
 
 Na karcie [Gres Stoneline Outdoor Light Grey 30/60](https://www.merkurymarket.pl/produkt/gres-stoneline-outdoor-light-grey-3060,219528.html) sklep używał zastępczej grafiki. W aplikacji taki produkt ma podgląd wzoru. Przy imporcie ceny i parametrów bez nowego zdjęcia generatory zachowują poprzedni adres dla tej samej karty.
 
-Wśród wykończeń sprawdzono przeznaczenie, wymiary i pokrycie sztuki lub paczki dla 3 754 kart płytek. Cenę mają 3 582 z nich, a odnośnik do zdjęcia 3 748. Ceny zakupu pochodzą z kart produktów. Przykładowe wyszukiwanie „czarna płytka” dla łazienki zwraca 156 gotowych wykończeń podłogi i 130 ściany. Niektóre pasują do obu powierzchni. Osobne listy obejmują 260 materiałów i 284 narzędzia z bazy aplikacji. Indeks nie stanowi gwarancji kompletności, dostępności ani najniższej ceny. Brak ceny oznacza sumę częściową. Kosztorys pojedynczego wnętrza pomija transport. Wybrane stawki uwzględnia wspólna lista zakupów.
+Wśród wykończeń sprawdzono przeznaczenie, wymiary i pokrycie sztuki lub paczki dla 3 752 kart płytek. Cenę mają 3 603 z nich, a odnośnik do zdjęcia 3 746. Ceny zakupu pochodzą z kart produktów. Przykładowe wyszukiwanie „czarna płytka” dla łazienki zwraca 156 gotowych wykończeń podłogi i 130 ściany. Niektóre pasują do obu powierzchni. Osobne listy obejmują 260 materiałów i 284 narzędzia z bazy aplikacji. Indeks nie stanowi gwarancji kompletności, dostępności ani najniższej ceny. Brak ceny oznacza sumę częściową. Kosztorys pojedynczego wnętrza pomija transport. Wybrane stawki uwzględnia wspólna lista zakupów.
 
 ### Zdjęcia płytek i wzory do przymiarki
 
-Zestaw z 2027-01-01 zawiera 3 764 warianty do obmiaru, w tym 3 754 z importów i dziesięć dodatkowych pozycji bazowych. 3 592 mają cenę opakowania lub sztuki. Przymiarka ze zdjęciem obejmuje 3 758 pozycji. Pięć zdjęć Castoramy zawiera kod inny niż kod oferty, a jedna karta Merkury Market ma grafikę zastępczą. Te pozycje zachowują schematyczny podgląd.
+Zestaw z 2027-01-01 zawiera 3 762 warianty do obmiaru, w tym 3 752 z importów i dziesięć dodatkowych pozycji bazowych. 3 613 mają cenę opakowania lub sztuki. Przymiarka ze zdjęciem obejmuje 3 756 pozycji. Pięć zdjęć Castoramy zawiera kod inny niż kod oferty, a jedna karta Merkury Market ma grafikę zastępczą. Te pozycje zachowują schematyczny podgląd.
 
 Z 156 dopasowań na podłogę i 130 na ściany dla „czarnej płytki” w łazience 82 pasują w obu miejscach. Dla 204 różnych kart ustawiono kadr startowy. W 11 przypadkach wzór pochodzi z dodatkowego zdjęcia tej samej oferty. Na innych kartach można samodzielnie włączyć powtarzanie zdjęcia po sprawdzeniu, co przedstawia.
 
@@ -626,7 +626,7 @@ Spisy [Castoramy](https://www.castorama.pl/static/sitemap_products2.xml) i [Bric
 API z 2027-01-01 zawiera 2 402 928 kart. Na bazę v10 nałożono 118 dodatkowych kart Castoramy i 1 182 brakujące adresy zdjęć (1 176 w Castoramie, 6 w Bricomarché), w tym 130 adresów z kart grzejników. Warstwa w pamięci serwera zachowuje kolejność i numery wierszy tak jak pełne scalenie. Działa tylko przy zgodnej dacie, licznikach źródeł i ostatnim numerze wiersza v10. Nie zmienia danych na wolumenie. Po pełnej wymianie pliku na v11 lub nowszy nie doda tych kart po raz drugi.
 
 1. Przy następnym imporcie użyj pełnego pliku `catalog-20270101-v11-heat.sqlite` do walidacji. Jeżeli serwer nadal ma fizyczny plik v10, generuj dla niego jedną zbiorczą różnicę względem v10.
-2. Zbuduj `pack`, `delta` i `merge` według instrukcji powyżej. Zweryfikuj, że kolejny przebieg `delta` na scalonej bazie nie wykazuje braków. Dla tej wersji sprawdzono 23 604 karty.
+2. Zbuduj `pack`, `delta` i `merge` według instrukcji powyżej. Zweryfikuj, że kolejny przebieg `delta` na scalonej bazie nie wykazuje braków. Przed wycofaniem dwóch ofert Castoramy sprawdzono 23 604 karty. Obecnie 23 602 z nich są widoczne w działach.
 3. Po sprawdzeniu zastąp pakiet w backendzie w `src/services/remont-designer-v11.json.gz`. Przy zmianie wersji bazowej dostosuj kontrolę w `remont-designer-additions.cjs`. Testy serwera porównują numery produktów, stronicowanie i adresy zdjęć. Dla tej wersji porównano też 196 stron wyników z kopią po scaleniu.
 4. Po wdrożeniu sprawdź wersję API przez wyszukiwarkę. Test `QA_ONLINE=1` z `QA_INDEX_V11=1` sprawdza m.in. kod łóżka 5903855109148, materac 5903631115776 i zdjęcie gresu 0718472888872.
 
@@ -729,6 +729,14 @@ Dane z 2027-01-01 obejmują 72 zestawy stojące i 107 wiszących. Wszystkie 179 
 Polecenie `node scripts/designer-merkury.mjs karty-umywalek 109 index.sqlite --vanities` wybiera zestawy bez luster i słupków. Zweryfikuj skład, typ, obrys i jednostkę oferty. Z 109 kart Merkury Market włączono 107. Boston 231601 zastępuje wcześniejszy model zwykłej szafki. Przekaż sprawdzone rekordy z adresami źródeł i zdjęć przez `node scripts/designer-models.mjs katalog-wykończeń zestawy.json`.
 
 W 28 kartach Leroy Merlin pola szerokości i głębokości dotyczą misy. Znacznik `basinDimensions` wymusza wprowadzenie wysokości zestawu. W [Venus 50](https://www.bricomarche.pl/szafka-z-umywalka-venus-50-cm) szerokość misy i szafki się różnią. Karta ma zdjęcie i cenę, ale wymaga ręcznego ustalenia wymiarów. Nie wliczono jej do 179 modeli.
+
+### Ceny płytek i dostępność
+
+Dnia 2027-01-01 uzupełniono 12 cen z Leroy Merlin i 9 z Castoramy. Dla każdej oferty sprawdzono kod produktu, główny wariant karty, metraż paczki i liczbę sztuk. Sklep i faktyczny sprzedawca mogą się różnić. Wspólne zakupy rozdzielają przesyłki partnerów HISATU i NEXTERIO. Cztery pozycje Castoramy mają wyłącznie sprzedaż stacjonarną. Dwie wycofane oferty zachowują wymiary i adres zdjęcia dla wcześniejszych projektów.
+
+Bez ceny pozostaje 149 płytek z importów. Dla 137 kart Bricomarché brakuje zweryfikowanej kwoty, dla siedmiu kart niejednoznaczna jest jednostka sprzedaży, a dla pięciu cena za metr nie zgadza się z metrażem i kwotą za paczkę. Nie należy przenosić ceny z sąsiedniego wariantu.
+
+Źródła i kwoty są w `artifacts/mobile/data/designer-tile-offers.ts`. Po zmianie danych uruchom `pnpm test` w aplikacji mobilnej oraz `scripts/designer-smoke.cjs` z `QA_TILE_OFFERS=1`. Sprawdź sprzedawcę, jednostkę, liczbę opakowań i koszt po ponownym otwarciu projektu.
 
 ### Kontrola wzorów płytek
 

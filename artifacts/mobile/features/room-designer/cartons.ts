@@ -1,3 +1,4 @@
+import { reviewedTiles, storeOnlyTiles } from './tile-offers';
 import {radiatorFor} from './radiators';
 import {bedSeller} from './bed-products';
 import {CEILING_PAINTS} from '@/data/designer-ceiling-paints';
@@ -51,6 +52,9 @@ const unconfirmed = new Set(LM_REVIEW_PARTIAL.filter((c) => c.referenceOnly).map
 const sellers = new Map(
   [...LM_TILES, ...LM_PARTIAL, ...LM_REVIEWED, ...LM_REVIEW_PARTIAL].map((c) => [c.sku, c.onlineSeller])
 );
+for (const c of reviewedTiles) {
+  if (c.store === 'leroymerlin' && c.onlineSeller) sellers.set(c.sku, c.onlineSeller);
+}
 for(const c of [...MURALS,...PAPER_ROLLS]) sellers.set(c.sku,c.seller);
 const unconfirmedPaintSellers=new Set<string>();
 for(const c of CEILING_PAINTS){
@@ -79,7 +83,7 @@ export function marketInfo(key?: string) {
   const ref = parseProductLink(key);
   if (ref?.store === 'merkurymarket') return market.get('store:merkurymarket:' + ref.sku);
 }
-const stationary = new Set(CAST_IN_STORE.map((url) => parseProductLink(url)!.sku));
+const stationary = new Set([...CAST_IN_STORE, ...storeOnlyTiles].map((url) => parseProductLink(url)!.sku));
 export function cartonContents(url: string | undefined, qty: number) {
   const size = marketInfo(url)?.unitsPerCarton;
   if (!size || !Number.isInteger(qty) || qty < 1) return;

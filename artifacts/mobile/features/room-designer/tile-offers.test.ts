@@ -1,0 +1,116 @@
+import { describe, expect, it } from 'vitest';
+import { RETAIL_TILES } from '@/data/designer-finishes';
+import { TILE_OFFERS, TILE_STORE_ONLY, TILE_WITHDRAWN } from '@/data/designer-tile-offers';
+import { withTileOffer } from './tile-offers';
+import { inStoreOnly, sellerFor } from './cartons';
+import {
+  getFinishProduct,
+  filterFinishCatalog,
+  FINISH_CATALOG,
+  quantityForFinish,
+  saleUnit,
+} from './finish-catalog';
+import { createRoomDesign } from './factory';
+import { createEditorState, currentDesign, reduceEditor } from './reducer';
+import { buildOrders } from './room-orders';
+import { isWithdrawn } from './local-shop';
+import { localDepartment } from './shop-browser';
+import { parseProductLink } from './product-link';
+
+const cfg = { shareTools: false, pickup: false, postcode: '30-001' };
+function order(materialId: string) {
+  const room = createRoomDesign({ roomType: 'lazienka', lengthM: 3.2, widthM: 2.2 });
+  const applied = currentDesign(
+    reduceEditor(createEditorState(room), { type: 'setFloorMaterial', materialId })
+  );
+  return buildOrders([applied], cfg).orders;
+}
+
+describe('primary tile offers and sales restrictions', () => {
+  it('matches each reviewed SKU to a single product, its selling unit, seller and pack price', () => {
+    const rows = new Map(localDepartment().map((entry) => [entry.good.url, entry.good]));
+    const tiles = new Map(FINISH_CATALOG.map((t) => [t.sourceUrl, t]));
+    expect(new Set(TILE_OFFERS.map((t) => t.sourceUrl)).size).toBe(TILE_OFFERS.length);
+    for (const t of TILE_OFFERS) {
+      expect(parseProductLink(t.sourceUrl)).toMatchObject({ store: t.store, sku: t.sku });
+      const product = tiles.get(t.sourceUrl)!;
+      expect(product).toMatchObject({
+        packageM2: t.pack,
+        piecesPerPack: t.count,
+        packagePricePLN: t.value,
+        priceKind: 'zweryfikowana',
+      });
+      expect(saleUnit(product)).toBe(t.unit);
+      expect(rows.get(t.sourceUrl)).toMatchObject({ price: t.value, unit: t.unit });
+      expect(sellerFor(t.sourceUrl)).toBe(t.onlineSeller);
+    }
+    expect(TILE_STORE_ONLY.every(inStoreOnly)).toBe(true);
+  });
+
+  it('ignores a stale observation, mismatched variant, inconsistent unit and conflicting pack total', () => {
+    const t = TILE_OFFERS.find((t) => t.sku === '92719971')!;
+    const row = RETAIL_TILES.find((r) => r.sourceUrl === t.sourceUrl)!;
+    for (const change of [
+      { sku: '92719968' },
+      { store: 'castorama' } as const,
+      { sourceUrl: t.sourceUrl + '?other' },
+      { count: 1 },
+      { pack: 1.42 },
+      { unit: 'szt.' } as const,
+      { value: 0 },
+      { priceM2: 95.99 },
+    ]) {
+      expect(withTileOffer(row, { ...t, ...change })).toBe(row);
+    }
+    for (const change of [{ fetchedAt: '2027-01-02' }, { value: 141.9 }, { onlineSeller: 'Other' }]) {
+      const fact = { ...row, ...change };
+      expect(withTileOffer(fact, t)).toBe(fact);
+    }
+    expect(getFinishProduct('tile:store:castorama:5902767924603')!.packagePricePLN).toBeUndefined();
+    expect(getFinishProduct('tile:store:leroymerlin:82667279')!.packagePricePLN).toBeUndefined();
+  });
+
+  it('uses the selected variant rather than a cheaper card from the same series', () => {
+    const p = getFinishProduct('tile:store:leroymerlin:94728177')!;
+    expect(p).toMatchObject({ pricePerM2: 59.88, packagePricePLN: 83.83 });
+    expect(
+      filterFinishCatalog({ query: 'czarna płytka', appliesTo: 'wall', roomType: 'lazienka' })
+    ).toContain(p);
+    expect(quantityForFinish(p, 2.4)).toMatchObject({ packages: 2, totalPLN: 167.66 });
+    expect(quantityForFinish(p, 2.4, 80)).toMatchObject({ packages: 2, totalPLN: 160 });
+  });
+
+  it('keeps a marketplace shipment separate and does not infer a delivery charge', () => {
+    const id = 'tile:store:leroymerlin:92719971';
+    const p = getFinishProduct(id)!;
+    expect(
+      filterFinishCatalog({ query: 'czarna płytka', appliesTo: 'floor', roomType: 'lazienka' })
+    ).toContain(p);
+    const group = order(id).find((o) => o.seller === 'HISATU')!;
+    expect(group.subtotal).toBe(83154);
+    expect(group.lines[0]).toMatchObject({ quantity: 6, unit: 'opak.' });
+    expect(group.delivery).toEqual({ reason: 'marketplace' });
+  });
+
+  it('quotes pieces as pieces and excludes pickup-only items from delivery', () => {
+    const p = getFinishProduct('tile:store:castorama:5063022515674')!;
+    expect(saleUnit(p)).toBe('szt.');
+    expect(quantityForFinish(p, 1.2)).toMatchObject({ packages: 2, totalPLN: 356 });
+    const group = order('tile:store:castorama:5063022515681').find((o) => o.store === 'castorama')!;
+    expect(group.delivery).toEqual({ reason: 'stationary' });
+  });
+
+  it('removes withdrawn cards while preserving the original geometry in saved rooms', () => {
+    for (const url of TILE_WITHDRAWN) {
+      const row = RETAIL_TILES.find((t) => t.sourceUrl === url)!;
+      const prev = getFinishProduct('tile:store:castorama:' + row.sku)!;
+      expect(isWithdrawn(url)).toBe(true);
+      expect(isWithdrawn('https://www.castorama.pl/inny-slug/' + row.sku + '_CAPL.prd')).toBe(true);
+      expect(prev.packageM2).toBe(row.pack);
+      expect(prev.packagePricePLN).toBeUndefined();
+      expect(prev.formatNote).toMatch(/wycofany/);
+      expect(FINISH_CATALOG.some((t) => t.sourceUrl === url)).toBe(false);
+      expect(localDepartment().some((t) => t.good.url === url)).toBe(false);
+    }
+  });
+});
