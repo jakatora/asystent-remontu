@@ -711,7 +711,9 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                     </View>
                     {!!wall && (
                       <Txt style={small}>
-                        {item.kind === 'shower' || item.kind === 'bathtub'
+                        {heater
+                          ? md ? 'Sprawdź położenie przyłączy i odstęp od ściany. Wybierz „Ustaw dokładnie”, aby zmienić wysokość.' : 'Po wpisaniu głębokości sprawdzimy, czy grzejnik zmieści się przy wybranej ścianie.'
+                          : item.kind === 'shower' || item.kind === 'bathtub'
                           ? 'Uwzględniamy położenie drzwi, okien i innych elementów. Sprawdź dostęp do przyłączy.'
                           : 'Szukamy miejsca z dostępem do frontów. Uwzględniamy wysokość okien i innych szafek.'}
                       </Txt>

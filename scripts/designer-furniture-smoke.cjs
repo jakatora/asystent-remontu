@@ -74,7 +74,9 @@ module.exports = async function furniture(page, shot) {
     assert.equal(await field(1).inputValue(), '');
     // The verified technical sheet supplies 850 mm in height, but no wall projection.
     assert.equal(await field(2).inputValue(), '85');
-    assert.match(await page.getByTestId('heat-dimensions').innerText(), /400 W/);
+    assert.match(await page.getByTestId('heat-dimensions').innerText(), /Elektryczny · 400 W/);
+    assert.doesNotMatch(await page.getByTestId('heat-dimensions').innerText(), /400 W · elektryczne/i);
+    assert.match(await body(), /Po wpisaniu głębokości sprawdzimy/);
     await shot('partial');
     await tap('Zamknij');
     await input.fill('https://www.bricomarche.pl/wanna-prostokatna-lorena-150-x-70-cm');

@@ -76,7 +76,7 @@ export function heatDescription(h: HeatSpec) {
   return [
     h.electric ? 'Elektryczny' : '',
     h.t50W ? h.t50W + ' W (ΔT50)' : h.watts ? h.watts + ' W' : '',
-    h.connection,
+    h.electric && /^elektryczn[ey]$/i.test(h.connection ?? '') ? '' : h.connection,
     h.pitchMm ? 'Rozstaw ' + String(h.pitchMm).replace('.', ',') + ' mm' : '',
   ]
     .filter(Boolean)
