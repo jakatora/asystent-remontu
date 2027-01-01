@@ -1,5 +1,6 @@
 import {reviewedPackageFamily,V33_CABINET_FAMILY} from '../../../lib/pricing-service/src/reviewed-package-families';
 import { Router, type Request, type Response } from 'express';
+import { searchProducts } from './lib/designer.cjs';
 import { existsSync, readFileSync, writeFileSync, mkdirSync, renameSync } from 'node:fs';
 import { dirname } from 'node:path';
 import type { Database, Product } from '@workspace/db/repositories';
@@ -333,6 +334,7 @@ export function createRemontService(options: SharedPricingOptions = {}) {
   }
 
   const router = Router();
+  router.get('/designer/products', searchProducts);
   router.get('/health', (_req, res) => { res.json(status()); });
   router.get('/pricing/health', (_req, res) => { res.set('Cache-Control', 'no-store'); res.json(status()); });
   router.get('/pricing/readiness', (_req, res) => {

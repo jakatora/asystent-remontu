@@ -1,3 +1,5 @@
+import { shoppingCommands } from '@/features/room-designer/sync-shopping';
+import type { RoomDesign } from '@/types/room-designer';
 import { getDb } from '../client';
 import type { ShoppingItemRow } from '@/types/db';
 import type { ShoppingItem, ShoppingItemType, ShoppingTier } from '@/types/domain';
@@ -123,6 +125,11 @@ export const shoppingRepo = {
         [id]
       );
     }
+  },
+
+  async syncDesign(design:RoomDesign):Promise<void> {
+    const db=await getDb();
+    await db.runBatchAsync(shoppingCommands(design,()=>generateId('shop'),nowISO()));
   },
 
   async updatePrice(id: string, price: number): Promise<void> {

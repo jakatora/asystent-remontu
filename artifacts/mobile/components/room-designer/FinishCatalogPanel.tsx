@@ -1,0 +1,569 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Linking, TextInput, TouchableOpacity, View } from 'react-native';
+import { Txt } from '@/components/ui/Txt';
+import { Colors } from '@/constants/colors';
+import { Action, GoodsCard, Picture, ShopSearch } from './ShopSearch';
+import { stores, storeLabel, storeFor, type Store } from '@/features/room-designer/store-finishes';
+import { looksLikeLink, parseProductLink } from '@/features/room-designer/product-link';
+import { knownTile, toGood } from '@/features/room-designer/products';
+import { matchesTerms, productTerms, searchTerms } from '@/features/room-designer/search';
+import { MATERIAL_PRICES } from '@/data/prices/materials';
+import { getProductPhoto } from '@/data/products/photos';
+import { ALL_JOBS } from '@/features/content/registry';
+import { collectBasketTools } from '@/features/pricing/basketTools';
+import { finishAreas } from '@/features/room-designer/surface-measure';
+import {
+  FINISH_CATALOG,
+  filterFinishCatalog,
+  resolveFloorMaterial,
+  resolveWallMaterial,
+  interleaveByColor,
+  quantityForFinish,
+  type ColorFamily,
+  type FinishCategory,
+  type FinishProduct,
+  type FinishSurface,
+} from '@/features/room-designer/finish-catalog';
+import { layoutTiles } from '@/features/room-designer/tile-layout';
+import { formatPlDate, formatPln, formatPlNumber } from '@/features/room-designer/room-cost';
+import type { RoomDesign, RoomGood, RoomTile, WallId } from '@/types/room-designer';
+
+const CATEGORIES: Array<{ id: FinishCategory | 'wszystkie'; label: string; targets: Array<'floor' | 'wall'> }> = [
+  { id: 'wszystkie', label: 'Wszystkie', targets: ['floor', 'wall'] },
+  { id: 'plytki-podlogowe', label: 'Płytki podłogowe', targets: ['floor', 'wall'] },
+  { id: 'plytki-scienne', label: 'Płytki ścienne', targets: ['wall'] },
+  { id: 'podlogi', label: 'Podłogi', targets: ['floor'] },
+  { id: 'farby', label: 'Farby', targets: ['wall'] },
+  { id: 'panele-scienne', label: 'Panele ścienne', targets: ['wall'] },
+];
+
+const COLORS: Array<{ id: ColorFamily | 'wszystkie'; label: string }> = [
+  { id: 'wszystkie', label: 'Każdy kolor' },
+  { id: 'jasny', label: 'Jasny' },
+  { id: 'bez', label: 'Beż' },
+  { id: 'szary', label: 'Szary' },
+  { id: 'ciemny', label: 'Ciemny' },
+  { id: 'kolor', label: 'Kolorowy' },
+];
+
+const SURFACES: Array<{ id: FinishSurface | 'wszystkie'; label: string }> = [
+  { id: 'wszystkie', label: 'Każda powierzchnia' },
+  { id: 'mat', label: 'Mat' },
+  { id: 'polysk', label: 'Połysk' },
+  { id: 'struktura', label: 'Struktura' },
+];
+
+export function FinishCatalogPanel({
+  design,
+  target,
+  accentWall,
+  compact,
+  onPick,
+  extras,
+  onGood,
+  onTile,
+}: {
+  design: RoomDesign;
+  target: 'floor' | 'wall';
+  accentWall: WallId | 'all';
+  compact?: boolean;
+  onPick: (product: FinishProduct) => void;
+  extras: boolean;
+  onGood: (good: RoomGood) => void;
+  onTile: (tile: RoomTile) => void;
+}) {
+  const [store, setStore] = useState<Store>();
+  const [tools, setTools] = useState(false);
+  const local = useMemo<RoomGood[]>(
+    () =>
+      !extras
+        ? []
+        : tools
+          ? collectBasketTools(ALL_JOBS.map((j) => ({ jobId: j.id, name: j.id }))).map((tool) => ({
+              id: 'tool:' + tool.key,
+              name: tool.name,
+              image: tool.product?.imageUrl,
+              quantity: 1,
+              unit: 'szt.',
+              kind: 'tool',
+            }))
+          : MATERIAL_PRICES.map((m) => ({
+              id: 'mat:' + m.id,
+              name: m.productLabel,
+              kind: 'material',
+              quantity: 1,
+              unit: 'opak.',
+              url: m.sourceUrl,
+              price: m.pricePerPackage,
+              store: m.storeName + ' · ' + formatPlDate(m.lastUpdated),
+              image: getProductPhoto(m),
+            })),
+    [extras, tools]
+  );
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState<FinishCategory | 'wszystkie'>('wszystkie');
+  const [colorFamily, setColorFamily] = useState<ColorFamily | 'wszystkie'>('wszystkie');
+  const [surface, setSurface] = useState<FinishSurface | 'wszystkie'>('wszystkie');
+  const [format, setFormat] = useState('wszystkie');
+  const [maxPrice, setMaxPrice] = useState<number | undefined>(undefined);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const selected = extras
+    ? undefined
+    : target === 'floor'
+      ? resolveFloorMaterial(design)
+      : accentWall === 'all' && Object.keys(design.wallOverrides ?? {}).length
+        ? undefined
+        : resolveWallMaterial(design, accentWall === 'all' ? undefined : accentWall);
+  useEffect(() => {
+    setExpanded(false);
+  }, [query, target, store, tools, category, colorFamily, format, surface, maxPrice]);
+  useEffect(() => {
+    setCategory('wszystkie');
+    setFormat('wszystkie');
+    setFiltersOpen(false);
+    setTools(false);
+  }, [target, extras]);
+  const linkMode = looksLikeLink(query);
+  const link = useMemo(() => linkMode ? parseProductLink(query) : undefined, [query, linkMode]);
+  const known = useMemo(() => link && knownTile(link), [link]);
+  const direct = link && FINISH_CATALOG.find(product => {
+    const source = product.sourceUrl && parseProductLink(product.sourceUrl);
+    return source && source.sku === link.sku && source.store === link.store;
+  });
+  const ready = direct && !extras && (direct.appliesTo === 'both' || direct.appliesTo === target);
+  const words = searchTerms(linkMode ? '' : query);
+  const goods = local.filter(
+    (g) => (!store || storeFor(g.url) === store) && matchesTerms(productTerms(g.name + ' ' + (g.store ?? '')), words)
+  );
+
+  const formats = useMemo(
+    () => [
+      'wszystkie',
+      ...Array.from(new Set(filterFinishCatalog({ appliesTo: target }).map((item) => item.formatLabel))),
+    ],
+    [target]
+  );
+  const items = ready ? [direct] : interleaveByColor(
+    filterFinishCatalog({
+      query,
+      store,
+      category,
+      colorFamily,
+      surface,
+      format,
+      maxPricePerM2: maxPrice,
+      appliesTo: target,
+    })
+  );
+  const previewCount = compact ? 4 : 6;
+  const visibleItems = expanded ? items : items.slice(0, previewCount);
+  const measured = selected && finishAreas(design).find((g) => g.product?.id === selected.id);
+  const qty =
+    measured && selected
+      ? quantityForFinish(selected, measured.floor + measured.wall, design.priceOverrides?.[selected.id])
+      : null;
+  const activeFilters =
+    (category !== 'wszystkie' ? 1 : 0) +
+    (colorFamily !== 'wszystkie' ? 1 : 0) +
+    (surface !== 'wszystkie' ? 1 : 0) +
+    (format !== 'wszystkie' ? 1 : 0) +
+    (maxPrice != null ? 1 : 0);
+  const showFilters = filtersOpen;
+  const clearFilters = () => {
+    setQuery('');
+    setStore(undefined);
+    setCategory('wszystkie');
+    setColorFamily('wszystkie');
+    setSurface('wszystkie');
+    setFormat('wszystkie');
+    setMaxPrice(undefined);
+  };
+
+  return (
+    <View style={{ gap: 8 }}>
+      {extras && (
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <Chip label="Materiały" active={!tools} onPress={() => setTools(false)} />
+          <Chip
+            label="Narzędzia"
+            active={tools}
+            onPress={() => {
+              setTools(true);
+              setStore(undefined);
+            }}
+          />
+        </View>
+      )}
+      {selected && qty && (
+        <View style={{ padding: 10, gap: 3, backgroundColor: Colors.primaryBg, borderRadius: 10 }}>
+          <Txt w="semibold" style={{ color: Colors.primaryDark, fontSize: 13 }}>
+            {selected.namePl}
+          </Txt>
+          <Txt style={{ color: Colors.text, fontSize: 13 }}>
+            W całym pokoju · {formatPlNumber(qty.areaM2)} m² · {qty.packages} {selected.canLiters ? 'pusz.' : 'opak.'} ·{' '}
+            {qty.totalPLN == null ? 'Brak ceny' : formatPln(qty.totalPLN)}
+          </Txt>
+          <Txt style={{ fontSize: 12, color: Colors.textSecondary }}>
+            Zapas {Math.round(selected.wasteRatio * 100)}% · {storeLabel(selected.sourceUrl) ?? 'Własny wybór'}
+            {selected.fetchedAt && qty.totalPLN != null ? ' · ' + formatPlDate(selected.fetchedAt) : ''}
+          </Txt>
+        </View>
+      )}
+      <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+        <TextInput
+          value={query}
+          onChangeText={setQuery}
+          testID="find-product"
+          maxLength={1200}
+          autoCapitalize="none"
+          autoCorrect={false}
+          accessibilityLabel="Wyszukaj produkt"
+          placeholder={extras ? (tools ? 'Pędzel lub link' : 'Fuga lub link') : 'Czarna płytka lub link'}
+          placeholderTextColor={Colors.textMuted}
+          style={{
+            minWidth: 0,
+            minHeight: 44,
+            flex: 1,
+            borderWidth: 1,
+            borderColor: Colors.border,
+            borderRadius: 10,
+            paddingHorizontal: 10,
+            paddingVertical: 8,
+            color: Colors.text,
+            backgroundColor: Colors.surface,
+          }}
+        />
+        {!!query && <Action label="×" press={() => setQuery('')} />}
+        {!extras && !linkMode && (
+          <TouchableOpacity
+            onPress={() => setFiltersOpen((value) => !value)}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 6,
+              borderWidth: 1,
+              borderColor: filtersOpen || activeFilters > 0 ? Colors.primary : Colors.border,
+              borderRadius: 10,
+              paddingHorizontal: 10,
+              paddingVertical: 8,
+              backgroundColor: Colors.surface,
+            }}
+          >
+            <Txt w="semibold" style={{ fontSize: 12, color: Colors.text }}>
+              Filtry
+            </Txt>
+            {activeFilters > 0 && (
+              <View
+                style={{
+                  minWidth: 18,
+                  height: 18,
+                  borderRadius: 9,
+                  backgroundColor: Colors.primary,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  paddingHorizontal: 4,
+                }}
+              >
+                <Txt w="semibold" style={{ fontSize: 10, color: '#fff' }}>
+                  {activeFilters}
+                </Txt>
+              </View>
+            )}
+          </TouchableOpacity>
+        )}
+      </View>
+      {!linkMode && (!extras || !tools) && (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+          <Chip label="Wszystkie" active={!store} onPress={() => setStore(undefined)} />
+          {(Object.keys(stores) as Store[]).map((k) => (
+            <Chip
+              key={k}
+              label={stores[k]}
+              active={k === store}
+              onPress={() => setStore(store === k ? undefined : k)}
+            />
+          ))}
+        </View>
+      )}
+      {!linkMode && showFilters && !extras && (
+        <View style={{ gap: 8 }}>
+          <FilterGroup label="Rodzaj">
+            {CATEGORIES.filter((entry) => entry.targets.includes(target)).map((entry) => (
+              <Chip
+                key={entry.id}
+                label={entry.label}
+                active={category === entry.id}
+                onPress={() => setCategory(entry.id)}
+              />
+            ))}
+          </FilterGroup>
+          <FilterGroup label="Kolor">
+            {COLORS.map((entry) => (
+              <Chip
+                key={entry.id}
+                label={entry.label}
+                active={colorFamily === entry.id}
+                onPress={() => setColorFamily(entry.id)}
+              />
+            ))}
+          </FilterGroup>
+          <FilterGroup label="Powierzchnia">
+            {SURFACES.map((entry) => (
+              <Chip
+                key={entry.id}
+                label={entry.label}
+                active={surface === entry.id}
+                onPress={() => setSurface(entry.id)}
+              />
+            ))}
+          </FilterGroup>
+          <FilterGroup label="Format">
+            {formats.map((entry) => (
+              <Chip
+                key={entry}
+                label={entry === 'wszystkie' ? 'Każdy format' : entry}
+                active={format === entry}
+                onPress={() => setFormat(entry)}
+              />
+            ))}
+          </FilterGroup>
+          <FilterGroup label="Cena">
+            <Chip label="Dowolna cena" active={maxPrice == null} onPress={() => setMaxPrice(undefined)} />
+            <Chip label="Do 60 zł/m²" active={maxPrice === 60} onPress={() => setMaxPrice(60)} />
+            <Chip label="Do 90 zł/m²" active={maxPrice === 90} onPress={() => setMaxPrice(90)} />
+          </FilterGroup>
+        </View>
+      )}
+      {linkMode && !ready ? (
+        !link ? (
+          <Txt style={{ color: Colors.textSecondary, fontSize: 13 }}>
+            Wklej bezpośredni link do produktu z Castoramy, Leroy Merlin, Merkury Market lub Bricomarché.
+          </Txt>
+        ) : (
+          <>
+            <Txt style={{ color: Colors.textSecondary, fontSize: 13 }}>
+              {direct && !extras
+                ? 'Ten produkt ma inne przeznaczenie. Możesz go dodać do zakupów.'
+                : known || direct
+                  ? 'Produkt znaleziony w katalogu. Sprawdź parametry na opakowaniu.'
+                  : 'Nazwa pochodzi z linku. Sprawdź produkt i jego przeznaczenie w sklepie.'}
+            </Txt>
+            <GoodsCard
+              key={link.url + target + tools}
+              good={{
+                ...toGood(known ?? link),
+                ...(direct ? { name: direct.namePl, image: direct.image, url: direct.sourceUrl } : {}),
+                kind: extras && tools ? 'tool' : 'material',
+              }}
+              design={design}
+              onGood={onGood}
+              target={target}
+              onTile={extras || direct ? undefined : onTile}
+            />
+          </>
+        )
+      ) : extras ? (
+        <>
+          <Txt style={{ fontSize: 13, color: Colors.textSecondary }}>W aplikacji · {goods.length}</Txt>
+          {goods.slice(0, expanded ? goods.length : 6).map((good) => (
+            <GoodsCard key={good.id} good={good} design={design} onGood={onGood} target={target} />
+          ))}
+          {goods.length > 6 && (
+            <Action
+              label={expanded ? 'Zwiń listę' : 'Pokaż wszystkie (' + goods.length + ')'}
+              press={() => setExpanded(!expanded)}
+            />
+          )}
+        </>
+      ) : (
+        <>
+          <Txt style={{ fontSize: 13, color: Colors.textSecondary }}>
+            {items.length
+              ? 'Gotowe do użycia · ' + items.length
+              : 'Brak gotowych materiałów. Zmień filtr lub wyszukaj produkt.'}
+          </Txt>
+          {visibleItems.map((item) => {
+            const active = selected?.id === item.id;
+            const pack = design.priceOverrides?.[item.id] ?? item.packagePricePLN;
+            return (
+              <View
+                key={item.id}
+                style={{
+                  padding: 10,
+                  borderWidth: 1,
+                  borderRadius: 14,
+                  borderColor: active ? Colors.primary : Colors.border,
+                  backgroundColor: active ? Colors.primaryBg : Colors.surface,
+                  gap: 6,
+                }}
+              >
+                <TouchableOpacity
+                  testID={'finish-' + item.id}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                  onPress={() => onPick(item)}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}
+                >
+                  <Picture
+                    uri={item.image}
+                    fallback={
+                      <View style={{ width: 68 }}>
+                        <PatternThumb product={item} />
+                        <Txt style={{ color: Colors.textMuted, fontSize: 11 }}>Podgląd</Txt>
+                      </View>
+                    }
+                  />
+                  <View style={{ flex: 1, gap: 3 }}>
+                    <Txt w="semibold" style={{ fontSize: 14, color: Colors.text }}>
+                      {item.namePl}
+                    </Txt>
+                    <Txt style={{ fontSize: 12, color: Colors.textSecondary }}>
+                      {storeLabel(item.sourceUrl) ?? 'Wzór'} ·{' '}
+                      {item.canLiters
+                        ? item.canLiters + ' l'
+                        : item.packageM2.toString().replace('.', ',') + ' m² / opak.'}{' '}
+                      · {surfaceLabel(item.surface)}
+                    </Txt>
+                    <Txt style={{ fontSize: 13, color: Colors.text }}>
+                      {pack == null ? 'Brak ceny' : formatPln(pack) + (item.canLiters ? ' / pusz.' : ' / opak.')}
+                    </Txt>
+                    <Txt w="semibold" style={{ color: Colors.primary, fontSize: 13 }}>
+                      {active ? '✓ Wybrano' : target === 'floor' ? 'Użyj na podłodze' : 'Użyj na ścianie'}
+                    </Txt>
+                  </View>
+                </TouchableOpacity>
+                {active && (
+                  <View style={{ gap: 4 }}>
+                    <Txt style={{ fontSize: 12, color: Colors.textSecondary }}>
+                      {item.formatLabel} · {lookLabel(item.look)} · {item.notesPl}
+                    </Txt>
+                    {!!item.sourceUrl && (
+                      <Action label="Sprawdź w sklepie ↗" press={() => void Linking.openURL(item.sourceUrl)} />
+                    )}
+                  </View>
+                )}
+              </View>
+            );
+          })}
+          {items.length > previewCount && (
+            <Action
+              label={expanded ? 'Zwiń listę' : 'Pokaż wszystkie (' + items.length + ')'}
+              press={() => setExpanded(!expanded)}
+            />
+          )}
+        </>
+      )}
+      {!linkMode && (activeFilters > 0 || store || query.length > 0) && (
+        <TouchableOpacity onPress={clearFilters} style={{ paddingVertical: 8 }}>
+          <Txt w="semibold" style={{ color: Colors.primary, fontSize: 13 }}>
+            Wyczyść filtry
+          </Txt>
+        </TouchableOpacity>
+      )}
+      {!linkMode && (extras || activeFilters === 0) && (
+        <ShopSearch
+          key={query + store + target + extras + tools}
+          design={design}
+          target={target}
+          onGood={onGood}
+          onTile={extras ? undefined : onTile}
+          query={query.trim()}
+          store={store}
+        />
+      )}
+    </View>
+  );
+}
+
+function FilterGroup({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <View style={{ gap: 4 }}>
+      <Txt w="semibold" style={{ fontSize: 11, color: Colors.textSecondary }}>
+        {label}
+      </Txt>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{children}</View>
+    </View>
+  );
+}
+
+function PatternThumb({ product }: { product: FinishProduct }) {
+  const [box, setBox] = useState({ w: 120, h: 56 });
+  const hasTiles = product.tileWM > 0 && product.tileHM > 0;
+  const long = Math.max(product.tileWM, product.tileHM);
+  const short = Math.min(product.tileWM, product.tileHM);
+  const plank = hasTiles && long / short >= 1.8;
+  const tileW = plank ? long : product.tileWM;
+  const tileH = plank ? short : product.tileHM;
+  const grout = 1.5;
+  const rowsTarget = plank ? 4 : product.tileWM === product.tileHM ? 3 : 3;
+  const scale = hasTiles ? (box.h - grout) / Math.max(rowsTarget * tileH, 0.01) : 1;
+  const tiles = hasTiles ? layoutTiles(box.w / scale, box.h / scale, tileW, tileH, plank ? '1/3' : 'brak') : [];
+  return (
+    <View
+      onLayout={(event) => {
+        const next = { w: event.nativeEvent.layout.width, h: event.nativeEvent.layout.height };
+        if (next.w > 0 && next.h > 0 && (Math.abs(next.w - box.w) > 0.5 || Math.abs(next.h - box.h) > 0.5))
+          setBox(next);
+      }}
+      style={{
+        height: 56,
+        borderRadius: 8,
+        backgroundColor: hasTiles ? '#CBD5E1' : product.color,
+        marginBottom: 6,
+        borderWidth: 1,
+        borderColor: Colors.border,
+        overflow: 'hidden',
+      }}
+    >
+      {tiles.map((tile, index) => (
+        <View
+          key={`${tile.x}-${tile.y}-${index}`}
+          style={{
+            position: 'absolute',
+            left: tile.x * scale + grout / 2,
+            top: tile.y * scale + grout / 2,
+            width: Math.max(1, tile.w * scale - grout),
+            height: Math.max(1, tile.h * scale - grout),
+            backgroundColor: product.color,
+            opacity: index % 2 === 0 ? 1 : 0.9,
+          }}
+        />
+      ))}
+    </View>
+  );
+}
+
+function lookLabel(look: FinishProduct['look']): string {
+  if (look === 'marmur') return 'efekt marmuru';
+  if (look === 'beton') return 'efekt betonu';
+  if (look === 'kamien') return 'efekt kamienia';
+  if (look === 'drewno') return 'efekt drewna';
+  if (look === 'cegielka') return 'cegiełka';
+  if (look === 'mozaika') return 'mozaika';
+  return 'gładka';
+}
+
+function surfaceLabel(surface: FinishProduct['surface']): string {
+  if (surface === 'polysk') return 'połysk';
+  if (surface === 'struktura') return 'struktura';
+  return 'mat';
+}
+
+function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      style={{
+        paddingHorizontal: 12,
+        paddingVertical: 9,
+        borderRadius: 999,
+        backgroundColor: active ? Colors.primary : Colors.surface,
+        borderWidth: 1,
+        borderColor: active ? Colors.primary : Colors.border,
+      }}
+    >
+      <Txt style={{ fontSize: 13, color: active ? '#fff' : Colors.text }}>{label}</Txt>
+    </TouchableOpacity>
+  );
+}

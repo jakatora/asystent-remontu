@@ -11,7 +11,7 @@ async function fixture(t:TestContext){
   const raw={execAsync:async(sql:string)=>sqlite.exec(sql),runAsync:async(...args:any[])=>{const row=sqlite.prepare(args[0]).run(...params(args));return{changes:Number(row.changes),lastInsertRowId:Number(row.lastInsertRowid)};},getAllAsync:async(...args:any[])=>sqlite.prepare(args[0]).all(...params(args)).map(row=>({...row})),getFirstAsync:async(...args:any[])=>{const row=sqlite.prepare(args[0]).get(...params(args));return row?{...row}:null;}};
   await runMigrations(raw as any);
   const tables=(await raw.getAllAsync("SELECT name FROM sqlite_master WHERE type='table' AND name!='schema_versions' AND name NOT LIKE 'sqlite_%' ORDER BY CASE name WHEN 'projects' THEN 0 ELSE 1 END,name")).map(row=>String(row.name));
-  // Populate every table created by the actual fourteen app migrations. A new
+  // Populate every table created by the actual fifteen app migrations. A new
   // table must be cleared too; this is not a mirror of a hand-written list.
   for(const table of tables){
     const columns=await raw.getAllAsync(`PRAGMA table_info("${table}")`);
@@ -24,8 +24,8 @@ async function fixture(t:TestContext){
   return{sqlite,raw,db,tables,values,storage,snapshot};
 }
 
-test('confirmed reset clears every real data table from all14 migrations and preferences, preserving migration metadata and schema',async t=>{
-  const f=await fixture(t),versions=f.sqlite.prepare('SELECT * FROM schema_versions ORDER BY version').all();assert.equal(versions.length,14);assert.ok(f.tables.length>40);
+test('confirmed reset clears every real data table from all 15 migrations and preferences, preserving migration metadata and schema',async t=>{
+  const f=await fixture(t),versions=f.sqlite.prepare('SELECT * FROM schema_versions ORDER BY version').all();assert.equal(versions.length,15);assert.ok(f.tables.includes('room_designs'));assert.ok(f.tables.length>40);
   const result=await resetLocalData(f.db,f.storage);assert.equal(result.clearedTables,f.tables.length);assert.ok(f.snapshot().every(table=>table.rows.length===0));assert.equal(f.values.size,0);assert.deepEqual(f.sqlite.prepare('SELECT * FROM schema_versions ORDER BY version').all(),versions);
   await runMigrations(f.raw as any);assert.deepEqual(f.sqlite.prepare('SELECT * FROM schema_versions ORDER BY version').all(),versions);
 });

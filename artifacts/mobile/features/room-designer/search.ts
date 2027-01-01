@@ -1,0 +1,144 @@
+// Keep the same tokens in the bundled catalogue and the server-side product index.
+const forms: Record<string, string> = {
+  plytka: 'plytka',
+  plytki: 'plytka',
+  plytek: 'plytka',
+  plytke: 'plytka',
+  kafel: 'plytka',
+  kafelki: 'plytka',
+  kafelka: 'plytka',
+  kafelkami: 'plytka',
+  kafle: 'plytka',
+  kafelkow: 'plytka',
+  tiles: 'plytka',
+  black: 'czarn',
+  nero: 'czarn',
+  czern: 'czarn',
+  biel: 'bial',
+  white: 'bial',
+  bianco: 'bial',
+  gris: 'szar',
+  grey: 'szar',
+  gray: 'szar',
+  grafit: 'grafit',
+  anthracite: 'antracyt',
+  antracytowy: 'antracyt',
+  marble: 'marmur',
+  beige: 'bez',
+  wood: 'drewno',
+  oak: 'dab',
+  glossy: 'polysk',
+  poler: 'polysk',
+  matowy: 'mat',
+  matowa: 'mat',
+  matowe: 'mat',
+  matt: 'mat',
+  matte: 'mat',
+  polerowany: 'polysk',
+  polerowana: 'polysk',
+  blyszczacy: 'polysk',
+  blyszczaca: 'polysk',
+  sciana: 'scien',
+  sciany: 'scien',
+  scienne: 'scien',
+  scienna: 'scien',
+  scienny: 'scien',
+  podloga: 'podlog',
+  podloge: 'podlog',
+  podlogowa: 'podlog',
+  podlogowe: 'podlog',
+  podlogowy: 'podlog',
+  pedzle: 'pedzel',
+  pedzli: 'pedzel',
+  pedzelek: 'pedzel',
+  walki: 'walek',
+  farby: 'farba',
+  panele: 'panel',
+  brico: 'bricomarche',
+  mercury: 'merkury',
+};
+export function searchTerms(value: string) {
+  const clean = value
+    .toLowerCase()
+    .replace(/ł/g, 'l')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/(\d)\s*[×x]\s*(?=\d)/g, '$1x')
+    .replace(/(\d),(?=\d)/g, '$1.');
+  const words = clean.match(/\d+(?:\.\d+)?x\d+(?:\.\d+)?|[a-z0-9]+(?:\.[0-9]+)?/g) ?? [];
+  return [
+    ...new Set(
+      words
+        .filter((t) => !['do', 'w', 'na', 'z', 'i', 'cm'].includes(t))
+        .map((word) =>
+          Object.prototype.hasOwnProperty.call(forms, word)
+            ? forms[word]
+            : word
+                .replace(
+                  /^(czarn|bial|szar|zielon|niebiesk|czerwon|brazow|bezow|granatow)(?:a|e|i|y|ej|ych|ego|ym|u|ie)$/,
+                  '$1'
+                )
+                .replace(/^bezow$/, 'bez')
+        )
+    ),
+  ];
+}
+
+export function productTerms(value: string) {
+  const terms = searchTerms(value.replace(/(\d{1,3})\s*\/\s*(?=\d{1,3}(?:[.,]\d+)?(?:\s|$))/g, '$1x'));
+  if (terms.some((t) => ['gres', 'glazura', 'terakota', 'mozaika'].includes(t))) terms.push('plytka');
+  return terms;
+}
+
+// Avoid offering heating mats, tile-cutters and rugs as tile finishes.
+export function isTileTitle(value: string) {
+  const words = productTerms(value);
+  if (!words.includes('plytka')) return false;
+  const names = ['gres', 'glazura', 'terakota', 'mozaika', 'plytka'];
+  const position = words.findIndex((t) => names.includes(t));
+  if (position > 3 || position < 0) return false;
+  return !words.some((t) =>
+    [
+      'klej',
+      'odplyw',
+      'fuga',
+      'zestaw',
+      'przecinarka',
+      'wiertlo',
+      'otwornica',
+      'tarcza',
+      'marker',
+      'mata',
+      'chodnik',
+      'naklejki',
+      'dywan',
+      'klipsy',
+      'listwa',
+      'profil',
+      'pila',
+      'krzyzyki',
+      'czyszczenia',
+      'mycia',
+      'srodek',
+      'impregnat',
+      'wspornik',
+      'system',
+      'klin',
+      'kliny',
+      'szablon',
+      'noz',
+      'gabka',
+      'usuwania',
+      'zmywacz',
+      'przyssawka',
+      'uchwyt',
+      'ramka',
+      'szlifierka',
+      'narzedzie',
+      'wklad',
+    ].includes(t)
+  );
+}
+export function matchesTerms(terms: readonly string[], query: readonly string[]) {
+  return query.every((q) => terms.some((word) => word === q || (q.length >= 3 && !/\d/.test(q) && word.startsWith(q))));
+}

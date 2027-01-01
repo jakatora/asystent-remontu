@@ -1,0 +1,261 @@
+// ─── Interaktywny Konfigurator 3D — typy domeny ───────────────────────────────
+
+export type DesignerRoomType =
+  | 'salon'
+  | 'sypialnia'
+  | 'lazienka'
+  | 'kuchnia'
+  | 'przedpokoj'
+  | 'biuro'
+  | 'pokoj'
+  | 'inne';
+
+export type WallId = 'north' | 'south' | 'east' | 'west';
+
+export type OpeningKind = 'door' | 'window';
+
+export type FurnitureKind =
+  | 'sofa'
+  | 'armchair'
+  | 'coffee-table'
+  | 'tv-stand'
+  | 'shelf'
+  | 'bed'
+  | 'nightstand'
+  | 'wardrobe'
+  | 'dresser'
+  | 'kitchen-counter'
+  | 'fridge'
+  | 'stove'
+  | 'sink'
+  | 'dining-table'
+  | 'chair'
+  | 'bathtub'
+  | 'shower'
+  | 'toilet'
+  | 'washbasin'
+  | 'washer'
+  | 'desk'
+  | 'office-chair'
+  | 'floor-lamp'
+  | 'ceiling-lamp'
+  | 'plant'
+  | 'radiator'
+  | 'partition'
+  | 'rug'
+  | 'wall-tv'
+  | 'mirror'
+  | 'towel-radiator'
+  | 'wall-cabinet'
+  | 'range-hood'
+  | 'outlet'
+  | 'light-switch'
+  | 'ceiling-light-point'
+  | 'wall-light-point';
+
+export type FloorFinish = 'oak-panels' | 'tiles' | 'concrete' | 'carpet' | 'parquet';
+export type TileDirection = 'wzdluz' | 'wpoprzek';
+export type TileOffset = 'brak' | '1/2' | '1/3';
+export type WaterproofingScope = 'wet' | 'room';
+export type WallFinish = 'paint' | 'wallpaper' | 'panels' | 'tiles' | 'slats' | 'brick' | 'architectural-concrete';
+export type LightingMood = 'day' | 'evening' | 'studio';
+
+export interface WallSurface {
+  readonly color: string;
+  readonly finish: WallFinish;
+}
+export type StylePresetId = 'scandinavian' | 'modern' | 'classic' | 'industrial' | 'cozy';
+export type ViewMode = 'plan' | '3d' | 'split';
+export type CameraPresetId = 'isometric' | 'top' | 'corner' | 'interior';
+/** Degrees, snapped to 15° steps in the editor. */
+export type ItemRotation = number;
+
+export interface RoomOpening {
+  readonly id: string;
+  readonly kind: OpeningKind;
+  readonly wall: WallId;
+  /** Distance from the wall start (west for N/S, south for E/W), metres. */
+  readonly offsetM: number;
+  readonly widthM: number;
+  readonly heightM: number;
+  /** Height of the bottom edge above the floor. Doors use 0. */
+  readonly sillM: number;
+}
+
+export type KitchenCounterVariant = 'cook' | 'prep';
+export type RoomShapeKind = 'rect' | 'l' | 'niche';
+
+export interface ItemMaterials {
+  readonly body?: string;
+  readonly accent?: string;
+  readonly top?: string;
+}
+
+export interface RoomCutout {
+  readonly corner: 'ne' | 'nw' | 'se' | 'sw';
+  readonly lengthM: number;
+  readonly widthM: number;
+}
+
+export interface RoomNiche {
+  readonly wall: WallId;
+  readonly offsetM: number;
+  readonly widthM: number;
+  readonly depthM: number;
+}
+
+export interface PlacedItem {
+  readonly id: string;
+  readonly kind: FurnitureKind;
+  readonly name: string;
+  /** Centre of the item on the floor plan, metres. */
+  readonly x: number;
+  readonly y: number;
+  readonly widthM: number;
+  readonly depthM: number;
+  readonly heightM: number;
+  readonly rotationDeg: ItemRotation;
+  readonly color: string;
+  /** Kitchen counters: cook run has sink + induction; prep run is drawers only. */
+  readonly variant?: KitchenCounterVariant;
+  /** Optional furniture finishes: body, fronts or upholstery, countertop. */
+  readonly materials?: ItemMaterials;
+}
+
+export interface RoomGood {
+  readonly id: string;
+  readonly name: string;
+  readonly quantity: number;
+  readonly unit: string;
+  readonly kind: 'tool' | 'material';
+  readonly price?: number;
+  readonly store?: string;
+  readonly url?: string;
+  readonly image?: string;
+}
+
+export interface RoomTile {
+  readonly id: string;
+  readonly name: string;
+  readonly url: string;
+  readonly image?: string;
+  readonly color: string;
+  readonly widthCm: number;
+  readonly heightCm: number;
+  readonly packageM2: number;
+}
+
+export interface RoomDesign {
+  readonly goods?: readonly RoomGood[];
+  readonly tiles?: readonly RoomTile[];
+  readonly id: string;
+  readonly name: string;
+  readonly roomType: DesignerRoomType;
+  readonly projectId?: string;
+  readonly lengthM: number;
+  readonly widthM: number;
+  readonly heightM: number;
+  /** Missing on older designs, which stay rectangular. */
+  readonly shape?: RoomShapeKind;
+  readonly cutout?: RoomCutout;
+  readonly niche?: RoomNiche;
+  readonly openings: readonly RoomOpening[];
+  readonly items: readonly PlacedItem[];
+  readonly wallColor: string;
+  readonly wallFinish: WallFinish;
+  readonly wallOverrides?: Partial<Record<WallId, WallSurface>>;
+  readonly lightingMood: LightingMood;
+  readonly floorFinish: FloorFinish;
+  readonly floorColor: string;
+  /** Purchasable finish from the designer catalog. Missing on older saved designs. */
+  readonly floorMaterialId?: string;
+  readonly wallMaterialId?: string;
+  readonly wallMaterialOverrides?: Partial<Record<WallId, string>>;
+  /** User-edited unit prices in PLN, keyed by material id, item id, or `kind:<kind>`. */
+  readonly priceOverrides?: Readonly<Record<string, number>>;
+  readonly includeLabor?: boolean;
+  /** Item ids marked "Mam już" and left out of the room cost. */
+  readonly ownedItemIds?: readonly string[];
+  readonly fixtureTiers?: Readonly<Partial<Record<FurnitureKind, 'budget' | 'standard' | 'premium'>>>;
+  readonly floorTileDirection?: TileDirection;
+  readonly wallTileDirection?: TileDirection;
+  readonly floorTileOffset?: TileOffset;
+  readonly wallTileOffset?: TileOffset;
+  /** Wall tile height in meters. Missing means up to the ceiling. */
+  readonly wallTileHeightM?: number;
+  readonly waterproofingScope?: WaterproofingScope;
+  readonly stylePreset: StylePresetId;
+  readonly gridM: number;
+  readonly snapEnabled: boolean;
+  readonly showInstallations: boolean;
+  readonly variantGroupId?: string;
+  readonly variantLabel?: string;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface RoomAreas {
+  readonly floorM2: number;
+  readonly ceilingM2: number;
+  readonly perimeterM: number;
+  readonly grossWallM2: number;
+  readonly openingM2: number;
+  readonly netWallM2: number;
+}
+
+export interface CatalogItem {
+  readonly kind: FurnitureKind;
+  readonly namePl: string;
+  readonly nameEn: string;
+  readonly widthM: number;
+  readonly depthM: number;
+  readonly heightM: number;
+  readonly color: string;
+  readonly category: 'living' | 'sleep' | 'kitchen' | 'bath' | 'office' | 'decor' | 'build' | 'wall' | 'install';
+  readonly clearanceFrontM: number;
+  readonly roomTypes: readonly DesignerRoomType[];
+}
+
+export interface CollisionHit {
+  readonly itemId: string;
+  readonly otherId: string;
+}
+
+export interface ClearanceIssue {
+  readonly itemId: string;
+  readonly reason: 'front' | 'wall' | 'overlap' | 'bounds';
+}
+
+export interface CameraPose {
+  readonly position: readonly [number, number, number];
+  readonly target: readonly [number, number, number];
+  readonly fov: number;
+}
+
+export interface MaterialSuggestion {
+  readonly materialId: string;
+  readonly name: string;
+  readonly quantity: number;
+  readonly unit: string;
+  readonly notes: string;
+}
+
+export interface InstallationCounts {
+  readonly outlets: number;
+  readonly switches: number;
+  readonly lightPoints: number;
+}
+
+export interface DesignComparison {
+  readonly floorM2: number;
+  readonly netWallM2: number;
+  readonly itemCount: number;
+  readonly furnitureCount: number;
+  readonly wallFinish: WallFinish;
+  readonly floorFinish: FloorFinish;
+  readonly wallColor: string;
+  readonly floorColor: string;
+  readonly paintLiters: number;
+  readonly flooringM2: number;
+  readonly installations: InstallationCounts;
+}

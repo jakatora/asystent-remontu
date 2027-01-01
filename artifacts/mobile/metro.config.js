@@ -31,4 +31,14 @@ config.resolver.disableHierarchicalLookup = false;
 // expo-sqlite's web worker imports a .wasm file — Metro must treat it as an asset.
 config.resolver.assetExts.push('wasm');
 
-module.exports = withNativeWind(config, { input: './global.css' });
+const metro = withNativeWind(config, { input: './global.css' });
+if (process.env.REMONT_DESIGNER_DB) {
+  const enhance = metro.server.enhanceMiddleware;
+  const { searchProducts } = require('../api-server/src/lib/designer.cjs');
+  metro.server.enhanceMiddleware = (middleware, server) => {
+    const handler = enhance ? enhance(middleware, server) : middleware;
+    return (req, res, next) => req.method === 'GET' && req.url.split('?')[0] === '/api/designer/products'
+      ? searchProducts(req, res) : handler(req, res, next);
+  };
+}
+module.exports = metro;

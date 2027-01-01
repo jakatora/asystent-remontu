@@ -1,0 +1,292 @@
+import { getLaborRate } from '@/data/prices/labor-rates';
+import { computeRoomAreas } from './geometry';
+import { quantityForFinish, resolveFloorMaterial } from './finish-catalog';
+import { getFixturePrice, tierPrice } from './fixture-prices';
+import { estimateSupplies } from './supplies';
+import { finishAreas } from './surface-measure';
+import { isInstallationKind } from './placement';
+import type { FurnitureKind, PlacedItem, RoomDesign } from '@/types/room-designer';
+
+export type CostCategory = 'podloga' | 'sciany' | 'wykonczenie' | 'wyposazenie' | 'instalacje' | 'robocizna';
+
+export interface CostLine {
+  readonly id: string;
+  readonly category: CostCategory;
+  readonly name: string;
+  readonly quantity: number;
+  readonly unit: string;
+  readonly priceUnit: string;
+  readonly unitPricePLN: number;
+  readonly totalPLN: number;
+  readonly priceKind: 'zweryfikowana' | 'orientacyjna' | 'sprawdz';
+  readonly editableKey: string;
+  readonly note: string;
+  readonly missing?: boolean;
+  readonly owned?: boolean;
+  readonly url?: string;
+}
+
+export interface RoomCostEstimate {
+  readonly missingCount: number;
+  readonly lines: readonly CostLine[];
+  readonly byCategory: Record<CostCategory, number>;
+  readonly materialsTotalPLN: number;
+  readonly laborTotalPLN: number;
+  readonly totalPLN: number;
+  readonly includeLabor: boolean;
+}
+
+const CATEGORIES: readonly CostCategory[] = [
+  'podloga',
+  'sciany',
+  'wykonczenie',
+  'wyposazenie',
+  'instalacje',
+  'robocizna',
+];
+
+export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
+  const areas = computeRoomAreas(design);
+  const lines: CostLine[] = [];
+  const overrides = design.priceOverrides ?? {};
+
+  for (const { floor, wall, product, finish } of finishAreas(design)) {
+    const category = floor ? 'podloga' : 'sciany';
+    if (!product) {
+      lines.push(legacyFinishLine(category, finish, floor + wall, overrides[`legacy-${category}-${finish}`]));
+      continue;
+    }
+    const override = overrides[product.id];
+    const qty = quantityForFinish(product, floor + wall, override);
+    const both = floor > 0 && wall > 0;
+    lines.push({
+      id: (floor ? 'floor-' : 'wall-') + product.id,
+      category: both ? 'wykonczenie' : category,
+      name: product.namePl + (both ? ' · podłoga i ściany' : ''),
+      quantity: qty.packages,
+      unit: product.canLiters ? 'pusz.' : 'opak.',
+      priceUnit: product.canLiters ? 'zł/pusz.' : 'zł/opak.',
+      unitPricePLN: qty.unitPricePLN ?? 0,
+      totalPLN: qty.totalPLN ?? 0,
+      missing: qty.totalPLN == null,
+      priceKind: override != null ? 'orientacyjna' : product.priceKind,
+      editableKey: product.id,
+      url: product.sourceUrl,
+      note: `${formatPlNumber(qty.withWasteM2)} m² z zapasem · ${qty.liters ? formatPlNumber(qty.liters) + ' l · ' : ''}${product.notesPl}`,
+    });
+  }
+
+  for (const good of design.goods ?? []) {
+    const price = overrides[good.id] ?? good.price;
+    lines.push({
+      id: good.id,
+      editableKey: good.id,
+      category: 'wykonczenie',
+      name: good.name,
+      quantity: good.quantity,
+      unit: good.unit,
+      priceUnit: 'zł/' + good.unit,
+      unitPricePLN: price ?? 0,
+      totalPLN: round2((price ?? 0) * good.quantity),
+      missing: price == null,
+      priceKind: price == null ? 'sprawdz' : 'orientacyjna',
+      note: good.store ?? 'Dodano z katalogu',
+      url: good.url,
+    });
+  }
+
+  for (const item of design.items) {
+    if (!design.showInstallations && isInstallationKind(item.kind)) continue;
+    lines.push(itemCostLine(item, design, overrides));
+  }
+
+  for (const supply of estimateSupplies(design)) {
+    const override = overrides[supply.id];
+    const unit = override ?? supply.unitPricePLN;
+    lines.push({
+      url: supply.sourceUrl,
+      id: supply.id,
+      category: 'wykonczenie',
+      name: supply.name,
+      quantity: supply.quantity,
+      unit: supply.unit,
+      priceUnit: supply.unit === 'worek' ? 'zł/worek' : supply.unit === 'szt.' ? 'zł/szt.' : 'zł/opak.',
+      unitPricePLN: unit,
+      totalPLN: round2(supply.quantity * unit),
+      priceKind: override != null ? 'orientacyjna' : supply.priceKind,
+      editableKey: supply.id,
+      note: supply.note,
+    });
+  }
+
+  if (design.includeLabor) {
+    lines.push(...laborLines(design, areas.floorM2));
+  }
+
+  const byCategory = Object.fromEntries(CATEGORIES.map((category) => [category, 0])) as Record<CostCategory, number>;
+  for (const line of lines) byCategory[line.category] = round2(byCategory[line.category] + line.totalPLN);
+  const laborTotalPLN = byCategory.robocizna;
+  const materialsTotalPLN = round2(
+    CATEGORIES.filter((c) => c !== 'robocizna').reduce((sum, c) => sum + byCategory[c], 0)
+  );
+  return {
+    lines,
+    missingCount: lines.filter((line) => line.missing).length,
+    byCategory,
+    materialsTotalPLN,
+    laborTotalPLN,
+    totalPLN: round2(materialsTotalPLN + laborTotalPLN),
+    includeLabor: design.includeLabor === true,
+  };
+}
+
+export function itemUnitPrice(
+  item: PlacedItem,
+  overrides: Readonly<Record<string, number>> | undefined,
+  design?: Pick<RoomDesign, 'fixtureTiers'>
+): number {
+  if (overrides?.[item.id] != null) return overrides[item.id];
+  if (overrides?.[`kind:${item.kind}`] != null) return overrides[`kind:${item.kind}`];
+  const tiered = tierPrice(item.kind, design?.fixtureTiers?.[item.kind]);
+  if (item.kind === 'kitchen-counter') return round2(tiered.price * item.widthM);
+  return tiered.price;
+}
+
+function itemCostLine(item: PlacedItem, design: RoomDesign, overrides: Readonly<Record<string, number>>): CostLine {
+  const ref = getFixturePrice(item.kind);
+  const tiered = tierPrice(item.kind, design.fixtureTiers?.[item.kind]);
+  const unit = itemUnitPrice(item, overrides, design);
+  const edited = overrides[item.id] != null || overrides[`kind:${item.kind}`] != null;
+  const owned = design.ownedItemIds?.includes(item.id) === true;
+  return {
+    id: item.id,
+    category: isInstallationKind(item.kind) ? 'instalacje' : 'wyposazenie',
+    name: owned ? `${item.name} · mam już` : item.name,
+    quantity: 1,
+    unit: 'szt.',
+    priceUnit: 'zł/szt.',
+    unitPricePLN: unit,
+    owned,
+    totalPLN: owned ? 0 : unit,
+    priceKind: edited || tiered.priceKind === 'orientacyjna' ? 'orientacyjna' : ref.priceKind,
+    editableKey: item.id,
+    note: owned ? 'Wyłączone z kosztu: mam już' : edited ? 'Cena poprawiona przez użytkownika' : tiered.note,
+  };
+}
+
+function legacyFinishLine(category: CostCategory, finish: string, areaM2: number, override?: number): CostLine {
+  const unit = override ?? 0;
+  return {
+    missing: override == null,
+    id: `legacy-${category}-${finish}`,
+    category,
+    name: `Wykończenie: ${finishLabel(finish)}`,
+    quantity: round2(areaM2 * 1.1),
+    unit: 'm²',
+    priceUnit: 'zł/m²',
+    unitPricePLN: unit,
+    totalPLN: round2(areaM2 * 1.1 * unit),
+    priceKind: 'orientacyjna',
+    editableKey: `legacy-${category}-${finish}`,
+    note:
+      unit > 0
+        ? 'Cena orientacyjna wpisana ręcznie'
+        : 'Wybierz produkt z katalogu, aby policzyć koszt. Możesz też wpisać cenę orientacyjną.',
+  };
+}
+
+function laborLines(design: RoomDesign, floorM2: number): CostLine[] {
+  const lines: CostLine[] = [];
+  const floor = resolveFloorMaterial(design);
+  const floorKey =
+    floor?.floorFinish === 'tiles' || design.floorFinish === 'tiles' ? 'floor-tiles' : 'laminate-flooring';
+  const floorRate = getLaborRate(floorKey, 'average');
+  if (floorRate) {
+    const unit = midpoint(floorRate.priceMin, floorRate.priceMax);
+    lines.push(laborLine('robocizna-podloga', floorRate.workType, floorM2, unit, floorRate.source));
+  }
+  for (const [finish, key] of [
+    ['tiles', 'wall-tiles-bathroom'],
+    ['paint', 'paint-walls'],
+  ] as const) {
+    const area = finishAreas(design)
+      .filter((g) => g.finish === finish)
+      .reduce((sum, g) => sum + g.wall, 0);
+    const rate = getLaborRate(key, 'average');
+    if (area > 0 && rate)
+      lines.push(
+        laborLine(
+          'robocizna-sciany-' + finish,
+          rate.workType,
+          area,
+          midpoint(rate.priceMin, rate.priceMax),
+          rate.source
+        )
+      );
+  }
+  return lines;
+}
+
+function laborLine(id: string, name: string, quantity: number, unitPrice: number, source: string): CostLine {
+  return {
+    id,
+    category: 'robocizna',
+    name,
+    quantity: round2(quantity),
+    unit: 'm²',
+    priceUnit: 'zł/m²',
+    unitPricePLN: unitPrice,
+    totalPLN: round2(quantity * unitPrice),
+    priceKind: 'orientacyjna',
+    editableKey: id,
+    note: `Cena orientacyjna, średnia stawka z cennika aplikacji. Źródło: ${source}`,
+  };
+}
+
+function finishLabel(finish: string): string {
+  if (finish === 'tiles') return 'płytki';
+  if (finish === 'paint') return 'farba';
+  if (finish === 'wallpaper') return 'tapeta';
+  if (finish === 'panels') return 'panele ścienne';
+  if (finish === 'slats') return 'lamele';
+  if (finish === 'brick') return 'cegła';
+  if (finish === 'architectural-concrete') return 'beton';
+  if (finish === 'oak-panels') return 'panele dębowe';
+  if (finish === 'parquet') return 'parkiet';
+  if (finish === 'concrete') return 'beton';
+  if (finish === 'carpet') return 'wykładzina';
+  return finish;
+}
+
+function midpoint(min: number, max: number): number {
+  return round2((min + max) / 2);
+}
+
+function round2(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+export function formatPln(value: number): string {
+  return `${formatPlNumber(value, 2)} zł`;
+}
+
+export function formatPlNumber(value: number, digits = 2): string {
+  return value.toFixed(digits).replace('.', ',');
+}
+
+export function formatPlDate(isoDate: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
+  if (!match) return isoDate;
+  return `${match[3]}.${match[2]}.${match[1]}`;
+}
+
+export function categoryLabel(category: CostCategory): string {
+  if (category === 'podloga') return 'Podłoga';
+  if (category === 'sciany') return 'Ściany';
+  if (category === 'wykonczenie') return 'Materiały montażowe i inne';
+  if (category === 'wyposazenie') return 'Wyposażenie';
+  if (category === 'instalacje') return 'Instalacje';
+  return 'Robocizna';
+}
+
+export type { FurnitureKind };

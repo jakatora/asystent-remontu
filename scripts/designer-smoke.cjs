@@ -1,0 +1,171 @@
+// Run against an isolated, empty browser context. Pass local preview URL, screenshot directory, width, height.
+// Install Playwright in the QA workspace and use NODE_PATH if it isn't installed here.
+const { chromium } = require('playwright');
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+
+async function scenario(page, shot, destination) {
+  const tap = async (t) =>
+    page.getByText(t, { exact: true }).filter({ visible: true }).first().click({ timeout: 8000 });
+  await tap('Dalej');
+  await page.waitForTimeout(300);
+  await tap('Pomiń');
+  await page.getByTestId('designer-banner').click({ timeout: 12000 });
+  await shot('list');
+  await page.getByTestId('start-lazienka').click();
+  await shot('new');
+  await page.getByTestId('designer-create-submit').click();
+  await page.waitForTimeout(1500);
+  await shot('designer');
+  await tap('Pokój');
+  const size = page.getByTestId('room-size-0');
+  await size.fill('0');
+  await shot('bad');
+  await size.fill('3,20');
+  await tap('Zastosuj zmiany');
+  await shot('edit');
+  await tap('Materiały');
+  await shot('surface');
+  await tap('Filtry');
+  await shot('filters');
+  await tap('Filtry');
+
+  const input = page.getByTestId('find-product');
+  await input.fill('czarna płytka');
+  await page.waitForTimeout(1400);
+  await shot('black');
+  assert(await page.getByTestId('finish-brico-toronto-60').count());
+  assert(await page.getByTestId('finish-leroy-toronto-60').count());
+  await page.getByTestId('finish-solace-black-60').click({ timeout: 5000 });
+  await shot('floor');
+  await tap('Ściany');
+  await tap('Północ');
+  await page.getByTestId('finish-solace-black-60').click();
+  await shot('wall');
+  assert.match(await page.locator('body').innerText(), /13,68 m² · 11 opak/);
+  await tap('Produkty');
+  await tap('Narzędzia');
+  await input.fill('pędzelek');
+  await page.waitForTimeout(650);
+  await shot('tools');
+  if (process.env.QA_CHECK_TOOL_PRICE === '1') {
+    await tap('Sprawdź cenę');
+    await page
+      .getByText(/^Sewera ·/)
+      .first()
+      .waitFor({ timeout: 24000 });
+    await shot('offer');
+  }
+  await tap('Do zakupów');
+  await tap('Zakupy');
+  await shot('cost');
+  await page.waitForTimeout(1100);
+  await page.reload();
+  await page.waitForTimeout(3000);
+  await shot('reload');
+  await tap('Zakupy');
+  await page
+    .getByText(/Kraus A50/)
+    .first()
+    .waitFor({ timeout: 3200 });
+  await page
+    .getByText(/Kraus A50/)
+    .first()
+    .click();
+  await shot('toolrestored');
+  const p = page.locator('[data-testid^="price-tool:"]').first();
+  await p.fill('13,50');
+  await p.blur();
+  await page.waitForTimeout(600);
+  if (!(await page.locator('body').innerText()).includes('13,50 zł')) throw Error('tool price was not applied');
+  await shot('toolprice');
+  const pop = page.waitForEvent('popup', { timeout: 7500 });
+  await tap('Eksportuj kosztorys');
+  const pdf = await pop;
+  await pdf.waitForTimeout(850);
+  await pdf.screenshot({ path: path.join(destination, 'print.png') });
+  await pdf.close();
+  await tap('Materiały');
+  await input.fill('gres czarny');
+  await tap('Leroy Merlin');
+  const setTile = page.getByText('Ustaw wymiary', { exact: true }).first();
+  await setTile.click({ timeout: 6000 });
+  await shot('extra');
+  for (const [i, v] of ['60', '120', '1,44'].entries()) await page.getByTestId('tile-value-' + i).fill(v);
+  await tap('Zastosuj na podłodze');
+  await shot('used');
+  await tap('Meble');
+  await shot('furniture');
+  await page.getByTestId('find-furniture').fill('prysznic');
+  await page.getByTestId('catalog-shower').click();
+  await shot('shower');
+  if (page.viewportSize().width < 760) {
+    await tap('Gotowe');
+    await tap('Oba');
+  }
+  await tap('Materiały');
+  await page.route('**/designer/products**', (r) => r.abort());
+  await input.fill('gres Kazan');
+  await tap('Bricomarché');
+  await page
+    .getByText(/Katalog online niedostępny/)
+    .first()
+    .waitFor({ timeout: 8000 });
+  await page
+    .getByText(/Kazan Gold Black/)
+    .first()
+    .scrollIntoViewIfNeeded({ timeout: 6000 });
+  await shot('offline');
+  const requests = [];
+  page.on('request', r => { if (r.url().includes('/designer/products')) requests.push(r.url()); });
+  await input.fill('https://www.castorama.pl.other.pl/przyklad');
+  await page.getByText(/Wklej bezpośredni link/).waitFor({ timeout: 5000 });
+  await shot('invalidlink');
+  await input.fill('https://www.merkurymarket.pl/produkt/gres-solace-black-high-glossy-rekt-6060,151995.html?utm_source=qa');
+  await page.getByTestId('finish-solace-black-60').scrollIntoViewIfNeeded({ timeout: 4000 });
+  await shot('exactlink');
+  await input.fill('https://www.bricomarche.pl/gres-szkliwiony-calacata-gold-mat-60-x-60-cm');
+  await tap('Ustaw wymiary');
+  for (const [i, v] of ['60', '60', '1,44'].entries()) await page.getByTestId('tile-value-' + i).fill(v);
+  await page.getByText('Zastosuj na podłodze', { exact: true }).scrollIntoViewIfNeeded({ timeout: 4000 });
+  await shot('linkparams');
+  await tap('Zastosuj na podłodze');
+  await page.getByText('W obmiarze', { exact: true }).waitFor({ timeout: 5000 });
+  await shot('appliedlink');
+  assert.deepEqual(requests, []);
+  await page.waitForTimeout(1000);
+  await page.reload();
+  await page.getByText('Materiały', { exact: true }).first().waitFor({ timeout: 12000 });
+  await tap('Materiały');
+  await page.getByText(/Calacata Gold/).first().waitFor({ timeout: 5000 });
+  await shot('linkrestored');
+}
+
+(async () => {
+  const [url, destination, width = '390', height = '844'] = process.argv.slice(2);
+  if (!destination || !['localhost', '127.0.0.1'].includes(new URL(url).hostname))
+    throw Error('Provide a local URL and output directory');
+  fs.mkdirSync(destination, { recursive: true });
+  const browser = await chromium.launch({
+    executablePath: process.env.QA_BROWSER || undefined,
+    headless: true,
+    args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'],
+  });
+  try {
+    const page = await browser.newPage({ viewport: { width: Number(width), height: Number(height) }, locale: 'pl-PL' });
+    const errors = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+    const shot = async (label) => {
+      await page.waitForTimeout(600);
+      await page.screenshot({ path: path.join(destination, label + '.png') });
+    };
+    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 100000 });
+    await page.getByText('Dalej', { exact: true }).first().waitFor({ timeout: 80000 });
+    await scenario(page, shot, destination);
+    assert.deepEqual(errors, []);
+    console.log('Designer shopping smoke passed', width, height);
+  } finally {
+    await browser.close();
+  }
+})();

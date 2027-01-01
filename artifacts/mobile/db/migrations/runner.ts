@@ -13,6 +13,7 @@ import { migration_011 } from './011_house_build_content_admin';
 import { migration_012 } from './012_house_build_contractors';
 import { migration_013 } from './013_contractor_trust';
 import { migration_014 } from './014_contractor_plans';
+import { migration_015 } from './015_room_designs';
 
 const MIGRATIONS: Array<{
   version: number;
@@ -32,6 +33,7 @@ const MIGRATIONS: Array<{
   { version: 12, run: migration_012 },
   { version: 13, run: migration_013 },
   { version: 14, run: migration_014 },
+  { version: 15, run: migration_015 },
 ];
 
 export async function runMigrations(db: SQLite.SQLiteDatabase): Promise<void> {
