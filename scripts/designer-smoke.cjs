@@ -114,10 +114,17 @@ async function scenario(page, shot, destination) {
   await input.fill(
     'https://www.leroymerlin.pl/produkty/gres-szkliwiony-marie-show-black-mat-59-8x119-8-gat-i-cersanit-78158486.html'
   );
+  await page.getByTestId('finish-tile:store:leroymerlin:78158486').scrollIntoViewIfNeeded({ timeout: 8000 });
+  await page.getByText(/Na planie 59,8×119,8 cm z nazwy/).first().waitFor({ timeout: 5000 });
+  await shot('carton');
+  await tap('Użyj na podłodze');
+  await page.getByText(/W całym pokoju · 7,04 m² · 6 opak.*1037,34 zł/).waitFor({ timeout: 5000 });
+  await shot('cartonCost');
+  await input.fill('https://www.leroymerlin.pl/produkty/gres-szkliwiony-hiszpanski-emigres-black-golden-lappato-59-6x119-5-gat-i-65964341.html');
   const setTile = page.getByText('Ustaw wymiary', { exact: true }).first();
   await setTile.click({ timeout: 6000 });
   await shot('extra');
-  for (const [i, v] of ['60', '120', '1,43'].entries()) await page.getByTestId('tile-value-' + i).fill(v);
+  for (const [i, v] of ['59,6', '119,5', '1,42'].entries()) await page.getByTestId('tile-value-' + i).fill(v);
   await tap('Zastosuj na podłodze');
   await shot('used');
   await tap('Meble');

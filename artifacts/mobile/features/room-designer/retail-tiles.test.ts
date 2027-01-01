@@ -6,8 +6,31 @@ import { createRoomDesign } from './factory';
 import { currentDesign, createEditorState, reduceEditor } from './reducer';
 import { parseProductLink } from './product-link';
 import { estimateRoomCost } from './room-cost';
+import { isWithdrawn } from './local-shop';
 
 describe('store specifications', () => {
+  it('uses the verified carton price and clearly differentiates the two stated tile formats', () => {
+    const p = getFinishProduct('tile:store:leroymerlin:78158486')!;
+    expect(p).toMatchObject({ packageM2: 1.43, packagePricePLN: 172.89, pricePerM2: 120.9 });
+    expect(p.formatLabel).toBe('59,8×119,8');
+    expect(p.formatNote).toContain('60×120');
+    expect(p.piecesPerPack).toBeUndefined();
+    const room = createRoomDesign({ roomType: 'lazienka', lengthM: 3.2, widthM: 2.2 });
+    expect(filterFinishCatalog({ query: 'czarna płytka', appliesTo: 'floor', roomType: 'lazienka' })).toContain(p);
+    const [offer] = quoteSelection(room, 'floor', 'all', [p], true);
+    expect(offer.qty).toMatchObject({ packages: 6, totalPLN: 1037.34 });
+    expect(isWithdrawn('https://www.leroymerlin.pl/produkty/gres-betera-78156284.html')).toBe(true);
+  });
+  it('allows a precise name format only when consistent with both the technical table and the carton', () => {
+    for (const tile of RETAIL_TILES.filter(t => t.nominalFormatCm)) {
+      expect(tile.count).toBeNull();
+      const [w,h] = tile.nominalFormatCm!;
+      expect(Math.abs(w - tile.widthCm)).toBeLessThanOrEqual(.5);
+      expect(Math.abs(h - tile.lengthCm)).toBeLessThanOrEqual(.5);
+      const pieces = Math.round(tile.pack * 10000 / (w*h));
+      expect(Math.abs(tile.pack - pieces * tile.widthCm * tile.lengthCm / 10000)).toBeLessThanOrEqual(.005);
+    }
+  });
   it('uses the declared carton area without inferring the number of pieces from dimensions', () => {
     const product = getFinishProduct('tile:store:leroymerlin:79347809');
     expect(product).toMatchObject({ packageM2: 1.44, floorFinish: 'tiles', tileWM: 0.6, tileHM: 1.2 });

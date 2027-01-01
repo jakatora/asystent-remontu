@@ -803,6 +803,9 @@ export function FinishCatalogPanel({
                         ? ' · ' + formatPln(item.pricePerM2) + '/m²'
                         : ''}
                     </Txt>
+                    {item.formatNote && (
+                      <Txt style={{ fontSize: 12, color: '#92400E', lineHeight: 17 }}>{item.formatNote}</Txt>
+                    )}
                     {offer.packages > 0 && (
                       <Txt w="semibold" style={{ fontSize: 13, color: Colors.text }}>
                         {formatPlNumber(offer.areaM2)} m² · {offer.packages} {saleUnit(item)}

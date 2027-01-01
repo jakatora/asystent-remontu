@@ -25,12 +25,12 @@ Zestawienie działów z 2027-01-01, po odjęciu powtórzeń w obrębie sklepu or
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
 | Castorama | 938 | 914 | 938 | 349 |
-| Leroy Merlin | 1 611 | 1 597 | 1 600 | 2 089 |
+| Leroy Merlin | 1 653 | 1 639 | 1 642 | 2 046 |
 | Merkury Market | 3 049 | 3 033 | 3 048 | 159 |
 | Bricomarché | 2 618 | 1 188 | 2 442 | 0 |
-| Łącznie | 8 216 | 6 732 | 8 028 | 2 597 |
+| Łącznie | 8 258 | 6 774 | 8 070 | 2 554 |
 
-W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 2 248 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
+W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 2 205 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
 - Dotknij miniatury z podpisem **Zdjęcie**, aby zobaczyć większy obraz i nazwę produktu bez zmiany projektu. Wybór materiału jest osobną czynnością. Podczas pobierania widać wskaźnik, a przy braku zdjęcia wzór poglądowy lub ikonę.
 - **Na podłogę** lub **Na wszystkie ściany** stosuje wybrany materiał do obmiaru. Żeby zmienić pojedynczą ścianę, najpierw zaznacz jej kierunek w **Ściany**. Przycisk na karcie pokaże nazwę tej ściany. Materiały oznaczone do suchych pomieszczeń nie mają tych akcji w łazience.
@@ -205,7 +205,7 @@ Każdy rekord dotyczy karty jednego sklepu. Różne sklepy mogą oferować ten s
 
 | Zestaw | Pozycje | Z ceną | Z adresem zdjęcia |
 | --- | ---: | ---: | ---: |
-| Wykończenia po połączeniu danych według karty | 3 244 | 3 082 | 3 232 |
+| Wykończenia po połączeniu danych według karty | 3 286 | 3 124 | 3 274 |
 | Wyposażenie z trzema wymiarami, 22 typy | 1 367 | 1 336 | 1 367 |
 | Wyposażenie wymagające uzupełnienia wymiarów | 285 | 258 | 285 |
 | Zlewozmywaki | 264 | 254 | 264 |
@@ -230,7 +230,11 @@ Wśród wykończeń jest 106 farb, 391 produktów podłogowych poza kategorią p
 
 Na karcie [Gres Stoneline Outdoor Light Grey 30/60](https://www.merkurymarket.pl/produkt/gres-stoneline-outdoor-light-grey-3060,219528.html) sklep używał zastępczej grafiki. W aplikacji taki produkt ma podgląd wzoru. Przy imporcie ceny i parametrów bez nowego zdjęcia generatory zachowują poprzedni adres dla tej samej karty.
 
-Wśród wykończeń sprawdzono przeznaczenie, wymiary i pokrycie paczki dla 2 608 kart płytek. Cenę ma 2 473 z nich, a odnośnik do zdjęcia 2 607. Dla 13 kart cenę paczki obliczono ze stawki za m². Przykładowe wyszukiwanie „czarna płytka” dla łazienki zwraca 115 gotowych wykończeń podłogi i 90 ściany. Niektóre pasują do obu powierzchni. Osobne listy obejmują 260 materiałów i 284 narzędzia z bazy aplikacji. Indeks nie stanowi gwarancji kompletności, dostępności ani najniższej ceny. Brak ceny oznacza sumę częściową. Kosztorys pojedynczego wnętrza pomija transport. Wybrane stawki uwzględnia wspólna lista zakupów.
+Wśród wykończeń sprawdzono przeznaczenie, wymiary i pokrycie paczki dla 2 650 kart płytek. Cenę ma 2 515 z nich, a odnośnik do zdjęcia 2 649. Dla 13 kart cenę paczki obliczono ze stawki za m². Przykładowe wyszukiwanie „czarna płytka” dla łazienki zwraca 119 gotowych wykończeń podłogi i 99 ściany. Niektóre pasują do obu powierzchni. Osobne listy obejmują 260 materiałów i 284 narzędzia z bazy aplikacji. Indeks nie stanowi gwarancji kompletności, dostępności ani najniższej ceny. Brak ceny oznacza sumę częściową. Kosztorys pojedynczego wnętrza pomija transport. Wybrane stawki uwzględnia wspólna lista zakupów.
+
+2027-01-01 w kolejnym sprawdzeniu 53 kart Leroy Merlin uzupełniono 42 płytki, w tym 20 na podłogi i 22 na ściany. Sklep potwierdził zastosowanie w pomieszczeniu wilgotnym, cenę za m², cenę i powierzchnię kartonu. Nie podał liczby sztuk w opakowaniu. Pominięto jedną kartę wycofaną, jedną płytkę tarasową i dziewięć pozycji, dla których nie potwierdzono zgodności danych. Kod 78156284 jest wykluczony także przy wklejeniu adresu.
+
+Siedem kart ma dwa zapisy rozmiaru. Przykładowo [MARIE SHOW](https://www.leroymerlin.pl/produkty/gres-szkliwiony-marie-show-black-mat-59-8x119-8-gat-i-cersanit-78158486.html) ma 60 × 120 cm w tabeli i 59,8 × 119,8 cm w nazwie. Na plan trafia dokładniejszy wymiar tylko po dodatkowym sprawdzeniu. Pole `secondFormat` w danych importu musi zgadzać się z nazwą, różnica względem tabeli nie może przekraczać 0,5 cm na bok, a pole powierzchni musi potwierdzić metraż paczki z dokładnością do 0,005 m². W projekcie widać oba wymiary i przypomnienie o sprawdzeniu płytek przed cięciem. Na podłogę 7,04 m² z zapasem 10% potrzeba 6 kartonów po 1,43 m². Po 172,89 zł za karton daje to 1 037,34 zł przed dostawą.
 
 2027-01-01 uzupełniono 621 dalszych kart Leroy Merlin. Każda zawiera cenę kartonu, metraż, wymiary i sprawdzony adres zdjęcia. W 481 przypadkach sklep pominął liczbę sztuk, jak przy [Halcon Barnaby White](https://www.leroymerlin.pl/produkty/gres-szkliwiony-hiszpanski-halcon-barnaby-white-lappato-60x120-gat-i-79347809.html). Przy 86 kartach brakuje potwierdzenia do pomieszczeń mokrych. Te pozycje nie są podpowiadane do łazienki. W ostatnim zestawie pominięto osiem niespójnych wycen i jedną kartę bez ceny.
 
@@ -283,7 +287,7 @@ Kandydat v4 z 2027-01-01 dodaje grunt Dragon 5 l z Castoramy (5903649007612) i 1
 
 Kandydat v5 z 2027-01-01 dodaje do v4 jeszcze 13 kart Bricomarché i 2 Castoramy. Indeks lokalny ma 2 402 417 kart. Po scaleniu i weryfikacji powtórne porównanie 7 976 pozycji zwróciło 0 brakujących par i 0 brakujących zdjęć spośród dostępnych w aplikacji. Łączna różnica względem produkcji v3 obejmuje 16 nowych kart i 16 brakujących adresów zdjęć.
 
-Kandydat v6 z 2027-01-01 dodaje do v5 po 9 kart Bricomarché i Castoramy. Lokalna kopia ma 2 402 435 kart. Powtórne porównanie 8 216 pozycji nie wykazało brakujących kart ani zdjęć dostępnych w aplikacji. Różnica względem produkcji v3 obejmuje 34 dodatkowe karty, 16 adresów zdjęć i 5 aliasów. Produkcja pozostaje na v3.
+Kandydat v6 z 2027-01-01 dodaje do v5 po 9 kart Bricomarché i Castoramy. Lokalna kopia ma 2 402 435 kart. Po dodaniu parametrów kolejnych płytek powtórne porównanie 8 258 pozycji nie wykazało brakujących kart ani zdjęć dostępnych w aplikacji. Różnica względem produkcji v3 obejmuje 34 dodatkowe karty, 16 adresów zdjęć i 5 aliasów. Produkcja pozostaje na v3.
 
 ### Kategorie i oprawy oświetleniowe
 

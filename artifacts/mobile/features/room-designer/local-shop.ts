@@ -67,9 +67,12 @@ export function measuredGood(good: RoomGood, design: RoomDesign) {
 type Links = Record<string, { name: string; image?: string; ean?: string; category?: string }>;
 const cards: Links = { ...require('../../data/designer-links.json') };
 export const linkedCards: Readonly<Links> = cards;
-// The store's sitemap still lists these deleted cards (HTTP 404 on 2027-01-01).
+// Retired product pages may remain in an older sitemap.
 const withdrawn = new Set<string>([
   ...WITHDRAWN,
+  // Leroy Merlin explicitly marks this item as no longer available on 2027-01-01.
+  'https://www.leroymerlin.pl/produkty/gres-szkliwiony-hiszpanski-el-molino-betera-black-white-mat-58x58-gat-i-78156284.html',
+  // HTTP 404 on 2027-01-01.
   'https://www.merkurymarket.pl/produkt/zlew-danton-750x420-beton-bateria,31499.html',
   'https://www.merkurymarket.pl/produkt/zlew-danton-750x420-czarny-bateria,31498.html',
   'https://www.merkurymarket.pl/produkt/zlew-danton-750x420-bateria,31497.html',

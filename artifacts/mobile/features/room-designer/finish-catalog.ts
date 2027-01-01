@@ -21,6 +21,7 @@ export interface FinishProduct {
   readonly color: string;
   readonly colorFamily: ColorFamily;
   readonly formatLabel: string;
+  readonly formatNote?: string;
   readonly tileWM: number;
   readonly tileHM: number;
   readonly surface: FinishSurface;

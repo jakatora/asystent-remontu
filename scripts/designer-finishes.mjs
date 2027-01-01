@@ -1,4 +1,4 @@
-// Build an auditable set of tiles from observed shop fields, never from measurements in a title.
+// Build an auditable set of tiles from observed shop fields. A title alone never qualifies.
 // node scripts/designer-finishes.mjs <Merkury observations> [additional retailer facts.json]
 // Existing rows in the source snapshot survive a partial import. Review and remove withdrawn items explicitly.
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
@@ -44,7 +44,24 @@ function add(row) {
   if (!Number.isInteger(pieces) || pieces < 1 || pieces > 1000) return skip('missingCount');
   const expected = (w * h * pieces) / 10000;
   const tolerance = carton ? Math.min(0.01, 0.005 * pack) : Math.max(0.01, 0.045 * expected);
-  if (Math.abs(expected - pack) > tolerance) return skip('inconsistentPack');
+  let nominalFormatCm;
+  let widthCm = w, lengthCm = h;
+  if (Math.abs(expected - pack) > tolerance) {
+    // Some carton-only cards use rounded cm in the table. Accept a second,
+    // more precise format only if explicitly reviewed and independently
+    // corroborated by the stated carton area, never a conflicting piece count.
+    if (!carton || !row.secondFormat || Math.abs(expected-pack) > pack * .014)
+      return skip('inconsistentPack');
+    const sizes = [...name.matchAll(/(?:^|\s)(\d+(?:[,.]\d+)?)\s*x\s*(\d+(?:[,.]\d+)?)(?=\s|cm|$)/gi)];
+    if (sizes.length !== 1) return skip('ambiguousFormat');
+    const exact = sizes[0].slice(1).map(decimal).sort((a,b)=>a-b);
+    const table = [w,h].sort((a,b)=>a-b);
+    if (exact.some((n,i)=>!(n>0) || n!==row.secondFormat[i] || Math.abs(n-table[i])>.50001) ||
+        Math.abs(exact[0]*exact[1]*pieces/10000-pack) > Math.min(.005, tolerance))
+      return skip('conflictingFormat');
+    nominalFormatCm = table;
+    [widthCm,lengthCm] = exact;
+  }
   const rate = priceM > 0 && priceM <= 10000 ? priceM : null;
   const price = rate && Math.round((rate * pack + 1e-8) * 100) / 100;
   const consistent = !pricePack || (price && Math.abs(price - pricePack) < 0.021);
@@ -67,8 +84,9 @@ function add(row) {
       )
         ? image
         : undefined,
-    widthCm: w,
-    lengthCm: h,
+    widthCm,
+    lengthCm,
+    nominalFormatCm,
     count,
     pack,
     use: floor && wall ? 'both' : floor ? 'floor' : 'wall',

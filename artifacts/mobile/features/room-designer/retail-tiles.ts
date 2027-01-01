@@ -13,6 +13,7 @@ export type TileFact = {
   image?: string;
   widthCm: number;
   lengthCm: number;
+  nominalFormatCm?: readonly [number, number];
   count: number | null;
   pack: number;
   use: 'floor' | 'wall' | 'both';
@@ -76,11 +77,16 @@ function asTile(fact: TileFact, previous?: FinishProduct): FinishProduct {
   const h = Math.max(fact.widthCm, fact.lengthCm);
   const both = fact.use === 'both';
   const formatLabel = [w, h].map((n) => String(n).replace('.', ',')).join('×');
+  const table = fact.nominalFormatCm?.map((n) => String(n).replace('.', ',')).join('×');
+  const formatNote = table
+    ? 'Na planie ' + formatLabel + ' cm z nazwy. Tabela sklepu podaje ' + table + ' cm. Sprawdź przed cięciem.'
+    : undefined;
   const label = [
     stores[fact.store],
     fact.ean ? 'EAN ' + fact.ean : fact.store === 'bricomarche' ? '' : fact.sku,
     fact.count == null ? 'Sklep podaje metraż kartonu bez liczby sztuk' : fact.count + ' szt. w paczce',
     fact.colour,
+    formatNote,
     fact.calculated ? 'Cenę paczki wyliczono z ceny za m²' : '',
     fact.wetUnknown ? 'Brak potwierdzenia do pomieszczeń mokrych' : fact.dryOnly ? 'Poza pomieszczeniami mokrymi' : '',
   ]
@@ -97,6 +103,7 @@ function asTile(fact: TileFact, previous?: FinishProduct): FinishProduct {
     tileWM: w / 100,
     tileHM: h / 100,
     formatLabel,
+    formatNote,
     packageM2: fact.pack,
     piecesPerPack: fact.count ?? undefined,
     packagePricePLN: fact.value ?? undefined,
