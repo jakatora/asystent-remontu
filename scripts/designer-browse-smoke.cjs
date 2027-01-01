@@ -42,6 +42,7 @@ module.exports = async function browse(page, shot) {
     await click('photo-close');
     await el('photo-dialog').waitFor({ state: 'hidden', timeout: 4500 });
     const measure = '[data-testid^="measure-store:"]';
+    await el('section-search').fill('glazura');
     await raw
       .filter({ hasText: /Glazura /i })
       .first()
@@ -50,6 +51,7 @@ module.exports = async function browse(page, shot) {
     assert.equal(await el('manual-floor').count(), 0);
     await focus('manual-wall', 'glaze');
     await tap('Zwiń');
+    await el('section-search').fill('gres szkliwiony');
     const manual = raw
       .filter({ hasText: /Gres szkliwiony/i })
       .first()

@@ -15,7 +15,7 @@ import { stores } from './store-finishes';
 import { mountLines } from './wall-mount';
 import { WALL_LABELS_PL } from './walls';
 import { parseProductLink } from './product-link';
-import { resolveWallMaterial } from './finish-catalog';
+import { FINISH_CATALOG, resolveWallMaterial } from './finish-catalog';
 import { tiledSides, zoneSettings, zoneArea, zonePaint, zoneFits } from './wall-zones';
 import { cutPlan, cutDrawing, cutNotes, panelCaption, rectangleLabel, layoutLabel, type CutSurface } from './tile-cuts';
 import { wallDrawing, drawingSvg } from './wall-drawing';
@@ -253,10 +253,26 @@ function escapeHtml(value: string): string {
 
 // A slot on a plan is reusable. A paid-for cabinet must not discharge
 // the requirement for a different product later put in the same slot.
+// A manually selected carton and a measured finish have different edit keys.
+// Keep existing purchase IDs readable in both directions, including after Undo.
+const measuredKeys = new Map<string,string>();
+for (const finish of FINISH_CATALOG) {
+  const ref = parseProductLink(finish.sourceUrl);
+  if (ref) measuredKeys.set('store:' + ref.store + ':' + ref.sku, finish.id);
+}
 export function purchaseKey(line: CostLine) {
   const base = line.id.startsWith('supply-') ? line.id : 'designer-cost-' + line.editableKey;
   const sku=line.supply && line.url ? parseProductLink(line.url) : undefined;
   if(sku) return {materialId:base,legacyId:'designer-cost-store:'+sku.store+':'+sku.sku,modelUrl:sku.url};
+  if (line.url && !line.supply && (line.packDemand || line.editableKey.startsWith('store:'))) {
+    const ref = parseProductLink(line.url);
+    if (ref) {
+      const shopKey = 'store:' + ref.store + ':' + ref.sku;
+      if (line.packDemand) return {materialId: base, alternateId: 'designer-cost-' + shopKey};
+      if (line.editableKey === shopKey)
+        return {materialId: base, alternateId: 'designer-cost-' + (measuredKeys.get(shopKey) ?? 'tile:' + shopKey)};
+    }
+  }
   const model =
     line.url && (line.category === 'wyposazenie' || line.category === 'instalacje')
       ? parseProductLink(line.url)
@@ -268,6 +284,7 @@ export function purchaseKey(line: CostLine) {
 
 export function shoppingLinesFromCost(design: RoomDesign): Array<{
   materialId: string;
+  alternateId?: string;
   legacyId?: string;
   modelUrl?: string;
   tool: boolean;

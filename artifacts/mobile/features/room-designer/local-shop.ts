@@ -1,5 +1,7 @@
 import type { RoomDesign, RoomGood } from '@/types/room-designer';
 import { openingTerms, openingProduct } from './opening-products';
+import { CARTONS } from '@/data/designer-cartons';
+import { cartonFor } from './cartons';
 import { SINKS } from '@/data/designer-sinks';
 import { sinkProduct, sinkTerms, sinkKey } from './sink-products';
 import { OPENING_MODELS } from '@/data/designer-openings';
@@ -26,6 +28,12 @@ export function asShopGood(hit: Hit, tool = false): RoomGood {
   const product = finishes.get(hit.url);
   const model = sinkProduct(sinkKey(hit)) ? undefined : models.get(hit.url);
   const good = toGood(linkedHit(hit) ?? hit);
+  const partial = cartonFor(good.id);
+  if (partial && !product) {
+    return {...good, name:partial.name, url:partial.sourceUrl, image:partial.image ?? good.image,
+      price:partial.value, unit:partial.pack?'opak.':good.unit, packM2:partial.pack,
+      store:good.store+' · '+partial.fetchedAt.split('-').reverse().join('.')};
+  }
   const observed = observations.get(hit.url);
   if (!product && !model) {
     if (observed) {
@@ -53,13 +61,18 @@ export function asShopGood(hit: Hit, tool = false): RoomGood {
 }
 export function measuredGood(good: RoomGood, design: RoomDesign) {
   if (!good.url) return false;
+  const matches = (url?:string) => {
+    if(url===good.url)return true;
+    const link=url && parseProductLink(url);
+    return !!link && good.id==='store:'+link.store+':'+link.sku;
+  };
   return (
     design.openings.some(o=>o.shopKey===good.id) ||
-    resolveFloorMaterial(design)?.sourceUrl === good.url ||
-    WALL_IDS.some((w) => resolveWallMaterial(design, w)?.sourceUrl === good.url) ||
+    matches(resolveFloorMaterial(design)?.sourceUrl) ||
+    WALL_IDS.some((w) => matches(resolveWallMaterial(design, w)?.sourceUrl)) ||
     tiledSides(design, 'all').some(
       (w) =>
-        zonePaint(design, zoneSettings(design, w).paintId)?.sourceUrl === good.url &&
+        matches(zonePaint(design, zoneSettings(design, w).paintId)?.sourceUrl) &&
         zoneArea(design, w).paint > 1e-8
     )
   );
@@ -92,6 +105,7 @@ for (const item of MATCHED_CARDS) {
   if (item.value != null)
     observations.set(item.sourceUrl, { value: item.value, unit: item.unit, fetchedAt: item.fetchedAt });
 }
+for (const c of CARTONS) cards[c.sourceUrl]={...cards[c.sourceUrl],name:c.name,image:c.image};
 for (const p of SINKS) {
   cards[p.sourceUrl]={...cards[p.sourceUrl],name:p.name,image:p.image};
   if (p.value!=null) observations.set(p.sourceUrl,{value:p.value,unit:p.kit?'kpl.':'szt.',fetchedAt:p.fetchedAt});

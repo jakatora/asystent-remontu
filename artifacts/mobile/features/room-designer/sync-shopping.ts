@@ -39,13 +39,25 @@ export function shoppingCommands(design: RoomDesign, makeId: () => string, now: 
         ],
       });
     }
+    const alternate = item.alternateId ? prefix + item.alternateId : material;
+    if (item.alternateId) {
+      // Transfer outstanding manual edits only. Paid rows retain their original
+      // ID so a second sync (also after Undo) counts each purchase exactly once.
+      commands.push({
+        sql: `UPDATE shopping_items SET material_id=? WHERE project_id=? AND material_id=? AND unit=?
+          AND purchased=0 AND owned=0 AND NOT EXISTS (
+            SELECT 1 FROM shopping_items WHERE project_id=? AND material_id=? AND purchased=0 AND owned=0
+          )`,
+        params: [material, project, alternate, item.unit, project, material],
+      });
+    }
     // Multiple paid rows can cover successive increases in demand. Keep their IDs,
     // unit prices and quantities. Only the outstanding row follows a new measurement.
     const delta = `WITH required(qty) AS (
       SELECT ROUND(? - COALESCE(SUM(COALESCE(custom_quantity,quantity)),0),6)
-      FROM shopping_items WHERE project_id=? AND material_id=? AND unit=? AND (purchased=1 OR owned=1)
+      FROM shopping_items WHERE project_id=? AND material_id IN (?,?) AND unit=? AND (purchased=1 OR owned=1)
     ) `;
-    const measure = [item.quantity, project, material, item.unit];
+    const measure = [item.quantity, project, material, alternate, item.unit];
     const outstanding = 'project_id=? AND material_id=? AND purchased=0 AND owned=0';
     commands.push(
       {

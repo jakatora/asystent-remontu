@@ -14,6 +14,8 @@ import {
 import { Feather } from '@expo/vector-icons';
 import { Txt } from '@/components/ui/Txt';
 import { Colors } from '@/constants/colors';
+import { cartonFor, cartonIssue, cartonNotice } from '@/features/room-designer/cartons';
+import { purchaseSurface, type MeasureRequest } from '@/features/room-designer/plan-purchase';
 import type { RoomDesign, RoomGood, RoomTile } from '@/types/room-designer';
 import { packedResults, searchShops, type Page } from '@/features/room-designer/products';
 import { estimateSupplies } from '@/features/room-designer/supplies';
@@ -72,8 +74,10 @@ export function Action({
   press,
   active = false,
   id,
+  hint,
 }: {
   label: string;
+  hint?: string;
   press: () => void;
   active?: boolean;
   id?: string;
@@ -82,6 +86,7 @@ export function Action({
     <TouchableOpacity
       accessibilityRole="button"
       testID={id}
+      accessibilityLabel={hint ?? label}
       accessibilityState={{ selected: active }}
       onPress={press}
       style={{
@@ -241,6 +246,9 @@ const pl = (n: number | undefined) => (n == null ? '' : String(n).replace('.', '
 export function SurfaceFields({
   good,
   fixedKind = false,
+  renderDraft,
+  initialPrice,
+  initialPack,
   facts,
   onTile,
   target,
@@ -249,13 +257,17 @@ export function SurfaceFields({
 }: {
   good: RoomGood;
   fixedKind?: boolean;
+  renderDraft?: (fields:React.ReactNode, draft:ReturnType<typeof buildSurface>)=>React.ReactElement;
+  initialPrice?: number;
+  initialPack?: number;
   facts?: ProductFacts;
-  onTile: (tile: RoomTile) => void;
+  onTile?: (tile: RoomTile) => void;
   target: 'floor' | 'wall';
   previous?: RoomTile;
   inUse: boolean;
 }) {
-  const suggested = kindFor(good.name, target) ?? 'tile';
+  const partial = cartonFor(good.id);
+  const suggested = partial ? 'tile' : kindFor(good.name, target) ?? 'tile';
   const [kind, pick] = useState<SurfaceKind>(previous?.kind ?? suggested);
   const [values, set] = useState<string[]>(() => {
     if (facts?.tile && facts.dimensions)
@@ -267,9 +279,10 @@ export function SurfaceFields({
         return [previous.widthCm, previous.heightCm / 100, previous.repeatCm, previous.shiftCm].map(pl);
       return [previous.widthCm, previous.heightCm, previous.packageM2].map(pl);
     }
-    return kind === 'wallpaper' ? ['', '', '', ''] : ['', '', ''];
+    if(partial?.format) return [pl(partial.format[0]),pl(partial.format[1]),pl(initialPack ?? partial.pack)];
+    return kind === 'wallpaper' ? ['', '', '', ''] : ['', '', pl(initialPack)];
   });
-  const [price, setPrice] = useState(pl(facts?.tile ? facts.packagePLN : previous?.packagePricePLN));
+  const [price, setPrice] = useState(pl(initialPrice ?? (facts?.tile ? facts.packagePLN : previous?.packagePricePLN ?? partial?.value)));
   const [color, setColor] = useState(
     previous?.color ?? (productTerms(good.name).includes('czarn') ? '#202124' : '#BBB5AE')
   );
@@ -281,12 +294,24 @@ export function SurfaceFields({
         ? ['Szer. (cm)', 'Rolka (m)', 'Raport (cm)', 'Przesunięcie (cm)']
         : ['Szer. (cm)', 'Dł. (cm)', 'Paczka (m²)'];
   const unit = kind === 'wallpaper' ? 'rolkę' : kind === 'paint' ? 'puszkę' : 'paczkę';
-  return (
+  const makeDraft = () => {
+    const result = buildSurface(good, kind, values, price, color);
+    if ('error' in result) return result;
+    const t = result.product;
+    if (partial?.pack && price.trim() && Math.abs(t.packageM2-partial.pack)>.0001 && t.packagePricePLN===partial.value)
+      return {error:'Cena sklepu dotyczy '+pl(partial.pack)+' m². Sprawdź cenę dla innego opakowania.'};
+    if (kind === 'tile' && facts?.tile && facts.tile.packM2 === t.packageM2 &&
+      facts.dimensions?.widthCm === t.widthCm && facts.dimensions?.lengthCm === t.heightCm &&
+      t.packagePricePLN === facts.packagePLN)
+      return { product: { ...t, checkedOn: facts.checkedAt.slice(0, 10) } };
+    return result;
+  };
+  const fields = (
     <View style={{ gap: 9 }}>
       <Txt w="semibold" style={{ fontSize: 14, color: Colors.text }}>
         Parametry do obmiaru
       </Txt>
-      {!inUse && !facts?.tile && !fixedKind && (
+      {!inUse && !partial && !facts?.tile && !fixedKind && (
         <View style={row}>
           {(Object.keys(titles) as SurfaceKind[])
             .filter((t) => fits(t, target))
@@ -307,7 +332,7 @@ export function SurfaceFields({
         </View>
       )}
       <Txt style={small}>
-        Sprawdź przeznaczenie produktu i podaj parametry z opakowania. Kolor na planie jest poglądowy.
+        {partial ? cartonNotice(partial) : 'Podaj parametry z opakowania. Sprawdź przeznaczenie produktu. Kolor na planie jest poglądowy.'}
       </Txt>
       {kind === 'wallpaper' && (
         <Txt style={small}>
@@ -384,33 +409,23 @@ export function SurfaceFields({
           {error}
         </Txt>
       )}
-      <Action
-        active
-        label={target === 'floor' ? 'Zastosuj na podłodze' : 'Zastosuj na ścianie'}
-        press={() => {
-          const result = buildSurface(good, kind, values, price, color);
-          if ('error' in result) {
-            setError(result.error);
-            return;
-          }
-          const t = result.product;
-          if (
-            kind === 'tile' &&
-            facts?.tile &&
-            facts.tile.packM2 === t.packageM2 &&
-            facts.dimensions?.widthCm === t.widthCm &&
-            facts.dimensions?.lengthCm === t.heightCm &&
-            t.packagePricePLN === facts.packagePLN
-          ) {
-            onTile({ ...t, checkedOn: facts.checkedAt.slice(0, 10) });
-          } else onTile(t);
-        }}
-      />
     </View>
   );
+  if (renderDraft) return renderDraft(fields, makeDraft());
+  return <View style={{gap:9}}>
+    {fields}
+    <Action active label={target === 'floor' ? 'Zastosuj na podłodze' : 'Zastosuj na ścianie'}
+      press={() => {
+        const result = makeDraft();
+        if ('error' in result) setError(result.error);
+        else onTile?.(result.product);
+      }}
+    />
+  </View>;
 }
 
 interface Props {
+  onMeasureSaved?: (request:MeasureRequest)=>void;
   actions?: (good: RoomGood, checked?: ProductFacts) => React.ReactNode;
   toolSearch?: boolean;
   skipFixtures?: boolean;
@@ -445,12 +460,14 @@ export function GoodsCard({
   target,
   chooseModel,
   actions,
+  onMeasureSaved,
 }: Props & { good: RoomGood }) {
   const [edit, setEdit] = useState(false);
   const identity = toolIdentity(good);
   const [details, setDetails] = useState<ProductFacts>();
   const previous = design.tiles?.find((t) => t.id === 'tile:' + good.id);
-  const canMeasure =
+  const restricted=cartonIssue(good.id,design.roomType,onTile?target:undefined);
+  const canMeasure = !restricted &&
     (!previous || fits(previous.kind ?? 'tile', target)) &&
     (!details?.tile || details.tile.appliesTo === 'both' || details.tile.appliesTo === target);
   const [offer, setOffer] = useState<CatalogRefreshOffer>();
@@ -554,6 +571,8 @@ export function GoodsCard({
             {price == null ? 'Brak ceny' : formatPln(price) + ' / ' + shown.unit}
           </Txt>
           {code && <Txt style={small}>EAN {code}</Txt>}
+          {!!restricted && <Txt style={{...small,color:'#92400E'}} testID="carton-restriction">{restricted}</Txt>}
+          {cartonFor(good.id)?.pack!=null && <Txt style={small}>{pl(cartonFor(good.id)?.pack)} m² w kartonie</Txt>}
           {shown.kind==='tool' && <Txt style={small}>Narzędzie</Txt>}
         </View>
       </View>
@@ -603,6 +622,41 @@ export function GoodsCard({
             : ''}
         </Txt>
       )}
+      {!chooseModel && number > 0 && (
+        <View style={row}>
+          <Action
+            label={number === 1 ? 'Usuń' : '−'}
+            hint={number === 1 ? 'Usuń z zakupów' : 'Zmniejsz ilość'}
+            press={() => {
+              setAmount(undefined);
+              onGood({ ...shown, quantity: number - 1 });
+            }}
+          />
+          {!inUse && (
+            <Action
+              id={'edit-quantity-' + good.id}
+              label={'Ilość · ' + number + ' ' + shown.unit}
+              active={amount != null}
+              press={() => {
+                setAmount(amount == null ? String(number) : undefined);
+                setPurchaseKind(undefined);
+              }}
+            />
+          )}
+          {!inUse && number < 9999 && (
+            <Action
+              active
+              id={'add-good-' + good.id}
+              label="+"
+              hint="Zwiększ ilość"
+              press={() => {
+                setAmount(undefined);
+                onGood({ ...shown, quantity: number + 1 });
+              }}
+            />
+          )}
+        </View>
+      )}
       <View style={row}>
         {!busy && canLookup(good.url) && (
           <Action id={'facts-' + good.id} label="Sprawdź dane" press={() => void loadCard()} />
@@ -615,24 +669,7 @@ export function GoodsCard({
           (saved?.price !== fromShop.price || saved?.store !== fromShop.store) && (
             <Action active label="Użyj ceny" press={() => onGood({ ...fromShop, kind:shown.kind,quantity: number })} />
           )}
-        {!chooseModel && number > 0 && (
-          <>
-            <Action
-              label={number === 1 ? 'Usuń' : '−'}
-              press={() => {
-                setAmount(undefined);
-                onGood({ ...shown, quantity: number - 1 });
-              }}
-            />
-            {!inUse && <Action
-              id={'edit-quantity-' + good.id}
-              label={'Ilość · ' + number + ' ' + shown.unit}
-              active={amount != null}
-              press={() => {setAmount(amount == null ? String(number) : undefined);setPurchaseKind(undefined);}}
-            />}
-          </>
-        )}
-        {actions?.(shown, saved ? undefined : details)}
+        {!restricted && actions?.(shown, details)}
         {chooseModel && (
           <Action
             id={'pick-online-' + good.id}
@@ -641,11 +678,11 @@ export function GoodsCard({
             press={() => chooseModel(shown, details)}
           />
         )}
-        {!chooseModel && !inUse && number < 9999 && (
+        {!chooseModel && !inUse && !number && (
           <Action
             active
             id={'add-good-' + good.id}
-            label={number ? '+' : 'Do zakupów'}
+            label="Do zakupów"
             press={() => {
               setAmount(undefined);
               onGood({ ...shown, quantity: number + 1 });
@@ -657,8 +694,11 @@ export function GoodsCard({
             W obmiarze
           </Txt>
         )}
-        {onTile && !canMeasure && (
+        {onTile && !canMeasure && !restricted && (
           <Txt style={small}>Ten produkt jest przeznaczony na inną powierzchnię.</Txt>
+        )}
+        {onTile && canMeasure && !!number && onMeasureSaved && purchaseSurface(design, {id:good.id, facts:details})?.targets.includes(target) && (
+          <Action id={'measure-saved-' + good.id} label="Oblicz ilość" press={()=>onMeasureSaved({id:good.id,target,facts:details})} />
         )}
         {onTile && canMeasure && !number && (
           <Action label={edit ? 'Anuluj' : 'Ustaw wymiary'} press={() => setEdit(!edit)} />

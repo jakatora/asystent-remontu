@@ -51,7 +51,12 @@ import { matchesTerms, productTerms, searchTerms } from '@/features/room-designe
 import { LampSwitches } from '@/components/room-designer/LampSwitches';
 import { OpeningDialog, OpeningList, type OpeningDraft, pickOpening } from '@/components/room-designer/OpeningDialog';
 import { RoomFields, OutlineFields } from '@/components/room-designer/RoomFields';
-import { GoodsCard } from '@/components/room-designer/ShopSearch';
+import { PurchaseMeasure } from '@/components/room-designer/PurchaseMeasure';
+import { purchaseSurface, type MeasureRequest } from '@/features/room-designer/plan-purchase';
+import { candidateForGood } from '@/features/room-designer/store-furniture';
+import { sinkProduct } from '@/features/room-designer/sink-products';
+import { openingProduct } from '@/features/room-designer/opening-products';
+import { Action as ShopAction, GoodsCard } from '@/components/room-designer/ShopSearch';
 import { FixturePicker } from '@/components/room-designer/FixturePicker';
 import { fixtureMissing } from '@/features/room-designer/fixture-products';
 import { WallZonePanel } from '@/components/room-designer/WallZonePanel';
@@ -87,6 +92,7 @@ export default function DesignerEditorScreen() {
   const [storeModels,setStoreModels]=useState(false);
   const [openingDraft,editOpening]=useState<OpeningDraft>();
   const [pendingModel,setPendingModel]=useState<Candidate>();
+  const [measureRequest,setMeasureRequest]=useState<MeasureRequest>();
   const [sinkRequest, setSinkRequest] = useState<SinkRequest>();
   const [mounting,setMounting]=useState(false);
   const [pickingModel, setPickingModel] = useState(false);
@@ -141,7 +147,7 @@ export default function DesignerEditorScreen() {
   );
 
   useEffect(() => {
-    if (Platform.OS !== 'web' || !editor || sinkRequest || mounting || pickingModel || pendingModel) return;
+    if (Platform.OS !== 'web' || !editor || measureRequest || sinkRequest || mounting || pickingModel || pendingModel) return;
     const onKey = (event: KeyboardEvent) => {
       if (isTypingTarget(event.target)) return;
       const shortcut = shortcutFromKeyboardEvent(event);
@@ -165,7 +171,7 @@ export default function DesignerEditorScreen() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [dispatch, editor, pickingModel, pendingModel,mounting,sinkRequest]);
+  }, [dispatch, editor, pickingModel, pendingModel,mounting,sinkRequest,measureRequest]);
 
   const persist = useCallback(async () => {
     if (!design) return;
@@ -363,6 +369,18 @@ export default function DesignerEditorScreen() {
         }}
       />
 
+      {measureRequest && (
+        <PurchaseMeasure design={design} request={measureRequest} close={()=>setMeasureRequest(undefined)}
+          save={(action,surface,wall)=>{
+            dispatch(action);
+            setMeasureRequest(undefined);
+            setFinishTarget(surface);
+            if (surface==='wall') setAccentWall(wall);
+            setExtras(false);
+            setPanel('finish');
+            requestAnimationFrame(()=>finishScroll.current?.scrollTo({y:0,animated:false}));
+          }}/>
+      )}
       {sinkRequest && (
         <SinkPlanner design={design} request={sinkRequest} close={()=>setSinkRequest(undefined)}
           save={action=>{dispatch(action);setSinkRequest(undefined);setPanel('none');}} />
@@ -1126,6 +1144,7 @@ export default function DesignerEditorScreen() {
                   compact={compact}
                   onModel={setPendingModel}
                   onOpening={key=>editOpening(pickOpening(design,key))}
+                  onMeasureSaved={setMeasureRequest}
                   onSink={shopKey=>setSinkRequest({shopKey})}
                   toTop={(y=0)=>finishScroll.current?.scrollTo({y,animated:false})}
                   onPick={(product, surface, checked) => {
@@ -1372,6 +1391,21 @@ export default function DesignerEditorScreen() {
                     good={good}
                     design={design}
                     target="floor"
+                    actions={(entry,facts)=>{
+                      const id=entry.id;
+                      if(entry.kind==='tool'||!id.startsWith('store:'))return null;
+                      const request={id,facts};
+                      if(purchaseSurface(design,request))
+                        return <ShopAction id={'measure-saved-'+id} label="Oblicz ilość" press={()=>setMeasureRequest(request)} />;
+                      if(sinkProduct(id))
+                        return <ShopAction id={'fit-saved-'+id} label="Dobierz do szafki" press={()=>setSinkRequest({shopKey:id})}/>;
+                      const part=openingProduct(id);
+                      if(part)return <ShopAction id={'fit-saved-'+id} label={part.kind==='door'?'Wybierz drzwi na planie':'Wybierz okno na planie'} press={()=>editOpening(pickOpening(design,id))}/>;
+                      const candidate=entry.unit==='szt.' && candidateForGood(entry);
+                      if(candidate&&candidate.kind)
+                        return <ShopAction id={'fit-saved-'+id} label="Wstaw na plan" press={()=>setPendingModel({...candidate,facts})}/>;
+                      return null;
+                    }}
                     onGood={(next, replaceId) => dispatch({ type: 'setGood', good: next, replaceId })}
                   />
                 ))}

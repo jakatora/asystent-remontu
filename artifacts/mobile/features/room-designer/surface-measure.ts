@@ -34,7 +34,11 @@ function priceForFinish(design: RoomDesign, product: FinishProduct, checked?: Ro
     prior && prior.unit === saleUnit(product) && (prior.packM2 == null || samePack(prior, product))
       ? design.priceOverrides?.[prior.id]
       : undefined;
-  const quote = prior ?? checked;
+  // A saved carton with no price may be quoted at the time of measurement.
+  // Never carry the quote to a different SKU, pack size or sale unit.
+  const quote = prior && prior.price == null && product.packagePricePLN == null &&
+    checked && samePack(prior,product) && samePack(checked,product)
+    ? checked : prior ?? checked;
   const value = quote?.price;
   const refreshed =
     quote &&

@@ -34,9 +34,12 @@ import { getStylePreset } from './presets';
 import { getFinishProduct } from './finish-catalog';
 import { sampleIds, suitableSample, SAMPLE_LIMIT } from './samples';
 import { asFinish } from './store-finishes';
-import { transferPurchase } from './surface-measure';
+import { cartonIssue } from './cartons';
+import { previousPurchase, samePack, transferPurchase } from './surface-measure';
+import { parseProductLink } from './product-link';
+import { productActions } from './shop-browser';
 import { tiledSides, zoneFits, zonePaint, zoneSettings, zoneArea, zonesAfterFinish } from './wall-zones';
-import { validSurface, fits } from './surface-input';
+import { validSurface, fits, kindFor } from './surface-input';
 import type {
   CameraPresetId,
   FloorFinish,
@@ -101,7 +104,7 @@ export type EditorAction =
   | { type: 'setWallMaterial'; materialId: string; wall?: WallId; checked?:RoomGood }
   | { type: 'chooseSupply'; family:SupplyFamily; plan:SupplyPlan; replaceManual?:boolean }
   | { type: 'setGood'; good: RoomGood; replaceId?: string }
-  | { type: 'applyTile'; tile: RoomTile; target: 'floor' | 'wall'; wall?: WallId }
+  | { type: 'applyTile'; tile: RoomTile; target: 'floor' | 'wall'; wall?: WallId; replaceId?: string }
   | { type: 'setPriceOverride'; key: string; pricePLN: number }
   | { type: 'setIncludeLabor'; enabled: boolean }
   | { type: 'toggleItemOwned'; id: string }
@@ -537,8 +540,24 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
 
     case 'applyTile': {
       const { tile } = action;
-      if(!validSurface(tile) || !fits(tile.kind??'tile',action.target))return state;
+      if(!validSurface(tile) || !fits(tile.kind??'tile',action.target) || cartonIssue(tile.url,design.roomType,action.target))return state;
       const material = asFinish(tile)!;
+      const purchase = previousPurchase(design, material);
+      // A shopping row is removed only after the user previews and confirms that exact SKU.
+      // The form price is per new unit. Never inherit a per-piece override as a carton price.
+      let moved: Partial<RoomDesign> = {};
+      if (purchase || action.replaceId) {
+        const original = purchase?.url && parseProductLink(purchase.url);
+        if (!purchase || !original || purchase.id !== action.replaceId || tile.id !== 'tile:' + purchase.id ||
+            purchase.id !== 'store:' + original.store + ':' + original.sku ||
+            purchase.kind !== 'material' || design.ownedItemIds?.includes(purchase.id) ||
+            kindFor(purchase.name,action.target) !== (tile.kind ?? 'tile') ||
+            productActions(purchase, 'inne')?.finish || (purchase.packM2 != null && !samePack(purchase, material))) return state;
+        const prices = { ...design.priceOverrides };
+        delete prices[purchase.id];
+        delete prices[tile.id];
+        moved = { goods: design.goods?.filter(g => g.id !== purchase.id), priceOverrides: prices };
+      }
       const prior=design.tiles?.find(t=>t.id===tile.id);
       if(prior && (prior.kind??'tile') !== (tile.kind??'tile') &&
         [design.floorMaterialId,design.wallMaterialId,...Object.values(design.wallMaterialOverrides??{}),
@@ -548,12 +567,13 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       if (action.target === 'floor')
         return commit(
           state,
-          touch(design, { tiles, floorMaterialId: tile.id, floorColor: tile.color, floorFinish: material.floorFinish ?? 'tiles' })
+          touch(design, { ...moved, tiles, floorMaterialId: tile.id, floorColor: tile.color, floorFinish: material.floorFinish ?? 'tiles' })
         );
       if (action.wall)
         return commit(
           state,
           touch(design, {
+            ...moved,
             tiles,
             wallMaterialOverrides: { ...design.wallMaterialOverrides, [action.wall]: tile.id },
             wallTileZones: zonesAfterFinish(design, surface.finish, action.wall),
@@ -563,6 +583,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       return commit(
         state,
         touch(design, {
+          ...moved,
           tiles,
           wallMaterialId: tile.id,
           wallTileZones: zonesAfterFinish(design, surface.finish),

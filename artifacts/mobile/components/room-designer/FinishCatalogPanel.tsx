@@ -11,6 +11,8 @@ import { sinkProduct } from '@/features/room-designer/sink-products';
 import { openingProduct } from '@/features/room-designer/opening-products';
 import { browseHit, productActions } from '@/features/room-designer/shop-browser';
 import { candidateForCard, candidateForGood, type Candidate } from '@/features/room-designer/store-furniture';
+import { cartonIssue } from '@/features/room-designer/cartons';
+import { purchaseSurface, type MeasureRequest } from '@/features/room-designer/plan-purchase';
 import { fits, kindFor } from '@/features/room-designer/surface-input';
 import { measuredGood } from '@/features/room-designer/local-shop';
 import { WALL_LABELS_PL } from '@/features/room-designer/walls';
@@ -93,6 +95,7 @@ export function FinishCatalogPanel({
   onModel,
   onOpening,
   onSink,
+  onMeasureSaved,
   toTop,
   extras,
   onGood,
@@ -108,6 +111,7 @@ export function FinishCatalogPanel({
   onModel: (candidate: Candidate) => void;
   onOpening:(key:string)=>void;
   onSink:(key:string)=>void;
+  onMeasureSaved:(request:MeasureRequest)=>void;
   toTop: (y?: number) => void;
   extras: boolean;
   onGood: (good: RoomGood, replaceId?: string) => void;
@@ -310,6 +314,10 @@ export function FinishCatalogPanel({
             );
           }
           const p = item?.finish;
+          if (!p && design.goods?.some(g=>g.id===good.id) && purchaseSurface(design,{id:good.id,facts:checked})) {
+            return <Action id={'measure-saved-'+good.id} label="Oblicz ilość"
+              press={()=>onMeasureSaved({id:good.id,target,wall:accentWall,facts:checked})}/>;
+          }
           if (!p) {
             if (
               !good.url ||
@@ -319,12 +327,7 @@ export function FinishCatalogPanel({
             )
               return null;
             if (kindFor(good.name, 'floor') || kindFor(good.name, 'wall')) {
-              if (design.goods?.some((g) => g.id === good.id))
-                return (
-                  <Txt style={{ fontSize: 13, color: Colors.textSecondary }}>
-                    Aby przejść na obmiar, usuń zakup w sztukach.
-                  </Txt>
-                );
+              if (design.goods?.some((g) => g.id === good.id)) return null;
               return (
                 <ManualFinish
                   good={good}
@@ -677,6 +680,7 @@ export function FinishCatalogPanel({
               design={design}
               onGood={onGood}
               target={target}
+              onMeasureSaved={r=>onMeasureSaved({...r,wall:accentWall})}
               onTile={
                 extras ||
                 direct ||
@@ -894,6 +898,7 @@ export function FinishCatalogPanel({
           design={design}
           target={target}
           onGood={onGood}
+          onMeasureSaved={r=>onMeasureSaved({...r,wall:accentWall})}
           onTile={extras ? undefined : onTile}
           query={query.trim()}
           store={store}
@@ -920,6 +925,7 @@ function ManualFinish({
   const previous = design.tiles?.find((t) => t.id === 'tile:' + good.id);
   const inUse = measuredGood(good, design);
   const targets = (['floor', 'wall'] as const).filter((side) => {
+    if (cartonIssue(good.id,design.roomType,side)) return false;
     if (facts?.tile && facts.tile.appliesTo !== 'both' && facts.tile.appliesTo !== side) return false;
     if (previous && !fits(previous.kind ?? 'tile', side)) return false;
     return !!kindFor(good.name, side);

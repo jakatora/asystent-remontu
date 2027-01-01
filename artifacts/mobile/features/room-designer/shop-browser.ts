@@ -1,4 +1,5 @@
 import type { DesignerRoomType, RoomGood } from '@/types/room-designer';
+import { cartonFor, cartonIssue } from './cartons';
 import { lightKeywords } from './search';
 import { onlineKinds } from './online-kinds';
 import { sinkProduct, sinkTerms, sinkKey } from './sink-products';
@@ -40,7 +41,7 @@ function entries() {
     const category = card?.category ?? (card?.ean && byBarcode.get(card.ean)) ?? '';
     const opening = openingProduct('store:' + hit.store + ':' + hit.sku);
     const accessory = installationCards.get(url);
-    const [group, section] = sinkProduct(sinkKey(hit)) ? ['kitchen','Zlewy'] as const : accessory ? [accessory.group,accessory.section] as const : opening
+    const [group, section] = cartonFor(sinkKey(hit)) ? ['tiles','Sprawdź parametry'] as const : sinkProduct(sinkKey(hit)) ? ['kitchen','Zlewy'] as const : accessory ? [accessory.group,accessory.section] as const : opening
       ? ['joinery' as const, opening.kind === 'door' ? 'Drzwi' : 'Okna']
       : sectionFor(category, finish, model);
     const good = asShopGood({ ...hit, url }, group === 'tools');
@@ -60,6 +61,7 @@ export function localDepartment(shop?: Store, room?: DesignerRoomType, priced = 
     (r) =>
       (!shop || shop === r.shop) &&
       !(room === 'lazienka' && r.finish?.dryOnly) &&
+      !(room && cartonIssue(r.good.id,room)) &&
       (!priced || r.good.price != null)
   );
 }

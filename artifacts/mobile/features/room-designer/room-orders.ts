@@ -92,6 +92,7 @@ function linkedLines(design: RoomDesign, line: CostLine, rows: readonly Shopping
       row.projectId === design.projectId &&
       row.unit === line.unit &&
       (row.materialId === prefix + key.materialId ||
+        (key.alternateId && row.materialId === prefix + key.alternateId) ||
         (key.legacyId &&
           key.modelUrl &&
           row.materialId === prefix + key.legacyId &&

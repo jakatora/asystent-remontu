@@ -121,10 +121,15 @@ async function scenario(page, shot, destination) {
   await page.getByText(/W całym pokoju · 7,04 m² · 6 opak.*1037,34 zł/).waitFor({ timeout: 5000 });
   await shot('cartonCost');
   await input.fill('https://www.leroymerlin.pl/produkty/gres-szkliwiony-hiszpanski-emigres-black-golden-lappato-59-6x119-5-gat-i-65964341.html');
+  await page.getByText('Sklep podaje zastosowanie na ścianie.').first().waitFor({ timeout: 5000 });
+  assert.equal(await page.getByText('Ustaw wymiary', { exact:true }).count(),0);
+  await shot('wallOnly');
+  await input.fill('https://www.leroymerlin.pl/produkty/gres-szkliwiony-hiszpanski-realonda-leeds-black-mat-33x33-gat-i-90050028.html');
   const setTile = page.getByText('Ustaw wymiary', { exact: true }).first();
   await setTile.click({ timeout: 6000 });
   await shot('extra');
-  for (const [i, v] of ['59,6', '119,5', '1,42'].entries()) await page.getByTestId('tile-value-' + i).fill(v);
+  for (const [i, v] of ['33', '33', '1'].entries()) assert.equal(await page.getByTestId('tile-value-' + i).inputValue(), v);
+  assert.equal(await page.getByTestId('measure-price').inputValue(), '139,9');
   await tap('Zastosuj na podłodze');
   await shot('used');
   await tap('Meble');
@@ -269,7 +274,8 @@ async function scenario(page, shot, destination) {
     };
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 100000 });
     await page.getByText('Dalej', { exact: true }).first().waitFor({ timeout: 80000 });
-    if (process.env.QA_SINK === '1') await require('./designer-sink-smoke.cjs')(page, shot);
+    if (process.env.QA_TRANSFER === '1') await require('./designer-transfer-smoke.cjs')(page, shot);
+    else if (process.env.QA_SINK === '1') await require('./designer-sink-smoke.cjs')(page, shot);
     else if (process.env.QA_ROW === '1') await require('./designer-row-smoke.cjs')(page, shot);
     else if (process.env.QA_INSTALL === '1') await require('./designer-install-smoke.cjs')(page, shot);
     else if (process.env.QA_MOUNT === '1') await require('./designer-mount-smoke.cjs')(page, shot);
