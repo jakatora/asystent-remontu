@@ -11,6 +11,13 @@ export type FixtureCard = {
   name: string;
   kind: FurnitureKind;
   colour?: string;
+  light?: {
+    form:'floor'|'flush'|'pendant'|'ceiling';
+    lumens?:number;
+    kelvin?:number;
+    ip?:string;
+    adjustable?:boolean;
+  };
   caseColour?: string;
   cabinet?: 'lower' | 'upper' | 'tower';
   series?: string;

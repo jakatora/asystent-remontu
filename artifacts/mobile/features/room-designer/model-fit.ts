@@ -3,6 +3,9 @@ import { fitsAtPosition, placePurchasedModel, type FurnitureWall } from './fixtu
 import { layoutIssues, swingConflicts } from './opening-products';
 import { parseDecimal } from './products';
 
+export function dimensionFields(kind:PlacedItem['kind'],fields:readonly string[]) {
+  return fields.slice(0,3).map((v,i)=>parseDecimal(v,i===2&&kind==='ceiling-lamp'?1:5,2000));
+}
 export function checkFit(
   design: RoomDesign,
   item: PlacedItem,
@@ -11,7 +14,7 @@ export function checkFit(
   replaceId?: string,
   table?: FixtureModel['table']
 ) {
-  const [width, depth, height] = fields.slice(0, 3).map((v) => parseDecimal(v, 5, 2000));
+  const [width, depth, height] = dimensionFields(item.kind,fields);
   if (!width || !depth || !height) return { state: 'input' } as const;
   if (height > design.heightM * 100 + 1e-6) return { state: 'tall' } as const;
   const placed = placePurchasedModel(

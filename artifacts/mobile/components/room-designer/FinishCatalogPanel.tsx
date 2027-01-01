@@ -112,6 +112,7 @@ export function FinishCatalogPanel({
   onTile: (tile: RoomTile, surface?: 'floor' | 'wall') => void;
 }) {
   const [store, setStore] = useState<Store>();
+  const [topicFilters, setTopicFilters] = useState(false);
   const [dialog,setDialog]=useState<{id:string;full:boolean}>();
   const samples=sampleIds(design,target);
   const compare=(id:string)=>{
@@ -369,6 +370,30 @@ export function FinishCatalogPanel({
         }
       : undefined;
 
+  const basic = extras ? <>
+          {!!goods.length && (
+            <Txt style={{ fontSize: 13, color: Colors.textSecondary }}>
+              Katalog podstawowy · {goods.length}
+            </Txt>
+          )}
+          {goods.slice(0, limit || 6).map((good) => (
+            <GoodsCard
+              key={good.id}
+              good={good}
+              design={design}
+              onGood={onGood}
+              target={target}
+              actions={actions}
+            />
+          ))}
+          {goods.length > 6 && (
+            <Action
+              label={limit >= goods.length ? 'Zwiń listę' : 'Więcej produktów'}
+              press={() => setLimit(limit >= goods.length ? 0 : (limit || 6) + 10)}
+            />
+          )}
+    </> : null;
+
   return (
     <View
       style={{ gap: 8 }}
@@ -527,7 +552,7 @@ export function FinishCatalogPanel({
           ))}
         </View>
       )}
-      {!quickCategories && !linkMode && (!extras || !tools) && (
+      {!quickCategories && !linkMode && (!extras || !tools) && (!topicFilters || !!query.trim()) && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           <Chip label="Wszystkie" active={!store} onPress={() => setStore(undefined)} />
           {(Object.keys(stores) as Store[]).map((k) => (
@@ -607,7 +632,7 @@ export function FinishCatalogPanel({
             <GoodsCard
               key={hit.url}
               actions={actions}
-              good={browseHit(hit, extras && tools)}
+              good={browseHit(hit)}
               design={design}
               onGood={onGood}
               target={target}
@@ -634,7 +659,7 @@ export function FinishCatalogPanel({
               key={link.url + target + tools}
               actions={actions}
               good={{
-                ...browseHit(known ?? link, extras && tools),
+                ...browseHit(known ?? link),
                 ...(direct
                   ? {
                       name: direct.namePl,
@@ -660,7 +685,7 @@ export function FinishCatalogPanel({
         )
       ) : extras ? (
         <>
-          {!query.trim() && (
+          {query.trim() ? basic : (
             <View
               onLayout={(e) => {
                 positions.current.browser = e.nativeEvent.layout.y;
@@ -670,6 +695,8 @@ export function FinishCatalogPanel({
                 key={store ?? (tools ? 'tools' : 'all')}
                 store={store}
                 tools={tools}
+                basic={basic}
+                showTopicFilters={setTopicFilters}
                 design={design}
                 onGood={onGood}
                 target={target}
@@ -677,27 +704,6 @@ export function FinishCatalogPanel({
                 toTop={(offset) => toTop(positions.current.panel + positions.current.browser + offset)}
               />
             </View>
-          )}
-          {!!goods.length && (
-            <Txt style={{ fontSize: 13, color: Colors.textSecondary }}>
-              Katalog podstawowy · {goods.length}
-            </Txt>
-          )}
-          {goods.slice(0, limit || 6).map((good) => (
-            <GoodsCard
-              key={good.id}
-              good={good}
-              design={design}
-              onGood={onGood}
-              target={target}
-              actions={actions}
-            />
-          ))}
-          {goods.length > 6 && (
-            <Action
-              label={limit >= goods.length ? 'Zwiń listę' : 'Więcej produktów'}
-              press={() => setLimit(limit >= goods.length ? 0 : (limit || 6) + 10)}
-            />
           )}
         </>
       ) : (

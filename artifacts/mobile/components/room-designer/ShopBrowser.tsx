@@ -13,6 +13,7 @@ import {
 } from '@/features/room-designer/shop-browser';
 import { browseStorePage, type Page } from '@/features/room-designer/products';
 import { isWithdrawn } from '@/features/room-designer/local-shop';
+import { OnlineCatalog } from './OnlineCatalog';
 import { Action, GoodsCard, endpoint } from './ShopSearch';
 
 type Cards = Omit<React.ComponentProps<typeof GoodsCard>, 'good'>;
@@ -340,9 +341,17 @@ export function ShopBrowser({
   store,
   tools,
   toTop,
+  basic,
+  showTopicFilters,
   ...cards
-}: Cards & { store?: Store; tools: boolean; toTop: (offset: number) => void }) {
-  const [mode, setMode] = useState<'closed' | 'local' | 'online'>(store ? 'local' : 'closed');
+}: Cards & { showTopicFilters: (active:boolean)=>void; basic: React.ReactNode; store?: Store; tools: boolean; toTop: (offset: number) => void }) {
+  const [mode, setMode] = useState<'closed' | 'local' | 'online' | 'topics'>(store ? 'local' : 'closed');
+  useEffect(() => {
+    // When browsing all stores, topic results have their own store selection.
+    if (mode !== 'topics' || store) return;
+    showTopicFilters(true);
+    return () => showTopicFilters(false);
+  }, [mode, store, showTopicFilters]);
   return (
     <View style={{ gap: 10 }}>
       <View style={row}>
@@ -352,6 +361,8 @@ export function ShopBrowser({
           active={mode === 'local'}
           press={() => setMode(mode === 'local' ? 'closed' : 'local')}
         />
+        {!!endpoint && <Action id="browse-topics" label="Katalog online" active={mode==='topics'}
+             press={()=>{setMode(mode==='topics'?'closed':'topics');toTop(0)}}/>}
         {store && !!endpoint && (
           <Action
             id="browse-index"
@@ -361,6 +372,7 @@ export function ShopBrowser({
           />
         )}
       </View>
+      {mode==='closed' && basic}
       {mode === 'local' && (
         <>
           <Txt style={small}>
@@ -369,6 +381,8 @@ export function ShopBrowser({
           <Categories store={store} cards={cards} tools={tools} toTop={toTop} />
         </>
       )}
+      {mode==='topics' && <OnlineCatalog store={store} cards={cards} tools={tools} toTop={toTop}
+        saved={()=>{setMode('local');toTop(0)}}/>}
       {mode === 'online' && store && <StorePages store={store} cards={cards} toTop={() => toTop(0)} />}
     </View>
   );

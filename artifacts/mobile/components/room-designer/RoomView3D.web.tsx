@@ -11,7 +11,7 @@ import {
   updateWallCutaway,
 } from '@/features/room-designer/three-builder';
 import { cameraForPreset, roomFov } from '@/features/room-designer/camera';
-import { applyRoomEnvironment } from '@/features/room-designer/render-quality';
+import { applyRoomEnvironment, environmentLevel } from '@/features/room-designer/render-quality';
 import { useOrbitCamera } from './useOrbitCamera';
 import type { CameraPresetId, RoomDesign } from '@/types/room-designer';
 
@@ -156,6 +156,7 @@ export function RoomView3D({
       camera.updateProjectionMatrix();
       updateWallCutaway(root, current, cam.position, presetRef.current);
       highlightSelectedItem(root, selectedRef.current);
+      scene.environmentIntensity = environmentLevel(false, current.lightingMood === 'evening');
       const bg = lightingBackground(current.lightingMood);
       renderer.setClearColor(bg, 1);
       scene.background = new THREE.Color(bg);

@@ -16,7 +16,7 @@ import { Txt } from '@/components/ui/Txt';
 import { Colors } from '@/constants/colors';
 import type { RoomDesign, RoomGood, RoomTile } from '@/types/room-designer';
 import { packedResults, searchShops, type Page } from '@/features/room-designer/products';
-import { browseHit, searchLocalGoods } from '@/features/room-designer/shop-browser';
+import { browseHit, searchLocalGoods, unclassified } from '@/features/room-designer/shop-browser';
 import { refreshCatalogProduct, pricingApiBaseUrl } from '@/features/pricing/pricingApi';
 import { storeLabel, type Store } from '@/features/room-designer/store-finishes';
 import { isTileTitle, productTerms } from '@/features/room-designer/search';
@@ -456,6 +456,7 @@ export function GoodsCard({
   const saved = design.goods?.find((g) => g.id === good.id);
   const number = saved?.quantity ?? 0;
   const [amount, setAmount] = useState<string>();
+  const [purchaseKind,setPurchaseKind]=useState<RoomGood['kind']>();
   const validAmount = amount && /^[1-9][0-9]{0,3}$/.test(amount) ? Number(amount) : undefined;
   const fromShop: RoomGood | undefined =
     details && (details.piecePLN || details.packagePLN)
@@ -550,6 +551,7 @@ export function GoodsCard({
             {price == null ? 'Brak ceny' : formatPln(price) + ' / ' + shown.unit}
           </Txt>
           {code && <Txt style={small}>EAN {code}</Txt>}
+          {shown.kind==='tool' && <Txt style={small}>Narzędzie</Txt>}
         </View>
       </View>
       {match && (
@@ -608,7 +610,7 @@ export function GoodsCard({
           fromShop.unit === shown.unit &&
           design.priceOverrides?.[good.id] == null &&
           (saved?.price !== fromShop.price || saved?.store !== fromShop.store) && (
-            <Action active label="Użyj ceny" press={() => onGood({ ...fromShop, quantity: number })} />
+            <Action active label="Użyj ceny" press={() => onGood({ ...fromShop, kind:shown.kind,quantity: number })} />
           )}
         {!chooseModel && number > 0 && (
           <>
@@ -619,12 +621,12 @@ export function GoodsCard({
                 onGood({ ...shown, quantity: number - 1 });
               }}
             />
-            <Action
+            {!inUse && <Action
               id={'edit-quantity-' + good.id}
               label={'Ilość · ' + number + ' ' + shown.unit}
               active={amount != null}
-              press={() => setAmount(amount == null ? String(number) : undefined)}
-            />
+              press={() => {setAmount(amount == null ? String(number) : undefined);setPurchaseKind(undefined);}}
+            />}
           </>
         )}
         {actions?.(shown, saved ? undefined : details)}
@@ -684,6 +686,13 @@ export function GoodsCard({
               backgroundColor: Colors.surface,
             }}
           />
+          {unclassified(shown) && <>
+            <View style={row}>
+              <Action id={'as-material-'+good.id} label="Materiał" active={(purchaseKind??shown.kind)==='material'} press={()=>setPurchaseKind('material')}/>
+              <Action id={'as-tool-'+good.id} label="Narzędzie" active={(purchaseKind??shown.kind)==='tool'} press={()=>setPurchaseKind('tool')}/>
+            </View>
+            <Txt style={small}>Narzędzia możesz współdzielić między pokojami.</Txt>
+          </>}
           {validAmount ? (
             <Txt style={small}>
               {price == null
@@ -702,7 +711,7 @@ export function GoodsCard({
                 id={'save-quantity-' + good.id}
                 label="Zapisz ilość"
                 press={() => {
-                  onGood({ ...shown, quantity: validAmount });
+                  onGood({ ...shown, kind:purchaseKind??shown.kind,quantity: validAmount });
                   setAmount(undefined);
                 }}
               />
@@ -786,7 +795,7 @@ export function ShopSearch({ query, store, ...props }: Props & { query: string; 
       .filter((hit) => !props.chooseModel || !isTileTitle(hit.name))
       .filter((hit) => !tilesOnly || isTileTitle(hit.name))
       .filter((hit) => !props.onTile || !direct.has(hit.url))
-      .map((hit) => (props.actions || props.toolSearch ? browseHit(hit, props.toolSearch) : asShopGood(hit)))
+      .map((hit) => (props.actions || props.toolSearch ? browseHit(hit) : asShopGood(hit)))
       .filter((g) => !props.toolSearch || g.kind === 'tool');
   const supplemental = relevant(supplementalHits(query, store));
   const local =

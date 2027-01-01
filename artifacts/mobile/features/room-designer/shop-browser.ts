@@ -1,4 +1,6 @@
 import type { DesignerRoomType, RoomGood } from '@/types/room-designer';
+import { lightKeywords } from './search';
+import { onlineKinds } from './online-kinds';
 import { openingProduct, openingTerms } from './opening-products';
 import { FIXTURES } from '@/data/designer-models';
 import { PARTIAL_FIXTURES } from '@/data/designer-partial-models';
@@ -35,8 +37,10 @@ function entries() {
     if (!hit || isWithdrawn(url)) return;
     const card = linkedCards[url];
     const category = card?.category ?? (card?.ean && byBarcode.get(card.ean)) ?? '';
-    const opening=openingProduct('store:'+hit.store+':'+hit.sku);
-    const [group, section] = opening ? ['joinery' as const, opening.kind==='door'?'Drzwi':'Okna'] : sectionFor(category, finish, model);
+    const opening = openingProduct('store:' + hit.store + ':' + hit.sku);
+    const [group, section] = opening
+      ? ['joinery' as const, opening.kind === 'door' ? 'Drzwi' : 'Okna']
+      : sectionFor(category, finish, model);
     const good = asShopGood({ ...hit, url }, group === 'tools');
     if (!rows.has(good.id)) rows.set(good.id, { good, shop: hit.store, group, section, finish, model });
   }
@@ -57,8 +61,67 @@ export function localDepartment(shop?: Store, room?: DesignerRoomType, priced = 
       (!priced || r.good.price != null)
   );
 }
-export function browseHit(hit: Hit, tool = false) {
-  return entries().get('store:' + hit.store + ':' + hit.sku)?.good ?? asShopGood(hit, tool);
+const toolTerms = new Set([
+  ...Object.keys(onlineKinds.tools),
+  'klucz',
+  'wiertarko',
+  'wkretak',
+  'srubokret',
+  'kielnia',
+  'skrobak',
+  'grzechotka',
+  'mlot',
+  'polerka',
+  'pilarka',
+  'szczypce',
+  'kombinerki',
+  'klucze',
+  'nozyce',
+  'dalmiarka',
+  'zszywacz',
+  'laser',
+  'miarka',
+  'odkurzacz',
+  'przymiar',
+  'nozyk',
+  'wyrzynarka',
+  'agregat',
+  'opalarka',
+  'imadlo',
+  'zacisk',
+  'katownik',
+  'wyciskacz',
+]);
+// A search for a tool also finds consumables and parts. Never classify by the tab alone.
+export function toolFromTitle(name: string) {
+  const terms = productTerms(name);
+  const i = terms.findIndex((t) => toolTerms.has(t));
+  if (i < 0 || i > 2 || terms[0] === 'farba') return false;
+  const phrase = terms.join(' ');
+  if (
+    /\b(wklad|zapas|zapasowy|raczk\w*|uchwyt|tarcza|ladowarka|akumulator|ostrze|brzeszczot|adapter|pasek|pokrowiec|czesci|papier|dywan|tapeta|dekoracja|plakat|obraz|zabawka|zabawki|ozdoba|figurka|worek|folia|opakowanie|walizka|etui|gabka|sosnowy|bukowy|drazek|prowadnica|rolka)\b/.test(
+      phrase
+    )
+  )
+    return false;
+  if (
+    terms[i] === 'walek' &&
+    !terms.some((t) =>
+      /^(malars|futrz|welur|akryl|fasad|mikrofi|nylon|lakier|farb|piank|gladz|szpachl|emuls|struktural)/.test(
+        t
+      )
+    )
+  )
+    return false;
+  return true;
+}
+export function browseHit(hit: Hit) {
+  return (
+    entries().get('store:' + hit.store + ':' + hit.sku)?.good ?? asShopGood(hit, toolFromTitle(hit.name))
+  );
+}
+export function unclassified(good: RoomGood) {
+  return !!good.url && good.id.startsWith('store:') && good.unit === 'szt.' && !entries().has(good.id);
 }
 // Candidate titles are not verified dimensions, tile colours or intended uses.
 // Keep them separate from the measured finishes. Build once when this section is opened.
@@ -86,17 +149,21 @@ export function productActions(good: RoomGood, room: DesignerRoomType) {
 }
 function matchCard(entry: Entry, tokens: string[]) {
   const { good, finish, model } = entry;
-  const opening=openingProduct(good.id);
-  entry.terms ??= opening ? openingTerms(opening) : productTerms(
-    [
-      good.name,
-      good.id.split(':').pop(),
-      finish?.searchKeywords,
-      finish?.formatLabel,
-      model?.series,
-      linkedCards[good.url!]?.ean,
-    ].join(' ')
-  );
+  const opening = openingProduct(good.id);
+  entry.terms ??= opening
+    ? openingTerms(opening)
+    : productTerms(
+        [
+          good.name,
+          good.id.split(':').pop(),
+          finish?.searchKeywords,
+          finish?.formatLabel,
+          model?.series,
+          model?.colour,
+          lightKeywords(model?.light),
+          linkedCards[good.url!]?.ean,
+        ].join(' ')
+      );
   return matchesTerms(entry.terms, tokens);
 }
 

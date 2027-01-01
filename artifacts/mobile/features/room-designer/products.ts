@@ -10,7 +10,7 @@ export type Hit = {
   url: string;
   image?: string | null;
 };
-export type Page = { items: Hit[]; after: number | null; sources: { store: Store; products: number }[] };
+export type Page = { items: Hit[]; after: number | null; sources: { store: Store; products: number; created?:string }[] };
 
 export function toGood(hit: Hit): RoomGood {
   return {

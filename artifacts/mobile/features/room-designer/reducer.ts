@@ -81,6 +81,7 @@ export type EditorAction =
   | { type: 'removeOpening'; id: string }
   | { type: 'setWallFinish'; wallColor?: string; wallFinish?: WallFinish; wall?: WallId }
   | { type: 'applyWallFinishToAll'; wallColor?: string; wallFinish?: WallFinish }
+  | { type: 'toggleLamp'; id: string }
   | { type: 'setLightingMood'; lightingMood: LightingMood }
   | { type: 'setShowInstallations'; enabled: boolean }
   | { type: 'nudgeItem'; id: string; dx: number; dy: number }
@@ -229,7 +230,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       let next: PlacedItem = { ...current, model: undefined };
       if (action.type === 'bindModel') {
         const { widthM, depthM, heightM } = action;
-        if (![widthM, depthM, heightM].every(n => Number.isFinite(n) && n >= 0.05 && n <= 20) || heightM > design.heightM) return state;
+        if (![widthM, depthM, heightM].every((n,i) => Number.isFinite(n) && n >= (i===2&&current.kind==='ceiling-lamp'?0.01:0.05) && n <= 20) || heightM > design.heightM) return state;
         const model = restoreModel(action.model);
         if (!model) return state;
         const previous = alreadyOnList(design, model.url);
@@ -422,6 +423,11 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
         )
       );
 
+    case 'toggleLamp': {
+      const lamp = design.items.find(i=>i.id===action.id);
+      if(!lamp || (lamp.kind!=='ceiling-lamp' && lamp.kind!=='floor-lamp'))return state;
+      return commit(state,touch(design,{items:design.items.map(i=>i===lamp?{...i,lightOff:lamp.lightOff?undefined:true}:i)}));
+    }
     case 'setLightingMood':
       return commit(state, touch(design, { lightingMood: action.lightingMood }));
 

@@ -16,6 +16,7 @@ if (command === 'pack') {
   const { productTerms, isTileTitle } = await import('../artifacts/mobile/features/room-designer/search.ts');
   const { RETAIL_TILES } = await import('../artifacts/mobile/data/designer-finishes.ts');
   const { SURFACE_FACTS } = await import('../artifacts/mobile/data/designer-surfaces.ts');
+  const { OPENING_MODELS } = await import('../artifacts/mobile/data/designer-openings.ts');
   const { FIXTURES } = await import('../artifacts/mobile/data/designer-models.ts');
   const { PARTIAL_FIXTURES } = await import('../artifacts/mobile/data/designer-partial-models.ts');
   const { MATCHED_CARDS, WITHDRAWN } = await import('../artifacts/mobile/data/designer-compared.ts');
@@ -46,7 +47,14 @@ if (command === 'pack') {
     });
   }
   for (const [url, item] of Object.entries(links)) add(url, item);
-  for (const item of [...RETAIL_TILES, ...SURFACE_FACTS, ...FIXTURES, ...PARTIAL_FIXTURES, ...MATCHED_CARDS])
+  for (const item of [
+    ...RETAIL_TILES,
+    ...SURFACE_FACTS,
+    ...FIXTURES,
+    ...PARTIAL_FIXTURES,
+    ...OPENING_MODELS,
+    ...MATCHED_CARDS,
+  ])
     add(item.sourceUrl, item);
   const bundle = { created: new Date().toISOString(), rows: [...all.values()] };
   writeFileSync(facts, gzipSync(JSON.stringify(bundle)), { flag: 'wx' });

@@ -3,6 +3,7 @@ import { View, TouchableOpacity, Modal, ScrollView, TextInput } from 'react-nati
 import { Feather } from '@expo/vector-icons';
 import { Txt } from '@/components/ui/Txt';
 import { Colors } from '@/constants/colors';
+import { lightLabel } from '@/features/room-designer/lamp-data';
 import { catalogForRoom } from '@/features/room-designer/catalog';
 import { createPlacedItem } from '@/features/room-designer/factory';
 import { isInstallationKind } from '@/features/room-designer/placement';
@@ -208,7 +209,7 @@ export function StoreFurniture({ design, query, onChoose, onQuery }: BrowseProps
                 .filter(Boolean)
                 .join(' · ') +
               '. Pokazujemy modele z podanymi wymiarami w wybranych polach.'
-            : 'Wpisz wartość od 5 do 2000 cm lub pozostaw puste pole.'}
+            : 'Wpisz od 5 do 2000 cm (wysokość od 1 cm) lub pozostaw puste pole.'}
         </Txt>
       )}
       {filters && (
@@ -273,6 +274,7 @@ export function StoreFurniture({ design, query, onChoose, onQuery }: BrowseProps
               {card.maxHeightCm ? '–' + cm(card.maxHeightCm) : ''} cm
               {card.minHeight && !card.maxHeightCm ? ' · wys. min.' : ''}
             </Txt>
+            {!!lightLabel(card.light)&&<Txt style={small}>{lightLabel(card.light)}</Txt>}
             {card.table && <Txt style={small}>Po rozłożeniu · {cm(card.table.openCm)} cm</Txt>}
             <Txt w="semibold" style={{ color: Colors.text, fontSize: 14 }}>
               {card.value != null ? formatPln(card.value) : 'Brak ceny'}

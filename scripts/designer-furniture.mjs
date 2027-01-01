@@ -29,6 +29,15 @@ const kinds = {
   'lampa podłogowa': 'floor-lamp',
   lustro: 'mirror',
 };
+if (area === '--lighting') {
+  for (const key of Object.keys(kinds)) delete kinds[key];
+  Object.assign(kinds, {
+    'plafon': 'ceiling-lamp',
+    'lampa sufitowa': 'ceiling-lamp',
+    'lampa wisząca': 'ceiling-lamp',
+    'lampa podłogowa': 'floor-lamp',
+  });
+}
 if (area === '--living') {
   for (const key of ['wanna', 'kabina prysznicowa', 'kompakt wc', 'umywalka', 'lustro', 'zlewozmywak'])
     delete kinds[key];
@@ -86,6 +95,14 @@ const keys = new Set([
   'Głębokość krzesła (cm)',
   'Wymiary',
   'Średnica (cm)',
+  'Podwieszenie (cm)',
+  'Barwa światła',
+  'Całościowy strumień świetlny',
+  'Strumień świetlny (w lumenach)',
+  'Klasa szczelności',
+  'Regulator wysokości',
+  'Rodzaj źródła światła',
+  'Z żarówką w komplecie',
   'Wysokość całkowita minimalna',
   'Wysokość całkowita maksymalna',
   'Długość po rozłożeniu (cm)',

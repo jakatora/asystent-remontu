@@ -36,7 +36,12 @@ function add(f) {
     f.currency !== 'PLN'
   )
     throw Error('Invalid source');
-  if (![f.widthCm, f.depthCm, f.heightCm].every((x) => Number.isFinite(x) && x >= 5 && x <= 600)) return;
+  if (
+    ![f.widthCm, f.depthCm, f.heightCm].every(
+      (x, i) => Number.isFinite(x) && x >= (i === 2 && f.kind === 'ceiling-lamp' ? 1 : 5) && x <= 600
+    )
+  )
+    return;
   if (f.kind === 'washbasin' && f.heightCm > f.depthCm) return;
   if (
     f.heightCm > 500 ||
@@ -47,7 +52,7 @@ function add(f) {
   if (
     f.image &&
     !f.image.startsWith('https://www.merkurymarket.pl/gfx/merkurymarket/_thumbs/') &&
-    !(f.store === 'leroymerlin' && f.image.startsWith('https://media.adeo.com/media/')) &&
+    !(f.store === 'leroymerlin' && /^https:\/\/media\.adeo\.com\/(?:media|mkp)\//.test(f.image)) &&
     !(f.store === 'bricomarche' && f.image.startsWith('https://api.bricomarche.pl/api/images/')) &&
     !(
       f.image.startsWith('https://media2.castorama.pl/is/image/CastoramaPL/') &&
@@ -58,6 +63,28 @@ function add(f) {
   if (existing.get(f.sourceUrl)?.fetchedAt > f.fetchedAt) return;
   if (!f.image) f.image = existing.get(f.sourceUrl)?.image;
   existing.set(f.sourceUrl, f);
+}
+function lightFacts(d, kind, name) {
+  if (!['ceiling-lamp', 'floor-lamp'].includes(kind)) return;
+  const flux = ['Całościowy strumień świetlny', 'Strumień świetlny (w lumenach)']
+    .map((k) => Number(d[k]?.match(/^(\d{1,5})\s*(?:lm)?$/i)?.[1]))
+    .filter((n) => n > 0 && n <= 50000);
+  const K = Number(d['Barwa światła']?.match(/^(\d{4})\s*K$/i)?.[1]);
+  const ip = d['Klasa szczelności'];
+  return {
+    form:
+      kind === 'floor-lamp'
+        ? 'floor'
+        : /^plafon /i.test(name)
+          ? 'flush'
+          : /^lampa wisząca /i.test(name)
+            ? 'pendant'
+            : 'ceiling',
+    lumens: flux.length && flux.every((n) => n === flux[0]) ? flux[0] : undefined,
+    kelvin: K >= 1800 && K <= 8000 ? K : undefined,
+    ip: /^IP\d{2}$/.test(ip) ? ip : undefined,
+    adjustable: d['Regulator wysokości'] === 'tak' || undefined,
+  };
 }
 function classifyFixture(name, d) {
   if (/^szafka kuchenna /i.test(name)) {
@@ -122,7 +149,7 @@ for (const file of readdirSync(dir).filter((f) => /^\d+\.json$/.test(f))) {
       ? kind === 'bed'
         ? length
         : w
-      : (depth ?? (kind === 'floor-lamp' ? length : null));
+      : (depth ?? (kind === 'floor-lamp' || kind === 'ceiling-lamp' ? length : null));
   const minHeight = n(d['Wysokość całkowita minimalna']);
   const maxHeight = n(d['Wysokość całkowita maksymalna']);
   const adjustable = ['office-chair', 'armchair'].includes(kind) && minHeight && height === minHeight;
@@ -145,6 +172,7 @@ for (const file of readdirSync(dir).filter((f) => /^\d+\.json$/.test(f))) {
     name,
     image,
     kind,
+    light: lightFacts(d, kind, name),
     colour: d.Kolor ?? d['Kolor frontów'] ?? d['Kolor korpusu'],
     caseColour: d['Typ kuchni'] ? d['Kolor korpusu'] : undefined,
     cabinet: d['Typ kuchni']
@@ -178,6 +206,7 @@ for (const file of readdirSync(dir).filter((f) => /^\d+\.json$/.test(f))) {
         'desk',
         'office-chair',
         'floor-lamp',
+        'ceiling-lamp',
       ].includes(kind)
     )
       continue;
@@ -192,7 +221,10 @@ for (const file of readdirSync(dir).filter((f) => /^\d+\.json$/.test(f))) {
       continue;
     if (
       !sizes.length ||
-      !sizes.every((v) => Number.isFinite(v) && v >= 5 && v <= 600) ||
+      ![widthCm, depthCm, height].every(
+        (v, i) =>
+          v == null || (Number.isFinite(v) && v >= (i === 2 && kind === 'ceiling-lamp' ? 1 : 5) && v <= 600)
+      ) ||
       !value ||
       value > 100000
     )

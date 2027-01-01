@@ -24,11 +24,11 @@ Zestawienie działów z 2027-01-01, po odjęciu powtórzeń w obrębie sklepu or
 
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
-| Castorama | 879 | 857 | 879 | 349 |
-| Leroy Merlin | 1 548 | 1 534 | 1 537 | 2 089 |
-| Merkury Market | 2 091 | 2 075 | 2 090 | 159 |
+| Castorama | 895 | 873 | 895 | 349 |
+| Leroy Merlin | 1 569 | 1 555 | 1 558 | 2 089 |
+| Merkury Market | 2 292 | 2 276 | 2 291 | 159 |
 | Bricomarché | 2 596 | 1 188 | 2 420 | 0 |
-| Łącznie | 7 114 | 5 654 | 6 926 | 2 597 |
+| Łącznie | 7 352 | 5 892 | 7 164 | 2 597 |
 
 W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 2 248 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
@@ -36,6 +36,14 @@ W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomie
 - **Na podłogę** lub **Na wszystkie ściany** stosuje wybrany materiał do obmiaru. Żeby zmienić pojedynczą ścianę, najpierw zaznacz jej kierunek w **Ściany**. Przycisk na karcie pokaże nazwę tej ściany. Materiały oznaczone do suchych pomieszczeń nie mają tych akcji w łazience.
 - Przy przenoszeniu odświeżonej ceny paczki do obmiaru aplikacja sprawdza sklep, SKU, jednostkę i metraż. Nie zastępuje ręcznych korekt.
 - **Wstaw na plan** otwiera wymiary wybranego modelu. Domyślna opcja **Dodaj osobno** zachowuje istniejące wyposażenie. Można też wskazać podobny element do zastąpienia, w tym wannę zamiast prysznica albo odwrotnie. Umieszczenie przy ścianie uwzględnia okna i drzwi. Sprawdź dostęp do przyłączy. Gdy model się nie mieści, stan pokoju i zakupów pozostaje bez zmian. Udana zamiana aktualizuje obie listy i można ją cofnąć jednym krokiem.
+
+## Katalog online
+
+W **Materiały → Produkty → Katalog online** wybierz dział lub wpisz rodzaj, na przykład „plafony”. Działy związane z wybranym pokojem są wyżej na liście. Są tu skróty do 140 rodzajów produktów w 13 działach. Pełna wyszukiwarka w zakładce **Produkty** obsługuje także pozostałe nazwy.
+
+1. Wybierz **Płytki → Czarne płytki**. Na 2027-01-01 indeks zawierał 376 pasujących nazw w czterech sieciach. Wyniki mogą obejmować akcesoria. Liczba dopasowań nie potwierdza stanu magazynowego ani możliwości ułożenia produktu na podłodze.
+2. Zawęź wyniki według sklepu, koloru, rozmiaru lub numeru produktu. Na stronie jest do 12 kart dobieranych kolejno z poszczególnych sieci. Najpierw widać karty z ceną i zdjęciem. Każdy sklep pamięta swoją pozycję. Gdy jeden sklep nie odpowiada, możesz oglądać pozostałe, użyć **Ponów** lub wrócić do zapisanych kart.
+3. Dla produktów rozpoznanych po samej nazwie sprawdź sposób rozliczenia. Po dodaniu do zakupów kliknij **Ilość** i wybierz **Materiał** lub **Narzędzie**. Narzędzia można później współdzielić między pokojami.
 
 ## Porównanie wykończeń przed zakupem
 
@@ -82,6 +90,14 @@ W **Pokój → Drzwi i okna** otwórz istniejący otwór albo dodaj nowy. Możes
 - [Okno Merkury Market](https://www.merkurymarket.pl/produkt/okno-1200x1000-biale,108512.html) mierzy 120 × 100 cm i wymaga minimum 123 × 103 cm. **Wpisz minimalny otwór** zmienia wymiary w edytorze. Stosuj tę opcję przy planowaniu otworu, a dla istniejącego zachowaj rzeczywisty pomiar. Dla pozostałych modeli, np. [ACO z Castoramy](https://www.castorama.pl/okno-gospodarcze-aco-pcv-60-x-40-cm-antracyt/5900280617828_CAPL.prd), bez potwierdzonego minimum porównujemy tylko wymiar produktu. Filtr **Nie większe niż otwór** i blokada za małych otworów korzystają z tych samych wymiarów. Przed zakupem sprawdź luz montażowy i instrukcję producenta.
 - Łuk na planie pokazuje orientacyjny zasięg drzwi do środka. Czerwony łuk sygnalizuje możliwą kolizję z meblem. Sprawdzamy prostokąt obrysu na podłodze, pomijając wysokość, inne skrzydła i wyposażenie ścienne. Strzałka na zewnątrz oznacza kierunek bez sprawdzania przestrzeni za ścianą. Dla obu kierunków sprawdzamy też pas 50 cm od wejścia w głąb pokoju. Jest to wskazówka przy ustawianiu mebli. Kolory i przeszklenia na podglądzie są poglądowe.
 - Jeśli jedna sztuka była wcześniej dodana do zakupów, projektant przypisze ją do otworu. Dodatkowe sztuki zostaną na liście. Zmiana modelu lub usunięcie otworu aktualizuje obmiar i zakupy. Układ i ostrzeżenia są też na wydruku.
+
+## Oświetlenie
+
+W **Materiały → Produkty** wpisz „czarna lampa sufitowa 2700 lm” albo numer **237490**. Wybierz **Wstaw na plan**. Wysokość lampy sufitowej obejmuje zawieszenie. Edytor oblicza odległość dolnej krawędzi od podłogi. Przy suficie na 260 cm i plafonie o wysokości 5 cm zostaje 255 cm. Wysokość można podać od 1 cm, także z przecinkiem.
+
+W widoku **3D → Wieczór** przełączaj lampy, aby porównać ustawienia. Na telefonie otwórz **Światło i kadr**. Przesuń listę na bok, jeśli jest więcej lamp. Wyłączenie światła pozostawia produkt w zakupach. Zmianę można cofnąć i zachować razem z projektem.
+
+Dostępnych jest 206 modeli z trzema wymiarami oraz 45 wymagających uzupełnienia. Uproszczone bryły oddają wymiary, a zdjęcie pokazuje wygląd produktu. Strumień świetlny w lumenach, temperaturę barwową i stopień ochrony aplikacja pokazuje tylko dla potwierdzonych danych. Podgląd daje orientacyjny obraz barwy i jasności. Nie wylicza natężenia światła w luksach ani nie potwierdza możliwości montażu w danej strefie łazienki.
 
 ## Meble wprost z katalogu
 
@@ -145,8 +161,8 @@ Każdy rekord dotyczy karty jednego sklepu. Różne sklepy mogą oferować ten s
 | Zestaw | Pozycje | Z ceną | Z adresem zdjęcia |
 | --- | ---: | ---: | ---: |
 | Wykończenia po połączeniu danych według karty | 3 244 | 3 082 | 3 232 |
-| Wyposażenie z trzema wymiarami, 20 typów | 668 | 651 | 668 |
-| Wyposażenie wymagające uzupełnienia wymiarów | 116 | 116 | 116 |
+| Wyposażenie z trzema wymiarami, 21 typów | 862 | 845 | 862 |
+| Wyposażenie wymagające uzupełnienia wymiarów | 161 | 161 | 161 |
 | Drzwi wewnętrzne | 416 | 401 | 416 |
 | Okna, w tym 84 ze znanym minimalnym otworem | 116 | 116 | 116 |
 | Lokalne karty Bricomarché ze 143 kategorii | 2 512 | 1 187 | 2 319 |
@@ -160,7 +176,7 @@ Dla 121 produktów z kodem EAN w obu sklepach aplikacja ma szczegółowe karty z
 
 Import lokalnych kart Brico uruchom poleceniem `node scripts/designer-brico-cards.mjs obserwacje.json zdjecia.json`. Pierwszy plik zawiera tablicę obserwacji z polami `name`, `sourceUrl`, `category`, opcjonalnie `image`, `ean` oraz `value`, `unit` i `fetchedAt` dla cen w PLN. Drugi plik przypisuje adresy produktów do sprawdzonych adresów obrazów. Import zachowuje wcześniejsze karty i odrzuca sprzeczne ceny z tego samego dnia. Odrębny plik `data/designer-compared.ts` zawiera karty z drugiej sieci oraz wyłączenia. Testy kontrolują zgodność identyfikatorów i różnice w groszach.
 
-Z pełnymi wymiarami dostępnych jest 526 modeli Merkury Market, 67 Leroy Merlin, 44 Castoramy i 31 Bricomarché. Wśród nich jest 197 elementów zabudowy kuchennej, w tym 83 szafki dolne, 92 górne i 22 słupki. Pozostałe 116 kart z częściowymi wymiarami pochodzi z Merkury Market. Wszystkie 784 pozycje mają odnośnik do zdjęcia. Brakujące wymiary nie są wyliczane z nazwy ani wymiarów paczki. Karty z niejednoznacznymi wymiarami i rozpoznane narożne szafki GR/DRL pominięto przy tworzeniu gotowych brył.
+Z pełnymi wymiarami dostępnych jest 682 modele Merkury Market, 88 Leroy Merlin, 60 Castoramy i 32 Bricomarché. Wśród nich jest 197 elementów zabudowy kuchennej, w tym 83 szafki dolne, 92 górne i 22 słupki. Pozostałe 161 kart z częściowymi wymiarami pochodzi z Merkury Market. Wszystkie 1 023 pozycje mają odnośnik do zdjęcia. Brakujące wymiary nie są wyliczane z nazwy ani wymiarów paczki. Karty z niejednoznacznymi wymiarami i rozpoznane narożne szafki GR/DRL pominięto przy tworzeniu gotowych brył.
 
 Wśród wykończeń jest 106 farb, 391 produktów podłogowych poza kategorią płytek, 62 tapety i 66 paneli ściennych. Generator przyjął 613 kart spoza ceramiki, w tym 541 z Merkury Market. Część pokrywa się z wcześniejszą bazą. 79 kart pominięto z powodu danych rolki lub wzoru, dwie z powodu wymiarów. Przy rozbieżności ceny za metr z ceną paczki pozostaje bezpośrednia cena opakowania.
 
@@ -200,9 +216,17 @@ node scripts/designer-verify.mjs "$env:QA/indeks-nowy.sqlite"
 
 Użyj nowych nazw plików dla pakietu i wyniku. Polecenie merge tworzy oddzielną kopię źródła, sprawdza liczniki i spójność SQLite. Porównaj wyszukiwanie i stronicowanie przed przełączeniem. Aby wrócić do poprzedniego indeksu, ustaw w usłudze poprzednią ścieżkę i wznów wdrożenie tej samej wersji backendu.
 
+### Kategorie i oprawy oświetleniowe
+
+Po zmianie indeksu uruchom `node scripts/designer-topics.mjs index.sqlite`. Skrypt przelicza zapytania FTS dla każdego sklepu i zapisuje wersję źródeł w `data/designer-topics.json`. Liczniki dotyczą konkretnego wydania indeksu. Zestawy wyników poszczególnych zapytań mogą się pokrywać.
+
+`node scripts/designer-furniture.mjs index.sqlite lights 112 --lighting` pobiera karty z Merkury Market. Przed włączeniem obserwacji sprawdź opisy, jednostki i odnośniki do zdjęć. W próbce z 2027-01-01 udało się potwierdzić co najmniej jeden użyteczny wymiar i cenę lub pełny zestaw wymiarów dla 213 z 230 produktów. Pozostałe 17 pominięto z powodu braków, sprzecznych wymiarów lub niejasnych warunków sprzedaży.
+
+`node scripts/designer-models.mjs lights light-alt.json` dołącza zweryfikowane odczyty z trzech innych sieci. Plik dodatkowy ma postać tablicy obiektów `FixtureCard`. W repozytorium pozostają wynikowe rekordy, ich daty oraz adresy źródłowe. Wśród 38 dodatkowych lamp jest 16 ofert Castoramy, 21 Leroy Merlin i jedna Bricomarché. Pozycje z niespójnymi informacjami pominięto.
+
 ### Parametry materiałów i wyposażenia
 
-2027-01-01 zapytania HEAD potwierdziły odpowiedź ze zdjęciem dla 784 z 784 adresów zdjęć wyposażenia. Sklepy mogą zmieniać te adresy. Obejrzenie przykładów w interfejsie uzupełnia kontrolę dostępności.
+2027-01-01 zapytania HEAD potwierdziły odpowiedź ze zdjęciem dla 1 023 z 1 023 adresów zdjęć wyposażenia. Sklepy mogą zmieniać te adresy. Obejrzenie przykładów w interfejsie uzupełnia kontrolę dostępności.
 
 Dla nowych obserwacji Castoramy i Leroy Merlin przekaż plik JSON jako kolejny argument `designer-finishes.mjs`. Pola `shop, sku, url, name, image, date` identyfikują kartę i dzień odczytu. Pola `w, h, count, pack, use, area, room, wet` opisują szerokość i długość w cm, liczbę płytek, metraż paczki i deklaracje sklepu. `priceM` i `pricePack` dotyczą tej samej oferty w PLN. Flaga `requireWetProof: true` wymusza sprawdzenie przeznaczenia do łazienki i pomija sprzeczne ceny. Przy braku potwierdzenia pozostaw pole puste. Nie ustalaj danych na podstawie samego adresu.
 
@@ -247,6 +271,8 @@ Ustawienie `QA_FURNITURE=1` dla testu przeglądarkowego włącza scenariusz kuch
 - W okresie przejściowym, gdy forma słowa zmieniła się od utworzenia indeksu, klient pyta o obie pisownie, łączy wyniki po numerze wiersza i przesuwa kursor za ostatnią wyświetloną kartę. W ten sposób zapytanie „panele winylowe” nadal znajduje odmianę zapisaną w starszym indeksie.
 - Wspólny backend PrzetargAI używa tego samego modułu zapytań w `backend/src/services/remont-designer.cjs` i odczytu danych w `remont-product-facts.cjs`. Zapytanie `?store=merkurymarket&facts=151995` działa wyłącznie dla SKU pochodzącego z indeksu. Serwer ustala adres samodzielnie. Przy przebudowie całego modułu `remont-pricing.cjs` zachowaj jedną rejestrację trasy.
 - W `artifacts/mobile` uruchom `pnpm run typecheck` i `pnpm test`. Osobne testy API i skrypt `designer-verify.mjs` sprawdzają wyszukiwanie, stronicowanie i brak danych.
+- Scenariusz `QA_ONLINE=1` sprawdza typy, stronicowanie, filtrowanie, awarię jednej sieci i ponowienie zapytania, ilość i zapis zakupów. Korzysta z działającego indeksu.
+- Scenariusz `QA_LAMPS=1` sprawdza parametry plafonu, odległość od podłogi, wieczorny podgląd, stan przełącznika po odczycie pokoju i cenę na liście zakupów.
 - Scenariusz `QA_OPENINGS=1` w `scripts/designer-smoke.cjs` sprawdza wybór z czterech sieci, filtry, zbyt mały otwór, kolizję mebli, zmianę kierunku, zapis, wymianę drzwi i usunięcie okna, zakupy oraz wydruk.
 - Scenariusz `QA_CUTS=1` w `scripts/designer-smoke.cjs` sprawdza ofertę 79347809, anulowanie, obrót, fugę, podświetlanie docinek, okno, pas płytek, wydruk, odtworzenie i ostrzeżenie po zmianie wymiaru pokoju.
 - Scenariusz `QA_SECTIONS=1` sprawdza działy, EAN, sortowanie, ilość z walidacją i podsumowaniem, pracę po utracie sieci, zmianę sklepu dla dwóch sztuk i powtórne wczytanie projektu.

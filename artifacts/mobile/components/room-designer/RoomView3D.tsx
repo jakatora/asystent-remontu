@@ -12,7 +12,7 @@ import {
   updateWallCutaway,
 } from '@/features/room-designer/three-builder';
 import { cameraForPreset, roomFov } from '@/features/room-designer/camera';
-import { applyRoomEnvironment } from '@/features/room-designer/render-quality';
+import { applyRoomEnvironment, environmentLevel } from '@/features/room-designer/render-quality';
 import { useOrbitCamera } from './useOrbitCamera';
 import { SvgRoomFallback } from './SvgRoomFallback';
 import type { CameraPresetId, RoomDesign } from '@/types/room-designer';
@@ -308,6 +308,7 @@ export function RoomView3D({
             presetRef.current
           );
           highlightSelectedItem(current.root, selectedRef.current);
+          current.scene.environmentIntensity = environmentLevel(true, designNow.lightingMood === 'evening');
           current.renderer.setClearColor(lightingBackground(designNow.lightingMood), 1);
           current.renderer.render(current.scene, current.camera);
           current.gl.endFrameEXP();

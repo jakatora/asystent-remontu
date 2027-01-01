@@ -130,9 +130,9 @@ export function observedModelFields(kind: FurnitureKind, data: ProductFacts) {
   const shortSideOnly = (kind === 'coffee-table' || kind === 'dining-table') && !l && !d;
   const fields = shortSideOnly
     ? [null, w, h]
-    : [(along && l) || w, along && l ? w : (kind === 'bed' || (kind === 'floor-lamp' && !d)) && l ? l : d, h];
+    : [(along && l) || w, along && l ? w : (kind === 'bed' || ((kind === 'floor-lamp'||kind === 'ceiling-lamp') && !d)) && l ? l : d, h];
   if (kind === 'washbasin' && d && h && h > d) return;
-  return fields.map((n) => (n != null && positive(n) && n >= 5 && n <= 600 ? n : undefined));
+  return fields.map((n,i) => (n != null && positive(n) && n >= (i===2&&kind==='ceiling-lamp'?1:5) && n <= 600 ? n : undefined));
 }
 export function modelFields(kind: FurnitureKind, data: ProductFacts) {
   const fields = observedModelFields(kind, data);

@@ -31,7 +31,8 @@ import { completeCard, sizeHint, type Candidate } from '@/features/room-designer
 import { WALL_IDS, WALL_LABELS_PL } from '@/features/room-designer/walls';
 import { Action, Picture, ShopSearch, endpoint } from './ShopSearch';
 import { ModelFitPreview } from './ModelFitPreview';
-import { checkFit } from '@/features/room-designer/model-fit';
+import { lightLabel } from '@/features/room-designer/lamp-data';
+import { checkFit, dimensionFields } from '@/features/room-designer/model-fit';
 
 interface Props {
   item: PlacedItem;
@@ -248,9 +249,9 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
   }
   function confirm() {
     if (!selection) return;
-    const [width, depth, height] = fields.slice(0, 3).map((n) => parseDecimal(n, 5, 2000));
+    const [width, depth, height] = dimensionFields(item.kind,fields);
     const price = fields[3].trim() ? parseDecimal(fields[3], 0, 99999999) : undefined;
-    if (!width || !depth || !height) return setError('Wymiary muszą mieć od 5 do 2000 cm.');
+    if (!width || !depth || !height) return setError(item.kind==='ceiling-lamp'?'Szerokość i głębokość od 5 cm, wysokość od 1 cm. Maksymalnie 2000 cm.':'Wymiary muszą mieć od 5 do 2000 cm.');
     if (height > design.heightM * 100 + 1e-6) return setError('Model jest wyższy od pomieszczenia.');
     if (fields[3].trim() && (price == null || !/^\d+(?:[,.]\d{1,2})?$/.test(fields[3].trim())))
       return setError('Sprawdź cenę za sztukę.');
@@ -333,6 +334,13 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                           ? 'Sprawdź wpisane wymiary i typ mebla przed ustawieniem na planie.'
                           : 'Poniżej są wymiary z planu. Porównaj je z kartą produktu.')}
                 </Txt>
+                {!!lightLabel(cardInfo?.light) && <Txt testID="light-specifications" w="semibold" style={small}>{lightLabel(cardInfo?.light)}</Txt>}
+                {item.kind==='ceiling-lamp' && <View style={{backgroundColor:Colors.surfaceAlt,borderRadius:12,padding:10,gap:5}}>
+                  {fit.state==='placed' && <Txt w="semibold" testID="lamp-clearance" style={{...small,color:Colors.text}}>
+                    Dolna krawędź {pl((design.heightM-fit.placed.heightM)*100)} cm nad podłogą
+                  </Txt>}
+                  <Txt style={small}>Wpisz wysokość z zawieszeniem, mierzoną od sufitu. Sprawdź ją przed montażem. W trybie Wieczór możesz włączać lampy. Światło jest poglądowe.</Txt>
+                </View>}
                 {!!fulfilment(checked ?? applied) && (
                   <Txt testID="model-lead" w="semibold" style={small}>
                     {fulfilment(checked ?? applied)}

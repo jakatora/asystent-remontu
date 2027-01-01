@@ -2,7 +2,7 @@ import { FIXTURES } from '@/data/designer-models';
 import { PARTIAL_FIXTURES } from '@/data/designer-partial-models';
 import type { FixtureCard, PartialFixtureCard } from './fixture-products';
 import { getCatalogItem } from './catalog';
-import { matchesTerms, productTerms, searchTerms } from './search';
+import { lightKeywords,matchesTerms, productTerms, searchTerms } from './search';
 import { parseDecimal, shopQuery } from './products';
 import { parseProductLink } from './product-link';
 import { observedPrice } from './local-shop';
@@ -17,6 +17,8 @@ export type Candidate = {
   facts?: ProductFacts;
 };
 export function fixtureLabel(card: PartialFixtureCard) {
+  if(card.light?.form==='flush')return 'Plafon';
+  if(card.light?.form==='pendant')return 'Lampa wisząca';
   if (card.cabinet === 'upper') return 'Szafka górna';
   if (card.cabinet === 'lower') return 'Szafka dolna';
   if (card.cabinet === 'tower') return 'Słupek kuchenny';
@@ -56,11 +58,11 @@ const index = cards.map((card) => {
         : '';
   return {
     card,
-    tokens: productTerms([card.name, label, variants, card.colour, card.series, card.sku].join(' ')),
+    tokens: productTerms([card.name, label, variants, card.colour, card.series, card.sku,lightKeywords(card.light)].join(' ')),
   };
 });
 export function sizeLimits(fields: readonly string[]) {
-  const max = fields.map((v) => (v.trim() ? parseDecimal(v, 5, 2000) : null));
+  const max = fields.map((v,i) => (v.trim() ? parseDecimal(v, i===2?1:5, 2000) : null));
   return {
     enabled: fields.some((v) => !!v.trim()),
     valid: fields.every((v, i) => !v.trim() || max[i] != null),
@@ -127,7 +129,7 @@ const hints: [RegExp, FurnitureKind][] = [
   [/\bpralka\b/, 'washer'],
   [/\bokap\b/, 'range-hood'],
   [/\blampa podlog/, 'floor-lamp'],
-  [/\b(lampa (sufit|wisza)|plafon)/, 'ceiling-lamp'],
+  [/\b(lampa (sufit|wisza)|plafon|zyrandol)/, 'ceiling-lamp'],
   [/\bdywan\b/, 'rug'],
 ];
 export function suggestKind(name: string) {

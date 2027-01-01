@@ -47,6 +47,7 @@ import { LIGHTING_MOODS, WALL_IDS, WALL_LABELS_PL, resolveWallSurface } from '@/
 import { clearanceGuides, formatClearanceGuide } from '@/features/room-designer/clearance';
 import { downloadDataUrl, snapshotFileName } from '@/features/room-designer/snapshot';
 import { matchesTerms, productTerms, searchTerms } from '@/features/room-designer/search';
+import { LampSwitches } from '@/components/room-designer/LampSwitches';
 import { OpeningDialog, OpeningList, type OpeningDraft, pickOpening } from '@/components/room-designer/OpeningDialog';
 import { RoomFields, OutlineFields } from '@/components/room-designer/RoomFields';
 import { GoodsCard } from '@/components/room-designer/ShopSearch';
@@ -215,7 +216,7 @@ export default function DesignerEditorScreen() {
   }
 
   const selected =
-    compact && panel !== 'none' ? null : (design.items.find((item) => item.id === editor.selectedItemId) ?? null);
+    compact && (panel !== 'none' || sceneOptions) ? null : (design.items.find((item) => item.id === editor.selectedItemId) ?? null);
   const stacked=selected?stackedWith(design.items,selected):[];
   const phonePanel = compact && panel !== 'none';
   const showPlan = editor.viewMode === 'plan' || (editor.viewMode === 'split' && !phonePanel);
@@ -377,7 +378,7 @@ export default function DesignerEditorScreen() {
               {show3d && compact && (
                 <TouchableOpacity
                   accessibilityRole="button"
-                  accessibilityState={{ expanded: sceneOptions }}
+                  accessibilityState={{ expanded: sceneOptions }} aria-expanded={sceneOptions}
                   testID="scene-options"
                   onPress={() => setSceneOptions((open) => !open)}
                   style={{
@@ -418,6 +419,8 @@ export default function DesignerEditorScreen() {
                 />
               )}
             </View>
+            {show3d && design.lightingMood==='evening' && (!compact || sceneOptions) &&
+              <LampSwitches design={design} toggle={id=>dispatch({type:'toggleLamp',id})}/>}
           </View>
 
           <View
@@ -440,7 +443,7 @@ export default function DesignerEditorScreen() {
                   selectedOpeningId={editor.selectedOpeningId}
                   onSelectItem={(itemId) => {
                     dispatch({ type: 'selectItem', id: itemId });
-                    if (itemId && compact) setPanel('none');
+                    if (itemId && compact) {setPanel('none');setSceneOptions(false);}
                   }}
                   onSelectOpening={(openingId) => {
                     dispatch({ type: 'selectOpening', id: openingId });
@@ -462,7 +465,7 @@ export default function DesignerEditorScreen() {
                     selectedItemId={editor.selectedItemId}
                     onSelectItem={(itemId) => {
                       dispatch({ type: 'selectItem', id: itemId });
-                      if (itemId && compact) setPanel('none');
+                      if (itemId && compact) {setPanel('none');setSceneOptions(false);}
                     }}
                     onMoveItem={(itemId, x, y, recordHistory) =>
                       dispatch({ type: 'moveItem', id: itemId, x, y, recordHistory })
@@ -526,7 +529,7 @@ export default function DesignerEditorScreen() {
             </TouchableOpacity>
           )}
 
-          <RoomCostSummary design={design} compact={phonePanel} onPress={() => setPanel('summary')} />
+          <RoomCostSummary design={design} compact={phonePanel || (compact && sceneOptions)} onPress={() => setPanel('summary')} />
 
           {snapshotNote && (
             <View

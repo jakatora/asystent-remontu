@@ -92,6 +92,9 @@ const forms: Record<string, string> = {
   lampy: 'lampa',
   lampki: 'lampka',
   plafony: 'plafon',
+  lampe: 'lampa',
+  zyrandole: 'zyrandol',
+  plafonu: 'plafon',
   kinkiety: 'kinkiet',
   wiszace: 'wiszaca',
   wiszacy: 'wiszaca',
@@ -347,6 +350,15 @@ export function ceramicCandidate(value: string) {
       words.some((w) => /\d/.test(w)))
   );
 }
+// Include both unit spellings only for values explicitly listed by the retailer.
+export function lightKeywords(light?: {form:string;lumens?:number;kelvin?:number;ip?:string}) {
+  if(!light)return '';
+  const shape=light.form==='floor'?'lampa podłogowa stojąca':light.form==='pendant'?'lampa wisząca sufitowa':'lampa sufitowa';
+  return [shape, light.ip, light.ip?.replace(/^IP/,'IP '),
+    light.kelvin && light.kelvin+'K '+light.kelvin+' K',
+    light.lumens && light.lumens+'lm '+light.lumens+' lm'].filter(Boolean).join(' ');
+}
+
 export function matchesTerms(terms: readonly string[], query: readonly string[]) {
   return query.every((q) =>
     terms.some((word) => word === q || (q.length >= 3 && !/\d/.test(q) && word.startsWith(q)))

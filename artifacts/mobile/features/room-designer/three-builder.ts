@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { cameraForPreset, wallsHiddenForCamera } from './camera';
+import { lightPreview } from './lamp-data';
 import { openingProduct,productTone } from './opening-products';
 import { createFloorTexture, createWallTexture, floorRoughness } from './textures';
 import { GROUT, layoutTiles, orientedTileSize } from './tile-layout';
@@ -379,15 +380,25 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
       break;
     }
     case 'floor-lamp': {
+      const beam=lightPreview(item, design);
       root.add(cyl(0.13, 0.15, 0.03, '#44403C', 0, 0.015, 0));
       root.add(cyl(0.018, 0.018, h * 0.72, '#78716C', 0, h * 0.38, 0));
-      root.add(cyl(0.18, 0.22, 0.24, c, 0, h * 0.86, 0, { emissive: '#FDE68A', emissiveIntensity: 0.25 }));
+      root.add(cyl(0.18, 0.22, 0.24, c, 0, h * 0.86, 0, { emissive: beam.color, emissiveIntensity: item.lightOff ? 0 : .25 }));
       break;
     }
     case 'ceiling-lamp': {
-      root.add(cyl(0.07, 0.07, 0.025, '#E7E5E4', 0, -0.012, 0));
-      root.add(cyl(0.008, 0.008, 0.28, '#A8A29E', 0, -0.16, 0));
-      root.add(cyl(0.16, 0.2, 0.1, c, 0, -0.34, 0, { emissive: '#FDE68A', emissiveIntensity: 0.35 }));
+      const beam=lightPreview(item, design);
+      const glow={ emissive: beam.color, emissiveIntensity: item.lightOff ? 0 : design.lightingMood==='evening' ? .85 : .2 };
+      if(beam.light?.form==='flush'||beam.light?.form==='ceiling'){
+        const ring=cyl(.5,.5,.75,c,0,-.375,0);
+        ring.name='ceiling-housing';
+        root.add(ring);
+        root.add(cyl(.485,.46,.25,'#F1F5F9',0,-.875,0,glow));
+      }else{
+        root.add(cyl(0.07, 0.07, 0.025, '#E7E5E4', 0, -0.012, 0));
+        root.add(cyl(0.008, 0.008, 0.28, '#A8A29E', 0, -0.16, 0));
+        root.add(cyl(0.16, 0.2, 0.1, c, 0, -0.34, 0, glow));
+      }
       break;
     }
     case 'plant': {
@@ -694,6 +705,7 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
   );
   surround.rotation.x = -Math.PI / 2;
   surround.position.set(design.lengthM / 2, -0.05, design.widthM / 2);
+  surround.visible = design.lightingMood !== 'evening';
   surround.receiveShadow = true;
   surround.name = 'surround';
   group.add(surround);
@@ -746,6 +758,7 @@ function addLighting(group: THREE.Group, design: RoomDesign): void {
     sun.name = 'sun';
     sun.position.set(design.lengthM * 0.4, design.heightM * 1.6, design.widthM * 0.2);
     group.add(sun);
+    let shadows = 0;
     visiblePlanItems(design)
       .filter(
         (item) =>
@@ -755,14 +768,14 @@ function addLighting(group: THREE.Group, design: RoomDesign): void {
           item.kind === 'wall-light-point'
       )
       .forEach((item) => {
-        const ceiling = item.kind === 'ceiling-lamp' || item.kind === 'ceiling-light-point';
-        const lamp = new THREE.PointLight('#FBBF24', ceiling ? 1.4 : 1.1, 4.5);
-        lamp.position.set(
-          item.x,
-          ceiling ? design.heightM - 0.25 : item.kind === 'wall-light-point' ? 1.85 : 1.35,
-          item.y
-        );
-        lamp.castShadow = true;
+        if (item.lightOff) return;
+        const beam=lightPreview(item,design);
+        const lamp = new THREE.PointLight(beam.color, beam.intensity, 4.5);
+        lamp.position.set(item.x, beam.y, item.y);
+        // Limit cube shadow maps on phones. All other fittings still emit light.
+        lamp.castShadow = shadows++ < 2;
+        lamp.shadow.mapSize.set(256, 256);
+        lamp.shadow.bias = -0.0005;
         lamp.name = `lamp-light-${item.id}`;
         group.add(lamp);
       });
@@ -829,10 +842,15 @@ export function highlightSelectedItem(root: THREE.Object3D, selectedItemId: stri
     if (!material || !('emissive' in material)) return;
     const selected = Boolean(selectedItemId && mesh.userData.itemId === selectedItemId);
     if (selected) {
+      if (!material.userData.selectionBackup) {
+        material.userData.selectionBackup = { color: material.emissive.getHex(), intensity: material.emissiveIntensity };
+      }
       material.emissive = new THREE.Color('#F97316');
       material.emissiveIntensity = 0.08;
-    } else if (material.emissiveIntensity > 0 && material.emissive.getHexString() === 'f97316') {
-      material.emissiveIntensity = 0;
+    } else if (material.userData.selectionBackup) {
+      material.emissive.setHex(material.userData.selectionBackup.color);
+      material.emissiveIntensity = material.userData.selectionBackup.intensity;
+      delete material.userData.selectionBackup;
     }
   });
 }
