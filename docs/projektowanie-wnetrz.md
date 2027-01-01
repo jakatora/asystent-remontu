@@ -66,11 +66,11 @@ Zestawienie działów z 2027-01-01, po odjęciu powtórzeń w obrębie sklepu or
 
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
-| Castorama | 2 224 | 1 820 | 2 024 | 0 |
-| Leroy Merlin | 3 701 | 3 347 | 3 690 | 313 |
-| Merkury Market | 12 078 | 11 791 | 12 074 | 0 |
+| Castorama | 2 226 | 1 822 | 2 026 | 0 |
+| Leroy Merlin | 4 529 | 4 175 | 4 518 | 313 |
+| Merkury Market | 12 080 | 11 793 | 12 076 | 0 |
 | Bricomarché | 2 993 | 1 339 | 2 807 | 0 |
-| Łącznie | 20 996 | 18 297 | 20 595 | 313 |
+| Łącznie | 21 828 | 19 129 | 21 427 | 313 |
 
 W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 313 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
@@ -267,6 +267,14 @@ Przy regulowanym fotelu aplikacja pokazuje wysokość całego mebla. Jeśli kart
 - Przy [stole ST28 z Merkury Market](https://www.merkurymarket.pl/produkt/stol-rozkladany-st28-160200x80cm-dab-wotan,106564.html) wybierz **Złożony** lub **Rozłożony**. W pozycji złożonej przerywany obrys sprawdza większy blat w tym samym miejscu bez przesuwania pozostałych mebli. Zakładamy symetryczne rozłożenie. Dwa ustawienia są dostępne, gdy sklep jednoznacznie podaje obie długości. W zakupach pozostaje jeden stół.
 - Po odświeżeniu strony przeglądarka może odzyskać ostatnią zmianę sprzed automatycznego zapisu, jeżeli lokalna pamięć jest dostępna. Aplikacja używa tylko nowszej kopii tego samego pokoju. Na telefonie przy przejściu do tła wykonywana jest dodatkowa próba zapisu.
 
+## Malowanie sufitu
+
+1. Wybierz **Materiały → Sufit**. Możesz też wybrać **Na sufit** przy odpowiedniej farbie na liście ścian, produktów lub zakupów. Wyszukaj „biała farba 9 l”, „Dulux Idealny” lub kod koloru, np. „H0912”. W łazience aplikacja pokazuje tylko warianty z potwierdzonym zastosowaniem.
+2. Jeśli malujesz już ściany, zobacz sekcję **Farby z Twoich ścian**. Obmiar łączy powierzchnie pokrywane tą samą farbą z tej samej karty sklepu. Odejmuje otwory od ścian, uwzględnia wnęki i wycięcia w rzucie sufitu oraz dolicza zapas. Gdy wystarczy farba ze ścian, dodatkowy koszt wynosi 0 zł.
+3. Porównaj koszt dodatkowych puszek. Każda opcja zakłada jeden rozmiar opakowania. Warianty tej samej serii i odcienia mają osobne przyciski. Dla salonu o powierzchni 20,80 m² i farby Dulux Idealny Sufit przykładowy wybór to 1 × 9 l z [Bricomarché](https://www.bricomarche.pl/farba-dulux-idealny-sufit-9-l), 1 × 9 l z [Castoramy](https://www.castorama.pl/farba-dulux-idealny-sufit-white-9-l/5904078206898_CAPL.prd) albo 2 × 3 l z [Castoramy](https://www.castorama.pl/farba-dulux-idealny-sufit-biala-3-l/5904078206904_CAPL.prd). Sprawdź datę ceny. Dostawa jest liczona osobno w zakupach.
+4. Wybierz **Zobacz na suficie w 3D**. Widok od góry nadal pokazuje meble. Do podglądu sufitu możesz wrócić przez **Światło i kadr → Na sufit**. Zestawienie barw w oknie wyboru to szkic poglądowy. Przed zakupem sprawdź fizyczną próbkę w swoim świetle.
+5. W zakładce **Zakupy** wybierz nazwę farby, aby zmienić kolor albo usunąć malowanie sufitu. Kolor ścian pozostanie bez zmian. Ręczna cena i zakup przechodzą na obmiar tylko dla zgodnego produktu i jednostki. Każdą zmianę można cofnąć.
+
 ## Malowanie, tapetowanie i panele
 
 - Wybierz powierzchnię, następnie kategorię lub wpisz nazwę, np. „panele winylowe Verde”, „tapeta 234144” albo „biała farba 10 l”. Sklep można też wpisać w zapytaniu, np. „pędzel płaski Brico”.
@@ -333,7 +341,7 @@ Każdy rekord dotyczy karty jednego sklepu. Różne sklepy mogą oferować ten s
 
 | Zestaw | Pozycje | Z ceną | Z adresem zdjęcia |
 | --- | ---: | ---: | ---: |
-| Wykończenia po połączeniu danych według karty | 4 401 | 4 203 | 4 384 |
+| Wykończenia po połączeniu danych według karty | 5 235 | 5 037 | 5 218 |
 | Fototapety w kompletach | 181 | 180 | 181 |
 | Płytki z częściowymi danymi o jednostce zakupu | 1 055 | 800 | 1 055 |
 | Wyposażenie z trzema wymiarami, 22 typy | 2 449 | 2 307 | 2 417 |
@@ -362,7 +370,7 @@ Pełne wymiary ma 1 976 modeli Merkury Market, 116 Leroy Merlin, 263 Castoramy i
 
 Wśród 199 luster 41 ma trzy wymiary. Dla pozostałych 158 sprawdź brakujące dane przed dodaniem na plan. Osobno dostępne są m.in. 24 szafki lustrzane i 28 modeli WC z trzema wymiarami. W przypadku płaskich luster bez ramy i półki za głębokość przyjmujemy grubość lustra podaną przez sklep. Sama grubość tafli nie opisuje obrysu zabudowy ani uchwytów.
 
-Wśród wykończeń jest 106 farb, 391 produktów podłogowych poza kategorią płytek, 74 tapety w rolkach i 66 paneli ściennych. Pierwszy import dostarczył 613 kart spoza ceramiki, w tym 541 z Merkury Market. Import tapet dodał 12 rolek z Leroy Merlin. Część pokrywa się z wcześniejszą bazą. 79 kart pominięto z powodu danych rolki lub wzoru, dwie z powodu wymiarów. Przy rozbieżności ceny za metr z ceną paczki pozostaje bezpośrednia cena opakowania.
+Wśród wykończeń jest 940 farb, 391 produktów podłogowych poza kategorią płytek, 74 tapety w rolkach i 66 paneli ściennych. Pierwszy import dostarczył 613 kart spoza ceramiki, w tym 541 z Merkury Market. Import tapet dodał 12 rolek z Leroy Merlin. Część pokrywa się z wcześniejszą bazą. 79 kart pominięto z powodu danych rolki lub wzoru, dwie z powodu wymiarów. Przy rozbieżności ceny za metr z ceną paczki pozostaje bezpośrednia cena opakowania.
 
 Na karcie [Gres Stoneline Outdoor Light Grey 30/60](https://www.merkurymarket.pl/produkt/gres-stoneline-outdoor-light-grey-3060,219528.html) sklep używał zastępczej grafiki. W aplikacji taki produkt ma podgląd wzoru. Przy imporcie ceny i parametrów bez nowego zdjęcia generatory zachowują poprzedni adres dla tej samej karty.
 
@@ -375,6 +383,14 @@ Zestaw z 2027-01-01 zawiera 3 764 warianty do obmiaru, w tym 3 754 z importów i
 Z 156 dopasowań na podłogę i 130 na ściany dla „czarnej płytki” w łazience 82 pasują w obu miejscach. Dla 204 różnych kart ustawiono kadr startowy. W 11 przypadkach wzór pochodzi z dodatkowego zdjęcia tej samej oferty. Na innych kartach można samodzielnie włączyć powtarzanie zdjęcia po sprawdzeniu, co przedstawia.
 
 Dla [mozaiki Genovia](https://www.castorama.pl/mozaika-genovia-colours-30-x-30-cm-czarna/3663602994237_CAPL.prd) rysunek wykorzystuje arkusz 295 × 295 mm, a koszt i ilość bazują na deklaracji 0,09 m² i cenie 24,98 zł za sztukę z 2027-01-01. Fuga między arkuszami i szacowanie zużycia wewnątrz mozaiki to odrębne ustawienia.
+
+### Karty farb na sufit
+
+Na 2027-01-01 obmiar sufitu obejmuje 902 warianty, z czego 900 ma cenę i 278 nadaje się też do łazienki. W zbiorze jest 68 istniejących wykończeń oraz 834 nowe karty farb. Dwie z tych kart były już na ogólnej liście zakupów. W dziale produktów przybyły więc 832 pozycje. Zbiór zawiera także [Magnat Ultra Matt 5 l](https://www.merkurymarket.pl/produkt/magnat-ultra-matt-lateksowa-farba-do-scian-i-sufitow-5l,83472.html) i [Dekoral 5 l](https://www.castorama.pl/farba-akrylowa-do-wnetrz-dekoral-sciany-i-sufity-snieznobiala-mat-5-l/5904000000709_CAPL.prd).
+
+- Leroy Merlin udostępnia 828 sprawdzonych wariantów Q-Cover od sprzedawcy Q-COVER. Są trzy serie, trzy pojemności i 92 odcienie w serii, w tym 91 kodów z [wzornika producenta](https://www.quality-cover.com/colors/interior_paints) oraz biel bez kodu. [Przykładowa karta H0912](https://www.leroymerlin.pl/produkty/farba-ceramiczna-do-scian-i-sufitow-q-cover-antracyt-h0912-gleboki-mat-10l-99381378.html). Kolory w aplikacji są przybliżone.
+- Parametry obmiaru to dwie warstwy i 7 m²/l na każdą według kart producenta dla [farby ceramicznej](https://www.quality-cover.com/farba-ceramiczna), [lateksowej](https://www.quality-cover.com/farba-lateksowa) i [lateksowej Premium](https://www.quality-cover.com/farba-lateksowa-premium). W łazience spośród tych serii dostępna jest ceramiczna. Koszt przesyłki marketplace wymaga potwierdzenia u sprzedawcy.
+- Dla dwóch kart Beckers z Bricomarché brak ceny sprzedaży. Bezpłatny odbiór nie określa ceny farby.
 
 ### Karty fototapet i tapet w rolkach
 
@@ -643,6 +659,17 @@ W 28 kartach Leroy Merlin pola szerokości i głębokości dotyczą misy. Znaczn
 W pliku `artifacts/mobile/data/designer-tile-photos.ts` każdy wpis podaje źródło, identyfikator i adres główny zdjęcia. Zmiana adresu wyłącza automatyczny kadr. Opcjonalne współrzędne oznaczają środek i szerokość detalu w ułamkach obrazu przed obrotem. Przy podmianie karty sprawdź oba kierunki układania i białe marginesy. Projekt przechowuje tylko ustawienia użytkownika. Zdjęcia pozostają na serwerach sklepów.
 
 Uruchom testy aplikacji w katalogu mobilnym przez `pnpm test` oraz `pnpm run typecheck`. Dla testów przeglądarki ustaw `QA_TILE_PHOTO=1` w skrypcie `scripts/designer-smoke.cjs`. Powtórz z dodatkową zmienną `QA_TILE_GALLERY=1`, aby obejrzeć m.in. kadry z galerii, awers próbki cementowej i sprzedaż mozaiki na sztuki.
+
+### Import farb na sufit
+
+Plik wejściowy JSON zawiera dzień odczytu `day`, karty z indeksu `cards`, odczyty wzornika po kodzie `swatches`, obserwacje ze sklepu po SKU `readings` i osobno sprawdzone oferty innych serii `extra`. Importer wymaga zgodności identyfikatora, nazwy, sprzedawcy, pojemności i liczby warstw. Przy spornym odczycie kwoty zostawia brak ceny. URL każdej oferty znajduje się w wygenerowanym pliku.
+
+```powershell
+node scripts/designer-ceilings.mjs ceiling29.json artifacts/mobile/data/designer-ceiling-paints.ts
+node --test scripts/designer-ceilings.test.mjs
+```
+
+Scenariusz `QA_CEILING=1` sprawdza wybór puszek, zapis, ponowne otwarcie salonu, wspólne zużycie ze ścianami i przeniesienie pozycji z zakupów. Dodatkowe `QA_WET_CEILING=1` sprawdza filtrowanie w łazience.
 
 ### Import fototapet i rolek
 

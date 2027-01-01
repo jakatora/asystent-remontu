@@ -1,3 +1,5 @@
+import {ceilingPaint} from '@/features/room-designer/finish-catalog';
+import {CeilingPreview} from './CeilingPreview';
 import React, { useMemo, useState } from 'react';
 import { PanResponder, View } from 'react-native';
 import Svg, { Polygon } from 'react-native-svg';
@@ -60,6 +62,12 @@ export function SvgRoomFallback({ design, cameraPreset,selectedItemId,detail }: 
 
   const graph = useMemo(() => buildSceneGraph(design, cameraPreset,orbit.position), [design, cameraPreset,orbit.position]);
 
+  const paint = ceilingPaint(design);
+  if (paint && cameraPreset==='ceiling' && !detail) return (
+    <View style={{flex:1,justifyContent:'center'}} testID="room-view-3d-fallback">
+      <View style={{width:'100%',aspectRatio:320/144,maxHeight:'100%'}}><CeilingPreview design={design} color={paint.color}/></View>
+    </View>
+  );
   const faces = graph.meshes
     .filter((mesh) => mesh.visible)
     .map((mesh) => {

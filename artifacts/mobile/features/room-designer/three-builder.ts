@@ -61,7 +61,7 @@ function orientedVisual(product: FinishProduct, direction: TileDirection | undef
   const size = orientedTileSize(product, direction);
   return { tileWM: size.w, tileHM: size.h };
 }
-import { resolveFloorMaterial } from './finish-catalog';
+import { resolveFloorMaterial, ceilingPaint } from './finish-catalog';
 import {
   isCeilingKind,
   isInstallationKind,
@@ -753,6 +753,22 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
     shaped.receiveShadow = true;
     group.add(shaped);
   }
+  const ceiling = ceilingPaint(design);
+  if (ceiling) {
+    // Back faces only. From above, preserve the open cutaway and access to furniture.
+    const outline = roomOutline(design).map(p => new THREE.Vector2(p.x, -p.y));
+    // The studio key sits above the room. Include diffuse reflected light on the underside.
+    const paint = mat(ceiling.color, {
+      roughness: .96, emissive: ceiling.color,
+      emissiveIntensity: design.lightingMood === 'evening' ? .035 : .64,
+    });
+    paint.side = THREE.BackSide;
+    const surface = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(outline)), paint);
+    surface.rotation.x = -Math.PI / 2;
+    surface.position.y = design.heightM;
+    surface.name = 'ceiling-paint';
+    group.add(surface);
+  }
   let floorTop = 0;
   // Keep the procedural texture for dense mosaics instead of creating millions of meshes.
   if (floorProduct && floorProduct.tileWM > 0 && floorProduct.tileHM > 0 && floorProduct.floorFinish === 'tiles' && floorProduct.look !== 'mozaika' &&
@@ -863,7 +879,8 @@ function addLighting(group: THREE.Group, design: RoomDesign): void {
   sun.shadow.bias = -0.0004;
   group.add(sun);
   const fill = new THREE.PointLight(mood === 'day' ? '#E0F2FE' : '#FDE68A', mood === 'day' ? 0.35 : 0.45, 14);
-  fill.position.set(design.lengthM / 2, design.heightM - 0.15, design.widthM / 2);
+  // Keep the virtual studio fill away from the paint to avoid a false lamp hotspot.
+  fill.position.set(design.lengthM / 2, design.heightM - (ceilingPaint(design) ? 1 : .15), design.widthM / 2);
   group.add(fill);
   const bounce = new THREE.DirectionalLight('#E0F2FE', mood === 'studio' ? 0.28 : 0.4);
   bounce.position.set(-design.lengthM * 0.4, design.heightM, design.widthM * 0.8);

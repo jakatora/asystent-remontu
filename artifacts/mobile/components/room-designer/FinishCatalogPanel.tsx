@@ -107,6 +107,7 @@ export function FinishCatalogPanel({
   onSample,
   onModel,
   onOpening,
+  onCeiling,
   onPattern,
   onMural,
   onDevice,
@@ -128,6 +129,7 @@ export function FinishCatalogPanel({
   onPick: (product: FinishProduct, surface?: 'floor' | 'wall', checked?: RoomGood) => void;
   onModel: (candidate: Candidate) => void;
   onOpening:(key:string)=>void;
+  onCeiling:(materialId:string)=>void;
   onPattern:(v:PatternRequest)=>void;
   onMural:(good:RoomGood)=>void;
   onDevice:(good:RoomGood)=>void;
@@ -316,7 +318,7 @@ export function FinishCatalogPanel({
   const measured = selected && finishAreas(design).find((g) => g.product?.id === selected.id);
   const qty =
     measured && selected
-      ? quantityOnSurfaces(design, selected, measured.floor + measured.wall, measured.sides)
+      ? quantityOnSurfaces(design, selected, measured.floor + measured.wall + (measured.ceiling ?? 0), measured.sides)
       : null;
   const activeFilters =
     (category !== 'wszystkie' ? 1 : 0) +
@@ -436,6 +438,7 @@ export function FinishCatalogPanel({
           };
           return (
             <>
+              {p.ceiling && <Action id={'ceiling-'+good.id} label="Na sufit" press={()=>onCeiling(p.id)} />}
               {p.appliesTo !== 'wall' && (
                 <Action id={'floor-' + good.id} label="Na podłogę" press={() => apply('floor')} />
               )}
@@ -944,8 +947,14 @@ export function FinishCatalogPanel({
                     )}
                     {offer.packages > 0 && !(filterSavings && change?.shared) && (
                       <Txt w="semibold" style={{ fontSize: 13, color: Colors.text }}>
+                        {item.ceiling && design.ceilingPaintId===item.id ? (accentWall==='all'?'Ściany · ':'Ta ściana · ') : ''}
                         {formatPlNumber(offer.areaM2)} m² · {offer.packages} {saleUnit(item)}
                         {offer.totalPLN != null ? ' · ' + formatPln(offer.totalPLN) : ''}
+                      </Txt>
+                    )}
+                    {active && qty && !!measured?.ceiling && measured.wall>0 && (
+                      <Txt testID={'ceiling-shared-'+item.id} w="semibold" style={{ fontSize: 13, lineHeight:18, color: Colors.primaryDark }}>
+                        Razem z sufitem · {qty.packages} {saleUnit(item)}{qty.totalPLN == null ? '' : ' · '+formatPln(qty.totalPLN)}
                       </Txt>
                     )}
                     {change && !active && (filterSavings || change.deltaPLN!==0) && (
@@ -991,6 +1000,7 @@ export function FinishCatalogPanel({
                     </Txt>
                   </TouchableOpacity>
                 </View>
+                {item.ceiling&&<Action id={'ceiling-'+item.id} label={item.id===design.ceilingPaintId?'Na suficie · zobacz obmiar':'Na sufit'} press={()=>onCeiling(item.id)}/>}
                 {!!tileSource(item)&&<Action id={'try-photo-'+item.id} label="Przymierz wzór" press={()=>onPattern({product:item,target,wall:accentWall})}/>}
                 <Action id={'compare-'+item.id}
                   label={samples.includes(item.id)?'W porównaniu · zobacz w 3D':'+ Porównaj w pokoju'}

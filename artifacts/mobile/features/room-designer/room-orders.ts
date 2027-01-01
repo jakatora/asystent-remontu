@@ -1,6 +1,6 @@
 import {isMuralName} from './paper-size';
 import {checkRugSeller} from './rug-cards';
-import { inStoreOnly, sellerFor, needsStockCheck, storeCondition, cartonContents } from './cartons';
+import { checkPaintSeller, inStoreOnly, sellerFor, needsStockCheck, storeCondition, cartonContents } from './cartons';
 import type { ShoppingItem } from '@/types/domain';
 import type { RoomDesign } from '@/types/room-designer';
 import { estimateRoomCost, formatPln, unitFor, type CostLine } from './room-cost';
@@ -316,7 +316,7 @@ export function buildOrders(
       pool,
       store,
       sku,
-      name: source.name.replace(/ · podłoga i ściany$/, ''),
+      name: source.name.replace(/ · (?:podłoga i ściany|ściany i sufit|sufit)$/, ''),
       url: store ? source.url : undefined,
       image: source.image,
       price: effective,
@@ -335,7 +335,7 @@ export function buildOrders(
     // The marketplace hosts multiple sellers. Their packages cannot be
     // pooled into the chain's own shipment or assumed eligible for pickup.
     const seller=sellerFor(line.url);
-    const verifySeller = !seller && (checkRugSeller(store,sku,line.name) || (store==='leroymerlin' && (isMuralName(line.name)||/\btapeta\b/i.test(line.name))));
+    const verifySeller = !seller && (checkPaintSeller(store,sku) || checkRugSeller(store,sku,line.name) || (store==='leroymerlin' && (isMuralName(line.name)||/\btapeta\b/i.test(line.name))));
     const groupKey=JSON.stringify([store,seller,verifySeller]);
     const order: ShopOrder = storesMap.get(groupKey) ?? {
       store,seller,verifySeller,

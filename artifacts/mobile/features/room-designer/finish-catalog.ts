@@ -37,6 +37,9 @@ export interface FinishProduct {
   readonly wasteRatio: number;
   readonly coverageM2PerLiter?: number;
   readonly coats?: number;
+  readonly ceiling?: boolean;
+  readonly paintSeries?: string;
+  readonly paintShade?: string;
   readonly canLiters?: number;
   readonly soldByPiece?: boolean;
   readonly roll?: { widthM: number; lengthM: number; repeatCm: number; shiftCm: number };
@@ -623,6 +626,12 @@ const BY_ID = new Map([...priorTileVersions(), ...FINISH_CATALOG].map((item) => 
 
 export function getFinishProduct(id: string | undefined): FinishProduct | undefined {
   return id ? BY_ID.get(id) : undefined;
+}
+
+export function ceilingPaint(design: Pick<RoomDesign,'ceilingPaintId'|'roomType'>) {
+  const product=getFinishProduct(design.ceilingPaintId);
+  return product?.ceiling && product.canLiters && product.wallFinish==='paint' &&
+    !(product.dryOnly && design.roomType==='lazienka') ? product : undefined;
 }
 
 export interface FinishFilter {

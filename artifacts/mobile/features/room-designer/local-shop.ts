@@ -19,7 +19,7 @@ import { RUG_CARDS, RETIRED_RUGS, rugTerms } from './rug-cards';
 import { FIXTURES } from '@/data/designer-models';
 import { PARTIAL_FIXTURES } from '@/data/designer-partial-models';
 import { parseProductLink } from './product-link';
-import { saleUnit, FINISH_CATALOG, resolveFloorMaterial, resolveWallMaterial } from './finish-catalog';
+import { ceilingPaint, saleUnit, FINISH_CATALOG, resolveFloorMaterial, resolveWallMaterial } from './finish-catalog';
 import { WALL_IDS } from './walls';
 import { tiledSides, zoneArea, zonePaint, zoneSettings } from './wall-zones';
 import { productTerms, matchesTerms, isTileTitle } from './search';
@@ -82,6 +82,7 @@ export function measuredGood(good: RoomGood, design: RoomDesign) {
   return (
     muralsFor(design,good.id).length>0 ||
     design.openings.some(o=>o.shopKey===good.id) ||
+    matches(ceilingPaint(design)?.sourceUrl) ||
     matches(resolveFloorMaterial(design)?.sourceUrl) ||
     WALL_IDS.some((w) => matches(resolveWallMaterial(design, w)?.sourceUrl)) ||
     tiledSides(design, 'all').some(

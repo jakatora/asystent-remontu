@@ -37,9 +37,9 @@ export function buildMaterialSuggestions(design: RoomDesign): MaterialSuggestion
     },
   ];
 
-  for (const { product, finish, floor, wall, sides } of finishAreas(design)) {
+  for (const { product, finish, floor, wall, ceiling = 0, sides } of finishAreas(design)) {
     if (product) {
-      const qty = quantityOnSurfaces(design, product, floor + wall, sides);
+      const qty = quantityOnSurfaces(design, product, floor + wall + ceiling, sides);
       suggestions.push({
         materialId: 'designer-finish-' + product.id,
         name: product.namePl,

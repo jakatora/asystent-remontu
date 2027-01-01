@@ -1,3 +1,4 @@
+import {ceilingPaint} from './finish-catalog';
 import {readTilePhotos,tileSource,type TryTile} from './tile-photo';
 import { muralChange } from './mural-layout';
 import type { WallMural } from '@/types/room-designer';
@@ -113,6 +114,7 @@ export type EditorAction =
   | { type: 'setShowInstallations'; enabled: boolean }
   | { type: 'nudgeItem'; id: string; dx: number; dy: number }
   | { type: 'setFloorFinish'; floorFinish?: FloorFinish; floorColor?: string }
+  | {type:'setCeilingPaint'; materialId?:string}
   | TryTile
   | { type: 'setFloorMaterial'; materialId: string; checked?:RoomGood }
   | { type: 'toggleSample'; target: 'floor'|'wall'; materialId: string; replaceId?: string }
@@ -688,6 +690,13 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       return commit(state,touch(design,{ finishSamples: Object.keys(finishSamples).length ? finishSamples : undefined }));
     }
 
+    case 'setCeilingPaint': {
+      if(action.materialId===undefined) return design.ceilingPaintId
+        ? commit(state,touch(design,{ceilingPaintId:undefined})) : state;
+      const paint=ceilingPaint({...design,ceilingPaintId:action.materialId});
+      if(!paint)return state;
+      return commit(state,touch(design,{...transferPurchase(design,paint),ceilingPaintId:paint.id}));
+    }
     case 'tryTile': {
       const {materialId,target,photo,wall,grid,offset,direction}=action;
       const product=getFinishProduct(materialId);

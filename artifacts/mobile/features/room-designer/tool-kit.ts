@@ -51,7 +51,7 @@ export function toolKit(design: RoomDesign) {
   }
   const supplies = estimateSupplies(design);
   const tiling = supplies.some((s) => s.family === 'adhesive');
-  const paint = finishAreas(design).some((s) => s.finish === 'paint' && s.wall > 0);
+  const paint = finishAreas(design).some((s) => s.finish === 'paint' && s.wall + (s.ceiling ?? 0) > 0);
   const waterproof = supplies.some((s) => s.family === 'waterproofing');
   group(
     'measure',

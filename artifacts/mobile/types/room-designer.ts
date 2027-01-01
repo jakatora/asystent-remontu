@@ -91,7 +91,7 @@ export interface WallSurface {
 }
 export type StylePresetId = 'scandinavian' | 'modern' | 'classic' | 'industrial' | 'cozy';
 export type ViewMode = 'plan' | '3d' | 'split';
-export type CameraPresetId = 'isometric' | 'top' | 'corner' | 'interior';
+export type CameraPresetId = 'isometric' | 'top' | 'corner' | 'interior' | 'ceiling';
 /** Degrees, snapped to 15° steps in the editor. */
 export type ItemRotation = number;
 
@@ -278,6 +278,7 @@ export interface RoomDesign {
   /** Purchasable finish from the designer catalog. Missing on older saved designs. */
   readonly floorMaterialId?: string;
   readonly wallMaterialId?: string;
+  readonly ceilingPaintId?: string;
   readonly wallMaterialOverrides?: Partial<Record<WallId, string>>;
   /** User-edited unit prices in PLN, keyed by material id, item id, or `kind:<kind>`. */
   readonly priceOverrides?: Readonly<Record<string, number>>;

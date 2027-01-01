@@ -182,7 +182,7 @@ function PaintPicker({
     const existing = usage.find((group) => group.product?.id === p.id);
     // Compare total cans in the room. Include sides painted with the same product once.
     const extra = sideList.reduce((n, w) => n + (existing?.sides.includes(w) ? 0 : zoneArea(design, w).paint), 0);
-    const qty = quantityOnSurfaces(design, p, (existing?.wall ?? 0) + extra, sideList);
+    const qty = quantityOnSurfaces(design, p, (existing?.wall ?? 0) + (existing?.ceiling ?? 0) + extra, sideList);
     return { p, qty };
   });
   return (
@@ -252,7 +252,7 @@ export function WallZonePanel({ design: d, wall, dispatch }: Props) {
   const paint = paints[0];
   const mixedPaint = paints.some((p) => p?.id !== paint?.id);
   const selected = paint && !mixedPaint ? finishAreas(d).find((g) => g.product?.id === paint.id) : undefined;
-  const qty = paint && selected ? quantityOnSurfaces(d, paint, selected.wall, selected.sides) : undefined;
+  const qty = paint && selected ? quantityOnSurfaces(d, paint, selected.wall + (selected.ceiling ?? 0), selected.sides) : undefined;
   const opened = page !== 'closed';
   const set = (zone: WallTileZone) => {
     dispatch({ type: 'setWallZone', wall, zone });

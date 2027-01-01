@@ -4,6 +4,7 @@ import { parseProductLink } from './product-link';
 import { computeRoomAreas, wallNetM2 } from './geometry';
 import { WALL_IDS, WALL_LABELS_PL, resolveWallSurface } from './walls';
 import {
+  ceilingPaint,
   quantityForFinish,
   saleUnit,
   resolveFloorMaterial,
@@ -25,11 +26,12 @@ export function samePack(good: RoomGood, product: FinishProduct) {
     !!ref &&
     good.id === 'store:' + ref.store + ':' + ref.sku &&
     good.unit === saleUnit(product) &&
-    typeof good.packM2 === 'number' &&
-    Math.abs(good.packM2 - product.packageM2) <= 0.0001
+    (product.canLiters && good.packM2 == null
+      ? true // Can size is part of the retailer SKU, not a coverage figure in m².
+      : typeof good.packM2 === 'number' && Math.abs(good.packM2 - product.packageM2) <= 0.0001)
   );
 }
-function priceForFinish(design: RoomDesign, product: FinishProduct, checked?: RoomGood) {
+export function priceForFinish(design: RoomDesign, product: FinishProduct, checked?: RoomGood) {
   const prior = previousPurchase(design, product);
   const fromList =
     prior && prior.unit === saleUnit(product) && (prior.packM2 == null || samePack(prior, product))
@@ -86,20 +88,21 @@ interface Group {
   finish: string;
   floor: number;
   wall: number;
+  ceiling?: number;
   sides: WallId[];
 }
 
 /** Scope of the shared package count, independent of the wall currently selected. */
-export function finishScope(group: Pick<Group, 'floor' | 'sides'>) {
+export function finishScope(group: Pick<Group, 'floor' | 'sides' | 'ceiling'>) {
   const sides = [...new Set(group.sides)];
-  if (!sides.length) return 'Podłoga';
+  if (!sides.length) return group.ceiling ? 'Sufit' : 'Podłoga';
   const withFloor = group.floor > 0;
-  const prefix = withFloor ? 'Podłoga i ' : '';
-  if (sides.length === WALL_IDS.length) return prefix + (withFloor ? 'wszystkie ściany' : 'Wszystkie ściany');
+  const prefix = withFloor ? 'Podłoga i ' : group.ceiling ? 'Sufit i ' : '';
+  if (sides.length === WALL_IDS.length) return prefix + (prefix ? 'wszystkie ściany' : 'Wszystkie ściany');
   const walls = sides.length === 1 ? 'Ściana' : 'Ściany';
   return (
     prefix +
-    (withFloor ? walls.toLowerCase() : walls) +
+    (prefix ? walls.toLowerCase() : walls) +
     ' · ' +
     sides.map((side) => WALL_LABELS_PL[side]).join(', ')
   );
@@ -137,7 +140,14 @@ export function finishAreas(design: RoomDesign): Group[] {
       addWall(side, zonePaint(design, zoneSettings(design, side).paintId), 'paint', paint);
     } else addWall(side, product, finish, finish==='paint' ? paintArea(design,side) : wallNetM2(design, side));
   }
-  return [...groups.values()].filter((g) => g.wall + g.floor > 1e-8);
+  // Paint is sold in whole cans. Merge by the exact SKU before rounding.
+  const paint = ceilingPaint(design);
+  if (paint) {
+    const group: Group = groups.get(paint.id) ?? { product: paint, finish: 'paint', floor: 0, wall: 0, sides: [] };
+    group.ceiling = computeRoomAreas(design).ceilingM2;
+    groups.set(paint.id, group);
+  }
+  return [...groups.values()].filter((g) => g.wall + g.floor + (g.ceiling ?? 0) > 1e-8);
 }
 
 /** Wallpaper is cut into full vertical drops, including 5 cm at either end.

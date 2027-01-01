@@ -21,7 +21,7 @@ export function useOrbitCamera(
   const focused = detail ? item : undefined;
   const pose = useMemo(
     () => (focused ? detailCamera(focused, design.heightM) : cameraFacingWall(preset, design, wall)),
-    [preset, design.lengthM, design.widthM, design.heightM, wall, focused]
+    [preset, design.lengthM, design.widthM, design.heightM, design.shape, design.cutout, wall, focused]
   );
   const spherical = useMemo(
     () => cartesianToSpherical(pose.position, pose.target, detail ? 0.12 : 0.8),
@@ -52,15 +52,16 @@ export function useOrbitCamera(
     setTarget([...pose.target]);
   }
 
+  const allowUp = preset === 'ceiling' && !detail;
   const position = useMemo(
-    () => sphericalToCartesian(target, radius, theta, phi),
-    [target, radius, theta, phi]
+    () => sphericalToCartesian(target, radius, theta, phi, allowUp),
+    [target, radius, theta, phi, allowUp]
   );
 
   const orbit = useCallback((dx: number, dy: number) => {
     setTheta((value) => value - dx * 0.008);
-    setPhi((value) => Math.min(Math.PI / 2 - 0.08, Math.max(0.08, value + dy * 0.008)));
-  }, []);
+    setPhi((value) => Math.min((allowUp ? Math.PI : Math.PI / 2) - 0.08, Math.max(0.08, value + dy * 0.008)));
+  }, [allowUp]);
 
   const zoom = useCallback(
     (delta: number) => {

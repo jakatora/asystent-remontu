@@ -123,7 +123,7 @@ export function previewPurchase(
     (target === 'wall' && side && !group.sides.includes(side))
   )
     return { error: 'Brak powierzchni do pokrycia. Zmień ścianę lub zasięg wykończenia.' } as const;
-  const qty = quantityOnSurfaces(next, product, group.floor + group.wall, group.sides);
+  const qty = quantityOnSurfaces(next, product, group.floor + group.wall + (group.ceiling ?? 0), group.sides);
   const unit = saleUnit(product);
   return { action, qty, unit, group, product, unitChange: good.unit !== unit } as const;
 }

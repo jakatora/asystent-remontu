@@ -287,6 +287,7 @@ export function RoomView3D({
               designNow.widthM,
               designNow.floorMaterialId,
               designNow.wallMaterialId,
+              designNow.ceilingPaintId,
               designNow.wallMaterialOverrides,
               designNow.tilePhotos,
               designNow.floorTileDirection,

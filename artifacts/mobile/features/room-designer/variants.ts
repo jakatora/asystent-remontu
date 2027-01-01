@@ -20,8 +20,9 @@ export function compareDesign(design: RoomDesign): DesignComparison {
         finishAreas(design)
           .filter((g) => g.finish === 'paint')
           .reduce((n, g) => {
-            const liters = g.product ? quantityOnSurfaces(design, g.product, g.wall, g.sides).liters : undefined;
-            return n + (liters ?? estimatePaintLiters(g.wall));
+            const painted = g.wall + (g.ceiling ?? 0);
+            const liters = g.product ? quantityOnSurfaces(design, g.product, painted, g.sides).liters : undefined;
+            return n + (liters ?? estimatePaintLiters(painted));
           }, 0) * 10
       ) / 10,
     flooringM2: estimateFlooringM2(areas.floorM2),

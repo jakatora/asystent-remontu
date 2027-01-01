@@ -1,3 +1,4 @@
+import {CEILING_PAINTS} from '@/data/designer-ceiling-paints';
 import {PAPER_ROLLS} from '@/data/designer-murals';
 import type { ColorFamily, FinishProduct } from './finish-catalog';
 import { SURFACE_FACTS } from '@/data/designer-surfaces';
@@ -19,7 +20,8 @@ type Base = {
 
 export type SurfaceFact = Base &
   (
-    | { kind: 'paint'; liters: number; coverage: number; coats: number; familySpec?: boolean }
+    | { kind: 'paint'; liters: number; coverage: number; coats: number; familySpec?: boolean;
+        ceiling?: boolean; bath?: boolean; series?: string; shade?: string; hex?: string; seller?:string }
     | { kind: 'wallpaper'; widthM: number; lengthM: number; repeatCm: number; shiftCm: number }
     | {
         kind: 'floor-panel' | 'wall-panel';
@@ -76,8 +78,16 @@ function toSurface(f: SurfaceFact, original?: FinishProduct): FinishProduct {
   const labels = [stores[f.store], f.colour, f.detail].filter(Boolean);
   if (f.kind === 'paint') {
     const area = (f.liters * f.coverage) / f.coats;
+    // Keep bathroom use opt-in for each documented formulation.
+    const bath=f.bath || /^(85061932|farba-lateksowa-beckers-designer-kitchen-bathroom-porcelain-grey-2-5-l)$/.test(f.sku);
+    const ceiling=f.ceiling || bath || !!f.familySpec || /ściany i sufity/i.test(f.name) ||
+      ['82648374','farba-lateksowa-beckers-designer-white-10-l'].includes(f.sku);
     return {
       ...common,
+      ceiling, dryOnly:!bath,
+      paintSeries:f.series,paintShade:f.shade,
+      color:f.hex??common.color,
+      searchKeywords:[common.searchKeywords,ceiling?'sufit sufity sufitowa':'',f.shade].filter(Boolean).join(' '),
       category: 'farby',
       appliesTo: 'wall',
       wallFinish: 'paint',
@@ -152,7 +162,7 @@ function key(url: string) {
   return ref ? ref.store + ':' + ref.sku : url;
 }
 export function retailSurfaces(base: readonly FinishProduct[]): FinishProduct[] {
-  const facts = new Map([...SURFACE_FACTS,...PAPER_ROLLS].map((f) => [key(f.sourceUrl), f]));
+  const facts = new Map([...SURFACE_FACTS,...PAPER_ROLLS,...CEILING_PAINTS].map((f) => [key(f.sourceUrl), f]));
   const existing = base.map((row) => {
     const id = key(row.sourceUrl),
       f = facts.get(id);

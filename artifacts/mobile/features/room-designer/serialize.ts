@@ -1,3 +1,4 @@
+import { ceilingPaint } from './finish-catalog';
 import {readTilePhotos} from './tile-photo';
 import { readMurals } from './mural-layout';
 import { readTubProfile } from './tub-profile';
@@ -292,6 +293,7 @@ export function parseDesign(raw: string): RoomDesign | null {
       lightingMood,
       floorFinish,
       floorColor: asString(data.floorColor, '#C4A574'),
+      ceilingPaintId: ceilingPaint({roomType:data.roomType,ceilingPaintId:typeof data.ceilingPaintId==='string'?data.ceilingPaintId:undefined})?.id,
       floorMaterialId: typeof data.floorMaterialId === 'string' ? data.floorMaterialId : undefined,
       wallMaterialId: typeof data.wallMaterialId === 'string' ? data.wallMaterialId : undefined,
       wallMaterialOverrides: parseMaterialOverrides(data.wallMaterialOverrides),

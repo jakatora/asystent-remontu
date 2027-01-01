@@ -67,19 +67,19 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
   const lines: CostLine[] = [];
   const overrides = design.priceOverrides ?? {};
 
-  for (const { floor, wall, product, finish, sides } of finishAreas(design)) {
+  for (const { floor, wall, ceiling = 0, product, finish, sides } of finishAreas(design)) {
     const category = floor ? 'podloga' : 'sciany';
     if (!product) {
       lines.push(legacyFinishLine(category, finish, floor + wall, overrides[`legacy-${category}-${finish}`]));
       continue;
     }
     const override = overrides[product.id];
-    const qty = quantityOnSurfaces(design, product, floor + wall, sides);
+    const qty = quantityOnSurfaces(design, product, floor + wall + ceiling, sides);
     const both = floor > 0 && wall > 0;
     lines.push({
       id: (floor ? 'floor-' : 'wall-') + product.id,
       category: both ? 'wykonczenie' : category,
-      name: product.namePl + (both ? ' · podłoga i ściany' : ''),
+      name: product.namePl + (ceiling ? (wall ? ' · ściany i sufit' : ' · sufit') : both ? ' · podłoga i ściany' : ''),
       quantity: qty.packages,
       unit: saleUnit(product),
       priceUnit: 'zł/' + saleUnit(product),
@@ -289,7 +289,7 @@ function laborLines(design: RoomDesign, floorM2: number): CostLine[] {
   ] as const) {
     const area = finishAreas(design)
       .filter((g) => g.finish === finish)
-      .reduce((sum, g) => sum + g.wall, 0);
+      .reduce((sum, g) => sum + g.wall + (g.ceiling ?? 0), 0);
     const rate = getLaborRate(key, 'average');
     if (area > 0 && rate)
       lines.push(
@@ -367,7 +367,7 @@ export function formatPlDate(isoDate: string): string {
 
 export function categoryLabel(category: CostCategory): string {
   if (category === 'podloga') return 'Podłoga';
-  if (category === 'sciany') return 'Ściany';
+  if (category === 'sciany') return 'Ściany i sufit';
   if (category === 'wykonczenie') return 'Materiały montażowe i inne';
   if (category === 'wyposazenie') return 'Wyposażenie';
   if (category === 'instalacje') return 'Instalacje';

@@ -82,7 +82,7 @@ export function estimateSupplies(design: RoomDesign): SupplyLine[] {
   const tiledWall = wallTileM2 > 0;
   const painted = finishAreas(design)
     .filter((g) => g.finish === 'paint' && g.product)
-    .reduce((sum, g) => sum + g.wall, 0);
+    .reduce((sum, g) => sum + g.wall + (g.ceiling ?? 0), 0);
   const floating =
     floor?.category === 'podlogi' ||
     (!floor && (design.floorFinish === 'oak-panels' || design.floorFinish === 'parquet'));

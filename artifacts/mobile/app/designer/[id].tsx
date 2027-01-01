@@ -1,3 +1,4 @@
+import {CeilingPicker} from '@/components/room-designer/CeilingPicker';
 import { TilePatternPicker,type PatternRequest } from '@/components/room-designer/TilePatternPicker';
 import { MuralPicker, type MuralRequest } from '@/components/room-designer/MuralPicker';
 import { canPlaceMural } from '@/features/room-designer/mural-layout';
@@ -28,7 +29,7 @@ import { StoreFurniture, InsertFurniture } from '@/components/room-designer/Stor
 import { Action as FurnitureTab } from '@/components/room-designer/ShopSearch';
 import type { Candidate } from '@/features/room-designer/store-furniture';
 import { FloorPlanCanvas } from '@/components/room-designer/FloorPlanCanvas';
-import { resolveFloorMaterial, resolveWallMaterial } from '@/features/room-designer/finish-catalog';
+import { resolveFloorMaterial, resolveWallMaterial, ceilingPaint } from '@/features/room-designer/finish-catalog';
 import { RoomView3D } from '@/components/room-designer/RoomView3D';
 import { Txt } from '@/components/ui/Txt';
 import { Button } from '@/components/ui/Button';
@@ -110,6 +111,7 @@ export default function DesignerEditorScreen() {
   const [openingDraft,editOpening]=useState<OpeningDraft>();
   const [pendingModel,setPendingModel]=useState<Candidate>();
   const [measureRequest,setMeasureRequest]=useState<MeasureRequest>();
+  const [ceilingOpen,showCeiling]=useState<{id?:string}|false>(false);
   const [patternRequest,setPatternRequest]=useState<PatternRequest>();
   const [muralRequest,setMuralRequest]=useState<MuralRequest>();
   const [focusWall,setFocusWall]=useState<WallId>();
@@ -171,6 +173,10 @@ export default function DesignerEditorScreen() {
   },[detailId,editor?.selectedItemId,panel]);
 
   const design = editor ? currentDesign(editor) : null;
+  useEffect(()=>{
+    if(editor?.cameraPreset==='ceiling' && !design?.ceilingPaintId)
+      dispatch({type:'setCameraPreset',cameraPreset:'isometric'});
+  },[dispatch,editor?.cameraPreset,design?.ceilingPaintId]);
   const areas = useMemo(() => (design ? computeRoomAreas(design) : null), [design]);
   const issues = useMemo(() => (design ? layoutIssues(design) : []), [design]);
   const proposal = useMemo(()=>{
@@ -183,7 +189,7 @@ export default function DesignerEditorScreen() {
   );
 
   useEffect(() => {
-    if (Platform.OS !== 'web' || !editor || electric || measureRequest || placementPreview || tubPicker || patternRequest || muralRequest || rugRequest || trayRequest || bathTapRequest || sinkRequest || mounting || pickingModel || pendingModel) return;
+    if (Platform.OS !== 'web' || !editor || electric || measureRequest || placementPreview || tubPicker || ceilingOpen || patternRequest || muralRequest || rugRequest || trayRequest || bathTapRequest || sinkRequest || mounting || pickingModel || pendingModel) return;
     const onKey = (event: KeyboardEvent) => {
       if (isTypingTarget(event.target)) return;
       const shortcut = shortcutFromKeyboardEvent(event);
@@ -207,7 +213,7 @@ export default function DesignerEditorScreen() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [dispatch, editor, pickingModel, pendingModel,mounting,placementPreview,tubPicker,patternRequest,muralRequest,rugRequest,trayRequest,bathTapRequest,sinkRequest,measureRequest,electric]);
+  }, [dispatch, editor, pickingModel, pendingModel,mounting,placementPreview,tubPicker,ceilingOpen,patternRequest,muralRequest,rugRequest,trayRequest,bathTapRequest,sinkRequest,measureRequest,electric]);
 
   const persist = useCallback(async () => {
     if (!design) return;
@@ -423,6 +429,13 @@ export default function DesignerEditorScreen() {
       {tubPicker&&selected?.kind==='bathtub'&&<TubProfilePicker item={selected}
         close={()=>showTubPicker(false)}
         choose={profile=>{dispatch({type:'tubProfile',id:selected.id,profile});showTubPicker(false);}}/>}
+      {ceilingOpen && <CeilingPicker design={design} initialId={ceilingOpen.id} close={()=>showCeiling(false)}
+        save={materialId=>{
+          dispatch({type:'setCeilingPaint',materialId});
+          showCeiling(false);setPanel('none');setDetailId(null);setSceneOptions(false);setFocusWall(undefined);
+          dispatch({type:'setCameraPreset',cameraPreset:materialId?'ceiling':'isometric'});
+          dispatch({type:'setViewMode',viewMode:'3d'});
+        }}/>}
       {patternRequest&&<TilePatternPicker design={design} request={patternRequest} close={()=>setPatternRequest(undefined)}
         save={action=>{
           dispatch(action);setPatternRequest(undefined);setPanel('none');setDetailId(null);setFocusWall(action.wall);
@@ -501,9 +514,9 @@ export default function DesignerEditorScreen() {
               {show3d && (!compact || sceneOptions) && (
                 <Segmented
                   compact={compact}
-                  items={CAMERA_PRESETS.map((preset) => ({
+                  items={(design.ceilingPaintId ? [...CAMERA_PRESETS,{id:'ceiling' as const,labelPl:'Na sufit'}] : CAMERA_PRESETS).map((preset) => ({
                     id: preset.id,
-                    label: t(
+                    label: preset.id==='ceiling' ? preset.labelPl : t(
                       (compact ? `designer.camera.${preset.id}Short` : `designer.camera.${preset.id}`) as TranslationKey
                     ),
                     active: !detail && editor.cameraPreset === preset.id,
@@ -1211,6 +1224,7 @@ export default function DesignerEditorScreen() {
                       setFinishTarget('wall');
                     }}
                   />
+                  <Chip label="Sufit" active={false} onPress={()=>showCeiling({})} />
                   <Chip label="Produkty" active={extras} onPress={() => setExtras(true)} />
                 </View>
                 {!extras && finishTarget === 'wall' && (
@@ -1243,6 +1257,7 @@ export default function DesignerEditorScreen() {
                   onModel={startModel}
                   onOpening={key=>editOpening(pickOpening(design,key))}
                   onMeasureSaved={setMeasureRequest}
+                  onCeiling={id=>showCeiling({id})}
                   onPattern={setPatternRequest}
                   onMural={good=>setMuralRequest({wall:accentWall,good})}
                   onDevice={good=>setElectric({good})}
@@ -1473,6 +1488,7 @@ export default function DesignerEditorScreen() {
                 <SummaryRow label={t('designer.summary.floor')} value={`${formatPlNumber(areas.floorM2)} m²`} />
                 <SummaryRow label={t('designer.summary.walls')} value={`${formatPlNumber(areas.netWallM2)} m²`} />
                 <SummaryRow label={t('designer.summary.ceiling')} value={`${formatPlNumber(areas.ceilingM2)} m²`} />
+                <ShopAction label={ceilingPaint(design)?.namePl ? 'Sufit · '+ceilingPaint(design)?.namePl : 'Dobierz farbę na sufit'} id="open-ceiling" press={()=>showCeiling({})}/>
                 <SummaryRow label={t('designer.summary.perimeter')} value={`${formatPlNumber(areas.perimeterM)} mb`} />
                 <SummaryRow label={t('designer.summary.openings')} value={`${formatPlNumber(areas.openingM2)} m²`} />
                 <SummaryRow label={t('designer.summary.installations')} value={installationSummary} />
@@ -1502,8 +1518,11 @@ export default function DesignerEditorScreen() {
                       if(canPlaceMural(entry))return <ShopAction id={'fit-saved-'+id} label="Przymierz na ścianie" press={()=>setMuralRequest({wall:accentWall,good:entry})}/>;
                       if(deviceFor(entry))return <ShopAction id={'fit-saved-'+id} label="Umieść na ścianie" press={()=>setElectric({good:entry})}/>;
                       const request={id,facts};
-                      if(purchaseSurface(design,request))
-                        return <ShopAction id={'measure-saved-'+id} label="Oblicz ilość" press={()=>setMeasureRequest(request)} />;
+                      const surface=purchaseSurface(design,request);
+                      if(surface) return <>
+                        <ShopAction id={'measure-saved-'+id} label="Oblicz ilość" press={()=>setMeasureRequest(request)} />
+                        {surface.ready?.ceiling && <ShopAction id={'ceiling-saved-'+id} label="Na sufit" press={()=>showCeiling({id:surface.ready?.id})} />}
+                      </>;
                       if(bathTap(id))return <ShopAction id={'fit-saved-'+id} label="Dobierz do wyposażenia" press={()=>setBathTapRequest({key:id})}/>;
                       if(trayProduct(id))return <ShopAction id={'fit-saved-'+id} label="Dobierz do kabiny" press={()=>setTrayRequest({key:id})}/>;
                       if(kitchenTap(id))return <ShopAction id={'fit-saved-'+id} label="Dobierz do zlewu" press={()=>setSinkRequest({tapKey:id})}/>;

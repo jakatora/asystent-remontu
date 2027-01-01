@@ -1,3 +1,4 @@
+import {CEILING_PAINTS} from '@/data/designer-ceiling-paints';
 import {MURALS,PAPER_ROLLS} from '@/data/designer-murals';
 import { LM_REVIEWED, LM_REVIEW_PARTIAL } from '@/data/designer-lm-reviewed';
 import { LM_TILES, LM_PARTIAL } from '@/data/designer-lm-offers';
@@ -49,6 +50,15 @@ const sellers = new Map(
   [...LM_TILES, ...LM_PARTIAL, ...LM_REVIEWED, ...LM_REVIEW_PARTIAL].map((c) => [c.sku, c.onlineSeller])
 );
 for(const c of [...MURALS,...PAPER_ROLLS]) sellers.set(c.sku,c.seller);
+const unconfirmedPaintSellers=new Set<string>();
+for(const c of CEILING_PAINTS){
+  if(c.store!=='leroymerlin')continue;
+  if(c.seller)sellers.set(c.sku,c.seller);
+  else unconfirmedPaintSellers.add(c.sku);
+}
+export function checkPaintSeller(store?:string,sku?:string){
+  return store==='leroymerlin' && !!sku && unconfirmedPaintSellers.has(sku);
+}
 export function sellerFor(url?: string) {
   const ref = url && parseProductLink(url);
   return ref && ref.store === 'leroymerlin' ? sellers.get(ref.sku) : undefined;

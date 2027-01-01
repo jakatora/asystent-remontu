@@ -14,7 +14,7 @@ export function roomFov(
   preset: CameraPresetId,
   design?: Pick<RoomDesign, 'lengthM' | 'widthM' | 'heightM'>
 ) {
-  if (preset === 'interior' || preset === 'corner') return fov;
+  if (preset === 'ceiling' || preset === 'interior' || preset === 'corner') return fov;
   if (preset === 'isometric' && design && aspect > 0) {
     // Project the eight corners at the initial pose only. Re-fitting after a gesture would cancel zoom.
     const { position, target } = cameraForPreset(preset, design);
@@ -45,7 +45,7 @@ export function roomFov(
 
 export function cameraForPreset(
   preset: CameraPresetId,
-  design: Pick<RoomDesign, 'lengthM' | 'widthM' | 'heightM'>
+  design: Pick<RoomDesign, 'lengthM' | 'widthM' | 'heightM' | 'shape' | 'cutout'>
 ): CameraPose {
   const cx = design.lengthM / 2;
   const cz = design.widthM / 2;
@@ -64,6 +64,17 @@ export function cameraForPreset(
         target: [cx, design.heightM * 0.35, cz],
         fov: 50,
       };
+    case 'ceiling': {
+      // Keep the entire sight line in the continuous arm of an L-shaped room.
+      const cut = design.shape === 'l' ? design.cutout : undefined;
+      const arm = cut ? Math.max(.8, design.lengthM - Math.max(.6,cut.lengthM)) : design.lengthM;
+      const x = cut?.corner.endsWith('w') ? design.lengthM - arm/2 : arm/2;
+      return {
+        position: [x - arm * .30, Math.min(1.3, design.heightM * .46), design.widthM * .16],
+        target: [x + arm * .13, design.heightM * .87, design.widthM * .66],
+        fov: 77,
+      };
+    }
     case 'interior':
       return {
         position: [cx, 1.62, Math.max(0.55, design.widthM * 0.2)],
@@ -96,7 +107,7 @@ export function wallsHiddenForCamera(
   design: Pick<RoomDesign, 'lengthM' | 'widthM'>,
   preset: CameraPresetId
 ): WallId[] {
-  if (preset === 'interior' || preset === 'top') return [];
+  if (preset === 'ceiling' || preset === 'interior' || preset === 'top') return [];
 
   const cx = design.lengthM / 2;
   const cz = design.widthM / 2;
@@ -117,9 +128,10 @@ export function sphericalToCartesian(
   target: readonly [number, number, number],
   radius: number,
   theta: number,
-  phi: number
+  phi: number,
+  allowUp = false
 ): [number, number, number] {
-  const clampedPhi = Math.min(Math.PI / 2 - 0.08, Math.max(0.08, phi));
+  const clampedPhi = Math.min((allowUp ? Math.PI : Math.PI / 2) - 0.08, Math.max(0.08, phi));
   return [
     target[0] + radius * Math.sin(clampedPhi) * Math.sin(theta),
     target[1] + radius * Math.cos(clampedPhi),

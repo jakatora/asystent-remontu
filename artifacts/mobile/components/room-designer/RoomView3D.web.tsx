@@ -140,6 +140,7 @@ export function RoomView3D({
           current.widthM,
           current.floorMaterialId,
           current.wallMaterialId,
+          current.ceilingPaintId,
           current.wallMaterialOverrides,
           current.tilePhotos,
           current.floorTileDirection,
