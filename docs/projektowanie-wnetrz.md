@@ -18,17 +18,17 @@ W **Materiały → Produkty** pozostaw wyszukiwarkę pustą. Wybierz **Przegląd
 
 Po wybraniu **Do zakupów** naciśnij **Ilość** i wpisz liczbę całkowitą od 1 do 9999. Na karcie zobaczysz wartość pozycji przed zapisem. Narzędzia możesz współdzielić przy łączeniu kilku pokoi. Taśmy, folie, kleje i pozostałe materiały zużywalne są sumowane.
 
-Po wskazaniu sklepu **Indeks online** otwiera strony do 20 produktów z indeksu internetowego. Wyniki w obu widokach częściowo się pokrywają. Dla Bricomarché indeks i lokalne działy zawierają po 2 596 kart przed filtrowaniem według pomieszczenia. Wyszukiwanie tekstowe łączy oba źródła według pary sklep i SKU. Brak internetu nie usuwa projektu, a zdjęcia spoza pamięci podręcznej wymagają połączenia. Wybierz **Spróbuj ponownie**, aby wrócić do przerwanej strony.
+Po wskazaniu sklepu **Indeks online** otwiera strony do 20 produktów z indeksu internetowego. Wyniki w obu widokach częściowo się pokrywają. Dla Bricomarché indeks online v3 zawiera 2 596 kart, a lokalne działy 2 609 przed filtrowaniem według pomieszczenia. Wyszukiwanie tekstowe łączy oba źródła według pary sklep i SKU. Brak internetu nie usuwa projektu, a zdjęcia spoza pamięci podręcznej wymagają połączenia. Wybierz **Spróbuj ponownie**, aby wrócić do przerwanej strony.
 
 Zestawienie działów z 2027-01-01, po odjęciu powtórzeń w obrębie sklepu oraz pozycji oznaczonych jako wycofane. To osobne podsumowanie lokalnego katalogu. Nie dodawaj go do wielkości indeksu.
 
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
-| Castorama | 927 | 905 | 927 | 349 |
+| Castorama | 929 | 906 | 929 | 349 |
 | Leroy Merlin | 1 603 | 1 589 | 1 592 | 2 089 |
-| Merkury Market | 2 428 | 2 412 | 2 427 | 159 |
-| Bricomarché | 2 596 | 1 188 | 2 420 | 0 |
-| Łącznie | 7 554 | 6 094 | 7 366 | 2 597 |
+| Merkury Market | 2 835 | 2 819 | 2 834 | 159 |
+| Bricomarché | 2 609 | 1 188 | 2 433 | 0 |
+| Łącznie | 7 976 | 6 502 | 7 788 | 2 597 |
 
 W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 2 248 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
@@ -90,6 +90,19 @@ W **Pokój → Drzwi i okna** otwórz istniejący otwór albo dodaj nowy. Możes
 - [Okno Merkury Market](https://www.merkurymarket.pl/produkt/okno-1200x1000-biale,108512.html) mierzy 120 × 100 cm i wymaga minimum 123 × 103 cm. **Wpisz minimalny otwór** zmienia wymiary w edytorze. Stosuj tę opcję przy planowaniu otworu, a dla istniejącego zachowaj rzeczywisty pomiar. Dla pozostałych modeli, np. [ACO z Castoramy](https://www.castorama.pl/okno-gospodarcze-aco-pcv-60-x-40-cm-antracyt/5900280617828_CAPL.prd), bez potwierdzonego minimum porównujemy tylko wymiar produktu. Filtr **Nie większe niż otwór** i blokada za małych otworów korzystają z tych samych wymiarów. Przed zakupem sprawdź luz montażowy i instrukcję producenta.
 - Łuk na planie pokazuje orientacyjny zasięg drzwi do środka. Czerwony łuk sygnalizuje możliwą kolizję z meblem. Sprawdzamy prostokąt obrysu na podłodze, pomijając wysokość, inne skrzydła i wyposażenie ścienne. Strzałka na zewnątrz oznacza kierunek bez sprawdzania przestrzeni za ścianą. Dla obu kierunków sprawdzamy też pas 50 cm od wejścia w głąb pokoju. Jest to wskazówka przy ustawianiu mebli. Kolory i przeszklenia na podglądzie są poglądowe.
 - Jeśli jedna sztuka była wcześniej dodana do zakupów, projektant przypisze ją do otworu. Dodatkowe sztuki zostaną na liście. Zmiana modelu lub usunięcie otworu aktualizuje obmiar i zakupy. Układ i ostrzeżenia są też na wydruku.
+
+## Zabudowa kuchenna
+
+W kuchni, salonie lub pokoju typu „Inne” otwórz **Meble → Zabudowa kuchenna**. Wybierz rząd do edycji albo zacznij od szafek dolnych i słupków lub szafek górnych. W przykładowej kuchni możesz zastąpić umowny blok konkretnymi szafkami.
+
+1. Wybierz **Zmień**. Wskaż ścianę i odcinek. Odległość mierzymy od lewej krawędzi ściany, patrząc na nią z wnętrza pokoju. Dla górnych szafek podaj też odległość dolnej krawędzi od podłogi.
+2. **Zestawy** proponują zwykłe szafki z ceną w ramach jednego sklepu i serii. Muszą zgadzać się kolory, głębokość i wysokość. Pierwszeństwo ma wykorzystanie szerokości, potem niższa cena. **Szafki** pozwalają wybrać pojedyncze modele, także pod zlew i sprzęt AGD. Wpisz „Brick” lub „PARMA 60”.
+3. W **Rzędzie** obejrzyj widok ściany, przesuń szafki strzałkami, zamień model lub go usuń. Jeśli na odcinku 230 cm stoją trzy szafki po 80 cm, po wybraniu **Zamień** zobaczysz modele do 70 cm. Po zamianie jednej na 60 cm zostanie 10 cm zapasu.
+4. Zapisz rząd. Każdy element można potem przesuwać osobno w 2D. Możesz cofnąć całą operację jednym ruchem. Po rozdzieleniu rzędu edytor sprawdzi położenie pozostałych elementów. Wydruk zawiera zakresy montażu i wymiary każdej szafki.
+
+Podpowiedzi wolnych miejsc korzystają ze wstępnej głębokości i wysokości 60 × 85 cm dla dołu i 35 × 72 cm dla góry. Przed zapisem aplikacja sprawdza konkretne bryły względem okien, drzwi, sufitu, obrysu pomieszczenia i pozostałych mebli. Rząd mieści do 24 szafek. Kolory i detale brył są poglądowe. Sprawdź wymagane luzy, przyłącza i zgodność okuć w dokumentacji producenta.
+
+Suma dotyczy samych wybranych produktów. Sprawdź, czy trzeba dokupić blat, zlew, sprzęt, cokół lub inne akcesoria. Dostawa i montaż nie wchodzą w tę kwotę. Brak ceny pojawi się w podsumowaniu. Uzupełnisz ją w kosztorysie. Przeniesienie szafki z listy na plan zachowuje Twoją cenę i oznaczenie **Mam już**. Jeśli masz dwie sztuki, a ustawisz trzy, we wspólnych zakupach pojawi się jedna do kupienia.
 
 ## Montaż na ścianach
 
@@ -181,8 +194,8 @@ Każdy rekord dotyczy karty jednego sklepu. Różne sklepy mogą oferować ten s
 | Zestaw | Pozycje | Z ceną | Z adresem zdjęcia |
 | --- | ---: | ---: | ---: |
 | Wykończenia po połączeniu danych według karty | 3 244 | 3 082 | 3 232 |
-| Wyposażenie z trzema wymiarami, 22 typy | 948 | 931 | 948 |
-| Wyposażenie wymagające uzupełnienia wymiarów | 282 | 255 | 282 |
+| Wyposażenie z trzema wymiarami, 22 typy | 1 367 | 1 336 | 1 367 |
+| Wyposażenie wymagające uzupełnienia wymiarów | 285 | 258 | 285 |
 | Drzwi wewnętrzne | 416 | 401 | 416 |
 | Okna, w tym 84 ze znanym minimalnym otworem | 116 | 116 | 116 |
 | Lokalne karty Bricomarché ze 143 kategorii | 2 512 | 1 187 | 2 319 |
@@ -196,7 +209,7 @@ Dla 121 produktów z kodem EAN w obu sklepach aplikacja ma szczegółowe karty z
 
 Import lokalnych kart Brico uruchom poleceniem `node scripts/designer-brico-cards.mjs obserwacje.json zdjecia.json`. Pierwszy plik zawiera tablicę obserwacji z polami `name`, `sourceUrl`, `category`, opcjonalnie `image`, `ean` oraz `value`, `unit` i `fetchedAt` dla cen w PLN. Drugi plik przypisuje adresy produktów do sprawdzonych adresów obrazów. Import zachowuje wcześniejsze karty i odrzuca sprzeczne ceny z tego samego dnia. Odrębny plik `data/designer-compared.ts` zawiera karty z drugiej sieci oraz wyłączenia. Testy kontrolują zgodność identyfikatorów i różnice w groszach.
 
-Pełne wymiary mają 732 modele Merkury Market, 105 Leroy Merlin, 79 Castoramy i 32 Bricomarché. Wśród nich jest 197 elementów zabudowy kuchennej, w tym 83 szafki dolne, 92 górne i 22 słupki. Częściowe wymiary mają 243 karty Merkury Market, 29 Bricomarché, 9 Leroy Merlin i jedna Castoramy. Wszystkie 1 230 pozycji mają odnośnik do zdjęcia. Brakujących parametrów nie przypisujemy automatycznie na podstawie tytułu ani wymiarów paczki. Karty z niejednoznacznymi wymiarami i rozpoznane narożne szafki GR/DRL pominięto przy tworzeniu gotowych brył.
+Pełne wymiary ma 1 136 modeli Merkury Market, 105 Leroy Merlin, 81 Castoramy i 45 Bricomarché. Wśród nich jest 616 elementów zabudowy kuchennej, w tym 277 szafek dolnych, 261 górnych i 78 słupków. Częściowe wymiary ma 246 kart Merkury Market, 29 Bricomarché, 9 Leroy Merlin i jedna Castoramy. Wszystkie 1 652 pozycje mają odnośnik do zdjęcia. Brakujących parametrów nie przypisujemy automatycznie na podstawie tytułu ani wymiarów paczki. Karty z niejednoznacznymi wymiarami i rozpoznane narożne szafki GR/DRL pominięto przy tworzeniu gotowych brył.
 
 Wśród 199 luster 41 ma trzy wymiary. Dla pozostałych 158 sprawdź brakujące dane przed dodaniem na plan. Osobno dostępne są m.in. 24 szafki lustrzane i 28 modeli WC z trzema wymiarami. W przypadku płaskich luster bez ramy i półki za głębokość przyjmujemy grubość lustra podaną przez sklep. Sama grubość tafli nie opisuje obrysu zabudowy ani uchwytów.
 
@@ -255,6 +268,8 @@ node scripts/designer-extend.mjs delta "$env:QA/karty.json.gz" "$env:QA/kandydat
 
 Kandydat v4 z 2027-01-01 dodaje grunt Dragon 5 l z Castoramy (5903649007612) i 16 brakujących adresów zdjęć. Ponowne porównanie uwzględniło 7 554 karty i wykazało zero brakujących par oraz zero brakujących zdjęć dostępnych w aplikacji. Wersja lokalna ma 2 402 402 karty. Powyższa tabela indeksu online opisuje wersję v3. Nowe pozycje i zdjęcia są też dostępne z lokalnego katalogu aplikacji.
 
+Kandydat v5 z 2027-01-01 dodaje do v4 jeszcze 13 kart Bricomarché i 2 Castoramy. Indeks lokalny ma 2 402 417 kart. Po scaleniu i weryfikacji powtórne porównanie 7 976 pozycji zwróciło 0 brakujących par i 0 brakujących zdjęć spośród dostępnych w aplikacji. Łączna różnica względem produkcji v3 obejmuje 16 nowych kart i 16 brakujących adresów zdjęć.
+
 ### Kategorie i oprawy oświetleniowe
 
 Po zmianie indeksu uruchom `node scripts/designer-topics.mjs index.sqlite`. Skrypt przelicza zapytania FTS dla każdego sklepu i zapisuje wersję źródeł w `data/designer-topics.json`. Liczniki dotyczą konkretnego wydania indeksu. Zestawy wyników poszczególnych zapytań mogą się pokrywać.
@@ -262,6 +277,25 @@ Po zmianie indeksu uruchom `node scripts/designer-topics.mjs index.sqlite`. Skry
 `node scripts/designer-furniture.mjs index.sqlite lights 112 --lighting` pobiera karty z Merkury Market. Przed włączeniem obserwacji sprawdź opisy, jednostki i odnośniki do zdjęć. W próbce z 2027-01-01 udało się potwierdzić co najmniej jeden użyteczny wymiar i cenę lub pełny zestaw wymiarów dla 213 z 230 produktów. Pozostałe 17 pominięto z powodu braków, sprzecznych wymiarów lub niejasnych warunków sprzedaży.
 
 `node scripts/designer-models.mjs lights light-alt.json` dołącza zweryfikowane odczyty z trzech innych sieci. Plik dodatkowy ma postać tablicy obiektów `FixtureCard`. W repozytorium pozostają wynikowe rekordy, ich daty oraz adresy źródłowe. Wśród 38 dodatkowych lamp jest 16 ofert Castoramy, 21 Leroy Merlin i jedna Bricomarché. Pozycje z niespójnymi informacjami pominięto.
+
+### Szafki do projektowania
+
+```powershell
+node scripts/designer-merkury.mjs kuchnie 490 indeks.sqlite --kitchen
+node scripts/designer-models.mjs kuchnie dodatkowe-szafki.json
+```
+
+Dane z 2027-01-01 obejmują 467 kart serii Sycylia, Langen, Linea, Bono i Gardena. Spośród nich 408 ma komplet wymiarów do planu, jedna wymaga potwierdzenia szerokości, a 58 pominięto m.in. z powodu kształtu narożnego, frontu bez korpusu lub sprzecznych oznaczeń. Sprawdzenie adresów zdjęć dla tych 467 produktów i 15 dodatkowych kart powiodło się w dniu importu. Każdy rekord wynikowy ma adres źródła i datę. Plik dodatkowy to tablica kart o strukturze `FixtureCard` z danymi z publicznych kart produktów, np. [PARMA A60](https://www.bricomarche.pl/szafka-kuchenna-wiszaca-parma-a60-2d0s-dsm-biala) i [Solea 60](https://www.castorama.pl/departments/szafka-g-rna-mirjan-24-solea-60-g-90-1f-d-b-artisan-kaszmir-1-szt-/5903211473241_CAPL.prd). Ponowne generowanie zachowuje wcześniejsze karty. Nie podawaj cen zastępczych.
+
+| Sklep | Szafki gotowe do ustawienia | Z ceną |
+| --- | ---: | ---: |
+| Merkury Market | 535 | 535 |
+| Leroy Merlin | 60 | 60 |
+| Bricomarché | 13 | 0 |
+| Castorama | 8 | 7 |
+| Łącznie | 616 | 602 |
+
+Sprzeczne oznaczenia sposobu montażu produktów 156076 i 62400 wykluczają je z gotowych brył. Karty 162285, 238044 i 238047 pozostają do ręcznego uzupełnienia szerokości. Model 227794 w sklepie opisano jako kolumnowy przy wysokości 82 cm, dlatego nie wstawiamy go automatycznie. Ceny i zdjęcia dotyczą konkretnej karty na dzień odczytu. Dostępność magazynową sprawdź w sklepie.
 
 ### Wyposażenie łazienki
 
@@ -318,6 +352,7 @@ Ustawienie `QA_FURNITURE=1` dla testu przeglądarkowego włącza scenariusz kuch
 - W `artifacts/mobile` uruchom `pnpm run typecheck` i `pnpm test`. Osobne testy API i skrypt `designer-verify.mjs` sprawdzają wyszukiwanie, stronicowanie i brak danych.
 - Scenariusz `QA_ONLINE=1` sprawdza typy, stronicowanie, filtrowanie, awarię jednej sieci i ponowienie zapytania, ilość i zapis zakupów. Korzysta z działającego indeksu.
 - Scenariusz `QA_INSTALL=1` sprawdza poprawność własnego zużycia kleju, wybór opakowań w dwóch sklepach, dodawanie i oznaczenie posiadanego narzędzia, zapis, ponowne otwarcie i obliczenia w wydruku.
+- Scenariusz `QA_ROW=1` sprawdza zastąpienie przykładowej zabudowy, zmianę długości, zamianę za szerokiej szafki, przestawienie elementów, kolizję z oknem, widok 3D, ponowną edycję, wydruk, dodanie szafki Bricomarché bez ceny oraz zachowanie własnej ceny po ponownym zapisie.
 - Scenariusz `QA_MOUNT=1` sprawdza zamianę kolejności wymiarów, wykrycie okna i sufitu, wyrównanie nad umywalką, podgląd 3D, zmianę wysokości po wstawieniu, kosztorys po ponownym otwarciu, wydruk i cienki dywan.
 - Scenariusz `QA_LAMPS=1` sprawdza parametry plafonu, odległość od podłogi, wieczorny podgląd, stan przełącznika po odczycie pokoju i cenę na liście zakupów.
 - Scenariusz `QA_OPENINGS=1` w `scripts/designer-smoke.cjs` sprawdza wybór z czterech sieci, filtry, zbyt mały otwór, kolizję mebli, zmianę kierunku, zapis, wymianę drzwi i usunięcie okna, zakupy oraz wydruk.

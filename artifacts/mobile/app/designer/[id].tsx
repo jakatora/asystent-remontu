@@ -57,6 +57,7 @@ import { fixtureMissing } from '@/features/room-designer/fixture-products';
 import { WallZonePanel } from '@/components/room-designer/WallZonePanel';
 import { TileCutPlanner } from '@/components/room-designer/TileCutPlanner';
 import { FinishCatalogPanel } from '@/components/room-designer/FinishCatalogPanel';
+import { KitchenPlanner } from '@/components/room-designer/KitchenPlanner';
 import { RoomCostBreakdown, RoomCostSummary } from '@/components/room-designer/RoomCostPanel';
 import { shoppingRepo } from '@/db/repositories/shopping.repo';
 
@@ -978,6 +979,9 @@ export default function DesignerEditorScreen() {
             )}
             {panel === 'catalog' && (
               <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 12, gap: 10 }}>
+                {['kuchnia', 'salon', 'inne'].includes(design.roomType) && (
+                  <KitchenPlanner design={design} dispatch={dispatch} done={() => setPanel('none')} />
+                )}
                 <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>
                   <FurnitureTab id="show-basic" active={!storeModels} label="Elementy" press={()=>setStoreModels(false)}/>
                   <FurnitureTab id="show-products" active={storeModels} label="Modele ze sklepów" press={()=>setStoreModels(true)}/>

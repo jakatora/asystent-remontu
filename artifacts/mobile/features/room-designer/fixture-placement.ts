@@ -74,7 +74,7 @@ export function wantsWall(item: Pick<PlacedItem, 'kind'>) {
 }
 
 export function positionCopy(design: RoomDesign, item: PlacedItem, id: string) {
-  const copy = { ...item, id, x: item.x + 0.3, y: item.y + 0.3 };
+  const copy = { ...item, id, kitchenRow: undefined, x: item.x + 0.3, y: item.y + 0.3 };
   return item.model
     ? placePurchasedModel(design, copy, wantsWall(copy) ? 'auto' : undefined)
     : placeAdditionalItem(design, copy);

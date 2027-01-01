@@ -48,6 +48,17 @@ function asString(value: unknown, fallback: string): string {
   return typeof value === 'string' && value.length > 0 ? value : fallback;
 }
 
+function readKitchenRow(raw: unknown): PlacedItem['kitchenRow'] {
+  if (!raw || typeof raw !== 'object') return;
+  const { group, segment, leftM, spanM, count } = raw as Record<string, unknown>;
+  if (typeof group !== 'string' || !group || group.length > 100 ||
+      typeof segment !== 'string' || !/^seg-\d{1,3}$/.test(segment) ||
+      typeof leftM !== 'number' || !(leftM >= 0 && leftM <= 20) ||
+      typeof spanM !== 'number' || !(spanM >= 0.05 && spanM <= 20) ||
+      typeof count !== 'number' || !Number.isInteger(count) || count < 1 || count > 24) return;
+  return { group, segment, leftM, spanM, count };
+}
+
 function parseItem(raw: unknown): PlacedItem | null {
   if (!raw || typeof raw !== 'object') return null;
   const item = raw as Record<string, unknown>;
@@ -67,6 +78,7 @@ function parseItem(raw: unknown): PlacedItem | null {
     id: asString(item.id, `itm_${Math.random().toString(36).slice(2, 10)}`),
     kind: furnitureKind,
     model,
+    kitchenRow: model ? readKitchenRow(item.kitchenRow) : undefined,
     name: asString(item.name, getCatalogItem(furnitureKind).namePl),
     x: asNumber(item.x, 1),
     y: asNumber(item.y, 1),

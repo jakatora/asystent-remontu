@@ -8,6 +8,7 @@ import {
   type CostLine,
 } from './room-cost';
 import { openingProduct, openingFit, sizeLabel, sizeCm, swingConflicts, passageConflicts } from './opening-products';
+import { kitchenNotes } from './kitchen-elevation';
 import { productName } from './supplies';
 import { stores } from './store-finishes';
 import { mountLines } from './wall-mount';
@@ -142,6 +143,7 @@ export function buildRoomCostSummary(design: RoomDesign): string {
       'Zakres płytek na ścianach · powierzchnie netto',
       ...zones.flatMap((zone) => [zone.drawing.caption, ...zone.lines, ''])
     );
+  for (const row of kitchenNotes(design)) lines.push(row.title,row.hint,...row.lines,'');
   lines.push(...mountingNotes(design));
   for (const info of joineryNotes(design)) lines.push(...info,'');
   for (const sheet of savedLayouts(design))
@@ -235,6 +237,7 @@ export function buildRoomCostHtml(design: RoomDesign, imageUri?: string | null):
     <p class="total">${cost.missingCount ? 'Suma częściowa (bez ceny ' + cost.missingCount + ')' : 'Razem'}: ${formatPln(cost.totalPLN)}</p>
     <p>Ceny orientacyjne. Sprawdź aktualną cenę w sklepie przed zakupem.</p>
     ${packNotes(cost.lines).map(([label,note])=>'<p class="usage"><strong>'+escapeHtml(label)+'</strong><br>'+escapeHtml(note)+'</p>').join('')}
+    ${kitchenNotes(design).map(row=>'<h2>Zabudowa kuchenna · '+escapeHtml(row.title)+'</h2><p class="usage">'+escapeHtml(row.hint)+'</p>'+row.lines.map(l=>'<p class="usage">'+escapeHtml(l)+'</p>').join('')).join('')}
     ${printJoinery(design)}
     ${printMounts(design)}
     ${printLayouts(design)}

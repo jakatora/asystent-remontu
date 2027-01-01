@@ -1,3 +1,5 @@
+import { installRow } from './kitchen-rows';
+import type { KitchenDraft } from './kitchen-modules';
 import {families,readSupplyPlans,supplyOffer} from './supply-range';
 import type {SupplyFamily,SupplyPlan} from '@/types/room-designer';
 import { nowISO } from '@/shared/lib/date';
@@ -62,6 +64,7 @@ export interface EditorState {
 }
 
 export type EditorAction =
+  | { type: 'installRow'; draft: KitchenDraft }
   | { type: 'load'; design: RoomDesign }
   | { type: 'rename'; name: string }
   | { type: 'setDimensions'; name?: string; lengthM: number; widthM: number; heightM: number }
@@ -228,6 +231,13 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       if(!layout||layout.error)return state;
       return commit(state,touch(design,{items:design.items.map(i=>i===current?layout.placed:i)}));
     }
+    case 'installRow': {
+      const installed = installRow(design, action.draft);
+      return installed
+        ? { ...commit(state, touch(design, installed)), selectedItemId: null, selectedOpeningId: null }
+        : state;
+    }
+
     case 'bindModel':
     case 'unbindModel': {
       const draft=action.type==='bindModel'?action.draft:undefined;

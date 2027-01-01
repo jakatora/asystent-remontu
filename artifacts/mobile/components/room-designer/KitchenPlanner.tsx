@@ -1,0 +1,929 @@
+import React, { useState, useMemo, useRef } from 'react';
+import {
+  View,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  TouchableOpacity,
+  Linking,
+  Modal,
+  KeyboardAvoidingView,
+  Platform,
+  useWindowDimensions,
+} from 'react-native';
+import { Feather } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { G, Rect, Line, Text as Label } from 'react-native-svg';
+import { Colors as C } from '@/constants/colors';
+import { Txt } from '@/components/ui/Txt';
+import type { RoomDesign } from '@/types/room-designer';
+import type { EditorAction } from '@/features/room-designer/reducer';
+import {
+  kitchenRows,
+  kitchenPreview,
+  rowSpaces,
+  startKitchenRow,
+  type KitchenPreview,
+} from '@/features/room-designer/kitchen-rows';
+import {
+  modulesFor,
+  remainingWidth,
+  reuseRowParts,
+  suggestRows,
+  seriesName,
+  type KitchenDraft,
+  type RowChoice,
+} from '@/features/room-designer/kitchen-modules';
+import { kitchenElevation } from '@/features/room-designer/kitchen-elevation';
+import { cmText, mountSegments } from '@/features/room-designer/wall-mount';
+import { formatPln } from '@/features/room-designer/room-cost';
+import { stores, type Store } from '@/features/room-designer/store-finishes';
+import { Action, Picture } from './ShopSearch';
+
+type Props = { design: RoomDesign; dispatch: (a: EditorAction) => void; done: () => void };
+const money = (n: number) => formatPln(n / 100);
+const green = '#166534',
+  danger = '#B91C1C';
+const levelName = (level: KitchenDraft['level']) => (level === 'upper' ? 'Górne' : 'Dolne');
+const dims = (a: { widthCm: number; depthCm: number; heightCm: number }) =>
+  [a.widthCm, a.depthCm, a.heightCm].map((x) => String(x).replace('.', ',')).join(' × ') + ' cm';
+const canUse = (p: ReturnType<typeof kitchenPreview>) =>
+  p.valid && p.units.length > 0 && p.conflicts.length === 0;
+type Tab = 'suggest' | 'add' | 'order' | 'wall';
+function Arrow({
+  name,
+  label,
+  press,
+  id,
+}: {
+  name: 'arrow-left' | 'arrow-right' | 'trash-2' | 'x' | 'chevron-left';
+  label: string;
+  press: () => void;
+  id: string;
+}) {
+  return (
+    <TouchableOpacity
+      style={s.icon}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      testID={id}
+      onPress={press}
+    >
+      <Feather name={name} size={19} color={name === 'trash-2' ? danger : C.text} />
+    </TouchableOpacity>
+  );
+}
+function Elevation({ p }: { p: KitchenPreview }) {
+  const g = kitchenElevation(p);
+  const { height } = useWindowDimensions();
+  const line = g.height + 6;
+  return (
+    <View style={s.graph} accessibilityLabel="Widok zabudowy od frontu">
+      <Svg
+        width="100%"
+        height={height < 700 ? 155 : 193}
+        viewBox={'-5 -3 ' + (g.width + 10) + ' ' + (line + 22)}
+      >
+        <Rect
+          x={0}
+          y={0}
+          width={g.wallWidth}
+          height={g.height}
+          rx={4}
+          fill="#F8FAFC"
+          stroke="#94A3B8"
+          strokeWidth={2}
+        />
+        {g.back.map((b, i) => (
+          <G key={i}>
+            <Rect
+              x={b.x}
+              y={b.y}
+              width={b.w}
+              height={b.h}
+              fill={b.kind === 'window' ? '#BFDBFE' : b.kind === 'door' ? '#E7D7C8' : '#CBD5E1'}
+              stroke="#94A3B8"
+              strokeWidth={1}
+            />
+            {b.kind === 'window' && (
+              <Line
+                x1={b.x + b.w / 2}
+                x2={b.x + b.w / 2}
+                y1={b.y}
+                y2={b.y + b.h}
+                stroke="white"
+                strokeWidth={3}
+              />
+            )}
+          </G>
+        ))}
+        <Line x1={g.x} x2={g.x + g.span} y1={line} y2={line} stroke={C.primary} strokeWidth={5} />
+        {g.units.map((b, i) => {
+          const x = b.x + b.w / 2,
+            y = b.y + b.h / 2;
+          return (
+            <G key={i}>
+              <Rect
+                x={b.x}
+                y={b.y}
+                width={b.w}
+                height={b.h}
+                fill={b.conflict ? '#FECACA' : b.color}
+                stroke={b.conflict ? danger : '#475569'}
+                strokeWidth={2.2}
+              />
+              <Line
+                x1={b.x + b.w * 0.28}
+                x2={b.x + b.w * 0.72}
+                y1={b.y + b.h * 0.13}
+                y2={b.y + b.h * 0.13}
+                stroke="#64748B"
+                strokeWidth={3}
+              />
+              {b.w >= 19 && b.h >= 30 && (
+                <>
+                  <Rect
+                    x={x - Math.min(15, b.w / 2)}
+                    y={y - 14}
+                    width={Math.min(30, b.w)}
+                    height={30}
+                    rx={6}
+                    fill={b.conflict ? danger : C.secondary}
+                  />
+                  <Label x={x} y={y + 8} fontSize={20} textAnchor="middle" fill="#ffffff">
+                    {b.label}
+                  </Label>
+                </>
+              )}
+            </G>
+          );
+        })}
+      </Svg>
+    </View>
+  );
+}
+function Field({
+  label,
+  value,
+  set,
+  id,
+}: {
+  label: string;
+  value: string;
+  set: (v: string) => void;
+  id: string;
+}) {
+  return (
+    <View style={{ gap: 3, flexGrow: 1, flexBasis: 119 }}>
+      <Txt style={s.small}>{label}</Txt>
+      <TextInput
+        testID={id}
+        accessibilityLabel={label}
+        keyboardType="decimal-pad"
+        style={s.input}
+        value={value}
+        onChangeText={set}
+      />
+    </View>
+  );
+}
+export function KitchenPlanner({ design, dispatch, done }: Props) {
+  const [open, show] = useState(false);
+  const [draft, setDraft] = useState<KitchenDraft>();
+  const insets = useSafeAreaInsets();
+  const close = () => {
+    setDraft(undefined);
+    show(false);
+  };
+  const rows = useMemo(() => (open ? kitchenRows(design) : []), [open, design]);
+  const walls = mountSegments(design);
+  return (
+    <>
+      <TouchableOpacity
+        onPress={() => show(true)}
+        accessibilityRole="button"
+        testID="kitchen-plan"
+        style={s.launch}
+      >
+        <Feather name="columns" size={20} color={C.primary} />
+        <View style={s.flex}>
+          <Txt style={s.name} w="semibold">
+            Zabudowa kuchenna
+          </Txt>
+          <Txt style={s.small}>Dobierz szafki do szerokości ściany</Txt>
+        </View>
+        <Feather name="chevron-right" size={17} color={C.textSecondary} />
+      </TouchableOpacity>
+      {open && (
+        <Modal
+          transparent
+          visible
+          onRequestClose={() => (draft ? setDraft(undefined) : close())}
+          animationType="fade"
+        >
+          <KeyboardAvoidingView
+            style={[s.backdrop, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 8 }]}
+            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          >
+            <View style={s.modal} accessibilityViewIsModal>
+              <View style={[s.row, { paddingHorizontal: 6 }]}>
+                {!!draft && (
+                  <Arrow
+                    name="chevron-left"
+                    id="row-back"
+                    label="Wróć do rzędów"
+                    press={() => setDraft(undefined)}
+                  />
+                )}
+                <Txt w="bold" style={[s.header, s.flex, { paddingLeft: draft ? 0 : 10 }]}>
+                  {draft ? levelName(draft.level) + ' szafki' : 'Zabudowa kuchenna'}
+                </Txt>
+                <Arrow name="x" id="row-close" label="Zamknij kreator" press={close} />
+              </View>
+              {draft ? (
+                <Builder
+                  design={design}
+                  initial={draft}
+                  apply={(value) => {
+                    dispatch({ type: 'installRow', draft: value });
+                    close();
+                    done();
+                  }}
+                />
+              ) : (
+                <ScrollView style={s.body} contentContainerStyle={s.list}>
+                  {rows.length > 0 && (
+                    <Txt w="semibold" style={s.name}>
+                      Na planie
+                    </Txt>
+                  )}
+                  {rows.map((r, i) => {
+                    const wall = walls.find((w) => w.id === r.segment)!;
+                    return (
+                      <TouchableOpacity
+                        key={i}
+                        style={[s.card, s.row]}
+                        testID={'row-edit-' + i}
+                        accessibilityRole="button"
+                        onPress={() => setDraft(r)}
+                      >
+                        <Feather name="edit-3" size={18} color={C.primary} />
+                        <View style={s.flex}>
+                          <Txt w="semibold" style={s.name}>
+                            {r.parts.length ? 'Edytuj rząd' : 'Zastąp zabudowę szafkami'}
+                          </Txt>
+                          <Txt style={s.small}>
+                            {wall.name} · {r.span} cm ·{' '}
+                            {r.parts.length
+                              ? levelName(r.level) + ' (' + r.parts.length + ')'
+                              : 'element poglądowy'}
+                          </Txt>
+                        </View>
+                        <Feather name="chevron-right" size={17} color={C.textSecondary} />
+                      </TouchableOpacity>
+                    );
+                  })}
+                  <Txt w="semibold" style={s.name}>
+                    Zacznij nowy rząd
+                  </Txt>
+                  {(['lower', 'upper'] as const).map((level) => (
+                    <TouchableOpacity
+                      key={level}
+                      style={[s.card, s.row]}
+                      testID={'row-new-' + level}
+                      accessibilityRole="button"
+                      onPress={() => setDraft(startKitchenRow(design, level))}
+                    >
+                      <Feather name="plus-circle" size={20} color={C.primary} />
+                      <View style={s.flex}>
+                        <Txt w="semibold" style={s.name}>
+                          {level === 'upper' ? 'Szafki górne' : 'Szafki dolne i słupki'}
+                        </Txt>
+                        <Txt style={s.small}>
+                          {level === 'upper'
+                            ? 'Określ wysokość nad podłogą'
+                            : 'Zacznij od wolnego odcinka ściany'}
+                        </Txt>
+                      </View>
+                    </TouchableOpacity>
+                  ))}
+                  <Txt style={s.small}>
+                    Zobaczysz propozycje z cenami. Możesz też wybrać każdy model osobno. Po zapisaniu każda
+                    szafka trafi na plan i do kosztorysu.
+                  </Txt>
+                  <Txt style={s.small}>
+                    Blat, zlew, sprzęt i montaż sprawdź osobno. Zakres zestawu zależy od karty produktu.
+                  </Txt>
+                </ScrollView>
+              )}
+            </View>
+          </KeyboardAvoidingView>
+        </Modal>
+      )}
+    </>
+  );
+}
+function Builder({
+  design,
+  initial,
+  apply,
+}: {
+  design: RoomDesign;
+  initial: KitchenDraft;
+  apply: (value: KitchenDraft) => void;
+}) {
+  const [draft, setDraft] = useState(initial);
+  const [mode, setMode] = useState<Tab>(initial.parts.length ? 'order' : 'suggest');
+  const [shop, setShop] = useState<Store>();
+  const [query, search] = useState('');
+  const [page, show] = useState(8);
+  const [swap, replace] = useState<number>();
+  const scroller = useRef<ScrollView>(null);
+  const plan = useMemo(() => kitchenPreview(design, draft), [design, draft]);
+  const segments = useMemo(() => mountSegments(design), [design]);
+  const gaps = useMemo(
+    () => rowSpaces(design, { level: draft.level, bottom: draft.bottom, edit: draft.edit }),
+    [design, draft.level, draft.bottom, draft.edit]
+  );
+  const cards = useMemo(() => modulesFor(draft.level, query, shop), [draft.level, query, shop]);
+  const list = useMemo(() => modulesFor(draft.level), [draft.level]);
+  const [limit, filter] = useState(true);
+  const room = plan.valid
+    ? remainingWidth(plan.span, plan.width, swap == null ? 0 : plan.units[swap]?.item.widthM)
+    : 0;
+  const options = useMemo(() => {
+    if (!plan.valid || mode !== 'suggest') return [];
+    return suggestRows(cards, plan.span)
+      .flatMap((o) => {
+        const parts = reuseRowParts(
+          initial,
+          o.cards.map((c) => ({ url: c.sourceUrl }))
+        );
+        const preview = kitchenPreview(design, { ...draft, parts });
+        return preview.valid && canUse(preview)
+          ? [
+              {
+                ...o,
+                parts,
+                cents: preview.cost,
+                adjusted: preview.units.some((u) => u.owned || u.manual != null),
+              },
+            ]
+          : [];
+      })
+      .sort((a, b) => b.width - a.width || a.cents - b.cents);
+  }, [plan, mode, cards, design, draft, initial]);
+  const available = limit ? cards.filter((c) => c.widthCm <= room * 100 + 0.0001) : cards;
+  const tabs: [Tab, string][] = [
+    ['suggest', 'Zestawy'],
+    ['add', 'Szafki'],
+    ['order', 'Rząd (' + draft.parts.length + ')'],
+  ];
+  const tab = (v: Tab, index?: number) => {
+    show(8);
+    replace(index);
+    setMode(v);
+    scroller.current?.scrollTo({ y: 0, animated: false });
+  };
+  const edit = (change: Partial<KitchenDraft>) => setDraft({ ...draft, ...change });
+  const changePart = (n: number, step: number) => {
+    const parts = [...draft.parts];
+    const [target] = parts.splice(n, 1);
+    if (step) parts.splice(n + step, 0, target);
+    edit({ parts });
+  };
+  const switchParts = (parts: RowChoice[]) => {
+    edit({ parts: reuseRowParts(initial, parts) });
+    tab('order');
+  };
+  const toggleWall = () => tab(mode === 'wall' ? (draft.parts.length ? 'order' : 'suggest') : 'wall');
+  const ready = canUse(plan);
+  const first = plan.valid ? plan.units.findIndex((u) => u.problem) : -1;
+  const errors = plan.valid
+    ? first >= 0
+      ? 'Szafka ' + (first + 1) + ' · ' + plan.units[first].problem
+      : undefined
+    : plan.message;
+  const wall = segments.find((w) => w.id === draft.segment);
+  const selectedCount = draft.parts.length;
+  const { height } = useWindowDimensions();
+  const compact = height < 710;
+  const transfer = plan.valid ? plan.units.filter((u) => u.fromList).length : 0;
+  const removed = plan.valid ? initial.parts.filter((p) => p.id && !plan.kept.has(p.id)).length : 0;
+  return (
+    <>
+      <View style={s.top}>
+        <TouchableOpacity
+          testID="row-location"
+          style={[s.row, { minHeight: 36 }]}
+          onPress={toggleWall}
+          accessibilityRole="button"
+        >
+          <Feather name="sliders" size={16} color={C.primary} />
+          <Txt w="semibold" style={[s.link, s.flex]}>
+            {wall?.name} · {draft.span} cm{draft.level === 'upper' ? ' · dół ' + draft.bottom + ' cm' : ''}
+          </Txt>
+          <Txt w="semibold" style={s.link}>
+            {mode === 'wall' ? 'Wróć' : 'Zmień'}
+          </Txt>
+        </TouchableOpacity>
+        {mode !== 'wall' && (
+          <View style={s.row}>
+            {tabs.map(([id, label]) => (
+              <TouchableOpacity
+                key={id}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: mode === id }}
+                style={[s.tab, mode === id && s.active]}
+                onPress={() => tab(id)}
+                testID={'row-tab-' + id}
+              >
+                <Txt
+                  w="semibold"
+                  style={[s.small, { color: mode === id ? C.white : C.text, textAlign: 'center' }]}
+                >
+                  {label}
+                </Txt>
+              </TouchableOpacity>
+            ))}
+          </View>
+        )}
+      </View>
+      <ScrollView
+        ref={scroller}
+        style={s.body}
+        contentContainerStyle={s.list}
+        keyboardShouldPersistTaps="handled"
+      >
+        {mode === 'wall' && (
+          <>
+            <Txt w="semibold" style={s.name}>
+              Wybierz ścianę
+            </Txt>
+            <View style={s.wrap}>
+              {segments.map((w) => (
+                <Action
+                  key={w.id}
+                  id={'row-wall-' + w.id}
+                  active={w.id === draft.segment}
+                  label={w.name + ' · ' + cmText(w.length) + ' cm'}
+                  press={() => edit({ segment: w.id, left: '0', span: cmText(w.length) })}
+                />
+              ))}
+            </View>
+            <Txt style={s.small}>
+              Odległości mierzymy od lewej strony, patrząc na ścianę z wnętrza pokoju.
+            </Txt>
+            <View style={s.wrap}>
+              <Field label="Od lewej (cm)" id="row-left" value={draft.left} set={(left) => edit({ left })} />
+              <Field label="Długość (cm)" id="row-span" value={draft.span} set={(span) => edit({ span })} />
+              {draft.level === 'upper' && (
+                <Field
+                  label="Dół szafek nad podłogą (cm)"
+                  id="row-bottom"
+                  value={draft.bottom}
+                  set={(bottom) => edit({ bottom })}
+                />
+              )}
+            </View>
+            {plan.valid && <Elevation p={plan} />}
+            <Txt w="semibold" style={s.name}>
+              Wolne odcinki
+            </Txt>
+            <Txt style={s.small}>
+              Wstępnie dla głębokości{' '}
+              {draft.level === 'upper' ? '35 cm i wysokości 72 cm' : '60 cm i wysokości 85 cm'}. Każdą szafkę
+              sprawdzimy według jej wymiarów.
+            </Txt>
+            {gaps.map((g, n) => (
+              <Action
+                key={n}
+                id={'row-gap-' + n}
+                label={g.segment.name + ' · od ' + cmText(g.left) + ' cm · ' + cmText(g.span) + ' cm'}
+                press={() => edit({ segment: g.segment.id, left: cmText(g.left), span: cmText(g.span) })}
+                active={
+                  draft.segment === g.segment.id &&
+                  draft.left === cmText(g.left) &&
+                  draft.span === cmText(g.span)
+                }
+              />
+            ))}
+            {!gaps.length && (
+              <Txt style={s.small}>
+                Nie znaleziono odcinka dla tych wymiarów. Możesz wskazać zakres ręcznie.
+              </Txt>
+            )}
+          </>
+        )}
+        {mode === 'order' && (
+          <>
+            {plan.valid && <Elevation p={plan} />}
+            <Txt style={s.small}>
+              Widok od frontu · od lewej do prawej. Pomarańczowa linia wyznacza wybrany odcinek. Kolory są
+              poglądowe.
+            </Txt>
+            {plan.valid && plan.mixedHeight && (
+              <Txt style={s.warning}>Różne wysokości szafek dolnych. Sprawdź poziom blatu.</Txt>
+            )}
+            {plan.valid && plan.warning && (
+              <Txt style={s.warning}>
+                Przed szafkami może być za mało miejsca. Sprawdź przejście na planie.
+              </Txt>
+            )}
+            {transfer > 0 && (
+              <Txt style={s.small}>
+                Z listy zakupów przeniesiemy na plan {transfer} szt. Koszt uwzględnimy raz.
+              </Txt>
+            )}
+            {plan.valid &&
+              plan.units.map(({ card: c, price, owned, problem, manual }, i) => (
+                <View key={i} style={[s.card, !!problem && { borderColor: danger }]}>
+                  <View style={s.row}>
+                    <Picture uri={c.image} title={c.name} id={'row-item-' + i} />
+                    <View style={s.flex}>
+                      <Txt w="semibold" style={s.name}>
+                        {i + 1}. {c.name}
+                      </Txt>
+                      <Txt style={s.small}>{dims(c)}</Txt>
+                    </View>
+                  </View>
+                  <View style={s.wrap}>
+                    <Txt w="bold" style={s.name}>
+                      {owned ? 'Mam już' : price == null ? 'Brak ceny' : formatPln(price)}
+                    </Txt>
+                    <TouchableOpacity
+                      accessibilityRole="link"
+                      onPress={() => void Linking.openURL(c.sourceUrl)}
+                    >
+                      <Txt w="semibold" style={s.link}>
+                        {stores[c.store]} ↗
+                      </Txt>
+                    </TouchableOpacity>
+                  </View>
+                  {!owned && price != null && (
+                    <Txt style={s.small}>
+                      {manual != null
+                        ? 'Twoja cena'
+                        : 'Cena z dnia ' + c.fetchedAt.split('-').reverse().join('.')}
+                    </Txt>
+                  )}
+                  {problem && (
+                    <Txt w="semibold" style={s.warning}>
+                      {problem}
+                    </Txt>
+                  )}
+                  <View style={s.wrap}>
+                    {i > 0 && (
+                      <Arrow
+                        name="arrow-left"
+                        label="Przesuń w lewo"
+                        id={'row-left-' + i}
+                        press={() => changePart(i, -1)}
+                      />
+                    )}
+                    {i < selectedCount - 1 && (
+                      <Arrow
+                        name="arrow-right"
+                        label="Przesuń w prawo"
+                        id={'row-right-' + i}
+                        press={() => changePart(i, 1)}
+                      />
+                    )}
+                    <Action
+                      label="Zamień"
+                      id={'row-swap-' + i}
+                      press={() => {
+                        search('');
+                        setShop(undefined);
+                        tab('add', i);
+                      }}
+                    />
+                    <Arrow
+                      name="trash-2"
+                      label="Usuń szafkę"
+                      id={'row-delete-' + i}
+                      press={() => changePart(i, 0)}
+                    />
+                  </View>
+                </View>
+              ))}
+            {plan.valid && plan.free > 0.049 && (
+              <Action id="row-append" label="+ Dodaj szafkę" press={() => tab('add')} />
+            )}
+            {!!draft.edit.length && !initial.parts.length && (
+              <Txt style={s.small}>Zastąpisz element poglądowy. Blat i AGD dobierz osobno.</Txt>
+            )}
+            {removed > 0 && (
+              <Txt style={s.warning}>
+                Po zapisaniu z pierwotnego rzędu zniknie {removed} szt. Zmianę można cofnąć.
+              </Txt>
+            )}
+            <Txt style={s.small}>
+              Wymiary w kolejności szerokość, głębokość, wysokość. Sprawdź wyposażenie i aktualne ceny na
+              kartach produktów.
+            </Txt>
+          </>
+        )}
+        {(mode === 'add' || mode === 'suggest') && (
+          <>
+            {mode === 'suggest' ? (
+              <Txt style={s.small}>
+                Zestawy jednej serii porządkujemy według wykorzystanej szerokości, potem ceny. Szafki pod zlew
+                i AGD wybierz osobno.
+              </Txt>
+            ) : (
+              <Txt w="semibold" style={s.name}>
+                {swap == null ? 'Dodaj na końcu' : 'Zamień szafkę nr ' + (swap + 1)} · {cmText(room)} cm
+              </Txt>
+            )}
+            <TextInput
+              testID="row-search"
+              style={s.input}
+              value={query}
+              onChangeText={(text) => {
+                search(text);
+                show(8);
+              }}
+              placeholder="Seria, kolor lub szerokość"
+              placeholderTextColor={C.textMuted}
+              accessibilityLabel="Wyszukaj szafki"
+            />
+            <View style={s.wrap}>
+              <Action
+                id="row-all"
+                label="Wszystkie"
+                active={!shop}
+                press={() => {
+                  setShop(undefined);
+                  show(8);
+                }}
+              />
+              {[...new Set(list.map((c) => c.store))].map((t) => (
+                <Action
+                  key={t}
+                  id={'row-shop-' + t}
+                  label={stores[t]}
+                  active={shop === t}
+                  press={() => {
+                    setShop(t);
+                    show(8);
+                  }}
+                />
+              ))}
+            </View>
+            {mode === 'suggest' ? (
+              <>
+                {options.slice(0, page).map((o, i) => {
+                  const first = o.cards[0];
+                  const parts = o.parts;
+                  return (
+                    <View style={s.card} key={i}>
+                      <View style={s.row}>
+                        <Picture uri={first.image} title={first.name} id={'row-proposal-pic-' + i} />
+                        <View style={s.flex}>
+                          <Txt w="bold" style={s.name}>
+                            {o.series} · {first.colour}
+                          </Txt>
+                          <Txt style={s.small}>
+                            {stores[first.store]} · {first.fetchedAt.split('-').reverse().join('.')}
+                          </Txt>
+                          <Txt w="bold" style={s.header}>
+                            {money(o.cents)}
+                          </Txt>
+                          {o.adjusted && <Txt style={s.small}>Po uwzględnieniu Twoich cen i zakupów</Txt>}
+                        </View>
+                      </View>
+                      <Txt style={s.small}>
+                        {o.cards.map((c) => cmText(c.widthCm / 100)).join(' + ')} cm · gł.{' '}
+                        {cmText(first.depthCm / 100)} cm · wys. {cmText(first.heightCm / 100)} cm
+                      </Txt>
+                      <Txt w="semibold" style={[s.small, { color: green }]}>
+                        {cmText(o.width)} cm
+                        {plan.valid && plan.span - o.width > 0.00001
+                          ? ' · wolne ' + cmText(plan.span - o.width) + ' cm'
+                          : ' · cały odcinek'}
+                      </Txt>
+                      <Action
+                        id={'row-suggest-' + i}
+                        label="Przejrzyj zestaw"
+                        press={() => switchParts(parts)}
+                      />
+                    </View>
+                  );
+                })}
+                {!options.length && (
+                  <View style={s.card}>
+                    <Txt style={s.name}>
+                      {cards.length && cards.every((c) => c.value == null)
+                        ? 'Szafki bez ceny'
+                        : 'Brak pasującego zestawu'}
+                    </Txt>
+                    <Txt style={s.small}>
+                      {cards.length && cards.every((c) => c.value == null)
+                        ? 'Brakuje cen do porównania zestawów. Wybierz szafki pojedynczo, a ceny uzupełnij w kosztorysie.'
+                        : 'Sprawdź położenie okna, drzwi i mebli albo zmień filtr. Szafki specjalne wybierasz pojedynczo.'}
+                    </Txt>
+                    <Action label="Wybierz pojedyncze szafki" press={() => tab('add')} />
+                    <Action label="Zmień odcinek" press={toggleWall} />
+                  </View>
+                )}
+              </>
+            ) : (
+              <>
+                <View style={s.wrap}>
+                  <Action
+                    id="row-limit"
+                    active={limit}
+                    label="Tylko do wolnej szerokości"
+                    press={() => filter(!limit)}
+                  />
+                  <Txt style={s.small}>Wyniki · {available.length}</Txt>
+                </View>
+                {!available.length && (
+                  <Txt style={s.small}>Brak pasujących modeli. Zmień filtr lub odcinek ściany.</Txt>
+                )}
+                {available.slice(0, page).map((c) => (
+                  <View style={s.card} key={c.sourceUrl}>
+                    <View style={s.row}>
+                      <Picture uri={c.image} title={c.name} id={'row-choice-' + c.sku} />
+                      <View style={s.flex}>
+                        <Txt w="semibold" style={s.name}>
+                          {c.name}
+                        </Txt>
+                        <Txt style={s.small}>{dims(c)}</Txt>
+                        <Txt style={s.small}>
+                          {stores[c.store]} · {c.fetchedAt.split('-').reverse().join('.')}
+                        </Txt>
+                      </View>
+                    </View>
+                    <View style={s.wrap}>
+                      <Txt w="bold" style={s.name}>
+                        {c.value != null ? formatPln(c.value) : 'Brak ceny'}
+                      </Txt>
+                      <TouchableOpacity
+                        accessibilityRole="link"
+                        onPress={() => void Linking.openURL(c.sourceUrl)}
+                      >
+                        <Txt style={s.link}>Produkt ↗</Txt>
+                      </TouchableOpacity>
+                    </View>
+                    <Action
+                      id={'row-pick-' + c.sku}
+                      label={swap == null ? 'Dodaj do rzędu' : 'Wstaw zamiast wybranej'}
+                      press={() => {
+                        const parts = [...draft.parts];
+                        parts.splice(swap ?? parts.length, swap == null ? 0 : 1, { url: c.sourceUrl });
+                        switchParts(parts);
+                      }}
+                    />
+                  </View>
+                ))}
+              </>
+            )}
+            {page < (mode === 'suggest' ? options : available).length && (
+              <Action label="Pokaż więcej" press={() => show(page + 12)} />
+            )}
+          </>
+        )}
+      </ScrollView>
+      <View style={[s.bottom, compact && { paddingVertical: 7 }]}>
+        {errors ? (
+          <Txt w="semibold" testID="row-problem" style={s.warning}>
+            {errors}
+          </Txt>
+        ) : (
+          plan.valid && (
+            <View style={s.wrap}>
+              <Txt testID="row-use" style={s.small}>
+                {cmText(plan.width)} / {cmText(plan.span)} cm · wolne {cmText(plan.free)} cm
+              </Txt>
+              {selectedCount > 0 && (
+                <Txt w="bold" testID="row-price" style={s.name}>
+                  {plan.missing && plan.missing === plan.units.length
+                    ? 'Brak ceny · ' + plan.missing
+                    : money(plan.cost) + (plan.missing ? ' + brak cen · ' + plan.missing : '')}
+                </Txt>
+              )}
+            </View>
+          )
+        )}
+        {mode === 'order' || mode === 'wall' || selectedCount > 0 ? (
+          <TouchableOpacity
+            testID="row-save"
+            accessibilityRole="button"
+            disabled={mode === 'order' ? !ready : mode === 'wall' && !plan.valid}
+            style={[
+              s.apply,
+              (mode === 'order' ? !ready : mode === 'wall' && !plan.valid) && {
+                backgroundColor: C.textMuted,
+              },
+            ]}
+            onPress={() => (mode === 'order' ? apply(draft) : mode === 'wall' ? toggleWall() : tab('order'))}
+          >
+            <Txt w="semibold" style={s.white}>
+              {mode === 'wall'
+                ? 'Użyj odcinka'
+                : mode !== 'order'
+                  ? 'Pokaż wybrane szafki'
+                  : !ready
+                    ? 'Sprawdź układ'
+                    : initial.edit.length
+                      ? initial.parts.length
+                        ? 'Zapisz zmiany'
+                        : 'Zastąp zabudowę'
+                      : 'Wstaw na plan'}
+            </Txt>
+          </TouchableOpacity>
+        ) : (
+          <Txt style={s.small}>Ceny szafek bez transportu i montażu.</Txt>
+        )}
+      </View>
+    </>
+  );
+}
+const s = StyleSheet.create({
+  flex: { flex: 1, minWidth: 0, gap: 3 },
+  icon: {
+    height: 43,
+    width: 43,
+    backgroundColor: C.background,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 9 },
+  wrap: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 7 },
+  input: {
+    minHeight: 45,
+    backgroundColor: C.surface,
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    fontSize: 15,
+    color: C.text,
+    borderWidth: 1,
+    borderColor: C.border,
+  },
+  header: { fontSize: 18, lineHeight: 24, color: C.text },
+  small: { fontSize: 13, lineHeight: 18, color: C.textSecondary },
+  name: { fontSize: 14, lineHeight: 20, color: C.text },
+  warning: { fontSize: 13, lineHeight: 18, color: danger },
+  link: { fontSize: 14, lineHeight: 20, color: C.primaryDark, paddingVertical: 4 },
+  graph: { padding: 8, borderRadius: 12, backgroundColor: C.surface },
+  launch: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    padding: 12,
+    backgroundColor: C.primaryBg,
+    borderWidth: 1,
+    borderColor: C.primaryLight,
+    borderRadius: 12,
+  },
+  backdrop: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 8,
+    backgroundColor: 'rgba(15,23,42,.56)',
+  },
+  modal: {
+    width: '100%',
+    maxWidth: 558,
+    flexShrink: 1,
+    maxHeight: '100%',
+    borderRadius: 18,
+    overflow: 'hidden',
+    backgroundColor: C.surface,
+    paddingTop: 6,
+  },
+  body: { flexShrink: 1, backgroundColor: C.background },
+  list: { padding: 14, gap: 10 },
+  top: { paddingHorizontal: 12, paddingBottom: 8, gap: 4 },
+  tab: {
+    backgroundColor: C.surfaceAlt,
+    minHeight: 38,
+    borderRadius: 10,
+    flex: 1,
+    paddingHorizontal: 3,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  active: { backgroundColor: C.primary },
+  card: {
+    padding: 12,
+    borderRadius: 12,
+    backgroundColor: C.surface,
+    borderWidth: 1,
+    borderColor: C.border,
+    gap: 8,
+  },
+  bottom: { padding: 12, borderTopWidth: 1, borderTopColor: C.border, gap: 5 },
+  apply: {
+    minHeight: 46,
+    justifyContent: 'center',
+    borderRadius: 12,
+    backgroundColor: C.primary,
+    padding: 12,
+  },
+  white: { fontSize: 15, textAlign: 'center', color: C.white },
+});

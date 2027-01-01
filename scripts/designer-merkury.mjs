@@ -7,7 +7,7 @@ const out = process.argv[2];
 if (!out) throw Error('Specify a snapshot directory');
 mkdirSync(out, { recursive: true });
 // Optional 4th argument selects other finishes from a previously verified full index.
-function selection(index, cabinets) {
+function selection(index, selectionType) {
   const db = new DatabaseSync(index, { readOnly: true });
   const rows = db
     .prepare("SELECT store,sku,name,url,image FROM products WHERE store='merkurymarket' ORDER BY id")
@@ -15,28 +15,39 @@ function selection(index, cabinets) {
   db.close();
   // A separate run for modular kitchens and bathroom fittings uses the same
   // canonical URL check, request pacing and stop-on-refusal as the tile importer.
-  const classes = cabinets
-    ? [
-        /^szafka kuchenna (?:valorous|fando|economic|emilia) /i,
-        /^szafka kuchenna (?:stilo|luna) /i,
-        /^szafka kuchenna (?:max|kate|adele|cremona) /i,
-        /^szafka wisząca /i,
-        /^umywalka (?:nablatowa|meblowa|wisząca) /i,
-        /^zlewozmywak /i,
-        /^grzejnik łazienkowy /i,
-        /^lustro (?:łazienkowe|wiszące|okrągłe|prostokątne|z oświetleniem) /i,
-        /^kabina prysznicowa /i,
-        /^wanna (?:prostokątna|wolnostojąca) /i,
-        /^szafka kuchenna (?!valorous |fando |economic |emilia |stilo |luna |max |kate |adele |cremona )/i,
-      ]
-    : [
-        /^panele? podłogow/i,
-        /^panele? winylow/i,
-        /^panele? ścienn/i,
-        /^tapeta /i,
-        /^farba (?:barwy natury|do wnętrz|lateksow|akrylow.*wewn|ceramiczn)/i,
-      ];
-  const groups = classes.map((re) => rows.filter((r) => re.test(r.name)));
+  const kitchen = selectionType === '--kitchen';
+  // Keep the ranges together. Upper and lower cabinets are needed for a row,
+  // while a corner, plinth or a dishwasher front is not a rectangular cabinet.
+  const classes = kitchen
+    ? ['sycylia', 'linea', 'gardena', 'bono', 'langen'].map(
+        (series) => new RegExp('^szafka kuchenna ' + series + ' ', 'i')
+      )
+    : selectionType === '--fixtures'
+      ? [
+          /^szafka kuchenna (?:valorous|fando|economic|emilia) /i,
+          /^szafka kuchenna (?:stilo|luna) /i,
+          /^szafka kuchenna (?:max|kate|adele|cremona) /i,
+          /^szafka wisząca /i,
+          /^umywalka (?:nablatowa|meblowa|wisząca) /i,
+          /^zlewozmywak /i,
+          /^grzejnik łazienkowy /i,
+          /^lustro (?:łazienkowe|wiszące|okrągłe|prostokątne|z oświetleniem) /i,
+          /^kabina prysznicowa /i,
+          /^wanna (?:prostokątna|wolnostojąca) /i,
+          /^szafka kuchenna (?!valorous |fando |economic |emilia |stilo |luna |max |kate |adele |cremona )/i,
+        ]
+      : [
+          /^panele? podłogow/i,
+          /^panele? winylow/i,
+          /^panele? ścienn/i,
+          /^tapeta /i,
+          /^farba (?:barwy natury|do wnętrz|lateksow|akrylow.*wewn|ceramiczn)/i,
+        ];
+  const groups = classes.map((re) =>
+    rows.filter(
+      (r) => re.test(r.name) && (!kitchen || !/naroż|zaślep|front|cokół|blenda|\bGR\b|\bDRL\b/i.test(r.name))
+    )
+  );
   const targets = [];
   for (let i = 0; i < Math.max(...groups.map((g) => g.length)); i++) {
     for (const list of groups)
@@ -48,9 +59,11 @@ function selection(index, cabinets) {
   return targets;
 }
 const targets = process.argv[4]
-  ? selection(process.argv[4], process.argv[5] === '--fixtures')
+  ? selection(process.argv[4], process.argv[5])
   : JSON.parse(readFileSync(new URL('../artifacts/mobile/data/designer-tiles.json', import.meta.url)))
-      .filter(([shop, , name]) => shop === 'merkurymarket' && /^(gres|glazura|terakota|płytka|mozaika) /i.test(name))
+      .filter(
+        ([shop, , name]) => shop === 'merkurymarket' && /^(gres|glazura|terakota|płytka|mozaika) /i.test(name)
+      )
       .sort((a, b) => Number(/black|czarn|nero/i.test(b[2])) - Number(/black|czarn|nero/i.test(a[2])));
 const text = (s) =>
   s

@@ -133,6 +133,14 @@ export interface PlacedItem {
   readonly lightOff?: boolean;
   /** Bottom edge above finished floor for a manually mounted object, in metres. */
   readonly mountM?: number;
+  /** Keeps adjacent runs separate and remembers the unused part of the planned wall. */
+  readonly kitchenRow?: {
+    readonly group: string;
+    readonly segment: string;
+    readonly leftM: number;
+    readonly spanM: number;
+    readonly count: number;
+  };
   /** Centre of the item on the floor plan, metres. */
   readonly x: number;
   readonly y: number;

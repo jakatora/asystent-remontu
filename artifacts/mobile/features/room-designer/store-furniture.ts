@@ -188,7 +188,9 @@ export function swatch(colour?: string) {
     [/^szar|grey/, '#939694'],
     [/^krem|^kaszmir|^bez/, '#D6C4B1'],
     [/^zielon|^szalwi/, '#84947D'],
-    [/^dab|^artisan|^wotan/, '#BE9367'],
+    [/^dab|^artisan|^wotan|^craft|^lancelot/, '#BE9367'],
+    [/^orzech/, '#8C6448'],
+    [/^glinian/, '#B29483'],
   ];
   return palette.find(([re]) => words.some((w) => re.test(w)))?.[1];
 }

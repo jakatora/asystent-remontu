@@ -32,7 +32,7 @@ export function mountSegments(d: RoomDesign) {
 }
 // The left edge is the one the viewer sees while standing in the room,
 // facing the wall. This reverses plan coordinates for the south and west.
-function wallRelative(s: Segment, item: PlacedItem) {
+export function wallRelative(s: Segment, item: PlacedItem) {
   const b = itemAabb(item);
   const start =
     s.wall === 'north'
@@ -99,6 +99,19 @@ export function mountAnchors(d: RoomDesign, item: PlacedItem, replaceId?: string
     return [{ id: other.id, label, wall: s.name, segment: s.id, left: cmText(Math.max(left, 0)) }];
   });
 }
+/** Wall coordinate zero is on the viewer's left when facing this wall. */
+export function atWall(wall: Segment, item: PlacedItem, start: number, base: number): PlacedItem {
+  const center = start + item.widthM / 2;
+  const inset = item.depthM / 2;
+  const sign = flip(wall.wall) ? -1 : 1;
+  return {
+    ...item,
+    mountM: isWallMountedKind(item.kind) ? base : undefined,
+    rotationDeg: rotationForWall(wall.wall),
+    x: wall.x1 + (horizontal(wall) ? center * sign : wall.wall === 'west' ? inset : -inset),
+    y: wall.y1 + (!horizontal(wall) ? center * sign : wall.wall === 'north' ? inset : -inset),
+  };
+}
 export function mountLayout(d: RoomDesign, item: PlacedItem, draft: MountDraft, replaceId?: string) {
   const wall = mountSegments(d).find((s) => s.id === draft.segment);
   if (!wall || !isWallMountedKind(item.kind)) return;
@@ -114,16 +127,7 @@ export function mountLayout(d: RoomDesign, item: PlacedItem, draft: MountDraft, 
     base = bottom / 100,
     end = start + item.widthM,
     top = base + item.heightM;
-  const center = start + item.widthM / 2;
-  const inset = item.depthM / 2;
-  const sign = flip(wall.wall) ? -1 : 1;
-  const placed: PlacedItem = {
-    ...item,
-    mountM: base,
-    rotationDeg: rotationForWall(wall.wall),
-    x: wall.x1 + (horizontal(wall) ? center * sign : wall.wall === 'west' ? inset : -inset),
-    y: wall.y1 + (!horizontal(wall) ? center * sign : wall.wall === 'north' ? inset : -inset),
-  };
+  const placed = atWall(wall, item, start, base);
   const other: WallProfile[] = [];
   function add(p: Omit<WallProfile, 'conflict'>, inDepth: boolean) {
     const conflict =
