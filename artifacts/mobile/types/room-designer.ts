@@ -149,6 +149,8 @@ export interface RoomGood {
   readonly unit: string;
   readonly kind: 'tool' | 'material';
   readonly price?: number;
+  /** Coverage of the pack for which the store confirmed the price. */
+  readonly packM2?: number;
   readonly store?: string;
   readonly url?: string;
   readonly image?: string;

@@ -60,7 +60,7 @@ export type EditorAction =
   | { type: 'setDimensions'; name?: string; lengthM: number; widthM: number; heightM: number }
   | { type: 'setSnap'; enabled: boolean }
   | { type: 'addItem'; kind: FurnitureKind }
-  | { type: 'bindModel'; id: string; draft?:PlacedItem; wall?:FurnitureWall; model: NonNullable<PlacedItem['model']>; widthM:number; depthM:number; heightM:number }
+  | { type: 'bindModel'; id: string; draft?:PlacedItem; replaceId?:string; wall?:FurnitureWall; model: NonNullable<PlacedItem['model']>; widthM:number; depthM:number; heightM:number }
   | { type: 'unbindModel'; id: string }
   | { type: 'selectItem'; id: string | null }
   | { type: 'selectOpening'; id: string | null }
@@ -81,8 +81,8 @@ export type EditorAction =
   | { type: 'setShowInstallations'; enabled: boolean }
   | { type: 'nudgeItem'; id: string; dx: number; dy: number }
   | { type: 'setFloorFinish'; floorFinish?: FloorFinish; floorColor?: string }
-  | { type: 'setFloorMaterial'; materialId: string }
-  | { type: 'setWallMaterial'; materialId: string; wall?: WallId }
+  | { type: 'setFloorMaterial'; materialId: string; checked?:RoomGood }
+  | { type: 'setWallMaterial'; materialId: string; wall?: WallId; checked?:RoomGood }
   | { type: 'setGood'; good: RoomGood }
   | { type: 'applyTile'; tile: RoomTile; target: 'floor' | 'wall'; wall?: WallId }
   | { type: 'setPriceOverride'; key: string; pricePLN: number }
@@ -211,6 +211,8 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
     case 'bindModel':
     case 'unbindModel': {
       const draft=action.type==='bindModel'?action.draft:undefined;
+      const replaceId = action.type === 'bindModel' ? action.replaceId : undefined;
+      if (replaceId !== undefined && !draft) return state;
       const existing=design.items.find(i=>i.id===action.id);
       if(draft&&(draft.id!==action.id||existing))return state;
       const current=draft??existing;
@@ -237,14 +239,19 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
         const accent=changeModel&&card?.kind===current.kind?swatch(card.caseColour):undefined;
         const named=card?.kind===current.kind?fixtureLabel(card):getCatalogItem(current.kind).namePl;
         const base={...current,widthM,depthM,heightM,model,name:named,color:colour??current.color,materials:changeModel&&card?.cabinet?{body:colour,accent}:current.materials};
-        const placed=placePurchasedModel(design,base,action.wall);
+        const placed=placePurchasedModel(design,base,action.wall,replaceId);
         if(!placed)return state;
         next=placed;
       } else {
         next={...next,name:getCatalogItem(current.kind).namePl};
       }
-      const items=draft?[...design.items,next]:design.items.map(i=>i.id===current.id?next:i);
-      const updated=commit(state,touch(design,{items,goods,priceOverrides}));
+      // Only replace an existing object after the solver confirms the new one fits.
+      // One history entry restores the whole room, including manual prices and shopping quantities.
+      if (replaceId !== undefined) delete priceOverrides[replaceId];
+      const items = draft && replaceId === undefined ? [...design.items, next] :
+        design.items.map(i => i.id === (replaceId ?? current.id) ? next : i);
+      const ownedItemIds = replaceId === undefined ? design.ownedItemIds : design.ownedItemIds?.filter(id => id !== replaceId);
+      const updated=commit(state,touch(design,{items,goods,priceOverrides,ownedItemIds}));
       return draft ? {...updated,selectedItemId:next.id,selectedOpeningId:null}:updated;
     }
 
@@ -466,7 +473,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       return commit(
         state,
         touch(design, {
-          ...transferPurchase(design,product),
+          ...transferPurchase(design,product,action.checked),
           floorMaterialId: product.id,
           floorFinish: product.floorFinish ?? design.floorFinish,
           floorColor: product.color,
@@ -482,7 +489,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
         return commit(
           state,
           touch(design, {
-            ...transferPurchase(design,product),
+            ...transferPurchase(design,product,action.checked),
             wallMaterialOverrides: { ...(design.wallMaterialOverrides ?? {}), [action.wall]: product.id },
             wallTileZones: zonesAfterFinish(design,product.wallFinish??design.wallFinish,action.wall),
             wallOverrides: setAccentWall(design, action.wall, {
@@ -495,7 +502,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       return commit(
         state,
         touch(design, {
-          ...transferPurchase(design,product),
+          ...transferPurchase(design,product,action.checked),
           wallMaterialId: product.id,
           wallTileZones: zonesAfterFinish(design,product.wallFinish??design.wallFinish),
           wallMaterialOverrides: undefined,

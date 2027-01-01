@@ -1,6 +1,6 @@
 import type { RoomGood, RoomTile } from '@/types/room-designer';
 import { parseDecimal } from './products';
-import { isTileTitle, productTerms } from './search';
+import { ceramicCandidate, productTerms } from './search';
 
 export type SurfaceKind = NonNullable<RoomTile['kind']>;
 export const titles: Record<SurfaceKind, string> = {
@@ -12,7 +12,11 @@ export const titles: Record<SurfaceKind, string> = {
 };
 export function kindFor(name: string, target: 'floor' | 'wall'): SurfaceKind | undefined {
   const terms = productTerms(name);
-  if (isTileTitle(name)) return 'tile';
+  if (ceramicCandidate(name)) {
+    const wallOnly =
+      terms.includes('glazura') || (terms.includes('scien') && !terms.some((w) => w.startsWith('podlog')));
+    return target === 'floor' && wallOnly ? undefined : 'tile';
+  }
   if (
     terms.some((t) =>
       [
@@ -39,7 +43,10 @@ export function kindFor(name: string, target: 'floor' | 'wall'): SurfaceKind | u
   if (target === 'wall' && terms.includes('farba')) return 'paint';
   if (target === 'wall' && terms.includes('tapeta')) return 'wallpaper';
   if (terms.includes('panel')) {
-    if (target === 'floor' && (terms.includes('podlog') || terms.some((t) => /^(winyl|laminow|lvt|spc)/.test(t))))
+    if (
+      target === 'floor' &&
+      (terms.includes('podlog') || terms.some((t) => /^(winyl|laminow|lvt|spc)/.test(t)))
+    )
       return 'floor-panel';
     if (target === 'wall' && terms.includes('scien')) return 'wall-panel';
   }
@@ -52,7 +59,8 @@ export function validSurface(t: Partial<RoomTile>) {
   const range = (n: unknown, min: number, max: number): n is number =>
     typeof n === 'number' && Number.isFinite(n) && n >= min && n <= max;
   if (!range(t.packageM2, 0.001, 10000)) return false;
-  if (kind == null || kind === 'tile') return range(widthCm, 1, 400) && range(heightCm, 1, 400) && t.packageM2 <= 100;
+  if (kind == null || kind === 'tile')
+    return range(widthCm, 1, 400) && range(heightCm, 1, 400) && t.packageM2 <= 100;
   if (kind === 'floor-panel' || kind === 'wall-panel')
     return range(widthCm, 1, 400) && range(heightCm, 1, 500) && t.packageM2 <= 100;
   if (kind === 'wallpaper')
@@ -94,7 +102,8 @@ export function buildSurface(
     color,
     packagePricePLN: price,
   };
-  if (a == null || b == null || c == null) return { error: 'Uzupełnij wszystkie wymiary lub parametry produktu.' };
+  if (a == null || b == null || c == null)
+    return { error: 'Uzupełnij wszystkie wymiary lub parametry produktu.' };
   if (kind === 'paint') {
     const product = {
       ...common,

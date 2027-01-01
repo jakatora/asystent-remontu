@@ -1,4 +1,5 @@
-import type { RoomDesign, WallId } from '@/types/room-designer';
+import type { RoomDesign, RoomGood, WallId } from '@/types/room-designer';
+import { parseProductLink } from './product-link';
 import { computeRoomAreas, wallNetM2 } from './geometry';
 import { WALL_IDS, resolveWallSurface } from './walls';
 import {
@@ -17,17 +18,47 @@ import { zoneArea, zonePaint, zoneSettings } from './wall-zones';
 export function previousPurchase(design: RoomDesign, product: FinishProduct) {
   return design.goods?.length ? alreadyOnList(design, product.sourceUrl) : undefined;
 }
-function priceForFinish(design: RoomDesign, product: FinishProduct) {
-  const prior = previousPurchase(design, product);
-  const fromList = prior && prior.unit === saleUnit(product) ? design.priceOverrides?.[prior.id] : undefined;
-  return design.priceOverrides?.[product.id] ?? fromList;
+export function samePack(good: RoomGood, product: FinishProduct) {
+  const ref = parseProductLink(product.sourceUrl);
+  return (
+    !!ref &&
+    good.id === 'store:' + ref.store + ':' + ref.sku &&
+    good.unit === saleUnit(product) &&
+    typeof good.packM2 === 'number' &&
+    Math.abs(good.packM2 - product.packageM2) <= 0.0001
+  );
 }
-export function transferPurchase(design: RoomDesign, product: FinishProduct): Partial<RoomDesign> {
+function priceForFinish(design: RoomDesign, product: FinishProduct, checked?: RoomGood) {
   const prior = previousPurchase(design, product);
-  if (!prior) return {};
+  const fromList =
+    prior && prior.unit === saleUnit(product) && (prior.packM2 == null || samePack(prior, product))
+      ? design.priceOverrides?.[prior.id]
+      : undefined;
+  const quote = prior ?? checked;
+  const value = quote?.price;
+  const refreshed =
+    quote &&
+    value != null &&
+    Number.isFinite(value) &&
+    value > 0 &&
+    value !== product.packagePricePLN &&
+    samePack(quote, product)
+      ? value
+      : undefined;
+  return design.priceOverrides?.[product.id] ?? fromList ?? refreshed;
+}
+export function transferPurchase(
+  design: RoomDesign,
+  product: FinishProduct,
+  checked?: RoomGood
+): Partial<RoomDesign> {
+  const prior = previousPurchase(design, product);
+  if (!prior && !checked) return {};
   const priceOverrides = { ...design.priceOverrides };
-  const price = priceForFinish(design, product);
+  const price = priceForFinish(design, product, checked);
+  if (!prior && price == null) return {};
   if (price != null) priceOverrides[product.id] = price;
+  if (!prior) return { priceOverrides };
   delete priceOverrides[prior.id];
   return { goods: design.goods?.filter((g) => g.id !== prior.id), priceOverrides };
 }

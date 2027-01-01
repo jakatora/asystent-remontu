@@ -2,13 +2,25 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Linking, TextInput, TouchableOpacity, View } from 'react-native';
 import { Txt } from '@/components/ui/Txt';
 import { Colors } from '@/constants/colors';
-import { canLookup, fetchProductFacts } from '@/features/room-designer/product-facts';
-import { Action, GoodsCard, Picture, ShopSearch, endpoint } from './ShopSearch';
+import { canLookup, fetchProductFacts, type ProductFacts } from '@/features/room-designer/product-facts';
+import { Action, GoodsCard, Picture, ShopSearch, SurfaceFields, endpoint } from './ShopSearch';
+import { ShopBrowser } from './ShopBrowser';
+import { productActions } from '@/features/room-designer/shop-browser';
+import { candidateForCard, candidateForGood, type Candidate } from '@/features/room-designer/store-furniture';
+import { fits, kindFor } from '@/features/room-designer/surface-input';
+import { measuredGood } from '@/features/room-designer/local-shop';
+import { WALL_LABELS_PL } from '@/features/room-designer/walls';
 import { stores, storeLabel, storeFor, type Store } from '@/features/room-designer/store-finishes';
 import { looksLikeLink, parseProductLink } from '@/features/room-designer/product-link';
-import { linkedHit, asShopGood, isWithdrawn, supplementalHits, barcode } from '@/features/room-designer/local-shop';
+import {
+  linkedHit,
+  asShopGood,
+  isWithdrawn,
+  supplementalHits,
+  barcode,
+} from '@/features/room-designer/local-shop';
 import { knownTile } from '@/features/room-designer/products';
-import { matchesTerms, productTerms, searchTerms } from '@/features/room-designer/search';
+import { isTileTitle, matchesTerms, productTerms, searchTerms } from '@/features/room-designer/search';
 import { MATERIAL_PRICES } from '@/data/prices/materials';
 import { getProductPhoto } from '@/data/products/photos';
 import { ALL_JOBS } from '@/features/content/registry';
@@ -17,6 +29,7 @@ import {
   finishAreas,
   quoteSelection,
   previousPurchase,
+  samePack,
   quantityOnSurfaces,
   usageLabel,
 } from '@/features/room-designer/surface-measure';
@@ -36,7 +49,11 @@ import { layoutTiles } from '@/features/room-designer/tile-layout';
 import { formatPlDate, formatPln, formatPlNumber } from '@/features/room-designer/room-cost';
 import type { RoomDesign, RoomGood, RoomTile, WallId } from '@/types/room-designer';
 
-const CATEGORIES: Array<{ id: FinishCategory | 'wszystkie'; label: string; targets: Array<'floor' | 'wall'> }> = [
+const CATEGORIES: Array<{
+  id: FinishCategory | 'wszystkie';
+  label: string;
+  targets: Array<'floor' | 'wall'>;
+}> = [
   { id: 'wszystkie', label: 'Wszystkie', targets: ['floor', 'wall'] },
   { id: 'plytki-podlogowe', label: 'Płytki podłogowe', targets: ['floor', 'wall'] },
   { id: 'plytki-scienne', label: 'Płytki ścienne', targets: ['wall'] },
@@ -69,6 +86,8 @@ export function FinishCatalogPanel({
   accentWall,
   compact,
   onPick,
+  onModel,
+  toTop,
   extras,
   onGood,
   onPrice,
@@ -78,13 +97,16 @@ export function FinishCatalogPanel({
   target: 'floor' | 'wall';
   accentWall: WallId | 'all';
   compact?: boolean;
-  onPick: (product: FinishProduct) => void;
+  onPick: (product: FinishProduct, surface?: 'floor' | 'wall', checked?: RoomGood) => void;
+  onModel: (candidate: Candidate) => void;
+  toTop: (y?: number) => void;
   extras: boolean;
   onGood: (good: RoomGood) => void;
   onPrice: (id: string, value: number) => void;
-  onTile: (tile: RoomTile) => void;
+  onTile: (tile: RoomTile, surface?: 'floor' | 'wall') => void;
 }) {
   const [store, setStore] = useState<Store>();
+  const positions = React.useRef({ panel: 0, browser: 0 });
   const [tools, setTools] = useState(false);
   const local = useMemo<RoomGood[]>(
     () =>
@@ -131,7 +153,19 @@ export function FinishCatalogPanel({
         : resolveWallMaterial(design, accentWall === 'all' ? undefined : accentWall);
   useEffect(() => {
     setLimit(0);
-  }, [query, target, store, tools, category, colorFamily, format, surface, maxPrice, cheapestFirst, accentWall]);
+  }, [
+    query,
+    target,
+    store,
+    tools,
+    category,
+    colorFamily,
+    format,
+    surface,
+    maxPrice,
+    cheapestFirst,
+    accentWall,
+  ]);
   useEffect(() => {
     setCategory('wszystkie');
     setFormat('wszystkie');
@@ -145,7 +179,9 @@ export function FinishCatalogPanel({
   const withdrawn = !!link && isWithdrawn(link.url);
   const alternatives = useMemo(() => {
     if (!withdrawn || !link || link.store !== 'castorama') return [];
-    return supplementalHits(link.sku).filter((hit) => hit.store !== link.store && barcode(hit.url) === link.sku);
+    return supplementalHits(link.sku).filter(
+      (hit) => hit.store !== link.store && barcode(hit.url) === link.sku
+    );
   }, [withdrawn, link]);
   const direct =
     link &&
@@ -154,10 +190,13 @@ export function FinishCatalogPanel({
       return source && source.sku === link.sku && source.store === link.store;
     });
   const excluded = direct?.dryOnly && design.roomType === 'lazienka';
-  const ready = direct && !excluded && !extras && (direct.appliesTo === 'both' || direct.appliesTo === target);
+  const ready =
+    direct && !excluded && !extras && (direct.appliesTo === 'both' || direct.appliesTo === target);
   const words = searchTerms(linkMode ? '' : query);
   const goods = local.filter(
-    (g) => (!store || storeFor(g.url) === store) && matchesTerms(productTerms(g.name + ' ' + (g.store ?? '')), words)
+    (g) =>
+      (!store || storeFor(g.url) === store) &&
+      matchesTerms(productTerms(g.name + ' ' + (g.store ?? '')), words)
   );
 
   const formats = useMemo(() => {
@@ -226,8 +265,101 @@ export function FinishCatalogPanel({
     setMaxPrice(undefined);
   };
 
+  const actions =
+    extras && !tools
+      ? (good: RoomGood, checked?: ProductFacts) => {
+          const item = productActions(good, design.roomType);
+          if (item?.model) {
+            const card = item.model;
+            return (
+              <Action
+                id={'place-' + good.id}
+                label="Wstaw na plan"
+                press={() => {
+                  const candidate = candidateForCard(card);
+                  if (checked?.piecePLN)
+                    candidate.model = {
+                      ...candidate.model,
+                      price: checked.piecePLN,
+                      fetchedAt: checked.checkedAt.slice(0, 10),
+                    };
+                  onModel(candidate);
+                }}
+              />
+            );
+          }
+          const p = item?.finish;
+          if (!p) {
+            if (
+              !good.url ||
+              good.kind === 'tool' ||
+              !good.id.startsWith('store:') ||
+              productActions(good, 'inne')?.finish
+            )
+              return null;
+            if (kindFor(good.name, 'floor') || kindFor(good.name, 'wall')) {
+              if (design.goods?.some((g) => g.id === good.id))
+                return (
+                  <Txt style={{ fontSize: 13, color: Colors.textSecondary }}>
+                    Aby przejść na obmiar, usuń zakup w sztukach.
+                  </Txt>
+                );
+              return (
+                <ManualFinish
+                  good={good}
+                  facts={checked}
+                  design={design}
+                  wall={accentWall}
+                  apply={(tile, surface) => {
+                    clearFilters();
+                    onTile(tile, surface);
+                    toTop();
+                  }}
+                />
+              );
+            }
+            const model = candidateForGood(good);
+            if (model?.kind)
+              return <Action id={'place-' + good.id} label="Podaj wymiary" press={() => onModel(model)} />;
+            return null;
+          }
+          if (good.packM2 != null && !samePack(good, p))
+            return (
+              <Txt style={{ fontSize: 13, color: Colors.textSecondary }}>
+                Inna wielkość paczki. Sprawdź dane przed obmiarem.
+              </Txt>
+            );
+          const apply = (surface: 'floor' | 'wall') => {
+            clearFilters();
+            onPick(p, surface, good.packM2 != null ? good : undefined);
+            toTop();
+          };
+          return (
+            <>
+              {p.appliesTo !== 'wall' && (
+                <Action id={'floor-' + good.id} label="Na podłogę" press={() => apply('floor')} />
+              )}
+              {p.appliesTo !== 'floor' && (
+                <Action
+                  id={'wall-' + good.id}
+                  label={
+                    accentWall === 'all' ? 'Na wszystkie ściany' : 'Ściana · ' + WALL_LABELS_PL[accentWall]
+                  }
+                  press={() => apply('wall')}
+                />
+              )}
+            </>
+          );
+        }
+      : undefined;
+
   return (
-    <View style={{ gap: 8 }}>
+    <View
+      style={{ gap: 8 }}
+      onLayout={(e) => {
+        positions.current.panel = e.nativeEvent.layout.y;
+      }}
+    >
       {extras && (
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <Chip label="Materiały" active={!tools} onPress={() => setTools(false)} />
@@ -260,9 +392,15 @@ export function FinishCatalogPanel({
                 ? ' · ' + formatPlDate(selected.fetchedAt)
                 : ''}
           </Txt>
-          {canLookup(selected.sourceUrl) && (selected.wallFinish === 'tiles' || selected.floorFinish === 'tiles') && (
-            <CheckPackage key={selected.id} product={selected} current={qty.unitPricePLN} onPrice={onPrice} />
-          )}
+          {canLookup(selected.sourceUrl) &&
+            (selected.wallFinish === 'tiles' || selected.floorFinish === 'tiles') && (
+              <CheckPackage
+                key={selected.id}
+                product={selected}
+                current={qty.unitPricePLN}
+                onPrice={onPrice}
+              />
+            )}
         </View>
       )}
       <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
@@ -339,7 +477,8 @@ export function FinishCatalogPanel({
       {quickCategories && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           {CATEGORIES.filter(
-            (entry) => entry.targets.includes(target) && (target !== 'wall' || entry.id !== 'plytki-podlogowe')
+            (entry) =>
+              entry.targets.includes(target) && (target !== 'wall' || entry.id !== 'plytki-podlogowe')
           ).map((entry) => (
             <Chip
               key={entry.id}
@@ -435,6 +574,7 @@ export function FinishCatalogPanel({
           {alternatives.map((hit) => (
             <GoodsCard
               key={hit.url}
+              actions={actions}
               good={asShopGood(hit, extras && tools)}
               design={design}
               onGood={onGood}
@@ -460,6 +600,7 @@ export function FinishCatalogPanel({
             </Txt>
             <GoodsCard
               key={link.url + target + tools}
+              actions={actions}
               good={{
                 ...asShopGood(known ?? link),
                 ...(direct
@@ -476,17 +617,50 @@ export function FinishCatalogPanel({
               design={design}
               onGood={onGood}
               target={target}
-              onTile={extras || direct ? undefined : onTile}
+              onTile={
+                extras ||
+                direct ||
+                (isTileTitle((known ?? link).name) && !kindFor((known ?? link).name, target))
+                  ? undefined
+                  : onTile
+              }
             />
           </>
         )
       ) : extras ? (
         <>
+          {!query.trim() && (
+            <View
+              onLayout={(e) => {
+                positions.current.browser = e.nativeEvent.layout.y;
+              }}
+            >
+              <ShopBrowser
+                key={store ?? (tools ? 'tools' : 'all')}
+                store={store}
+                tools={tools}
+                design={design}
+                onGood={onGood}
+                target={target}
+                actions={actions}
+                toTop={(offset) => toTop(positions.current.panel + positions.current.browser + offset)}
+              />
+            </View>
+          )}
           {!!goods.length && (
-            <Txt style={{ fontSize: 13, color: Colors.textSecondary }}>Katalog podstawowy · {goods.length}</Txt>
+            <Txt style={{ fontSize: 13, color: Colors.textSecondary }}>
+              Katalog podstawowy · {goods.length}
+            </Txt>
           )}
           {goods.slice(0, limit || 6).map((good) => (
-            <GoodsCard key={good.id} good={good} design={design} onGood={onGood} target={target} />
+            <GoodsCard
+              key={good.id}
+              good={good}
+              design={design}
+              onGood={onGood}
+              target={target}
+              actions={actions}
+            />
           ))}
           {goods.length > 6 && (
             <Action
@@ -548,15 +722,11 @@ export function FinishCatalogPanel({
                   gap: 6,
                 }}
               >
-                <TouchableOpacity
-                  testID={'finish-' + item.id}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: active }}
-                  onPress={() => onPick(item)}
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}
-                >
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                   <Picture
                     uri={item.image}
+                    title={item.namePl}
+                    id={item.id}
                     fallback={
                       <View style={{ width: 68 }}>
                         <PatternThumb product={item} />
@@ -564,7 +734,13 @@ export function FinishCatalogPanel({
                       </View>
                     }
                   />
-                  <View style={{ flex: 1, gap: 3 }}>
+                  <TouchableOpacity
+                    testID={'finish-' + item.id}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    onPress={() => onPick(item)}
+                    style={{ flex: 1, gap: 3 }}
+                  >
                     <Txt w="semibold" style={{ fontSize: 14, color: Colors.text }}>
                       {item.namePl}
                     </Txt>
@@ -609,7 +785,8 @@ export function FinishCatalogPanel({
                     )}
                     {previous && (
                       <Txt style={{ fontSize: 12, color: Colors.textSecondary }}>
-                        Na liście masz {previous.quantity} {previous.unit} Po zastosowaniu obmiar zastąpi tę ilość.
+                        Na liście masz {previous.quantity} {previous.unit} Po zastosowaniu obmiar zastąpi tę
+                        ilość.
                       </Txt>
                     )}
                     <Txt w="semibold" style={{ color: Colors.primary, fontSize: 13 }}>
@@ -621,16 +798,21 @@ export function FinishCatalogPanel({
                             ? 'Użyj na podłodze'
                             : 'Użyj na ścianie'}
                     </Txt>
-                  </View>
-                </TouchableOpacity>
+                  </TouchableOpacity>
+                </View>
                 {active && (
                   <View style={{ gap: 4 }}>
                     <Txt style={{ fontSize: 12, color: Colors.textSecondary }}>
-                      {item.canLiters || item.roll ? '' : item.formatLabel + ' · ' + lookLabel(item.look) + ' · '}
+                      {item.canLiters || item.roll
+                        ? ''
+                        : item.formatLabel + ' · ' + lookLabel(item.look) + ' · '}
                       {item.notesPl}
                     </Txt>
                     {!!item.sourceUrl && (
-                      <Action label="Sprawdź w sklepie ↗" press={() => void Linking.openURL(item.sourceUrl)} />
+                      <Action
+                        label="Sprawdź w sklepie ↗"
+                        press={() => void Linking.openURL(item.sourceUrl)}
+                      />
                     )}
                   </View>
                 )}
@@ -658,6 +840,7 @@ export function FinishCatalogPanel({
       )}
       {!linkMode && (extras || activeFilters === 0 || (activeFilters === 1 && searchKind)) && (
         <ShopSearch
+          actions={actions}
           key={query + store + target + extras + tools + category}
           searchKind={extras ? undefined : searchKind}
           toolSearch={extras && tools}
@@ -669,6 +852,65 @@ export function FinishCatalogPanel({
           store={store}
         />
       )}
+    </View>
+  );
+}
+
+function ManualFinish({
+  good,
+  facts,
+  design,
+  wall,
+  apply,
+}: {
+  good: RoomGood;
+  facts?: ProductFacts;
+  design: RoomDesign;
+  wall: WallId | 'all';
+  apply: (tile: RoomTile, surface: 'floor' | 'wall') => void;
+}) {
+  const [picked, setPicked] = useState<'floor' | 'wall'>();
+  const previous = design.tiles?.find((t) => t.id === 'tile:' + good.id);
+  const inUse = measuredGood(good, design);
+  const targets = (['floor', 'wall'] as const).filter((side) => {
+    if (facts?.tile && facts.tile.appliesTo !== 'both' && facts.tile.appliesTo !== side) return false;
+    if (previous && !fits(previous.kind ?? 'tile', side)) return false;
+    return !!kindFor(good.name, side);
+  });
+  if (!targets.length) return null;
+  if (!picked)
+    return <Action id={'measure-' + good.id} label="Ustaw parametry" press={() => setPicked(targets[0])} />;
+  const target = targets.includes(picked) ? picked : targets[0];
+  return (
+    <View style={{ width: '100%', gap: 10 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+        {targets.map((side) => (
+          <Action
+            key={side}
+            active={target === side}
+            id={'manual-' + side}
+            label={
+              side === 'floor'
+                ? 'Podłoga'
+                : wall === 'all'
+                  ? 'Wszystkie ściany'
+                  : 'Ściana · ' + WALL_LABELS_PL[wall]
+            }
+            press={() => setPicked(side)}
+          />
+        ))}
+        <Action label="Zwiń" press={() => setPicked(undefined)} />
+      </View>
+      <SurfaceFields
+        fixedKind
+        key={facts?.checkedAt ?? 'manual'}
+        previous={previous}
+        good={good}
+        facts={facts}
+        inUse={inUse}
+        target={target}
+        onTile={(tile) => apply(tile, target)}
+      />
     </View>
   );
 }
@@ -712,7 +954,9 @@ function CheckPackage({
       );
     } catch (e) {
       setMessage(
-        e instanceof Error && e.message === 'busy' ? 'Spróbuj ponownie za chwilę.' : 'Nie udało się potwierdzić ceny.'
+        e instanceof Error && e.message === 'busy'
+          ? 'Spróbuj ponownie za chwilę.'
+          : 'Nie udało się potwierdzić ceny.'
       );
     } finally {
       setBusy(false);
@@ -722,7 +966,11 @@ function CheckPackage({
     <View style={{ gap: 4 }}>
       {!!message && <Txt style={{ color: Colors.text, fontSize: 13 }}>{message}</Txt>}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-        <Action id="update-tile" label={busy ? 'Sprawdzam…' : 'Sprawdź cenę paczki'} press={() => void check()} />
+        <Action
+          id="update-tile"
+          label={busy ? 'Sprawdzam…' : 'Sprawdź cenę paczki'}
+          press={() => void check()}
+        />
         {value != null && value !== current && (
           <Action
             active
@@ -760,7 +1008,9 @@ function PatternThumb({ product }: { product: FinishProduct }) {
   const grout = 1.5;
   const rowsTarget = plank ? 4 : product.tileWM === product.tileHM ? 3 : 3;
   const scale = hasTiles ? (box.h - grout) / Math.max(rowsTarget * tileH, 0.01) : 1;
-  const tiles = hasTiles ? layoutTiles(box.w / scale, box.h / scale, tileW, tileH, plank ? '1/3' : 'brak') : [];
+  const tiles = hasTiles
+    ? layoutTiles(box.w / scale, box.h / scale, tileW, tileH, plank ? '1/3' : 'brak')
+    : [];
   return (
     <View
       onLayout={(event) => {

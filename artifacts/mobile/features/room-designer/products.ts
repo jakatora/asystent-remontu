@@ -2,7 +2,14 @@ import type { RoomGood } from '@/types/room-designer';
 import { stores, storeFor, type Store } from './store-finishes';
 import { termsForIndex, matchesTerms, productTerms, isTileTitle } from './search';
 
-export type Hit = { cursor?: number; store: Store; sku: string; name: string; url: string; image?: string | null };
+export type Hit = {
+  cursor?: number;
+  store: Store;
+  sku: string;
+  name: string;
+  url: string;
+  image?: string | null;
+};
 export type Page = { items: Hit[]; after: number | null; sources: { store: Store; products: number }[] };
 
 export function toGood(hit: Hit): RoomGood {
@@ -32,10 +39,45 @@ export function validHit(hit: Hit) {
   );
 }
 
+// Each row of the index has one reserved FTS token for the source shop.
+// Validate the full cursor chain before making the next page reachable.
+export async function browseStorePage(
+  endpoint: string,
+  shop: Store,
+  after: number,
+  signal: AbortSignal
+): Promise<Page> {
+  if (!endpoint || !Number.isSafeInteger(after) || after < 0) throw Error('Invalid browse request');
+  const res = await fetch(endpoint + '?terms=shop' + shop + '&after=' + after, { signal });
+  if (!res.ok) throw Error('Store index unavailable');
+  const page = (await res.json()) as Page;
+  if (!Array.isArray(page?.items) || page.items.length > 20 || !Array.isArray(page.sources))
+    throw Error('Invalid page');
+  let cursor = after;
+  for (const hit of page.items) {
+    if (!validHit(hit) || hit.store !== shop || !Number.isSafeInteger(hit.cursor) || hit.cursor! <= cursor) {
+      throw Error('Invalid store row');
+    }
+    cursor = hit.cursor!;
+  }
+  const count = page.sources.find((s) => s?.store === shop)?.products;
+  if (
+    !Number.isSafeInteger(count) ||
+    count! < page.items.length ||
+    (page.after !== null && (page.after !== cursor || cursor <= after))
+  )
+    throw Error('Invalid store cursor');
+  return page;
+}
+
 let cache: { hit: Hit; terms: string[] }[] | undefined;
 type PackedRow = [Store, string, string, string, string | null];
 function tileRows(): PackedRow[] {
   return require('../../data/designer-tiles.json') as PackedRow[];
+}
+
+export function* tileCandidates(): Generator<Hit> {
+  for (const [store, sku, name, url, image] of tileRows()) yield { store, sku, name, url, image };
 }
 
 export function knownTile(hit: Hit): Hit | undefined {
@@ -97,7 +139,9 @@ export async function searchShops(
   if (!previous.length || previous.join(' ') === tokens.join(' ')) return lookup(tokens);
   // Both queries address the same SQLite sequence. Only advance past displayed rows.
   const [current, legacy] = await Promise.all([lookup(tokens), lookup(previous)]);
-  const rows = [...current.items, ...legacy.items].filter((h) => Number.isSafeInteger(h.cursor) && h.cursor! > after);
+  const rows = [...current.items, ...legacy.items].filter(
+    (h) => Number.isSafeInteger(h.cursor) && h.cursor! > after
+  );
   const hits = [...new Map(rows.map((h) => [h.cursor!, h])).values()].sort((a, b) => a.cursor! - b.cursor!);
   const items = hits.slice(0, 20);
   const more = hits.length > 20 || current.after != null || legacy.after != null;

@@ -41,6 +41,7 @@ export function asShopGood(hit: Hit, tool = false): RoomGood {
     name: product?.namePl ?? model!.name,
     image: product?.image ?? model?.image ?? good.image,
     unit: product ? saleUnit(product) : 'szt.',
+    packM2: product && saleUnit(product) === 'opak.' ? product.packageM2 : undefined,
     price: product?.packagePricePLN ?? model?.value,
     store: good.store + (date ? ' · ' + date : ''),
   };
@@ -54,8 +55,9 @@ export function measuredGood(good: RoomGood, design: RoomDesign) {
       zoneArea(design,w).paint>1e-8)
   );
 }
-type Links = Record<string, { name: string; image?: string; ean?: string }>;
+type Links = Record<string, { name: string; image?: string; ean?: string; category?: string }>;
 const cards: Links = { ...require('../../data/designer-links.json') };
+export const linkedCards: Readonly<Links> = cards;
 const withdrawn = new Set<string>(WITHDRAWN);
 export const isWithdrawn = (url: string) => withdrawn.has(url);
 for (const item of MATCHED_CARDS) {

@@ -156,8 +156,53 @@ export function isTileTitle(value: string) {
   const names = ['gres', 'glazura', 'terakota', 'mozaika', 'plytka'];
   const position = words.findIndex((t) => names.includes(t));
   if (position > 3 || position < 0) return false;
+  // "Płytka" is also a switch plate, a hardware part or the adjective "shallow".
+  // A tile motif in the name of wallpaper or a decal does not change the product.
+  if (
+    words.some(
+      (w) =>
+        /^(spluk|perforowan|naprawcz|montazow|zawias|oczkow|kolczast|wzmacniaj|odgalezn|przycisk|wlacznik|wylacznik|lacznik|kotw|spink|zaczep|blokad)/.test(
+          w
+        ) ||
+        /^(mocujac|filtruj|drukowan|elektron|zaworow|sterujac|prowadzac|sciern|plaskownik|karabincz|szamot|grill|patelni|miseczk)/.test(
+          w
+        ) ||
+        /^(fototapet|tapet|naklej|wiert|dluto|szpachl|zacier|przycin|polerka|szczotk|bitow|wiesz|sznur|magnetycz|rolet|parasol|namiot)/.test(
+          w
+        )
+    )
+  )
+    return false;
   return !words.some((t) =>
     [
+      'farba',
+      'filcowa',
+      'fotel',
+      'lozko',
+      'stolik',
+      'obraz',
+      'mural',
+      'grunt',
+      'lampa',
+      'tasma',
+      'ekran',
+      'frez',
+      'obcegi',
+      'korek',
+      'folia',
+      'pasta',
+      'maszynka',
+      'parawan',
+      'pilka',
+      'wycinak',
+      'szyna',
+      'wiertarka',
+      'polka',
+      'garnek',
+      'hak',
+      'lustro',
+      'wkret',
+      'sruba',
       'klej',
       'odplyw',
       'fuga',
@@ -214,6 +259,68 @@ export function isTileTitle(value: string) {
       'platforma',
       'puszka',
     ].includes(t)
+  );
+}
+/** Only suggest a ceramic tile take-off (including grout) with positive material cues.
+ * The broader store search can still return vinyl and peel-and-stick floor coverings. */
+export function ceramicCandidate(value: string) {
+  if (!isTileTitle(value)) return false;
+  const words = productTerms(value);
+  if (
+    words.some((w) =>
+      /^(?:samoprzylep|winyl|dywan|drenaz|taras|elewacyj|garaz|gumow|puzzl|akacj|drewnian|kompozyt|poliuretan|filcow|plastik|piankow|przyklejan|lustrzan|bitum|trawnik|wykladzin|podkladk|panel|odklej|szklarn|balkonow|nakladk)/.test(
+        w
+      )
+    )
+  )
+    return false;
+  if (
+    words.some((w) =>
+      [
+        'wpc',
+        'pvc',
+        'spc',
+        'pcv',
+        'pet',
+        'peel',
+        'klik',
+        'eva',
+        'pc',
+        'puzzle',
+        'stal',
+        'stali',
+        'plaskie',
+        'basen',
+        'podest',
+      ].includes(w)
+    )
+  )
+    return false;
+  // Terakota is also a colour name. Avoid accepting e.g. a balcony screen or plant pot.
+  return (
+    words.some(
+      (w) =>
+        [
+          'gres',
+          'gresu',
+          'glazura',
+          'mozaika',
+          'zellige',
+          'gresowa',
+          'gresowe',
+          'klinkierowa',
+          'kamienna',
+          'granitowa',
+          'mozaikowa',
+          'marmurowa',
+          'cementowe',
+          'ceglopodobna',
+        ].includes(w) || /^(ceramiczn|porcelanow|meksykansk)/.test(w)
+    ) ||
+    (words[0] === 'terakota' && words.some((w) => /\d/.test(w))) ||
+    (words.includes('plytka') &&
+      (words.includes('scien') || words.includes('podlog')) &&
+      words.some((w) => /\d/.test(w)))
   );
 }
 export function matchesTerms(terms: readonly string[], query: readonly string[]) {

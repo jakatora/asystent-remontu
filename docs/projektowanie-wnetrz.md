@@ -12,6 +12,29 @@ Stan na 2027-01-01. Funkcje z gałęzi `cursor/room-interior-designer-1ffa` (f38
 6. W **Materiałach → Produkty** są inne materiały i narzędzia. Dla obsługiwanych narzędzi przycisk **Sprawdź cenę** pobiera oferty zgodne z identyfikatorem i opakowaniem. Cena podana ręcznie ma pierwszeństwo.
 7. **Zakupy** pokazują obmiar, zapas, pełne paczki lub puszki, ceny i brakujące wyceny. Można włączyć szacunek robocizny i przygotować wydruk. Powiązany projekt pozwala przenieść pozycje do listy remontu. Aktualizacja jest transakcyjna i osobna dla każdego pokoju. Zachowuje zakupy oznaczone jako kupione, posiadane i ręczne korekty. Robocizna nie jest pozycją zakupową.
 
+## Przeglądanie bez wpisywania nazwy
+
+W **Materiały → Produkty** pozostaw wyszukiwarkę pustą. Wybierz **Przeglądaj kategorie** lub stuknij nazwę sklepu. W dziesięciu działach dostępne są karty zapisane w aplikacji. Można ograniczyć je do pozycji z ceną. Filtr uwzględnia cenę znaną w momencie przygotowania katalogu. Nie gwarantuje bieżącej ceny w lokalnym sklepie. Tryb **Narzędzia → Narzędzia ze sklepów** zawiera rozpoznane narzędzia, a lista podstawowa jest dostępna również po zwinięciu kategorii.
+
+Po wskazaniu sklepu **Indeks online** otwiera strony do 20 produktów z indeksu internetowego. Wyniki w obu widokach częściowo się pokrywają. W Bricomarché w aplikacji jest więcej szczegółowych kart niż w indeksie. Wyszukiwanie tekstowe łączy oba źródła według pary sklep i SKU. Brak internetu nie usuwa projektu, a zdjęcia spoza pamięci podręcznej wymagają połączenia. Wybierz **Spróbuj ponownie**, aby wrócić do przerwanej strony.
+
+Zestawienie działów z 2027-01-01, po odjęciu powtórzeń w obrębie sklepu oraz pozycji oznaczonych jako wycofane. To osobne podsumowanie lokalnego katalogu. Nie dodawaj go do wielkości indeksu.
+
+| Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
+| --- | ---: | ---: | ---: | ---: |
+| Castorama | 272 | 251 | 272 | 762 |
+| Leroy Merlin | 187 | 182 | 176 | 3 323 |
+| Merkury Market | 1 618 | 1 604 | 1 617 | 159 |
+| Bricomarché | 1 119 | 332 | 1 042 | 1 |
+| Łącznie | 3 196 | 2 369 | 3 107 | 4 245 |
+
+W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. 3 482 z nich mają adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
+
+- Dotknij miniatury z podpisem **Zdjęcie**, aby zobaczyć większy obraz i nazwę produktu bez zmiany projektu. Wybór materiału jest osobną czynnością. Podczas pobierania widać wskaźnik, a przy braku zdjęcia wzór poglądowy lub ikonę.
+- **Na podłogę** lub **Na wszystkie ściany** stosuje wybrany materiał do obmiaru. Żeby zmienić pojedynczą ścianę, najpierw zaznacz jej kierunek w **Ściany**. Przycisk na karcie pokaże nazwę tej ściany. Materiały oznaczone do suchych pomieszczeń nie mają tych akcji w łazience.
+- Przy przenoszeniu odświeżonej ceny paczki do obmiaru aplikacja sprawdza sklep, SKU, jednostkę i metraż. Nie zastępuje ręcznych korekt.
+- **Wstaw na plan** otwiera wymiary wybranego modelu. Domyślna opcja **Dodaj osobno** zachowuje istniejące wyposażenie. Można też wskazać podobny element do zastąpienia, w tym wannę zamiast prysznica albo odwrotnie. Umieszczenie przy ścianie uwzględnia okna i drzwi. Sprawdź dostęp do przyłączy. Gdy model się nie mieści, stan pokoju i zakupów pozostaje bez zmian. Udana zamiana aktualizuje obie listy i można ją cofnąć jednym krokiem.
+
 ## Płytki na części ściany
 
 Nowa łazienka z domyślnymi ustawieniami zaczyna z podłogą z płytek bez ceny i modelu. Zapisane pokoje i jawnie wybrane style zachowują poprzednie ustawienia.
@@ -144,5 +167,6 @@ Ustawienie `QA_FURNITURE=1` dla testu przeglądarkowego włącza scenariusz kuch
 - W okresie przejściowym, gdy forma słowa zmieniła się od utworzenia indeksu, klient pyta o obie pisownie, łączy wyniki po numerze wiersza i przesuwa kursor za ostatnią wyświetloną kartę. W ten sposób zapytanie „panele winylowe” nadal znajduje odmianę zapisaną w starszym indeksie.
 - Wspólny backend PrzetargAI używa tego samego modułu zapytań w `backend/src/services/remont-designer.cjs` i odczytu danych w `remont-product-facts.cjs`. Zapytanie `?store=merkurymarket&facts=151995` działa wyłącznie dla SKU pochodzącego z indeksu. Serwer ustala adres samodzielnie. Przy przebudowie całego modułu `remont-pricing.cjs` zachowaj jedną rejestrację trasy.
 - W `artifacts/mobile` uruchom `pnpm run typecheck` i `pnpm test`. Osobne testy API i skrypt `designer-verify.mjs` sprawdzają wyszukiwanie, stronicowanie i brak danych.
+- Scenariusz `QA_BROWSE=1` dla `scripts/designer-smoke.cjs` sprawdza działy, filtr cen, cztery sklepy online, nawigację, utratę połączenia i ponowienie zapytania. Następnie stosuje Calacata Gold z Bricomarché, wyszukuje czarną płytkę bez sieci, zamienia wannę na kabinę GoodHome Beloya i po ponownym otwarciu sprawdza cenę modelu w wyposażeniu. Opcja `QA_ZONES=1` obejmuje odjęcie części okna od pasa płytek, wycenę farby, wydruk i przywrócenie po zapisie.
 - Test przeglądarkowy wymaga Playwright w środowisku testowym oraz lokalnej wersji aplikacji. Przykładowe wywołanie z repozytorium to `node scripts/designer-smoke.cjs http://127.0.0.1:8099/designer G:/Projekty/QA-remont 390 844`. Opcjonalne `QA_BROWSER` wskazuje Chrome, a `QA_CHECK_TOOL_PRICE=1` sprawdza ofertę narzędzia, cenę paczki płytek oraz odczyt wymiarów i ceny kabiny w sieci. Test celowo symuluje też awarię katalogu. Zmienna `QA_SURFACES=1` uruchamia drugi scenariusz z salonem, zamianą dodatkowego zakupu na obmiar, panelami, farbą, tapetami, walidacją i produktami Bricomarché z listy lokalnej. Parametry i cena testowego wpisu ręcznego służą wyłącznie do sprawdzenia formularza.
 - Na telefonie **Światło i kadr** rozwija opcje sceny. Otwarty panel edycji zajmuje miejsce planu 2D w trybie podwójnym. Dotknięcie **Oba** przywraca pełny widok planu i bryły.

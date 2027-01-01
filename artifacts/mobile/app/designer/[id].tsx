@@ -85,6 +85,7 @@ export default function DesignerEditorScreen() {
   const [furnitureQuery, setFurnitureQuery] = useState('');
   const [priceDraft, setPriceDraft] = useState<{ id: string; value: string }>();
   const [extras, setExtras] = useState(false);
+  const finishScroll = useRef<ScrollView>(null);
   const [shoppingNote, setShoppingNote] = useState('');
   const [syncing, setSyncing] = useState(false);
   const [finishTarget, setFinishTarget] = useState<'floor' | 'wall'>('floor');
@@ -1181,7 +1182,7 @@ export default function DesignerEditorScreen() {
               </ScrollView>
             )}
             {panel === 'finish' && (
-              <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 12, gap: 10 }}>
+              <ScrollView ref={finishScroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 12, gap: 10 }}>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                   <Chip
                     label="Podłoga"
@@ -1222,26 +1223,37 @@ export default function DesignerEditorScreen() {
                   target={finishTarget}
                   accentWall={accentWall}
                   compact={compact}
-                  onPick={(product) => {
-                    if (finishTarget === 'floor') dispatch({ type: 'setFloorMaterial', materialId: product.id });
+                  onModel={setPendingModel}
+                  toTop={(y=0)=>finishScroll.current?.scrollTo({y,animated:false})}
+                  onPick={(product, surface, checked) => {
+                    if (surface) {
+                      setExtras(false);
+                      setFinishTarget(surface);
+                    }
+                    if ((surface ?? finishTarget) === 'floor') dispatch({ type: 'setFloorMaterial', materialId: product.id, checked });
                     else
                       dispatch({
                         type: 'setWallMaterial',
                         materialId: product.id,
+                        checked,
                         wall: accentWall === 'all' ? undefined : accentWall,
                       });
                   }}
                   extras={extras}
                   onPrice={(key, pricePLN) => dispatch({type:'setPriceOverride',key,pricePLN})}
                   onGood={(good) => dispatch({ type: 'setGood', good })}
-                  onTile={(tile) =>
+                  onTile={(tile,surface) => {
+                    if (surface) {
+                      setExtras(false);
+                      setFinishTarget(surface);
+                    }
                     dispatch({
                       type: 'applyTile',
                       tile,
-                      target: finishTarget,
+                      target: surface ?? finishTarget,
                       wall: accentWall === 'all' ? undefined : accentWall,
-                    })
-                  }
+                    });
+                  }}
                 />
                 {!extras && (
                   <>

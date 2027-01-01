@@ -24,7 +24,13 @@ import type { RoomDesign, WallId } from '@/types/room-designer';
 
 function room(): RoomDesign {
   return {
-    ...createRoomDesign({ roomType: 'kuchnia', withStarterLayout: false, lengthM: 3, widthM: 2.6, heightM: 2.7 }),
+    ...createRoomDesign({
+      roomType: 'kuchnia',
+      withStarterLayout: false,
+      lengthM: 3,
+      widthM: 2.6,
+      heightM: 2.7,
+    }),
     openings: [],
   };
 }
@@ -43,11 +49,45 @@ function action(sku: string, wall: WallId = 'north') {
   };
 }
 describe('Store gallery and kitchen layout', () => {
+  it('replaces a bathtub with a real shower only on request, and restores purchases and overrides together', () => {
+    const layout = createRoomDesign({ roomType: 'lazienka', withStarterLayout: true });
+    const old = layout.items.find((i) => i.kind === 'bathtub')!;
+    const command = { ...action('3663602317128'), wall: 'auto' as const };
+    const good = asShopGood(parseProductLink(command.model.url)!);
+    const design = { ...layout, priceOverrides: { [old.id]: 415 }, ownedItemIds: [old.id], goods: [good] };
+    const state = createEditorState(design);
+    expect(reduceEditor(state, command)).toBe(state);
+    expect(reduceEditor(state, { ...command, replaceId: 'stale' })).toBe(state);
+    expect(
+      reduceEditor(state, { ...command, replaceId: layout.items.find((i) => i.kind === 'toilet')!.id })
+    ).toBe(state);
+    expect(reduceEditor(state, { ...command, replaceId: old.id, widthM: 4 })).toBe(state);
+    const changed = reduceEditor(state, { ...command, replaceId: old.id });
+    const placed = currentDesign(changed);
+    expect(placed.items).toHaveLength(layout.items.length);
+    expect(placed.items.some((i) => i.kind === 'bathtub')).toBe(false);
+    expect(placed.items.find((i) => i.kind === 'shower')?.model?.price).toBe(798);
+    const shower = placed.items.find((i) => i.kind === 'shower')!;
+    expect(Math.min(shower.x, shower.y, placed.lengthM - shower.x, placed.widthM - shower.y)).toBeCloseTo(
+      0.4
+    );
+    expect(placed.priceOverrides?.[old.id]).toBeUndefined();
+    expect(placed.ownedItemIds).toEqual([]);
+    expect(placed.goods).toEqual([]);
+    const undone = reduceEditor(changed, { type: 'undo' });
+    expect(currentDesign(undone)).toEqual(design);
+    expect(currentDesign(reduceEditor(undone, { type: 'redo' }))).toEqual(placed);
+  });
   it('distinguishes open modules, drawer counts and doors in the three-dimensional preview', () => {
-    for (const [sku, expected] of [['238046', 3], ['238052', 2], ['86870817', 2], ['5903211472879', 0]] as const) {
+    for (const [sku, expected] of [
+      ['238046', 3],
+      ['238052', 2],
+      ['86870817', 2],
+      ['5903211472879', 0],
+    ] as const) {
       const { draft, model, widthM, heightM, depthM } = action(sku);
       const group = buildFurnitureModel({ ...draft, model, widthM, heightM, depthM }, null)!;
-      expect(group.children.filter(child => child.name === 'cabinet-front')).toHaveLength(expected);
+      expect(group.children.filter((child) => child.name === 'cabinet-front')).toHaveLength(expected);
       if (!expected) expect(group.getObjectByName('open-shelf')).toBeTruthy();
     }
   });
@@ -59,7 +99,9 @@ describe('Store gallery and kitchen layout', () => {
       expect(ids.has(c.store + c.sku)).toBe(false);
       ids.add(c.store + c.sku);
       if (c.cabinet)
-        expect(c.kind).toBe({ upper: 'wall-cabinet', lower: 'kitchen-counter', tower: 'wardrobe' }[c.cabinet]);
+        expect(c.kind).toBe(
+          { upper: 'wall-cabinet', lower: 'kitchen-counter', tower: 'wardrobe' }[c.cabinet]
+        );
       if (c.cabinet) expect(c.name.toLowerCase()).not.toContain('front zmywarki');
     }
     for (const c of PARTIAL_FIXTURES) {
@@ -67,9 +109,9 @@ describe('Store gallery and kitchen layout', () => {
       expect([c.widthCm, c.heightCm, c.depthCm].some((n) => n != null && n > 0)).toBe(true);
       expect(c.value).toBeGreaterThan(0);
     }
-    expect(browseFixtures('kuchnia', 'szafka dolna Valorous Merkury Market').some((f) => f.sku === '238046')).toBe(
-      true
-    );
+    expect(
+      browseFixtures('kuchnia', 'szafka dolna Valorous Merkury Market').some((f) => f.sku === '238046')
+    ).toBe(true);
     expect(browseFixtures('kuchnia', 'szafki górne Valorous').some((f) => f.sku === '238052')).toBe(true);
     const costs = browseFixtures('kuchnia', '', undefined, undefined, true).map((f) => f.value);
     expect(costs.every((x) => x != null)).toBe(true);
@@ -142,7 +184,13 @@ describe('Store gallery and kitchen layout', () => {
     expect(currentDesign(reduceEditor(state, { type: 'undo' })).items).toHaveLength(2);
   });
   it('does not place upper cupboards inside a window or a tall appliance', () => {
-    const window = { ...createOpening('window', 'north', 0.5), offsetM: 0.05, widthM: 2, heightM: 1.45, sillM: 1 };
+    const window = {
+      ...createOpening('window', 'north', 0.5),
+      offsetM: 0.05,
+      widthM: 2,
+      heightM: 1.45,
+      sillM: 1,
+    };
     const layout = { ...room(), openings: [window] };
     const lower = createPlacedItem('kitchen-counter', 1, 1, { widthM: 0.6, heightM: 0.82 });
     const upper = createPlacedItem('wall-cabinet', 1, 1, { widthM: 0.6, heightM: 0.72 });

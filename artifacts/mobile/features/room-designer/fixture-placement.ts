@@ -59,9 +59,19 @@ export function stackedWith(items: readonly PlacedItem[], item: PlacedItem) {
 export function wantsWall(item: Pick<PlacedItem, 'kind'>) {
   return (
     isWallMountedKind(item.kind) ||
-    ['kitchen-counter', 'fridge', 'stove', 'wardrobe', 'washer', 'dresser', 'shelf', 'tv-stand', 'sink'].includes(
-      item.kind
-    )
+    [
+      'bathtub',
+      'shower',
+      'kitchen-counter',
+      'fridge',
+      'stove',
+      'wardrobe',
+      'washer',
+      'dresser',
+      'shelf',
+      'tv-stand',
+      'sink',
+    ].includes(item.kind)
   );
 }
 
@@ -74,7 +84,11 @@ export function positionCopy(design: RoomDesign, item: PlacedItem, id: string) {
 
 /** Match a room edge exactly. Consider each side of an obstruction so adjoining
  * cabinets share an edge even if their dimensions are not on the editor grid. */
-export function wallPlacement(design: RoomDesign, item: PlacedItem, wall: FurnitureWall): PlacedItem | undefined {
+export function wallPlacement(
+  design: RoomDesign,
+  item: PlacedItem,
+  wall: FurnitureWall
+): PlacedItem | undefined {
   if (item.heightM + itemBaseYM(item, design.heightM) > design.heightM + epsilon) return;
   const blocks = blocksAtHeight(design, item);
   const segments = wallSegments(design);
@@ -127,7 +141,8 @@ export function wallPlacement(design: RoomDesign, item: PlacedItem, wall: Furnit
       if (fronts.some((f) => aabbOverlap(f, box, 0.02))) score += 100;
       if (clearance) {
         const front = frontClearanceBox(candidate, clearance);
-        if (clearanceOutOfBounds(design, candidate) || blocks.some((b) => aabbOverlap(b, front, 0.02))) score += 100;
+        if (clearanceOutOfBounds(design, candidate) || blocks.some((b) => aabbOverlap(b, front, 0.02)))
+          score += 100;
       }
       for (const other of existing) {
         if (!['kitchen-counter', 'wall-cabinet', 'wardrobe', 'stove', 'fridge', 'sink'].includes(other.kind))
@@ -158,21 +173,37 @@ export function wallPlacement(design: RoomDesign, item: PlacedItem, wall: Furnit
   return best;
 }
 
+export function canReplace(old: PlacedItem, candidate: PlacedItem) {
+  return (
+    old.kind === candidate.kind ||
+    (old.kind === 'bathtub' && candidate.kind === 'shower') ||
+    (old.kind === 'shower' && candidate.kind === 'bathtub')
+  );
+}
+
 /** A free-standing model can use the normal layout solver. Never scale a purchased
  * item down just to hide a dimensional conflict. */
 export function placePurchasedModel(
   design: RoomDesign,
   item: PlacedItem,
-  wall?: FurnitureWall
+  wall?: FurnitureWall,
+  replaceId?: string
 ): PlacedItem | undefined {
+  if (replaceId !== undefined) {
+    const old = design.items.find((x) => x.id === replaceId);
+    if (!old || !canReplace(old, item) || design.items.some((x) => x.id === item.id)) return;
+    item = { ...item, x: old.x, y: old.y, rotationDeg: old.rotationDeg };
+    design = { ...design, items: design.items.filter((x) => x !== old) };
+  }
   if (wall) return wallPlacement(design, item, wall);
   const old = design.items.find((x) => x.id === item.id);
-  if (old && old.widthM === item.widthM && old.depthM === item.depthM && old.heightM === item.heightM) return item;
+  if (old && old.widthM === item.widthM && old.depthM === item.depthM && old.heightM === item.heightM)
+    return item;
   const room = { ...design, items: design.items.filter((x) => x.id !== item.id) };
   const excluded = collisionLayer(item.kind) === 'none' ? [] : blocksAtHeight(room, item);
   const fits = (p: PlacedItem) =>
     footprintInsideRoom(room, p) && !excluded.some((box) => aabbOverlap(box, itemAabb(p), epsilon));
-  if (old && fits(item)) return item;
+  if ((old || replaceId !== undefined) && fits(item)) return item;
   const fitted = placeAdditionalItem(room, item);
   if (!fits(fitted)) {
     const rotated = placeAdditionalItem(room, { ...item, rotationDeg: (item.rotationDeg + 90) % 360 });

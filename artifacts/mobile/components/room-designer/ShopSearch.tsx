@@ -1,10 +1,22 @@
 import React, { useEffect, useState } from 'react';
-import { Image, Linking, Platform, TextInput, TouchableOpacity, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Image,
+  Linking,
+  Modal,
+  Platform,
+  ScrollView,
+  TextInput,
+  TouchableOpacity,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Txt } from '@/components/ui/Txt';
 import { Colors } from '@/constants/colors';
 import type { RoomDesign, RoomGood, RoomTile } from '@/types/room-designer';
 import { packedResults, searchShops, type Page } from '@/features/room-designer/products';
+import { browseHit, searchLocalGoods } from '@/features/room-designer/shop-browser';
 import { refreshCatalogProduct, pricingApiBaseUrl } from '@/features/pricing/pricingApi';
 import { storeLabel, type Store } from '@/features/room-designer/store-finishes';
 import { isTileTitle, productTerms } from '@/features/room-designer/search';
@@ -16,7 +28,13 @@ import {
   measuredGood,
   supplementalHits,
 } from '@/features/room-designer/local-shop';
-import { buildSurface, fits, kindFor, titles, type SurfaceKind } from '@/features/room-designer/surface-input';
+import {
+  buildSurface,
+  fits,
+  kindFor,
+  titles,
+  type SurfaceKind,
+} from '@/features/room-designer/surface-input';
 import { matchingCard } from '@/features/room-designer/store-furniture';
 import { FINISH_CATALOG } from '@/features/room-designer/finish-catalog';
 import {
@@ -35,7 +53,12 @@ export const endpoint =
       : '');
 const direct = new Set(FINISH_CATALOG.map((p) => p.sourceUrl));
 const small = { fontSize: 13, color: Colors.textSecondary };
-const row = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 8, flexWrap: 'wrap' as const };
+const row = {
+  flexDirection: 'row' as const,
+  alignItems: 'center' as const,
+  gap: 8,
+  flexWrap: 'wrap' as const,
+};
 export function Action({
   label,
   press,
@@ -67,22 +90,148 @@ export function Action({
   );
 }
 
-export function Picture({ uri, fallback }: { uri?: string; fallback?: React.ReactNode }) {
-  const [failed, setFailed] = useState<string>();
-  if (!uri || uri === failed) return <>{fallback ?? <Feather name="package" size={30} color={Colors.textMuted} />}</>;
+function FullPhoto({ uri, title, close }: { uri: string; title: string; close: () => void }) {
+  const { height, width } = useWindowDimensions();
+  const [status, setStatus] = useState<'loading' | 'ok' | 'error'>('loading');
   return (
-    <Image
-      source={{ uri }}
-      resizeMode="contain"
-      style={{ width: 68, height: 68, borderRadius: 8 }}
-      onError={() => setFailed(uri)}
-    />
+    <Modal transparent visible onRequestClose={close} animationType="fade">
+      <View
+        style={{
+          flex: 1,
+          paddingHorizontal: 12,
+          paddingVertical: 30,
+          backgroundColor: 'rgba(15,23,42,0.64)',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <View
+          accessibilityViewIsModal
+          testID="photo-dialog"
+          style={{
+            width: '100%',
+            maxWidth: 650,
+            maxHeight: '100%',
+            borderRadius: 18,
+            backgroundColor: Colors.surface,
+            overflow: 'hidden',
+          }}
+        >
+          <View
+            style={{
+              ...row,
+              justifyContent: 'space-between',
+              padding: 12,
+              borderBottomWidth: 1,
+              borderColor: Colors.border,
+            }}
+          >
+            <Txt w="semibold" style={{ fontSize: 16, color: Colors.text }}>
+              Zdjęcie produktu
+            </Txt>
+            <Action label="Zamknij" id="photo-close" press={close} />
+          </View>
+          <ScrollView contentContainerStyle={{ padding: 14, gap: 12 }}>
+            <View
+              style={{
+                height: Math.min(height * 0.55, width - 56, 580),
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+            >
+              {status === 'loading' && (
+                <ActivityIndicator color={Colors.primary} accessibilityLabel="Pobieranie zdjęcia" />
+              )}
+              {status === 'error' ? (
+                <Txt style={small}>Nie udało się pobrać zdjęcia. Sprawdź połączenie z internetem.</Txt>
+              ) : (
+                <Image
+                  source={{ uri }}
+                  testID="photo-full"
+                  accessibilityLabel={title}
+                  resizeMode="contain"
+                  onLoad={() => setStatus('ok')}
+                  onError={() => setStatus('error')}
+                  style={{ position: 'absolute', width: '100%', height: '100%', borderRadius: 10 }}
+                />
+              )}
+            </View>
+            <Txt w="semibold" style={{ fontSize: 15, lineHeight: 21, color: Colors.text }}>
+              {title}
+            </Txt>
+          </ScrollView>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+export function Picture({
+  uri,
+  fallback,
+  title,
+  id,
+}: {
+  uri?: string;
+  fallback?: React.ReactNode;
+  title?: string;
+  id?: string;
+}) {
+  const [failed, setFailed] = useState<string>();
+  const [loaded, setLoaded] = useState<string>();
+  const [opened, setOpened] = useState<string>();
+  if (!uri || uri === failed)
+    return <>{fallback ?? <Feather name="package" size={30} color={Colors.textMuted} />}</>;
+  const picture = (
+    <View
+      style={{
+        width: 68,
+        height: 68,
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: Colors.surface,
+        borderRadius: 8,
+      }}
+    >
+      {loaded !== uri && (
+        <ActivityIndicator size="small" color={Colors.primary} accessibilityLabel="Ładowanie zdjęcia" />
+      )}
+      <Image
+        source={{ uri }}
+        resizeMode="contain"
+        style={{ position: 'absolute', width: 68, height: 68, borderRadius: 8 }}
+        onLoad={() => setLoaded(uri)}
+        onError={() => setFailed(uri)}
+      />
+    </View>
+  );
+  if (!title) return picture;
+  return (
+    <>
+      <TouchableOpacity
+        testID={id && 'photo-' + id}
+        accessibilityLabel={'Powiększ zdjęcie · ' + title}
+        accessibilityRole="button"
+        onPress={() => setOpened(uri)}
+        style={{ alignItems: 'center', gap: 4 }}
+      >
+        {picture}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+          <Feather name="zoom-in" size={13} color={Colors.primary} />
+          <Txt w="semibold" style={{ fontSize: 11, color: Colors.primary }}>
+            Zdjęcie
+          </Txt>
+        </View>
+      </TouchableOpacity>
+      {opened === uri && <FullPhoto uri={uri} title={title} close={() => setOpened(undefined)} />}
+    </>
   );
 }
 
 const pl = (n: number | undefined) => (n == null ? '' : String(n).replace('.', ','));
-function SurfaceFields({
+export function SurfaceFields({
   good,
+  fixedKind = false,
   facts,
   onTile,
   target,
@@ -90,6 +239,7 @@ function SurfaceFields({
   inUse,
 }: {
   good: RoomGood;
+  fixedKind?: boolean;
   facts?: ProductFacts;
   onTile: (tile: RoomTile) => void;
   target: 'floor' | 'wall';
@@ -102,7 +252,8 @@ function SurfaceFields({
     if (facts?.tile && facts.dimensions)
       return [pl(facts.dimensions.widthCm!), pl(facts.dimensions.lengthCm!), pl(facts.tile.packM2)];
     if (previous) {
-      if (previous.kind === 'paint') return [previous.canLiters, previous.coverageM2PerLiter, previous.coats].map(pl);
+      if (previous.kind === 'paint')
+        return [previous.canLiters, previous.coverageM2PerLiter, previous.coats].map(pl);
       if (previous.kind === 'wallpaper')
         return [previous.widthCm, previous.heightCm / 100, previous.repeatCm, previous.shiftCm].map(pl);
       return [previous.widthCm, previous.heightCm, previous.packageM2].map(pl);
@@ -126,7 +277,7 @@ function SurfaceFields({
       <Txt w="semibold" style={{ fontSize: 14, color: Colors.text }}>
         Parametry do obmiaru
       </Txt>
-      {!inUse && !facts?.tile && (
+      {!inUse && !facts?.tile && !fixedKind && (
         <View style={row}>
           {(Object.keys(titles) as SurfaceKind[])
             .filter((t) => fits(t, target))
@@ -251,6 +402,7 @@ function SurfaceFields({
 }
 
 interface Props {
+  actions?: (good: RoomGood, checked?: ProductFacts) => React.ReactNode;
   toolSearch?: boolean;
   skipFixtures?: boolean;
   searchKind?: SurfaceKind;
@@ -276,7 +428,15 @@ function toolIdentity(good: RoomGood) {
   }
 }
 
-export function GoodsCard({ good, design, onGood, onTile, target, chooseModel }: Props & { good: RoomGood }) {
+export function GoodsCard({
+  good,
+  design,
+  onGood,
+  onTile,
+  target,
+  chooseModel,
+  actions,
+}: Props & { good: RoomGood }) {
   const [edit, setEdit] = useState(false);
   const identity = toolIdentity(good);
   const [details, setDetails] = useState<ProductFacts>();
@@ -293,6 +453,7 @@ export function GoodsCard({ good, design, onGood, onTile, target, chooseModel }:
       ? {
           ...good,
           price: details.piecePLN ?? details.packagePLN,
+          packM2: details.tile?.packM2,
           unit: details.packagePLN != null ? 'opak.' : 'szt.',
           store: 'Merkury Market · ' + formatPlDate(details.checkedAt.slice(0, 10)),
         }
@@ -315,16 +476,20 @@ export function GoodsCard({ good, design, onGood, onTile, target, chooseModel }:
     try {
       const result = await fetchProductFacts(endpoint, good.url);
       setDetails(result);
-      const old = saved?.price;
+      const old = (saved ?? good).price;
       const updated = result.piecePLN ?? result.packagePLN;
       const diff =
-        old != null && updated != null && saved?.unit === (result.piecePLN ? 'szt.' : 'opak.')
+        old != null &&
+        updated != null &&
+        (saved ?? good).unit === (result.piecePLN ? 'szt.' : 'opak.') &&
+        ((saved ?? good).packM2 == null ||
+          (!!result.tile && Math.abs((saved ?? good).packM2! - result.tile.packM2) <= 0.0001))
           ? Math.round((updated - old) * 100)
           : 0;
       const message =
         updated == null
           ? 'Nie udało się potwierdzić ceny za sztukę lub opakowanie.'
-          : saved
+          : saved || diff
             ? 'Sklep podaje ' +
               formatPln(updated) +
               (result.piecePLN ? ' / szt.' : ' / opak.') +
@@ -364,7 +529,7 @@ export function GoodsCard({ good, design, onGood, onTile, target, chooseModel }:
       style={{ gap: 8, padding: 12, borderWidth: 1, borderColor: Colors.border, borderRadius: 12 }}
     >
       <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-        <Picture uri={good.image} />
+        <Picture uri={good.image} title={good.name} id={good.id} />
         <View style={{ flex: 1, gap: 4 }}>
           <Txt w="semibold" style={{ color: Colors.text, fontSize: 14 }}>
             {good.name}
@@ -412,14 +577,23 @@ export function GoodsCard({ good, design, onGood, onTile, target, chooseModel }:
           )}
         {!chooseModel && number > 0 && (
           <>
-            <Action label={number === 1 ? 'Usuń' : '−'} press={() => onGood({ ...shown, quantity: number - 1 })} />
+            <Action
+              label={number === 1 ? 'Usuń' : '−'}
+              press={() => onGood({ ...shown, quantity: number - 1 })}
+            />
             <Txt style={small}>
               {number} {shown.unit}
             </Txt>
           </>
         )}
+        {actions?.(shown, saved ? undefined : details)}
         {chooseModel && (
-          <Action id={'pick-online-' + good.id} active label="Wybierz model" press={() => chooseModel(good)} />
+          <Action
+            id={'pick-online-' + good.id}
+            active
+            label="Wybierz model"
+            press={() => chooseModel(good)}
+          />
         )}
         {!chooseModel && !inUse && (
           <Action
@@ -434,7 +608,9 @@ export function GoodsCard({ good, design, onGood, onTile, target, chooseModel }:
             W obmiarze
           </Txt>
         )}
-        {onTile && !canMeasure && <Txt style={small}>Ten produkt jest przeznaczony na inną powierzchnię.</Txt>}
+        {onTile && !canMeasure && (
+          <Txt style={small}>Ten produkt jest przeznaczony na inną powierzchnię.</Txt>
+        )}
         {onTile && canMeasure && !number && (
           <Action label={edit ? 'Anuluj' : 'Ustaw wymiary'} press={() => setEdit(!edit)} />
         )}
@@ -508,9 +684,13 @@ export function ShopSearch({ query, store, ...props }: Props & { query: string; 
       .filter((hit) => !props.searchKind || kindFor(hit.name, props.target) === props.searchKind)
       .filter((hit) => !props.skipFixtures || !matchingCard(hit.url))
       .filter((hit) => !props.chooseModel || !isTileTitle(hit.name))
-      .filter((hit) => !props.onTile || (!direct.has(hit.url) && (!tilesOnly || isTileTitle(hit.name))))
-      .map((hit) => asShopGood(hit, props.toolSearch));
-  const local = relevant(supplementalHits(query, store));
+      .filter((hit) => !tilesOnly || isTileTitle(hit.name))
+      .filter((hit) => !props.onTile || !direct.has(hit.url))
+      .map((hit) => (props.actions ? browseHit(hit) : asShopGood(hit, props.toolSearch)));
+  const supplemental = relevant(supplementalHits(query, store));
+  const local = props.actions
+    ? Array.from(new Map([...searchLocalGoods(query, store), ...supplemental].map((g) => [g.id, g])).values())
+    : supplemental;
   const items = pending ? [] : relevant(page.items);
   const shifted = local.slice(0, localLimit);
   // Keep the first local hits in place when a slow remote page arrives during a tap.

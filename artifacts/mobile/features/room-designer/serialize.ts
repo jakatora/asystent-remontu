@@ -271,6 +271,7 @@ export function parseDesign(raw: string): RoomDesign | null {
               positive(g.quantity) &&
               Number.isInteger(g.quantity) &&
               (g.store == null || typeof g.store === 'string') &&
+              (g.packM2 == null || positive(g.packM2)) &&
               (g.price == null || (typeof g.price === 'number' && Number.isFinite(g.price) && g.price >= 0))
           )
         : undefined,
