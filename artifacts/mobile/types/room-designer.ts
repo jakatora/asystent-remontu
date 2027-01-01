@@ -156,8 +156,6 @@ export interface RoomDesign {
   /** User-edited unit prices in PLN, keyed by material id, item id, or `kind:<kind>`. */
   readonly priceOverrides?: Readonly<Record<string, number>>;
   readonly includeLabor?: boolean;
-  /** Target room budget in PLN. Missing means the user has not set one. */
-  readonly targetBudgetPLN?: number;
   /** Item ids marked "Mam już" and left out of the room cost. */
   readonly ownedItemIds?: readonly string[];
   readonly fixtureTiers?: Readonly<Partial<Record<FurnitureKind, 'budget' | 'standard' | 'premium'>>>;

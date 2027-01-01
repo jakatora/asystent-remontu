@@ -229,7 +229,6 @@ export function parseDesign(raw: string): RoomDesign | null {
       wallMaterialOverrides: parseMaterialOverrides(data.wallMaterialOverrides),
       priceOverrides: parsePriceOverrides(data.priceOverrides),
       includeLabor: data.includeLabor === true,
-      targetBudgetPLN: typeof data.targetBudgetPLN === 'number' && data.targetBudgetPLN > 0 ? data.targetBudgetPLN : undefined,
       floorTileDirection: data.floorTileDirection === 'wpoprzek' ? 'wpoprzek' : data.floorTileDirection === 'wzdluz' ? 'wzdluz' : undefined,
       wallTileDirection: data.wallTileDirection === 'wpoprzek' ? 'wpoprzek' : data.wallTileDirection === 'wzdluz' ? 'wzdluz' : undefined,
       floorTileOffset: data.floorTileOffset === '1/2' || data.floorTileOffset === '1/3' ? data.floorTileOffset : undefined,

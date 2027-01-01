@@ -4,9 +4,6 @@ import { createRoomDesign } from './factory';
 import { collidingIds, findClearanceIssues, itemAabb } from './geometry';
 import { buildThreeRoom } from './three-builder';
 import { cameraForPreset } from './camera';
-import { budgetStatus, suggestBudgetAlternatives } from './budget';
-import { parseDesign, serializeDesign } from './serialize';
-import { createEditorState, currentDesign, reduceEditor } from './reducer';
 import { createFloorTexture, createWallTexture } from './textures';
 
 describe('round 14 visual fixes and room budget', () => {
@@ -48,18 +45,11 @@ describe('round 14 visual fixes and room budget', () => {
     expect(slats.image.width).toBe(512);
   });
 
-  it('keeps the L-room sofa clear of the entrance and persists a target budget', () => {
+  it('keeps the L-room sofa clear of the entrance', () => {
     const room = createRoomDesign({ roomType: 'salon', lengthM: 5.2, widthM: 4, heightM: 2.7, withStarterLayout: true, shape: 'l' });
     const sofa = room.items.find((item) => item.kind === 'sofa')!;
     const door = room.openings.find((opening) => opening.kind === 'door')!;
     expect(door.wall).toBe('west');
     expect(itemAabb(sofa).minX).toBeGreaterThan(0.9);
-    let state = createEditorState(room);
-    state = reduceEditor(state, { type: 'setTargetBudget', budgetPLN: 2500 });
-    const saved = parseDesign(serializeDesign(currentDesign(state)));
-    expect(saved?.targetBudgetPLN).toBe(2500);
-    const status = budgetStatus(saved!);
-    expect(status.remainingPLN).not.toBeNull();
-    expect(suggestBudgetAlternatives({ ...createArrangement('functional-bath'), targetBudgetPLN: 100 }).length).toBeGreaterThan(0);
   });
 });
