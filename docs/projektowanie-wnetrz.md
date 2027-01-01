@@ -1,8 +1,10 @@
 # Projektowanie wnętrz
 
-Stan na 2027-01-01. Funkcje z gałęzi `cursor/room-interior-designer-1ffa` (f386f844) dołączono do kodu wydania c623b67. Migracja 015 tworzy tabelę `room_designs`. Starsze dane aplikacji pozostają w bazie.
+Stan na 2027-01-02. Funkcje z gałęzi `cursor/room-interior-designer-1ffa` (f386f844) dołączono do kodu wydania c623b67. Migracja 015 tworzy tabelę `room_designs`. Starsze dane aplikacji pozostają w bazie.
 
 ## Praca z pokojem
+
+W gotowej kuchni w kształcie L cztery krzesła stoją po dwóch stronach stołu. Na planie 2D niebieskie pole za krzesłem pokazuje miejsce na odsunięcie go od stołu. Aplikacja sprawdza, czy strefa pozostaje wolna od przeszkód i nie wchodzi w przejście przy drzwiach. Dla mebli ustawionych pod kątem innym niż wielokrotność 90° pozostaje zwykła kontrola przestrzeni z przodu. W gotowej łazience drzwi znajdują się między umywalką a pralką. Te zmiany układu dotyczą nowych aranżacji. Zapisane pokoje zachowują swoje wymiary, meble i położenie drzwi.
 
 1. Na stronie startowej wybierz **Projektowanie wnętrz** i rodzaj pomieszczenia lub gotową aranżację.
 2. Ustaw nazwę, wymiary, kształt i opcjonalnie powiązanie z istniejącym remontem. W zakładce **Pokój** zmienisz również położenie wnęki, wycięcie narożnika, drzwi i okna. Otwory leżą na najdłuższym odcinku wybranej ściany.
@@ -868,6 +870,8 @@ Generatory zachowują poprzednie rekordy z plików `designer-finishes.ts`, `desi
 `node scripts/designer-openings.mjs openings-lcb.json openings-mk.json` przetwarza tablice odczytów z kart produktów o strukturze `OpeningProduct`. Dołącz obok każdego pliku mapę `checked-<nazwa pliku>` z wynikiem kontroli odnośnika do zdjęcia według adresu karty (`ok` przy potwierdzonym obrazie). Dane wejściowe pozostają poza repozytorium. Parametry i źródła są zachowane w `artifacts/mobile/data/designer-openings.ts`. Import wymaga poprawnych identyfikatorów, źródeł i wymiarów produktu w mm. Minimalny otwór pochodzi z osobnej pozycji specyfikacji. Wykryte sprzeczności cen z tego samego dnia lub powtórzone modele przerywają import. Odczyt z 2027-01-01 zawiera 112 kart Castoramy, 127 Leroy Merlin, 276 Merkury Market i 17 Bricomarché. Dla 15 kart Bricomarché cena pozostaje nieznana.
 
 ## Konfiguracja i testy
+
+Uruchom `scripts/designer-smoke.cjs` z `QA_DINING=l-kitchen` lub `QA_DINING=functional-bath`, żeby sprawdzić rzuty, widoki 3D i ponowne otwarcie projektów. Testy `dining-clearance.test.ts` dodatkowo sprawdzają wszystkie cztery aranżacje oraz przypadki z zastawionymi drzwiami i krzesłami.
 
 Dodaj do `QA_WITHDRAWN=1` zmienną `QA_REPLACEMENTS` z wartością `alvaro` (wycofana płytka), `black` (brak ceny w Bricomarché), `hex` (brak tego samego formatu) lub `shared` (pas ściany i podłoga). Pierwsze trzy scenariusze sprawdzają powiększenie zdjęcia, anulowanie, zastosowanie, cofnięcie, ponowienie i odtworzenie pokoju. Ostatni sprawdza wykorzystanie zapasu i pozostawienie innych ścian bez zmian.
 

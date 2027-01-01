@@ -16,11 +16,10 @@ import {
   collidingIds,
   findClearanceIssues,
   openingClearance,
-  frontClearanceBox,
+  furnitureClearanceBox,
   itemAabb,
   itemFootprint,
 } from '@/features/room-designer/geometry';
-import { getCatalogItem } from '@/features/room-designer/catalog';
 import { isInstallationKind, isWallMountedKind, visiblePlanItems } from '@/features/room-designer/placement';
 import { isDevice } from '@/features/room-designer/electric-kind';
 import { stackedWith } from '@/features/room-designer/fixture-placement';
@@ -288,8 +287,7 @@ export function FloorPlanCanvas({
           const selected = item.id === selectedItemId || (isDevice(item.kind) && stack.some(o=>o.id===selectedItemId));
           const bad = collisions.has(item.id) || obstructions.items.has(item.id);
           const tight = clearance.has(item.id);
-          const catalog = getCatalogItem(item.kind);
-          const front = catalog.clearanceFrontM > 0 ? frontClearanceBox(item, catalog.clearanceFrontM) : null;
+          const front = furnitureClearanceBox(design, item);
           const frontTl = front ? toScreen(front.minX, front.minY) : null;
           const rug=item.kind==='rug'?rugSurface(item):undefined;
           const install = isInstallationKind(item.kind);
@@ -302,7 +300,10 @@ export function FloorPlanCanvas({
           const cy = tl.y + (footprint.depth * scale) / 2;
           const cabinet = item.kind === 'kitchen-counter' && item.model;
           const caption = cabinet ? Math.round(item.widthM * 1000) / 10 + ' cm' :
+            item.kind === 'kitchen-counter' && item.variant === 'prep' && drawW < 120 ? 'Blat' :
             item.kind === 'coffee-table' && drawW < 89 ? 'Stolik' : item.kind === 'fridge' && drawW < 56 ? 'Lod.' : item.name;
+          const labelWidth = item.kind === 'toilet' && caption === 'WC' ? 20 :
+            (cabinet || caption === 'Blat' || caption === 'Lod.') ? 30 : 36;
           const marker = item.kind === 'outlet' ? 'G' : item.kind === 'light-switch' ? 'W' : 'P';
           return (
             <G key={item.id}>
@@ -425,7 +426,7 @@ export function FloorPlanCanvas({
                 !wallMounted &&
                 item.kind !== 'ceiling-lamp' &&
                 item.kind !== 'rug' &&
-                drawW > (cabinet ? 30 : 36) &&
+                drawW > labelWidth &&
                 drawH > 16 &&
                 (cabinet || cy > originY + 16) && (
                   <SvgText
