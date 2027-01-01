@@ -16,6 +16,8 @@ import { Txt } from '@/components/ui/Txt';
 import { Colors } from '@/constants/colors';
 import type { RoomDesign, RoomGood, RoomTile } from '@/types/room-designer';
 import { packedResults, searchShops, type Page } from '@/features/room-designer/products';
+import { estimateSupplies } from '@/features/room-designer/supplies';
+import { packPicture, supplyOffer } from '@/features/room-designer/supply-range';
 import { browseHit, searchLocalGoods, unclassified } from '@/features/room-designer/shop-browser';
 import { refreshCatalogProduct, pricingApiBaseUrl } from '@/features/pricing/pricingApi';
 import { storeLabel, type Store } from '@/features/room-designer/store-finishes';
@@ -532,7 +534,8 @@ export function GoodsCard({
       setRefresh('Nie udało się potwierdzić ceny. Spróbuj później.');
     }
   };
-  const inUse = measuredGood(good, design);
+  const inUse = measuredGood(good, design) || (!!good.url && !!(packPicture(good.url)||supplyOffer(good.url)) &&
+    estimateSupplies(design).some(s=>s.sourceUrl===good.url));
   if (good.url && isWithdrawn(good.url))
     return <Txt style={small}>Sklep oznaczył ten produkt jako wycofany. Wybierz inną ofertę.</Txt>;
   return (

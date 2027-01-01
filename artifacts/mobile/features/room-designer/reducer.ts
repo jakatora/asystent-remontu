@@ -1,3 +1,5 @@
+import {families,readSupplyPlans,supplyOffer} from './supply-range';
+import type {SupplyFamily,SupplyPlan} from '@/types/room-designer';
 import { nowISO } from '@/shared/lib/date';
 import { generateId } from '@/shared/lib/id';
 import { openingProduct, openingError, openingFit, hingesFor } from './opening-products';
@@ -92,6 +94,7 @@ export type EditorAction =
   | { type: 'setFloorMaterial'; materialId: string; checked?:RoomGood }
   | { type: 'toggleSample'; target: 'floor'|'wall'; materialId: string; replaceId?: string }
   | { type: 'setWallMaterial'; materialId: string; wall?: WallId; checked?:RoomGood }
+  | { type: 'chooseSupply'; family:SupplyFamily; plan:SupplyPlan; replaceManual?:boolean }
   | { type: 'setGood'; good: RoomGood; replaceId?: string }
   | { type: 'applyTile'; tile: RoomTile; target: 'floor' | 'wall'; wall?: WallId }
   | { type: 'setPriceOverride'; key: string; pricePLN: number }
@@ -465,6 +468,24 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
         })
       );
 
+    case 'chooseSupply': {
+      const {family,plan}=action;
+      if(!families.includes(family))return state;
+      const supplyPlans=readSupplyPlans({...design.supplyPlans,[family]:plan});
+      const next=supplyPlans?.[family];
+      if(next?.shop!==plan.shop||next?.kgPerM2!==plan.kgPerM2)return state;
+      // The confirmation lists the exact manually added packs this will replace.
+      const priceOverrides={...design.priceOverrides};
+      const goods=!action.replaceManual?design.goods:design.goods?.filter(g=>{
+        const offer=supplyOffer(g.url);
+        if(!offer||offer.family!==family)return true;
+        const price=priceOverrides[g.id]??g.price;
+        if(price!=null&&price!==offer.value&&priceOverrides[offer.id]==null)priceOverrides[offer.id]=price;
+        delete priceOverrides[g.id];
+        return false;
+      });
+      return commit(state,touch(design,{supplyPlans,goods,priceOverrides}));
+    }
     case 'setGood': {
       let { good } = action;
       if (action.replaceId) {
@@ -476,7 +497,12 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       if (!Number.isSafeInteger(good.quantity) || good.quantity < 0 || good.quantity > 9999) return state;
       const goods = (design.goods ?? []).filter((g) => g.id !== good.id && g.id !== action.replaceId);
       if (good.quantity) goods.push(good);
-      return commit(state, touch(design, { goods }));
+      const previous = design.goods?.find(g => g.id === good.id);
+      // Explicitly adding another tool from search supersedes the earlier "Mam już" flag.
+      const ownedItemIds = good.quantity > (previous?.quantity ?? 0)
+        ? design.ownedItemIds?.filter(id => id !== good.id)
+        : design.ownedItemIds;
+      return commit(state, touch(design, { goods, ownedItemIds }));
     }
 
     case 'applyTile': {

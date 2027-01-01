@@ -7,6 +7,7 @@ import { minAxisCm } from './dimension-limits';
 import { isInstallationKind, isWallMountedKind } from './placement';
 import { isLightingMood, isWallFinish } from './walls';
 import { readWallZones } from './wall-zones';
+import {readSupplyPlans} from './supply-range';
 import { readSamples } from './samples';
 import { readTileGrid } from './tile-layout';
 import type {
@@ -301,6 +302,7 @@ export function parseDesign(raw: string): RoomDesign | null {
               /^#[0-9a-f]{6}$/i.test(t.color)
           )
         : undefined,
+      supplyPlans:readSupplyPlans(data.supplyPlans),
       priceOverrides: parsePriceOverrides(data.priceOverrides),
       includeLabor: data.includeLabor === true,
       floorTileGrid: readTileGrid(data.floorTileGrid),

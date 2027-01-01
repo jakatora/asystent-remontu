@@ -5,7 +5,7 @@ import { storeLabel } from './store-finishes';
 import { computeRoomAreas } from './geometry';
 import { saleUnit, resolveFloorMaterial } from './finish-catalog';
 import { getFixturePrice, tierPrice } from './fixture-prices';
-import { estimateSupplies } from './supplies';
+import { estimateSupplies, type SupplyLine } from './supplies';
 import { finishAreas, quantityOnSurfaces, usageLabel } from './surface-measure';
 import { isInstallationKind } from './placement';
 import type { FurnitureKind, PlacedItem, RoomDesign } from '@/types/room-designer';
@@ -24,6 +24,7 @@ export interface CostLine {
   readonly priceKind: 'zweryfikowana' | 'orientacyjna' | 'sprawdz';
   readonly editableKey: string;
   readonly note: string;
+  readonly supply?:SupplyLine;
   readonly missing?: boolean;
   readonly owned?: boolean;
   readonly url?: string;
@@ -88,7 +89,11 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
     });
   }
 
+  const supplies=estimateSupplies(design);
+  const automatic=new Set(supplies.map(s=>s.sourceUrl));
   for (const good of purchasesWithOpenings(design)) {
+    if(good.url&&automatic.has(good.url))continue;
+    const owned=design.ownedItemIds?.includes(good.id);
     const installed=design.openings.filter(o=>o.shopKey===good.id);
     const fitIssue=installed.map(o=>openingFit(o)).find(f=>f?.problem);
     const price = overrides[good.id] ?? good.price;
@@ -96,13 +101,13 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
       id: good.id,
       editableKey: good.id,
       category: 'wykonczenie',
-      name: good.name,
+      name: good.name+(owned?' · mam już':''),
       quantity: good.quantity,
       unit: good.unit,
       priceUnit: 'zł/' + good.unit,
       unitPricePLN: price ?? 0,
-      totalPLN: round2((price ?? 0) * good.quantity),
-      missing: price == null,
+      owned, totalPLN: owned ? 0 : round2((price ?? 0) * good.quantity),
+      missing: !owned && price == null,
       priceKind: price == null ? 'sprawdz' : 'orientacyjna',
       note: [good.store ?? 'Dodano z katalogu', installed.length?'Na planie '+installed.length+' szt.':'',fitIssue?.note].filter(Boolean).join(' · '),
       url: good.url,
@@ -115,23 +120,29 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
     lines.push(itemCostLine(item, design, overrides));
   }
 
-  for (const supply of estimateSupplies(design)) {
-    const override = overrides[supply.id];
+  for (const supply of supplies) {
+    // When a previously added pack becomes measured, never charge it twice.
+    // Keep an explicit larger quantity until the user accepts the measurement.
+    const extra=design.goods?.find(g=>g.url===supply.sourceUrl);
+    const override = overrides[supply.id] ?? (extra && (overrides[extra.id]??extra.price));
     const unit = override ?? supply.unitPricePLN;
+    const quantity = Math.max(supply.quantity,extra?.quantity??0);
+    const owned = supply.owned||design.ownedItemIds?.includes(supply.id);
     lines.push({
-      url: supply.sourceUrl,
-      packDemand: {packs:supply.packDemand, basis:supply.id},
+      supply,owned,
+      url: supply.sourceUrl,image:supply.image,
+      packDemand: {packs:extra?quantity:supply.packDemand, basis:supply.id},
       id: supply.id,
       category: 'wykonczenie',
-      name: supply.name,
-      quantity: supply.quantity,
+      name: supply.name+(owned?' · mam już':''),
+      quantity,
       unit: supply.unit,
       priceUnit: supply.unit === 'worek' ? 'zł/worek' : supply.unit === 'szt.' ? 'zł/szt.' : 'zł/opak.',
       unitPricePLN: unit,
-      totalPLN: round2(supply.quantity * unit),
+      totalPLN: owned ? 0 : round2(quantity * unit),
       priceKind: override != null ? 'orientacyjna' : supply.priceKind,
       editableKey: supply.id,
-      note: supply.note,
+      note: supply.note+(extra?' Produkt z dodatkowej listy uwzględniono raz. Obmiar · '+supply.quantity+' szt., wpisano · '+extra.quantity+' szt.':''),
     });
   }
 

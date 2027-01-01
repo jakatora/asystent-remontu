@@ -24,11 +24,11 @@ Zestawienie działów z 2027-01-01, po odjęciu powtórzeń w obrębie sklepu or
 
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
-| Castorama | 915 | 893 | 915 | 349 |
-| Leroy Merlin | 1 595 | 1 581 | 1 584 | 2 089 |
-| Merkury Market | 2 424 | 2 408 | 2 423 | 159 |
+| Castorama | 927 | 905 | 927 | 349 |
+| Leroy Merlin | 1 603 | 1 589 | 1 592 | 2 089 |
+| Merkury Market | 2 428 | 2 412 | 2 427 | 159 |
 | Bricomarché | 2 596 | 1 188 | 2 420 | 0 |
-| Łącznie | 7 530 | 6 070 | 7 342 | 2 597 |
+| Łącznie | 7 554 | 6 094 | 7 366 | 2 597 |
 
 W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 2 248 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
@@ -142,10 +142,21 @@ Przy regulowanym fotelu aplikacja pokazuje wysokość całego mebla. Jeśli kart
 
 W przypadku obsługiwanych produktów Merkury Market przyciski **Sprawdź cenę paczki** i **Sprawdź dane** odczytują dane z karty. Wynik może pochodzić z pamięci podręcznej z ostatnich sześciu godzin. Dla tej samej paczki wyświetla się różnica względem kosztorysu. Nową cenę lub wymiary trzeba przyjąć. Bez potwierdzenia jednostki lub przy sprzecznych danych aplikacja nie podmienia ceny. Ceny z pozostałych sieci w katalogu wykończeń i modeli to datowane odczyty. Dla nieznanych cen można podać własne kwoty.
 
+## Opakowania i narzędzia
+
+W **Zakupy → Dobierz opakowania** wybierz materiał. Porównanie obejmuje 16 ofert trzech konkretnych produktów z 2027-01-01. Pokażemy tylko materiały wynikające z obmiaru pokoju. Kwoty dotyczą całej potrzebnej ilości przed dostawą. Na karcie sprawdzisz opakowania, cenę każdego rozmiaru, nadwyżkę i link do produktu. **Zastosuj** zapamiętuje sklep. Po zmianie wymiarów aplikacja ponownie dobierze w nim najtańszy zestaw. **Stały rozmiar** zachowuje jeden rozmiar opakowania. Możesz również oznaczyć całą ilość jako posiadaną.
+
+- **Klej Atlas Plus**. W **Obliczenia i zużycie** sprawdzisz powierzchnie i formaty płytek. Dla równego podłoża korzystamy z [tabeli Atlas](https://www.atlas.com.pl/produkt/atlas-plus/). Doliczamy 10% zapasu. Dla formatu większego niż 60 × 60 cm, z krótszym bokiem co najmniej 60 cm, oraz dla wymienionych przykładów wielkich formatów przyjmujemy szacunek producenta dla metody kombinowanej. Dla wymiarów spoza tabeli pokazujemy szacunek 25 kg na 7 m². Możesz podać własne zużycie w kg/m² dla wszystkich płytek.
+- **Folia w płynie Ceresit CL 51**. Według [karty technicznej Ceresit](https://datasheets.tdx.henkel.com/CERESIT-CL-51-pl_PL.pdf) przyjmujemy około 1,1 kg/m² łącznie dla dwóch warstw. Wariant stref mokrych liczymy z podłogi i odcinków ścian oddalonych do 35 cm od wanny lub prysznica. Przyjmujemy wysokość odpowiednio 1,2 lub 2 m. Uwzględniamy obrót, wnęki, nakładanie odcinków i otwory. To założenia do wyceny. Sprawdź rzeczywisty zakres uszczelnienia.
+- **Biały silikon sanitarny Soudal**. Szacujemy liczbę kartuszy 280 ml według obwodu z 10% zapasu. Założenie 12 m na kartusz zależy od przekroju spoiny.
+
+W **Zakupy → Narzędzia do pracy** dobierzesz m.in. miarę, pacę do kleju i wyciskacz. Przyciski **Dodaj** i **Mam już** zmieniają kosztorys od razu. Przy nakładających się pozycjach ręcznych i obmiarze tego samego opakowania przyjmujemy większą ilość. Przed zastąpieniem ręcznie dodanych opakowań aplikacja wymienia je i prosi o potwierdzenie. Edycję można cofnąć.
+
 ## Zakupy z pokoi
 
 Otwórz **Zakupy z pokoi** na liście wnętrz, w zakładce Zakupy w edytorze lub z koszyka całego remontu. Wybierz kilka pokoi. Z jednej grupy wariantów możesz zaznaczyć tylko jeden. Wspólna lista dotyczy konkretnych produktów i wykończeń z wybranych wnętrz. Porównanie zamienników dla prac remontowych jest osobnym widokiem. Nie sumuj obu wycen, jeśli zawierają te same zakupy.
 
+- Wybierz ten sam sklep w doborze opakowań kilku pomieszczeń. Dla tej samej receptury można wtedy dobrać inny rozmiar opakowania, gdy to obniża łączną cenę. Na przykład dwie podłogi po 5,72 m² wymagają razem ok. 12,58 kg CL 51. W Bricomarché opakowanie 15 kg kosztowało 299 zł, a dwa zestawy po 5 kg i 2 kg kosztowały 391,98 zł według kart z 2027-01-01. Zamiana nie dotyczy rozliczonych pozycji ani ręcznie zmienionych ilości lub cen.
 - Dla zgodnego produktu, ceny, jednostki i parametrów paczki najpierw sumujemy zapotrzebowanie z zapasem. Zaokrąglamy dopiero końcową liczbę opakowań. Różne ceny są widoczne osobno. Przy dzieleniu narzędzi między pokojami przyjmujemy największą wymaganą liczbę sztuk. Bez zaznaczenia tej opcji liczymy je osobno.
 - Uwzględniamy ilości kupione i posiadane w powiązanym remoncie oraz ręczne poprawki. Po zwiększeniu obmiaru z pięciu kupionych paczek do ośmiu kolejne przekazanie do remontu dodaje trzy brakujące. Nowy model mebla nie dziedziczy statusu poprzedniego produktu.
 - Odhaczenia i własne ceny na wspólnej liście są lokalne i dotyczą wybranych pozycji i ilości. Odhaczenie usuwa pozycję z kwoty pozostałej do wydania. Nie zmienia kosztorysu ani zakupów w powiązanym remoncie. Możesz skopiować lub udostępnić pozostałe produkty wraz z adresami kart. Kod pocztowy nie trafia do treści eksportu.
@@ -231,6 +242,19 @@ node scripts/designer-topics.mjs "$env:QA/indeks-nowy.sqlite"
 
 Użyj nowych nazw plików dla pakietu i wyniku. Polecenie merge tworzy oddzielną kopię źródła, sprawdza liczniki i spójność SQLite. Porównaj wyszukiwanie i stronicowanie przed przełączeniem. Aby wrócić do poprzedniego indeksu, ustaw w usłudze poprzednią ścieżkę i wznów wdrożenie tej samej wersji backendu.
 
+### Aktualizacja przyrostowa
+
+Do zbudowania małego pakietu zmian użyj `delta` na kopii indeksu sprzed aktualizacji. Wynik zawiera tylko nowe karty oraz brakujące adresy zdjęć. W wypadku różnic w nazwie adresu przyjmujemy zdjęcie dopiero po odczytaniu tej samej pary sklep i SKU z obu odnośników. Oryginalny adres, pozycja w indeksie i wcześniejsze zdjęcia pozostają bez zmian. Przy braku zmian polecenie nie tworzy pliku. Przed zastosowaniem pakietu sprawdź wersję bazy. Polecenie `merge` wymaga zgodności liczników sklepów i ostatniego identyfikatora oraz wolnego miejsca na osobną bazę.
+
+```powershell
+node scripts/designer-extend.mjs delta "$env:QA/karty.json.gz" "$env:QA/indeks.sqlite" "$env:QA/zmiany.gz"
+node scripts/designer-extend.mjs merge "$env:QA/zmiany.gz" "$env:QA/indeks.sqlite" "$env:QA/kandydat.sqlite"
+node scripts/designer-verify.mjs "$env:QA/kandydat.sqlite"
+node scripts/designer-extend.mjs delta "$env:QA/karty.json.gz" "$env:QA/kandydat.sqlite" "$env:QA/kontrola.gz"
+```
+
+Kandydat v4 z 2027-01-01 dodaje grunt Dragon 5 l z Castoramy (5903649007612) i 16 brakujących adresów zdjęć. Ponowne porównanie uwzględniło 7 554 karty i wykazało zero brakujących par oraz zero brakujących zdjęć dostępnych w aplikacji. Wersja lokalna ma 2 402 402 karty. Powyższa tabela indeksu online opisuje wersję v3. Nowe pozycje i zdjęcia są też dostępne z lokalnego katalogu aplikacji.
+
 ### Kategorie i oprawy oświetleniowe
 
 Po zmianie indeksu uruchom `node scripts/designer-topics.mjs index.sqlite`. Skrypt przelicza zapytania FTS dla każdego sklepu i zapisuje wersję źródeł w `data/designer-topics.json`. Liczniki dotyczą konkretnego wydania indeksu. Zestawy wyników poszczególnych zapytań mogą się pokrywać.
@@ -293,6 +317,7 @@ Ustawienie `QA_FURNITURE=1` dla testu przeglądarkowego włącza scenariusz kuch
 - Wspólny backend PrzetargAI używa tego samego modułu zapytań w `backend/src/services/remont-designer.cjs` i odczytu danych w `remont-product-facts.cjs`. Zapytanie `?store=merkurymarket&facts=151995` działa wyłącznie dla SKU pochodzącego z indeksu. Serwer ustala adres samodzielnie. Przy przebudowie całego modułu `remont-pricing.cjs` zachowaj jedną rejestrację trasy.
 - W `artifacts/mobile` uruchom `pnpm run typecheck` i `pnpm test`. Osobne testy API i skrypt `designer-verify.mjs` sprawdzają wyszukiwanie, stronicowanie i brak danych.
 - Scenariusz `QA_ONLINE=1` sprawdza typy, stronicowanie, filtrowanie, awarię jednej sieci i ponowienie zapytania, ilość i zapis zakupów. Korzysta z działającego indeksu.
+- Scenariusz `QA_INSTALL=1` sprawdza poprawność własnego zużycia kleju, wybór opakowań w dwóch sklepach, dodawanie i oznaczenie posiadanego narzędzia, zapis, ponowne otwarcie i obliczenia w wydruku.
 - Scenariusz `QA_MOUNT=1` sprawdza zamianę kolejności wymiarów, wykrycie okna i sufitu, wyrównanie nad umywalką, podgląd 3D, zmianę wysokości po wstawieniu, kosztorys po ponownym otwarciu, wydruk i cienki dywan.
 - Scenariusz `QA_LAMPS=1` sprawdza parametry plafonu, odległość od podłogi, wieczorny podgląd, stan przełącznika po odczycie pokoju i cenę na liście zakupów.
 - Scenariusz `QA_OPENINGS=1` w `scripts/designer-smoke.cjs` sprawdza wybór z czterech sieci, filtry, zbyt mały otwór, kolizję mebli, zmianę kierunku, zapis, wymianę drzwi i usunięcie okna, zakupy oraz wydruk.

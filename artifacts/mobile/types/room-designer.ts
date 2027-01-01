@@ -234,6 +234,7 @@ export interface RoomDesign {
   /** Wall tile height in meters. Missing means up to the ceiling. */
   readonly wallTileHeightM?: number;
   readonly wallTileZones?: Partial<Record<WallId, WallTileZone>>;
+  readonly supplyPlans?: Partial<Record<SupplyFamily, SupplyPlan>>;
   readonly waterproofingScope?: WaterproofingScope;
   readonly stylePreset: StylePresetId;
   readonly gridM: number;
@@ -282,6 +283,13 @@ export interface CameraPose {
   readonly target: readonly [number, number, number];
   readonly fov: number;
 }
+
+export type SupplyFamily = 'adhesive' | 'waterproofing' | 'silicone';
+export type SupplyPlan = {
+  readonly shop?: 'castorama' | 'merkurymarket' | 'leroymerlin' | 'bricomarche';
+  readonly owned?: boolean;
+  readonly kgPerM2?: number;
+};
 
 export interface MaterialSuggestion {
   readonly materialId: string;

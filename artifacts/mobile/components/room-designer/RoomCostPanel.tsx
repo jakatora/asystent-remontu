@@ -11,6 +11,8 @@ import {
   type CostCategory,
 } from '@/features/room-designer/room-cost';
 import type { RoomDesign } from '@/types/room-designer';
+import { InstallationPlanner, type PlannerTab } from './InstallationPlanner';
+import type { EditorAction } from '@/features/room-designer/reducer';
 import { Picture } from './ShopSearch';
 
 const ORDER: CostCategory[] = ['podloga', 'sciany', 'wykonczenie', 'wyposazenie', 'instalacje', 'robocizna'];
@@ -59,16 +61,19 @@ export function RoomCostSummary({
 
 export function RoomCostBreakdown({
   design,
+  dispatch,
   onToggleLabor,
   onEditPrice,
   onToggleOwned,
 }: {
   design: RoomDesign;
+  dispatch?: (action: EditorAction) => void;
   onToggleLabor: () => void;
   onEditPrice: (key: string, pricePLN: number) => void;
   onToggleOwned?: (itemId: string) => void;
 }) {
   const cost = estimateRoomCost(design);
+  const [planner, showPlanner] = useState<PlannerTab>();
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [openCategory, setOpenCategory] = useState<CostCategory | null>('wykonczenie');
   const [openLine, setOpenLine] = useState<string | null>(null);
@@ -91,6 +96,7 @@ export function RoomCostBreakdown({
         {cost.missingCount ? 'Suma częściowa' : 'Suma'} {formatPln(cost.totalPLN)} · ceny orientacyjne
         {cost.missingCount ? ' · Brak ceny dla ' + cost.missingCount + ' poz. Wybierz pozycję, aby wpisać cenę.' : ''}
       </Txt>
+      {dispatch && <InstallationPlanner design={design} lines={cost.lines} dispatch={dispatch} tab={planner} choose={showPlanner}/>}
       <View
         style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 4 }}
       >
@@ -149,13 +155,17 @@ export function RoomCostBreakdown({
                               : 2
                           )}{' '}
                           {unitFor(line.quantity,line.unit)} ·{' '}
-                          {line.missing ? 'Brak ceny' : formatPln(line.totalPLN)}
+                          {owned ? 'Mam już' : line.missing ? 'Brak ceny' : formatPln(line.totalPLN)}
                         </Txt>
                       </View>
                     </TouchableOpacity>
                     {expanded && (
                       <View style={{ gap: 4 }}>
                         <Txt style={{ fontSize: 13, color: Colors.textSecondary }}>{line.note}</Txt>
+                        {dispatch && line.supply?.family && <TouchableOpacity style={{paddingVertical:10}} accessibilityRole="button"
+                           onPress={()=>showPlanner(line.supply?.family)}>
+                           <Txt w="semibold" style={{fontSize:14,color:Colors.primary}}>Porównaj opakowania</Txt>
+                        </TouchableOpacity>}
                         {line.url?.startsWith('https://') && (
                           <TouchableOpacity onPress={() => void Linking.openURL(line.url!)}>
                             <Txt w="semibold" style={{ fontSize: 13, color: Colors.primary }}>
@@ -200,7 +210,7 @@ export function RoomCostBreakdown({
                             }}
                           />
                         )}
-                        {onToggleOwned && (line.category === 'wyposazenie' || line.category === 'instalacje') && (
+                        {onToggleOwned && ((line.supply && !line.supply.family) || design.goods?.some(g=>g.id===line.id && g.kind==='tool') || line.category === 'wyposazenie' || line.category === 'instalacje') && (
                           <TouchableOpacity onPress={() => onToggleOwned(line.id)}>
                             <Txt style={{ fontSize: 12, color: Colors.primary }}>
                               {owned ? 'Uwzględnij w koszcie' : 'Mam już'}

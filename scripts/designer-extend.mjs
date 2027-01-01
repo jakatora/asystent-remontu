@@ -1,6 +1,7 @@
 // Produce data on the development machine, then merge into a NEW copy of the
 // immutable FTS5 catalogue. The production process only needs this file and the data.
 // node scripts/designer-extend.mjs pack facts.json.gz
+// node scripts/designer-extend.mjs delta facts.json.gz old.sqlite delta.json.gz
 // node scripts/designer-extend.mjs merge facts.json.gz old.sqlite new.sqlite
 import { strict as assert } from 'node:assert';
 import { createRequire } from 'node:module';
@@ -21,6 +22,7 @@ if (command === 'pack') {
   const { OPENING_MODELS } = await import('../artifacts/mobile/data/designer-openings.ts');
   const { FIXTURES } = await import('../artifacts/mobile/data/designer-models.ts');
   const { PARTIAL_FIXTURES } = await import('../artifacts/mobile/data/designer-partial-models.ts');
+  const { INSTALLATION_CARDS } = await import('../artifacts/mobile/data/designer-supplies.ts');
   const { MATCHED_CARDS, WITHDRAWN } = await import('../artifacts/mobile/data/designer-compared.ts');
   const links = JSON.parse(
     readFileSync(new URL('../artifacts/mobile/data/designer-links.json', import.meta.url), 'utf8')
@@ -56,6 +58,7 @@ if (command === 'pack') {
     ...PARTIAL_FIXTURES,
     ...OPENING_MODELS,
     ...MATCHED_CARDS,
+    ...INSTALLATION_CARDS,
   ])
     add(item.sourceUrl, item);
   // The original, hand-checked finishes are part of the app catalogue too.
@@ -86,14 +89,70 @@ if (command === 'pack') {
   const bundle = { created: new Date().toISOString(), rows: [...all.values()] };
   writeFileSync(facts, gzipSync(JSON.stringify(bundle)), { flag: 'wx' });
   console.log(all.size, 'distinct cards');
+} else if (command === 'delta' && original && target) {
+  // Select only new cards and missing photos. A renamed slug is eligible for
+  // a photo only after parsing both links back to the same shop and SKU.
+  const { parseProductLink } = await import('../artifacts/mobile/features/room-designer/product-link.ts');
+  const db = new DatabaseSync(original, { readOnly: true });
+  try {
+    assert.equal(db.prepare('PRAGMA user_version').get().user_version, 1);
+    const { created, rows } = JSON.parse(gunzipSync(readFileSync(facts)));
+    assert.equal(new Date(created).toISOString(), created);
+    assert.ok(Array.isArray(rows) && rows.length);
+    const current = db.prepare('SELECT url,image FROM products WHERE store=? AND sku=?');
+    const changes = [];
+    const seen = new Set();
+    let added = 0,
+      photos = 0,
+      aliases = 0;
+    for (const card of rows) {
+      const { url, store, sku, image } = card;
+      const key = store + ':' + sku;
+      assert(!seen.has(key), 'Duplicate card ' + key);
+      seen.add(key);
+      const ref = parseProductLink(url);
+      assert(ref && ref.store === store && ref.sku === sku && ref.url === url, 'Invalid app link ' + key);
+      const prev = current.get(store, sku);
+      if (!prev) {
+        changes.push(card);
+        added++;
+      } else if (image && !prev.image) {
+        if (url !== prev.url) {
+          const existing = parseProductLink(prev.url);
+          assert(
+            existing && existing.store === store && existing.sku === sku,
+            'Ambiguous catalogue link ' + key
+          );
+          aliases++;
+        }
+        // Keep the index URL and the original FTS terms for an existing product.
+        changes.push({ ...card, url: prev.url, photoOnly: true });
+        photos++;
+      }
+    }
+    const base = db.prepare('SELECT store,products FROM sources ORDER BY store').all();
+    const lastId = db.prepare('SELECT MAX(id) id FROM products').get().id;
+    console.log(JSON.stringify({ scanned: rows.length, added, photos, aliases }));
+    if (changes.length)
+      writeFileSync(target, gzipSync(JSON.stringify({ created, rows: changes, base, lastId })), {
+        flag: 'wx',
+      });
+  } finally {
+    db.close();
+  }
 } else if (command === 'merge' && original && target) {
-  const { created, rows } = JSON.parse(gunzipSync(readFileSync(facts)));
+  const { created, rows, base, lastId } = JSON.parse(gunzipSync(readFileSync(facts)));
   assert.ok(Array.isArray(rows) && rows.length > 0);
   assert.equal(new Date(created).toISOString(), created);
   copyFileSync(original, target, constants.COPYFILE_EXCL);
   const db = new DatabaseSync(target);
   try {
     assert.equal(db.prepare('PRAGMA user_version').get().user_version, 1);
+    if (base) {
+      const counts = db.prepare('SELECT store,products FROM sources ORDER BY store').all();
+      assert.equal(JSON.stringify(counts), JSON.stringify(base), 'Different index manifest');
+      assert.equal(db.prepare('SELECT MAX(id) id FROM products').get().id, lastId, 'Different last cursor');
+    }
     const manifests = new Map(
       db
         .prepare('SELECT * FROM sources')
@@ -109,12 +168,19 @@ if (command === 'pack') {
     const update = db.prepare('UPDATE sources SET products=?, created=? WHERE store=?');
     db.exec('BEGIN IMMEDIATE');
     let photos = 0;
-    for (const { store, sku, name, url, image, words } of rows) {
+    for (const { store, sku, name, url, image, words, photoOnly } of rows) {
       assert.ok(manifests.has(store) && /^[a-z0-9-]+$/.test(sku));
       assert.ok(url.startsWith('https://www.' + store + '.pl/') && name.trim() && !/[\n\r<>]/.test(name));
       assert.ok(!image || (image.startsWith('https://') && host.test(new URL(image).hostname)));
       assert.ok(/^[a-z0-9 ]+$/.test(words));
+      if (photoOnly) {
+        assert.ok(base && image);
+        assert.equal(photo.run(image, store, sku, url).changes, 1, 'Missing or changed photo destination');
+        photos++;
+        continue;
+      }
       const row = insert.run(store, sku, name, url, image);
+      if (base) assert.equal(row.changes, 1, 'Card already present');
       if (row.changes) {
         index.run(row.lastInsertRowid, 'shop' + store + ' ' + words);
         manifests.get(store).added = (manifests.get(store).added ?? 0) + 1;
@@ -132,4 +198,4 @@ if (command === 'pack') {
   } finally {
     db.close();
   }
-} else throw Error('Use pack <bundle> or merge <bundle> <original> <new>');
+} else throw Error('Use pack <bundle>, delta <bundle> <original> <patch> or merge <bundle> <original> <new>');

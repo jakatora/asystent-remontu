@@ -5,7 +5,7 @@ import { openingProduct, openingTerms } from './opening-products';
 import { FIXTURES } from '@/data/designer-models';
 import { PARTIAL_FIXTURES } from '@/data/designer-partial-models';
 import { FINISH_CATALOG, type FinishProduct } from './finish-catalog';
-import { asShopGood, isWithdrawn, linkedCards } from './local-shop';
+import { asShopGood, isWithdrawn, linkedCards, installationCards } from './local-shop';
 import { parseProductLink } from './product-link';
 import { shopQuery, tileCandidates, toGood, type Hit } from './products';
 import { ceramicCandidate, matchesTerms, productTerms, isTileTitle } from './search';
@@ -38,7 +38,8 @@ function entries() {
     const card = linkedCards[url];
     const category = card?.category ?? (card?.ean && byBarcode.get(card.ean)) ?? '';
     const opening = openingProduct('store:' + hit.store + ':' + hit.sku);
-    const [group, section] = opening
+    const accessory = installationCards.get(url);
+    const [group, section] = accessory ? [accessory.group,accessory.section] as const : opening
       ? ['joinery' as const, opening.kind === 'door' ? 'Drzwi' : 'Okna']
       : sectionFor(category, finish, model);
     const good = asShopGood({ ...hit, url }, group === 'tools');

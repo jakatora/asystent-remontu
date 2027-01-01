@@ -235,6 +235,7 @@ function Product({ line, mark, save }: { line: OrderLine; mark: () => void; save
           </Txt>
         </View>
       </View>
+      {line.pool && <Txt style={s.small}>Opakowania dobrane łącznie dla {line.parts.length} pomieszczeń</Txt>}
       {reduced && (
         <View style={{ backgroundColor: C.successBg, padding: 9, borderRadius: 9 }}>
           <Txt w="semibold" style={[s.small, { color: green }]}>
@@ -683,7 +684,7 @@ export default function Orders() {
           <Txt style={s.small}>Brakujących kwot nie wliczono do sumy.</Txt>
         </View>
       )}
-      <Txt style={s.small}>Bez robocizny. Łączymy te same opakowania w jednej cenie, z zapasem na każdy pokój.</Txt>
+      <Txt style={s.small}>Bez robocizny. Sumujemy ilości z zapasem dla każdego pokoju. Przy automatycznym doborze w tym samym sklepie możemy zmienić rozmiary opakowań.</Txt>
       {!!result.covered && <Txt style={s.small}>Pominięto posiadane i kupione pozycje · {result.covered}</Txt>}
       {!!result.changed && <Txt style={s.small}>Korekty z zakupów remontu · {result.changed}</Txt>}
       {!!result.remaining && (

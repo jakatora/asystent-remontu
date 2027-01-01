@@ -57,7 +57,10 @@ describe('Pooled orders from the interior designer', () => {
       quantity: 3,
       saving: 11800,
     });
-    expect(cart.saving).toBe(15696 + 3998 + 6999 + 11800);
+    expect(cart.lines.find((l) => l.name.startsWith('Klej Atlas'))).toMatchObject({
+      quantity: 3, separate: 4, saving: 6398,
+    });
+    expect(cart.saving).toBe(15696 + 3998 + 6999 + 11800 + 6398);
     expect(cart.orders.find((g) => g.store === 'merkurymarket')?.delivery.grosze).toBe(4500);
     expect(cart.shipping).toBe(4500);
     expect(cart.final).toBeUndefined();

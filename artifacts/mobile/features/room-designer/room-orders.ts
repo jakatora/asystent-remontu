@@ -3,6 +3,8 @@ import type { RoomDesign } from '@/types/room-designer';
 import { estimateRoomCost, formatPln, unitFor, type CostLine } from './room-cost';
 import { parseProductLink } from './product-link';
 import { stores, type Store } from './store-finishes';
+import { bestPacks, packOffers, supplyOffers, supplyOffer } from './supply-range';
+import { packName } from './supplies';
 import { purchaseKey } from './cost-export';
 import { estimateDelivery, type DeliveryEstimate } from './designer-delivery';
 
@@ -15,9 +17,10 @@ export function pickRooms(rooms: readonly RoomDesign[], ids: readonly string[]) 
   return Array.from(unique.values());
 }
 export function changeRooms(rooms: readonly RoomDesign[], selected: readonly string[], next: string) {
-  return pickRooms(rooms, selected.includes(next) ? selected.filter((id) => id !== next) : [...selected, next]).map(
-    (d) => d.id
-  );
+  return pickRooms(
+    rooms,
+    selected.includes(next) ? selected.filter((id) => id !== next) : [...selected, next]
+  ).map((d) => d.id);
 }
 
 interface Part {
@@ -29,6 +32,7 @@ interface Part {
   projectEdit: boolean;
 }
 export interface OrderLine {
+  pool?: string;
   key: string;
   name: string;
   url?: string;
@@ -64,6 +68,8 @@ export interface OrderSettings {
   prices?: Readonly<Record<string, number>>;
 }
 interface Candidate {
+  pool?: string;
+  poolSavings?: number;
   base: string;
   source: CostLine;
   part: Part;
@@ -93,8 +99,69 @@ function linkedLines(design: RoomDesign, line: CostLine, rows: readonly Shopping
   );
 }
 
+// Pool by formulation and explicitly chosen store. A paid pack, a custom
+// price or a manual quantity keeps that room out of size substitutions.
+function combinePacks(entries: Candidate[], blocked: Set<string>) {
+  const buckets = new Map<string, Candidate[]>();
+  for (const e of entries) {
+    const s = e.source.supply;
+    if (
+      !s?.family ||
+      !s.shop ||
+      !s.demand ||
+      s.shop !== e.store ||
+      blocked.has(e.part.roomId + ':' + s.family)
+    )
+      continue;
+    const k = s.shop + ':' + s.family;
+    const group = buckets.get(k) ?? [];
+    group.push(e);
+    buckets.set(k, group);
+  }
+  const replaced = new Set<Candidate>();
+  const combined: Candidate[] = [];
+  for (const [pool, group] of buckets) {
+    const reps = [...new Map(group.map((e) => [e.part.roomId, e])).values()];
+    if (reps.length < 2) continue;
+    const { shop, family } = reps[0].source.supply!;
+    const demand = reps.reduce((t, e) => t + e.source.supply!.demand!, 0);
+    const previous = group.reduce((t, e) => t + e.part.quantity * e.price!, 0);
+    const pack = bestPacks(
+      packOffers.filter((o) => o.store === shop && o.family === family),
+      demand
+    );
+    if (pack.cost >= previous) continue;
+    group.forEach((e) => replaced.add(e));
+    for (const { offer, quantity } of pack.choices) {
+      for (const { part, source } of reps) {
+        const share = (quantity * source.supply!.demand!) / demand;
+        combined.push({
+          base: JSON.stringify(['pool', pool, offer.sku]),
+          store: shop,
+          sku: offer.sku,
+          tool: false,
+          pool,
+          poolSavings: previous - pack.cost,
+          price: cents(offer.value),
+          source: {
+            ...source,
+            id: offer.id,
+            name: packName(offer.family, offer.size),
+            unit: offer.unit,
+            url: offer.sourceUrl,
+            image: offer.image,
+          },
+          part: { ...part, lineId: offer.id, quantity: share, raw: share },
+        });
+      }
+    }
+  }
+  return [...entries.filter((e) => !replaced.has(e)), ...combined];
+}
+
 function prepare(rooms: readonly RoomDesign[], projectRows: readonly ShoppingItem[]) {
   const entries: Candidate[] = [];
+  const blocked = new Set<string>();
   let covered = 0;
   let changed = 0;
   for (const room of rooms) {
@@ -112,6 +179,18 @@ function prepare(rooms: readonly RoomDesign[], projectRows: readonly ShoppingIte
       );
       const edit = !!linked && (linked.customPrice != null || linked.customQuantity != null);
       const projectQuantity = edit ? linked?.customQuantity : undefined;
+      const family = line.supply?.family;
+      if (
+        family &&
+        line.supply?.shop &&
+        (edit ||
+          consumed ||
+          line.missing ||
+          room.goods?.some((g) => supplyOffer(g.url)?.family === family) ||
+          supplyOffers(room, family).some((o) => o.store === line.supply!.shop && o.manual))
+      ) {
+        blocked.add(room.id + ':' + family);
+      }
       if (consumed >= line.quantity) {
         covered++;
         continue;
@@ -148,7 +227,7 @@ function prepare(rooms: readonly RoomDesign[], projectRows: readonly ShoppingIte
       });
     }
   }
-  return { entries, covered, changed };
+  return { entries: combinePacks(entries, blocked), covered, changed };
 }
 
 export function buildOrders(
@@ -185,6 +264,7 @@ export function buildOrders(
     completed = 0,
     remaining = 0;
   const lines: OrderLine[] = [];
+  const pooledSavings = new Map<string, number>();
   for (const entries of groups.values()) {
     const { source, base, store, sku, tool, price, fixedTotal } = entries[0];
     const parts = entries.map((e) => e.part);
@@ -213,9 +293,14 @@ export function buildOrders(
     const effective = entered ? manual : price;
     const amount = fixedTotal ?? (effective == null ? undefined : Math.round(effective * quantity));
     const saved =
-      effective != null ? Math.max(0, Math.round(effective * separate) - Math.round(effective * quantity)) : 0;
+      effective != null
+        ? Math.max(0, Math.round(effective * separate) - Math.round(effective * quantity))
+        : 0;
+    const { pool, poolSavings } = entries[0];
+    if (pool) pooledSavings.set(pool, poolSavings!);
     const line: OrderLine = {
       key,
+      pool,
       store,
       sku,
       name: source.name.replace(/ · podłoga i ściany$/, ''),
@@ -259,8 +344,12 @@ export function buildOrders(
     }
     storesMap.set(store, order);
   }
+  for (const [pool, delta] of pooledSavings) {
+    if (!lines.some((line) => line.pool === pool && line.done)) saving += delta;
+  }
   const orders = Array.from(storesMap.values()).sort(
-    (a, b) => Number(!a.store) - Number(!b.store) || b.subtotal - a.subtotal || a.label.localeCompare(b.label, 'pl')
+    (a, b) =>
+      Number(!a.store) - Number(!b.store) || b.subtotal - a.subtotal || a.label.localeCompare(b.label, 'pl')
   );
   for (const order of orders) {
     if (!order.pending) continue;

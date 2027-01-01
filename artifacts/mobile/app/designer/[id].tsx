@@ -1339,6 +1339,7 @@ export default function DesignerEditorScreen() {
                 <SummaryRow label={t('designer.summary.openings')} value={`${formatPlNumber(areas.openingM2)} m²`} />
                 <SummaryRow label={t('designer.summary.installations')} value={installationSummary} />
                 <RoomCostBreakdown
+                  dispatch={dispatch}
                   design={design}
                   onToggleLabor={() => dispatch({ type: 'setIncludeLabor', enabled: !design.includeLabor })}
                   onEditPrice={(key, pricePLN) => dispatch({ type: 'setPriceOverride', key, pricePLN })}

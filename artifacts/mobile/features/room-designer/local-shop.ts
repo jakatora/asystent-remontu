@@ -1,6 +1,7 @@
 import type { RoomDesign, RoomGood } from '@/types/room-designer';
 import { openingTerms, openingProduct } from './opening-products';
 import { OPENING_MODELS } from '@/data/designer-openings';
+import { INSTALLATION_CARDS } from '@/data/designer-supplies';
 import { SHOP_PRICES } from '@/data/designer-shop-prices';
 import { MATCHED_CARDS, WITHDRAWN } from '@/data/designer-compared';
 import { FIXTURES } from '@/data/designer-models';
@@ -84,6 +85,11 @@ for (const p of OPENING_MODELS) {
   const prior=cards[p.sourceUrl];
   cards[p.sourceUrl]={...prior,name:p.name,image:p.image??prior?.image,ean:p.ean??prior?.ean};
   if(p.value!=null)observations.set(p.sourceUrl,{value:p.value,unit:'szt.',fetchedAt:p.fetchedAt});
+}
+export const installationCards = new Map(INSTALLATION_CARDS.map(p => [p.sourceUrl, p]));
+for (const p of INSTALLATION_CARDS) {
+  cards[p.sourceUrl] = {name:p.name, image:p.image};
+  observations.set(p.sourceUrl, {value:p.value, unit:p.unit, fetchedAt:p.fetchedAt});
 }
 const pairs = new Map<string, string[]>();
 for (const [url, card] of Object.entries(cards)) {

@@ -34,13 +34,17 @@ describe('round 11 supplies and export', () => {
     const floorAdhesive = estimateSupplies(floorOnly).find((line) => line.id === 'supply-adhesive');
     const fullAdhesive = estimateSupplies(full).find((line) => line.id === 'supply-adhesive');
     expect(floorAdhesive!.quantity).toBe(2);
-    expect(fullAdhesive!.quantity).toBe(5);
+    expect(fullAdhesive!.demand).toBeCloseTo((6.72 * 5.1 + 23.515 * 25 / 7) * 1.1, 6);
+    expect(fullAdhesive!.quantity).toBe(6);
     expect(estimateSupplies(floorOnly).find((line) => line.id === 'supply-grout')!.quantity).toBe(2);
     expect(estimateSupplies(full).find((line) => line.id === 'supply-grout')!.quantity).toBe(7);
 
     const unpricedWalls = { ...createArrangement('functional-bath'), wallMaterialId: undefined };
-    expect(supplyAreas(unpricedWalls).tiledWallM2).toBe(0);
-    expect(estimateSupplies(unpricedWalls).find((line) => line.id === 'supply-adhesive')!.quantity).toBe(2);
+    // A tiled wall still needs adhesive even without a priced SKU.
+    expect(supplyAreas(unpricedWalls).tiledWallM2).toBe(24.21);
+    const glue = estimateSupplies(unpricedWalls).find((line) => line.id === 'supply-adhesive')!;
+    expect(glue.quantity).toBe(5);
+    expect(glue.note).toContain('Poza tabelą');
   });
 
   it('keeps bathroom wet-zone waterproofing near 10 to 14 m²', () => {
