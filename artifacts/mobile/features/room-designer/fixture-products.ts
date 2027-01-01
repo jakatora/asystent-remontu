@@ -18,6 +18,9 @@ export type FixtureCard = {
   widthCm: number;
   depthCm: number;
   heightCm: number;
+  minHeight?: true;
+  maxHeightCm?: number;
+  table?: FixtureModel['table'];
   value?: number;
   currency: 'PLN';
   fetchedAt: string;
@@ -42,7 +45,17 @@ export function restoreModel(raw: unknown): FixtureModel | undefined {
   if (typeof name !== 'string' || name.trim().length === 0 || typeof url !== 'string') return;
   const ref = parseProductLink(url);
   if (!ref) return;
+  const table = (raw as Partial<FixtureModel>).table;
+  const validTable =
+    table &&
+    table.closedCm < table.openCm &&
+    [table.closedCm, table.openCm, table.depthCm, table.heightCm].every(
+      (n) => typeof n === 'number' && Number.isFinite(n) && n >= 5 && n <= 600
+    );
   return {
+    table: validTable
+      ? { closedCm: table.closedCm, openCm: table.openCm, depthCm: table.depthCm, heightCm: table.heightCm }
+      : undefined,
     name: name.trim().slice(0, 240),
     url: ref.url,
     image:
@@ -52,7 +65,8 @@ export function restoreModel(raw: unknown): FixtureModel | undefined {
       )
         ? image
         : undefined,
-    price: typeof price === 'number' && Number.isFinite(price) && price >= 0 && price < 1e8 ? price : undefined,
+    price:
+      typeof price === 'number' && Number.isFinite(price) && price >= 0 && price < 1e8 ? price : undefined,
     fetchedAt: typeof fetchedAt === 'string' && /^\d{4}-\d\d-\d\d$/.test(fetchedAt) ? fetchedAt : undefined,
   };
 }

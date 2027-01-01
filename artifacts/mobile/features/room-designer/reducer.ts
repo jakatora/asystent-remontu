@@ -600,10 +600,12 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
     }
 
     case 'undo':
-      return { ...state, history: undoHistory(state.history), selectedItemId: null, selectedOpeningId: null };
-
-    case 'redo':
-      return { ...state, history: redoHistory(state.history), selectedItemId: null, selectedOpeningId: null };
+    case 'redo': {
+      const history = action.type === 'undo' ? undoHistory(state.history) : redoHistory(state.history);
+      // Restoring older contents is itself a new revision for crash recovery.
+      if (history === state.history) return state;
+      return { ...state, history: { ...history, present: touch(history.present, {}) }, selectedItemId: null, selectedOpeningId: null };
+    }
 
     case 'setViewMode':
       return { ...state, viewMode: action.viewMode };

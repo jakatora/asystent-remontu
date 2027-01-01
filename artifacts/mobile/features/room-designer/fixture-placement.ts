@@ -181,6 +181,14 @@ export function canReplace(old: PlacedItem, candidate: PlacedItem) {
   );
 }
 
+// Keep the centre and rotation fixed. Running the placement solver again here
+// could silently move the table to a different part of the room.
+export function fitsAtPosition(design:RoomDesign,item:PlacedItem,replaceId?:string) {
+  if (!footprintInsideRoom(design,item) || item.heightM + itemBaseYM(item,design.heightM)>design.heightM+epsilon) return false;
+  const room = replaceId ? {...design,items:design.items.filter(i=>i.id!==replaceId)} : design;
+  return !blocksAtHeight(room,item).some(b=>aabbOverlap(b,itemAabb(item),epsilon));
+}
+
 /** A free-standing model can use the normal layout solver. Never scale a purchased
  * item down just to hide a dimensional conflict. */
 export function placePurchasedModel(

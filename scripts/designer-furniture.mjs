@@ -1,9 +1,9 @@
 // Read a small cross-section of home furnishings for each room. Only public, listed product pages.
 import { DatabaseSync } from 'node:sqlite';
-import { mkdirSync, existsSync, writeFileSync } from 'node:fs';
+import { mkdirSync, existsSync, writeFileSync, readdirSync, readFileSync } from 'node:fs';
 import { setTimeout as pause } from 'node:timers/promises';
 import { join } from 'node:path';
-const [index, dir, limit] = process.argv.slice(2);
+const [index, dir, limit, area, previous] = process.argv.slice(2);
 if (!index || !dir) throw Error('Provide the read-only catalogue and observations directory');
 const db = new DatabaseSync(index, { readOnly: true });
 mkdirSync(dir, { recursive: true });
@@ -29,21 +29,49 @@ const kinds = {
   'lampa podłogowa': 'floor-lamp',
   lustro: 'mirror',
 };
-const products = db.prepare("SELECT sku,name,url,image FROM products WHERE store='merkurymarket' ORDER BY id").all();
+if (area === '--living') {
+  for (const key of ['wanna', 'kabina prysznicowa', 'kompakt wc', 'umywalka', 'lustro', 'zlewozmywak'])
+    delete kinds[key];
+  Object.assign(kinds, {
+    'fotel biurowy': 'office-chair',
+    'stolik nocny': 'nightstand',
+    ława: 'coffee-table',
+    kanapa: 'sofa',
+  });
+}
+const products = db
+  .prepare("SELECT sku,name,url,image FROM products WHERE store='merkurymarket' ORDER BY id")
+  .all();
 const byType = Object.entries(kinds).map(([keyword, kind]) =>
   products
     .filter(
       (p) =>
         p.image &&
         p.name.toLowerCase().startsWith(keyword + ' ') &&
-        !/ogrodow|turystycz|dziecięc|zabawk|stelaż do|\bsiedzisko|fotelik|zapasow|wieszak|fotel biurowy|regał na wino/i.test(
+        !/ogrodow|turystycz|dziecięc|zabawk|stelaż do|\bsiedzisko|fotelik|zapasow|wieszak|regał na wino|\bkomplet|zestaw|ze stołem|z krzesłami|ława do|ława ogrodowa|łóżko piętrowe/i.test(
           p.name
         ) &&
+        !(kind === 'armchair' && /biurowy|gamingow/i.test(p.name)) &&
         !(kind === 'chair' && /biurowe/.test(p.name.toLowerCase()))
     )
     .map((p) => ({ ...p, kind }))
 );
 db.close();
+if (area === '--adjustable') {
+  const indexBySku = new Map(products.map((p) => [p.sku, p]));
+  const selected = [];
+  for (const name of readdirSync(previous).filter((n) => /^\d+\.json$/.test(n))) {
+    const row = JSON.parse(readFileSync(join(previous, name), 'utf8'));
+    const product = indexBySku.get(row.sku);
+    if (!product || product.url !== row.url) continue;
+    if (
+      (['office-chair', 'armchair'].includes(row.kind) && row.details['Wysokość całkowita minimalna']) ||
+      (['coffee-table', 'dining-table'].includes(row.kind) && /rozkład/i.test(product.name))
+    )
+      selected.push({ ...product, kind: row.kind });
+  }
+  byType.splice(0, byType.length, selected);
+}
 const keys = new Set([
   'Długość (cm)',
   'Szerokość (cm)',
@@ -51,8 +79,17 @@ const keys = new Set([
   'Wysokość (cm)',
   'Kolor',
   'Wysokość całkowita (cm)',
+  'Głębokość całkowita (cm)',
+  'Szerokość całkowita (cm)',
+  'Wysokość krzesła (cm)',
+  'Szerokość krzesła (cm)',
+  'Głębokość krzesła (cm)',
+  'Wymiary',
   'Średnica (cm)',
   'Wysokość całkowita minimalna',
+  'Wysokość całkowita maksymalna',
+  'Długość po rozłożeniu (cm)',
+  'Rozkładany blat',
   'Całkowita wysokość krzesła (cm)',
   'Długość przed rozłożeniem (cm)',
 ]);
@@ -72,6 +109,16 @@ for (let i = 0; i < Number(limit ?? 4); i++)
       if ([403, 401, 429].includes(r.status)) throw Error('Blocked ' + r.status);
       if (!r.ok) throw Error('HTTP ' + r.status);
       const s = await r.text();
+      const currentName = s
+        .match(/<h1\b[^>]*>([\s\S]{1,600}?)<\/h1>/i)?.[1]
+        ?.replace(/<[^>]*>/g, '')
+        .replace(/&nbsp;/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (!currentName || currentName.toLowerCase() !== card.name.replace(/\s+/g, ' ').trim().toLowerCase()) {
+        console.log('Skipped inconsistent title', sku);
+        continue;
+      }
       if (s.match(/<link rel="canonical" href="([^"]+)"/i)?.[1]?.replace(/%2C/gi, ',') !== url)
         throw Error('Product mismatch');
       const details = {};

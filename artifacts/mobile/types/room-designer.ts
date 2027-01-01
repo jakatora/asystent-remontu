@@ -140,6 +140,8 @@ export interface FixtureModel {
   readonly image?: string;
   readonly price?: number;
   readonly fetchedAt?: string;
+  /** Matched closed and extended lengths of the same top, in cm. */
+  readonly table?: { closedCm:number; openCm:number; depthCm:number; heightCm:number };
 }
 
 export interface RoomGood {

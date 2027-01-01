@@ -11,6 +11,7 @@ import React, {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { roomDesignsRepo } from '@/db/repositories/room-designs.repo';
 import { createJsonDesignStore } from '@/features/room-designer/persistence';
+import { clearCheckpoint, recover } from '@/features/room-designer/recovery';
 import { createRoomDesign, duplicateAsVariant, duplicateDesign, type CreateDesignInput } from '@/features/room-designer/factory';
 import { createArrangement, type ArrangementId } from '@/features/room-designer/templates';
 import type { RoomDesign } from '@/types/room-designer';
@@ -40,20 +41,23 @@ const RoomDesignerContext = createContext<RoomDesignerContextValue | null>(null)
 
 async function listDesigns(): Promise<RoomDesign[]> {
   try {
-    return await roomDesignsRepo.findAll();
+    return (await roomDesignsRepo.findAll()).map(d=>recover(d));
   } catch (error) {
     console.warn('[RoomDesigner] sqlite list failed, using fallback', error);
-    return fallbackStore.list();
+    return (await fallbackStore.list()).map(d=>recover(d));
   }
 }
 
 async function persistDesign(design: RoomDesign): Promise<void> {
+  let written = false;
   try {
     await roomDesignsRepo.save(design);
+    written = true;
   } catch (error) {
     console.warn('[RoomDesigner] sqlite save failed, using fallback', error);
   }
   await fallbackStore.save(design);
+  if (written) clearCheckpoint(design);
 }
 
 export function RoomDesignerProvider({ children }: PropsWithChildren) {
@@ -113,6 +117,7 @@ export function RoomDesignerProvider({ children }: PropsWithChildren) {
       console.warn('[RoomDesigner] sqlite remove failed', error);
     }
     await fallbackStore.remove(id);
+    clearCheckpoint(id);
     setDesigns((prev) => prev.filter((entry) => entry.id !== id));
   }, []);
 
@@ -141,24 +146,25 @@ export function RoomDesignerProvider({ children }: PropsWithChildren) {
 
   const getDesign = useCallback(async (id: string) => {
     const cached = designsRef.current.find((entry) => entry.id === id);
-    if (cached) return cached;
+    if (cached) return recover(cached);
     try {
       const fromDb = await roomDesignsRepo.findById(id);
-      if (fromDb) return fromDb;
+      if (fromDb) return recover(fromDb);
     } catch {
       // fallback below
     }
-    return fallbackStore.get(id);
+    const saved=await fallbackStore.get(id);
+    return saved && recover(saved);
   }, []);
 
   const findByProject = useCallback(async (projectId: string) => {
     try {
       const fromDb = await roomDesignsRepo.findByProject(projectId);
-      if (fromDb.length > 0) return fromDb;
+      if (fromDb.length > 0) return fromDb.map(d=>recover(d));
     } catch {
       // fallback below
     }
-    return fallbackStore.findByProject(projectId);
+    return (await fallbackStore.findByProject(projectId)).map(d=>recover(d));
   }, []);
 
   const value = useMemo<RoomDesignerContextValue>(

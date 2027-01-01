@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Linking, Modal, Platform, ScrollView, TextInput, View } from 'react-native';
 import { Txt } from '@/components/ui/Txt';
 import { Colors } from '@/constants/colors';
@@ -6,30 +6,32 @@ import {
   alreadyOnList,
   furnitureMatches,
   identifiedFixture,
+  restoreModel,
   type FixtureCard,
 } from '@/features/room-designer/fixture-products';
 import { looksLikeLink, parseProductLink } from '@/features/room-designer/product-link';
 import { linkedHit, asShopGood, observedPrice } from '@/features/room-designer/local-shop';
-import { parseDecimal } from '@/features/room-designer/products';
+import { parseDecimal, searchShops } from '@/features/room-designer/products';
 import { formatPlDate, formatPln } from '@/features/room-designer/room-cost';
 import { stores, storeLabel, type Store } from '@/features/room-designer/store-finishes';
 import type { EditorAction } from '@/features/room-designer/reducer';
 import type { FixtureModel, PlacedItem, RoomDesign, RoomGood } from '@/types/room-designer';
 import {
   canLookup,
+  confirmedTop,
+  fillModelFields,
+  fulfilment,
+  observedModelFields,
   fetchProductFacts,
   modelFields,
   type ProductFacts,
 } from '@/features/room-designer/product-facts';
-import {
-  canReplace,
-  placePurchasedModel,
-  wantsWall,
-  type FurnitureWall,
-} from '@/features/room-designer/fixture-placement';
+import { canReplace, wantsWall, type FurnitureWall } from '@/features/room-designer/fixture-placement';
 import { completeCard, sizeHint, type Candidate } from '@/features/room-designer/store-furniture';
 import { WALL_IDS, WALL_LABELS_PL } from '@/features/room-designer/walls';
 import { Action, Picture, ShopSearch, endpoint } from './ShopSearch';
+import { ModelFitPreview } from './ModelFitPreview';
+import { checkFit } from '@/features/room-designer/model-fit';
 
 interface Props {
   item: PlacedItem;
@@ -58,6 +60,7 @@ function modelFor(card: FixtureCard): FixtureModel {
     price: card.value,
     fetchedAt: card.fetchedAt,
     image: card.image,
+    table: card.table,
   };
 }
 
@@ -65,6 +68,8 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
   const [query, setQuery] = useState('');
   const [store, setStore] = useState<Store>();
   const [selection, select] = useState<FixtureModel | undefined>(draft?.model);
+  const cardInfo = selection && identifiedFixture(item.kind, selection.url);
+  const heightChoice = cardInfo?.minHeight ? cardInfo : undefined;
   const [wall, setWall] = useState<FurnitureWall | undefined>(draft && wantsWall(item) ? 'auto' : undefined);
   const [replaceId, setReplaceId] = useState<string>();
   const options = draft ? design.items.filter((old) => canReplace(old, item)) : [];
@@ -80,9 +85,89 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
     return [card?.widthCm, card?.depthCm, card?.heightCm, price].map((n) => (n == null ? '' : pl(n)));
   });
   const [error, setError] = useState('');
+  const table =
+    item.kind === 'dining-table' || item.kind === 'coffee-table'
+      ? (selection?.table ?? cardInfo?.table)
+      : undefined;
+  const fit = React.useMemo(
+    () => checkFit(design, item, fields, wall, replaceId, table),
+    [design, item, fields, wall, replaceId, table]
+  );
   const [checked, setChecked] = useState<ProductFacts>();
+  const [applied, setApplied] = useState<ProductFacts>();
+  const [notice, setNotice] = useState('');
+  const edited = useRef(new Set<number>());
   const [busy, setBusy] = useState(false);
   const [fromStore, setFromStore] = useState(!!draft?.card && completeCard(draft.card));
+  // A pasted product URL can have no photo even when the indexed listing does.
+  useEffect(() => {
+    if (!endpoint || !selection?.url || selection.image) return;
+    const ref = parseProductLink(selection.url);
+    if (!ref) return;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    searchShops(endpoint, ref.sku, controller.signal, ref.store)
+      .then((page) => {
+        const hit = page.items.find(
+          (p) =>
+            p.store === ref.store && p.sku === ref.sku && parseProductLink(p.url)?.sku === ref.sku && p.image
+        );
+        if (!hit || controller.signal.aborted) return;
+        const image = restoreModel({ ...hit, url: ref.url })?.image;
+        if (image)
+          select((current) =>
+            current?.url === selection.url && !current.image ? { ...current, image } : current
+          );
+      })
+      .catch(() => undefined)
+      .finally(() => clearTimeout(timeout));
+    return () => {
+      clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [selection?.url, selection?.image]);
+  // Only fill a new draft. In particular, never replace typed fields (even
+  // deliberately cleared ones) if a slow response arrives after the user edits.
+  useEffect(() => {
+    if (!draft || !canLookup(draft.model.url) || (draft.card && !draft.facts)) return;
+    let active = true;
+    setBusy(true);
+    async function read() {
+      try {
+        const facts = draft!.facts ?? (await fetchProductFacts(endpoint, draft!.model.url));
+        if (!active) return;
+        const complete = modelFields(item.kind, facts);
+        const observed = observedModelFields(item.kind, facts);
+        if (!facts.piecePLN && !observed?.some((n) => n != null)) throw Error('unit');
+        setApplied(facts);
+        setFields((previous) => fillModelFields(item.kind, facts, previous, edited.current));
+        setFromStore(!!complete && ![0, 1, 2].some((i) => edited.current.has(i)));
+        setNotice('');
+        setSelectionFacts(facts);
+      } catch {
+        if (active)
+          setNotice('Nie udało się pobrać danych. Możesz ponowić próbę lub wpisać wymiary z karty produktu.');
+      } finally {
+        if (active) setBusy(false);
+      }
+    }
+    void read();
+    return () => {
+      active = false;
+    };
+  }, [draft, item.kind]);
+  function setSelectionFacts(facts: ProductFacts) {
+    select(
+      (current) =>
+        current && {
+          ...current,
+          name: facts.name,
+          price: facts.piecePLN ?? current.price,
+          fetchedAt: facts.piecePLN ? facts.checkedAt.slice(0, 10) : current.fetchedAt,
+          table: confirmedTop(item.kind, facts) ?? current.table,
+        }
+    );
+  }
   const hint = selection && !fromStore && !draft?.card && !item.model ? sizeHint(selection.name) : undefined;
   const before = parseDecimal(fields[3] ?? '', 0, 99999999);
   const diff =
@@ -94,7 +179,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
   const parsed = linkMode ? parseProductLink(query) : undefined;
   const link = parsed && (linkedHit(parsed) ?? parsed);
   const transferring = selection && selection.url !== item.model?.url && alreadyOnList(design, selection.url);
-  function choose(model: FixtureModel) {
+  function choose(model: FixtureModel, facts?: ProductFacts) {
     const found = identifiedFixture(item.kind, model.url);
     const saved = item.model?.url === model.url;
     const source = saved ? item.model! : found ? modelFor(found) : model;
@@ -109,22 +194,28 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
         ? [found.widthCm, found.depthCm, found.heightCm]
         : [item.widthM * 100, item.depthM * 100, item.heightM * 100];
     setFields([...dims.map(pl), price == null ? '' : pl(price)]);
-    setChecked(undefined);
+    setChecked(facts);
+    setApplied(undefined);
+    edited.current.clear();
+    setNotice('');
     setFromStore(!!found && !saved);
     select(source);
     setError('');
   }
-  function chooseGood(good: RoomGood) {
+  function chooseGood(good: RoomGood, facts?: ProductFacts) {
     if (!good.url) return;
     const offer = observedPrice(good.url);
     const unitPrice = offer?.unit === 'szt.' ? offer : undefined;
-    choose({
-      name: good.name,
-      url: good.url,
-      image: good.image,
-      price: unitPrice?.value,
-      fetchedAt: unitPrice?.fetchedAt,
-    });
+    choose(
+      {
+        name: good.name,
+        url: good.url,
+        image: good.image,
+        price: unitPrice?.value,
+        fetchedAt: unitPrice?.fetchedAt,
+      },
+      facts
+    );
   }
   async function checkStore() {
     if (!selection || busy) return;
@@ -132,7 +223,9 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
     setError('');
     try {
       const result = await fetchProductFacts(endpoint, selection.url);
-      if (result.piecePLN == null) throw Error('unit');
+      if (result.piecePLN == null && !observedModelFields(item.kind, result)?.some((n) => n != null))
+        throw Error('unit');
+      setNotice('');
       setChecked(result);
     } catch (e) {
       setError(
@@ -146,14 +239,11 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
   }
   function applyFacts(facts: ProductFacts) {
     const dims = modelFields(item.kind, facts);
-    setFields([...(dims ? dims.map(pl) : fields.slice(0, 3)), pl(facts.piecePLN!)]);
+    setFields((previous) => fillModelFields(item.kind, facts, previous));
     setFromStore(!!dims);
-    select({
-      ...selection!,
-      name: facts.name,
-      price: facts.piecePLN,
-      fetchedAt: facts.checkedAt.slice(0, 10),
-    });
+    setApplied(facts);
+    setSelectionFacts(facts);
+    setError('');
     setChecked(undefined);
   }
   function confirm() {
@@ -164,13 +254,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
     if (height > design.heightM * 100 + 1e-6) return setError('Model jest wyższy od pomieszczenia.');
     if (fields[3].trim() && (price == null || !/^\d+(?:[,.]\d{1,2})?$/.test(fields[3].trim())))
       return setError('Sprawdź cenę za sztukę.');
-    const placed = placePurchasedModel(
-      design,
-      { ...item, widthM: width / 100, depthM: depth / 100, heightM: height / 100 },
-      wall,
-      replaceId
-    );
-    if (!placed)
+    if (fit.state !== 'placed')
       return setError(
         !replaceId && options.length
           ? 'Brak wolnego miejsca. Wybierz element do zastąpienia lub zmień układ.'
@@ -228,7 +312,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
             {selection ? (
               <>
                 <View style={row}>
-                  <Picture uri={selection.image} />
+                  <Picture uri={selection.image} title={selection.name} id="selected-model" />
                   <View style={{ flex: 1, gap: 4 }}>
                     <Txt w="semibold" style={{ color: Colors.text, fontSize: 15 }}>
                       {selection.name}
@@ -240,14 +324,20 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                   </View>
                 </View>
                 <Txt style={small}>
-                  {fromStore
-                    ? 'Wymiary z karty sklepu. Na planie zobaczysz uproszczony model.'
-                    : draft?.card
-                      ? 'Uzupełnij brakujące wymiary. Na planie zobaczysz uproszczony model.'
-                      : draft
-                        ? 'Sprawdź na karcie produktu wymiary i dopasuj rodzaj elementu.'
-                        : 'Poniżej są wymiary z planu. Sprawdź je na karcie produktu i wprowadź właściwe wartości.'}
+                  {notice ||
+                    (fit.state === 'input'
+                      ? 'Sprawdź kartę produktu i uzupełnij trzy wymiary w centymetrach.'
+                      : fromStore
+                        ? 'Wymiary z karty sklepu. Na planie zobaczysz uproszczony model.'
+                        : draft
+                          ? 'Sprawdź wpisane wymiary i typ mebla przed ustawieniem na planie.'
+                          : 'Poniżej są wymiary z planu. Porównaj je z kartą produktu.')}
                 </Txt>
+                {!!fulfilment(checked ?? applied) && (
+                  <Txt testID="model-lead" w="semibold" style={small}>
+                    {fulfilment(checked ?? applied)}
+                  </Txt>
+                )}
                 <View style={{ ...row, flexWrap: 'wrap' }}>
                   {changeKind && <Action label="Zmień typ" press={changeKind} />}
                   {canLookup(selection.url) && !checked && (
@@ -259,10 +349,11 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                   )}
                   <Action label="Karta produktu ↗" press={() => void Linking.openURL(selection.url)} />
                 </View>
-                {checked && checked.piecePLN != null && (
+                {checked && (
                   <View style={{ gap: 6, padding: 10, backgroundColor: Colors.primaryBg, borderRadius: 10 }}>
                     <Txt w="semibold" style={{ color: Colors.text }}>
-                      Merkury Market · {formatPln(checked.piecePLN)}
+                      Merkury Market ·{' '}
+                      {checked.piecePLN ? formatPln(checked.piecePLN) : 'Brak ceny za sztukę'}
                     </Txt>
                     {diff != null && (
                       <Txt w="semibold" style={{ fontSize: 14, color: Colors.text }}>
@@ -274,19 +365,27 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                       </Txt>
                     )}
                     <Txt style={small}>
-                      {modelFields(item.kind, checked)?.map(pl).join(' × ')}
-                      {modelFields(item.kind, checked) ? ' cm · ' : ''}
+                      {observedModelFields(item.kind, checked)
+                        ?.map((n) => (n == null ? '–' : pl(n)))
+                        .join(' × ')}
+                      {observedModelFields(item.kind, checked) ? ' cm · ' : ''}
                       {formatPlDate(checked.checkedAt.slice(0, 10))}
                     </Txt>
                     <Action
                       id="accept-model"
-                      label={modelFields(item.kind, checked) ? 'Użyj wymiarów i ceny' : 'Użyj ceny'}
+                      label={
+                        !checked.piecePLN
+                          ? 'Użyj wymiarów'
+                          : observedModelFields(item.kind, checked)?.some((v) => v != null)
+                            ? 'Użyj wymiarów i ceny'
+                            : 'Użyj ceny'
+                      }
                       press={() => applyFacts(checked)}
                     />
                   </View>
                 )}
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-                  {hint && (
+                  {hint && !busy && (
                     <View style={{ gap: 6, flexBasis: '100%' }}>
                       <Txt style={small}>
                         W nazwie podano {hint.map(pl).join(' × ')} cm. Sprawdź kolejność i wybierz, co
@@ -306,6 +405,59 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                       </View>
                     </View>
                   )}
+                  {heightChoice && (
+                    <View style={{ ...row, flexBasis: '100%', flexWrap: 'wrap' }}>
+                      <Txt style={{ ...small, flexBasis: '100%' }}>
+                        Wysokość całego fotela ·{' '}
+                        {heightChoice.maxHeightCm
+                          ? pl(heightChoice.heightCm) + '–' + pl(heightChoice.maxHeightCm)
+                          : 'minimum ' + pl(heightChoice.heightCm)}{' '}
+                        cm
+                      </Txt>
+                      {[heightChoice.heightCm, heightChoice.maxHeightCm].map(
+                        (h, i) =>
+                          h != null && (
+                            <Action
+                              key={i}
+                              id={'chair-height-' + i}
+                              active={parseDecimal(fields[2], 5, 600) === h}
+                              label={(i ? 'Najwyżej' : 'Najniżej') + ' · ' + pl(h) + ' cm'}
+                              press={() => {
+                                edited.current.add(2);
+                                setFields((prev) => prev.map((value, k) => (k === 2 ? pl(h) : value)));
+                                setError('');
+                              }}
+                            />
+                          )
+                      )}
+                    </View>
+                  )}
+                  {table && (
+                    <View style={{ ...row, flexBasis: '100%', flexWrap: 'wrap' }}>
+                      {(
+                        [
+                          ['closed', table.closedCm],
+                          ['open', table.openCm],
+                        ] as const
+                      ).map(([state, size]) => (
+                        <Action
+                          key={state}
+                          id={'table-' + state}
+                          label={(state === 'closed' ? 'Złożony · ' : 'Rozłożony · ') + pl(size) + ' cm'}
+                          active={
+                            parseDecimal(fields[0], 5, 600) === size &&
+                            parseDecimal(fields[1], 5, 600) === table.depthCm &&
+                            parseDecimal(fields[2], 5, 600) === table.heightCm
+                          }
+                          press={() => {
+                            setFields([pl(size), pl(table.depthCm), pl(table.heightCm), fields[3]]);
+                            setError('');
+                            setFromStore(true);
+                          }}
+                        />
+                      ))}
+                    </View>
+                  )}
                   {['Szer. (cm)', 'Gł. (cm)', 'Wys. (cm)', 'Cena za sztukę (zł)'].map((label, i) => (
                     <View key={label} style={{ flexGrow: 1, flexBasis: i === 3 ? '100%' : 74, gap: 4 }}>
                       <Txt style={small}>{label}</Txt>
@@ -319,8 +471,10 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                         placeholderTextColor={Colors.textMuted}
                         keyboardType="decimal-pad"
                         onChangeText={(v) => {
+                          edited.current.add(i);
+                          if (i < 3) setFromStore(false);
                           setError('');
-                          setFields(fields.map((n, j) => (i === j ? v : n)));
+                          setFields((previous) => previous.map((n, j) => (i === j ? v : n)));
                         }}
                       />
                     </View>
@@ -417,6 +571,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                     )}
                   </View>
                 )}
+                {(!error || fit.state === 'placed') && <ModelFitPreview design={design} fit={fit} />}
                 {transferring && (
                   <Txt style={small}>Jedna sztuka z listy zakupów zostanie przypisana do tego elementu.</Txt>
                 )}
@@ -519,6 +674,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                             </Txt>
                             <Txt style={small}>
                               {[f.widthCm, f.depthCm, f.heightCm].map(pl).join(' × ')} cm
+                              {f.minHeight ? ' · wys. min.' : ''}
                             </Txt>
                             <Txt w="semibold" style={{ color: Colors.text }}>
                               {f.value == null ? 'Brak ceny' : formatPln(f.value)}

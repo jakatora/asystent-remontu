@@ -1,4 +1,4 @@
-import type { FurnitureKind } from '@/types/room-designer';
+import type { FixtureModel, FurnitureKind } from '@/types/room-designer';
 import { parseProductLink } from './product-link';
 
 export interface ProductFacts {
@@ -10,11 +10,14 @@ export interface ProductFacts {
   store: 'merkurymarket';
   piecePLN?: number;
   packagePLN?: number;
+  onOrder?: boolean;
+  leadTime?: string;
   dimensions?: {
     widthCm: number | null;
     lengthCm: number | null;
     depthCm: number | null;
     heightCm: number | null;
+    extendedLengthCm?: number;
   };
   tile?: {
     packM2: number;
@@ -49,11 +52,31 @@ export function usableFacts(data: ProductFacts, url: string) {
   const source = parseProductLink(data.sourceUrl);
   if (source?.sku !== ref.sku || source.store !== ref.store) return false;
   if (data.dimensions) {
-    const { widthCm, lengthCm, depthCm, heightCm } = data.dimensions;
+    const { widthCm, lengthCm, depthCm, heightCm, extendedLengthCm } = data.dimensions;
+    if (
+      extendedLengthCm != null &&
+      (!positive(extendedLengthCm) ||
+        !positive(widthCm) ||
+        !positive(heightCm) ||
+        lengthCm == null ||
+        extendedLengthCm <= lengthCm ||
+        extendedLengthCm > 600 ||
+        data.tile)
+    )
+      return false;
     const values = [widthCm, lengthCm, depthCm, heightCm].filter((n) => n != null);
     if (!values.length || !values.every(positive)) return false;
   }
   if (data.piecePLN != null && (!positive(data.piecePLN) || data.packagePLN != null)) return false;
+  if (data.onOrder != null && typeof data.onOrder !== 'boolean') return false;
+  if (
+    data.leadTime != null &&
+    (typeof data.leadTime !== 'string' ||
+      !/^(?:do )?\d{1,3}(?:\s*[-–]\s*\d{1,3})? (?:dni roboczych|dni|dzień roboczy|godzin|h)$/i.test(
+        data.leadTime
+      ))
+  )
+    return false;
   if (data.packagePLN != null && !positive(data.packagePLN)) return false;
   if (
     data.tile &&
@@ -94,11 +117,45 @@ export async function fetchProductFacts(endpoint: string, url: string): Promise<
   }
 }
 
-export function modelFields(kind: FurnitureKind, data: ProductFacts) {
-  if (!data.dimensions || !data.piecePLN) return;
+export function fulfilment(data?: ProductFacts) {
+  return [data?.onOrder ? 'Na zamówienie' : '', data?.leadTime ? 'Czas realizacji ' + data.leadTime : '']
+    .filter(Boolean)
+    .join(' · ');
+}
+
+export function observedModelFields(kind: FurnitureKind, data: ProductFacts) {
+  if (!data.dimensions || data.tile || data.packagePLN) return;
   const { widthCm: w, depthCm: d, lengthCm: l, heightCm: h } = data.dimensions;
   const along = ['bathtub', 'dining-table', 'coffee-table', 'shower', 'sink'].includes(kind);
-  const fields = [(along && l) || w, along && l ? w : kind === 'bed' && l ? l : d, h];
+  const shortSideOnly = (kind === 'coffee-table' || kind === 'dining-table') && !l && !d;
+  const fields = shortSideOnly
+    ? [null, w, h]
+    : [(along && l) || w, along && l ? w : (kind === 'bed' || (kind === 'floor-lamp' && !d)) && l ? l : d, h];
   if (kind === 'washbasin' && d && h && h > d) return;
-  if (fields.every((n) => n != null && positive(n) && n >= 5 && n <= 600)) return fields as number[];
+  return fields.map((n) => (n != null && positive(n) && n >= 5 && n <= 600 ? n : undefined));
+}
+export function modelFields(kind: FurnitureKind, data: ProductFacts) {
+  const fields = observedModelFields(kind, data);
+  if (fields?.every((n) => n != null)) return fields as number[];
+}
+export function confirmedTop(kind: FurnitureKind, data: ProductFacts): FixtureModel['table'] {
+  if (kind !== 'dining-table' && kind !== 'coffee-table') return;
+  const dims = modelFields(kind, data);
+  const openCm = data.dimensions?.extendedLengthCm;
+  if (!dims || !openCm || openCm <= dims[0] || openCm > 600) return;
+  return { closedCm: dims[0], openCm, depthCm: dims[1], heightCm: dims[2] };
+}
+
+export function fillModelFields(
+  kind: FurnitureKind,
+  data: ProductFacts,
+  previous: string[],
+  edited?: ReadonlySet<number>
+) {
+  const dims = observedModelFields(kind, data) ?? [];
+  return previous.map((current, i) => {
+    if (edited && (edited.has(i) || current.trim().length)) return current;
+    const observed = i === 3 ? data.piecePLN : dims[i];
+    return observed == null ? current : String(observed).replace('.', ',');
+  });
 }

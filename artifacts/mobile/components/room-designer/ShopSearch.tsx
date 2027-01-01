@@ -41,7 +41,7 @@ import {
   parseCatalogRefreshIdentity,
   type CatalogRefreshOffer,
 } from '../../../../lib/pricing-service/src/catalog-refresh';
-import { canLookup, fetchProductFacts, type ProductFacts } from '@/features/room-designer/product-facts';
+import { canLookup, fetchProductFacts, fulfilment, type ProductFacts } from '@/features/room-designer/product-facts';
 import { formatPln, formatPlDate } from '@/features/room-designer/room-cost';
 
 export const endpoint =
@@ -409,7 +409,7 @@ interface Props {
   design: RoomDesign;
   onGood: (good: RoomGood) => void;
   onTile?: (tile: RoomTile) => void;
-  chooseModel?: (good: RoomGood) => void;
+  chooseModel?: (good: RoomGood, facts?:ProductFacts) => void;
   target: 'floor' | 'wall';
 }
 function toolIdentity(good: RoomGood) {
@@ -553,6 +553,7 @@ export function GoodsCard({
         </View>
       )}
       {refresh && <Txt style={small}>{refresh}</Txt>}
+      {!!fulfilment(details) && <Txt style={small}>{fulfilment(details)}</Txt>}
       {offer && (
         <Txt style={small}>
           {offer.store} · {formatPln(offer.priceGrosze / 100)}
@@ -564,8 +565,8 @@ export function GoodsCard({
         </Txt>
       )}
       <View style={row}>
-        {!chooseModel && !busy && canLookup(good.url) && (
-          <Action label="Sprawdź dane" press={() => void loadCard()} />
+        {!busy && canLookup(good.url) && (
+          <Action id={'facts-'+good.id} label="Sprawdź dane" press={() => void loadCard()} />
         )}
         {identity && !busy && <Action label="Sprawdź cenę" press={() => void check()} />}
         {fromShop &&
@@ -592,7 +593,7 @@ export function GoodsCard({
             id={'pick-online-' + good.id}
             active
             label="Wybierz model"
-            press={() => chooseModel(good)}
+            press={() => chooseModel(shown,details)}
           />
         )}
         {!chooseModel && !inUse && (

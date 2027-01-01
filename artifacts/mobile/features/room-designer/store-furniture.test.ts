@@ -75,8 +75,12 @@ describe('Store gallery and kitchen layout', () => {
     expect(placed.ownedItemIds).toEqual([]);
     expect(placed.goods).toEqual([]);
     const undone = reduceEditor(changed, { type: 'undo' });
-    expect(currentDesign(undone)).toEqual(design);
-    expect(currentDesign(reduceEditor(undone, { type: 'redo' }))).toEqual(placed);
+    const restored = currentDesign(undone);
+    const repeated = currentDesign(reduceEditor(undone, { type: 'redo' }));
+    expect(Date.parse(restored.updatedAt)).toBeGreaterThanOrEqual(Date.parse(placed.updatedAt));
+    expect(restored).toEqual({ ...design, updatedAt: restored.updatedAt });
+    expect(Date.parse(repeated.updatedAt)).toBeGreaterThanOrEqual(Date.parse(restored.updatedAt));
+    expect(repeated).toEqual({ ...placed, updatedAt: repeated.updatedAt });
   });
   it('distinguishes open modules, drawer counts and doors in the three-dimensional preview', () => {
     for (const [sku, expected] of [

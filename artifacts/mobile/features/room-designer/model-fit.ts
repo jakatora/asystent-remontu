@@ -1,0 +1,38 @@
+import type { FixtureModel, PlacedItem, RoomDesign } from '@/types/room-designer';
+import { fitsAtPosition, placePurchasedModel, type FurnitureWall } from './fixture-placement';
+import { findClearanceIssues } from './geometry';
+import { parseDecimal } from './products';
+
+export function checkFit(
+  design: RoomDesign,
+  item: PlacedItem,
+  fields: readonly string[],
+  wall?: FurnitureWall,
+  replaceId?: string,
+  table?: FixtureModel['table']
+) {
+  const [width, depth, height] = fields.slice(0, 3).map((v) => parseDecimal(v, 5, 2000));
+  if (!width || !depth || !height) return { state: 'input' } as const;
+  if (height > design.heightM * 100 + 1e-6) return { state: 'tall' } as const;
+  const placed = placePurchasedModel(
+    design,
+    { ...item, widthM: width / 100, depthM: depth / 100, heightM: height / 100 },
+    wall,
+    replaceId
+  );
+  if (!placed) return { state: 'blocked' } as const;
+  const others = design.items.filter((i) => i.id !== placed.id && i.id !== replaceId);
+  const target = { ...design, items: [...others, placed] };
+  const problems = findClearanceIssues(target);
+  const old = new Set(
+    findClearanceIssues({ ...design, items: others }).map((i) => i.itemId + '-' + i.reason)
+  );
+  const warnings = problems.filter((p) => !old.has(p.itemId + '-' + p.reason));
+  const alternative =
+    table && width === table.closedCm && depth === table.depthCm && height === table.heightCm
+      ? { ...placed, widthM: table.openCm / 100 }
+      : undefined;
+  const unfolds = alternative ? fitsAtPosition(design, alternative, replaceId) : undefined;
+  return { state: 'placed', placed, others, alternative, unfolds, warnings } as const;
+}
+export type ModelFit = ReturnType<typeof checkFit>;

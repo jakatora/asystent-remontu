@@ -38,7 +38,10 @@ function add(f) {
     throw Error('Invalid source');
   if (![f.widthCm, f.depthCm, f.heightCm].every((x) => Number.isFinite(x) && x >= 5 && x <= 600)) return;
   if (f.kind === 'washbasin' && f.heightCm > f.depthCm) return;
-  if (f.heightCm > 500 || (f.value != null && (!Number.isFinite(f.value) || f.value <= 0 || f.value > 100000)))
+  if (
+    f.heightCm > 500 ||
+    (f.value != null && (!Number.isFinite(f.value) || f.value <= 0 || f.value > 100000))
+  )
     return;
   if (f.value == null) delete f.value;
   if (
@@ -46,7 +49,10 @@ function add(f) {
     !f.image.startsWith('https://www.merkurymarket.pl/gfx/merkurymarket/_thumbs/') &&
     !(f.store === 'leroymerlin' && f.image.startsWith('https://media.adeo.com/media/')) &&
     !(f.store === 'bricomarche' && f.image.startsWith('https://api.bricomarche.pl/api/images/')) &&
-    !(f.image.startsWith('https://media2.castorama.pl/is/image/CastoramaPL/') && f.image.includes('~' + f.sku + '_'))
+    !(
+      f.image.startsWith('https://media2.castorama.pl/is/image/CastoramaPL/') &&
+      f.image.includes('~' + f.sku + '_')
+    )
   )
     delete f.image;
   if (existing.get(f.sourceUrl)?.fetchedAt > f.fetchedAt) return;
@@ -102,14 +108,35 @@ for (const file of readdirSync(dir).filter((f) => /^\d+\.json$/.test(f))) {
     depth = n(d['Głębokość całkowita (cm)'] || d['Głębokość (cm)']),
     length = n(d['Długość (cm)'] || d['Długość przed rozłożeniem (cm)']) ?? mm(d['Długość (mm)']),
     height = n(
-      d['Wysokość całkowita (cm)'] ||
+      d['Całkowita wysokość krzesła (cm)'] ||
+        d['Wysokość całkowita (cm)'] ||
         d['Wysokość (cm)'] ||
-        d['Wysokość całkowita minimalna'] ||
-        d['Całkowita wysokość krzesła (cm)']
+        d['Wysokość całkowita minimalna']
     );
   const horizontal = ['bathtub', 'bed', 'dining-table', 'coffee-table', 'shower', 'sink'].includes(kind);
-  const widthCm = horizontal && length && kind !== 'bed' ? length : w;
-  const depthCm = horizontal && length ? (kind === 'bed' ? length : w) : depth;
+  const shortSideOnly = ['coffee-table', 'dining-table'].includes(kind) && !length && !depth;
+  const widthCm = shortSideOnly ? null : horizontal && length && kind !== 'bed' ? length : w;
+  const depthCm = shortSideOnly
+    ? w
+    : horizontal && length
+      ? kind === 'bed'
+        ? length
+        : w
+      : (depth ?? (kind === 'floor-lamp' ? length : null));
+  const minHeight = n(d['Wysokość całkowita minimalna']);
+  const maxHeight = n(d['Wysokość całkowita maksymalna']);
+  const adjustable = ['office-chair', 'armchair'].includes(kind) && minHeight && height === minHeight;
+  const openCm = n(d['Długość po rozłożeniu (cm)']);
+  const folding =
+    ['dining-table', 'coffee-table'].includes(kind) &&
+    widthCm &&
+    depthCm &&
+    height &&
+    widthCm === n(d['Długość przed rozłożeniem (cm)']) &&
+    d['Rozkładany blat']?.toLowerCase() !== 'nie' &&
+    openCm &&
+    openCm > widthCm &&
+    openCm <= 600;
   const fact = {
     sourceUrl: url,
     fetchedAt: observed.slice(0, 10),
@@ -127,10 +154,33 @@ for (const file of readdirSync(dir).filter((f) => /^\d+\.json$/.test(f))) {
     widthCm,
     depthCm,
     heightCm: height,
+    minHeight: adjustable && maxHeight !== minHeight ? true : undefined,
+    maxHeightCm: adjustable && maxHeight && maxHeight > minHeight && maxHeight <= 250 ? maxHeight : undefined,
+    table: folding ? { closedCm: widthCm, openCm, depthCm, heightCm: height } : undefined,
     currency: 'PLN',
     value: value ?? undefined,
   };
-  if (!initialKind && (!widthCm || !depthCm || !height)) {
+  if (!widthCm || !depthCm || !height) {
+    if (
+      initialKind &&
+      ![
+        'sofa',
+        'armchair',
+        'coffee-table',
+        'tv-stand',
+        'shelf',
+        'bed',
+        'nightstand',
+        'wardrobe',
+        'dresser',
+        'dining-table',
+        'chair',
+        'desk',
+        'office-chair',
+        'floor-lamp',
+      ].includes(kind)
+    )
+      continue;
     const ref = parseProductLink(url);
     const sizes = [widthCm, depthCm, height].filter((v) => v != null);
     if (
@@ -140,7 +190,12 @@ for (const file of readdirSync(dir).filter((f) => /^\d+\.json$/.test(f))) {
       !image?.startsWith('https://www.merkurymarket.pl/gfx/merkurymarket/_thumbs/')
     )
       continue;
-    if (!sizes.length || !sizes.every((v) => Number.isFinite(v) && v >= 5 && v <= 600) || !value || value > 100000)
+    if (
+      !sizes.length ||
+      !sizes.every((v) => Number.isFinite(v) && v >= 5 && v <= 600) ||
+      !value ||
+      value > 100000
+    )
       continue;
     if ((partial.get(url)?.fetchedAt ?? '') <= fact.fetchedAt) partial.set(url, fact);
   } else add(fact);

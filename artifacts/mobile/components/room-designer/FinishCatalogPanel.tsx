@@ -283,7 +283,7 @@ export function FinishCatalogPanel({
                       price: checked.piecePLN,
                       fetchedAt: checked.checkedAt.slice(0, 10),
                     };
-                  onModel(candidate);
+                  onModel({...candidate,facts:checked});
                 }}
               />
             );
@@ -320,7 +320,7 @@ export function FinishCatalogPanel({
             }
             const model = candidateForGood(good);
             if (model?.kind)
-              return <Action id={'place-' + good.id} label="Podaj wymiary" press={() => onModel(model)} />;
+              return <Action id={'place-' + good.id} label={canLookup(good.url)?'Sprawdź na planie':'Podaj wymiary'} press={() => onModel({...model,facts:checked})} />;
             return null;
           }
           if (good.packM2 != null && !samePack(good, p))

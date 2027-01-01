@@ -1,6 +1,8 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { checkpoint } from '@/features/room-designer/recovery';
 import {
   Alert,
+  AppState,
   Platform,
   ScrollView,
   Share,
@@ -160,17 +162,22 @@ export default function DesignerEditorScreen() {
     setSavedAt(new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }));
   }, [design, saveDesign]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!design) return;
     const flush = () => {
+      if(Platform.OS==='web') checkpoint(design);
       void saveDesign(design).catch(() => setSavedAt('Błąd zapisu'));
     };
     const timer = setTimeout(() => {
       persist().catch(() => setSavedAt('Błąd zapisu'));
     }, 400);
+    const background=Platform.OS!=='web'?AppState.addEventListener('change',state=>{
+      if(state==='background') flush();
+    }):undefined;
     if (Platform.OS === 'web') window.addEventListener('pagehide', flush);
     return () => {
       clearTimeout(timer);
+      background?.remove();
       if (Platform.OS === 'web') window.removeEventListener('pagehide', flush);
     };
   }, [design, persist, saveDesign]);

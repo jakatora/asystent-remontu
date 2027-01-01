@@ -3,13 +3,19 @@ import { PARTIAL_FIXTURES } from '@/data/designer-partial-models';
 import type { FixtureCard, PartialFixtureCard } from './fixture-products';
 import { getCatalogItem } from './catalog';
 import { matchesTerms, productTerms, searchTerms } from './search';
-import { shopQuery } from './products';
+import { parseDecimal, shopQuery } from './products';
 import { parseProductLink } from './product-link';
 import { observedPrice } from './local-shop';
+import type { ProductFacts } from './product-facts';
 import type { Store } from './store-finishes';
 import type { DesignerRoomType, FixtureModel, FurnitureKind, RoomGood } from '@/types/room-designer';
 
-export type Candidate = { model: FixtureModel; kind?: FurnitureKind; card?: PartialFixtureCard };
+export type Candidate = {
+  model: FixtureModel;
+  kind?: FurnitureKind;
+  card?: PartialFixtureCard;
+  facts?: ProductFacts;
+};
 export function fixtureLabel(card: PartialFixtureCard) {
   if (card.cabinet === 'upper') return 'Szafka górna';
   if (card.cabinet === 'lower') return 'Szafka dolna';
@@ -23,7 +29,14 @@ export function candidateForCard(card: PartialFixtureCard): Candidate {
   return {
     card,
     kind: card.kind,
-    model: { url: card.sourceUrl, name: card.name, image: card.image, price: card.value, fetchedAt: card.fetchedAt },
+    model: {
+      url: card.sourceUrl,
+      name: card.name,
+      image: card.image,
+      price: card.value,
+      fetchedAt: card.fetchedAt,
+      table: card.table,
+    },
   };
 }
 
@@ -41,8 +54,22 @@ const index = cards.map((card) => {
       : card.cabinet === 'lower'
         ? 'stojąca stojące dolne dolny'
         : '';
-  return { card, tokens: productTerms([card.name, label, variants, card.colour, card.series, card.sku].join(' ')) };
+  return {
+    card,
+    tokens: productTerms([card.name, label, variants, card.colour, card.series, card.sku].join(' ')),
+  };
 });
+export function sizeLimits(fields: readonly string[]) {
+  const max = fields.map((v) => (v.trim() ? parseDecimal(v, 5, 2000) : null));
+  return {
+    enabled: fields.some((v) => !!v.trim()),
+    valid: fields.every((v, i) => !v.trim() || max[i] != null),
+    allows: (card: PartialFixtureCard) =>
+      [card.widthCm, card.depthCm, card.heightCm].every(
+        (n, i) => !fields[i]?.trim() || (max[i] != null && n != null && n <= max[i]!)
+      ),
+  };
+}
 export function browseFixtures(
   room: DesignerRoomType,
   query: string,
@@ -74,7 +101,7 @@ export function browseFixtures(
 
 const hints: [RegExp, FurnitureKind][] = [
   [/\bszafka\b.*\b(rtv|telewizyjna)\b/, 'tv-stand'],
-  [/\bszafka\b.*\bnocn/, 'nightstand'],
+  [/\b(szafka|stolik)\b.*\bnocn/, 'nightstand'],
   [/\b(szafka|szafek)\b.*\b(wiszac|gorn)/, 'wall-cabinet'],
   [/\b(szafka|zabudowa)\b.*\b(kuchenn|dolna)/, 'kitchen-counter'],
   [/\bkabina\b.*\b(prysznic|natrysk)/, 'shower'],
@@ -94,7 +121,7 @@ const hints: [RegExp, FurnitureKind][] = [
   [/\b(regal|biblioteczka)\b/, 'shelf'],
   [/\blozko\b/, 'bed'],
   [/\bbiurko\b/, 'desk'],
-  [/\bstolik\b/, 'coffee-table'],
+  [/\b(stolik|lawa)\b/, 'coffee-table'],
   [/\bstol\b/, 'dining-table'],
   [/\blodowka\b/, 'fridge'],
   [/\bpralka\b/, 'washer'],
@@ -118,7 +145,8 @@ export function candidateForGood(good: RoomGood): Candidate | undefined {
       url: good.url,
       image: good.image,
       price: good.unit === 'szt.' ? good.price : undefined,
-      fetchedAt: observation?.unit === 'szt.' && good.price === observation.value ? observation.fetchedAt : undefined,
+      fetchedAt:
+        observation?.unit === 'szt.' && good.price === observation.value ? observation.fetchedAt : undefined,
     },
     kind: suggestKind(good.name),
   };
@@ -142,7 +170,9 @@ export function sizeHint(title: string): number[] | undefined {
   const unit = m[4].toLowerCase();
   const dimensions = m
     .slice(1, 4)
-    .map((n) => Math.round(Number(n.replace(',', '.')) * (unit === 'mm' ? 10 : unit === 'm' ? 10000 : 100)) / 100);
+    .map(
+      (n) => Math.round(Number(n.replace(',', '.')) * (unit === 'mm' ? 10 : unit === 'm' ? 10000 : 100)) / 100
+    );
   if (dimensions.every((n) => n >= 5 && n <= 600)) return dimensions;
 }
 export function swatch(colour?: string) {

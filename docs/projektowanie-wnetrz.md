@@ -24,9 +24,9 @@ Zestawienie działów z 2027-01-01, po odjęciu powtórzeń w obrębie sklepu or
 | --- | ---: | ---: | ---: | ---: |
 | Castorama | 272 | 251 | 272 | 762 |
 | Leroy Merlin | 187 | 182 | 176 | 3 323 |
-| Merkury Market | 1 618 | 1 604 | 1 617 | 159 |
+| Merkury Market | 1 815 | 1 799 | 1 814 | 159 |
 | Bricomarché | 1 119 | 332 | 1 042 | 1 |
-| Łącznie | 3 196 | 2 369 | 3 107 | 4 245 |
+| Łącznie | 3 393 | 2 564 | 3 304 | 4 245 |
 
 W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. 3 482 z nich mają adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
@@ -54,6 +54,16 @@ Scenariusz `QA_ZONES=1` sprawdza pole przecinające okno, błędne wymiary, wyb�
 4. Na planie liczba w kółku wskazuje nakładające się rzuty, np. szafkę górną nad dolną. Wybierz jedną i użyj **Wybierz** z nazwą drugiej na przesuwanym pasku. Kolor frontu i korpusu możesz zmieniać osobno. Wizualizacja rozpoznaje wybrane oznaczenia otwartych półek, drzwi i szuflad w nazwie. Układ i kolory są poglądowe. Zmiana koloru podglądu nie zmienia produktu w zakupach.
 5. **Zmień model → Edytuj model** pozwala poprawić wymiary lub cenę. Dla obsługiwanych produktów Merkury Market po sprawdzeniu karty widać różnicę względem wpisanej ceny. Zatwierdzenie nowych danych wymaga wyboru proponowanej wartości i zastosowania na planie.
 6. Gdy zabraknie miejsca przed meblem, jego obrys wyjdzie poza pokój lub elementy się nałożą, naciśnij **Pokaż na planie**. Widok 2D wskaże mebel do poprawy. Jeśli problem dotyczy kilku elementów, użyj **Następny**. Komunikat zniknie po usunięciu przyczyny.
+
+### Jak sprawdzić, czy mebel się zmieści
+
+Przy regulowanym fotelu aplikacja pokazuje wysokość całego mebla. Jeśli karta podaje oba końce zakresu, można wybrać **Najniżej** albo **Najwyżej**. Filtr uwzględnia najniższe ustawienie. Rozmiary dotyczą zewnętrznego obrysu.
+
+- Wybierz **Maks. wymiary** i wpisz w centymetrach tylko te limity, które Cię interesują. Przykładowo szerokość wnęki można podać z przecinkiem. W wynikach pozostają lokalne karty z potwierdzonymi danymi dla wybranych osi. **Usuń limit** przywraca również oferty bez wymiarów.
+- Wklej link produktu lub wybierz go z listy. Gdy wklejony adres nie ma miniatury, aplikacja sprawdza sklep i numer produktu w indeksie. Wybierz zdjęcie, aby je powiększyć. Przy nowym modelu spoza lokalnego zestawu wybrane karty Merkury Market automatycznie uzupełniają dostępne pola. Jeśli zaczniesz pisać przed odpowiedzią sklepu, wpisane lub celowo wyczyszczone pola pozostaną bez zmian. **Sprawdź dane** pozwala ponowić odczyt. Czas realizacji podawany przez sklep nie obejmuje gwarancji dostawy pod wskazany adres.
+- Pomarańczowy prostokąt na rzucie pokazuje położenie po zatwierdzeniu. Przed zakupem sprawdź drzwi, dostęp do szuflad i przejścia. Rzut pokazuje uproszczone bryły. Po wybraniu innej ściany, zamianie elementu albo zmianie rozmiaru propozycja miejsca może się zmienić.
+- Przy [stole ST28 z Merkury Market](https://www.merkurymarket.pl/produkt/stol-rozkladany-st28-160200x80cm-dab-wotan,106564.html) wybierz **Złożony** lub **Rozłożony**. W pozycji złożonej przerywany obrys sprawdza większy blat w tym samym miejscu bez przesuwania pozostałych mebli. Zakładamy symetryczne rozłożenie. Dwa ustawienia są dostępne, gdy sklep jednoznacznie podaje obie długości. W zakupach pozostaje jeden stół.
+- Po odświeżeniu strony przeglądarka może odzyskać ostatnią zmianę sprzed automatycznego zapisu, jeżeli lokalna pamięć jest dostępna. Aplikacja używa tylko nowszej kopii tego samego pokoju. Na telefonie przy przejściu do tła wykonywana jest dodatkowa próba zapisu.
 
 ## Malowanie, tapetowanie i panele
 
@@ -98,8 +108,8 @@ Każdy rekord dotyczy karty jednego sklepu. Różne sklepy mogą oferować ten s
 | Zestaw | Pozycje | Z ceną | Z adresem zdjęcia |
 | --- | ---: | ---: | ---: |
 | Wykończenia po połączeniu danych według karty | 1 617 | 1 465 | 1 605 |
-| Wyposażenie z trzema wymiarami, 19 typów | 477 | 462 | 477 |
-| Wyposażenie wymagające uzupełnienia wymiarów | 110 | 110 | 110 |
+| Wyposażenie z trzema wymiarami, 20 typów | 668 | 651 | 668 |
+| Wyposażenie wymagające uzupełnienia wymiarów | 116 | 116 | 116 |
 | Lokalne karty Bricomarché z 62 kategorii | 1 018 | 331 | 941 |
 | Karty Castoramy powiązane z Bricomarché po kodzie produktu | 18 | 18 | 18 |
 
@@ -111,7 +121,7 @@ Dla 18 powiązanych produktów tytuły z obu sklepów prowadzą do ofert z tym s
 
 Import lokalnych kart Brico uruchom poleceniem `node scripts/designer-brico-cards.mjs obserwacje.json zdjecia.json`. Pierwszy plik zawiera tablicę obserwacji z polami `name`, `sourceUrl`, `category`, opcjonalnie `image`, `ean` oraz `value`, `unit` i `fetchedAt` dla cen w PLN. Drugi plik przypisuje adresy produktów do sprawdzonych adresów obrazów. Import zachowuje wcześniejsze karty i odrzuca sprzeczne ceny z tego samego dnia. Odrębny plik `data/designer-compared.ts` zawiera karty z drugiej sieci oraz wyłączenia. Testy kontrolują zgodność identyfikatorów i różnice w groszach.
 
-Z pełnymi wymiarami dostępnych jest 335 modeli Merkury Market, 67 Leroy Merlin, 44 Castoramy i 31 Bricomarché. Wśród nich jest 197 elementów zabudowy kuchennej, w tym 83 szafki dolne, 92 górne i 22 słupki. Pozostałe 110 kart z częściowymi wymiarami pochodzi z Merkury Market. Wszystkie 587 pozycji ma odnośnik do zdjęcia. Brakujące wymiary nie są wyliczane z nazwy ani wymiarów paczki. Karty z niejednoznacznymi wymiarami i rozpoznane narożne szafki GR/DRL pominięto przy tworzeniu gotowych brył.
+Z pełnymi wymiarami dostępnych jest 526 modeli Merkury Market, 67 Leroy Merlin, 44 Castoramy i 31 Bricomarché. Wśród nich jest 197 elementów zabudowy kuchennej, w tym 83 szafki dolne, 92 górne i 22 słupki. Pozostałe 116 kart z częściowymi wymiarami pochodzi z Merkury Market. Wszystkie 784 pozycje ma odnośnik do zdjęcia. Brakujące wymiary nie są wyliczane z nazwy ani wymiarów paczki. Karty z niejednoznacznymi wymiarami i rozpoznane narożne szafki GR/DRL pominięto przy tworzeniu gotowych brył.
 
 Wśród wykończeń jest 106 farb, 391 produktów podłogowych poza kategorią płytek, 62 tapety i 66 paneli ściennych. Generator przyjął 613 kart spoza ceramiki, w tym 541 z Merkury Market. Część pokrywa się z wcześniejszą bazą. 79 kart pominięto z powodu danych rolki lub wzoru, dwie z powodu wymiarów. Przy rozbieżności ceny za metr z ceną paczki pozostaje bezpośrednia cena opakowania.
 
@@ -137,7 +147,7 @@ Skrypt pobierania zgłasza kod błędu także dla niepełnego zestawu. Sprawdź 
 
 ### Parametry materiałów i wyposażenia
 
-2027-01-01 zapytania HEAD potwierdziły odpowiedź ze zdjęciem dla 587 z 587 adresów wyposażenia. Sklepy mogą zmieniać te adresy. Obejrzenie przykładów w interfejsie uzupełnia kontrolę dostępności.
+2027-01-01 zapytania HEAD potwierdziły odpowiedź ze zdjęciem dla 784 z 784 adresów zdjęć wyposażenia. Sklepy mogą zmieniać te adresy. Obejrzenie przykładów w interfejsie uzupełnia kontrolę dostępności.
 
 Używaj nowych katalogów obserwacji poza repozytorium. Skrypty pomijają już odczytane karty. Ostatni argument liczbowy ogranicza liczbę odczytów płytek lub pozycji na rodzaj wyposażenia. Import kart Merkury Market wymaga dostępu do publicznych stron sklepu. Po odmowie dostępu nie kontynuuj odczytów.
 
@@ -147,7 +157,10 @@ node scripts/designer-finishes.mjs $env:TILES
 node scripts/designer-merkury.mjs $env:SURFACES 650 $env:INDEX
 node scripts/designer-surfaces.mjs $env:SURFACES
 node scripts/designer-furniture.mjs $env:INDEX $env:MODELS 4
+node scripts/designer-furniture.mjs $env:INDEX $env:MODELS 16 --living
 node scripts/designer-models.mjs $env:MODELS
+node scripts/designer-furniture.mjs $env:INDEX $env:ADJUSTABLE 34 --adjustable $env:MODELS
+node scripts/designer-models.mjs $env:ADJUSTABLE
 node scripts/designer-merkury.mjs $env:FITTINGS 415 $env:INDEX --fixtures
 node scripts/designer-models.mjs $env:FITTINGS
 ```
@@ -159,6 +172,8 @@ Generatory zachowują poprzednie rekordy z plików `designer-finishes.ts`, `desi
 `QA_ORDERS=1` uruchamia test dwóch pokoi. Obejmuje wspólne paczki, wieloznaczny kod, koszt dostawy, odbiór, uzupełnianie cen, kopiowanie, odhaczanie, ponowne otwarcie i wejście z koszyka remontu. Test cen strefowych dotyczy okresu ważności cennika.
 
 Oddzielny katalog `FITTINGS` zawiera obserwacje wyposażenia. Generator zachowuje także wcześniejsze dane z `designer-partial-models.ts`. Karta z trzema potwierdzonymi wymiarami zastępuje częściową o tym samym adresie. Opcjonalny argument po `$env:FITTINGS` to plik JSON z kolejnymi obserwacjami innych sklepów.
+
+`QA_FIT=1` uruchamia w `scripts/designer-smoke.cjs` scenariusz salonu. Test wymaga dostępu do serwera i aktualnych kart. Sprawdza granice filtra w centymetrach, regulowany fotel, zdjęcie, rozkładany stół, zachowanie ręcznych zmian przy opóźnionej odpowiedzi oraz natychmiastowe przeładowanie strony po dodaniu drugiego mebla.
 
 Ustawienie `QA_FURNITURE=1` dla testu przeglądarkowego włącza scenariusz kuchni. Obejmuje filtry, odmowę umieszczenia zbyt dużej szafki, dwie warstwy na tej samej ścianie, trwałość po odświeżeniu, zakupy, uzupełnianie parametrów, adres Bricomarché, modele z Castoramy i Leroy Merlin oraz kolejność wymiarów w wyniku online.
 

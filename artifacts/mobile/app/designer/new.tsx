@@ -235,7 +235,7 @@ export default function NewDesignScreen() {
         <Txt w="medium" style={{ fontSize: 14, color: Colors.text, flex: 1 }}>
           {t('designer.create.starter')}
         </Txt>
-        <Switch value={starter} onValueChange={setStarter} trackColor={{ true: Colors.primary }} />
+        <Switch testID="designer-starter" accessibilityLabel={t('designer.create.starter')} value={starter} onValueChange={setStarter} trackColor={{ true: Colors.primary }} />
       </View>
 
       {(!width || !length || !height) && (

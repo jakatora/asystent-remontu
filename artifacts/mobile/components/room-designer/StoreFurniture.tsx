@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { View, TouchableOpacity, Modal, ScrollView } from 'react-native';
+import { View, TouchableOpacity, Modal, ScrollView, TextInput } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Txt } from '@/components/ui/Txt';
 import { Colors } from '@/constants/colors';
@@ -13,6 +13,7 @@ import {
   completeCard,
   fixtureLabel,
   matchingCard,
+  sizeLimits,
   type Candidate,
 } from '@/features/room-designer/store-furniture';
 import { looksLikeLink, parseProductLink } from '@/features/room-designer/product-link';
@@ -21,11 +22,17 @@ import { formatPlDate, formatPln } from '@/features/room-designer/room-cost';
 import { stores, type Store } from '@/features/room-designer/store-finishes';
 import type { RoomDesign, RoomGood } from '@/types/room-designer';
 import type { EditorAction } from '@/features/room-designer/reducer';
+import type { ProductFacts } from '@/features/room-designer/product-facts';
 import { Action, Picture, ShopSearch } from './ShopSearch';
 import { FixturePicker } from './FixturePicker';
 
 const small = { fontSize: 13, lineHeight: 18, color: Colors.textSecondary };
-const row = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 8, flexWrap: 'wrap' as const };
+const row = {
+  flexDirection: 'row' as const,
+  alignItems: 'center' as const,
+  gap: 8,
+  flexWrap: 'wrap' as const,
+};
 const cm = (n: number | null) => (n == null ? '–' : String(n).replace('.', ','));
 type BrowseProps = {
   design: RoomDesign;
@@ -37,19 +44,26 @@ export function StoreFurniture({ design, query, onChoose, onQuery }: BrowseProps
   const [store, setStore] = useState<Store>();
   const [priced, setPriced] = useState(false);
   const [filters, setFilters] = useState(false);
+  const [dimensions, setDimensions] = useState(false);
+  const [bounds, setBounds] = useState(['', '', '']);
+  const limits = useMemo(() => sizeLimits(bounds), [bounds]);
   const [limit, setLimit] = useState(8);
   const list = useMemo(
-    () => browseFixtures(design.roomType, query, store, undefined, priced),
-    [query, store, priced, design.roomType]
+    () => browseFixtures(design.roomType, query, store, undefined, priced).filter(limits.allows),
+    [query, store, priced, design.roomType, limits]
   );
-  const pick = (g: RoomGood) => {
+  const pick = (g: RoomGood, facts?: ProductFacts) => {
     const next = candidateForGood(g);
-    if (next) onChoose(next);
+    if (next) onChoose({ ...next, facts });
   };
   if (looksLikeLink(query)) {
     const hit = parseProductLink(query);
     if (!hit)
-      return <Txt style={small}>Wklej adres produktu z Castoramy, Leroy Merlin, Merkury Market lub Bricomarché.</Txt>;
+      return (
+        <Txt style={small}>
+          Wklej adres produktu z Castoramy, Leroy Merlin, Merkury Market lub Bricomarché.
+        </Txt>
+      );
     const card = matchingCard(hit.url);
     const good = asShopGood(hit);
     return (
@@ -120,6 +134,76 @@ export function StoreFurniture({ design, query, onChoose, onQuery }: BrowseProps
           />
         )}
       </View>
+      <View style={row}>
+        <Action
+          id="limit-size"
+          active={dimensions || limits.enabled}
+          label={'Maks. wymiary' + (dimensions ? ' ▴' : ' ▾')}
+          press={() => setDimensions(!dimensions)}
+        />
+        {limits.enabled && (
+          <Action
+            id="reset-size"
+            label="Usuń limit"
+            press={() => {
+              setBounds(['', '', '']);
+              setLimit(8);
+            }}
+          />
+        )}
+      </View>
+      {dimensions && (
+        <View style={{ gap: 6 }}>
+          <Txt style={small}>Ile masz miejsca? Wypełnij wybrane pola w cm.</Txt>
+          <View style={row}>
+            {['Szer.', 'Gł.', 'Wys.'].map((label, i) => (
+              <View key={label} style={{ flex: 1, minWidth: 62, gap: 4 }}>
+                <Txt style={small}>{label}</Txt>
+                <TextInput
+                  testID={'max-size-' + i}
+                  accessibilityLabel={
+                    ['Maksymalna szerokość', 'Maksymalna głębokość', 'Maksymalna wysokość'][i] + ' w cm'
+                  }
+                  keyboardType="decimal-pad"
+                  maxLength={8}
+                  placeholder={['120', '60', '180'][i]}
+                  placeholderTextColor={Colors.textMuted}
+                  value={bounds[i]}
+                  onChangeText={(text) => {
+                    setBounds((prev) => prev.map((b, k) => (k === i ? text : b)));
+                    setLimit(8);
+                  }}
+                  style={{
+                    minHeight: 44,
+                    fontSize: 15,
+                    borderWidth: 1,
+                    borderRadius: 10,
+                    borderColor: Colors.border,
+                    color: Colors.text,
+                    backgroundColor: Colors.surface,
+                    paddingHorizontal: 9,
+                  }}
+                />
+              </View>
+            ))}
+          </View>
+        </View>
+      )}
+      {limits.enabled && (
+        <Txt
+          testID="size-summary"
+          style={{ ...small, color: limits.valid ? Colors.textSecondary : '#9B2C1B' }}
+        >
+          {limits.valid
+            ? 'Limit · ' +
+              bounds
+                .map((n, i) => (n.trim() ? ['szer. ', 'gł. ', 'wys. '][i] + n.trim() + ' cm' : ''))
+                .filter(Boolean)
+                .join(' · ') +
+              '. Pokazujemy modele z podanymi wymiarami w wybranych polach.'
+            : 'Wpisz wartość od 5 do 2000 cm lub pozostaw puste pole.'}
+        </Txt>
+      )}
       {filters && (
         <View style={row}>
           <Action
@@ -177,7 +261,12 @@ export function StoreFurniture({ design, query, onChoose, onQuery }: BrowseProps
             <Txt style={{ ...small, fontSize: 12 }}>
               {stores[card.store]} · {formatPlDate(card.fetchedAt)}
             </Txt>
-            <Txt style={small}>{[card.widthCm, card.depthCm, card.heightCm].map(cm).join(' × ')} cm</Txt>
+            <Txt style={small}>
+              {[card.widthCm, card.depthCm, card.heightCm].map(cm).join(' × ')}
+              {card.maxHeightCm ? '–' + cm(card.maxHeightCm) : ''} cm
+              {card.minHeight && !card.maxHeightCm ? ' · wys. min.' : ''}
+            </Txt>
+            {card.table && <Txt style={small}>Po rozłożeniu · {cm(card.table.openCm)} cm</Txt>}
             <Txt w="semibold" style={{ color: Colors.text, fontSize: 14 }}>
               {card.value != null ? formatPln(card.value) : 'Brak ceny'}
             </Txt>
@@ -190,12 +279,14 @@ export function StoreFurniture({ design, query, onChoose, onQuery }: BrowseProps
       {limit < list.length && <Action label="Więcej modeli" press={() => setLimit(limit + 10)} />}
       {!list.length && (
         <Txt style={small}>
-          {priced
-            ? 'Wyłącz sortowanie cenowe, aby zobaczyć również produkty bez ceny.'
-            : 'Wpisz inną nazwę, numer produktu lub wklej link.'}
+          {limits.enabled
+            ? 'Brak pasujących modeli. Zmień limit lub usuń go, by przeszukać także oferty bez wymiarów.'
+            : priced
+              ? 'Wyłącz sortowanie cenowe, aby zobaczyć również produkty bez ceny.'
+              : 'Wpisz inną nazwę, numer produktu lub wklej link.'}
         </Txt>
       )}
-      {!priced && query.trim().length >= 3 && (
+      {!priced && !limits.enabled && query.trim().length >= 3 && (
         <ShopSearch
           key={query + store}
           query={query.trim()}
