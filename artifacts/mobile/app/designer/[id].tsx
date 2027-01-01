@@ -799,6 +799,12 @@ export default function DesignerEditorScreen() {
                 onToggleLabor={() => dispatch({ type: 'setIncludeLabor', enabled: !design.includeLabor })}
                 onEditPrice={(key, pricePLN) => dispatch({ type: 'setPriceOverride', key, pricePLN })}
                 onToggleOwned={(itemId) => dispatch({ type: 'toggleItemOwned', id: itemId })}
+                onSetBudget={(budgetPLN) => dispatch({ type: 'setTargetBudget', budgetPLN })}
+                onApplySuggestion={(suggestion) => {
+                  if (suggestion.apply.type === 'tier') dispatch({ type: 'setFixtureTier', kind: suggestion.apply.kind, tier: 'budget' });
+                  if (suggestion.apply.type === 'floor') dispatch({ type: 'setFloorMaterial', materialId: suggestion.apply.materialId });
+                  if (suggestion.apply.type === 'wall') dispatch({ type: 'setWallMaterial', materialId: suggestion.apply.materialId });
+                }}
               />
               <Button label="Dodaj cały kosztorys do listy zakupów" onPress={addCostToShopping} size="sm" />
               <Button label="Eksportuj kosztorys" onPress={() => { void exportCost(); }} size="sm" variant="outline" />

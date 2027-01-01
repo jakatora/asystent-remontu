@@ -1,4 +1,4 @@
-import React, { createElement, useEffect, useRef } from 'react';
+import React, { createElement, useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import * as THREE from 'three';
 import {
@@ -37,7 +37,8 @@ export function RoomView3D({
   captureRef,
 }: RoomView3DProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const orbit = useOrbitCamera(design, cameraPreset);
+  const [aspect, setAspect] = useState(1.45);
+  const orbit = useOrbitCamera(design, cameraPreset, aspect);
   const orbitRef = useRef(orbit);
   const designRef = useRef(design);
   const presetRef = useRef(cameraPreset);
@@ -79,6 +80,7 @@ export function RoomView3D({
       renderer.setSize(width, height, false);
       camera.aspect = width / Math.max(height, 1);
       camera.updateProjectionMatrix();
+      setAspect(camera.aspect);
     };
     resize();
 

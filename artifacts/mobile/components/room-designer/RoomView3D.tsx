@@ -86,7 +86,8 @@ export function RoomView3D({
   onMoveItem,
   captureRef,
 }: RoomView3DProps) {
-  const orbit = useOrbitCamera(design, cameraPreset);
+  const [aspect, setAspect] = useState(1.45);
+  const orbit = useOrbitCamera(design, cameraPreset, aspect);
   const orbitRef = useRef(orbit);
   const designRef = useRef(design);
   const presetRef = useRef(cameraPreset);
@@ -298,6 +299,7 @@ export function RoomView3D({
       style={{ flex: 1, backgroundColor: lightingBackground(design.lightingMood), borderRadius: 16, overflow: 'hidden' }}
       onLayout={(e) => {
         sizeRef.current = { width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height };
+        setAspect(e.nativeEvent.layout.width / Math.max(e.nativeEvent.layout.height, 1));
       }}
       {...pan.panHandlers}
       testID="room-view-3d"

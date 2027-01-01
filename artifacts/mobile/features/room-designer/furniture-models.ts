@@ -88,25 +88,24 @@ export function buildFurnitureModel(item: PlacedItem, variant: 'cook' | 'prep' |
   const glass = { roughness: 0.06, metalness: 0.18, transparent: true, opacity: 0.72, envMapIntensity: 1.2 };
 
   if (item.kind === 'toilet') {
-    const base = oval(lathe([[0.03, 0], [0.13, 0], [0.15, 0.06], [0.12, 0.22], [0.14, 0.34], [0.1, 0.36]], '#F8FAFC', 0, 0, 0.08, ceramic), 1.05, 1.28);
+    const base = oval(lathe([[0.025, 0], [0.11, 0], [0.125, 0.05], [0.1, 0.2], [0.115, 0.32], [0.08, 0.34]], '#F8FAFC', 0, 0, 0.04, ceramic), 1, 1.22);
     base.name = 'toilet-base';
     root.add(base);
-    const bowl = oval(lathe([[0.02, 0], [0.15, 0.01], [0.175, 0.05], [0.16, 0.09], [0.12, 0.1]], '#FFFFFF', 0, 0.34, 0.1, ceramic), 1.02, 1.32);
+    const bowl = oval(lathe([[0.02, 0], [0.12, 0.01], [0.135, 0.045], [0.12, 0.08], [0.09, 0.09]], '#FFFFFF', 0, 0.32, 0.04, ceramic), 1, 1.2);
     bowl.name = 'toilet-bowl';
     root.add(bowl);
-    const water = oval(lathe([[0.01, 0], [0.11, 0], [0.11, 0.012]], '#BAE6FD', 0, 0.4, 0.1, { roughness: 0.08, metalness: 0.04 }), 1, 1.25);
-    water.name = 'toilet-water';
-    root.add(water);
-    const seat = mesh(new THREE.TorusGeometry(0.145, 0.016, 12, 32), '#FFFFFF', 0, 0.445, 0.1, ceramic);
-    seat.rotation.x = Math.PI / 2;
-    seat.scale.set(1.02, 1.28, 1);
+    const seat = oval(lathe([[0.09, 0], [0.145, 0], [0.148, 0.018], [0.1, 0.02]], '#FFFFFF', 0, 0.4, 0.05, ceramic), 1, 1.26);
     seat.name = 'toilet-seat';
     root.add(seat);
-    const tank = rounded(Math.min(0.38, w * 0.92), 0.34, 0.16, '#F8FAFC', 0, 0.58, -d * 0.36, 0.03, ceramic);
+    const lid = rounded(0.26, 0.022, 0.32, '#FFFFFF', 0, 0.428, 0.04, 0.01, ceramic);
+    lid.name = 'toilet-lid';
+    root.add(lid);
+    const tank = rounded(Math.min(0.34, w * 0.86), 0.32, 0.15, '#F8FAFC', 0, 0.56, -d * 0.38, 0.025, ceramic);
     tank.name = 'toilet-tank';
     root.add(tank);
-    root.add(rounded(0.36, 0.03, 0.17, '#FFFFFF', 0, 0.76, -d * 0.36, 0.01, ceramic));
-    const flush = mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.016, 16), '#CBD5E1', 0, 0.785, -d * 0.36, chrome);
+    root.add(rounded(Math.min(0.32, w * 0.8), 0.12, 0.08, '#F8FAFC', 0, 0.4, -d * 0.28, 0.02, ceramic));
+    root.add(rounded(0.32, 0.025, 0.16, '#FFFFFF', 0, 0.73, -d * 0.38, 0.01, ceramic));
+    const flush = mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.014, 16), '#CBD5E1', 0, 0.75, -d * 0.38, chrome);
     flush.name = 'toilet-flush';
     root.add(flush);
     return root;

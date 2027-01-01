@@ -2,8 +2,8 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { cartesianToSpherical, cameraForPreset, sphericalToCartesian } from '@/features/room-designer/camera';
 import type { CameraPresetId, RoomDesign } from '@/types/room-designer';
 
-export function useOrbitCamera(design: RoomDesign, preset: CameraPresetId) {
-  const pose = useMemo(() => cameraForPreset(preset, design), [preset, design.lengthM, design.widthM, design.heightM]);
+export function useOrbitCamera(design: RoomDesign, preset: CameraPresetId, aspect = 1.45) {
+  const pose = useMemo(() => cameraForPreset(preset, design, aspect), [preset, design.lengthM, design.widthM, design.heightM, aspect]);
   const spherical = useMemo(
     () => cartesianToSpherical(pose.position, pose.target),
     [pose]
@@ -14,9 +14,11 @@ export function useOrbitCamera(design: RoomDesign, preset: CameraPresetId) {
   const [radius, setRadius] = useState(spherical.radius);
   const [target, setTarget] = useState<[number, number, number]>([...pose.target]);
   const lastPreset = useRef(preset);
+  const lastAspect = useRef(aspect);
 
-  if (lastPreset.current !== preset) {
+  if (lastPreset.current !== preset || Math.abs(lastAspect.current - aspect) > 0.04) {
     lastPreset.current = preset;
+    lastAspect.current = aspect;
     setTheta(spherical.theta);
     setPhi(spherical.phi);
     setRadius(spherical.radius);

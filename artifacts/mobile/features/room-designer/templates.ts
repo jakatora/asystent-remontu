@@ -143,12 +143,12 @@ export function createArrangement(id: ArrangementId): RoomDesign {
       place(design, 'armchair', 0.72, 2.05, 90),
       place(design, 'floor-lamp', 4.85, 3.45),
       place(design, 'plant', 0.5, 0.55),
-      place(design, 'ceiling-lamp', 2.7, 2.85),
+      place(design, 'ceiling-lamp', 2.7, 2.05),
       place(design, 'outlet', 1.15, 0.08),
       place(design, 'outlet', 4.25, 0.08),
       place(design, 'outlet', 5.32, 3.15),
       place(design, 'light-switch', 1.55, 4.12),
-      place(design, 'ceiling-light-point', 1.45, 1.2),
+      place(design, 'ceiling-light-point', 2.7, 2.1),
       place(design, 'wall-light-point', 5.32, 2.15),
     ];
   } else if (id === 'functional-bath') {
@@ -163,6 +163,7 @@ export function createArrangement(id: ArrangementId): RoomDesign {
       place(design, 'outlet', 0.08, 1.35),
       place(design, 'light-switch', 1.45, 2.32),
       place(design, 'ceiling-light-point', 1.4, 1.2),
+      place(design, 'ceiling-lamp', 1.4, 1.2),
     ];
   } else if (id === 'l-kitchen') {
     items = [
@@ -179,7 +180,8 @@ export function createArrangement(id: ArrangementId): RoomDesign {
       place(design, 'outlet', 2.7, 0.08),
       place(design, 'outlet', 3.92, 2.55),
       place(design, 'light-switch', 0.28, 3.12),
-      place(design, 'ceiling-light-point', 1.9, 1.7),
+      place(design, 'ceiling-light-point', 2.0, 1.6),
+      place(design, 'ceiling-lamp', 1.7, 2.15),
     ];
   } else {
     items = [
@@ -195,6 +197,7 @@ export function createArrangement(id: ArrangementId): RoomDesign {
       place(design, 'outlet', 3.3, 0.08),
       place(design, 'light-switch', 1.35, 3.72),
       place(design, 'ceiling-light-point', 2.2, 1.9),
+      place(design, 'ceiling-lamp', 2.2, 2.35),
     ];
   }
 

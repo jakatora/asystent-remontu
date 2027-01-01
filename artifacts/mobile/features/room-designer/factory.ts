@@ -114,10 +114,10 @@ function placeStarterItems(design: RoomDesign, _kinds: readonly FurnitureKind[])
   const items: PlacedItem[] = [];
   const spots = design.shape === 'l' && design.roomType === 'salon'
     ? [
-        { kind: 'sofa' as const, x: 0.3, y: 0.74, rotationDeg: 180 as const },
-        { kind: 'coffee-table' as const, x: 0.3, y: 0.38 },
-        { kind: 'tv-stand' as const, x: 0.3, y: 0.1 },
-        { kind: 'floor-lamp' as const, x: 0.1, y: 0.62 },
+        { kind: 'sofa' as const, x: 0.4, y: 0.66, rotationDeg: 180 as const },
+        { kind: 'coffee-table' as const, x: 0.4, y: 0.29 },
+        { kind: 'tv-stand' as const, x: 0.42, y: 0.08 },
+        { kind: 'floor-lamp' as const, x: 0.12, y: 0.72 },
         { kind: 'plant' as const, x: 0.78, y: 0.28 },
       ]
     : STARTER_SPOTS[design.roomType];
@@ -157,7 +157,7 @@ export function createRoomDesign(input: CreateDesignInput): RoomDesign {
     cutout: input.shape === 'l' ? { corner: 'se', lengthM: Math.max(0.8, dims.lengthM * 0.38), widthM: Math.max(0.8, dims.widthM * 0.38) } : undefined,
     niche: input.shape === 'niche' ? { wall: 'north', offsetM: Math.max(0.4, dims.lengthM * 0.35), widthM: 0.9, depthM: 0.45 } : undefined,
     openings: [
-      clampOpening(dims, createOpening('door', 'south', Math.max(0.2, dims.lengthM / 2 - 0.45))),
+      clampOpening(dims, input.shape === 'l' ? createOpening('door', 'west', Math.max(0.3, dims.widthM - 1.3)) : createOpening('door', 'south', Math.max(0.2, dims.lengthM / 2 - 0.45))),
       clampOpening(dims, createOpening('window', 'north', Math.max(0.3, dims.lengthM / 2 - 0.6))),
     ],
     items: [],

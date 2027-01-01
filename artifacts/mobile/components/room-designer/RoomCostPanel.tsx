@@ -9,6 +9,7 @@ import {
   formatPlNumber,
   type CostCategory,
 } from '@/features/room-designer/room-cost';
+import { budgetStatus, suggestBudgetAlternatives, type BudgetSuggestion } from '@/features/room-designer/budget';
 import type { RoomDesign } from '@/types/room-designer';
 
 const ORDER: CostCategory[] = ['podloga', 'sciany', 'wykonczenie', 'wyposazenie', 'instalacje', 'robocizna'];
@@ -32,6 +33,13 @@ export function RoomCostSummary({ design, onPress, compact = false }: { design: 
           {cost.includeLabor ? ` · robocizna ${formatPln(cost.laborTotalPLN)}` : ''}
         </Txt>
       )}
+      {design.targetBudgetPLN != null && (
+        <Txt style={{ fontSize: 11, color: budgetStatus(design).overPLN > 0 ? Colors.danger : Colors.success }}>
+          {budgetStatus(design).overPLN > 0
+            ? `Ponad budżet o ${formatPln(budgetStatus(design).overPLN)}`
+            : `Zostaje ${formatPln(budgetStatus(design).remainingPLN ?? 0)} z ${formatPln(design.targetBudgetPLN)}`}
+        </Txt>
+      )}
     </TouchableOpacity>
   );
 }
@@ -41,13 +49,19 @@ export function RoomCostBreakdown({
   onToggleLabor,
   onEditPrice,
   onToggleOwned,
+  onSetBudget,
+  onApplySuggestion,
 }: {
   design: RoomDesign;
   onToggleLabor: () => void;
   onEditPrice: (key: string, pricePLN: number) => void;
   onToggleOwned?: (itemId: string) => void;
+  onSetBudget?: (budgetPLN?: number) => void;
+  onApplySuggestion?: (suggestion: BudgetSuggestion) => void;
 }) {
   const cost = estimateRoomCost(design);
+  const budget = budgetStatus(design);
+  const suggestions = budget.overPLN > 0 ? suggestBudgetAlternatives(design) : [];
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [openCategory, setOpenCategory] = useState<CostCategory | null>('wykonczenie');
   const [openLine, setOpenLine] = useState<string | null>(null);
@@ -59,6 +73,29 @@ export function RoomCostBreakdown({
       <Txt style={{ fontSize: 12, color: Colors.textSecondary }}>
         Suma {formatPln(cost.totalPLN)} · cena orientacyjna.
       </Txt>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <Txt w="semibold" style={{ fontSize: 13, color: Colors.text, flex: 1 }}>Budżet docelowy</Txt>
+        <TextInput
+          defaultValue={design.targetBudgetPLN != null ? String(design.targetBudgetPLN).replace('.', ',') : ''}
+          keyboardType="decimal-pad"
+          placeholder="np. 6000"
+          onEndEditing={(event) => {
+            const parsed = Number(event.nativeEvent.text.replace(',', '.'));
+            onSetBudget?.(Number.isFinite(parsed) && parsed > 0 ? parsed : undefined);
+          }}
+          style={{ width: 96, borderWidth: 1, borderColor: Colors.border, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, color: Colors.text, backgroundColor: Colors.background }}
+        />
+      </View>
+      {budget.remainingPLN != null && (
+        <Txt style={{ fontSize: 12, color: budget.overPLN > 0 ? Colors.danger : Colors.success }}>
+          {budget.overPLN > 0 ? `Ponad budżet o ${formatPln(budget.overPLN)}` : `Zostaje ${formatPln(budget.remainingPLN)}`}
+        </Txt>
+      )}
+      {suggestions.map((suggestion) => (
+        <TouchableOpacity key={suggestion.id} onPress={() => onApplySuggestion?.(suggestion)} style={{ borderWidth: 1, borderColor: Colors.border, borderRadius: 10, padding: 8 }}>
+          <Txt style={{ fontSize: 12, color: Colors.text }}>{suggestion.labelPl} · oszczędność {formatPln(suggestion.savingPLN)}</Txt>
+        </TouchableOpacity>
+      ))}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 4 }}>
         <Txt w="semibold" style={{ fontSize: 13, color: Colors.text }}>Dolicz robociznę</Txt>
         <Switch

@@ -7,7 +7,7 @@ import { isInstallationKind, isWallMountedKind, visiblePlanItems } from '@/featu
 import { Colors } from '@/constants/colors';
 import { resolveFloorMaterial } from '@/features/room-designer/finish-catalog';
 import { layoutTiles, orientedTileSize } from '@/features/room-designer/tile-layout';
-import { roomOutline, roomShapeOf } from '@/features/room-designer/room-shape';
+import { pointInRoom, roomOutline, roomShapeOf } from '@/features/room-designer/room-shape';
 import { Polygon } from 'react-native-svg';
 import type { PlacedItem, RoomDesign } from '@/types/room-designer';
 
@@ -115,15 +115,30 @@ export function FloorPlanCanvas({
 
   const gridLines: React.ReactNode[] = [];
   if (design.snapEnabled) {
-    for (let x = 0; x <= design.lengthM + 0.001; x += design.gridM * 5) {
-      const a = toScreen(x, 0);
-      const b = toScreen(x, design.widthM);
-      gridLines.push(<Line key={`gx-${x}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#E2E8F0" strokeWidth={1} />);
+    const outline = roomOutline(design);
+    const bounds = {
+      minX: Math.min(...outline.map((point) => point.x)),
+      maxX: Math.max(...outline.map((point) => point.x)),
+      minY: Math.min(...outline.map((point) => point.y)),
+      maxY: Math.max(...outline.map((point) => point.y)),
+    };
+    for (let x = bounds.minX; x <= bounds.maxX + 0.001; x += design.gridM * 5) {
+      for (let y = bounds.minY; y < bounds.maxY - 0.001; y += design.gridM) {
+        const nextY = Math.min(bounds.maxY, y + design.gridM);
+        if (!pointInRoom((x + x) / 2, (y + nextY) / 2, outline, 0.01)) continue;
+        const a = toScreen(x, y);
+        const b = toScreen(x, nextY);
+        gridLines.push(<Line key={`gx-${x}-${y}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#E2E8F0" strokeWidth={1} />);
+      }
     }
-    for (let y = 0; y <= design.widthM + 0.001; y += design.gridM * 5) {
-      const a = toScreen(0, y);
-      const b = toScreen(design.lengthM, y);
-      gridLines.push(<Line key={`gy-${y}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#E2E8F0" strokeWidth={1} />);
+    for (let y = bounds.minY; y <= bounds.maxY + 0.001; y += design.gridM * 5) {
+      for (let x = bounds.minX; x < bounds.maxX - 0.001; x += design.gridM) {
+        const nextX = Math.min(bounds.maxX, x + design.gridM);
+        if (!pointInRoom((x + nextX) / 2, y, outline, 0.01)) continue;
+        const a = toScreen(x, y);
+        const b = toScreen(nextX, y);
+        gridLines.push(<Line key={`gy-${y}-${x}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#E2E8F0" strokeWidth={1} />);
+      }
     }
   }
 
@@ -200,7 +215,7 @@ export function FloorPlanCanvas({
           const marker = item.kind === 'outlet' ? 'G' : item.kind === 'light-switch' ? 'W' : 'P';
           return (
             <G key={item.id}>
-              {front && frontTl && (
+              {front && frontTl && (selected || tight) && (
                 <Rect
                   x={frontTl.x}
                   y={frontTl.y}
@@ -263,18 +278,42 @@ export function FloorPlanCanvas({
             </G>
           );
         })}
-        <SvgText x={originX + (design.lengthM * scale) / 2} y={originY - 16} fill="#64748B" fontSize={11} textAnchor="middle">
-          {`${design.lengthM.toFixed(2).replace('.', ',')} m`}
-        </SvgText>
-        <SvgText
-          x={originX + design.lengthM * scale + 8}
-          y={originY + (design.widthM * scale) / 2}
-          fill="#64748B"
-          fontSize={11}
-          textAnchor="start"
-        >
-          {`${design.widthM.toFixed(2).replace('.', ',')} m`}
-        </SvgText>
+        {roomShapeOf(design) === 'rect' ? (
+          <>
+            <SvgText x={originX + (design.lengthM * scale) / 2} y={originY - 16} fill="#64748B" fontSize={11} textAnchor="middle">
+              {`${design.lengthM.toFixed(2).replace('.', ',')} m`}
+            </SvgText>
+            <SvgText
+              x={originX + design.lengthM * scale + 8}
+              y={originY + (design.widthM * scale) / 2}
+              fill="#64748B"
+              fontSize={11}
+              textAnchor="start"
+            >
+              {`${design.widthM.toFixed(2).replace('.', ',')} m`}
+            </SvgText>
+          </>
+        ) : (
+          roomOutline(design).map((point, index, points) => {
+            const next = points[(index + 1) % points.length];
+            const length = Math.hypot(next.x - point.x, next.y - point.y);
+            const mx = originX + ((point.x + next.x) / 2) * scale;
+            const my = originY + ((point.y + next.y) / 2) * scale;
+            const horizontal = Math.abs(next.x - point.x) >= Math.abs(next.y - point.y);
+            return (
+              <SvgText
+                key={`dim-${index}`}
+                x={horizontal ? mx : mx + (point.x < design.lengthM / 2 ? -8 : 8)}
+                y={horizontal ? my + (point.y < design.widthM / 2 ? -8 : 14) : my}
+                fill="#64748B"
+                fontSize={10}
+                textAnchor={horizontal ? 'middle' : point.x < design.lengthM / 2 ? 'end' : 'start'}
+              >
+                {`${length.toFixed(2).replace('.', ',')} m`}
+              </SvgText>
+            );
+          })
+        )}
       </Svg>
     </View>
   );
@@ -287,7 +326,7 @@ function floorTileLines(
   scale: number
 ) {
   const material = resolveFloorMaterial(design);
-  if (!material || material.tileWM <= 0 || material.tileHM <= 0) return null;
+  if (!material || material.tileWM <= 0 || material.tileHM <= 0 || material.floorFinish !== 'tiles') return null;
   const size = orientedTileSize(material, design.floorTileDirection);
   if (size.w * scale < 4 || size.h * scale < 4) return null;
   return layoutTiles(design.lengthM, design.widthM, size.w, size.h, design.floorTileOffset).map((tile, index) => (

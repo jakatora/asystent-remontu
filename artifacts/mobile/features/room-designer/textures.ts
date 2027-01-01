@@ -218,24 +218,19 @@ export function createFloorTexture(
   const canvas = new PixelCanvas(canvasW, canvasH);
   canvas.fill(color);
 
+  if (visual && visual.look === 'drewno' && visual.tileWM > 0 && visual.tileHM > 0) {
+    drawWoodBoards(canvas, canvasW, canvasH, color, visual, lengthM, widthM);
+    return textureFromPixels(canvas, 1, 1, key);
+  }
+
   if (tiled && visual) {
     drawSurfaceTiles(canvas, canvasW, canvasH, color, visual, lengthM, widthM);
     return textureFromPixels(canvas, 1, 1, key);
   }
 
   if (finish === 'oak-panels') {
-    const plankH = 64;
-    for (let y = 0; y < 512; y += plankH) {
-      canvas.fillRect(0, y, 512, plankH - 2, shadeRgb(color, (y / plankH) % 2 === 0 ? 10 : -8));
-      canvas.strokeLine(0, y + plankH - 1, 512, y + plankH - 1, rgbCss(shadeRgb(color, -28)), 2);
-      for (let x = (y / plankH) % 2 === 0 ? 0 : 80; x < 512; x += 160) {
-        canvas.strokeLine(x, y, x, y + plankH, rgbCss(shadeRgb(color, -28)), 2);
-      }
-      const grain = rgbCss(shadeRgb(color, 18));
-      for (let i = 0; i < 8; i++) {
-        canvas.strokeCubic(0, y + 8 + i * 7, 120, y + 10 + i * 7, 280, y + 4 + i * 7, 512, y + 9 + i * 7, grain, 1);
-      }
-    }
+    drawWoodBoards(canvas, 512, 512, color, { tileWM: 0.19, tileHM: 1.28, look: 'drewno', surface: 'mat', offset: '1/3' }, lengthM, widthM);
+    return textureFromPixels(canvas, 1, 1, key);
   } else if (finish === 'parquet') {
     canvas.fill(rgbCss(shadeRgb(color, -6)));
     for (let y = 0; y < 512; y += 64) {
@@ -251,10 +246,10 @@ export function createFloorTexture(
         canvas.fillRect(x + 3, y + 3, tile - 6, tile - 6, shadeRgb(color, ((x + y) / tile) % 2 === 0 ? 8 : -4));
       }
     }
-    const grout = rgbCss(shadeRgb(color, -36));
+    const grout = rgbCss(shadeRgb(color, -18));
     for (let i = 0; i <= 512; i += tile) {
-      canvas.strokeLine(i, 0, i, 512, grout, 3);
-      canvas.strokeLine(0, i, 512, i, grout, 3);
+      canvas.strokeLine(i, 0, i, 512, grout, 1);
+      canvas.strokeLine(0, i, 512, i, grout, 1);
     }
   } else if (finish === 'concrete') {
     for (let i = 0; i < 1800; i++) {
@@ -299,10 +294,12 @@ export function createWallTexture(finish: WallFinish, color: string, visual?: Fi
       }
     }
   } else if (finish === 'panels' || finish === 'slats') {
-    const step = finish === 'slats' ? 14 : 28;
-    for (let x = 0; x < 256; x += step) {
-      canvas.fillRect(x, 0, step - 2, 256, shadeRgb(color, x % (step * 2) === 0 ? 10 : -8));
+    const step = finish === 'slats' ? Math.max(8, Math.round(canvasW / Math.max(8, surfaceWM / 0.08))) : 28;
+    for (let x = 0; x < canvasW; x += step) {
+      canvas.fillRect(x, 0, Math.max(2, step - 2), canvasH, shadeRgb(color, Math.floor(x / step) % 2 === 0 ? 10 : -8));
+      canvas.fillRect(x + step - 2, 0, 2, canvasH, shadeRgb(color, -24));
     }
+    return textureFromPixels(canvas, 1, 1, key);
   } else if (finish === 'brick') {
     const bw = 42;
     const bh = 18;
@@ -327,7 +324,33 @@ export function createWallTexture(finish: WallFinish, color: string, visual?: Fi
     }
   }
 
-  return textureFromPixels(canvas, 2, 2, key);
+  return textureFromPixels(canvas, visual?.surfaceWM ? 1 : 2, visual?.surfaceHM ? 1 : 2, key);
+}
+
+function drawWoodBoards(
+  canvas: PixelCanvas,
+  canvasW: number,
+  canvasH: number,
+  color: string,
+  visual: FinishVisual,
+  surfaceWM: number,
+  surfaceHM: number
+): void {
+  const boardW = Math.max(6, (Math.min(visual.tileWM, visual.tileHM) / surfaceHM) * canvasH);
+  const boardL = Math.max(18, (Math.max(visual.tileWM, visual.tileHM) / surfaceWM) * canvasW);
+  const seam = Math.max(1, Math.round(canvasW / 420));
+  canvas.fill(rgbCss(shadeRgb(color, -8)));
+  let row = 0;
+  for (let y = 0; y < canvasH + boardW; y += boardW) {
+    const shift = ((row % 3) * boardL) / 3;
+    for (let x = -boardL; x < canvasW + boardL; x += boardL) {
+      const tone = ((row + Math.round(x / boardL)) % 2 === 0 ? 8 : -6) + ((row * 3) % 5) - 2;
+      canvas.fillRect(x + shift + seam, y + seam, boardL - seam * 2, Math.max(2, boardW - seam * 2), shadeRgb(color, tone));
+      const grain = rgbCss(shadeRgb(color, 16));
+      canvas.strokeLine(x + shift + 4, y + boardW * 0.35, x + shift + boardL - 4, y + boardW * 0.42, grain, 1);
+    }
+    row += 1;
+  }
 }
 
 function drawSurfaceTiles(
@@ -342,10 +365,11 @@ function drawSurfaceTiles(
   const pxW = Math.max(4, (visual.tileWM / surfaceWM) * canvasW);
   const pxH = Math.max(4, (visual.tileHM / surfaceHM) * canvasH);
   const dark = isDark(color);
-  const groutPx = Math.max(2, Math.round(Math.min(canvasW, canvasH) / 140));
+  const groutM = 0.003;
+  const groutPx = Math.max(1, Math.round((groutM / Math.max(surfaceWM, 0.1)) * canvasW));
   const bandPx = visual.tileBandM != null ? Math.min(canvasH, (visual.tileBandM / surfaceHM) * canvasH) : canvasH;
   canvas.fill(color);
-  canvas.fillRect(0, canvasH - bandPx, canvasW, bandPx, dark ? '#C5CED6' : shadeRgb(color, -28));
+  canvas.fillRect(0, canvasH - bandPx, canvasW, bandPx, dark ? '#D6D3D1' : shadeRgb(color, -12));
   const shiftFrac = visual.offset === '1/2' ? 0.5 : visual.offset === '1/3' ? 1 / 3 : visual.look === 'cegielka' ? 0.5 : 0;
   let row = 0;
   for (let y = canvasH - bandPx; y < canvasH + pxH; y += pxH) {

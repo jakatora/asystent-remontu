@@ -9,11 +9,13 @@ export const CAMERA_PRESETS: readonly { id: CameraPresetId; labelPl: string }[] 
 
 export function cameraForPreset(
   preset: CameraPresetId,
-  design: Pick<RoomDesign, 'lengthM' | 'widthM' | 'heightM'>
+  design: Pick<RoomDesign, 'lengthM' | 'widthM' | 'heightM'>,
+  aspect = 1.45
 ): CameraPose {
   const cx = design.lengthM / 2;
   const cz = design.widthM / 2;
   const span = Math.max(design.lengthM, design.widthM, design.heightM);
+  const fit = aspect < 1.05 ? 1.7 / Math.max(0.48, aspect) : 1;
 
   switch (preset) {
     case 'top':
@@ -30,15 +32,15 @@ export function cameraForPreset(
       };
     case 'interior':
       return {
-        position: [cx, 1.62, Math.max(0.55, design.widthM * 0.2)],
-        target: [cx, 1.05, design.widthM * 0.72],
-        fov: 58,
+        position: [cx, 1.6, Math.min(design.widthM - 0.55, cz + 0.35)],
+        target: [cx, 1.46, Math.max(0.35, cz - 0.85)],
+        fov: 48,
       };
     default:
       return {
-        position: [cx + span * 0.95, span * 0.95, cz + span * 0.95],
+        position: [cx + span * 0.95 * fit, span * 0.95 * fit, cz + span * 0.95 * fit],
         target: [cx, design.heightM * 0.25, cz],
-        fov: 42,
+        fov: aspect < 1 ? 48 : 42,
       };
   }
 }

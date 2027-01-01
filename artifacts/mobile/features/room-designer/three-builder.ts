@@ -18,7 +18,7 @@ function floorMatClearMap(floor: THREE.Mesh): void {
 
 function addFloorTiles(group: THREE.Group, design: RoomDesign, product: FinishProduct): void {
   const size = orientedTileSize(product, design.floorTileDirection);
-  const grout = 0.006;
+  const grout = 0.003;
   for (const tile of layoutTiles(design.lengthM, design.widthM, size.w, size.h, design.floorTileOffset)) {
     if (roomShapeOf(design) !== 'rect') {
       const outline = roomOutline(design);
@@ -396,15 +396,16 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
     }
     case 'plant': {
       root.add(cyl(0.13, 0.1, 0.22, '#B45309', 0, 0.11, 0));
-      root.add(cyl(0.018, 0.018, h * 0.4, '#166534', 0, h * 0.38, 0));
-      [[0, 0.72, 0, 0.2], [0.12, 0.62, 0.06, 0.14], [-0.1, 0.66, -0.05, 0.15], [0.04, 0.84, -0.08, 0.12]].forEach(
-        ([x, y, z, r]) => {
-          const leaf = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 12), mat(c));
-          leaf.position.set(x, y * h, z);
-          leaf.castShadow = true;
-          root.add(leaf);
-        }
-      );
+      root.add(cyl(0.016, 0.02, h * 0.42, '#166534', 0, h * 0.4, 0));
+      for (let i = 0; i < 9; i++) {
+        const angle = (i / 9) * Math.PI * 2;
+        const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), mat(i % 2 === 0 ? c : '#15803D'));
+        leaf.scale.set(0.42, 1.15, 0.18);
+        leaf.position.set(Math.cos(angle) * 0.12, h * (0.58 + (i % 3) * 0.08), Math.sin(angle) * 0.12);
+        leaf.rotation.set(0.55, angle, 0.35);
+        leaf.castShadow = true;
+        root.add(leaf);
+      }
       break;
     }
     case 'radiator': {
@@ -427,8 +428,8 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
       break;
     }
     case 'mirror': {
-      root.add(box(w, h, d, '#E2E8F0', 0, h / 2, 0, { metalness: 0.15, roughness: 0.35 }));
-      root.add(box(w * 0.88, h * 0.88, 0.01, '#DBEAFE', 0, h / 2, d / 2 + 0.004, { metalness: 0.55, roughness: 0.08 }));
+      root.add(box(w, h, 0.018, '#D6D3D1', 0, h / 2, 0, { metalness: 0.35, roughness: 0.32 }));
+      root.add(box(w * 0.92, h * 0.92, 0.008, '#F8FAFC', 0, h / 2, 0.012, { metalness: 0.95, roughness: 0.04, envMapIntensity: 1.4 }));
       break;
     }
     case 'towel-radiator': {
@@ -463,9 +464,8 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
       break;
     }
     case 'ceiling-light-point': {
-      root.add(cyl(0.055, 0.055, 0.02, '#F8FAFC', 0, -0.01, 0));
-      root.add(cyl(0.006, 0.006, 0.16, '#A8A29E', 0, -0.1, 0));
-      root.add(cyl(0.07, 0.09, 0.06, '#FDE68A', 0, -0.2, 0, { emissive: '#FDE68A', emissiveIntensity: 0.4 }));
+      root.add(cyl(0.07, 0.07, 0.018, '#F8FAFC', 0, -0.012, 0));
+      root.add(cyl(0.045, 0.045, 0.012, '#FDE68A', 0, -0.024, 0, { emissive: '#FDE68A', emissiveIntensity: 0.35 }));
       break;
     }
     case 'wall-light-point': {

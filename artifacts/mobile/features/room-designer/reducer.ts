@@ -83,6 +83,7 @@ export type EditorAction =
   | { type: 'setWallMaterial'; materialId: string; wall?: WallId }
   | { type: 'setPriceOverride'; key: string; pricePLN: number }
   | { type: 'setIncludeLabor'; enabled: boolean }
+  | { type: 'setTargetBudget'; budgetPLN?: number }
   | { type: 'toggleItemOwned'; id: string }
   | { type: 'setFixtureTier'; kind: FurnitureKind; tier: 'budget' | 'standard' | 'premium' }
   | { type: 'setTileLayout'; target: 'floor' | 'wall'; direction?: RoomDesign['floorTileDirection']; offset?: RoomDesign['floorTileOffset'] }
@@ -405,6 +406,9 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
 
     case 'setIncludeLabor':
       return commit(state, touch(design, { includeLabor: action.enabled }));
+
+    case 'setTargetBudget':
+      return commit(state, touch(design, { targetBudgetPLN: action.budgetPLN && action.budgetPLN > 0 ? action.budgetPLN : undefined }));
 
     case 'toggleItemOwned': {
       const owned = new Set(design.ownedItemIds ?? []);
