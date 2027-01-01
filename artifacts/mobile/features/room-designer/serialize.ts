@@ -1,4 +1,5 @@
 import { clampOpening, clampRoomDimensions, DEFAULT_GRID_M } from './geometry';
+import { restoreModel } from './fixture-products';
 import { getCatalogItem } from './catalog';
 import { isInstallationKind } from './placement';
 import { isLightingMood, isWallFinish } from './walls';
@@ -53,10 +54,12 @@ function parseItem(raw: unknown): PlacedItem | null {
   const rotation = asNumber(item.rotationDeg, 0);
   const snapped = (((Math.round(rotation / 15) * 15) % 360) + 360) % 360;
   const furnitureKind = kind as FurnitureKind;
-  const minSize = isInstallationKind(furnitureKind) ? 0.06 : 0.2;
+  const model = restoreModel(item.model);
+  const minSize = model ? 0.05 : isInstallationKind(furnitureKind) ? 0.06 : 0.2;
   return {
     id: asString(item.id, `itm_${Math.random().toString(36).slice(2, 10)}`),
     kind: furnitureKind,
+    model,
     name: asString(item.name, getCatalogItem(furnitureKind).namePl),
     x: asNumber(item.x, 1),
     y: asNumber(item.y, 1),
@@ -274,6 +277,8 @@ export function parseDesign(raw: string): RoomDesign | null {
               validEntry(t) &&
               typeof t.url === 'string' &&
               positive(t.packageM2) &&
+              (t.packagePricePLN == null || positive(t.packagePricePLN)) &&
+              (t.checkedOn == null || (typeof t.checkedOn === 'string' && /^\d{4}-\d\d-\d\d$/.test(t.checkedOn))) &&
               positive(t.widthCm) &&
               positive(t.heightCm) &&
               typeof t.color === 'string' &&

@@ -1,0 +1,79 @@
+import { describe, expect, it } from 'vitest';
+import { RETAIL_TILES } from '@/data/designer-finishes';
+import { FINISH_CATALOG, filterFinishCatalog, getFinishProduct } from './finish-catalog';
+import { quoteSelection } from './surface-measure';
+import { createRoomDesign } from './factory';
+import { currentDesign, createEditorState, reduceEditor } from './reducer';
+import { parseProductLink } from './product-link';
+import { estimateRoomCost } from './room-cost';
+
+describe('store specifications', () => {
+  it('only shows a Castorama photo for the matching product code', () => {
+    for (const product of FINISH_CATALOG) {
+      const ref = parseProductLink(product.sourceUrl);
+      if (ref?.store !== 'castorama' || !product.image) continue;
+      expect(product.image).toContain('~' + ref.sku + '_');
+    }
+  });
+
+  it('only uses product pages with matching identities, positive dimensions and consistent coverage', () => {
+    const ids = new Set<string>();
+    for (const tile of RETAIL_TILES) {
+      const match = parseProductLink(tile.sourceUrl);
+      expect(match?.store).toBe(tile.store);
+      expect(match?.sku).toBe(tile.sku);
+      const key = tile.store + ':' + tile.sku;
+      expect(ids.has(key)).toBe(false);
+      ids.add(key);
+      const footprint = (tile.widthCm * tile.lengthCm * tile.count) / 10000;
+      expect(tile.pack).toBeGreaterThan(0);
+      expect(Math.abs(tile.pack - footprint)).toBeLessThanOrEqual(Math.max(0.01, footprint * 0.045));
+      if (tile.value == null) continue;
+      expect(tile.currency).toBe('PLN');
+      expect(tile.value).toBeGreaterThan(0);
+      expect(Math.abs(tile.priceM2! * tile.pack - tile.value)).toBeLessThan(0.027);
+      expect(tile.fetchedAt).toMatch(/^\d{4}-\d\d-\d\d$/);
+    }
+    expect(new Set(FINISH_CATALOG.map((p) => p.id)).size).toBe(FINISH_CATALOG.length);
+  });
+  it('retains the original tile identifier and marks products with explicit wet-room exclusions', () => {
+    expect(getFinishProduct('solace-black-60')?.packageM2).toBe(1.44);
+    const bathroom = createRoomDesign({ roomType: 'lazienka' });
+    const listings = new Set(filterFinishCatalog({ roomType: bathroom.roomType }));
+    const dry = FINISH_CATALOG.filter((p) => p.dryOnly);
+    for (const product of dry) {
+      expect(listings.has(product)).toBe(false);
+      const initial = createEditorState(bathroom);
+      for (const type of ['setWallMaterial', 'setFloorMaterial'] as const) {
+        expect(reduceEditor(initial, { type, materialId: product.id })).toBe(initial);
+      }
+    }
+  });
+  it('ranks whole packs rather than nominal square metres and leaves unpriced items last', () => {
+    const design = createRoomDesign({ roomType: 'kuchnia', lengthM: 2, widthM: 2 });
+    const base = getFinishProduct('solace-black-60')!;
+    const items = [
+      { ...base, id: 'a', packageM2: 2, packagePricePLN: 120, pricePerM2: 60 },
+      { ...base, id: 'b', packageM2: 1.5, packagePricePLN: 105, pricePerM2: 70 },
+      { ...base, id: 'c', packagePricePLN: undefined, pricePerM2: undefined },
+    ];
+    const order = quoteSelection(design, 'floor', 'all', items, true);
+    expect(order.map((x) => x.qty.totalPLN)).toEqual([315, 360, null]);
+    expect(order[0].product.id).toBe('b');
+    expect(quoteSelection({ ...design, priceOverrides: { c: 10 } }, 'floor', 'all', items, true)[0].product.id).toBe(
+      'c'
+    );
+  });
+  it('quotes the same wall area with openings as the resulting shopping line', () => {
+    const room = createRoomDesign({ roomType: 'lazienka', lengthM: 3.2, widthM: 2.2 });
+    const p = getFinishProduct('solace-black-60')!;
+    const [{ qty }] = quoteSelection(room, 'wall', 'north', [p], true);
+    const design = currentDesign(
+      reduceEditor(createEditorState(room), { type: 'setWallMaterial', wall: 'north', materialId: p.id })
+    );
+    const cost = estimateRoomCost(design).lines.find((l) => l.editableKey === p.id)!;
+    expect(qty.areaM2).toBeCloseTo(6.64);
+    expect(cost.quantity).toBe(qty.packages);
+    expect(cost.totalPLN).toBe(qty.totalPLN);
+  });
+});

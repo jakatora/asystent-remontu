@@ -2,7 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Linking, TextInput, TouchableOpacity, View } from 'react-native';
 import { Txt } from '@/components/ui/Txt';
 import { Colors } from '@/constants/colors';
-import { Action, GoodsCard, Picture, ShopSearch } from './ShopSearch';
+import { canLookup, fetchProductFacts } from '@/features/room-designer/product-facts';
+import { Action, GoodsCard, Picture, ShopSearch, endpoint } from './ShopSearch';
 import { stores, storeLabel, storeFor, type Store } from '@/features/room-designer/store-finishes';
 import { looksLikeLink, parseProductLink } from '@/features/room-designer/product-link';
 import { knownTile, toGood } from '@/features/room-designer/products';
@@ -11,7 +12,7 @@ import { MATERIAL_PRICES } from '@/data/prices/materials';
 import { getProductPhoto } from '@/data/products/photos';
 import { ALL_JOBS } from '@/features/content/registry';
 import { collectBasketTools } from '@/features/pricing/basketTools';
-import { finishAreas } from '@/features/room-designer/surface-measure';
+import { finishAreas, quoteSelection } from '@/features/room-designer/surface-measure';
 import {
   FINISH_CATALOG,
   filterFinishCatalog,
@@ -51,6 +52,7 @@ const SURFACES: Array<{ id: FinishSurface | 'wszystkie'; label: string }> = [
   { id: 'mat', label: 'Mat' },
   { id: 'polysk', label: 'Połysk' },
   { id: 'struktura', label: 'Struktura' },
+  { id: 'satyna', label: 'Satyna i półpoler' },
 ];
 
 export function FinishCatalogPanel({
@@ -61,6 +63,7 @@ export function FinishCatalogPanel({
   onPick,
   extras,
   onGood,
+  onPrice,
   onTile,
 }: {
   design: RoomDesign;
@@ -70,6 +73,7 @@ export function FinishCatalogPanel({
   onPick: (product: FinishProduct) => void;
   extras: boolean;
   onGood: (good: RoomGood) => void;
+  onPrice: (id: string, value: number) => void;
   onTile: (tile: RoomTile) => void;
 }) {
   const [store, setStore] = useState<Store>();
@@ -107,7 +111,9 @@ export function FinishCatalogPanel({
   const [format, setFormat] = useState('wszystkie');
   const [maxPrice, setMaxPrice] = useState<number | undefined>(undefined);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [expanded, setExpanded] = useState(false);
+  const [limit, setLimit] = useState(0);
+  const [moreFormats, setMoreFormats] = useState(false);
+  const [cheapestFirst, setCheapestFirst] = useState(false);
   const selected = extras
     ? undefined
     : target === 'floor'
@@ -116,48 +122,58 @@ export function FinishCatalogPanel({
         ? undefined
         : resolveWallMaterial(design, accentWall === 'all' ? undefined : accentWall);
   useEffect(() => {
-    setExpanded(false);
-  }, [query, target, store, tools, category, colorFamily, format, surface, maxPrice]);
+    setLimit(0);
+  }, [query, target, store, tools, category, colorFamily, format, surface, maxPrice, cheapestFirst, accentWall]);
   useEffect(() => {
     setCategory('wszystkie');
     setFormat('wszystkie');
     setFiltersOpen(false);
+    setMoreFormats(false);
     setTools(false);
   }, [target, extras]);
   const linkMode = looksLikeLink(query);
-  const link = useMemo(() => linkMode ? parseProductLink(query) : undefined, [query, linkMode]);
+  const link = useMemo(() => (linkMode ? parseProductLink(query) : undefined), [query, linkMode]);
   const known = useMemo(() => link && knownTile(link), [link]);
-  const direct = link && FINISH_CATALOG.find(product => {
-    const source = product.sourceUrl && parseProductLink(product.sourceUrl);
-    return source && source.sku === link.sku && source.store === link.store;
-  });
-  const ready = direct && !extras && (direct.appliesTo === 'both' || direct.appliesTo === target);
+  const direct =
+    link &&
+    FINISH_CATALOG.find((product) => {
+      const source = product.sourceUrl && parseProductLink(product.sourceUrl);
+      return source && source.sku === link.sku && source.store === link.store;
+    });
+  const excluded = direct?.dryOnly && design.roomType === 'lazienka';
+  const ready = direct && !excluded && !extras && (direct.appliesTo === 'both' || direct.appliesTo === target);
   const words = searchTerms(linkMode ? '' : query);
   const goods = local.filter(
     (g) => (!store || storeFor(g.url) === store) && matchesTerms(productTerms(g.name + ' ' + (g.store ?? '')), words)
   );
 
-  const formats = useMemo(
-    () => [
-      'wszystkie',
-      ...Array.from(new Set(filterFinishCatalog({ appliesTo: target }).map((item) => item.formatLabel))),
-    ],
-    [target]
-  );
-  const items = ready ? [direct] : interleaveByColor(
-    filterFinishCatalog({
-      query,
-      store,
-      category,
-      colorFamily,
-      surface,
-      format,
-      maxPricePerM2: maxPrice,
-      appliesTo: target,
-    })
-  );
+  const formats = useMemo(() => {
+    const freq = new Map<string, number>();
+    for (const p of filterFinishCatalog({ appliesTo: target, roomType: design.roomType, category, store })) {
+      freq.set(p.formatLabel, (freq.get(p.formatLabel) ?? 0) + 1);
+    }
+    const names = [...freq.keys()].sort((a, b) => freq.get(b)! - freq.get(a)!);
+    return ['wszystkie', ...names];
+  }, [target, store, category, design.roomType]);
+  const matches = ready
+    ? [direct]
+    : extras || linkMode
+      ? []
+      : filterFinishCatalog({
+          query,
+          store,
+          category,
+          colorFamily,
+          surface,
+          format,
+          maxPricePerM2: maxPrice,
+          appliesTo: target,
+          roomType: design.roomType,
+        });
+  const items = words.length ? matches : interleaveByColor(matches);
   const previewCount = compact ? 4 : 6;
-  const visibleItems = expanded ? items : items.slice(0, previewCount);
+  const quotes = quoteSelection(design, target, accentWall, items, cheapestFirst);
+  const visibleItems = quotes.slice(0, limit || previewCount);
   const measured = selected && finishAreas(design).find((g) => g.product?.id === selected.id);
   const qty =
     measured && selected
@@ -201,13 +217,20 @@ export function FinishCatalogPanel({
             {selected.namePl}
           </Txt>
           <Txt style={{ color: Colors.text, fontSize: 13 }}>
-            W całym pokoju · {formatPlNumber(qty.areaM2)} m² · {qty.packages} {selected.canLiters ? 'pusz.' : 'opak.'} ·{' '}
-            {qty.totalPLN == null ? 'Brak ceny' : formatPln(qty.totalPLN)}
+            W całym pokoju · {formatPlNumber(qty.areaM2)} m² · {qty.packages} {selected.canLiters ? 'pusz.' : 'opak.'}{' '}
+            · {qty.totalPLN == null ? 'Brak ceny' : formatPln(qty.totalPLN)}
           </Txt>
           <Txt style={{ fontSize: 12, color: Colors.textSecondary }}>
             Zapas {Math.round(selected.wasteRatio * 100)}% · {storeLabel(selected.sourceUrl) ?? 'Własny wybór'}
-            {selected.fetchedAt && qty.totalPLN != null ? ' · ' + formatPlDate(selected.fetchedAt) : ''}
+            {design.priceOverrides?.[selected.id] != null
+              ? ' · Twoja cena'
+              : selected.fetchedAt && qty.totalPLN != null
+                ? ' · ' + formatPlDate(selected.fetchedAt)
+                : ''}
           </Txt>
+          {canLookup(selected.sourceUrl) && (
+            <CheckPackage key={selected.id} product={selected} current={qty.unitPricePLN} onPrice={onPrice} />
+          )}
         </View>
       )}
       <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
@@ -319,14 +342,22 @@ export function FinishCatalogPanel({
             ))}
           </FilterGroup>
           <FilterGroup label="Format">
-            {formats.map((entry) => (
-              <Chip
-                key={entry}
-                label={entry === 'wszystkie' ? 'Każdy format' : entry}
-                active={format === entry}
-                onPress={() => setFormat(entry)}
+            {formats
+              .filter((entry, i) => moreFormats || i < 9 || entry === format)
+              .map((entry) => (
+                <Chip
+                  key={entry}
+                  label={entry === 'wszystkie' ? 'Każdy format' : entry}
+                  active={format === entry}
+                  onPress={() => setFormat(entry)}
+                />
+              ))}
+            {formats.length > 9 && (
+              <Action
+                label={moreFormats ? 'Zwiń formaty' : 'Więcej formatów'}
+                press={() => setMoreFormats(!moreFormats)}
               />
-            ))}
+            )}
           </FilterGroup>
           <FilterGroup label="Cena">
             <Chip label="Dowolna cena" active={maxPrice == null} onPress={() => setMaxPrice(undefined)} />
@@ -343,11 +374,13 @@ export function FinishCatalogPanel({
         ) : (
           <>
             <Txt style={{ color: Colors.textSecondary, fontSize: 13 }}>
-              {direct && !extras
-                ? 'Ten produkt ma inne przeznaczenie. Możesz go dodać do zakupów.'
-                : known || direct
-                  ? 'Produkt znaleziony w katalogu. Sprawdź parametry na opakowaniu.'
-                  : 'Nazwa pochodzi z linku. Sprawdź produkt i jego przeznaczenie w sklepie.'}
+              {excluded
+                ? 'Producent wyklucza zastosowanie w pomieszczeniach mokrych.'
+                : direct && !extras
+                  ? 'Ten produkt ma inne przeznaczenie. Możesz go dodać do zakupów.'
+                  : known || direct
+                    ? 'Produkt znaleziony w katalogu. Sprawdź parametry na opakowaniu.'
+                    : 'Nazwa pochodzi z linku. Sprawdź produkt i jego przeznaczenie w sklepie.'}
             </Txt>
             <GoodsCard
               key={link.url + target + tools}
@@ -366,13 +399,13 @@ export function FinishCatalogPanel({
       ) : extras ? (
         <>
           <Txt style={{ fontSize: 13, color: Colors.textSecondary }}>W aplikacji · {goods.length}</Txt>
-          {goods.slice(0, expanded ? goods.length : 6).map((good) => (
+          {goods.slice(0, limit || 6).map((good) => (
             <GoodsCard key={good.id} good={good} design={design} onGood={onGood} target={target} />
           ))}
           {goods.length > 6 && (
             <Action
-              label={expanded ? 'Zwiń listę' : 'Pokaż wszystkie (' + goods.length + ')'}
-              press={() => setExpanded(!expanded)}
+              label={limit >= goods.length ? 'Zwiń listę' : 'Więcej produktów'}
+              press={() => setLimit(limit >= goods.length ? 0 : (limit || 6) + 10)}
             />
           )}
         </>
@@ -383,7 +416,23 @@ export function FinishCatalogPanel({
               ? 'Gotowe do użycia · ' + items.length
               : 'Brak gotowych materiałów. Zmień filtr lub wyszukaj produkt.'}
           </Txt>
-          {visibleItems.map((item) => {
+          {items.length > 1 && (
+            <View style={{ gap: 6 }}>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                <Chip label="Domyślnie" active={!cheapestFirst} onPress={() => setCheapestFirst(false)} />
+                <Chip label="Najniższy koszt" active={cheapestFirst} onPress={() => setCheapestFirst(true)} />
+              </View>
+              <Txt style={{ color: Colors.textSecondary, fontSize: 12 }}>
+                {target === 'floor'
+                  ? 'Na podłogę'
+                  : accentWall === 'all'
+                    ? 'Na wszystkie ściany'
+                    : 'Na wybraną ścianę'}{' '}
+                z zapasem, bez dostawy
+              </Txt>
+            </View>
+          )}
+          {visibleItems.map(({ product: item, qty: offer, manual }) => {
             const active = selected?.id === item.id;
             const pack = design.priceOverrides?.[item.id] ?? item.packagePricePLN;
             return (
@@ -427,7 +476,24 @@ export function FinishCatalogPanel({
                     </Txt>
                     <Txt style={{ fontSize: 13, color: Colors.text }}>
                       {pack == null ? 'Brak ceny' : formatPln(pack) + (item.canLiters ? ' / pusz.' : ' / opak.')}
+                      {pack != null && !manual && item.pricePerM2 != null && !item.canLiters
+                        ? ' · ' + formatPln(item.pricePerM2) + '/m²'
+                        : ''}
                     </Txt>
+                    {offer.packages > 0 && (
+                      <Txt w="semibold" style={{ fontSize: 13, color: Colors.text }}>
+                        {formatPlNumber(offer.areaM2)} m² · {offer.packages} {item.canLiters ? 'pusz.' : 'opak.'}
+                        {offer.totalPLN != null ? ' · ' + formatPln(offer.totalPLN) : ''}
+                      </Txt>
+                    )}
+                    {pack != null && (
+                      <Txt style={{ fontSize: 12, color: Colors.textSecondary }}>
+                        {manual
+                          ? 'Twoja cena'
+                          : (item.priceKind === 'orientacyjna' ? 'Szacunek' : 'Cena z katalogu') +
+                            (item.fetchedAt ? ' · ' + formatPlDate(item.fetchedAt) : '')}
+                      </Txt>
+                    )}
                     <Txt w="semibold" style={{ color: Colors.primary, fontSize: 13 }}>
                       {active ? '✓ Wybrano' : target === 'floor' ? 'Użyj na podłodze' : 'Użyj na ścianie'}
                     </Txt>
@@ -448,8 +514,12 @@ export function FinishCatalogPanel({
           })}
           {items.length > previewCount && (
             <Action
-              label={expanded ? 'Zwiń listę' : 'Pokaż wszystkie (' + items.length + ')'}
-              press={() => setExpanded(!expanded)}
+              label={
+                limit >= items.length
+                  ? 'Zwiń listę'
+                  : 'Więcej wykończeń (' + (items.length - visibleItems.length) + ')'
+              }
+              press={() => setLimit(limit >= items.length ? 0 : visibleItems.length + 10)}
             />
           )}
         </>
@@ -472,6 +542,71 @@ export function FinishCatalogPanel({
           store={store}
         />
       )}
+    </View>
+  );
+}
+
+function CheckPackage({
+  product,
+  current,
+  onPrice,
+}: {
+  product: FinishProduct;
+  current: number | null;
+  onPrice: (key: string, price: number) => void;
+}) {
+  const [message, setMessage] = useState('');
+  const [value, setValue] = useState<number>();
+  const [busy, setBusy] = useState(false);
+  async function check() {
+    if (busy) return;
+    setBusy(true);
+    setValue(undefined);
+    try {
+      const result = await fetchProductFacts(endpoint, product.sourceUrl);
+      if (!result.tile || !result.packagePLN || Math.abs(result.tile.packM2 - product.packageM2) > 0.0001) {
+        setMessage('Nie można potwierdzić ceny tej samej paczki.');
+        return;
+      }
+      const fresh = result.packagePLN;
+      const diff = current == null ? null : Math.round((fresh - current) * 100);
+      setValue(fresh);
+      setMessage(
+        formatPlDate(result.checkedAt.slice(0, 10)) +
+          ' · ' +
+          formatPln(fresh) +
+          ' / opak.' +
+          (result.tile.calculated ? ' · wyliczono z ceny za m²' : '') +
+          (diff == null
+            ? ''
+            : diff === 0
+              ? ' · bez zmian'
+              : (diff > 0 ? ' · drożej o ' : ' · taniej o ') + formatPln(Math.abs(diff) / 100))
+      );
+    } catch (e) {
+      setMessage(
+        e instanceof Error && e.message === 'busy' ? 'Spróbuj ponownie za chwilę.' : 'Nie udało się potwierdzić ceny.'
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <View style={{ gap: 4 }}>
+      {!!message && <Txt style={{ color: Colors.text, fontSize: 13 }}>{message}</Txt>}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+        <Action id="update-tile" label={busy ? 'Sprawdzam…' : 'Sprawdź cenę paczki'} press={() => void check()} />
+        {value != null && value !== current && (
+          <Action
+            active
+            label="Użyj ceny"
+            press={() => {
+              onPrice(product.id, value);
+              setMessage('Zapisano cenę w projekcie.');
+            }}
+          />
+        )}
+      </View>
     </View>
   );
 }
@@ -546,6 +681,8 @@ function lookLabel(look: FinishProduct['look']): string {
 
 function surfaceLabel(surface: FinishProduct['surface']): string {
   if (surface === 'polysk') return 'połysk';
+  if (surface === 'inna') return 'inne wykończenie';
+  if (surface === 'satyna') return 'satyna / półpoler';
   if (surface === 'struktura') return 'struktura';
   return 'mat';
 }

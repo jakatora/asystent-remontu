@@ -12,8 +12,8 @@ describe('round 7 materials and room cost', () => {
     expect(dark.some((item) => item.id === 'maldo-anthracite-60')).toBe(true);
     expect(dark.every((item) => item.colorFamily === 'ciemny' && item.formatLabel === '60×60')).toBe(true);
     const search = filterFinishCatalog({ query: 'metro' });
-    expect(search).toHaveLength(1);
-    expect(search[0]?.id).toBe('metro-white-10x20');
+    expect(search.some(item => item.id === 'metro-white-10x20')).toBe(true);
+    expect(search.every(item => /metro/i.test(item.namePl + ' ' + item.searchKeywords))).toBe(true);
     const darkWalls = filterFinishCatalog({ category: 'plytki-scienne', colorFamily: 'ciemny', appliesTo: 'wall' });
     expect(darkWalls.some((item) => item.id === 'maldo-anthracite-60')).toBe(true);
   });

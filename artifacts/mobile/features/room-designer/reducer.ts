@@ -1,6 +1,7 @@
 import { nowISO } from '@/shared/lib/date';
 import { generateId } from '@/shared/lib/id';
 import { getCatalogItem } from './catalog';
+import { restoreModel, alreadyOnList } from './fixture-products';
 import { createOpening, createPlacedItem } from './factory';
 import {
   clampOpening,
@@ -52,6 +53,8 @@ export type EditorAction =
   | { type: 'setDimensions'; name?: string; lengthM: number; widthM: number; heightM: number }
   | { type: 'setSnap'; enabled: boolean }
   | { type: 'addItem'; kind: FurnitureKind }
+  | { type: 'bindModel'; id: string; model: NonNullable<PlacedItem['model']>; widthM:number; depthM:number; heightM:number }
+  | { type: 'unbindModel'; id: string }
   | { type: 'selectItem'; id: string | null }
   | { type: 'selectOpening'; id: string | null }
   | { type: 'moveItem'; id: string; x: number; y: number; recordHistory?: boolean }
@@ -196,6 +199,36 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       return commit(state, touch(design, { items }));
     }
 
+    case 'bindModel':
+    case 'unbindModel': {
+      const current = design.items.find(i => i.id === action.id);
+      if (!current) return state;
+      const priceOverrides = { ...design.priceOverrides };
+      delete priceOverrides[current.id];
+      let goods = design.goods;
+      let next: PlacedItem = { ...current, model: undefined };
+      if (action.type === 'bindModel') {
+        const { widthM, depthM, heightM } = action;
+        if (![widthM, depthM, heightM].every(n => Number.isFinite(n) && n >= 0.05 && n <= 20) || heightM > design.heightM) return state;
+        const model = restoreModel(action.model);
+        if (!model) return state;
+        const previous = alreadyOnList(design, model.url);
+        if (previous && model.url !== current.model?.url) {
+          goods = design.goods?.map(g => g.id === previous.id ? { ...g, quantity: g.quantity - 1 } : g)
+            .filter(g => g.quantity > 0);
+          const manual = priceOverrides[previous.id] ?? previous.price;
+          if (manual != null && model.price == null) priceOverrides[current.id] = manual;
+        }
+        next = placeAdditionalItem(
+          { ...design, items: design.items.filter(i => i.id !== current.id) },
+          { ...current, widthM, depthM, heightM, model }
+        );
+      }
+      return commit(state, touch(design, {
+        items: design.items.map(i => i.id === current.id ? next : i), goods, priceOverrides,
+      }));
+    }
+
     case 'resizeItem': {
       const item = design.items.find((entry) => entry.id === action.id);
       if (!item) return state;
@@ -264,7 +297,11 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       const copy: PlacedItem = { ...item, id: generateId('itm') };
       const placed = placeAdditionalItem(design, { ...copy, x: copy.x + 0.3, y: copy.y + 0.3 });
       return {
-        ...commit(state, touch(design, { items: [...design.items, placed] })),
+        ...commit(state, touch(design, {
+          items: [...design.items, placed],
+          priceOverrides: design.priceOverrides?.[item.id] == null ? design.priceOverrides :
+            { ...design.priceOverrides, [copy.id]: design.priceOverrides[item.id] },
+        })),
         selectedItemId: placed.id,
       };
     }
@@ -396,7 +433,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
 
     case 'setFloorMaterial': {
       const product = getFinishProduct(action.materialId);
-      if (!product || (product.appliesTo !== 'floor' && product.appliesTo !== 'both')) return state;
+      if (!product || (product.dryOnly && design.roomType === 'lazienka') || (product.appliesTo !== 'floor' && product.appliesTo !== 'both')) return state;
       return commit(
         state,
         touch(design, {
@@ -410,7 +447,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
 
     case 'setWallMaterial': {
       const product = getFinishProduct(action.materialId);
-      if (!product || (product.appliesTo !== 'wall' && product.appliesTo !== 'both')) return state;
+      if (!product || (product.dryOnly && design.roomType === 'lazienka') || (product.appliesTo !== 'wall' && product.appliesTo !== 'both')) return state;
       if (action.wall) {
         return commit(
           state,

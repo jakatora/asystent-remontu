@@ -1,7 +1,7 @@
 import type { RoomDesign, WallId } from '@/types/room-designer';
 import { computeRoomAreas, wallNetM2 } from './geometry';
 import { WALL_IDS, resolveWallSurface } from './walls';
-import { resolveFloorMaterial, resolveWallMaterial, type FinishProduct } from './finish-catalog';
+import { quantityForFinish, resolveFloorMaterial, resolveWallMaterial, type FinishProduct } from './finish-catalog';
 import { wallTileHeightM } from './tile-layout';
 
 export function surfaceArea(design: RoomDesign, wall: WallId | 'all', tiled: boolean) {
@@ -34,4 +34,31 @@ export function finishAreas(design: RoomDesign): Group[] {
     groups.set(key, group);
   }
   return [...groups.values()].filter((g) => g.wall + g.floor > 1e-8);
+}
+
+/** Comparable, standalone cost for this selection. The final room list combines matching packs again. */
+export function quoteSelection(
+  design: RoomDesign,
+  target: 'floor' | 'wall',
+  wall: WallId | 'all',
+  items: readonly FinishProduct[],
+  cheapestFirst: boolean
+) {
+  const floor = target === 'floor' ? computeRoomAreas(design).floorM2 : 0;
+  const tiled = target === 'wall' ? surfaceArea(design, wall, true) : 0;
+  const full = target === 'wall' ? surfaceArea(design, wall, false) : 0;
+  const quotes = items.map(product => {
+    const area = target === 'floor' ? floor : product.wallFinish === 'tiles' ? tiled : full;
+    const override = design.priceOverrides?.[product.id];
+    return { product, qty: quantityForFinish(product, area, override), manual: override != null };
+  });
+  if (cheapestFirst) {
+    quotes.sort((a,b) => {
+      const left = a.qty.packages ? a.qty.totalPLN : null;
+      const right = b.qty.packages ? b.qty.totalPLN : null;
+      if (left == null || right == null) return Number(left == null) - Number(right == null);
+      return left - right;
+    });
+  }
+  return quotes;
 }

@@ -190,6 +190,19 @@ export function createRoomDesign(input: CreateDesignInput): RoomDesign {
   return initial;
 }
 
+function copyContents(design: RoomDesign) {
+  const ids = new Map(design.items.map(item => [item.id, generateId('itm')]));
+  const priceOverrides = design.priceOverrides && Object.fromEntries(
+    Object.entries(design.priceOverrides).map(([key,value]) => [ids.get(key) ?? key, value])
+  );
+  return {
+    items: design.items.map(item => ({...item,id:ids.get(item.id)!})),
+    openings: design.openings.map(opening => ({...opening,id:generateId('opn')})),
+    ownedItemIds: design.ownedItemIds?.map(id => ids.get(id) ?? id),
+    priceOverrides,
+  };
+}
+
 export function duplicateDesign(design: RoomDesign, name?: string): RoomDesign {
   const now = nowISO();
   return {
@@ -199,8 +212,7 @@ export function duplicateDesign(design: RoomDesign, name?: string): RoomDesign {
     projectId: undefined,
     variantGroupId: undefined,
     variantLabel: undefined,
-    items: design.items.map((item) => ({ ...item, id: generateId('itm') })),
-    openings: design.openings.map((opening) => ({ ...opening, id: generateId('opn') })),
+    ...copyContents(design),
     createdAt: now,
     updatedAt: now,
   };
@@ -247,8 +259,7 @@ export function duplicateAsVariant(
     name: `${baseDesignName(design.name)} — Wariant ${label}`,
     variantGroupId: groupId,
     variantLabel: label,
-    items: design.items.map((item) => ({ ...item, id: generateId('itm') })),
-    openings: design.openings.map((opening) => ({ ...opening, id: generateId('opn') })),
+    ...copyContents(design),
     createdAt: now,
     updatedAt: now,
   };

@@ -10,6 +10,7 @@ import {
   type CostCategory,
 } from '@/features/room-designer/room-cost';
 import type { RoomDesign } from '@/types/room-designer';
+import { Picture } from './ShopSearch';
 
 const ORDER: CostCategory[] = ['podloga', 'sciany', 'wykonczenie', 'wyposazenie', 'instalacje', 'robocizna'];
 
@@ -89,7 +90,9 @@ export function RoomCostBreakdown({
         {cost.missingCount ? 'Suma częściowa' : 'Suma'} {formatPln(cost.totalPLN)} · ceny orientacyjne
         {cost.missingCount ? ' · Brak ceny dla ' + cost.missingCount + ' poz. Wybierz pozycję, aby wpisać cenę.' : ''}
       </Txt>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 4 }}>
+      <View
+        style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 4 }}
+      >
         <Txt w="semibold" style={{ fontSize: 13, color: Colors.text }}>
           Dolicz robociznę
         </Txt>
@@ -105,8 +108,11 @@ export function RoomCostBreakdown({
         return (
           <View key={category} style={{ borderTopWidth: 1, borderTopColor: Colors.border, paddingTop: 6 }}>
             <TouchableOpacity
+              testID={'cost-group-' + category}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: open }}
               onPress={() => setOpenCategory(open ? null : category)}
-              style={{ flexDirection: 'row', justifyContent: 'space-between' }}
+              style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 40 }}
             >
               <Txt w="semibold" style={{ fontSize: 13, color: Colors.text }}>
                 {open ? '▾' : '▸'} {categoryLabel(category)}
@@ -121,21 +127,29 @@ export function RoomCostBreakdown({
                 const owned = line.owned;
                 return (
                   <View key={line.id} style={{ paddingTop: 6, gap: 4 }}>
-                    <TouchableOpacity onPress={() => setOpenLine(expanded ? null : line.id)}>
-                      <Txt style={{ fontSize: 12, color: Colors.text }}>{line.name}</Txt>
-                      <Txt style={{ fontSize: 11, color: Colors.textSecondary }}>
-                        {formatPlNumber(
-                          line.quantity,
-                          line.unit === 'opak.' ||
-                            line.unit === 'szt.' ||
-                            line.unit === 'pusz.' ||
-                            line.unit === 'worek'
-                            ? 0
-                            : 2
-                        )}{' '}
-                        {line.unit === 'worek' && line.quantity !== 1 ? 'worków' : line.unit} ·{' '}
-                        {line.missing ? 'Brak ceny' : formatPln(line.totalPLN)}
-                      </Txt>
+                    <TouchableOpacity
+                      accessibilityRole="button"
+                      accessibilityState={{ expanded }}
+                      style={{ flexDirection: 'row', gap: 10, alignItems: 'center', minHeight: 44 }}
+                      onPress={() => setOpenLine(expanded ? null : line.id)}
+                    >
+                      {line.image && <Picture uri={line.image} fallback={<></>} />}
+                      <View style={{ flex: 1, gap: 2 }}>
+                        <Txt style={{ fontSize: 14, color: Colors.text }}>{line.name}</Txt>
+                        <Txt style={{ fontSize: 13, color: Colors.textSecondary }}>
+                          {formatPlNumber(
+                            line.quantity,
+                            line.unit === 'opak.' ||
+                              line.unit === 'szt.' ||
+                              line.unit === 'pusz.' ||
+                              line.unit === 'worek'
+                              ? 0
+                              : 2
+                          )}{' '}
+                          {line.unit === 'worek' && line.quantity !== 1 ? 'worków' : line.unit} ·{' '}
+                          {line.missing ? 'Brak ceny' : formatPln(line.totalPLN)}
+                        </Txt>
+                      </View>
                     </TouchableOpacity>
                     {expanded && (
                       <View style={{ gap: 4 }}>

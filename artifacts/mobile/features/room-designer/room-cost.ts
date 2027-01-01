@@ -1,4 +1,6 @@
 import { getLaborRate } from '@/data/prices/labor-rates';
+import { fixtureMissing } from './fixture-products';
+import { storeLabel } from './store-finishes';
 import { computeRoomAreas } from './geometry';
 import { quantityForFinish, resolveFloorMaterial } from './finish-catalog';
 import { getFixturePrice, tierPrice } from './fixture-prices';
@@ -24,6 +26,7 @@ export interface CostLine {
   readonly missing?: boolean;
   readonly owned?: boolean;
   readonly url?: string;
+  readonly image?: string;
 }
 
 export interface RoomCostEstimate {
@@ -72,6 +75,7 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
       priceKind: override != null ? 'orientacyjna' : product.priceKind,
       editableKey: product.id,
       url: product.sourceUrl,
+      image: product.image,
       note: `${formatPlNumber(qty.withWasteM2)} m² z zapasem · ${qty.liters ? formatPlNumber(qty.liters) + ' l · ' : ''}${product.notesPl}`,
     });
   }
@@ -92,6 +96,7 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
       priceKind: price == null ? 'sprawdz' : 'orientacyjna',
       note: good.store ?? 'Dodano z katalogu',
       url: good.url,
+      image: good.image,
     });
   }
 
@@ -146,6 +151,7 @@ export function itemUnitPrice(
   design?: Pick<RoomDesign, 'fixtureTiers'>
 ): number {
   if (overrides?.[item.id] != null) return overrides[item.id];
+  if (item.model) return item.model.price ?? 0;
   if (overrides?.[`kind:${item.kind}`] != null) return overrides[`kind:${item.kind}`];
   const tiered = tierPrice(item.kind, design?.fixtureTiers?.[item.kind]);
   if (item.kind === 'kitchen-counter') return round2(tiered.price * item.widthM);
@@ -156,21 +162,30 @@ function itemCostLine(item: PlacedItem, design: RoomDesign, overrides: Readonly<
   const ref = getFixturePrice(item.kind);
   const tiered = tierPrice(item.kind, design.fixtureTiers?.[item.kind]);
   const unit = itemUnitPrice(item, overrides, design);
-  const edited = overrides[item.id] != null || overrides[`kind:${item.kind}`] != null;
+  const edited = overrides[item.id] != null || (!item.model && overrides[`kind:${item.kind}`] != null);
   const owned = design.ownedItemIds?.includes(item.id) === true;
+  const name = item.model?.name ?? item.name;
+  const missing = !owned && fixtureMissing(item, design);
+  const manual = edited || !!(item.model && item.model.price != null && !item.model.fetchedAt);
   return {
     id: item.id,
     category: isInstallationKind(item.kind) ? 'instalacje' : 'wyposazenie',
-    name: owned ? `${item.name} · mam już` : item.name,
+    name: owned ? `${name} · mam już` : name,
+    url: item.model?.url,
+    image: item.model?.image,
+    missing,
     quantity: 1,
     unit: 'szt.',
     priceUnit: 'zł/szt.',
     unitPricePLN: unit,
     owned,
     totalPLN: owned ? 0 : unit,
-    priceKind: edited || tiered.priceKind === 'orientacyjna' ? 'orientacyjna' : ref.priceKind,
+    priceKind: missing ? 'sprawdz' : manual ? 'orientacyjna' : item.model?.fetchedAt ? 'zweryfikowana' :
+      tiered.priceKind === 'orientacyjna' ? 'orientacyjna' : ref.priceKind,
     editableKey: item.id,
-    note: owned ? 'Wyłączone z kosztu: mam już' : edited ? 'Cena poprawiona przez użytkownika' : tiered.note,
+    note: owned ? 'Mam już' : item.model
+      ? [storeLabel(item.model.url), manual ? 'Twoja cena' : item.model.fetchedAt ? formatPlDate(item.model.fetchedAt) : '', missing ? 'Brak ceny' : ''].filter(Boolean).join(' · ')
+      : edited ? 'Cena poprawiona przez użytkownika' : tiered.note,
   };
 }
 

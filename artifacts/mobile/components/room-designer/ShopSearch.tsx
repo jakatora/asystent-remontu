@@ -7,13 +7,14 @@ import type { RoomDesign, RoomGood, RoomTile } from '@/types/room-designer';
 import { packedResults, parseDecimal, searchShops, toGood, type Page } from '@/features/room-designer/products';
 import { refreshCatalogProduct, pricingApiBaseUrl } from '@/features/pricing/pricingApi';
 import { stores, type Store } from '@/features/room-designer/store-finishes';
-import { isTileTitle, productTerms } from '@/features/room-designer/search';
+import { isTileTitle, productTerms, searchTerms } from '@/features/room-designer/search';
 import { FINISH_CATALOG } from '@/features/room-designer/finish-catalog';
 import {
   parseCatalogRefreshIdentity,
   type CatalogRefreshOffer,
 } from '../../../../lib/pricing-service/src/catalog-refresh';
-import { formatPln } from '@/features/room-designer/room-cost';
+import { canLookup, fetchProductFacts, type ProductFacts } from '@/features/room-designer/product-facts';
+import { formatPln, formatPlDate } from '@/features/room-designer/room-cost';
 
 export const endpoint =
   process.env.EXPO_PUBLIC_DESIGNER_URL ||
@@ -71,14 +72,22 @@ export function Picture({ uri, fallback }: { uri?: string; fallback?: React.Reac
 
 function TileFields({
   good,
+  facts,
   onTile,
   target,
 }: {
   good: RoomGood;
+  facts?: ProductFacts;
   onTile: (tile: RoomTile) => void;
   target: 'floor' | 'wall';
 }) {
-  const [values, set] = useState(['', '', '']);
+  const [values, set] = useState(() =>
+    facts?.tile && facts.dimensions
+      ? [facts.dimensions.widthCm, facts.dimensions.lengthCm, facts.tile.packM2].map((n) =>
+          String(n).replace('.', ',')
+        )
+      : ['', '', '']
+  );
   const [color, setColor] = useState(productTerms(good.name).includes('czarn') ? '#202124' : '#BBB5AE');
   const [error, setError] = useState(false);
   return (
@@ -138,6 +147,12 @@ function TileFields({
             widthCm: w,
             heightCm: h,
             packageM2: pack,
+            ...(facts?.tile &&
+            pack === facts.tile.packM2 &&
+            w === facts.dimensions?.widthCm &&
+            h === facts.dimensions?.lengthCm
+              ? { packagePricePLN: facts.packagePLN, checkedOn: facts.checkedAt.slice(0, 10) }
+              : {}),
           });
         }}
       />
@@ -149,6 +164,7 @@ interface Props {
   design: RoomDesign;
   onGood: (good: RoomGood) => void;
   onTile?: (tile: RoomTile) => void;
+  chooseModel?: (good: RoomGood) => void;
   target: 'floor' | 'wall';
 }
 function toolIdentity(good: RoomGood) {
@@ -167,24 +183,65 @@ function toolIdentity(good: RoomGood) {
   }
 }
 
-export function GoodsCard({ good, design, onGood, onTile, target }: Props & { good: RoomGood }) {
+export function GoodsCard({ good, design, onGood, onTile, target, chooseModel }: Props & { good: RoomGood }) {
   const [edit, setEdit] = useState(false);
   const identity = toolIdentity(good);
+  const [details, setDetails] = useState<ProductFacts>();
+  const canMeasure = !details?.tile || details.tile.appliesTo === 'both' || details.tile.appliesTo === target;
   const [offer, setOffer] = useState<CatalogRefreshOffer>();
   const [refresh, setRefresh] = useState('');
   const saved = design.goods?.find((g) => g.id === good.id);
   const number = saved?.quantity ?? 0;
-  const fromShop = offer
-    ? {
-        ...good,
-        price: offer.priceGrosze / 100,
-        url: offer.sourceUrl,
-        store: offer.store + ' · ' + new Date(offer.checkedAt).toLocaleDateString('pl-PL'),
-      }
-    : undefined;
+  const fromShop: RoomGood | undefined =
+    details && (details.piecePLN || details.packagePLN)
+      ? {
+          ...good,
+          price: details.piecePLN ?? details.packagePLN,
+          unit: details.packagePLN != null ? 'opak.' : 'szt.',
+          store: 'Merkury Market · ' + formatPlDate(details.checkedAt.slice(0, 10)),
+        }
+      : offer
+        ? {
+            ...good,
+            price: offer.priceGrosze / 100,
+            url: offer.sourceUrl,
+            store: offer.store + ' · ' + new Date(offer.checkedAt).toLocaleDateString('pl-PL'),
+          }
+        : undefined;
   const shown = saved ?? fromShop ?? good;
   const price = design.priceOverrides?.[good.id] ?? shown.price;
   const busy = refresh === 'Sprawdzam cenę…';
+  const loadCard = async () => {
+    if (busy || !good.url) return;
+    setRefresh('Sprawdzam cenę…');
+    try {
+      const result = await fetchProductFacts(endpoint, good.url);
+      setDetails(result);
+      const old = saved?.price;
+      const updated = result.piecePLN ?? result.packagePLN;
+      const diff =
+        old != null && updated != null && saved?.unit === (result.piecePLN ? 'szt.' : 'opak.')
+          ? Math.round((updated - old) * 100)
+          : 0;
+      const message =
+        updated == null
+          ? 'Nie udało się potwierdzić ceny za sztukę lub opakowanie.'
+          : saved
+            ? 'Sklep podaje ' +
+              formatPln(updated) +
+              (result.piecePLN ? ' / szt.' : ' / opak.') +
+              (diff ? (diff > 0 ? ' · drożej o ' : ' · taniej o ') + formatPln(Math.abs(diff) / 100) : '')
+            : '';
+      setRefresh(message);
+      if (result.tile && onTile && !number) setEdit(true);
+    } catch (e) {
+      setRefresh(
+        e instanceof Error && e.message === 'busy'
+          ? 'Spróbuj ponownie za chwilę.'
+          : 'Dane sklepu są teraz niedostępne.'
+      );
+    }
+  };
   const check = async () => {
     if (!identity || busy) return;
     setRefresh('Sprawdzam cenę…');
@@ -215,7 +272,7 @@ export function GoodsCard({ good, design, onGood, onTile, target }: Props & { go
           </Txt>
           <Txt style={small}>
             {shown.store ?? (good.kind === 'tool' ? 'Narzędzie' : 'Materiał')} ·{' '}
-            {price == null ? 'Brak ceny' : formatPln(price) + ' / ' + good.unit}
+            {price == null ? 'Brak ceny' : formatPln(price) + ' / ' + shown.unit}
           </Txt>
         </View>
       </View>
@@ -224,40 +281,56 @@ export function GoodsCard({ good, design, onGood, onTile, target }: Props & { go
         <Txt style={small}>
           {offer.store} · {formatPln(offer.priceGrosze / 100)}
           {offer.deltaGrosze
-            ? ' · ' + (offer.deltaGrosze < 0 ? 'taniej o ' : 'drożej o ') + formatPln(Math.abs(offer.deltaGrosze) / 100)
+            ? ' · ' +
+              (offer.deltaGrosze < 0 ? 'taniej o ' : 'drożej o ') +
+              formatPln(Math.abs(offer.deltaGrosze) / 100)
             : ''}
         </Txt>
       )}
       <View style={row}>
+        {!chooseModel && !busy && canLookup(good.url) && (
+          <Action label="Sprawdź dane" press={() => void loadCard()} />
+        )}
         {identity && !busy && <Action label="Sprawdź cenę" press={() => void check()} />}
         {fromShop &&
           number > 0 &&
+          fromShop.unit === shown.unit &&
           design.priceOverrides?.[good.id] == null &&
           (saved?.price !== fromShop.price || saved?.store !== fromShop.store) && (
             <Action active label="Użyj ceny" press={() => onGood({ ...fromShop, quantity: number })} />
           )}
-        {number > 0 && (
+        {!chooseModel && number > 0 && (
           <>
             <Action label={number === 1 ? 'Usuń' : '−'} press={() => onGood({ ...shown, quantity: number - 1 })} />
             <Txt style={small}>
-              {number} {good.unit}
+              {number} {shown.unit}
             </Txt>
           </>
         )}
-        {!inUse && (
-          <Action active label={number ? '+' : 'Do zakupów'} press={() => onGood({ ...shown, quantity: number + 1 })} />
+        {chooseModel && <Action active label="Wybierz model" press={() => chooseModel(good)} />}
+        {!chooseModel && !inUse && (
+          <Action
+            active
+            label={number ? '+' : 'Do zakupów'}
+            press={() => onGood({ ...shown, quantity: number + 1 })}
+          />
         )}
         {inUse && (
           <Txt w="semibold" style={small}>
             W obmiarze
           </Txt>
         )}
-        {onTile && !number && <Action label={edit ? 'Anuluj' : 'Ustaw wymiary'} press={() => setEdit(!edit)} />}
+        {onTile && !canMeasure && <Txt style={small}>Inne przeznaczenie płytki według sklepu.</Txt>}
+        {onTile && canMeasure && !number && (
+          <Action label={edit ? 'Anuluj' : 'Ustaw wymiary'} press={() => setEdit(!edit)} />
+        )}
         {shown.url && <Action label="Sklep ↗" press={() => void Linking.openURL(shown.url!)} />}
       </View>
-      {edit && onTile && !number && (
+      {edit && canMeasure && onTile && !number && (
         <TileFields
+          key={details?.checkedAt ?? 'manual'}
           good={good}
+          facts={details}
           target={target}
           onTile={(tile) => {
             onTile(tile);
@@ -314,7 +387,13 @@ export function ShopSearch({ query, store, ...props }: Props & { query: string; 
   if (!page) return null;
   if (!offline && store && !page.sources.some((s) => s.store === store))
     return <Txt style={small}>{stores[store]} · dostępne są tylko wybrane karty w aplikacji.</Txt>;
-  const items = page.items.filter((hit) => !props.onTile || !direct.has(hit.url)).map(toGood);
+  const tilesOnly = searchTerms(query).some((term) =>
+    ['plytka', 'glazura', 'gres', 'mozaika', 'terakota'].includes(term)
+  );
+  const items = page.items
+    .filter((hit) => !props.chooseModel || !isTileTitle(hit.name))
+    .filter((hit) => !props.onTile || (!direct.has(hit.url) && (!tilesOnly || isTileTitle(hit.name))))
+    .map(toGood);
   const shown = Array.from(new Map([...loaded, ...items].map((good) => [good.id, good])).values());
   return (
     <View style={{ gap: 10 }}>
@@ -323,7 +402,11 @@ export function ShopSearch({ query, store, ...props }: Props & { query: string; 
       </Txt>
       {offline && (
         <View style={row}>
-          <Txt style={small}>Katalog online niedostępny. Szukam w zapisanych kartach płytek.</Txt>
+          <Txt style={small}>
+            {props.chooseModel
+              ? 'Katalog online niedostępny. Możesz wkleić link do produktu.'
+              : 'Katalog online niedostępny. Szukam w zapisanych kartach płytek.'}
+          </Txt>
           {!!endpoint && (
             <Action
               label="Połącz ponownie"

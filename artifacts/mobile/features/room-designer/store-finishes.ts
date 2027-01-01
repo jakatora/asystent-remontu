@@ -186,7 +186,9 @@ export function asFinish(tile?: RoomTile): FinishProduct | undefined {
     tileHM: tile.heightCm / 100,
     color: tile.color,
     surface: 'mat',
-    fetchedAt: '',
-    notesPl: (storeLabel(tile.url) ?? '') + ' · Parametry podane przez użytkownika.',
+    fetchedAt: tile.checkedOn ?? '',
+    priceKind: tile.packagePricePLN != null ? 'zweryfikowana' : 'sprawdz',
+    packagePricePLN: tile.packagePricePLN,
+    notesPl: (storeLabel(tile.url) ?? '') + (tile.checkedOn ? ' · Parametry z karty produktu.' : ' · Parametry podane przez użytkownika.'),
   };
 }

@@ -41,6 +41,7 @@ export const EXTRA_FINISH_CATALOG: readonly FinishProduct[] = [
     packagePricePLN: 109.76,
     pricePerM2: 60.98,
     sourceUrl: 'https://www.castorama.pl/gres-mrozoodporny-aeris-60-x-60-cm-bialy-1-8-m2/5063022611093_CAPL.prd',
+    image: 'https://media2.castorama.pl/is/image/CastoramaPL/gres-mrozoodporny-aeris-60-x-60-cm-bialy-1-8-m2~5063022611093_02c_PL_CP?%24MOB_PREV%24=&%24height=600&%24width=600',
     notesPl: 'Cena Castorama z karty produktu, 29.12.2026. Opakowanie 1,8 m².',
   }),
   tile({
@@ -61,6 +62,7 @@ export const EXTRA_FINISH_CATALOG: readonly FinishProduct[] = [
     packagePricePLN: 63.11,
     pricePerM2: 58.98,
     sourceUrl: 'https://www.castorama.pl/gres-borsa-goodhome-60-x-60-cm-white-1-07-m2/5063022655455_CAPL.prd',
+    image: 'https://media2.castorama.pl/is/image/CastoramaPL/gres-borsa-goodhome-60-x-60-cm-white-1-07-m2~5063022655455_02c?%24MOB_PREV%24=&%24height=600&%24width=600',
     notesPl: 'Cena Castorama z karty produktu, 29.12.2026. Opakowanie 1,07 m².',
   }),
   tile({
@@ -81,6 +83,7 @@ export const EXTRA_FINISH_CATALOG: readonly FinishProduct[] = [
     packagePricePLN: 129.57,
     pricePerM2: 89.98,
     sourceUrl: 'https://www.castorama.pl/gres-mrozoodporny-evora-60-x-60-cm-white-carving-1-44-m2/5902767925204_CAPL.prd',
+    image: 'https://media2.castorama.pl/is/image/CastoramaPL/gres-mrozoodporny-evora-60-x-60-cm-white-carving-1-44-m2~5902767925204_03c_pl_cp?%24MOB_PREV%24=&%24height=600&%24width=600',
     notesPl: 'Cena Castorama z karty produktu, 29.12.2026. Opakowanie 1,44 m².',
   }),
   tile({
@@ -101,6 +104,7 @@ export const EXTRA_FINISH_CATALOG: readonly FinishProduct[] = [
     packagePricePLN: 106.76,
     pricePerM2: 59.98,
     sourceUrl: 'https://www.castorama.pl/gres-jacopo-goodhome-60-x-60-cm-beige-1-78-m2/5063022654953_CAPL.prd',
+    image: 'https://media2.castorama.pl/is/image/CastoramaPL/gres-jacopo-goodhome-60-x-60-cm-beige-1-78-m2~5063022654953_02c?%24MOB_PREV%24=&%24height=600&%24width=600',
     notesPl: 'Cena Castorama z karty produktu, 29.12.2026. Opakowanie 1,78 m².',
   }),
   tile({
@@ -121,6 +125,7 @@ export const EXTRA_FINISH_CATALOG: readonly FinishProduct[] = [
     packagePricePLN: 106.76,
     pricePerM2: 59.98,
     sourceUrl: 'https://www.castorama.pl/gres-jacopo-goodhome-60-x-60-cm-granito-grey-1-78-m2/5063022655776_CAPL.prd',
+    image: 'https://media2.castorama.pl/is/image/CastoramaPL/gres-jacopo-goodhome-60-x-60-cm-granito-grey-1-78-m2~5063022655776_02c?%24MOB_PREV%24=&%24height=600&%24width=600',
     notesPl: 'Cena Castorama z karty produktu, 29.12.2026. Opakowanie 1,78 m².',
   }),
   tile({
@@ -161,6 +166,7 @@ export const EXTRA_FINISH_CATALOG: readonly FinishProduct[] = [
     packagePricePLN: 92.78,
     pricePerM2: 79.98,
     sourceUrl: 'https://www.castorama.pl/gres-ancon-20-x-120-cm-beige-1-16-m2/5063022581464_CAPL.prd',
+    image: 'https://media2.castorama.pl/is/image/CastoramaPL/gres-ancon-20-x-120-cm-beige-1-16-m2~5063022581464_02c?%24MOB_PREV%24=&%24height=600&%24width=600',
     notesPl: 'Cena promocyjna Castorama z karty produktu, 29.12.2026. Opakowanie 1,16 m².',
   }),
   tile({
@@ -180,6 +186,7 @@ export const EXTRA_FINISH_CATALOG: readonly FinishProduct[] = [
     packagePricePLN: 79.17,
     pricePerM2: 54.98,
     sourceUrl: 'https://www.castorama.pl/glazura-viesta-30-x-60-cm-bialy-polysk-1-44-m2/5902610503702_CAPL.prd',
+    image: 'https://media2.castorama.pl/is/image/CastoramaPL/glazura-viesta-30-x-60-cm-bialy-polysk-1-44-m2~5902610503702_02c_PL_CP?%24MOB_PREV%24=&%24height=600&%24width=600',
     notesPl: 'Cena Castorama z karty produktu, 29.12.2026. Opakowanie 1,44 m².',
   }),
   tile({
@@ -199,6 +206,7 @@ export const EXTRA_FINISH_CATALOG: readonly FinishProduct[] = [
     packagePricePLN: 85.83,
     pricePerM2: 52.98,
     sourceUrl: 'https://www.castorama.pl/glazura-dobra-30-x-60-cm-white-1-62-m2/5063022639059_CAPL.prd',
+    image: 'https://media2.castorama.pl/is/image/CastoramaPL/glazura-dobra-30-x-60-cm-white-1-62-m2~5063022639059_02c?%24MOB_PREV%24=&%24height=600&%24width=600',
     notesPl: 'Cena Castorama z karty produktu, 29.12.2026. Opakowanie 1,62 m².',
   }),
   tile({
@@ -218,6 +226,7 @@ export const EXTRA_FINISH_CATALOG: readonly FinishProduct[] = [
     packagePricePLN: 85.83,
     pricePerM2: 52.98,
     sourceUrl: 'https://www.castorama.pl/glazura-dobra-30-x-60-cm-grey-1-62-m2/5063022638847_CAPL.prd',
+    image: 'https://media2.castorama.pl/is/image/CastoramaPL/glazura-dobra-30-x-60-cm-grey-1-62-m2~5063022638847_02c?%24MOB_PREV%24=&%24height=600&%24width=600',
     notesPl: 'Cena Castorama z karty produktu, 29.12.2026. Opakowanie 1,62 m².',
   }),
   tile({
@@ -257,6 +266,7 @@ export const EXTRA_FINISH_CATALOG: readonly FinishProduct[] = [
     pricePerM2: 74.98,
     wasteRatio: 0.07,
     sourceUrl: 'https://www.castorama.pl/panele-winylowe-classen-spc-dab-calma-2-61-m2/4003992646467_CAPL.prd',
+    image: 'https://media2.castorama.pl/is/image/CastoramaPL/panele-winylowe-classen-spc-dab-calma-2-61-m2~4003992646467_02c_PL_CP?%24MOB_PREV%24=&%24height=600&%24width=600',
     notesPl: 'Cena Castorama z karty produktu, 29.12.2026. Opakowanie 2,61 m². Bez zintegrowanego podkładu.',
   }),
   tile({
@@ -277,6 +287,7 @@ export const EXTRA_FINISH_CATALOG: readonly FinishProduct[] = [
     pricePerM2: 92.98,
     wasteRatio: 0.07,
     sourceUrl: 'https://www.castorama.pl/panele-podlogowe-winylowe-kronostep-spc-dab-orchid-1-97-m2/5907501812895_CAPL.prd',
+    image: 'https://media2.castorama.pl/is/image/CastoramaPL/panele-podlogowe-winylowe-kronostep-spc-dab-orchid-1-97-m2~5907501812895_02c_PL_CP?%24MOB_PREV%24=&%24height=600&%24width=600',
     notesPl: 'Cena Castorama z karty produktu, 29.12.2026. Opakowanie 1,97 m².',
   }),
   tile({
@@ -297,6 +308,7 @@ export const EXTRA_FINISH_CATALOG: readonly FinishProduct[] = [
     pricePerM2: 36.98,
     wasteRatio: 0.07,
     sourceUrl: 'https://www.castorama.pl/panele-podlogowe-laminowane-kronospan-dab-andante-ac4-2-26-m2/5063022705631_CAPL.prd',
+    image: 'https://media2.castorama.pl/is/image/CastoramaPL/panele-podlogowe-laminowane-kronospan-dab-andante-ac4-2-26-m2~5063022705631_37c?%24MOB_PREV%24=&%24height=600&%24width=600',
     notesPl: 'Cena Castorama z karty produktu, 29.12.2026. Opakowanie 2,26 m².',
   }),
   tile({
@@ -317,6 +329,7 @@ export const EXTRA_FINISH_CATALOG: readonly FinishProduct[] = [
     pricePerM2: 36.98,
     wasteRatio: 0.07,
     sourceUrl: 'https://www.castorama.pl/panele-podlogowe-laminowane-dab-orlean-ac4-1-9948-m2/9007022565099_CAPL.prd',
+    image: 'https://media2.castorama.pl/is/image/CastoramaPL/panele-podlogowe-laminowane-dab-orlean-ac4-1-9948-m2~9007022565099_02c_PL_CP?%24MOB_PREV%24=&%24height=600&%24width=600',
     notesPl: 'Cena Castorama z karty produktu, 29.12.2026. Opakowanie 1,995 m².',
   }),
   tile({
@@ -339,6 +352,7 @@ export const EXTRA_FINISH_CATALOG: readonly FinishProduct[] = [
     coats: 2,
     canLiters: 2.5,
     sourceUrl: 'https://www.castorama.pl/farba-kolorowa-dekoral-voice-of-color-migdalowy-2-5-l/5904000031055_CAPL.prd',
+    image: 'https://media2.castorama.pl/is/image/CastoramaPL/farba-kolorowa-dekoral-voice-of-color-migdalowy-2-5-l~5904000031055_02c_PL_CP?%24MOB_PREV%24=&%24height=62&%24width=62',
     notesPl: 'Cena i wydajność 14 m²/l z karty Castorama, 29.12.2026. 2 warstwy.',
   }),
   tile({
@@ -361,6 +375,7 @@ export const EXTRA_FINISH_CATALOG: readonly FinishProduct[] = [
     coats: 2,
     canLiters: 2.5,
     sourceUrl: 'https://www.castorama.pl/farba-kolorowa-dekoral-voice-of-color-galazka-rozmarynu-2-5-l/5904000031239_CAPL.prd',
+    image: 'https://media2.castorama.pl/is/image/CastoramaPL/farba-kolorowa-dekoral-voice-of-color-galazka-rozmarynu-2-5-l~5904000031239_02c_PL_CP?%24MOB_PREV%24=&%24height=600&%24width=600',
     notesPl: 'Cena i wydajność 14 m²/l z karty Castorama, 29.12.2026. 2 warstwy.',
   }),
   tile({
@@ -383,6 +398,7 @@ export const EXTRA_FINISH_CATALOG: readonly FinishProduct[] = [
     coats: 2,
     canLiters: 2.5,
     sourceUrl: 'https://www.castorama.pl/farba-kolorowa-dekoral-voice-of-color-minimalistyczny-bez-2-5-l/5904000030881_CAPL.prd',
+    image: 'https://media2.castorama.pl/is/image/CastoramaPL/farba-kolorowa-dekoral-voice-of-color-minimalistyczny-bez-2-5-l~5904000030881_02c_PL_CP?%24MOB_PREV%24=&%24height=600&%24width=600',
     notesPl: 'Cena i wydajność 14 m²/l z karty Castorama, 29.12.2026. 2 warstwy.',
   }),
   tile({
@@ -405,6 +421,7 @@ export const EXTRA_FINISH_CATALOG: readonly FinishProduct[] = [
     coats: 2,
     canLiters: 2.5,
     sourceUrl: 'https://www.castorama.pl/farba-kolorowa-magnat-kolorlove-kl25-zielony-2-5-l/5903973225591_CAPL.prd',
+    image: 'https://media2.castorama.pl/is/image/CastoramaPL/farba-kolorowa-magnat-kolorlove-kl25-zielony-2-5-l~5903973225591_02c_PL_CP?%24MOB_PREV%24=&%24height=600&%24width=600',
     notesPl: 'Cena i pokrycie 35 m² z karty Castorama, 29.12.2026. 2 warstwy.',
   }),
   tile({
@@ -425,6 +442,7 @@ export const EXTRA_FINISH_CATALOG: readonly FinishProduct[] = [
     pricePerM2: 29.99,
     wasteRatio: 0.08,
     sourceUrl: 'https://www.castorama.pl/panel-dekoracyjny-decosa-montego-50-x-50-cm-jasny-szary/5904666700142_CAPL.prd',
+    image: 'https://media2.castorama.pl/is/image/CastoramaPL/panel-dekoracyjny-decosa-montego-50-x-50-cm-jasny-szary~5904666700142_02c_PL_CP?%24MOB_PREV%24=&%24height=600&%24width=600',
     notesPl: 'Cena Castorama z karty produktu, 29.12.2026. Opakowanie 2 m².',
   }),
   tile({
@@ -445,6 +463,7 @@ export const EXTRA_FINISH_CATALOG: readonly FinishProduct[] = [
     pricePerM2: 48.98,
     wasteRatio: 0.08,
     sourceUrl: 'https://www.castorama.pl/panel-vilo-motivo-250-concrete-stone/5905952300930_CAPL.prd',
+    image: 'https://media2.castorama.pl/is/image/CastoramaPL/panel-vilo-motivo-250-concrete-stone~5905952300930_01c_PL_CP?%24MOB_PREV%24=&%24height=600&%24width=600',
     notesPl: 'Cena Castorama z karty produktu, 29.12.2026. Opakowanie 4 szt., 2,65 m².',
   }),
 ];

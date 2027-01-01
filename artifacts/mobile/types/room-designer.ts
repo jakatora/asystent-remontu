@@ -108,6 +108,8 @@ export interface PlacedItem {
   readonly id: string;
   readonly kind: FurnitureKind;
   readonly name: string;
+  /** Chosen model and store, stored with the room so a later catalogue change cannot alter the quote. */
+  readonly model?: FixtureModel;
   /** Centre of the item on the floor plan, metres. */
   readonly x: number;
   readonly y: number;
@@ -120,6 +122,14 @@ export interface PlacedItem {
   readonly variant?: KitchenCounterVariant;
   /** Optional furniture finishes: body, fronts or upholstery, countertop. */
   readonly materials?: ItemMaterials;
+}
+
+export interface FixtureModel {
+  readonly name: string;
+  readonly url: string;
+  readonly image?: string;
+  readonly price?: number;
+  readonly fetchedAt?: string;
 }
 
 export interface RoomGood {
@@ -143,6 +153,8 @@ export interface RoomTile {
   readonly widthCm: number;
   readonly heightCm: number;
   readonly packageM2: number;
+  readonly packagePricePLN?: number;
+  readonly checkedOn?: string;
 }
 
 export interface RoomDesign {

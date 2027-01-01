@@ -75,6 +75,8 @@ describe('Polish search and shop cards', () => {
     expect(isTileTitle('Mata grzewcza pod płytki')).toBe(false);
     expect(isTileTitle('Chodnik czarny płytki lizbońskie')).toBe(false);
     expect(isTileTitle('Klej do płytek')).toBe(false);
+    expect(isTileTitle('Walmer Urządzenie do cięcia płytek MGM 600')).toBe(false);
+    expect(isTileTitle('Doniczka płytka biała')).toBe(false);
   });
   it('handles word order, inflection, store aliases, diacritics and tile sizes', () => {
     for (const query of ['czarna płytka', 'plytki czarne', 'kafelki black', 'czarna plytka 60 x 60']) {
@@ -85,7 +87,9 @@ describe('Polish search and shop cards', () => {
       expect(tiles.every((p) => p.floorFinish === 'tiles')).toBe(true);
     }
     expect(filterFinishCatalog({ query: 'Brico 5901750709920' })[0]?.id).toBe('brico-toronto-60');
-    expect(filterFinishCatalog({ query: 'czarna plytka', store: 'leroymerlin', appliesTo: 'wall' })).toHaveLength(0);
+    const walls = filterFinishCatalog({ query: 'czarna plytka', store: 'leroymerlin', appliesTo: 'wall' });
+    expect(walls.every(tile => tile.appliesTo !== 'floor')).toBe(true);
+    expect(walls.some(tile => tile.id === 'leroy-toronto-60')).toBe(false);
     expect(filterFinishCatalog({ query: 'nic-zzz' })).toHaveLength(0);
   });
   it('rejects invalid numbers and out of range values', () => {

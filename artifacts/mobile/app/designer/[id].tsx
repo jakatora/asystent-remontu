@@ -29,7 +29,7 @@ import {
   type EditorState,
 } from '@/features/room-designer/reducer';
 import { catalogForRoom } from '@/features/room-designer/catalog';
-import { countInstallations, formatInstallationSummary } from '@/features/room-designer/placement';
+import { countInstallations, formatInstallationSummary, isInstallationKind } from '@/features/room-designer/placement';
 import { findVariantSiblings } from '@/features/room-designer/variants';
 import { isTypingTarget, shortcutFromKeyboardEvent } from '@/features/room-designer/shortcuts';
 import { CAMERA_PRESETS } from '@/features/room-designer/camera';
@@ -41,6 +41,8 @@ import { downloadDataUrl, snapshotFileName } from '@/features/room-designer/snap
 import { matchesTerms, productTerms, searchTerms } from '@/features/room-designer/search';
 import { RoomFields, OutlineFields } from '@/components/room-designer/RoomFields';
 import { GoodsCard } from '@/components/room-designer/ShopSearch';
+import { FixturePicker } from '@/components/room-designer/FixturePicker';
+import { fixtureMissing } from '@/features/room-designer/fixture-products';
 import { FinishCatalogPanel } from '@/components/room-designer/FinishCatalogPanel';
 import { RoomCostBreakdown, RoomCostSummary } from '@/components/room-designer/RoomCostPanel';
 import { shoppingRepo } from '@/db/repositories/shopping.repo';
@@ -66,6 +68,8 @@ export default function DesignerEditorScreen() {
   const compact = width < 760;
 
   const [editor, setEditor] = useState<EditorState | null>(null);
+  const [pickingModel, setPickingModel] = useState(false);
+  const [sceneOptions, setSceneOptions] = useState(false);
   const [panel, setPanel] = useState<Panel>('none');
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const [missing, setMissing] = useState(false);
@@ -116,7 +120,7 @@ export default function DesignerEditorScreen() {
   );
 
   useEffect(() => {
-    if (Platform.OS !== 'web' || !editor) return;
+    if (Platform.OS !== 'web' || !editor || pickingModel) return;
     const onKey = (event: KeyboardEvent) => {
       if (isTypingTarget(event.target)) return;
       const shortcut = shortcutFromKeyboardEvent(event);
@@ -140,7 +144,7 @@ export default function DesignerEditorScreen() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [dispatch, editor]);
+  }, [dispatch, editor, pickingModel]);
 
   const persist = useCallback(async () => {
     if (!design) return;
@@ -319,26 +323,39 @@ export default function DesignerEditorScreen() {
       <View style={{ flex: 1, minHeight: 0, flexDirection: wide && panel !== 'none' ? 'row' : 'column' }}>
         <View style={phonePanel ? { flexGrow: 0, flexShrink: 0, minHeight: 0 } : { flex: 1, minHeight: 0 }}>
           <View style={{ paddingHorizontal: 10, paddingTop: 6, gap: 6 }}>
-            <ScrollView
-              horizontal={compact}
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{
-                flexDirection: 'row',
-                flexWrap: compact ? 'nowrap' : 'wrap',
-                gap: 8,
-                alignItems: 'center',
-              }}
-            >
+            <View style={{ flexDirection:'row', flexWrap:'wrap', gap:6, alignItems:'center' }}>
               <Segmented
                 compact={compact}
                 items={(['plan', '3d', 'split'] as ViewMode[]).map((mode) => ({
                   id: mode,
                   label: t(`designer.view.${mode}Short` as TranslationKey),
-                  active: editor.viewMode === mode,
-                  onPress: () => dispatch({ type: 'setViewMode', viewMode: mode }),
+                  active: (showPlan && show3d ? 'split' : show3d ? '3d' : 'plan') === mode,
+                  onPress: () => {
+                    if (mode === 'split' && compact) setPanel('none');
+                    setSceneOptions(false);
+                    dispatch({ type: 'setViewMode', viewMode: mode });
+                  },
                 }))}
               />
-              {show3d && (
+              {show3d && compact && (
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: sceneOptions }}
+                  testID="scene-options"
+                  onPress={() => setSceneOptions((open) => !open)}
+                  style={{
+                    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
+                    minHeight: 40, paddingHorizontal: 10, borderWidth: 1, borderRadius: 14,
+                    borderColor: sceneOptions ? Colors.primary : Colors.border,
+                    backgroundColor: sceneOptions ? Colors.primaryBg : Colors.surface,
+                  }}
+                >
+                  <Feather name="sliders" size={14} color={Colors.primaryDark} />
+                  <Txt w="medium" style={{ fontSize: 13, color: Colors.text }}>{t('designer.view.scene')}</Txt>
+                  <Feather name={sceneOptions ? 'chevron-up' : 'chevron-down'} size={15} color={Colors.text} />
+                </TouchableOpacity>
+              )}
+              {show3d && (!compact || sceneOptions) && (
                 <Segmented
                   compact={compact}
                   items={LIGHTING_MOODS.map((mood) => ({
@@ -350,7 +367,7 @@ export default function DesignerEditorScreen() {
                   }))}
                 />
               )}
-              {show3d && (
+              {show3d && (!compact || sceneOptions) && (
                 <Segmented
                   compact={compact}
                   items={CAMERA_PRESETS.map((preset) => ({
@@ -363,7 +380,7 @@ export default function DesignerEditorScreen() {
                   }))}
                 />
               )}
-            </ScrollView>
+            </View>
           </View>
 
           <View
@@ -474,6 +491,9 @@ export default function DesignerEditorScreen() {
               contentContainerStyle={{ paddingHorizontal: 12, gap: 8, paddingBottom: 8, alignItems: 'center' }}
             >
               <Tool label="Gotowe" onPress={() => dispatch({ type: 'selectItem', id: null })} />
+              {!isInstallationKind(selected.kind) && selected.kind !== 'partition' && (
+                <Tool label={selected.model ? 'Zmień model' : 'Wybierz model'} onPress={() => setPickingModel(true)} />
+              )}
               <Tool
                 label={t('designer.toolbar.rotate15')}
                 onPress={() => dispatch({ type: 'rotateItem', id: selected.id, stepDeg: 15 })}
@@ -542,22 +562,30 @@ export default function DesignerEditorScreen() {
             </ScrollView>
           )}
 
+          {selected && pickingModel && (
+            <FixturePicker item={selected} design={design} onClose={() => setPickingModel(false)} dispatch={dispatch} />
+          )}
           {selected && (
             <View style={{ marginHorizontal: 12, marginBottom: 6, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Txt style={{ fontSize: 12, color: Colors.text, flex: 1 }}>
-                {selected.name}: {formatPln(itemUnitPrice(selected, design.priceOverrides, design))}/szt. ·{' '}
+              <Txt numberOfLines={3} style={{ fontSize: 12, color: Colors.text, flex: 1 }}>
+                {selected.model?.name ?? selected.name} ·{' '}
                 {design.ownedItemIds?.includes(selected.id)
                   ? 'mam już'
-                  : design.priceOverrides?.[selected.id] != null ||
-                      getFixturePrice(selected.kind).priceKind === 'orientacyjna'
-                    ? 'cena orientacyjna'
-                    : 'cena z karty sklepu'}
+                  : fixtureMissing(selected, design) ? 'brak ceny'
+                  : design.priceOverrides?.[selected.id] != null || (selected.model && !selected.model.fetchedAt)
+                    ? 'Twoja cena'
+                    : selected.model || getFixturePrice(selected.kind).priceKind !== 'orientacyjna'
+                      ? 'cena z karty sklepu'
+                      : 'cena orientacyjna'}
               </Txt>
               <TextInput
+                accessibilityLabel="Cena wyposażenia w złotych"
+                placeholder="Brak ceny"
+                placeholderTextColor={Colors.textMuted}
                 value={
                   priceDraft?.id === selected.id
                     ? priceDraft.value
-                    : itemUnitPrice(selected, design.priceOverrides, design).toFixed(2).replace('.', ',')
+                    : fixtureMissing(selected, design) ? '' : itemUnitPrice(selected, design.priceOverrides, design).toFixed(2).replace('.', ',')
                 }
                 onChangeText={(value) => setPriceDraft({ id: selected.id, value })}
                 keyboardType="decimal-pad"
@@ -642,7 +670,7 @@ export default function DesignerEditorScreen() {
             </View>
           )}
 
-          {selected && fixtureSupportsTier(selected.kind) && (
+          {selected && !selected.model && fixtureSupportsTier(selected.kind) && (
             <View style={{ marginHorizontal: 12, marginBottom: 6, flexDirection: 'row', gap: 6 }}>
               {(['budget', 'standard', 'premium'] as const).map((tier) => (
                 <TouchableOpacity
@@ -1126,6 +1154,7 @@ export default function DesignerEditorScreen() {
                       });
                   }}
                   extras={extras}
+                  onPrice={(key, pricePLN) => dispatch({type:'setPriceOverride',key,pricePLN})}
                   onGood={(good) => dispatch({ type: 'setGood', good })}
                   onTile={(tile) =>
                     dispatch({
@@ -1416,12 +1445,16 @@ function Segmented({
       {items.map((item) => (
         <TouchableOpacity
           key={item.id}
+          accessibilityRole="button"
+          accessibilityState={{selected: item.active}}
           onPress={item.onPress}
           style={{
             flexDirection: 'row',
             alignItems: 'center',
             gap: 4,
-            paddingHorizontal: compact ? 8 : 10,
+            minHeight: compact ? 33 : undefined,
+            justifyContent: 'center',
+            paddingHorizontal: compact ? 9 : 10,
             paddingVertical: 6,
             borderRadius: 11,
             backgroundColor: item.active ? Colors.primary : 'transparent',

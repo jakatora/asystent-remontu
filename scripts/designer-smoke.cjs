@@ -18,6 +18,19 @@ async function scenario(page, shot, destination) {
   await page.getByTestId('designer-create-submit').click();
   await page.waitForTimeout(1500);
   await shot('designer');
+  if (page.viewportSize().width < 760) {
+    await page.getByTestId('scene-options').click();
+    await tap('Wieczór');
+    await tap('Róg');
+    await shot('lighting');
+    await tap('Studio');
+    await tap('Izo');
+    await page.getByTestId('scene-options').click();
+    await tap('Materiały');
+    await tap('Oba');
+    assert.equal(await page.getByTestId('find-product').count(), 0);
+    await shot('split');
+  }
   await tap('Pokój');
   const size = page.getByTestId('room-size-0');
   await size.fill('0');
@@ -37,8 +50,19 @@ async function scenario(page, shot, destination) {
   await shot('black');
   assert(await page.getByTestId('finish-brico-toronto-60').count());
   assert(await page.getByTestId('finish-leroy-toronto-60').count());
+  await tap('Najniższy koszt');
+  await page.locator('[data-testid^="finish-"]').first().scrollIntoViewIfNeeded();
+  await shot('cheapest');
+  await tap('Domyślnie');
   await page.getByTestId('finish-solace-black-60').click({ timeout: 5000 });
   await shot('floor');
+  if (process.env.QA_CHECK_TOOL_PRICE === '1') {
+    await page.getByTestId('update-tile').click();
+    const currentPrice = page.getByText(/bez zmian|drożej o|taniej o/).first();
+    await currentPrice.waitFor({ timeout: 19000 });
+    await currentPrice.scrollIntoViewIfNeeded();
+    await shot('checked-tile');
+  }
   await tap('Ściany');
   await tap('Północ');
   await page.getByTestId('finish-solace-black-60').click();
@@ -87,12 +111,13 @@ async function scenario(page, shot, destination) {
   await pdf.screenshot({ path: path.join(destination, 'print.png') });
   await pdf.close();
   await tap('Materiały');
-  await input.fill('gres czarny');
-  await tap('Leroy Merlin');
+  await input.fill(
+    'https://www.leroymerlin.pl/produkty/gres-szkliwiony-marie-show-black-mat-59-8x119-8-gat-i-cersanit-78158486.html'
+  );
   const setTile = page.getByText('Ustaw wymiary', { exact: true }).first();
   await setTile.click({ timeout: 6000 });
   await shot('extra');
-  for (const [i, v] of ['60', '120', '1,44'].entries()) await page.getByTestId('tile-value-' + i).fill(v);
+  for (const [i, v] of ['60', '120', '1,43'].entries()) await page.getByTestId('tile-value-' + i).fill(v);
   await tap('Zastosuj na podłodze');
   await shot('used');
   await tap('Meble');
@@ -100,6 +125,38 @@ async function scenario(page, shot, destination) {
   await page.getByTestId('find-furniture').fill('prysznic');
   await page.getByTestId('catalog-shower').click();
   await shot('shower');
+  await tap('Wybierz model');
+  await page.getByTestId('model-3663602317128').waitFor({ timeout: 5000 });
+  await shot('models');
+  await page.getByTestId('find-model').fill('Madera');
+  await page
+    .getByTestId(
+      'model-kabina-natryskowa-madera-str-80-polokragla-80-x-80-x-206-cm-z-brodzikiem-16-cm-profil-chrom-kerra'
+    )
+    .click();
+  assert.equal(await page.getByTestId('model-field-2').inputValue(), '206');
+  assert.equal(await page.getByTestId('model-field-3').inputValue(), '');
+  await shot('without-price');
+  await tap('Wróć do modeli');
+  await page.getByTestId('find-model').fill('Ferra');
+  await page.getByTestId('model-45971163').click();
+  assert.equal(await page.getByTestId('model-field-3').inputValue(), '1899');
+  await shot('ferra');
+  await tap('Wróć do modeli');
+  await page.getByTestId('find-model').fill('Beloya');
+  await page.getByTestId('model-3663602317128').click();
+  await shot('selection');
+  for (const [i, v] of ['80', '80', '195', '798'].entries()) {
+    assert.equal(await page.getByTestId('model-field-' + i).inputValue(), v);
+  }
+  await page.getByTestId('model-field-2').fill('350');
+  await page.getByTestId('fixture-apply').click();
+  await page.getByText('Model jest wyższy od pomieszczenia.').first().waitFor({ timeout: 3000 });
+  await shot('too-tall');
+  await page.getByTestId('model-field-2').fill('195');
+  await page.getByTestId('fixture-apply').click();
+  await page.getByText('Zmień model', { exact: true }).first().waitFor({ timeout: 3500 });
+  await shot('bound');
   if (page.viewportSize().width < 760) {
     await tap('Gotowe');
     await tap('Oba');
@@ -113,33 +170,69 @@ async function scenario(page, shot, destination) {
     .first()
     .waitFor({ timeout: 8000 });
   await page
-    .getByText(/Kazan Gold Black/)
+    .getByText(/Kazan Gold Black/i)
     .first()
     .scrollIntoViewIfNeeded({ timeout: 6000 });
   await shot('offline');
   const requests = [];
-  page.on('request', r => { if (r.url().includes('/designer/products')) requests.push(r.url()); });
+  page.on('request', (r) => {
+    if (r.url().includes('/designer/products')) requests.push(r.url());
+  });
   await input.fill('https://www.castorama.pl.other.pl/przyklad');
   await page.getByText(/Wklej bezpośredni link/).waitFor({ timeout: 5000 });
   await shot('invalidlink');
-  await input.fill('https://www.merkurymarket.pl/produkt/gres-solace-black-high-glossy-rekt-6060,151995.html?utm_source=qa');
+  await input.fill(
+    'https://www.merkurymarket.pl/produkt/gres-solace-black-high-glossy-rekt-6060,151995.html?utm_source=qa'
+  );
   await page.getByTestId('finish-solace-black-60').scrollIntoViewIfNeeded({ timeout: 4000 });
   await shot('exactlink');
   await input.fill('https://www.bricomarche.pl/gres-szkliwiony-calacata-gold-mat-60-x-60-cm');
-  await tap('Ustaw wymiary');
-  for (const [i, v] of ['60', '60', '1,44'].entries()) await page.getByTestId('tile-value-' + i).fill(v);
-  await page.getByText('Zastosuj na podłodze', { exact: true }).scrollIntoViewIfNeeded({ timeout: 4000 });
-  await shot('linkparams');
-  await tap('Zastosuj na podłodze');
-  await page.getByText('W obmiarze', { exact: true }).waitFor({ timeout: 5000 });
+  await tap('Użyj na podłodze');
+  await page.getByText(/W całym pokoju · 7,04 m² · 6 opak/).waitFor({ timeout: 5000 });
   await shot('appliedlink');
   assert.deepEqual(requests, []);
   await page.waitForTimeout(1000);
   await page.reload();
   await page.getByText('Materiały', { exact: true }).first().waitFor({ timeout: 12000 });
   await tap('Materiały');
-  await page.getByText(/Calacata Gold/).first().waitFor({ timeout: 5000 });
+  await page
+    .getByText(/Calacata Gold/)
+    .first()
+    .waitFor({ timeout: 5000 });
   await shot('linkrestored');
+  await tap('Zakupy');
+  await page.getByTestId('cost-group-wyposazenie').click();
+  await page
+    .getByText(/Kabina prysznicowa kwadratowa GoodHome Beloya/)
+    .first()
+    .scrollIntoViewIfNeeded({ timeout: 5000 });
+  await page
+    .getByText(/Kabina prysznicowa kwadratowa GoodHome Beloya/)
+    .first()
+    .click();
+  await shot('modelrestored');
+  assert.match(await page.locator('body').innerText(), /798,00 zł/);
+  if (process.env.QA_CHECK_TOOL_PRICE === '1') {
+    await page.unroute('**/designer/products**');
+    await tap('Meble');
+    await page.getByTestId('find-furniture').fill('prysznic');
+    await page.getByTestId('catalog-shower').click();
+    await tap('Wybierz model');
+    await page
+      .getByTestId('find-model')
+      .fill('https://www.merkurymarket.pl/produkt/kabina-prysznicowa-vito-100x80x190-chrom,236759.html');
+    await page.getByTestId('choose-linked-model').click();
+    await page.getByTestId('read-model').click();
+    await page.getByTestId('accept-model').waitFor({ timeout: 18000 });
+    await shot('check-model');
+    await page.getByTestId('accept-model').click();
+    assert.equal(await page.getByTestId('model-field-0').inputValue(), '100');
+    assert.equal(await page.getByTestId('model-field-1').inputValue(), '80');
+    assert.equal(await page.getByTestId('model-field-2').inputValue(), '190');
+    assert(await page.getByTestId('model-field-3').inputValue());
+    await shot('accepted-model');
+    await page.getByTestId('fixture-apply').click();
+  }
 }
 
 (async () => {
@@ -153,7 +246,10 @@ async function scenario(page, shot, destination) {
     args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'],
   });
   try {
-    const page = await browser.newPage({ viewport: { width: Number(width), height: Number(height) }, locale: 'pl-PL' });
+    const page = await browser.newPage({
+      viewport: { width: Number(width), height: Number(height) },
+      locale: 'pl-PL',
+    });
     const errors = [];
     page.on('pageerror', (err) => errors.push(err.message));
     const shot = async (label) => {

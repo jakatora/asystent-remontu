@@ -2,10 +2,11 @@ import { asFinish, STORE_FINISHES, storeLabel, storeFor, type Store } from './st
 import { productTerms, searchTerms, matchesTerms } from './search';
 import type { FloorFinish, RoomDesign, WallFinish, WallId } from '@/types/room-designer';
 import type { ShopPrice } from '@/types/domain';
+import { withRetailTiles } from './retail-tiles';
 import { EXTRA_FINISH_CATALOG } from './finish-catalog-extra';
 
 export type FinishCategory = 'plytki-podlogowe' | 'plytki-scienne' | 'podlogi' | 'farby' | 'panele-scienne';
-export type FinishSurface = 'mat' | 'polysk' | 'struktura';
+export type FinishSurface = 'mat' | 'polysk' | 'struktura' | 'satyna' | 'inna';
 export type FinishLook = 'marmur' | 'beton' | 'kamien' | 'drewno' | 'cegielka' | 'mozaika' | 'gladka';
 export type ColorFamily = 'jasny' | 'bez' | 'szary' | 'ciemny' | 'kolor';
 export type PriceKind = 'zweryfikowana' | 'orientacyjna' | 'sprawdz';
@@ -37,6 +38,8 @@ export interface FinishProduct {
   readonly fetchedAt: string;
   readonly shops: readonly ShopPrice[];
   readonly notesPl: string;
+  readonly dryOnly?: boolean;
+  readonly searchKeywords?: string;
 }
 
 const D = '2026-12-29';
@@ -74,6 +77,7 @@ const BASE_FINISH_CATALOG: readonly FinishProduct[] = [
     priceKind: 'zweryfikowana',
     wasteRatio: 0.1,
     sourceUrl: 'https://www.castorama.pl/gres-maldo-opp-60-x-60-cm-anthracite-1-44-m2/5063022655943_CAPL.prd',
+    image: 'https://media2.castorama.pl/is/image/CastoramaPL/gres-maldo-opp-60-x-60-cm-anthracite-1-44-m2~5063022655943_37c_pl_cp?%24MOB_PREV%24=&%24height=600&%24width=600',
     fetchedAt: D,
     shops: [
       castorama('https://www.castorama.pl/gres-maldo-opp-60-x-60-cm-anthracite-1-44-m2/5063022655943_CAPL.prd', 84.93),
@@ -166,6 +170,7 @@ const BASE_FINISH_CATALOG: readonly FinishProduct[] = [
     wasteRatio: 0.1,
     sourceUrl:
       'https://www.castorama.pl/gres-lomero-ceramstic-60-x-60-cm-bialy-mat-1-44-m2-30-kg/5907180100610_CAPL.prd',
+    image: 'https://media2.castorama.pl/is/image/CastoramaPL/gres-lomero-ceramstic-60-x-60-cm-bialy-mat-1-44-m2-30-kg~5907180100610_02c_CP?%24MOB_PREV%24=&%24height=600&%24width=600',
     fetchedAt: D,
     shops: [
       castorama(
@@ -197,6 +202,7 @@ const BASE_FINISH_CATALOG: readonly FinishProduct[] = [
     wasteRatio: 0.1,
     sourceUrl:
       'https://www.castorama.pl/gres-mrozoodporny-szkliwiony-tanger-60-x-60-cm-light-grey-1-44-m2/5904754163538_CAPL.prd',
+    image: 'https://media2.castorama.pl/is/image/CastoramaPL/gres-mrozoodporny-szkliwiony-tanger-60-x-60-cm-light-grey-1-44-m2~5904754163538_02c_PL_CP?%24MOB_PREV%24=&%24height=600&%24width=600',
     fetchedAt: D,
     shops: [
       castorama(
@@ -228,6 +234,7 @@ const BASE_FINISH_CATALOG: readonly FinishProduct[] = [
     wasteRatio: 0.1,
     sourceUrl:
       'https://www.castorama.pl/gres-mrozoodporny-szkliwiony-norwegio-goodhome-30-x-60-cm-beige-1-44-m2/3663602687511_CAPL.prd',
+    image: 'https://media2.castorama.pl/is/image/CastoramaPL/mozaika-ceramiczna-goodhome-norwegio-bezowa-60-x-30-cm-matowa~3663602687511_02c?%24MOB_PREV%24=&%24height=600&%24width=600',
     fetchedAt: D,
     shops: [
       castorama(
@@ -258,6 +265,7 @@ const BASE_FINISH_CATALOG: readonly FinishProduct[] = [
     priceKind: 'zweryfikowana',
     wasteRatio: 0.1,
     sourceUrl: 'https://www.castorama.pl/gres-athena-20-x-120-cm-oak-carving-1-2-m2/5902767924740_CAPL.prd',
+    image: 'https://media2.castorama.pl/is/image/CastoramaPL/gres-athena-20-x-120-cm-oak-carving-1-2-m2~5902767924740_02c_PL_CP?%24MOB_PREV%24=&%24height=600&%24width=600',
     fetchedAt: D,
     shops: [
       castorama('https://www.castorama.pl/gres-athena-20-x-120-cm-oak-carving-1-2-m2/5902767924740_CAPL.prd', 130),
@@ -285,6 +293,7 @@ const BASE_FINISH_CATALOG: readonly FinishProduct[] = [
     priceKind: 'zweryfikowana',
     wasteRatio: 0.1,
     sourceUrl: 'https://www.castorama.pl/gres-calacata-ceramstic-60-x-120-cm-virgil-1-44-m2/5907220760477_CAPL.prd',
+    image: 'https://media2.castorama.pl/is/image/CastoramaPL/gres-calacata-ceramstic-60-x-120-cm-virgil-1-44-m2~5907220760477_01c_PL_CP?%24MOB_PREV%24=&%24height=600&%24width=600',
     fetchedAt: D,
     shops: [
       castorama(
@@ -314,6 +323,7 @@ const BASE_FINISH_CATALOG: readonly FinishProduct[] = [
     priceKind: 'zweryfikowana',
     wasteRatio: 0.1,
     sourceUrl: 'https://www.castorama.pl/glazura-domiati-goodhome-30-x-60-cm-beige-1-25-m2/5063022639530_CAPL.prd',
+    image: 'https://media2.castorama.pl/is/image/CastoramaPL/glazura-domiati-goodhome-30-x-60-cm-beige-1-25-m2~5063022639530_02c_pl_cp?%24MOB_PREV%24=&%24height=600&%24width=600',
     fetchedAt: D,
     shops: [
       castorama(
@@ -343,6 +353,7 @@ const BASE_FINISH_CATALOG: readonly FinishProduct[] = [
     priceKind: 'zweryfikowana',
     wasteRatio: 0.1,
     sourceUrl: 'https://www.castorama.pl/glazura-sirene-goodhome-30-x-60-cm-blue-1-25-m2/5063022639004_CAPL.prd',
+    image: 'https://media2.castorama.pl/is/image/CastoramaPL/glazura-sirene-goodhome-30-x-60-cm-blue-1-25-m2~5063022639004_02c_pl_cp?%24MOB_PREV%24=&%24height=600&%24width=600',
     fetchedAt: D,
     shops: [
       castorama(
@@ -372,6 +383,7 @@ const BASE_FINISH_CATALOG: readonly FinishProduct[] = [
     priceKind: 'zweryfikowana',
     wasteRatio: 0.1,
     sourceUrl: 'https://www.castorama.pl/glazura-margot-arte-30-8-x-60-8-cm-zielona-1-12-m2/5903238055833_CAPL.prd',
+    image: 'https://media2.castorama.pl/is/image/CastoramaPL/glazura-margot-arte-30-8-x-60-8-cm-zielona-1-12-m2~5903238055833_02c_CP?%24MOB_PREV%24=&%24height=600&%24width=600',
     fetchedAt: D,
     shops: [
       castorama(
@@ -402,6 +414,7 @@ const BASE_FINISH_CATALOG: readonly FinishProduct[] = [
     wasteRatio: 0.1,
     sourceUrl:
       'https://www.castorama.pl/departments/py-tka-cienna-ilcom-metro-white-bia-a-poler-10-x-20-cm-gat-i-1szt-/8429919040693_CAPL.prd',
+    image: 'https://media2.castorama.pl/is/image/CastoramaPL/p-ytka-cienna-ilcom-metro-white-bia-a-poler-10-x-20-cm-gat-i-1szt-~8429919040693_01c_MP?%24MOB_PREV%24=&%24height=600&%24width=600',
     fetchedAt: D,
     shops: [
       castorama(
@@ -431,6 +444,7 @@ const BASE_FINISH_CATALOG: readonly FinishProduct[] = [
     priceKind: 'zweryfikowana',
     wasteRatio: 0.1,
     sourceUrl: 'https://www.castorama.pl/mozaika-genovia-colours-30-x-30-cm-czarna/3663602994237_CAPL.prd',
+    image: 'https://media2.castorama.pl/is/image/CastoramaPL/mozaika-szklana-colours-genovia-czarna-szara-29-5-x-29-5-cm-blyszczaca~3663602994237_02c?%24MOB_PREV%24=&%24height=600&%24width=600',
     fetchedAt: D,
     shops: [
       castorama('https://www.castorama.pl/mozaika-genovia-colours-30-x-30-cm-czarna/3663602994237_CAPL.prd', 24.98),
@@ -457,6 +471,7 @@ const BASE_FINISH_CATALOG: readonly FinishProduct[] = [
     priceKind: 'zweryfikowana',
     wasteRatio: 0.07,
     sourceUrl: 'https://www.castorama.pl/panele-podlogowe-laminowane-dab-calgary-ac4-2-397-m2/5063022713162_CAPL.prd',
+    image: 'https://media2.castorama.pl/is/image/CastoramaPL/panele-podlogowe-laminowane-dab-calgary-ac4-2-397-m2~5063022713162_37c?%24MOB_PREV%24=&%24height=600&%24width=600',
     fetchedAt: D,
     shops: [
       castorama(
@@ -489,6 +504,7 @@ const BASE_FINISH_CATALOG: readonly FinishProduct[] = [
     coats: 2,
     canLiters: 5,
     sourceUrl: 'https://www.castorama.pl/farba-magnat-ceramic-c45-bialy-5-l/5903973153214_CAPL.prd',
+    image: 'https://media2.castorama.pl/is/image/CastoramaPL/farba-magnat-ceramic-c45-bialy-5-l~5903973153214_02c_PL_CP?%24MOB_PREV%24=&%24height=600&%24width=600',
     fetchedAt: D,
     shops: [
       castorama('https://www.castorama.pl/farba-magnat-ceramic-c45-bialy-5-l/5903973153214_CAPL.prd', 248),
@@ -518,6 +534,7 @@ const BASE_FINISH_CATALOG: readonly FinishProduct[] = [
     coats: 2,
     canLiters: 2.5,
     sourceUrl: 'https://www.castorama.pl/farba-magnat-ceramic-c29-szary-piryt-2-5-l/5903973109051_CAPL.prd',
+    image: 'https://media2.castorama.pl/is/image/CastoramaPL/farba-magnat-ceramic-c29-szary-piryt-2-5-l~5903973109051_02c_PL_CP?%24MOB_PREV%24=&%24height=600&%24width=600',
     fetchedAt: D,
     shops: [
       castorama('https://www.castorama.pl/farba-magnat-ceramic-c29-szary-piryt-2-5-l/5903973109051_CAPL.prd', 148),
@@ -547,6 +564,7 @@ const BASE_FINISH_CATALOG: readonly FinishProduct[] = [
     coats: 2,
     canLiters: 2.5,
     sourceUrl: 'https://www.castorama.pl/farba-magnat-ceramic-c58-mglisty-krzemien-2-5-l/5903973155355_CAPL.prd',
+    image: 'https://media2.castorama.pl/is/image/CastoramaPL/farba-magnat-ceramic-c58-mglisty-krzemien-2-5-l~5903973155355_02c_PL_CP?%24MOB_PREV%24=&%24height=600&%24width=600',
     fetchedAt: D,
     shops: [
       castorama('https://www.castorama.pl/farba-magnat-ceramic-c58-mglisty-krzemien-2-5-l/5903973155355_CAPL.prd', 148),
@@ -573,6 +591,7 @@ const BASE_FINISH_CATALOG: readonly FinishProduct[] = [
     priceKind: 'zweryfikowana',
     wasteRatio: 0.08,
     sourceUrl: 'https://www.castorama.pl/panel-decosa-concrete-100-x-50-cm-antracyt/5904666700067_CAPL.prd',
+    image: 'https://media2.castorama.pl/is/image/CastoramaPL/panel-decosa-concrete-100-x-50-cm-antracyt~5904666700067_02c_PL_CP?%24MOB_PREV%24=&%24height=600&%24width=600',
     fetchedAt: D,
     shops: [
       castorama('https://www.castorama.pl/panel-decosa-concrete-100-x-50-cm-antracyt/5904666700067_CAPL.prd', 128),
@@ -582,11 +601,11 @@ const BASE_FINISH_CATALOG: readonly FinishProduct[] = [
   },
 ];
 
-export const FINISH_CATALOG: readonly FinishProduct[] = [
+export const FINISH_CATALOG: readonly FinishProduct[] = withRetailTiles([
   ...STORE_FINISHES,
   ...BASE_FINISH_CATALOG,
   ...EXTRA_FINISH_CATALOG,
-];
+]);
 
 const BY_ID = new Map(FINISH_CATALOG.map((item) => [item.id, item]));
 
@@ -602,6 +621,7 @@ export interface FinishFilter {
   readonly format?: string | 'wszystkie';
   readonly surface?: FinishSurface | 'wszystkie';
   readonly maxPricePerM2?: number;
+  readonly roomType?: RoomDesign['roomType'];
   readonly appliesTo?: 'floor' | 'wall';
 }
 
@@ -612,9 +632,12 @@ function matchesCategory(item: FinishProduct, category: FinishCategory): boolean
   return false;
 }
 
+const INDEXED_TERMS = new Map<FinishProduct, string[]>();
+
 export function filterFinishCatalog(filter: FinishFilter = {}): FinishProduct[] {
   const query = searchTerms(filter.query ?? '');
   return FINISH_CATALOG.filter((item) => {
+    if (item.dryOnly && filter.roomType === 'lazienka') return false;
     if (filter.store && storeFor(item.sourceUrl) !== filter.store) return false;
     if (filter.appliesTo && item.appliesTo !== 'both' && item.appliesTo !== filter.appliesTo) return false;
     if (filter.category && filter.category !== 'wszystkie' && !matchesCategory(item, filter.category)) return false;
@@ -624,10 +647,15 @@ export function filterFinishCatalog(filter: FinishFilter = {}): FinishProduct[] 
     if (filter.surface && filter.surface !== 'wszystkie' && item.surface !== filter.surface) return false;
     if (filter.maxPricePerM2 != null && (item.pricePerM2 == null || item.pricePerM2 > filter.maxPricePerM2))
       return false;
+    if (!query.length) return true;
+    const cached = INDEXED_TERMS.get(item);
+    if (cached) return matchesTerms(cached, query);
     const tile = item.floorFinish === 'tiles' || item.wallFinish === 'tiles';
     const tags = [
       item.namePl,
       item.formatLabel,
+      item.tileWM && item.tileHM ? [item.tileHM, item.tileWM].map(v => round2(100 * v)).join('x') : '',
+      item.searchKeywords,
       item.look,
       item.surface,
       item.colorFamily,
@@ -638,7 +666,9 @@ export function filterFinishCatalog(filter: FinishFilter = {}): FinishProduct[] 
       item.notesPl.match(/\d{7,14}/g)?.join(' '),
       item.sourceUrl.match(/\d{7,14}/g)?.join(' '),
     ];
-    return matchesTerms(productTerms(tags.join(' ')), query);
+    const terms = productTerms(tags.join(' '));
+    INDEXED_TERMS.set(item, terms);
+    return matchesTerms(terms, query);
   });
 }
 
@@ -705,7 +735,7 @@ export function resolveFloorMaterial(
   design: Pick<RoomDesign, 'floorMaterialId' | 'floorFinish' | 'tiles'>
 ): FinishProduct | undefined {
   return (
-    getFinishProduct(design.floorMaterialId) ?? asFinish(design.tiles?.find((t) => t.id === design.floorMaterialId))
+    asFinish(design.tiles?.find((t) => t.id === design.floorMaterialId)) ?? getFinishProduct(design.floorMaterialId)
   );
 }
 
@@ -717,7 +747,7 @@ export function resolveWallMaterial(
     wall && design.wallOverrides?.[wall]
       ? design.wallMaterialOverrides?.[wall]
       : (wall && design.wallMaterialOverrides?.[wall]) || design.wallMaterialId;
-  return getFinishProduct(id) ?? asFinish(design.tiles?.find((t) => t.id === id));
+  return asFinish(design.tiles?.find((t) => t.id === id)) ?? getFinishProduct(id);
 }
 
 function round2(value: number): number {

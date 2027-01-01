@@ -1,6 +1,6 @@
 import type { RoomGood } from '@/types/room-designer';
 import { stores, storeFor, type Store } from './store-finishes';
-import { searchTerms, matchesTerms, productTerms } from './search';
+import { searchTerms, matchesTerms, productTerms, isTileTitle } from './search';
 
 export type Hit = { store: Store; sku: string; name: string; url: string; image?: string | null };
 export type Page = { items: Hit[]; after: number | null; sources: { store: Store; products: number }[] };
@@ -57,6 +57,7 @@ export function packedResults(query: string, shop?: Store, after = 0): Page {
   let next: number | null = null;
   for (let i = after; i < cache.length; i++) {
     const { hit, terms } = cache[i];
+    if (tokens.includes('plytka') && !isTileTitle(hit.name)) continue;
     if ((shop && hit.store !== shop) || !matchesTerms(terms, tokens)) continue;
     if (items.length === 20) {
       next = i;
