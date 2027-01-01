@@ -102,6 +102,19 @@ export const shoppingRepo = {
     }
   },
 
+  async upsertByMaterialId(item: Omit<ShoppingItem, 'id'>): Promise<string> {
+    const existing = (await this.findByProject(item.projectId)).find((entry) => entry.materialId === item.materialId);
+    if (!existing) return this.insert(item);
+    const db = await getDb();
+    await db.runAsync(
+      `UPDATE shopping_items
+       SET name = ?, quantity = ?, unit = ?, estimated_price = ?, notes = ?
+       WHERE id = ?`,
+      [item.name, item.quantity, item.unit, item.estimatedPrice, item.notes ?? null, existing.id]
+    );
+    return existing.id;
+  },
+
   async updatePrice(id: string, price: number): Promise<void> {
     const db = await getDb();
     await db.runAsync(

@@ -21,6 +21,7 @@ import { LanguageProvider, useLanguage } from '@/context/LanguageContext';
 import { CommerceProvider } from '@/context/CommerceContext';
 import { ContractorProvider } from '@/context/ContractorContext';
 import { HouseBuildProvider } from '@/context/HouseBuildContext';
+import { RoomDesignerProvider } from '@/context/RoomDesignerContext';
 import { LoadingState } from '@/components/ui/LoadingState';
 import { Txt } from '@/components/ui/Txt';
 import { Colors } from '@/constants/colors';
@@ -77,6 +78,7 @@ function RootLayoutNav() {
       <Stack.Screen name="hire-pro" options={{ headerShown: true, presentation: 'modal' }} />
       <Stack.Screen name="contractor" options={{ headerShown: false }} />
       <Stack.Screen name="house-build" options={{ headerShown: false }} />
+      <Stack.Screen name="designer" options={{ headerShown: false }} />
       <Stack.Screen name="+not-found" />
     </Stack>
   );
@@ -109,7 +111,9 @@ export default function RootLayout() {
                   <CommerceProvider>
                     <ContractorProvider>
                       <HouseBuildProvider>
-                        <RootLayoutNav />
+                        <RoomDesignerProvider>
+                          <RootLayoutNav />
+                        </RoomDesignerProvider>
                       </HouseBuildProvider>
                     </ContractorProvider>
                   </CommerceProvider>

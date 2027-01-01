@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { View, ScrollView, TouchableOpacity, Platform } from 'react-native';
+import { View, ScrollView, TouchableOpacity, Platform, useWindowDimensions } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
@@ -31,21 +31,25 @@ export default function HomeScreen() {
   const activeCount = projects.filter((p) => p.status === 'in-progress').length;
   const completedCount = projects.filter((p) => p.status === 'completed').length;
   const activeProject = projects.find((p) => p.status === 'in-progress');
+  const { width } = useWindowDimensions();
+  const wide = width >= 980;
+  const cardBasis = wide ? '31.5%' : '47.5%';
 
-  const topPad = Platform.OS === 'web' ? 67 : insets.top;
+  const topPad = Platform.OS === 'web' ? 20 : insets.top;
   const bottomPad = Platform.OS === 'web' ? 34 : insets.bottom + 80;
 
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: Colors.background }}
-      contentContainerStyle={{ paddingTop: topPad + 12, paddingBottom: bottomPad }}
+      contentContainerStyle={{ paddingTop: topPad + 12, paddingBottom: bottomPad, alignItems: 'center' }}
       showsVerticalScrollIndicator={false}
     >
+      <View style={{ width: '100%', maxWidth: 1080 }}>
       {/* ── Header ─────────────────────────────────────────────────────────── */}
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, marginBottom: 16 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, marginBottom: 16, gap: 12 }}>
         <View style={{ flex: 1 }}>
-          <Txt w="bold" style={{ fontSize: 24, color: Colors.text }}>Remont Asystent</Txt>
-          <Txt style={{ fontSize: 13, color: Colors.textSecondary, marginTop: 2 }}>{t('home.subtitle')}</Txt>
+          <Txt w="bold" style={{ fontSize: 26, color: Colors.text, letterSpacing: -0.3 }}>Remont Asystent</Txt>
+          <Txt style={{ fontSize: 14, color: Colors.textSecondary, marginTop: 4 }}>{t('home.subtitle')}</Txt>
         </View>
         <TouchableOpacity
           style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: Colors.primary, alignItems: 'center', justifyContent: 'center', ...shadowPrimary }}
@@ -101,23 +105,38 @@ export default function HomeScreen() {
         </Txt>
       </View>
 
-      <View style={{ paddingHorizontal: 20, marginBottom: 24 }}>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-          {CATEGORIES.map((cat) => (
-            <CategoryCard
-              key={cat.id}
-              category={cat}
-              onPress={() => router.push({ pathname: '/category/[id]', params: { id: cat.id } })}
-            />
-          ))}
-        </View>
-      </View>
-
       {/* ── Stats badges (compact) ─────────────────────────────────────────── */}
-      <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 20, marginBottom: 18 }}>
+      <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 20, marginBottom: 16 }}>
         <StatBadge value={projects.length} label={t('home.stat.projects')} color={Colors.text} borderColor={Colors.border} />
         <StatBadge value={activeCount} label={t('home.stat.inProgress')} color={Colors.primary} borderColor={Colors.primaryLight} />
         <StatBadge value={completedCount} label={t('home.stat.completed')} color={Colors.success} borderColor="#BBF7D0" />
+      </View>
+
+      {/* ── Interactive 3D configurator ────────────────────────────────────── */}
+      <View style={{ paddingHorizontal: 20, marginBottom: 16 }}>
+        <TouchableOpacity
+          style={{ backgroundColor: '#FFF7ED', borderRadius: 18, padding: 16, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: Colors.primaryLight, gap: 12 }}
+          onPress={() => router.push('/designer')}
+          activeOpacity={0.85}
+          testID="designer-banner"
+          accessibilityLabel={t('home.designer.a11y')}
+        >
+          <View style={{ width: 46, height: 46, borderRadius: 14, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
+            <Feather name="box" size={20} color={Colors.primary} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Txt w="bold" style={{ fontSize: wide ? 16 : 15, color: Colors.primaryDark, lineHeight: 20 }} numberOfLines={2}>{t('home.designer.title')}</Txt>
+            <Txt style={{ fontSize: 13, color: Colors.primaryDark, marginTop: 3, lineHeight: 18 }}>{t('home.designer.subtitle')}</Txt>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+              {['Plan 2D', 'Widok 3D', 'Instalacje', 'Warianty'].map((label) => (
+                <View key={label} style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, backgroundColor: '#fff' }}>
+                  <Txt w="semibold" style={{ fontSize: 11, color: Colors.primaryDark }}>{label}</Txt>
+                </View>
+              ))}
+            </View>
+          </View>
+          <Feather name="chevron-right" size={18} color={Colors.primary} />
+        </TouchableOpacity>
       </View>
 
       {/* ── Quick-start wizard (secondary CTA) ─────────────────────────────── */}
@@ -164,6 +183,19 @@ export default function HomeScreen() {
             <Feather name="home" size={20} color="#2563EB" />
           </View>
         </TouchableOpacity>
+      </View>
+
+      <View style={{ paddingHorizontal: 20, marginBottom: 24 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+          {CATEGORIES.map((cat) => (
+            <View key={cat.id} style={{ width: cardBasis, flexGrow: 1 }}>
+              <CategoryCard
+                category={cat}
+                onPress={() => router.push({ pathname: '/category/[id]', params: { id: cat.id } })}
+              />
+            </View>
+          ))}
+        </View>
       </View>
 
       {/* ── Your projects ──────────────────────────────────────────────────── */}
@@ -274,6 +306,7 @@ export default function HomeScreen() {
           />
         </View>
       )}
+      </View>
     </ScrollView>
   );
 }
@@ -300,7 +333,7 @@ function StatBadge({ value, label, color, borderColor }: { value: number; label:
       }}
     >
       <Txt w="bold" style={{ fontSize: 18, color }}>{value}</Txt>
-      <Txt style={{ fontSize: 11, color: Colors.textMuted, marginTop: 2 }}>{label}</Txt>
+      <Txt style={{ fontSize: 12, color: Colors.textSecondary, marginTop: 2 }}>{label}</Txt>
     </View>
   );
 }
@@ -337,7 +370,7 @@ function ActionTile({
       <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
         <Feather name={icon} size={18} color={fg} />
       </View>
-      <Txt w="semibold" style={{ fontSize: 11, color: Colors.text, textAlign: 'center' }} numberOfLines={2}>
+      <Txt w="semibold" style={{ fontSize: 12, color: Colors.text, textAlign: 'center', lineHeight: 16 }} numberOfLines={2}>
         {label}
       </Txt>
     </TouchableOpacity>

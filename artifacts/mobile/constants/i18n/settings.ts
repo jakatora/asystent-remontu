@@ -12,6 +12,8 @@ const pl = {
   'settings.language.title': 'Język aplikacji',
   'settings.language.subtitle': 'Wybierz język interfejsu',
 
+  'settings.designer.title': 'Interaktywny Konfigurator 3D',
+  'settings.designer.subtitle': 'Projekty wnętrz, plan 2D i widok 3D',
   'settings.projects.title': 'Moje projekty',
   'settings.projects.subtitle': '{count} {word} w pamięci urządzenia',
   'settings.offline.title': 'Dane offline',
@@ -82,6 +84,8 @@ const en: Record<K, string> = {
   'settings.language.title': 'App language',
   'settings.language.subtitle': 'Choose the interface language',
 
+  'settings.designer.title': 'Interactive 3D Configurator',
+  'settings.designer.subtitle': 'Interior projects, 2D plan and 3D view',
   'settings.projects.title': 'My projects',
   'settings.projects.subtitle': '{count} {word} on this device',
   'settings.offline.title': 'Offline data',

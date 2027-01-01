@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, ScrollView, TextInput, Platform } from 'react-native';
+import { View, ScrollView, TextInput, Platform, TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
@@ -35,6 +35,34 @@ export default function ExploreScreen() {
           {t('exploreScreen.subtitle')}
         </Txt>
       </View>
+
+      <TouchableOpacity
+        onPress={() => router.push('/designer')}
+        activeOpacity={0.85}
+        testID="explore-designer-banner"
+        style={{
+          marginHorizontal: 20,
+          marginBottom: 16,
+          backgroundColor: Colors.primaryBg,
+          borderRadius: 16,
+          padding: 14,
+          borderWidth: 1,
+          borderColor: Colors.primaryLight,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 12,
+        }}
+      >
+        <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
+          <Feather name="box" size={20} color={Colors.primary} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Txt w="bold" style={{ fontSize: 16, color: Colors.primaryDark }}>{t('exploreScreen.designer.title')}</Txt>
+          <Txt style={{ fontSize: 12, color: Colors.primary, marginTop: 2 }}>{t('exploreScreen.designer.subtitle')}</Txt>
+          <Txt style={{ fontSize: 11, color: Colors.primaryDark, marginTop: 4 }}>Plan 2D · Widok 3D · Gotowe aranżacje</Txt>
+        </View>
+        <Feather name="chevron-right" size={18} color={Colors.primary} />
+      </TouchableOpacity>
 
       <View
         style={{

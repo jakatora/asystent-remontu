@@ -206,6 +206,8 @@ const pl = {
   'cmp.OverviewTab.openFullDescription': 'Otwórz pełny opis pracy',
   'cmp.OverviewTab.generateShoppingList': 'Generuj listę zakupów',
   'cmp.OverviewTab.generateTaskList': 'Generuj listę zadań',
+  'cmp.OverviewTab.openDesigner': 'Otwórz konfigurator 3D',
+  'cmp.OverviewTab.createDesigner': 'Zaprojektuj to pomieszczenie w 3D',
 
   // project/PhotosTab
   'cmp.PhotosTab.title': 'Dokumentacja zdjęciowa',
@@ -536,6 +538,8 @@ const en: Record<K, string> = {
   'cmp.OverviewTab.openFullDescription': 'Open full job description',
   'cmp.OverviewTab.generateShoppingList': 'Generate shopping list',
   'cmp.OverviewTab.generateTaskList': 'Generate task list',
+  'cmp.OverviewTab.openDesigner': 'Open 3D configurator',
+  'cmp.OverviewTab.createDesigner': 'Design this room in 3D',
 
   // project/PhotosTab
   'cmp.PhotosTab.title': 'Photo documentation',

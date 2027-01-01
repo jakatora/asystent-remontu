@@ -11,6 +11,7 @@ import { Colors } from '@/constants/colors';
 import { pluralize } from '@/utils/format';
 import { APP_CONFIG } from '@/config/contact';
 import { LANGUAGES } from '@/constants/translations';
+import { router } from 'expo-router';
 
 interface SettingRowProps {
   icon: string;
@@ -250,6 +251,15 @@ export default function SettingsScreen() {
             subtitle={t('settings.projects.subtitle', { count: projects.length, word: projectWord })}
             iconColor={Colors.info}
             iconBg={Colors.infoBg}
+          />
+          <SettingDivider />
+          <SettingRow
+            icon="box"
+            title={t('settings.designer.title')}
+            subtitle={t('settings.designer.subtitle')}
+            iconColor={Colors.primary}
+            iconBg={Colors.primaryBg}
+            onPress={() => router.push('/designer')}
           />
           <SettingDivider />
           <SettingRow

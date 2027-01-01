@@ -15,6 +15,7 @@ import { houseBuildA } from './house-build-a';
 import { houseBuildB } from './house-build-b';
 import { projectScreens } from './project';
 import { components } from './components';
+import { designer } from './designer';
 
 export type Language = 'pl' | 'en';
 
@@ -37,6 +38,7 @@ const pl = {
   ...houseBuildB.pl,
   ...projectScreens.pl,
   ...components.pl,
+  ...designer.pl,
 };
 
 const en = {
@@ -53,6 +55,7 @@ const en = {
   ...houseBuildB.en,
   ...projectScreens.en,
   ...components.en,
+  ...designer.en,
 };
 
 export type TranslationKey = keyof typeof pl;

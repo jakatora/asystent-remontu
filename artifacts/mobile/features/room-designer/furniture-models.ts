@@ -1,0 +1,277 @@
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import type { PlacedItem } from '@/types/room-designer';
+
+function material(color: string, extras?: THREE.MeshStandardMaterialParameters): THREE.MeshStandardMaterial {
+  return new THREE.MeshStandardMaterial({
+    color,
+    roughness: 0.62,
+    metalness: 0.04,
+    envMapIntensity: 0.7,
+    ...extras,
+  });
+}
+
+function mesh(
+  geometry: THREE.BufferGeometry,
+  color: string,
+  x: number,
+  y: number,
+  z: number,
+  extras?: THREE.MeshStandardMaterialParameters
+): THREE.Mesh {
+  const item = new THREE.Mesh(geometry, material(color, extras));
+  item.position.set(x, y, z);
+  item.castShadow = true;
+  item.receiveShadow = true;
+  return item;
+}
+
+function rounded(
+  w: number,
+  h: number,
+  d: number,
+  color: string,
+  x: number,
+  y: number,
+  z: number,
+  radius = 0.03,
+  extras?: THREE.MeshStandardMaterialParameters
+): THREE.Mesh {
+  const r = Math.min(radius, w / 2 - 0.001, h / 2 - 0.001, d / 2 - 0.001);
+  return mesh(new RoundedBoxGeometry(Math.max(w, 0.02), Math.max(h, 0.02), Math.max(d, 0.02), 4, Math.max(0.004, r)), color, x, y, z, extras);
+}
+
+function lathe(
+  points: Array<[number, number]>,
+  color: string,
+  x: number,
+  y: number,
+  z: number,
+  extras?: THREE.MeshStandardMaterialParameters
+): THREE.Mesh {
+  const profile = points.map(([px, py]) => new THREE.Vector2(px, py));
+  return mesh(new THREE.LatheGeometry(profile, 28), color, x, y, z, extras);
+}
+
+function shade(hex: string, amount: number): string {
+  const value = hex.replace('#', '');
+  const n = parseInt(value.length === 3 ? value.split('').map((c) => c + c).join('') : value, 16);
+  const clamp = (channel: number) => Math.max(0, Math.min(255, channel + amount));
+  const r = clamp((n >> 16) & 255);
+  const g = clamp((n >> 8) & 255);
+  const b = clamp(n & 255);
+  return `#${[r, g, b].map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
+}
+
+function colors(item: PlacedItem): { body: string; accent: string; top: string } {
+  return {
+    body: item.materials?.body ?? item.color,
+    accent: item.materials?.accent ?? shade(item.color, -28),
+    top: item.materials?.top ?? '#E7E5E4',
+  };
+}
+
+function oval(meshItem: THREE.Mesh, sx: number, sz: number): THREE.Mesh {
+  meshItem.scale.set(sx, 1, sz);
+  return meshItem;
+}
+
+export function buildFurnitureModel(item: PlacedItem, variant: 'cook' | 'prep' | null): THREE.Group | null {
+  const root = new THREE.Group();
+  const w = item.widthM;
+  const d = item.depthM;
+  const h = item.heightM;
+  const tone = colors(item);
+  const chrome = { metalness: 0.86, roughness: 0.16, envMapIntensity: 1.15 };
+  const ceramic = { roughness: 0.14, metalness: 0.02, envMapIntensity: 0.55 };
+  const glass = { roughness: 0.06, metalness: 0.18, transparent: true, opacity: 0.72, envMapIntensity: 1.2 };
+
+  if (item.kind === 'toilet') {
+    const base = oval(lathe([[0.025, 0], [0.11, 0], [0.125, 0.05], [0.1, 0.2], [0.115, 0.32], [0.08, 0.34]], '#F8FAFC', 0, 0, 0.04, ceramic), 1, 1.22);
+    base.name = 'toilet-base';
+    root.add(base);
+    const bowl = oval(lathe([[0.02, 0], [0.12, 0.01], [0.135, 0.045], [0.12, 0.08], [0.09, 0.09]], '#FFFFFF', 0, 0.32, 0.04, ceramic), 1, 1.2);
+    bowl.name = 'toilet-bowl';
+    root.add(bowl);
+    const seat = oval(lathe([[0.09, 0], [0.145, 0], [0.148, 0.018], [0.1, 0.02]], '#FFFFFF', 0, 0.4, 0.05, ceramic), 1, 1.26);
+    seat.name = 'toilet-seat';
+    root.add(seat);
+    const lid = rounded(0.26, 0.022, 0.32, '#FFFFFF', 0, 0.428, 0.04, 0.01, ceramic);
+    lid.name = 'toilet-lid';
+    root.add(lid);
+    const tank = rounded(Math.min(0.34, w * 0.86), 0.32, 0.15, '#F8FAFC', 0, 0.56, -d * 0.38, 0.025, ceramic);
+    tank.name = 'toilet-tank';
+    root.add(tank);
+    root.add(rounded(Math.min(0.32, w * 0.8), 0.12, 0.08, '#F8FAFC', 0, 0.4, -d * 0.28, 0.02, ceramic));
+    root.add(rounded(0.32, 0.025, 0.16, '#FFFFFF', 0, 0.73, -d * 0.38, 0.01, ceramic));
+    const flush = mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.014, 16), '#CBD5E1', 0, 0.75, -d * 0.38, chrome);
+    flush.name = 'toilet-flush';
+    root.add(flush);
+    return root;
+  }
+
+  if (item.kind === 'bathtub') {
+    const wallT = 0.055;
+    const shell = tone.body;
+    root.add(rounded(w - 0.02, 0.07, d - 0.02, shell, 0, 0.035, 0, 0.02, ceramic));
+    root.add(rounded(wallT, h - 0.02, d, shell, -w / 2 + wallT / 2, h / 2, 0, 0.02, ceramic));
+    root.add(rounded(wallT, h - 0.02, d, shell, w / 2 - wallT / 2, h / 2, 0, 0.02, ceramic));
+    root.add(rounded(w - wallT * 2, h - 0.02, wallT, shell, 0, h / 2, d / 2 - wallT / 2, 0.02, ceramic));
+    root.add(rounded(w - wallT * 2, h - 0.02, wallT, shell, 0, h / 2, -d / 2 + wallT / 2, 0.02, ceramic));
+    root.add(rounded(w + 0.02, 0.045, 0.09, '#FFFFFF', 0, h - 0.01, d / 2 - 0.02, 0.012, ceramic));
+    root.add(rounded(w + 0.02, 0.045, 0.09, '#FFFFFF', 0, h - 0.01, -d / 2 + 0.02, 0.012, ceramic));
+    root.add(rounded(0.09, 0.045, d + 0.02, '#FFFFFF', -w / 2 + 0.02, h - 0.01, 0, 0.012, ceramic));
+    root.add(rounded(0.09, 0.045, d + 0.02, '#FFFFFF', w / 2 - 0.02, h - 0.01, 0, 0.012, ceramic));
+    const basin = rounded(w - 0.16, 0.02, d - 0.16, '#7DD3FC', 0, h * 0.58, 0, 0.01, { roughness: 0.08, metalness: 0.04, transparent: true, opacity: 0.88 });
+    basin.name = 'tub-basin';
+    root.add(basin);
+    const tap = mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.18, 12), '#CBD5E1', w * 0.32, h + 0.1, -d * 0.28, chrome);
+    tap.name = 'tub-tap';
+    root.add(tap);
+    const spout = mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.14, 10), '#CBD5E1', w * 0.32, h + 0.16, -d * 0.18, chrome);
+    spout.rotation.x = Math.PI / 2;
+    root.add(spout);
+    root.add(mesh(new THREE.SphereGeometry(0.018, 12, 10), '#CBD5E1', w * 0.32, h + 0.16, -d * 0.1, chrome));
+    return root;
+  }
+
+  if (item.kind === 'washbasin') {
+    root.add(rounded(0.14, h * 0.58, 0.14, '#E2E8F0', 0, h * 0.29, 0.02, 0.03, ceramic));
+    const basin = oval(lathe([[0.02, 0], [w * 0.38, 0.01], [w * 0.46, 0.05], [w * 0.42, 0.1], [w * 0.3, 0.09], [w * 0.22, 0.04]], '#FFFFFF', 0, h * 0.6, 0.04, ceramic), 1.05, 0.92);
+    basin.name = 'basin-bowl';
+    root.add(basin);
+    root.add(oval(lathe([[0.01, 0], [w * 0.2, 0], [w * 0.2, 0.01]], '#E0F2FE', 0, h * 0.66, 0.04, { roughness: 0.08 }), 1, 0.9));
+    const faucet = mesh(new THREE.CylinderGeometry(0.012, 0.014, 0.18, 12), '#CBD5E1', 0, h * 0.86, -d * 0.18, chrome);
+    faucet.name = 'basin-faucet';
+    root.add(faucet);
+    const spout = mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.12, 10), '#CBD5E1', 0, h * 0.94, -d * 0.1, chrome);
+    spout.rotation.x = Math.PI / 2.4;
+    root.add(spout);
+    root.add(mesh(new THREE.SphereGeometry(0.016, 10, 8), '#94A3B8', 0.05, h * 0.78, -d * 0.16, chrome));
+    root.add(mesh(new THREE.SphereGeometry(0.016, 10, 8), '#94A3B8', -0.05, h * 0.78, -d * 0.16, chrome));
+    return root;
+  }
+
+  if (item.kind === 'washer') {
+    root.add(rounded(w, h * 0.94, d, '#F8FAFC', 0, h * 0.5, 0, 0.035, { roughness: 0.26, metalness: 0.12, envMapIntensity: 0.8 }));
+    root.add(rounded(w * 0.98, 0.04, d * 0.98, '#E2E8F0', 0, h - 0.01, 0, 0.01));
+    root.add(rounded(w * 0.9, h * 0.16, 0.02, '#F1F5F9', 0, h * 0.86, d / 2 + 0.008, 0.006));
+    const door = mesh(new THREE.CylinderGeometry(0.175, 0.175, 0.03, 32), '#0F172A', 0, h * 0.44, d / 2 + 0.012, { roughness: 0.16, metalness: 0.4, envMapIntensity: 1 });
+    door.rotation.x = Math.PI / 2;
+    door.name = 'washer-drum';
+    root.add(door);
+    const glassDoor = mesh(new THREE.CylinderGeometry(0.132, 0.132, 0.014, 32), '#1E3A5F', 0, h * 0.44, d / 2 + 0.03, glass);
+    glassDoor.rotation.x = Math.PI / 2;
+    glassDoor.name = 'washer-glass';
+    root.add(glassDoor);
+    const ring = mesh(new THREE.TorusGeometry(0.178, 0.016, 12, 32), '#CBD5E1', 0, h * 0.44, d / 2 + 0.022, chrome);
+    ring.name = 'washer-ring';
+    root.add(ring);
+    const drawer = rounded(w * 0.32, 0.05, 0.018, '#E2E8F0', -w * 0.24, h * 0.86, d / 2 + 0.016, 0.006);
+    drawer.name = 'washer-drawer';
+    root.add(drawer);
+    const dial = mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.016, 16), '#334155', w * 0.26, h * 0.86, d / 2 + 0.026, { metalness: 0.45, roughness: 0.28 });
+    dial.rotation.x = Math.PI / 2;
+    dial.name = 'washer-dial';
+    root.add(dial);
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {
+      root.add(mesh(new THREE.CylinderGeometry(0.02, 0.022, 0.03, 10), '#94A3B8', sx * w * 0.36, 0.015, sz * d * 0.36));
+    });
+    return root;
+  }
+
+  if (item.kind === 'kitchen-counter' || item.kind === 'sink') {
+    root.add(rounded(w * 0.96, 0.1, d * 0.92, '#44403C', 0, 0.05, -0.01, 0.01));
+    root.add(rounded(w, h * 0.72, d * 0.96, tone.body, 0, h * 0.44, 0, 0.012));
+    const top = rounded(w + 0.05, 0.045, d + 0.05, tone.top, 0, h * 0.86, 0.01, 0.01, { roughness: 0.22, metalness: 0.06, envMapIntensity: 0.9 });
+    top.name = 'counter-top';
+    root.add(top);
+    const fronts = variant === 'prep' ? 3 : 2;
+    for (let i = 0; i < fronts; i++) {
+      const x = -w / 2 + (w / fronts) * (i + 0.5);
+      root.add(rounded((w / fronts) * 0.88, h * 0.3, 0.022, tone.accent, x, h * 0.28, d / 2 + 0.01, 0.006));
+      root.add(rounded((w / fronts) * 0.88, h * 0.26, 0.022, tone.accent, x, h * 0.6, d / 2 + 0.01, 0.006));
+      root.add(rounded(0.12, 0.014, 0.018, '#A8A29E', x, h * 0.28, d / 2 + 0.028, 0.004, chrome));
+      root.add(rounded(0.12, 0.014, 0.018, '#A8A29E', x, h * 0.6, d / 2 + 0.028, 0.004, chrome));
+    }
+    if (variant === 'prep' && item.kind === 'kitchen-counter') {
+      const prep = rounded(w * 0.92, 0.012, d * 0.82, tone.top, 0, h * 0.9, 0, 0.004, { roughness: 0.24 });
+      prep.name = 'counter-prep';
+      root.add(prep);
+    }
+    if (item.kind === 'sink' || variant === 'cook') {
+      const sinkX = item.kind === 'sink' ? 0 : -w * 0.28;
+      const sink = rounded(w * 0.3, 0.05, d * 0.42, '#94A3B8', sinkX, h * 0.88, 0.02, 0.012, { metalness: 0.62, roughness: 0.18, envMapIntensity: 1.1 });
+      sink.name = 'counter-sink';
+      root.add(sink);
+      root.add(rounded(w * 0.24, 0.03, d * 0.32, '#64748B', sinkX, h * 0.86, 0.02, 0.01, { metalness: 0.5, roughness: 0.22 }));
+      root.add(mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.22, 12), '#CBD5E1', sinkX, h * 1.08, -d * 0.16, chrome));
+      const spout = mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.12, 10), '#CBD5E1', sinkX, h * 1.16, -d * 0.08, chrome);
+      spout.rotation.x = Math.PI / 2.3;
+      root.add(spout);
+      if (variant === 'cook') {
+        const hob = rounded(w * 0.3, 0.018, d * 0.46, '#0F172A', 0.08, h * 0.9, 0.01, 0.006, { roughness: 0.16, metalness: 0.28, envMapIntensity: 1 });
+        hob.name = 'counter-hob';
+        root.add(hob);
+        [[-0.07, -0.08], [0.07, -0.08], [-0.07, 0.08], [0.07, 0.08]].forEach(([hx, hz]) => {
+          root.add(mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.008, 16), '#1E293B', 0.08 + hx, h * 0.915, hz, { roughness: 0.2, metalness: 0.3 }));
+        });
+      }
+    }
+    return root;
+  }
+
+  if (item.kind === 'sofa' || item.kind === 'armchair') {
+    root.add(rounded(w * 0.92, 0.08, d * 0.86, '#44403C', 0, 0.06, 0, 0.02));
+    root.add(rounded(w, 0.2, d, tone.accent, 0, 0.2, 0, 0.05));
+    root.add(rounded(w * 0.9, 0.16, d * 0.62, tone.body, 0, 0.4, 0.08, 0.06));
+    root.add(rounded(w * 0.9, h * 0.46, 0.18, tone.body, 0, 0.6, -d * 0.34, 0.05));
+    root.add(rounded(0.16, 0.42, d * 0.9, tone.accent, -w * 0.44, 0.42, 0.02, 0.05));
+    root.add(rounded(0.16, 0.42, d * 0.9, tone.accent, w * 0.44, 0.42, 0.02, 0.05));
+    const cushion = rounded(w * (item.kind === 'sofa' ? 0.38 : 0.68), 0.14, d * 0.5, tone.body, item.kind === 'sofa' ? -w * 0.2 : 0, 0.52, 0.06, 0.05);
+    cushion.name = 'cushion';
+    root.add(cushion);
+    if (item.kind === 'sofa') {
+      root.add(rounded(w * 0.38, 0.14, d * 0.5, tone.body, w * 0.2, 0.52, 0.06, 0.05));
+      root.add(rounded(0.28, 0.22, 0.12, shade(tone.body, 18), -w * 0.2, 0.66, -d * 0.18, 0.04));
+      root.add(rounded(0.28, 0.22, 0.12, shade(tone.body, 10), w * 0.2, 0.66, -d * 0.18, 0.04));
+    }
+    return root;
+  }
+
+  if (item.kind === 'bed') {
+    root.add(rounded(w, 0.14, d, tone.accent, 0, 0.1, 0, 0.03));
+    root.add(rounded(0.06, 0.16, 0.06, tone.accent, -w * 0.42, 0.08, d * 0.42, 0.015));
+    root.add(rounded(0.06, 0.16, 0.06, tone.accent, w * 0.42, 0.08, d * 0.42, 0.015));
+    root.add(rounded(w * 0.96, 0.16, d * 0.96, '#F8FAFC', 0, 0.28, 0, 0.05));
+    root.add(rounded(w * 0.98, 0.1, d * 0.68, tone.body, 0, 0.4, 0.12, 0.04));
+    root.add(rounded(w, h * 0.78, 0.1, tone.accent, 0, h * 0.48, -d / 2 + 0.05, 0.03));
+    root.add(rounded(w * 0.36, 0.12, 0.28, '#FFFFFF', -w * 0.22, 0.44, -d * 0.32, 0.05));
+    root.add(rounded(w * 0.36, 0.12, 0.28, '#FFFFFF', w * 0.22, 0.44, -d * 0.32, 0.05));
+    return root;
+  }
+
+  if (item.kind === 'chair' || item.kind === 'office-chair') {
+    root.add(rounded(w * 0.88, 0.07, d * 0.88, tone.body, 0, 0.46, 0.02, 0.025));
+    root.add(rounded(w * 0.84, h * 0.38, 0.06, tone.accent, 0, 0.72, -d * 0.34, 0.02));
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {
+      root.add(mesh(new THREE.CylinderGeometry(0.016, 0.02, 0.44, 10), '#334155', sx * w * 0.32, 0.22, sz * d * 0.32));
+    });
+    return root;
+  }
+
+  if (item.kind === 'wardrobe' || item.kind === 'dresser' || item.kind === 'nightstand' || item.kind === 'wall-cabinet') {
+    root.add(rounded(w * 0.96, 0.08, d * 0.92, shade(tone.body, -40), 0, 0.04, 0, 0.01));
+    root.add(rounded(w, h - 0.04, d, tone.body, 0, h / 2 + 0.02, 0, 0.018));
+    const doors = item.kind === 'wardrobe' ? 2 : 1;
+    for (let i = 0; i < doors; i++) {
+      const x = doors === 1 ? 0 : i === 0 ? -w * 0.24 : w * 0.24;
+      root.add(rounded(w / doors - 0.05, h * 0.82, 0.022, tone.accent, x, h * 0.52, d / 2 + 0.01, 0.008));
+      root.add(mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.08, 10), '#A8A29E', x + (doors === 1 ? w * 0.28 : w * 0.08), h * 0.5, d / 2 + 0.03, chrome));
+    }
+    return root;
+  }
+
+  return null;
+}

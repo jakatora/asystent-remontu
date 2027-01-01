@@ -33,6 +33,10 @@ const pl = {
   'home.houseBuild.subtitle': 'Asystent inwestora — od działki po odbiór',
   'home.houseBuild.a11y': 'Budowa domu — asystent inwestora',
 
+  'home.designer.title': 'Interaktywny Konfigurator 3D',
+  'home.designer.subtitle': 'Zaprojektuj pokój w planie 2D i widoku 3D',
+  'home.designer.a11y': 'Otwórz interaktywny konfigurator 3D',
+
   'home.section.workTypes': 'Rodzaje prac',
   'home.workTypes.all': 'Wszystkie',
 
@@ -78,6 +82,10 @@ const en: Record<K, string> = {
   'home.houseBuild.title': 'House building',
   'home.houseBuild.subtitle': "Investor's assistant — from plot to handover",
   'home.houseBuild.a11y': "House building — investor's assistant",
+
+  'home.designer.title': 'Interactive 3D Configurator',
+  'home.designer.subtitle': 'Design a room in a 2D plan and a 3D view',
+  'home.designer.a11y': 'Open the interactive 3D configurator',
 
   'home.section.workTypes': 'Types of work',
   'home.workTypes.all': 'All',
