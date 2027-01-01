@@ -141,6 +141,15 @@ export async function searchShops(
   for(const words of [tokens,previous]) {
     if(!words.length) continue;
     requests.set(words.join(' '),words);
+    // Retailers alternate between these names. Merge by cursor just like tile orientation.
+    const device = words.find(w=>['gniazdko','gniazdo','wlacznik','wlaczniki','wylacznik','lacznik'].includes(w));
+    if(device) {
+      const variants = device.startsWith('gniazd')?['gniazdko','gniazdo']:['wlacznik','lacznik','wylacznik'];
+      for (const word of variants) {
+        const alternative = words.map(w=>w===device?word:w);
+        requests.set(alternative.join(' '),alternative);
+      }
+    }
     const swapped = reversedTileSize(words);
     if(swapped && tileRequest(query)?.size) {
       const other = words.map(w=>w===swapped.size?swapped.reverse:w);

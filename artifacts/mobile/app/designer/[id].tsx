@@ -37,6 +37,9 @@ import {
 } from '@/features/room-designer/reducer';
 import { catalogForRoom } from '@/features/room-designer/catalog';
 import {WallMountDialog} from '@/components/room-designer/WallMountPanel';
+import { initialMount } from '@/features/room-designer/wall-mount';
+import { ElectricPicker, type ElectricRequest } from '@/components/room-designer/ElectricPicker';
+import { deviceFor, isDevice } from '@/features/room-designer/electric-kind';
 import { countInstallations, formatInstallationSummary, isInstallationKind, canAdjustMount } from '@/features/room-designer/placement';
 import { findVariantSiblings } from '@/features/room-designer/variants';
 import { isTypingTarget, shortcutFromKeyboardEvent } from '@/features/room-designer/shortcuts';
@@ -95,6 +98,7 @@ export default function DesignerEditorScreen() {
   const [pendingModel,setPendingModel]=useState<Candidate>();
   const [measureRequest,setMeasureRequest]=useState<MeasureRequest>();
   const [sinkRequest, setSinkRequest] = useState<SinkRequest>();
+  const [electric,setElectric]=useState<ElectricRequest>();
   const [mounting,setMounting]=useState(false);
   const [pickingModel, setPickingModel] = useState(false);
   const [sceneOptions, setSceneOptions] = useState(false);
@@ -148,7 +152,7 @@ export default function DesignerEditorScreen() {
   );
 
   useEffect(() => {
-    if (Platform.OS !== 'web' || !editor || measureRequest || sinkRequest || mounting || pickingModel || pendingModel) return;
+    if (Platform.OS !== 'web' || !editor || electric || measureRequest || sinkRequest || mounting || pickingModel || pendingModel) return;
     const onKey = (event: KeyboardEvent) => {
       if (isTypingTarget(event.target)) return;
       const shortcut = shortcutFromKeyboardEvent(event);
@@ -172,7 +176,7 @@ export default function DesignerEditorScreen() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [dispatch, editor, pickingModel, pendingModel,mounting,sinkRequest,measureRequest]);
+  }, [dispatch, editor, pickingModel, pendingModel,mounting,sinkRequest,measureRequest,electric]);
 
   const persist = useCallback(async () => {
     if (!design) return;
@@ -584,8 +588,10 @@ export default function DesignerEditorScreen() {
             >
               <Tool label="Gotowe" onPress={() => dispatch({ type: 'selectItem', id: null })} />
               {isSinkBase(selected) && <Tool label={selected.fittedSink?'Edytuj zlew':'Dobierz zlew'} onPress={()=>setSinkRequest({id:selected.id})} />}
+              {isDevice(selected.kind)&&stacked.map(other=><Tool key={other.id} label={'Wybierz · '+other.name+' · '+initialMount(design,other).bottom+' cm'} onPress={()=>dispatch({type:'selectItem',id:other.id})}/>)}
+              {isDevice(selected.kind)&&<Tool label={selected.model?'Zmień osprzęt':'Dobierz osprzęt'} onPress={()=>setElectric({point:selected})} />}
               {canAdjustMount(selected)&&<Tool label="Montaż" onPress={()=>setMounting(true)} />}
-              {stacked.map(other=><Tool key={other.id} label={'Wybierz · '+other.name} onPress={()=>dispatch({type:'selectItem',id:other.id})}/>)}
+              {!isDevice(selected.kind)&&stacked.map(other=><Tool key={other.id} label={'Wybierz · '+other.name} onPress={()=>dispatch({type:'selectItem',id:other.id})}/>)}
               {!isInstallationKind(selected.kind) && selected.kind !== 'partition' && (
                 <Tool label={selected.model ? 'Zmień model' : 'Wybierz model'} onPress={() => setPickingModel(true)} />
               )}
@@ -601,7 +607,7 @@ export default function DesignerEditorScreen() {
               <Tool label="→" onPress={() => dispatch({ type: 'nudgeItem', id: selected.id, dx: 0.1, dy: 0 })} />
               <Tool label="↑" onPress={() => dispatch({ type: 'nudgeItem', id: selected.id, dx: 0, dy: -0.1 })} />
               <Tool label="↓" onPress={() => dispatch({ type: 'nudgeItem', id: selected.id, dx: 0, dy: 0.1 })} />
-              {!selected.model&&<><Tool
+              {!selected.model&&!isDevice(selected.kind)&&<><Tool
                 label="Węziej"
                 onPress={() =>
                   dispatch({
@@ -666,6 +672,13 @@ export default function DesignerEditorScreen() {
             </ScrollView>
           )}
 
+          {electric&&<ElectricPicker design={design} request={electric} close={()=>setElectric(undefined)}
+            save={action=>{
+              dispatch(action);
+              setElectric(undefined);
+              dispatch({type:'setViewMode',viewMode:'plan'});
+              if(compact)setPanel('none');
+            }} />}
           {pendingModel&&<InsertFurniture design={design} selection={pendingModel}
             onClose={()=>setPendingModel(undefined)}
             onApply={action=>{
@@ -1014,6 +1027,7 @@ export default function DesignerEditorScreen() {
                 )}
                 <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>
                   <FurnitureTab id="show-basic" active={!storeModels} label="Elementy" press={()=>setStoreModels(false)}/>
+                  <FurnitureTab id="electric-plan" label="Gniazdka i włączniki" press={()=>setElectric({})}/>
                   <FurnitureTab id="show-products" active={storeModels} label="Modele ze sklepów" press={()=>setStoreModels(true)}/>
                 </View>
                 <TextInput
@@ -1146,6 +1160,7 @@ export default function DesignerEditorScreen() {
                   onModel={setPendingModel}
                   onOpening={key=>editOpening(pickOpening(design,key))}
                   onMeasureSaved={setMeasureRequest}
+                  onDevice={good=>setElectric({good})}
                   onSink={shopKey=>setSinkRequest(kitchenTap(shopKey)?{tapKey:shopKey}:{shopKey})}
                   toTop={(y=0)=>finishScroll.current?.scrollTo({y,animated:false})}
                   onPick={(product, surface, checked) => {
@@ -1395,6 +1410,7 @@ export default function DesignerEditorScreen() {
                     actions={(entry,facts)=>{
                       const id=entry.id;
                       if(entry.kind==='tool'||!id.startsWith('store:'))return null;
+                      if(deviceFor(entry))return <ShopAction id={'fit-saved-'+id} label="Umieść na ścianie" press={()=>setElectric({good:entry})}/>;
                       const request={id,facts};
                       if(purchaseSurface(design,request))
                         return <ShopAction id={'measure-saved-'+id} label="Oblicz ilość" press={()=>setMeasureRequest(request)} />;

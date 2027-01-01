@@ -1,4 +1,5 @@
 import React from 'react';
+import { isDevice } from '@/features/room-designer/electric-kind';
 import { mountSuggestion } from '@/features/room-designer/model-fit';
 import {
   View,
@@ -16,6 +17,7 @@ import { Txt } from '@/components/ui/Txt';
 import type { PlacedItem, RoomDesign } from '@/types/room-designer';
 import {
   mountLayout,
+  centerDescription,
   mountSegments,
   mountAnchors,
   initialMount,
@@ -81,9 +83,12 @@ function Elevation({ layout: p, h }: { layout: MountLayout; h: number }) {
     fill: bad ? '#FEE4E2' : '#FFEDD5',
   };
   const oval = p.placed.kind === 'mirror' && p.placed.model && matchingCard(p.placed.model.url)?.mirrorShape;
-  const left = Math.min(p.start, width),
+  const center = isDevice(p.placed.kind);
+  const left = Math.max(0, Math.min(p.start, width)),
     top = Math.min(p.top, h),
-    base = Math.min(p.base, h);
+    base = Math.max(0, Math.min(p.base, h));
+  const guideX = center ? Math.min(width, (p.start+p.end)/2) : left;
+  const guideY = center ? Math.min(h,(p.base+p.top)/2) : base;
   const w = Math.min(width - left, p.placed.widthM);
   return (
     <View
@@ -130,17 +135,17 @@ function Elevation({ layout: p, h }: { layout: MountLayout; h: number }) {
         })}
         <Line
           x1={x(0)}
-          x2={x(left)}
-          y1={y(base)}
-          y2={y(base)}
+          x2={x(guideX)}
+          y1={y(guideY)}
+          y2={y(guideY)}
           strokeDasharray="3 2"
           stroke={Colors.primary}
         />
         <Line
-          x1={x(left)}
-          x2={x(left)}
+          x1={x(guideX)}
+          x2={x(guideX)}
           y1={y(0)}
-          y2={y(base)}
+          y2={y(guideY)}
           strokeDasharray="3 2"
           stroke={Colors.primary}
         />
@@ -174,10 +179,10 @@ function Elevation({ layout: p, h }: { layout: MountLayout; h: number }) {
           w="semibold"
           style={{ ...small, color: Colors.text }}
         >
-          Dół {cmText(p.base)} cm · góra {cmText(p.top)} cm
+          {center?centerDescription(p):<>Dół {cmText(p.base)} cm · góra {cmText(p.top)} cm</>}
         </Txt>
       )}
-      {!bad && (
+      {!bad && !center && (
         <Txt style={small}>
           Do sufitu {cmText(h - p.top)} cm{'\n'}Z lewej {cmText(p.start)} cm · z prawej{' '}
           {cmText(width - p.end)} cm
@@ -201,19 +206,20 @@ export function WallMountPanel({ design, item, draft, onChange, replaceId, requi
     [design, item, draft, replaceId]
   );
   if (!canAdjustMount(item)) return null;
+  const center=isDevice(item.kind);
   const choices = mountSegments(design);
   const start = draft ?? initialMount(design, item);
   const current = choices.find((s) => s.id === start.segment) ?? choices[0];
   const layout = mountLayout(design, item, start, replaceId);
   const anchors = mountAnchors(design, item, replaceId);
   function middle(s: typeof current) {
-    return { ...start, segment: s.id, left: cmText(Math.max(0, (s.length - item.widthM) / 2)) };
+    return { ...start, segment: s.id, left: cmText(Math.max(0, (s.length - (center?0:item.widthM)) / 2)) };
   }
   return (
     <View style={{ gap: 9, paddingVertical: 8 }}>
       <View style={{ ...row, justifyContent: 'space-between' }}>
         <Txt w="bold" style={{ ...title, flexShrink: 1 }}>
-          {required ? (item.model?.name ?? item.name) : item.kind === 'washbasin' ? 'Wysokość i położenie' : 'Montaż na ścianie'}
+          {center ? 'Położenie punktu' : required ? (item.model?.name ?? item.name) : item.kind === 'washbasin' ? 'Wysokość i położenie' : 'Montaż na ścianie'}
         </Txt>
         {!required && (
           <Button
@@ -246,8 +252,7 @@ export function WallMountPanel({ design, item, draft, onChange, replaceId, requi
       {draft && (
         <>
           <Txt style={small}>
-            Patrz na ścianę od strony pokoju. Podaj odległość od jej lewej krawędzi i wysokość dolnej krawędzi
-            produktu nad podłogą.
+            {center ? 'Patrząc na ścianę z pokoju, zmierz odległość do środka punktu od lewej krawędzi i od podłogi.' : 'Patrz na ścianę od strony pokoju. Podaj odległość od jej lewej krawędzi i wysokość dolnej krawędzi produktu nad podłogą.'}
           </Txt>
           <View style={row}>
             {choices.map((s) => (

@@ -1,4 +1,5 @@
 import type { RoomDesign, RoomGood } from '@/types/room-designer';
+import { deviceAliases } from './electric-kind';
 import { openingTerms, openingProduct } from './opening-products';
 import { CARTONS } from '@/data/designer-cartons';
 import { cartonFor } from './cartons';
@@ -234,7 +235,7 @@ export function supplementalHits(query: string, store?: Store) {
       const opening=openingProduct('store:'+hit.store+':'+hit.sku);
       return {
         hit,
-        terms: kitchenTap(sinkKey(hit)) ? tapTerms(kitchenTap(sinkKey(hit))!) : sinkProduct(sinkKey(hit)) ? sinkTerms(sinkProduct(sinkKey(hit))!) : opening?openingTerms(opening):productTerms([hit.name, hit.sku, cards[hit.url]?.ean].join(' ')),
+        terms: kitchenTap(sinkKey(hit)) ? tapTerms(kitchenTap(sinkKey(hit))!) : sinkProduct(sinkKey(hit)) ? sinkTerms(sinkProduct(sinkKey(hit))!) : opening?openingTerms(opening):productTerms([hit.name, hit.sku, cards[hit.url]?.ean, deviceAliases(hit.name)].join(' ')),
       };
     });
   }

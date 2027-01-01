@@ -86,7 +86,7 @@ export function buildMaterialSuggestions(design: RoomDesign): MaterialSuggestion
     });
   }
 
-  const installations = countInstallations(design.items);
+  const installations = countInstallations(design.items.filter(item=>!item.model));
   if (installations.outlets > 0) {
     suggestions.push({
       materialId: 'designer-outlets',

@@ -15,6 +15,7 @@ import {
 } from '@/features/room-designer/geometry';
 import { getCatalogItem } from '@/features/room-designer/catalog';
 import { isInstallationKind, isWallMountedKind, visiblePlanItems } from '@/features/room-designer/placement';
+import { isDevice } from '@/features/room-designer/electric-kind';
 import { stackedWith } from '@/features/room-designer/fixture-placement';
 import { Colors } from '@/constants/colors';
 import { resolveFloorMaterial } from '@/features/room-designer/finish-catalog';
@@ -64,7 +65,7 @@ export function FloorPlanCanvas({
     }
     return { items, passage, swing };
   },[design]);
-  const planItems = useMemo(() => visiblePlanItems(design), [design]);
+  const planItems = useMemo(() => visiblePlanItems(design).sort((a,b)=>Number(isDevice(a.kind))-Number(isDevice(b.kind))), [design]);
 
   const pad = Math.max(28, Math.min(52, Math.min(size.width, size.height) * 0.12));
   const bounds = outlineBounds(roomOutline(design));
@@ -87,9 +88,9 @@ export function FloorPlanCanvas({
       const item = planItems[i];
       const box = itemAabb(item);
       // Hit-test at least the visible wall symbol, even for a 3 mm mirror.
-      const wall=isWallMountedKind(item.kind);
+      const wall=isWallMountedKind(item.kind)||isDevice(item.kind);
       const dx=wall?Math.max(0,9/scale-(box.maxX-box.minX)/2):0;
-      const dy=wall?Math.max(0,7/scale-(box.maxY-box.minY)/2):0;
+      const dy=wall?Math.max(0,(isDevice(item.kind)?9:7)/scale-(box.maxY-box.minY)/2):0;
       if (world.x >= box.minX-dx && world.x <= box.maxX+dx && world.y >= box.minY-dy && world.y <= box.maxY+dy) {
         return item;
       }
@@ -257,7 +258,7 @@ export function FloorPlanCanvas({
           const box = itemAabb(item);
           const tl = toScreen(box.minX, box.minY);
           const footprint = itemFootprint(item);
-          const selected = item.id === selectedItemId;
+          const selected = item.id === selectedItemId || (isDevice(item.kind) && stack.some(o=>o.id===selectedItemId));
           const bad = collisions.has(item.id) || obstructions.items.has(item.id);
           const tight = clearance.has(item.id);
           const catalog = getCatalogItem(item.kind);
@@ -331,7 +332,7 @@ export function FloorPlanCanvas({
                   <Circle cx={cx} cy={cy} r={Math.max(1,Math.min(2,item.widthM*scale*.05))} fill="#475569" />
                 </G>
               )}
-              {onTop && drawW >= 13 && drawH >= 13 && (
+              {onTop && (isDevice(item.kind) || (drawW >= 13 && drawH >= 13)) && (
                 <G>
                   <Circle
                     cx={cx}

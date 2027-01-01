@@ -482,14 +482,17 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
       break;
     }
     case 'outlet': {
-      root.add(box(0.08, 0.08, 0.018, '#F8FAFC', 0, 0.04, 0.01));
-      root.add(cyl(0.008, 0.008, 0.012, '#334155', -0.014, 0.04, 0.022));
-      root.add(cyl(0.008, 0.008, 0.012, '#334155', 0.014, 0.04, 0.022));
+      root.add(box(0.08, 0.08, 0.018, c, 0, h/2, -d/2+0.009));
+      for(const x of [-0.014,0.014]) {
+        const pin=cyl(0.006,0.006,0.003, '#111827',x,h/2,-d/2+0.019);
+        pin.rotation.x=Math.PI/2;
+        root.add(pin);
+      }
       break;
     }
     case 'light-switch': {
-      root.add(box(0.08, 0.08, 0.018, '#FFFbeb', 0, 0.04, 0.01));
-      root.add(box(0.028, 0.036, 0.012, '#F59E0B', 0, 0.04, 0.022));
+      root.add(box(0.08, 0.08, 0.018, c, 0, h/2, -d/2+0.009));
+      root.add(box(0.052, 0.056, 0.012, darken(c), 0, h/2, -d/2+0.021));
       break;
     }
     case 'ceiling-light-point': {

@@ -3,6 +3,7 @@ import { canAdjustMount, itemBaseYM, rotationForWall, wallForRotation, isCeiling
 import { clampOpening, footprintInsideRoom, itemAabb, collisionLayer } from './geometry';
 import { mainSegment, wallSegments } from './room-shape';
 import { WALL_LABELS_PL } from './walls';
+import { isDevice } from './electric-kind';
 import { parseDecimal } from './products';
 
 type Segment = ReturnType<typeof wallSegments>[number];
@@ -70,7 +71,8 @@ export function initialMount(
       };
     });
   const { s, r } = choices.sort((a, b) => a.cost - b.cost)[0];
-  return { segment: s.id, left: cmText(Math.max(0, r.start)), bottom: cmText(itemBaseYM(item, d.heightM)) };
+  const center = isDevice(item.kind);
+  return { segment: s.id, left: cmText(Math.max(0, r.start) + (center?r.width/2:0)), bottom: cmText(itemBaseYM(item, d.heightM) + (center?item.heightM/2:0)) };
 }
 const overLabels: Partial<Record<PlacedItem['kind'], string>> = {
   washbasin: 'Nad umywalką',
@@ -83,6 +85,7 @@ const overLabels: Partial<Record<PlacedItem['kind'], string>> = {
   stove: 'Nad kuchenką',
 };
 export function mountAnchors(d: RoomDesign, item: PlacedItem, replaceId?: string) {
+  if(isDevice(item.kind))return [];
   return d.items.flatMap((other) => {
     const label = item.kind === 'washbasin'
       ? other.kind === 'mirror' ? 'Pod lustrem' : undefined
@@ -125,8 +128,9 @@ export function mountLayout(d: RoomDesign, item: PlacedItem, draft: MountDraft, 
     ![item.widthM, item.heightM, item.depthM].every((n) => Number.isFinite(n) && n > 0)
   )
     return;
-  const start = left / 100,
-    base = bottom / 100,
+  const center = isDevice(item.kind);
+  const start = left / 100 - (center?item.widthM/2:0),
+    base = bottom / 100 - (center?item.heightM/2:0),
     end = start + item.widthM,
     top = base + item.heightM;
   const placed = atWall(wall, item, start, base);
@@ -177,11 +181,12 @@ export function mountLayout(d: RoomDesign, item: PlacedItem, draft: MountDraft, 
         kind: 'item',
         id: o.id,
       },
-      collisionLayer(o.kind) !== 'none' && r.gap < item.depthM - EPS
+      (collisionLayer(o.kind) !== 'none' || (center && isDevice(o.kind))) && r.gap < item.depthM - EPS
     );
   }
   const conflict = other.find((p) => p.conflict);
   const error =
+    start < -EPS || base < -EPS ? 'Środek punktu jest za blisko krawędzi. Odsuń go od podłogi lub narożnika.' :
     item.kind === 'washbasin' && base <= 0
       ? 'Podaj wysokość dolnej krawędzi nad podłogą.'
       : end > wall.length + EPS
@@ -196,9 +201,12 @@ export function mountLayout(d: RoomDesign, item: PlacedItem, draft: MountDraft, 
   return { wall, placed, other, start, base, end, top, error };
 }
 export type MountLayout = NonNullable<ReturnType<typeof mountLayout>>;
+export function centerDescription(p: MountLayout) {
+ return 'Środek · '+cmText((p.start+p.end)/2)+' cm od lewej · '+cmText((p.base+p.top)/2)+' cm od podłogi';
+}
 export function mountLines(d: RoomDesign) {
   return d.items
-    .filter((i) => canAdjustMount(i))
+    .filter((i) => canAdjustMount(i) && (!isDevice(i.kind) || d.showInstallations || i.model))
     .flatMap((i) => {
       const plan = mountLayout(d, i, initialMount(d, i));
       if (!plan) return [];
@@ -206,7 +214,7 @@ export function mountLines(d: RoomDesign) {
         {
           name: i.model?.name ?? i.name,
           wall: plan.wall.name,
-          details:
+          details: isDevice(i.kind) ? centerDescription(plan) :
             'Od lewej ' +
             cmText(plan.start) +
             ' cm · dół ' +

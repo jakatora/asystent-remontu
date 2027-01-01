@@ -7,6 +7,7 @@ import { Action, GoodsCard, Picture, ShopSearch, SurfaceFields, endpoint } from 
 import { ShopBrowser } from './ShopBrowser';
 import { CompareFinishes } from './CompareFinishes';
 import { SAMPLE_LIMIT, sampleIds } from '@/features/room-designer/samples';
+import { deviceFor } from '@/features/room-designer/electric-kind';
 import { kitchenTap } from '@/features/room-designer/tap-products';
 import { sinkProduct } from '@/features/room-designer/sink-products';
 import { openingProduct } from '@/features/room-designer/opening-products';
@@ -97,6 +98,7 @@ export function FinishCatalogPanel({
   onSample,
   onModel,
   onOpening,
+  onDevice,
   onSink,
   onMeasureSaved,
   toTop,
@@ -113,6 +115,7 @@ export function FinishCatalogPanel({
   onPick: (product: FinishProduct, surface?: 'floor' | 'wall', checked?: RoomGood) => void;
   onModel: (candidate: Candidate) => void;
   onOpening:(key:string)=>void;
+  onDevice:(good:RoomGood)=>void;
   onSink:(key:string)=>void;
   onMeasureSaved:(request:MeasureRequest)=>void;
   toTop: (y?: number) => void;
@@ -308,6 +311,7 @@ export function FinishCatalogPanel({
   const actions =
     extras && !tools
       ? (good: RoomGood, checked?: ProductFacts) => {
+          if(deviceFor(good))return <Action id={'use-'+good.id} label="Umieść na ścianie" press={()=>onDevice(good)}/>;
           if(kitchenTap(good.id))return <Action id={'use-'+good.id} label="Dobierz do zlewu" press={()=>onSink(good.id)}/>;
           if(sinkProduct(good.id))return <Action id={'use-'+good.id} label="Dobierz do szafki" press={()=>onSink(good.id)}/>;
           const modelOpening=openingProduct(good.id);

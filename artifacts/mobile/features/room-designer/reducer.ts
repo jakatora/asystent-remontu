@@ -9,9 +9,10 @@ import { openingProduct, openingError, openingFit, hingesFor } from './opening-p
 import { cheaperPurchase } from './local-shop';
 import { getCatalogItem } from './catalog';
 import {minAxisCm} from './dimension-limits';
-import {mountLayout,type MountDraft} from './wall-mount';
+import {initialMount,mountLayout,type MountDraft} from './wall-mount';
 import { placePurchasedModel, positionCopy, type FurnitureWall } from './fixture-placement';
 import { matchingCard, fixtureLabel, swatch } from './store-furniture';
+import { deviceKind, isDevice } from './electric-kind';
 import { restoreModel, alreadyOnList } from './fixture-products';
 import { createOpening, createPlacedItem } from './factory';
 import {
@@ -137,6 +138,11 @@ function commit(state: EditorState, next: RoomDesign, recordHistory = true): Edi
   };
 }
 
+function validDevicePosition(design:RoomDesign,item:PlacedItem) {
+  const plan=mountLayout(design,item,initialMount(design,item));
+  return !!plan&&!plan.error;
+}
+
 export function createEditorState(design: RoomDesign): EditorState {
   return {
     history: createHistory(design),
@@ -213,6 +219,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       const snapped = snapItemPosition(design, item, action.x, action.y);
       const moved = { ...item, x: snapped.x, y: snapped.y };
       const placed = attachesToWall(item) ? snapItemToWall(design, moved) : moved;
+      if (item.model && isDevice(item.kind) && !validDevicePosition(design,placed)) return state;
       const items = design.items.map((entry) => (entry.id === action.id ? placed : entry));
       return commit(state, touch(design, { items }), action.recordHistory !== false);
     }
@@ -225,6 +232,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       const snapped = snapItemPosition(design, rotated, rotated.x, rotated.y);
       const next = { ...rotated, x: snapped.x, y: snapped.y };
       const placed = attachesToWall(item) ? snapItemToWall(design, next, wallForRotation(next.rotationDeg)) : next;
+      if (item.model && isDevice(item.kind) && !validDevicePosition(design,placed)) return state;
       const items = design.items.map((entry) => (entry.id === action.id ? placed : entry));
       return commit(state, touch(design, { items }));
     }
@@ -279,6 +287,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
         if (![widthM, depthM, heightM].every((n,i) => Number.isFinite(n) && n >= minAxisCm(current.kind,i)/100 && n <= 20) || heightM > design.heightM) return state;
         const model = restoreModel(action.model);
         if (!model) return state;
+        if (isDevice(current.kind) && (!action.mount || deviceKind(model.name)!==current.kind)) return state;
         const previous = alreadyOnList(design, model.url);
         if (previous && model.url !== current.model?.url) {
           goods = design.goods?.map(g => g.id === previous.id ? { ...g, quantity: g.quantity - 1 } : g)
@@ -288,7 +297,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
         }
         const card=matchingCard(model.url);
         const changeModel=model.url!==current.model?.url;
-        const colour=changeModel&&card?.kind===current.kind?swatch(card.colour):undefined;
+        const colour=changeModel&&isDevice(current.kind) ? swatch(model.name) ?? getCatalogItem(current.kind).color : changeModel&&card?.kind===current.kind?swatch(card.colour):undefined;
         const accent=changeModel&&card?.kind===current.kind?swatch(card.caseColour):undefined;
         const named=card?.kind===current.kind?fixtureLabel(card):getCatalogItem(current.kind).namePl;
         const base={...current, fittedSink:changeModel?undefined:current.fittedSink, kitchenRow:changeModel?undefined:current.kitchenRow,
@@ -307,14 +316,28 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       if (replaceId !== undefined) delete priceOverrides[replaceId];
       const items = draft && replaceId === undefined ? [...design.items, next] :
         design.items.map(i => i.id === (replaceId ?? current.id) ? next : i);
-      const ownedItemIds = replaceId === undefined ? design.ownedItemIds : design.ownedItemIds?.filter(id => id !== replaceId);
-      const updated=commit(state,touch(design,{items,goods,priceOverrides,ownedItemIds}));
-      return draft ? {...updated,selectedItemId:next.id,selectedOpeningId:null}:updated;
+      let ownedItemIds = replaceId === undefined ? design.ownedItemIds : design.ownedItemIds?.filter(id => id !== replaceId);
+      if (isDevice(next.kind) && next.model?.url !== current.model?.url) {
+        const previous = next.model && alreadyOnList(design,next.model.url);
+        const owned=new Set(ownedItemIds);
+        // Ownership belongs to the unit moved from the shopping list, never a new SKU.
+        owned.delete(next.id);
+        if(previous && owned.has(previous.id)) {
+          owned.add(next.id);
+          if(previous.quantity===1)owned.delete(previous.id);
+        }
+        if(previous?.quantity===1)delete priceOverrides[previous.id];
+        ownedItemIds=[...owned];
+      }
+      const updated=commit(state,touch(design,{items,goods,priceOverrides,ownedItemIds,
+        showInstallations:isDevice(next.kind)&&next.model ? true:design.showInstallations}));
+      return draft || isDevice(next.kind) ? {...updated,selectedItemId:next.id,selectedOpeningId:null}:updated;
     }
 
     case 'resizeItem': {
       const item = design.items.find((entry) => entry.id === action.id);
       if (!item) return state;
+      if(isDevice(item.kind))return state;
       const widthM = Math.max(0.2, Math.min(action.widthM, design.lengthM));
       const depthM = Math.max(0.2, Math.min(action.depthM, design.widthM));
       const resized: PlacedItem = { ...item, widthM, depthM };
@@ -491,6 +514,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       const snapped = snapItemPosition(design, item, next.x, next.y);
       const moved = { ...item, x: snapped.x, y: snapped.y };
       const placed = attachesToWall(item) ? snapItemToWall(design, moved) : moved;
+      if (item.model && isDevice(item.kind) && !validDevicePosition(design,placed)) return state;
       const items = design.items.map((entry) => (entry.id === action.id ? placed : entry));
       return commit(state, touch(design, { items }));
     }

@@ -12,7 +12,8 @@ import {
   frontClearanceBox,
 } from './geometry';
 import { itemBaseYM, isWallMountedKind, canAdjustMount, snapItemToWall, wallForRotation } from './placement';
-import { mountLayout, type MountDraft } from './wall-mount';
+import { isDevice } from './electric-kind';
+import { cmText, initialMount, mountLayout, type MountDraft } from './wall-mount';
 import { wallSegments } from './room-shape';
 
 export type FurnitureWall = 'auto' | WallId;
@@ -40,6 +41,9 @@ function blocksAtHeight(design: RoomDesign, item: PlacedItem) {
 /** Wall and floor objects can share the same screen coordinates. */
 export function stackedWith(items: readonly PlacedItem[], item: PlacedItem) {
   const box = itemAabb(item);
+  if (isDevice(item.kind)) {
+    return items.filter(o=>o.id!==item.id && isDevice(o.kind) && aabbOverlap(box,itemAabb(o),1e-5));
+  }
   const layer = collisionLayer(item.kind);
   return layer === 'none'
     ? []
@@ -76,6 +80,18 @@ export function wantsWall(item: Pick<PlacedItem, 'kind'>) {
 
 export function positionCopy(design: RoomDesign, item: PlacedItem, id: string) {
   const copy = { ...item, id, kitchenRow: undefined, x: item.x + 0.3, y: item.y + 0.3 };
+  if (isDevice(item.kind)) {
+    const draft = initialMount(design,item);
+    const left=Number(draft.left.replace(',','.'))/100;
+    const step = Math.max(0.15,item.widthM+0.03);
+    for(let i=1;i<=Math.ceil(Math.max(design.widthM,design.lengthM)/step);i++) {
+      for(const sign of [1,-1]) {
+        const plan=mountLayout(design,copy,{...draft,left:cmText(left+i*step*sign)});
+        if(plan&&!plan.error)return plan.placed;
+      }
+    }
+    return;
+  }
   return item.model
     ? placePurchasedModel(design, copy, wantsWall(copy) ? 'auto' : undefined)
     : placeAdditionalItem(design, copy);

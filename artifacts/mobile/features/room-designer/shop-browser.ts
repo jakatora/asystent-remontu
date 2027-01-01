@@ -9,6 +9,7 @@ import { FIXTURES } from '@/data/designer-models';
 import { basinTerms } from './basin';
 import { PARTIAL_FIXTURES } from '@/data/designer-partial-models';
 import { FINISH_CATALOG, type FinishProduct } from './finish-catalog';
+import { deviceAliases } from './electric-kind';
 import { asShopGood, isWithdrawn, linkedCards, installationCards } from './local-shop';
 import { parseProductLink } from './product-link';
 import { shopQuery, tileCandidates, toGood, type Hit } from './products';
@@ -163,6 +164,7 @@ function matchCard(entry: Entry, tokens: string[]) {
     : productTerms(
         [
           good.name,
+          deviceAliases(good.name),
           good.id.split(':').pop(),
           finish?.searchKeywords,
           finish?.formatLabel,

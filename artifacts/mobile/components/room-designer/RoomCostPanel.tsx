@@ -142,7 +142,9 @@ export function RoomCostBreakdown({
                     >
                       {line.image && <Picture uri={line.image} fallback={<></>} />}
                       <View style={{ flex: 1, gap: 2 }}>
-                        <Txt style={{ fontSize: 14, color: Colors.text }}>{line.name}</Txt>
+                        <Txt style={{ fontSize: 14, color: Colors.text }}>
+                          {owned ? line.name.replace(/ · mam już$/i, '') : line.name}
+                        </Txt>
                         <Txt style={{ fontSize: 13, color: Colors.textSecondary }}>
                           {formatPlNumber(
                             line.quantity,
@@ -161,7 +163,9 @@ export function RoomCostBreakdown({
                     </TouchableOpacity>
                     {expanded && (
                       <View style={{ gap: 4 }}>
-                        <Txt style={{ fontSize: 13, color: Colors.textSecondary }}>{line.note}</Txt>
+                        {!!line.note && !(owned && line.note === 'Mam już') && (
+                          <Txt style={{ fontSize: 13, color: Colors.textSecondary }}>{line.note}</Txt>
+                        )}
                         {dispatch && line.supply?.family && <TouchableOpacity style={{paddingVertical:10}} accessibilityRole="button"
                            onPress={()=>showPlanner(line.supply?.family)}>
                            <Txt w="semibold" style={{fontSize:14,color:Colors.primary}}>Porównaj opakowania</Txt>

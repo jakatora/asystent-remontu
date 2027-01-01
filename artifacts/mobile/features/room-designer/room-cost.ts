@@ -123,7 +123,7 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
   }
 
   for (const item of design.items) {
-    if (!design.showInstallations && isInstallationKind(item.kind)) continue;
+    if (!design.showInstallations && isInstallationKind(item.kind) && !item.model) continue;
     lines.push(itemCostLine(item, design, overrides));
   }
 
