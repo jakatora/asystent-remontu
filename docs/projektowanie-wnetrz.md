@@ -188,6 +188,8 @@ Jeśli przy zweryfikowanym kartonie brakuje ceny, **Cena z etykiety** pozwala wp
 
 Przykład z 2027-01-01. Podłoga 3,20 × 2,20 m ma 7,04 m². Z zapasem 10% wymaga 6 kartonów MARIE SHOW po 1,43 m². Koszt całej podłogi wynosi 1 037,34 zł przy cenie 172,89 zł za karton. Po oznaczeniu dwóch kartonów jako kupionych na liście remontu i ponownej synchronizacji pozostają cztery za 691,56 zł. Rozliczenie sprawdza projekt, pokój, sklep, numer produktu i jednostkę. Zmiana ilości na planie nie usuwa opłaconych zakupów.
 
+Wspólne zakupy uwzględniają również wyposażenie przenoszone po jednej sztuce. Gdy kupisz dwie jednakowe szafki, możesz wstawić obie na plan albo jedną z nich zostawić na liście. Dopiero trzecia wymaga dokupienia. Jeśli zmienisz model lub sklep, nowy wybór jest rozliczany oddzielnie. Cena i ilość opłaconych pozycji pozostają w historii.
+
 ## Zakupy z pokoi
 
 Otwórz **Zakupy z pokoi** na liście wnętrz, w zakładce Zakupy w edytorze lub z koszyka całego remontu. Wybierz kilka pokoi. Z jednej grupy wariantów możesz zaznaczyć tylko jeden. Wspólna lista dotyczy konkretnych produktów i wykończeń z wybranych wnętrz. Porównanie zamienników dla prac remontowych jest osobnym widokiem. Nie sumuj obu wycen, jeśli zawierają te same zakupy.

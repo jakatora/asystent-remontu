@@ -5,6 +5,7 @@ import { parseProductLink } from './product-link';
 import { stores, type Store } from './store-finishes';
 import { bestPacks, packOffers, supplyOffers, supplyOffer } from './supply-range';
 import { packName } from './supplies';
+import { pieceCredits } from './piece-credits';
 import { purchaseKey } from './cost-export';
 import { estimateDelivery, type DeliveryEstimate } from './designer-delivery';
 
@@ -166,7 +167,13 @@ function prepare(rooms: readonly RoomDesign[], projectRows: readonly ShoppingIte
   let covered = 0;
   let changed = 0;
   for (const room of rooms) {
-    for (const line of estimateRoomCost(room).lines) {
+    const costLines = estimateRoomCost(room).lines;
+    const credits = room.projectId
+      ? pieceCredits(costLines.filter(l => !l.owned && l.category !== 'robocizna' && l.quantity > 0)
+          .map(l => ({...purchaseKey(l), unit:l.unit, quantity:l.quantity})),
+          projectRows, room.id, room.projectId)
+      : undefined;
+    for (const line of costLines) {
       if (line.category === 'robocizna' || line.quantity <= 0) continue;
       if (line.owned) {
         covered++;
@@ -174,7 +181,7 @@ function prepare(rooms: readonly RoomDesign[], projectRows: readonly ShoppingIte
       }
       const matches = room.projectId ? linkedLines(room, line, projectRows) : [];
       const linked = matches.find((row) => !row.purchased && !row.owned);
-      const consumed = matches.reduce(
+      const consumed = credits?.get(purchaseKey(line).materialId) ?? matches.reduce(
         (v, row) => (row.purchased || row.owned ? v + (row.customQuantity ?? row.quantity) : v),
         0
       );

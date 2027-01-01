@@ -1,5 +1,6 @@
 import type { DatabaseCommand } from '@/db/connection';
 import type { RoomDesign } from '@/types/room-designer';
+import { pieceBalance, pieceGroups } from './piece-credits';
 import { shoppingLinesFromCost } from './cost-export';
 
 // Called inside one database batch. Never regenerate another room's purchases
@@ -9,6 +10,7 @@ export function shoppingCommands(design: RoomDesign, makeId: () => string, now: 
   if (!project || !design.id) throw Error('missing_project');
   const prefix = 'designer:' + design.id + ':';
   const lines = shoppingLinesFromCost(design);
+  const groups = pieceGroups(lines);
   const commands: DatabaseCommand[] = [
     {
       sql: `DELETE FROM shopping_items WHERE project_id=? AND substr(material_id,1,length(?))=?
@@ -19,14 +21,13 @@ export function shoppingCommands(design: RoomDesign, makeId: () => string, now: 
   ];
   for (const item of lines) {
     const material = prefix + item.materialId;
-    const type = item.tool ? 'tool' : 'material';
     if (item.legacyId && item.modelUrl) {
       // Upgrade only a matching pre-SKU record. Do not copy a previous
       // model's custom price, purchase status or ownership to its replacement.
       commands.push({
         sql: `UPDATE shopping_items SET material_id=? WHERE project_id=? AND material_id=?
           AND substr(notes,-length(?))=? AND unit=?
-          AND NOT EXISTS(SELECT 1 FROM shopping_items WHERE project_id=? AND material_id=?)`,
+          AND (purchased=1 OR owned=1 OR NOT EXISTS(SELECT 1 FROM shopping_items WHERE project_id=? AND material_id=?))`,
         params: [
           material,
           project,
@@ -39,6 +40,11 @@ export function shoppingCommands(design: RoomDesign, makeId: () => string, now: 
         ],
       });
     }
+  }
+  // All legacy model rows must have their SKU before any group is balanced.
+  for (const item of lines) {
+    const material = prefix + item.materialId;
+    const type = item.tool ? 'tool' : 'material';
     const alternate = item.alternateId ? prefix + item.alternateId : material;
     if (item.alternateId) {
       // Transfer outstanding manual edits only. Paid rows retain their original
@@ -53,11 +59,16 @@ export function shoppingCommands(design: RoomDesign, makeId: () => string, now: 
     }
     // Multiple paid rows can cover successive increases in demand. Keep their IDs,
     // unit prices and quantities. Only the outstanding row follows a new measurement.
-    const delta = `WITH required(qty) AS (
+    const group = groups.get(item.materialId);
+    const { delta, measure } = group
+      ? pieceBalance(group, project, prefix, material)
+      : {
+          delta: `WITH required(qty) AS (
       SELECT ROUND(? - COALESCE(SUM(COALESCE(custom_quantity,quantity)),0),6)
       FROM shopping_items WHERE project_id=? AND material_id IN (?,?) AND unit=? AND (purchased=1 OR owned=1)
-    ) `;
-    const measure = [item.quantity, project, material, alternate, item.unit];
+    ) `,
+          measure: [item.quantity, project, material, alternate, item.unit],
+        };
     const outstanding = 'project_id=? AND material_id=? AND purchased=0 AND owned=0';
     commands.push(
       {
