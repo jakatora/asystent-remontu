@@ -1,3 +1,5 @@
+import { installedSink, purchasesWithSinks } from './sink-layout';
+import { sinkProduct } from './sink-products';
 import { openingFit,purchasesWithOpenings } from './opening-products';
 import { getLaborRate } from '@/data/prices/labor-rates';
 import { fixtureMissing } from './fixture-products';
@@ -91,11 +93,14 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
 
   const supplies=estimateSupplies(design);
   const automatic=new Set(supplies.map(s=>s.sourceUrl));
-  for (const good of purchasesWithOpenings(design)) {
+  for (const good of purchasesWithSinks(design, purchasesWithOpenings(design))) {
     if(good.url&&automatic.has(good.url))continue;
     const owned=design.ownedItemIds?.includes(good.id);
     const installed=design.openings.filter(o=>o.shopKey===good.id);
     const fitIssue=installed.map(o=>openingFit(o)).find(f=>f?.problem);
+    const sink = sinkProduct(good.id);
+    const sinks = sink ? design.items.filter(i=>i.fittedSink?.shopKey===good.id) : [];
+    const placementIssue = sinks.map(i=>installedSink(design,i)?.problem).find(Boolean);
     const price = overrides[good.id] ?? good.price;
     lines.push({
       id: good.id,
@@ -109,7 +114,7 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
       owned, totalPLN: owned ? 0 : round2((price ?? 0) * good.quantity),
       missing: !owned && price == null,
       priceKind: price == null ? 'sprawdz' : 'orientacyjna',
-      note: [good.store ?? 'Dodano z katalogu', installed.length?'Na planie '+installed.length+' szt.':'',fitIssue?.note].filter(Boolean).join(' · '),
+      note: [good.store ?? 'Dodano z katalogu', installed.length?'Na planie '+installed.length+' szt.':'',fitIssue?.note, sinks.length?'W zabudowie '+sinks.length+' szt.':'',sink&&(overrides[good.id]!=null?'Twoja cena':price!=null?sink.fetchedAt.split('-').reverse().join('.'):''),placementIssue].filter(Boolean).join(' · '),
       url: good.url,
       image: good.image,
     });

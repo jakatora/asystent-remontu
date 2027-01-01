@@ -1,3 +1,5 @@
+import { SinkSymbol } from './SinkSymbol';
+import { installedSink, sinkLocal, sinkWorktops } from '@/features/room-designer/sink-layout';
 import {wallItemsBlockingOpenings} from '@/features/room-designer/openings-audit';
 import React, { useMemo, useRef, useState } from 'react';
 import { PanResponder, View } from 'react-native';
@@ -269,6 +271,9 @@ export function FloorPlanCanvas({
           const drawY = tl.y + (footprint.depth * scale - drawH) / 2;
           const cx = tl.x + (footprint.width * scale) / 2;
           const cy = tl.y + (footprint.depth * scale) / 2;
+          const cabinet = item.kind === 'kitchen-counter' && item.model;
+          const caption = cabinet ? Math.round(item.widthM * 1000) / 10 + ' cm' :
+            item.kind === 'fridge' && drawW < 56 ? 'Lod.' : item.name;
           const marker = item.kind === 'outlet' ? 'G' : item.kind === 'light-switch' ? 'W' : 'P';
           return (
             <G key={item.id}>
@@ -342,14 +347,14 @@ export function FloorPlanCanvas({
                   </SvgText>
                 </G>
               )}
-              {!stack.length &&
+              {!item.fittedSink && !stack.length &&
                 !install &&
                 !wallMounted &&
                 item.kind !== 'ceiling-lamp' &&
                 item.kind !== 'rug' &&
-                drawW > 36 &&
+                drawW > (cabinet ? 30 : 36) &&
                 drawH > 16 &&
-                cy > originY + 16 && (
+                (cabinet || cy > originY + 16) && (
                   <SvgText
                     x={cx}
                     y={cy + 3}
@@ -358,13 +363,33 @@ export function FloorPlanCanvas({
                     fontWeight="700"
                     textAnchor="middle"
                   >
-                    {item.name.length * 5.4 > drawW - 3
-                      ? item.name.slice(0, Math.max(1, Math.floor((drawW - 9) / 5.4))) + '…'
-                      : item.name}
+                    {caption.length * 5.8 > drawW - 3
+                      ? caption.slice(0, Math.max(1, Math.floor((drawW - 12) / 5.8))) + '…'
+                      : caption}
                   </SvgText>
                 )}
             </G>
           );
+        })}
+        {sinkWorktops(design).map(({surface:o})=>{
+          const pos = toScreen(o.x,o.y);
+          return <G key={'top-'+o.id} transform={'translate('+pos.x+' '+pos.y+') rotate('+(-o.rotationDeg)+')'}>
+            <Rect x={-o.widthM*scale/2} y={-o.depthM*scale/2} width={o.widthM*scale} height={o.depthM*scale} fill="#F4E3CA" fillOpacity={0.28} stroke="#805D42" strokeWidth={1} rx={2}/>
+          </G>;
+        })}
+        {design.items.map(item => {
+          const fit=installedSink(design,item);
+          if(!fit)return null;
+          const {card,spec}=fit;
+          const v=sinkLocal(item,card,spec.topDepthCm,spec.side);
+          const cx = originX + item.x * scale, cy = originY + item.y * scale;
+          return <G key={'basin-' + item.id} transform={'translate(' + cx + ' ' + cy + ') rotate(' + (-item.rotationDeg) + ')'}>
+            <SinkSymbol
+              card={card} baseWidthM={item.widthM} side={spec.side}
+              x={v.x * scale} y={v.z * scale} scale={scale}
+              stroke={fit.problem ? '#B91C1C' : '#334155'} emphasis={!!fit.problem}
+            />
+          </G>;
         })}
         <SvgText
           x={originX + (design.lengthM * scale) / 2}

@@ -15,6 +15,13 @@ function selection(index, selectionType) {
   db.close();
   // A separate run for modular kitchens and bathroom fittings uses the same
   // canonical URL check, request pacing and stop-on-refusal as the tile importer.
+  if (selectionType === '--sinks') {
+    // When resuming the same capture, skip only SKU numbers already observed to return 404.
+    const unavailable = new Set((process.argv[6] ?? '').split(','));
+    return rows
+      .filter((r) => !unavailable.has(r.sku) && /^zlew(?:ozmywak)? /i.test(r.name))
+      .map(({ store, sku, name, url, image }) => [store, sku, name, url, image]);
+  }
   const kitchen = selectionType === '--kitchen';
   // Keep the ranges together. Upper and lower cabinets are needed for a row,
   // while a corner, plinth or a dishwasher front is not a rectangular cabinet.
@@ -73,6 +80,20 @@ const text = (s) =>
     .trim();
 const keys = new Set([
   'Typ kuchni',
+  'Minimalna szerokość szafki (cm)',
+  'Głębokość (mm)',
+  'Głębokość komory (mm)',
+  'Typ zabudowy',
+  'Kolor/Powierzchnia',
+  'Komora/Ociekacz',
+  'Kształt/Forma',
+  'Syfon w komplecie',
+  'Bateria w zestawie',
+  'Ilość komór',
+  'Odwracalny',
+  'Ociekacz',
+  'Wymiary komory (mm)',
+  'Wymiary otworu (mm)',
   'Kolor frontów',
   'Kolor korpusu',
   'Kolekcja',

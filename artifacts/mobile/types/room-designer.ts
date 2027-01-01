@@ -133,6 +133,11 @@ export interface PlacedItem {
   readonly lightOff?: boolean;
   /** Bottom edge above finished floor for a manually mounted object, in metres. */
   readonly mountM?: number;
+  readonly fittedSink?: {
+    readonly shopKey: string;
+    readonly topDepthCm: number;
+    readonly side: 'left' | 'right';
+  };
   /** Keeps adjacent runs separate and remembers the unused part of the planned wall. */
   readonly kitchenRow?: {
     readonly group: string;

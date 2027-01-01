@@ -1,3 +1,4 @@
+import { fitSink, type FittedSink } from './sink-layout';
 import { installRow } from './kitchen-rows';
 import type { KitchenDraft } from './kitchen-modules';
 import {families,readSupplyPlans,supplyOffer} from './supply-range';
@@ -64,6 +65,7 @@ export interface EditorState {
 }
 
 export type EditorAction =
+  | { type: 'fitSink'; id: string; spec?: FittedSink; create?: KitchenDraft }
   | { type: 'installRow'; draft: KitchenDraft }
   | { type: 'load'; design: RoomDesign }
   | { type: 'rename'; name: string }
@@ -231,6 +233,24 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       if(!layout||layout.error)return state;
       return commit(state,touch(design,{items:design.items.map(i=>i===current?layout.placed:i)}));
     }
+    case 'fitSink': {
+      let room = design;
+      let id = action.id;
+      if (action.create) {
+        const target = action.create.parts.findIndex((_,i)=>id==='preview-'+i);
+        if (!action.spec || target<0 || action.create.edit.length>1) return state;
+        if (action.create.edit.length) {
+          const prior = design.items.find(i=>i.id===action.create!.edit[0]);
+          if (prior?.kind!=='kitchen-counter' || prior.model || design.ownedItemIds?.includes(prior.id) || design.priceOverrides?.[prior.id]!=null) return state;
+        }
+        const placed = installRow(room, action.create);
+        if (!placed) return state;
+        room = { ...design, ...placed };
+        id = room.items[room.items.length - action.create.parts.length + target].id;
+      }
+      const changes = fitSink(room, id, action.spec);
+      return changes ? commit(state, touch(room, changes)) : state;
+    }
     case 'installRow': {
       const installed = installRow(design, action.draft);
       return installed
@@ -250,7 +270,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       const priceOverrides = { ...design.priceOverrides };
       delete priceOverrides[current.id];
       let goods = design.goods;
-      let next: PlacedItem = { ...current, model: undefined };
+      let next: PlacedItem = { ...current, model: undefined, fittedSink: undefined, kitchenRow: undefined };
       if (action.type === 'bindModel') {
         const { widthM, depthM, heightM } = action;
         if (![widthM, depthM, heightM].every((n,i) => Number.isFinite(n) && n >= minAxisCm(current.kind,i)/100 && n <= 20) || heightM > design.heightM) return state;
@@ -268,7 +288,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
         const colour=changeModel&&card?.kind===current.kind?swatch(card.colour):undefined;
         const accent=changeModel&&card?.kind===current.kind?swatch(card.caseColour):undefined;
         const named=card?.kind===current.kind?fixtureLabel(card):getCatalogItem(current.kind).namePl;
-        const base={...current,widthM,depthM,heightM,model,name:named,color:colour??current.color,materials:changeModel&&card?.cabinet?{body:colour,accent}:current.materials};
+        const base={...current, fittedSink:changeModel?undefined:current.fittedSink, kitchenRow:changeModel?undefined:current.kitchenRow,widthM,depthM,heightM,model,name:named,color:colour??current.color,materials:changeModel&&card?.cabinet?{body:colour,accent}:current.materials};
         const placed=placePurchasedModel(design,base,action.wall,replaceId,action.mount);
         if(!placed)return state;
         next=placed;

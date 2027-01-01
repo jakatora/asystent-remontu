@@ -1,3 +1,4 @@
+import { sinkBaseKind } from './sink-products';
 import type { FixtureCard } from './fixture-products';
 import { FIXTURES } from '@/data/designer-models';
 import type { Store } from './store-finishes';
@@ -52,6 +53,7 @@ const searchable = cabinetModules.map((c) => ({
       c.name,
       c.sku,
       seriesName(c),
+      c.cabinet==='lower' && sinkBaseKind(c.name) ? 'pod zlew zlewozmywak' : '',
       c.colour,
       c.caseColour,
       c.cabinet === 'upper' ? 'górna wisząca' : c.cabinet === 'tower' ? 'słupek wysoka' : 'dolna stojąca',

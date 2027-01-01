@@ -1,3 +1,4 @@
+import { buildSinkTops } from './sink-tops';
 import * as THREE from 'three';
 import { cameraForPreset, wallsHiddenForCamera } from './camera';
 import {matchingCard} from './store-furniture';
@@ -749,6 +750,7 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
   }
   design.openings.forEach((opening) => addOpening(group, design, opening, hidden));
   visiblePlanItems(design).forEach((item) => addFurniture(group, item, design.heightM, design, floorTop));
+  for(const counter of buildSinkTops(design))group.add(counter);
   applyCutawayVisibility(group, design, hidden);
 
   addLighting(group, design);

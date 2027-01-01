@@ -7,6 +7,7 @@ import { Action, GoodsCard, Picture, ShopSearch, SurfaceFields, endpoint } from 
 import { ShopBrowser } from './ShopBrowser';
 import { CompareFinishes } from './CompareFinishes';
 import { SAMPLE_LIMIT, sampleIds } from '@/features/room-designer/samples';
+import { sinkProduct } from '@/features/room-designer/sink-products';
 import { openingProduct } from '@/features/room-designer/opening-products';
 import { browseHit, productActions } from '@/features/room-designer/shop-browser';
 import { candidateForCard, candidateForGood, type Candidate } from '@/features/room-designer/store-furniture';
@@ -91,6 +92,7 @@ export function FinishCatalogPanel({
   onSample,
   onModel,
   onOpening,
+  onSink,
   toTop,
   extras,
   onGood,
@@ -105,6 +107,7 @@ export function FinishCatalogPanel({
   onPick: (product: FinishProduct, surface?: 'floor' | 'wall', checked?: RoomGood) => void;
   onModel: (candidate: Candidate) => void;
   onOpening:(key:string)=>void;
+  onSink:(key:string)=>void;
   toTop: (y?: number) => void;
   extras: boolean;
   onGood: (good: RoomGood, replaceId?: string) => void;
@@ -283,6 +286,7 @@ export function FinishCatalogPanel({
   const actions =
     extras && !tools
       ? (good: RoomGood, checked?: ProductFacts) => {
+          if(sinkProduct(good.id))return <Action id={'use-'+good.id} label="Dobierz do szafki" press={()=>onSink(good.id)}/>;
           const modelOpening=openingProduct(good.id);
           if(modelOpening)return <Action id={'use-'+good.id} label={modelOpening.kind==='door'?'Wybierz drzwi na planie':'Wybierz okno na planie'} press={()=>onOpening(good.id)}/>;
           const item = productActions(good, design.roomType);

@@ -18,17 +18,17 @@ W **Materiały → Produkty** pozostaw wyszukiwarkę pustą. Wybierz **Przegląd
 
 Po wybraniu **Do zakupów** naciśnij **Ilość** i wpisz liczbę całkowitą od 1 do 9999. Na karcie zobaczysz wartość pozycji przed zapisem. Narzędzia możesz współdzielić przy łączeniu kilku pokoi. Taśmy, folie, kleje i pozostałe materiały zużywalne są sumowane.
 
-Po wskazaniu sklepu **Indeks online** otwiera strony do 20 produktów z indeksu internetowego. Wyniki w obu widokach częściowo się pokrywają. Dla Bricomarché indeks online v3 zawiera 2 596 kart, a lokalne działy 2 609 przed filtrowaniem według pomieszczenia. Wyszukiwanie tekstowe łączy oba źródła według pary sklep i SKU. Brak internetu nie usuwa projektu, a zdjęcia spoza pamięci podręcznej wymagają połączenia. Wybierz **Spróbuj ponownie**, aby wrócić do przerwanej strony.
+Po wskazaniu sklepu **Indeks online** otwiera strony do 20 produktów z indeksu internetowego. Wyniki w obu widokach częściowo się pokrywają. Dla Bricomarché indeks online v3 zawiera 2 596 kart, a lokalne działy 2 618 przed filtrowaniem według pomieszczenia. Wyszukiwanie tekstowe łączy oba źródła według pary sklep i SKU. Brak internetu nie usuwa projektu, a zdjęcia spoza pamięci podręcznej wymagają połączenia. Wybierz **Spróbuj ponownie**, aby wrócić do przerwanej strony.
 
 Zestawienie działów z 2027-01-01, po odjęciu powtórzeń w obrębie sklepu oraz pozycji oznaczonych jako wycofane. To osobne podsumowanie lokalnego katalogu. Nie dodawaj go do wielkości indeksu.
 
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
-| Castorama | 929 | 906 | 929 | 349 |
-| Leroy Merlin | 1 603 | 1 589 | 1 592 | 2 089 |
-| Merkury Market | 2 835 | 2 819 | 2 834 | 159 |
-| Bricomarché | 2 609 | 1 188 | 2 433 | 0 |
-| Łącznie | 7 976 | 6 502 | 7 788 | 2 597 |
+| Castorama | 938 | 914 | 938 | 349 |
+| Leroy Merlin | 1 611 | 1 597 | 1 600 | 2 089 |
+| Merkury Market | 3 049 | 3 033 | 3 048 | 159 |
+| Bricomarché | 2 618 | 1 188 | 2 442 | 0 |
+| Łącznie | 8 216 | 6 732 | 8 028 | 2 597 |
 
 W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 2 248 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
@@ -103,6 +103,18 @@ W kuchni, salonie lub pokoju typu „Inne” otwórz **Meble → Zabudowa kuchen
 Podpowiedzi wolnych miejsc korzystają ze wstępnej głębokości i wysokości 60 × 85 cm dla dołu i 35 × 72 cm dla góry. Przed zapisem aplikacja sprawdza konkretne bryły względem okien, drzwi, sufitu, obrysu pomieszczenia i pozostałych mebli. Rząd mieści do 24 szafek. Kolory i detale brył są poglądowe. Sprawdź wymagane luzy, przyłącza i zgodność okuć w dokumentacji producenta.
 
 Suma dotyczy samych wybranych produktów. Sprawdź, czy trzeba dokupić blat, zlew, sprzęt, cokół lub inne akcesoria. Dostawa i montaż nie wchodzą w tę kwotę. Brak ceny pojawi się w podsumowaniu. Uzupełnisz ją w kosztorysie. Przeniesienie szafki z listy na plan zachowuje Twoją cenę i oznaczenie **Mam już**. Jeśli masz dwie sztuki, a ustawisz trzy, we wspólnych zakupach pojawi się jedna do kupienia.
+
+## Zlew i blat
+
+W **Meble → Zlewozmywak i szafka** wybierz szafkę pod zlew na planie, dodaj jedną szafkę lub zastąp przykładową zabudowę proponowanym zestawem. Możesz też zacząć od **Materiały → Produkty**, wyszukać np. „95484807” i wybrać **Dobierz do szafki**.
+
+1. Wpisz „czarny zlew” albo kod sklepu. Wybierz sklep i ewentualnie ogranicz wyniki do ofert z ceną. Przy niewielu wynikach wyłącz filtr dopasowania, aby zobaczyć również powody odrzucenia modelu.
+2. Wpisz głębokość blatu. Dla zlewozmywaka z ociekaczem sprawdź stronę na rysunku, patrząc od przodu. Jeśli ociekacz wystaje poza szafkę, pod wystającą częścią musi być ciąg sąsiednich szafek na tej samej wysokości. Sprawdź w sklepie, czy model pozwala na taki montaż.
+3. Zapisz i obejrzyj rząd w 2D i 3D. Na wydruku znajdziesz także wymiary blatu nad przyległymi szafkami, bez naddatków. Po przesunięciu szafki sprawdź ponownie ostrzeżenia w kosztorysie.
+
+Przykład z 2027-01-01. Trzy szafki Valorous o szerokości 80 cm każda kosztowały razem 767 zł. [Zlew Ryga 58 × 50 cm](https://www.leroymerlin.pl/produkty/zlewozmywak-czarny-58x50cm-zlew-kuchenny-1-komorowy-syfon-nablatowy-do-szafki-od-60cm-ryga-primagran-95484807.html) za 699,99 zł wymaga szafki od 60 cm. Suma za rząd i zlew wynosiła 1 466,99 zł. Projekt przenosi jedną sztukę z listy zakupów na plan i zachowuje ręcznie ustawioną cenę.
+
+Blat na rysunku jest poglądowy. Koszt blatu, jego wycięcia, montażu i dostawy trzeba uwzględnić osobno. Sprawdź szablon wycięcia, luzy, miejsce na syfon i baterię oraz otwieranie okna. Brak podanej minimalnej szerokości szafki oznacza konieczność sprawdzenia jej u producenta. Model narożny można dopisać do zakupów, ale nie osadzić w prostym rzędzie.
 
 ## Montaż na ścianach
 
@@ -196,6 +208,7 @@ Każdy rekord dotyczy karty jednego sklepu. Różne sklepy mogą oferować ten s
 | Wykończenia po połączeniu danych według karty | 3 244 | 3 082 | 3 232 |
 | Wyposażenie z trzema wymiarami, 22 typy | 1 367 | 1 336 | 1 367 |
 | Wyposażenie wymagające uzupełnienia wymiarów | 285 | 258 | 285 |
+| Zlewozmywaki | 264 | 254 | 264 |
 | Drzwi wewnętrzne | 416 | 401 | 416 |
 | Okna, w tym 84 ze znanym minimalnym otworem | 116 | 116 | 116 |
 | Lokalne karty Bricomarché ze 143 kategorii | 2 512 | 1 187 | 2 319 |
@@ -270,6 +283,8 @@ Kandydat v4 z 2027-01-01 dodaje grunt Dragon 5 l z Castoramy (5903649007612) i 1
 
 Kandydat v5 z 2027-01-01 dodaje do v4 jeszcze 13 kart Bricomarché i 2 Castoramy. Indeks lokalny ma 2 402 417 kart. Po scaleniu i weryfikacji powtórne porównanie 7 976 pozycji zwróciło 0 brakujących par i 0 brakujących zdjęć spośród dostępnych w aplikacji. Łączna różnica względem produkcji v3 obejmuje 16 nowych kart i 16 brakujących adresów zdjęć.
 
+Kandydat v6 z 2027-01-01 dodaje do v5 po 9 kart Bricomarché i Castoramy. Lokalna kopia ma 2 402 435 kart. Powtórne porównanie 8 216 pozycji nie wykazało brakujących kart ani zdjęć dostępnych w aplikacji. Różnica względem produkcji v3 obejmuje 34 dodatkowe karty, 16 adresów zdjęć i 5 aliasów. Produkcja pozostaje na v3.
+
 ### Kategorie i oprawy oświetleniowe
 
 Po zmianie indeksu uruchom `node scripts/designer-topics.mjs index.sqlite`. Skrypt przelicza zapytania FTS dla każdego sklepu i zapisuje wersję źródeł w `data/designer-topics.json`. Liczniki dotyczą konkretnego wydania indeksu. Zestawy wyników poszczególnych zapytań mogą się pokrywać.
@@ -296,6 +311,19 @@ Dane z 2027-01-01 obejmują 467 kart serii Sycylia, Langen, Linea, Bono i Garden
 | Łącznie | 616 | 602 |
 
 Sprzeczne oznaczenia sposobu montażu produktów 156076 i 62400 wykluczają je z gotowych brył. Karty 162285, 238044 i 238047 pozostają do ręcznego uzupełnienia szerokości. Model 227794 w sklepie opisano jako kolumnowy przy wysokości 82 cm, dlatego nie wstawiamy go automatycznie. Ceny i zdjęcia dotyczą konkretnej karty na dzień odczytu. Dostępność magazynową sprawdź w sklepie.
+
+### Zlewozmywaki do projektowania
+
+W danych z 2027-01-01 jest 238 kart Merkury Market, 9 Castoramy, 8 Leroy Merlin i 9 Bricomarché. Mają zdjęcia i wymiary zewnętrzne. Dla 235 jest minimalna szerokość szafki, a dla 254 cena. Sześć kompletów ma jednostkę „kpl.”. W Bricomarché rozmiar odczytano z nazwy, bez potwierdzenia minimalnej szerokości szafki i ceny. Aplikacja zaznacza tę różnicę. Cztery modele oznaczone jako narożne są dostępne do zakupów. 24 karty pokrywają się z wcześniejszym zestawem wyposażenia o niepełnych wymiarach.
+
+Z 262 wyników Merkury Market dla „zlew” i „zlewozmywak” pominięto trzy niedziałające adresy (HTTP 404) i 21 kart z brakującymi lub niespójnymi wymiarami. Wykluczenia według kodu dotyczą odczytu z 2027-01-01. Przed kolejnym importem sprawdź je ponownie.
+
+```sh
+node scripts/designer-merkury.mjs ZAPISY 275 KATALOG.sqlite --sinks 31499,31498,31497
+node scripts/designer-sinks.mjs ZAPISY INNE-SKLEPY.json
+```
+
+Plik dodatkowy jest opcjonalny. Zawiera tablicę obiektów `SinkCard` z adresem źródłowym, kodem, datą obserwacji i zweryfikowanymi wymiarami. Import częściowy zachowuje pozostałe karty w `data/designer-sinks.ts`. Opcja `--rebuild` wymaga przekazania wszystkich obserwacji od początku. Po imporcie uruchom testy wymiarów, listy zakupów i powtórz porównanie z indeksem.
 
 ### Wyposażenie łazienki
 
@@ -352,6 +380,7 @@ Ustawienie `QA_FURNITURE=1` dla testu przeglądarkowego włącza scenariusz kuch
 - W `artifacts/mobile` uruchom `pnpm run typecheck` i `pnpm test`. Osobne testy API i skrypt `designer-verify.mjs` sprawdzają wyszukiwanie, stronicowanie i brak danych.
 - Scenariusz `QA_ONLINE=1` sprawdza typy, stronicowanie, filtrowanie, awarię jednej sieci i ponowienie zapytania, ilość i zapis zakupów. Korzysta z działającego indeksu.
 - Scenariusz `QA_INSTALL=1` sprawdza poprawność własnego zużycia kleju, wybór opakowań w dwóch sklepach, dodawanie i oznaczenie posiadanego narzędzia, zapis, ponowne otwarcie i obliczenia w wydruku.
+- Scenariusz `QA_SINK=1` sprawdza wybór szafek pod zlew, głębokość blatu, podparcie ociekacza, zmianę sklepu, obie drogi wyboru modelu, ponowne otwarcie projektu i wydruk. Z `QA_SINK_SINGLE=1` sprawdza też brak podparcia obok pojedynczej szafki.
 - Scenariusz `QA_ROW=1` sprawdza zastąpienie przykładowej zabudowy, zmianę długości, zamianę za szerokiej szafki, przestawienie elementów, kolizję z oknem, widok 3D, ponowną edycję, wydruk, dodanie szafki Bricomarché bez ceny oraz zachowanie własnej ceny po ponownym zapisie.
 - Scenariusz `QA_MOUNT=1` sprawdza zamianę kolejności wymiarów, wykrycie okna i sufitu, wyrównanie nad umywalką, podgląd 3D, zmianę wysokości po wstawieniu, kosztorys po ponownym otwarciu, wydruk i cienki dywan.
 - Scenariusz `QA_LAMPS=1` sprawdza parametry plafonu, odległość od podłogi, wieczorny podgląd, stan przełącznika po odczycie pokoju i cenę na liście zakupów.

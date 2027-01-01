@@ -57,6 +57,8 @@ import { fixtureMissing } from '@/features/room-designer/fixture-products';
 import { WallZonePanel } from '@/components/room-designer/WallZonePanel';
 import { TileCutPlanner } from '@/components/room-designer/TileCutPlanner';
 import { FinishCatalogPanel } from '@/components/room-designer/FinishCatalogPanel';
+import { SinkPlanner, type SinkRequest } from '@/components/room-designer/SinkPlanner';
+import { isSinkBase } from '@/features/room-designer/sink-products';
 import { KitchenPlanner } from '@/components/room-designer/KitchenPlanner';
 import { RoomCostBreakdown, RoomCostSummary } from '@/components/room-designer/RoomCostPanel';
 import { shoppingRepo } from '@/db/repositories/shopping.repo';
@@ -85,6 +87,7 @@ export default function DesignerEditorScreen() {
   const [storeModels,setStoreModels]=useState(false);
   const [openingDraft,editOpening]=useState<OpeningDraft>();
   const [pendingModel,setPendingModel]=useState<Candidate>();
+  const [sinkRequest, setSinkRequest] = useState<SinkRequest>();
   const [mounting,setMounting]=useState(false);
   const [pickingModel, setPickingModel] = useState(false);
   const [sceneOptions, setSceneOptions] = useState(false);
@@ -138,7 +141,7 @@ export default function DesignerEditorScreen() {
   );
 
   useEffect(() => {
-    if (Platform.OS !== 'web' || !editor || mounting || pickingModel || pendingModel) return;
+    if (Platform.OS !== 'web' || !editor || sinkRequest || mounting || pickingModel || pendingModel) return;
     const onKey = (event: KeyboardEvent) => {
       if (isTypingTarget(event.target)) return;
       const shortcut = shortcutFromKeyboardEvent(event);
@@ -162,7 +165,7 @@ export default function DesignerEditorScreen() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [dispatch, editor, pickingModel, pendingModel,mounting]);
+  }, [dispatch, editor, pickingModel, pendingModel,mounting,sinkRequest]);
 
   const persist = useCallback(async () => {
     if (!design) return;
@@ -360,6 +363,10 @@ export default function DesignerEditorScreen() {
         }}
       />
 
+      {sinkRequest && (
+        <SinkPlanner design={design} request={sinkRequest} close={()=>setSinkRequest(undefined)}
+          save={action=>{dispatch(action);setSinkRequest(undefined);setPanel('none');}} />
+      )}
       {openingDraft && <OpeningDialog design={design} draft={openingDraft} dispatch={dispatch}
         close={()=>editOpening(undefined)} />}
       <View style={{ flex: 1, minHeight: 0, flexDirection: wide && panel !== 'none' ? 'row' : 'column' }}>
@@ -557,6 +564,7 @@ export default function DesignerEditorScreen() {
               contentContainerStyle={{ paddingHorizontal: 12, gap: 8, paddingBottom: 8, alignItems: 'center' }}
             >
               <Tool label="Gotowe" onPress={() => dispatch({ type: 'selectItem', id: null })} />
+              {isSinkBase(selected) && <Tool label={selected.fittedSink?'Edytuj zlew':'Dobierz zlew'} onPress={()=>setSinkRequest({id:selected.id})} />}
               {isWallMountedKind(selected.kind)&&<Tool label="Montaż" onPress={()=>setMounting(true)} />}
               {stacked.map(other=><Tool key={other.id} label={'Wybierz · '+other.name} onPress={()=>dispatch({type:'selectItem',id:other.id})}/>)}
               {!isInstallationKind(selected.kind) && selected.kind !== 'partition' && (
@@ -980,7 +988,10 @@ export default function DesignerEditorScreen() {
             {panel === 'catalog' && (
               <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 12, gap: 10 }}>
                 {['kuchnia', 'salon', 'inne'].includes(design.roomType) && (
-                  <KitchenPlanner design={design} dispatch={dispatch} done={() => setPanel('none')} />
+                  <>
+                    <KitchenPlanner design={design} dispatch={dispatch} done={() => setPanel('none')} />
+                    <FurnitureTab id="sink-plan" label="Zlewozmywak i szafka" press={()=>setSinkRequest({})} />
+                  </>
                 )}
                 <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>
                   <FurnitureTab id="show-basic" active={!storeModels} label="Elementy" press={()=>setStoreModels(false)}/>
@@ -1115,6 +1126,7 @@ export default function DesignerEditorScreen() {
                   compact={compact}
                   onModel={setPendingModel}
                   onOpening={key=>editOpening(pickOpening(design,key))}
+                  onSink={shopKey=>setSinkRequest({shopKey})}
                   toTop={(y=0)=>finishScroll.current?.scrollTo({y,animated:false})}
                   onPick={(product, surface, checked) => {
                     if (surface) {

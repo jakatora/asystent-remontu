@@ -1,3 +1,5 @@
+import { restoreSink } from './sink-layout';
+import { sinkBaseKind } from './sink-products';
 import { openingProduct, hingesFor } from './opening-products';
 import { clampOpening, clampRoomDimensions, DEFAULT_GRID_M } from './geometry';
 import { restoreModel } from './fixture-products';
@@ -78,6 +80,7 @@ function parseItem(raw: unknown): PlacedItem | null {
     id: asString(item.id, `itm_${Math.random().toString(36).slice(2, 10)}`),
     kind: furnitureKind,
     model,
+    fittedSink: model && furnitureKind==='kitchen-counter' && sinkBaseKind(model.name) ? restoreSink(item.fittedSink) : undefined,
     kitchenRow: model ? readKitchenRow(item.kitchenRow) : undefined,
     name: asString(item.name, getCatalogItem(furnitureKind).namePl),
     x: asNumber(item.x, 1),

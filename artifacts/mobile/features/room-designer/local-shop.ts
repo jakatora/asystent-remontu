@@ -1,5 +1,7 @@
 import type { RoomDesign, RoomGood } from '@/types/room-designer';
 import { openingTerms, openingProduct } from './opening-products';
+import { SINKS } from '@/data/designer-sinks';
+import { sinkProduct, sinkTerms, sinkKey } from './sink-products';
 import { OPENING_MODELS } from '@/data/designer-openings';
 import { INSTALLATION_CARDS } from '@/data/designer-supplies';
 import { SHOP_PRICES } from '@/data/designer-shop-prices';
@@ -15,14 +17,14 @@ import { toGood, shopQuery, type Hit } from './products';
 import { stores, type Store } from './store-finishes';
 
 const finishes = new Map(FINISH_CATALOG.map((p) => [p.sourceUrl, p]));
-const observations = new Map<string, { value: number; fetchedAt: string; unit: 'szt.' | 'opak.' }>(
+const observations = new Map<string, { value: number; fetchedAt: string; unit: 'szt.' | 'opak.' | 'kpl.' }>(
   SHOP_PRICES.map((p) => [p.sourceUrl, p])
 );
 export const observedPrice = (url: string) => observations.get(url);
 const models = new Map([...FIXTURES, ...PARTIAL_FIXTURES].map((p) => [p.sourceUrl, p]));
 export function asShopGood(hit: Hit, tool = false): RoomGood {
   const product = finishes.get(hit.url);
-  const model = models.get(hit.url);
+  const model = sinkProduct(sinkKey(hit)) ? undefined : models.get(hit.url);
   const good = toGood(linkedHit(hit) ?? hit);
   const observed = observations.get(hit.url);
   if (!product && !model) {
@@ -65,9 +67,15 @@ export function measuredGood(good: RoomGood, design: RoomDesign) {
 type Links = Record<string, { name: string; image?: string; ean?: string; category?: string }>;
 const cards: Links = { ...require('../../data/designer-links.json') };
 export const linkedCards: Readonly<Links> = cards;
-const withdrawn = new Set<string>(WITHDRAWN);
+// The store's sitemap still lists these deleted cards (HTTP 404 on 2027-01-01).
+const withdrawn = new Set<string>([
+  ...WITHDRAWN,
+  'https://www.merkurymarket.pl/produkt/zlew-danton-750x420-beton-bateria,31499.html',
+  'https://www.merkurymarket.pl/produkt/zlew-danton-750x420-czarny-bateria,31498.html',
+  'https://www.merkurymarket.pl/produkt/zlew-danton-750x420-bateria,31497.html',
+]);
 const withdrawnCodes = new Set(
-  WITHDRAWN.map((url) => parseProductLink(url))
+  [...withdrawn].map((url) => parseProductLink(url))
     .filter(Boolean)
     .map((p) => p!.store + ':' + p!.sku)
 );
@@ -80,6 +88,10 @@ for (const item of MATCHED_CARDS) {
   cards[item.sourceUrl] = { name: item.name, image: item.image, ean: item.sku };
   if (item.value != null)
     observations.set(item.sourceUrl, { value: item.value, unit: item.unit, fetchedAt: item.fetchedAt });
+}
+for (const p of SINKS) {
+  cards[p.sourceUrl]={...cards[p.sourceUrl],name:p.name,image:p.image};
+  if (p.value!=null) observations.set(p.sourceUrl,{value:p.value,unit:p.kit?'kpl.':'szt.',fetchedAt:p.fetchedAt});
 }
 for (const p of OPENING_MODELS) {
   const prior=cards[p.sourceUrl];
@@ -199,7 +211,7 @@ export function supplementalHits(query: string, store?: Store) {
       const opening=openingProduct('store:'+hit.store+':'+hit.sku);
       return {
         hit,
-        terms: opening?openingTerms(opening):productTerms([hit.name, hit.sku, cards[hit.url]?.ean].join(' ')),
+        terms: sinkProduct(sinkKey(hit)) ? sinkTerms(sinkProduct(sinkKey(hit))!) : opening?openingTerms(opening):productTerms([hit.name, hit.sku, cards[hit.url]?.ean].join(' ')),
       };
     });
   }

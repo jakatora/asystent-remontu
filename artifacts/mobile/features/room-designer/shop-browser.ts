@@ -1,6 +1,7 @@
 import type { DesignerRoomType, RoomGood } from '@/types/room-designer';
 import { lightKeywords } from './search';
 import { onlineKinds } from './online-kinds';
+import { sinkProduct, sinkTerms, sinkKey } from './sink-products';
 import { openingProduct, openingTerms } from './opening-products';
 import { FIXTURES } from '@/data/designer-models';
 import { PARTIAL_FIXTURES } from '@/data/designer-partial-models';
@@ -39,7 +40,7 @@ function entries() {
     const category = card?.category ?? (card?.ean && byBarcode.get(card.ean)) ?? '';
     const opening = openingProduct('store:' + hit.store + ':' + hit.sku);
     const accessory = installationCards.get(url);
-    const [group, section] = accessory ? [accessory.group,accessory.section] as const : opening
+    const [group, section] = sinkProduct(sinkKey(hit)) ? ['kitchen','Zlewy'] as const : accessory ? [accessory.group,accessory.section] as const : opening
       ? ['joinery' as const, opening.kind === 'door' ? 'Drzwi' : 'Okna']
       : sectionFor(category, finish, model);
     const good = asShopGood({ ...hit, url }, group === 'tools');
@@ -151,7 +152,8 @@ export function productActions(good: RoomGood, room: DesignerRoomType) {
 function matchCard(entry: Entry, tokens: string[]) {
   const { good, finish, model } = entry;
   const opening = openingProduct(good.id);
-  entry.terms ??= opening
+  const sink = sinkProduct(good.id);
+  entry.terms ??= sink ? sinkTerms(sink) : opening
     ? openingTerms(opening)
     : productTerms(
         [

@@ -8,6 +8,7 @@ import { aabbOverlap, clampOpening, findClearanceIssues, itemAabb, openingCleara
 import { swingConflicts } from './opening-products';
 import { parseDecimal } from './products';
 import { roomOutline } from './room-shape';
+import { installedSink } from './sink-layout';
 import { itemBaseYM } from './placement';
 import { atWall, cmText, initialMount, mountSegments, wallRelative } from './wall-mount';
 
@@ -269,8 +270,19 @@ export function kitchenPreview(design: RoomDesign, draft: KitchenDraft) {
     units.push({ item, card, start: width, price, manual, owned, problem, fromList: !!extra });
     width = end;
   }
-  const conflicts = units.filter((u) => u.problem);
   const items = [...room.items, ...units.map((u) => u.item)];
+  if (units.length) {
+    const updated = { ...room, items };
+    for (const i of items) {
+      if (!i.fittedSink) continue;
+      const problem = installedSink(updated, i)?.problem;
+      if (!problem) continue;
+      const attached = units.find(u => u.item.id === i.id);
+      if (attached) attached.problem ??= problem;
+      else if (!installedSink(design, i)?.problem) units[0].problem ??= 'Zlew na sąsiedniej szafce · ' + problem;
+    }
+  }
+  const conflicts = units.filter((u) => u.problem);
   const warning =
     !conflicts.length &&
     findClearanceIssues({ ...room, items }).some(

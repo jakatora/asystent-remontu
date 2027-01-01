@@ -92,7 +92,7 @@ export function browseFixtures(
   return index
     .filter(
       ({ card, tokens: words }) =>
-        (!store || store === card.store) &&
+        card.kind !== 'sink' && (!store || store === card.store) &&
         (!kind || kind === card.kind) &&
         (!priced || card.value != null) &&
         matchesTerms(words, tokens)

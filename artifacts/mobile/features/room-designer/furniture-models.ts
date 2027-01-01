@@ -1,3 +1,7 @@
+import { sinkDrawing } from './sink-drawing';
+import { visualTopThickness, sinkOutline } from './sink-tops';
+import { sinkFinish, sinkProduct, type SinkCard } from './sink-products';
+import { sinkLocal } from './sink-layout';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import type { PlacedItem } from '@/types/room-designer';
@@ -75,6 +79,55 @@ function colors(item: PlacedItem): { body: string; accent: string; top: string }
 function oval(meshItem: THREE.Mesh, sx: number, sz: number): THREE.Mesh {
   meshItem.scale.set(sx, 1, sz);
   return meshItem;
+}
+
+// Only the outside size follows the card. The interior is an illustration.
+function addInset(root: THREE.Group, item: PlacedItem, card: SinkCard) {
+  const spec = item.fittedSink!;
+  const { x, z } = sinkLocal(item, card, spec.topDepthCm, spec.side);
+  const { width, depth, basins, grooves, radius } = sinkDrawing(card, item.widthM, spec.side);
+  const metal = { metalness: 0.45, roughness: 0.27 };
+  const color = sinkFinish(card);
+  const group = new THREE.Group();
+  group.name = 'fitted-sink';
+  group.position.set(x, item.heightM + visualTopThickness, z);
+  const drop = Math.min((card.bowlDepthCm ?? 16) / 100, item.heightM * 0.65);
+  const shape = new THREE.Shape();
+  sinkOutline(shape, 0, 0, width, depth, radius);
+  for (const b of basins) {
+    // Extrusion along +Z rotates into +Y. Shape coordinates face the back wall.
+    const hole = new THREE.Path();
+    sinkOutline(hole, b.x, -b.z, b.width, b.depth, b.radius);
+    shape.holes.push(hole);
+    const inner = new THREE.Shape();
+    sinkOutline(inner, 0, 0, b.width, b.depth, b.radius);
+    const bottom = new THREE.ShapeGeometry(inner, 32);
+    bottom.rotateX(-Math.PI / 2);
+    const bowl = mesh(bottom, shade(color,-16), b.x, -drop, b.z, metal);
+    bowl.name = 'basin-interior';
+    group.add(bowl);
+    const sides = new THREE.ExtrudeGeometry(inner, { depth: drop + 0.008, bevelEnabled:false, curveSegments:32 });
+    // Keep only the interior side faces, open at the top.
+    const side = sides.groups.find(g=>g.materialIndex===1);
+    if (side) sides.setDrawRange(side.start, side.count);
+    sides.rotateX(-Math.PI/2);
+    group.add(mesh(sides, shade(color, -9), b.x, -drop, b.z, { ...metal, side: THREE.BackSide }));
+    const r = Math.min(0.032, b.width * 0.2);
+    const plug = mesh(new THREE.CylinderGeometry(r,r,0.008,20), '#B6C2CB', b.x, 0.005-drop, b.z-b.depth*0.12, metal);
+    plug.name = 'basin-outlet';
+    group.add(plug);
+  }
+  const rim = new THREE.ExtrudeGeometry(shape, { depth: 0.008, bevelEnabled:false, curveSegments:32 });
+  rim.rotateX(-Math.PI/2);
+  const border = mesh(rim, color, 0, 0, 0, metal);
+  border.name = 'sink-rim';
+  group.add(border);
+  for (const g of grooves) {
+    const rib = mesh(new THREE.BoxGeometry(g.width,0.004,0.006), shade(color,18), g.x,0.009,g.z,metal);
+    rib.name = 'drainer-rib';
+    group.add(rib);
+  }
+  root.add(group);
 }
 
 export function buildFurnitureModel(item: PlacedItem, variant: 'cook' | 'prep' | null): THREE.Group | null {
@@ -203,7 +256,16 @@ export function buildFurnitureModel(item: PlacedItem, variant: 'cook' | 'prep' |
       }
       return root;
     }
-    root.add(rounded(w, h - base, d * 0.95, tone.accent, 0, (h + base) / 2, -d * 0.025, 0.005));
+    const basin=item.kind==='kitchen-counter'?sinkProduct(item.fittedSink?.shopKey):undefined;
+    if (basin) {
+      // Keep the cabinet hollow so the bowl really sits inside the cabinet.
+      const panel=.015;
+      root.add(rounded(w,h-base,panel,tone.accent,0,(base+h)/2,(panel-d)/2,.003));
+      for(const sign of [-1,1])
+        root.add(rounded(panel,h-base,d*.95,tone.accent,sign*(w-panel)/2,(base+h)/2,-d*.01,.003));
+      root.add(rounded(w,.02,d*.96,tone.accent,0,base+.01,0,.003));
+      addInset(root,item,basin);
+    } else root.add(rounded(w, h - base, d * 0.95, tone.accent, 0, (h + base) / 2, -d * 0.025, 0.005));
     const drawers = Number(label.match(/\b([1-6])\s+(?:równe\s+)?szuflad|(?:^|\D)([1-6])s\b/i)?.slice(1).find(Boolean) ?? 0);
     const doors = Number(label.match(/\b([1-4])d(?:[1-4]s)?\b/i)?.[1] ?? (w > 0.56 ? 2 : 1));
     const front = (cols: number, bottom: number, height: number, handle: number) => {

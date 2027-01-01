@@ -409,6 +409,7 @@ function Builder({
   const { height } = useWindowDimensions();
   const compact = height < 710;
   const transfer = plan.valid ? plan.units.filter((u) => u.fromList).length : 0;
+  const sinkRemoved = plan.valid && design.items.some(i=>i.fittedSink && initial.edit.includes(i.id) && !plan.kept.has(i.id));
   const removed = plan.valid ? initial.parts.filter((p) => p.id && !plan.kept.has(p.id)).length : 0;
   return (
     <>
@@ -613,6 +614,7 @@ function Builder({
             {!!draft.edit.length && !initial.parts.length && (
               <Txt style={s.small}>Zastąpisz element poglądowy. Blat i AGD dobierz osobno.</Txt>
             )}
+            {sinkRemoved && <Txt style={s.warning}>Usunięcie szafki usunie też przypisany zlew z projektu i kosztorysu.</Txt>}
             {removed > 0 && (
               <Txt style={s.warning}>
                 Po zapisaniu z pierwotnego rzędu zniknie {removed} szt. Zmianę można cofnąć.

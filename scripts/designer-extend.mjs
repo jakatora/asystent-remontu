@@ -19,6 +19,7 @@ if (command === 'pack') {
   const { productTerms, isTileTitle } = await import('../artifacts/mobile/features/room-designer/search.ts');
   const { RETAIL_TILES } = await import('../artifacts/mobile/data/designer-finishes.ts');
   const { SURFACE_FACTS } = await import('../artifacts/mobile/data/designer-surfaces.ts');
+  const { SINKS } = await import('../artifacts/mobile/data/designer-sinks.ts');
   const { OPENING_MODELS } = await import('../artifacts/mobile/data/designer-openings.ts');
   const { FIXTURES } = await import('../artifacts/mobile/data/designer-models.ts');
   const { PARTIAL_FIXTURES } = await import('../artifacts/mobile/data/designer-partial-models.ts');
@@ -57,6 +58,7 @@ if (command === 'pack') {
     ...FIXTURES,
     ...PARTIAL_FIXTURES,
     ...OPENING_MODELS,
+    ...SINKS,
     ...MATCHED_CARDS,
     ...INSTALLATION_CARDS,
   ])
