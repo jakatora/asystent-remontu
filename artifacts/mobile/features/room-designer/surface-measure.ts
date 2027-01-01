@@ -1,3 +1,4 @@
+import { muralLayout } from './mural-layout';
 import type { RoomDesign, RoomGood, WallId } from '@/types/room-designer';
 import { parseProductLink } from './product-link';
 import { computeRoomAreas, wallNetM2 } from './geometry';
@@ -104,6 +105,11 @@ export function finishScope(group: Pick<Group, 'floor' | 'sides'>) {
   );
 }
 
+function paintArea(d:RoomDesign, side:WallId) {
+  const m = d.murals?.[side];
+  return Math.max(0,wallNetM2(d,side) - (m?.subtractPaint ? muralLayout(d,side,m).covered : 0));
+}
+
 export function finishAreas(design: RoomDesign): Group[] {
   const floor = resolveFloorMaterial(design);
   const groups = new Map<string, Group>();
@@ -129,7 +135,7 @@ export function finishAreas(design: RoomDesign): Group[] {
       const { tiles, paint } = zoneArea(design, side);
       addWall(side, product, finish, tiles);
       addWall(side, zonePaint(design, zoneSettings(design, side).paintId), 'paint', paint);
-    } else addWall(side, product, finish, wallNetM2(design, side));
+    } else addWall(side, product, finish, finish==='paint' ? paintArea(design,side) : wallNetM2(design, side));
   }
   return [...groups.values()].filter((g) => g.wall + g.floor > 1e-8);
 }
@@ -283,8 +289,9 @@ export function quoteSelection(
   const floor = target === 'floor' ? computeRoomAreas(design).floorM2 : 0;
   const tiled = target === 'wall' ? surfaceArea(design, wall, true) : 0;
   const full = target === 'wall' ? surfaceArea(design, wall, false) : 0;
+  const paint = target==='wall' ? (wall==='all'?WALL_IDS:[wall]).reduce((sum,w)=>sum+paintArea(design,w),0) : 0;
   const quotes = items.map((product) => {
-    const area = target === 'floor' ? floor : product.wallFinish === 'tiles' ? tiled : full;
+    const area = target === 'floor' ? floor : product.wallFinish === 'tiles' ? tiled : product.wallFinish==='paint' ? paint : full;
     const override = priceForFinish(design, product);
     return {
       product,

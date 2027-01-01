@@ -1,3 +1,4 @@
+import {isMuralName} from './paper-size';
 import {checkRugSeller} from './rug-cards';
 import { inStoreOnly, sellerFor, needsStockCheck, storeCondition, cartonContents } from './cartons';
 import type { ShoppingItem } from '@/types/domain';
@@ -334,7 +335,7 @@ export function buildOrders(
     // The marketplace hosts multiple sellers. Their packages cannot be
     // pooled into the chain's own shipment or assumed eligible for pickup.
     const seller=sellerFor(line.url);
-    const verifySeller = !seller && checkRugSeller(store,sku,line.name);
+    const verifySeller = !seller && (checkRugSeller(store,sku,line.name) || (store==='leroymerlin' && (isMuralName(line.name)||/\btapeta\b/i.test(line.name))));
     const groupKey=JSON.stringify([store,seller,verifySeller]);
     const order: ShopOrder = storesMap.get(groupKey) ?? {
       store,seller,verifySeller,
@@ -399,6 +400,15 @@ export function buildOrders(
 }
 export type RoomOrders = ReturnType<typeof buildOrders>;
 
+export function pickupNotice(basket:RoomOrders) {
+  const online=basket.orders.some(order=>order.pending>0&&order.seller);
+  const check=basket.orders.some(order=>order.pending>0&&order.verifySeller);
+  if(online)return 'Oferty tylko online wymagają osobnej wysyłki. Sprawdź koszt u każdego sprzedawcy.'+
+    (check?' Przy ofertach bez wskazanego sprzedawcy potwierdź także możliwość odbioru.':'');
+  if(basket.unknown||check)return 'Część ofert może wymagać wysyłki. Sprawdź odbiór i koszt u sprzedawcy.';
+  return 'Bez kosztów dojazdu. Dostępność odbioru sprawdź w sklepie.';
+}
+
 export function shoppingText(basket: RoomOrders, settings: OrderSettings) {
   const text = ['Zakupy do wnętrz', basket.rooms.map((d) => d.name).join(' · ')];
   for (const order of basket.orders) {
@@ -434,7 +444,7 @@ export function shoppingText(basket: RoomOrders, settings: OrderSettings) {
   }
   text.push('', (basket.missing ? 'Produkty z ceną · ' : 'Produkty · ') + asMoney(basket.total));
   if (basket.missing) text.push('Brak ceny dla ' + basket.missing + ' poz.');
-  if (settings.pickup) text.push(basket.unknown?'Odbiór własny tam, gdzie jest dostępny. Wysyłka do potwierdzenia.':'Odbiór własny. Bez kosztów dojazdu.');
+  if (settings.pickup) text.push('Odbiór własny. '+pickupNotice(basket)+(basket.unknown?' Wysyłka do potwierdzenia.':''));
   else if (basket.final != null) text.push('Szacunek z dostawą · ' + asMoney(basket.final));
   else
     text.push(

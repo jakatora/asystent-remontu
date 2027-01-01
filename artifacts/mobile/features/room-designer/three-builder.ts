@@ -1,3 +1,4 @@
+import {addMural} from './mural-mesh';
 import { detailHiddenWalls } from './detail-camera';
 import { bathMixerMesh } from './bath-tap-mesh';
 import { bathFor, trayProduct, showerOutline } from './shower-trays';
@@ -593,6 +594,7 @@ function wallGroup(design:RoomDesign,segment:WallSegment,name:string){
     mesh.castShadow=true;
     root.add(mesh);
   }
+  addMural(root,design,segment,WALL_T);
   return root;
 }
 

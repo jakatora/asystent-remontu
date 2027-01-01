@@ -1,3 +1,4 @@
+import {MURALS,PAPER_ROLLS} from '@/data/designer-murals';
 import { LM_REVIEWED, LM_REVIEW_PARTIAL } from '@/data/designer-lm-reviewed';
 import { LM_TILES, LM_PARTIAL } from '@/data/designer-lm-offers';
 import { MK_TILES, MK_PARTIAL, MK_CHECK } from '@/data/designer-merkury-tiles';
@@ -47,6 +48,7 @@ const unconfirmed = new Set(LM_REVIEW_PARTIAL.filter((c) => c.referenceOnly).map
 const sellers = new Map(
   [...LM_TILES, ...LM_PARTIAL, ...LM_REVIEWED, ...LM_REVIEW_PARTIAL].map((c) => [c.sku, c.onlineSeller])
 );
+for(const c of [...MURALS,...PAPER_ROLLS]) sellers.set(c.sku,c.seller);
 export function sellerFor(url?: string) {
   const ref = url && parseProductLink(url);
   return ref && ref.store === 'leroymerlin' ? sellers.get(ref.sku) : undefined;

@@ -1,3 +1,4 @@
+import {canPlaceMural} from '@/features/room-designer/mural-layout';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Linking, TextInput, TouchableOpacity, View } from 'react-native';
 import { Txt } from '@/components/ui/Txt';
@@ -104,6 +105,7 @@ export function FinishCatalogPanel({
   onSample,
   onModel,
   onOpening,
+  onMural,
   onDevice,
   onBathTap,
   onTray,
@@ -123,6 +125,7 @@ export function FinishCatalogPanel({
   onPick: (product: FinishProduct, surface?: 'floor' | 'wall', checked?: RoomGood) => void;
   onModel: (candidate: Candidate) => void;
   onOpening:(key:string)=>void;
+  onMural:(good:RoomGood)=>void;
   onDevice:(good:RoomGood)=>void;
   onBathTap:(key:string)=>void;
   onTray:(key:string)=>void;
@@ -354,6 +357,7 @@ export function FinishCatalogPanel({
           if(manual)return <Txt testID={'bath-manual-'+manual.sku} style={{color:'#854D0E',fontSize:13,lineHeight:19,flexShrink:1}}>
             Kod {manual.article} · Tylko do zakupów. {manual.why==='title'?'Wymiary w nazwie i tabeli są różne.':manual.why==='kit conflict'?'Potwierdź zawartość zestawu.':'Potwierdź obrys i wymiary u producenta.'}
           </Txt>;
+          if(canPlaceMural(good))return <Action id={'use-'+good.id} label="Przymierz na ścianie" press={()=>onMural(good)}/>;
           if(deviceFor(good))return <Action id={'use-'+good.id} label="Umieść na ścianie" press={()=>onDevice(good)}/>;
           if(bathTap(good.id))return <Action id={'use-'+good.id} label="Dobierz do wyposażenia" press={()=>onBathTap(good.id)}/>;
           if(trayProduct(good.id))return <Action id={'use-'+good.id} label="Dobierz do kabiny" press={()=>onTray(good.id)}/>;
@@ -775,6 +779,7 @@ export function FinishCatalogPanel({
             </Txt>
             <GoodsCard
               key={link.url + target + tools}
+              onMural={!extras&&target==='wall'?onMural:undefined}
               actions={actions}
               good={{
                 ...browseHit(known ?? link),
@@ -795,6 +800,7 @@ export function FinishCatalogPanel({
               onTile={
                 extras ||
                 direct ||
+                canPlaceMural(browseHit(known ?? link)) ||
                 (isTileTitle((known ?? link).name) && !kindFor((known ?? link).name, target))
                   ? undefined
                   : onTile
@@ -1024,6 +1030,7 @@ export function FinishCatalogPanel({
       )}
       {!strict && !linkMode && !filterSavings && (extras || activeFilters === 0 || (activeFilters === 1 && searchKind)) && (
         <ShopSearch
+          onMural={!extras&&target==='wall'?onMural:undefined}
           actions={actions}
           key={query + store + target + extras + tools + category}
           searchKind={extras ? undefined : searchKind}

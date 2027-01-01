@@ -1,0 +1,21 @@
+import type { SurfaceFact } from './retail-surfaces';
+import { MURALS } from '@/data/designer-murals';
+export type RollCard = Extract<SurfaceFact, { kind: 'wallpaper' }> & { seller: string };
+export type MuralCard = {
+  name: string;
+  sku: string;
+  store: 'leroymerlin';
+  sourceUrl: string;
+  image: string;
+  seller: string;
+  currency: 'PLN';
+  fetchedAt: string;
+  value?: number;
+  kind: 'mural';
+  widthCm: number;
+  heightCm: number;
+  panels?: number;
+  checkPanels?: boolean;
+  pattern?: true;
+};
+export const muralCards = new Map(MURALS.map((m) => ['store:' + m.store + ':' + m.sku, m]));

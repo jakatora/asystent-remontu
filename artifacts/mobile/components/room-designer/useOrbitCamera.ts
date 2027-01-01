@@ -12,11 +12,12 @@ export function useOrbitCamera(
   design: RoomDesign,
   preset: CameraPresetId,
   selected?: string | null,
-  detail = false
+  detail = false,
+  focusWall?:import('@/types/room-designer').WallId
 ) {
   const item =
     (detail || preset === 'isometric') && selected ? design.items.find((i) => i.id === selected) : undefined;
-  const wall = item ? wallForAttachedItem(item) : null;
+  const wall = item ? wallForAttachedItem(item) : focusWall ?? null;
   const focused = detail ? item : undefined;
   const pose = useMemo(
     () => (focused ? detailCamera(focused, design.heightM) : cameraFacingWall(preset, design, wall)),

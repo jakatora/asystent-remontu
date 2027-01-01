@@ -1,3 +1,4 @@
+import { isMuralName } from './paper-size';
 import type { RoomGood, RoomTile } from '@/types/room-designer';
 import { parseDecimal } from './products';
 import { ceramicCandidate, productTerms } from './search';
@@ -11,6 +12,7 @@ export const titles: Record<SurfaceKind, string> = {
   wallpaper: 'Tapeta',
 };
 export function kindFor(name: string, target: 'floor' | 'wall'): SurfaceKind | undefined {
+  if (isMuralName(name) || /foto[ -]?tapet|naklejk/i.test(name)) return;
   const terms = productTerms(name);
   if (ceramicCandidate(name)) {
     const wallOnly =

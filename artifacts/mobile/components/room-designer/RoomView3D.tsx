@@ -1,3 +1,4 @@
+import {loadMuralPhotos} from '@/features/room-designer/mural-texture';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { PanResponder, PixelRatio, View } from 'react-native';
 import { GLView, type ExpoWebGLRenderingContext } from 'expo-gl';
@@ -24,6 +25,7 @@ export interface RoomCaptureOptions {
 
 interface RoomView3DProps {
   detail?: boolean;
+  focusWall?: import('@/types/room-designer').WallId;
   design: RoomDesign;
   cameraPreset: CameraPresetId;
   selectedItemId?: string | null;
@@ -90,12 +92,12 @@ export function RoomView3D({
   design,
   cameraPreset,
   selectedItemId = null,
-  detail,
+  detail, focusWall,
   onSelectItem,
   onMoveItem,
   captureRef,
 }: RoomView3DProps) {
-  const orbit = useOrbitCamera(design, cameraPreset,selectedItemId,detail);
+  const orbit = useOrbitCamera(design, cameraPreset,selectedItemId,detail,focusWall);
   const orbitRef = useRef(orbit);
   const designRef = useRef(design);
   const presetRef = useRef(cameraPreset);
@@ -225,6 +227,7 @@ export function RoomView3D({
         );
         const root = buildThreeRoom(designRef.current, presetRef.current);
         scene.add(root);
+        loadMuralPhotos(root);
         stateRef.current = {
           renderer,
           scene,
@@ -270,6 +273,7 @@ export function RoomView3D({
             ],
             items: designNow.items,
             openings: designNow.openings,
+            murals: designNow.murals,
             finishes: [
               designNow.wallColor,
               designNow.wallFinish,
@@ -298,6 +302,7 @@ export function RoomView3D({
             disposeObject(current.root);
             current.root = buildThreeRoom(designNow, presetRef.current);
             current.scene.add(current.root);
+            loadMuralPhotos(current.root);
             current.builtKey = nextKey;
           }
           if (current.gl.drawingBufferWidth > 0 && current.gl.drawingBufferHeight > 0) {

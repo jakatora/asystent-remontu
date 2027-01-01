@@ -1,3 +1,4 @@
+import {muralPlanLines} from '@/features/room-designer/mural-layout';
 import { tubProfile, tubPath, tubRim } from '@/features/room-designer/tub-profile';
 import { bathTap } from '@/features/room-designer/bath-tap-products';
 import { mixerGeometry } from '@/features/room-designer/bath-tap-fit';
@@ -217,6 +218,13 @@ export function FloorPlanCanvas({
           {floorTileLines(design, originX, originY, scale)}
           {gridLines}
         </G>
+        {muralPlanLines(design).map(({wall,x1,x2,y1,y2,color})=>{
+          const a=toScreen(x1,y1),b=toScreen(x2,y2);
+          return <G key={'mural-'+wall}>
+            <Line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#F8FAFC" strokeWidth={6}/>
+            <Line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={color} strokeWidth={4}/>
+          </G>;
+        })}
         {design.openings.map((opening) => {
           const { x, y, along } = openingStart(design, opening);
           const start = toScreen(x, y);

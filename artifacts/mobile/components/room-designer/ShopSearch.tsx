@@ -1,3 +1,6 @@
+import {paperSize} from '@/features/room-designer/paper-size';
+import {canPlaceMural} from '@/features/room-designer/mural-layout';
+import {isMuralName} from '@/features/room-designer/paper-size';
 import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -295,6 +298,7 @@ export function SurfaceFields({
   const [derived,setDerived] = useState(false);
   const approx = kind==='tile' && !partial?.conflicting && !partial?.irregular && !partial?.pack && partial?.format &&
     (partial.soldByPiece || partial.unitsPerCarton) ? coverageFromSize(good.name,values,partial.unitsPerCarton) : undefined;
+  const rollHint=kind==='wallpaper'&&!values[0]&&!values[1]?paperSize(good.name,'roll'):undefined;
   const hint = kind === 'tile' && !facts?.tile && !previous && !partial?.format &&
       !values[0] && !values[1] ? tileHint(good.name) : undefined;
   const byArea = kind === 'tile' && basis === 'area';
@@ -357,6 +361,13 @@ export function SurfaceFields({
           set([pl(hint.width),pl(hint.height),values[2] || (byPiece ? '' : pl(hint.pack))]);
           setError('');
         }} />
+      </View>}
+      {rollHint&&<View style={{gap:6,alignItems:'flex-start'}}>
+        <Txt style={small}>Z nazwy rolki · {pl(rollHint.widthCm)} cm × {pl(rollHint.heightCm/100)} m. Porównaj z etykietą.</Txt>
+        <Action id="roll-hint" label="Wstaw wymiary rolki" press={()=>{
+          set([pl(rollHint.widthCm),pl(rollHint.heightCm/100),values[2],values[3]]);
+          setError('');
+        }}/>
       </View>}
       {kind === 'wallpaper' && (
         <Txt style={small}>
@@ -477,6 +488,7 @@ export function SurfaceFields({
 
 interface Props {
   onMeasureSaved?: (request:MeasureRequest)=>void;
+  onMural?:(good:RoomGood)=>void;
   actions?: (good: RoomGood, checked?: ProductFacts) => React.ReactNode;
   toolSearch?: boolean;
   skipFixtures?: boolean;
@@ -511,6 +523,7 @@ export function GoodsCard({
   target,
   chooseModel,
   actions,
+  onMural,
   onMeasureSaved,
 }: Props & { good: RoomGood }) {
   const [edit, setEdit] = useState(false);
@@ -731,6 +744,7 @@ export function GoodsCard({
           (saved?.price !== fromShop.price || saved?.store !== fromShop.store) && (
             <Action active label="Użyj ceny" press={() => onGood({ ...fromShop, kind:shown.kind,quantity: number })} />
           )}
+        {!restricted && onMural && canPlaceMural(shown) && <Action label="Przymierz na ścianie" id={'use-'+shown.id} press={()=>onMural(shown)}/>}
         {!restricted && actions?.(shown, details)}
         {chooseModel && (
           <Action
@@ -895,7 +909,7 @@ export function ShopSearch({ query, store, ...props }: Props & { query: string; 
   const relevant = (rows: Page['items']) =>
     rows
       .filter((hit) => !isWithdrawn(hit.url))
-      .filter((hit) => !props.searchKind || kindFor(hit.name, props.target) === props.searchKind)
+      .filter((hit) => !props.searchKind || (props.onMural&&props.searchKind==='wallpaper'&&isMuralName(hit.name)) || kindFor(hit.name, props.target) === props.searchKind)
       .filter((hit) => !props.skipFixtures || !matchingCard(hit.url))
       .filter((hit) => !props.chooseModel || !isTileTitle(hit.name))
       .filter((hit) => !tilesOnly || isTileTitle(hit.name))

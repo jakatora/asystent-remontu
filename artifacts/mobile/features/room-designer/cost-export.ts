@@ -1,3 +1,4 @@
+import {muralLayout,muralNote} from './mural-layout';
 import { tubNotes } from './tub-profile';
 import {
   categoryLabel,
@@ -24,8 +25,9 @@ function basinNotes(design:RoomDesign){
 import { kitchenNotes } from './kitchen-elevation';
 import { productName } from './supplies';
 import { stores } from './store-finishes';
+import { sellerFor } from './cartons';
 import { mountLines } from './wall-mount';
-import { WALL_LABELS_PL } from './walls';
+import { WALL_IDS,WALL_LABELS_PL,resolveWallSurface } from './walls';
 import { parseProductLink } from './product-link';
 import { FINISH_CATALOG, resolveWallMaterial } from './finish-catalog';
 import { tiledSides, zoneSettings, zoneArea, zonePaint, zoneFits } from './wall-zones';
@@ -34,6 +36,25 @@ import { wallDrawing, drawingSvg } from './wall-drawing';
 import type { RoomDesign } from '@/types/room-designer';
 
 const ORDER: CostCategory[] = ['podloga', 'sciany', 'wykonczenie', 'wyposazenie', 'instalacje', 'robocizna'];
+
+function muralNotes(d:RoomDesign){
+  return WALL_IDS.flatMap(side=>{
+    const m=d.murals?.[side];
+    if(!m)return [];
+    const l=muralLayout(d,side,m);
+    const x={start:'od lewej',center:'środek',end:'od prawej'}[m.horizontal];
+    const y={start:'od podłogi',center:'środek',end:'od sufitu'}[m.vertical];
+    const finish=resolveWallMaterial(d,side)?.wallFinish??resolveWallSurface(d,side).finish;
+    const cm=(n:number)=>String(Math.round(n*1000)/10).replace('.',',');
+    const parts=[m.good.name,muralNote(d,side,m),
+      'Patrząc na ścianę · '+x+' / '+y+' · poza wzorem '+formatPlNumber(l.gap,2)+' m² · odpad '+formatPlNumber((l.cut+l.holes)/(l.w*l.h)*100,1)+'%',
+      'Lewy dolny róg po docięciu · '+cm(l.frame.left)+' cm od lewej i '+cm(l.frame.bottom)+' cm od podłogi.',
+      m.subtractPaint&&finish==='paint'?'Odliczono powierzchnię wzoru od malowania.':'Bez odliczenia podłoża.'];
+    const draw=(p:typeof l.frame,fill:string)=>'<rect x="'+p.left+'" y="'+(l.height-p.top)+'" width="'+(p.right-p.left)+'" height="'+(p.top-p.bottom)+'" fill="'+fill+'" stroke="#334155" stroke-width=".015"/>';
+    const diagram='<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Zasięg fototapety i otwory" viewBox="0 0 '+l.width+' '+l.height+'">'+draw({left:0,bottom:0,right:l.width,top:l.height},'#F7F1E8')+draw(l.frame,'#7AA598')+l.openings.map(o=>draw(o,o.kind==='door'?'#FBF3DB':'#C4E8FF')).join('')+'</svg>';
+    return [{parts,diagram}];
+  });
+}
 
 function wallNotes(design: RoomDesign) {
   const cm = (n: number) => String(Math.round(n * 1000) / 10).replace('.', ',');
@@ -139,7 +160,8 @@ function packNotes(rows: readonly CostLine[]) {
 
 function quoteStore(line: CostLine) {
   const product = line.url && parseProductLink(line.url);
-  return product ? stores[product.store] : '';
+  const seller=sellerFor(line.url);
+  return product ? stores[product.store]+(seller?' · '+seller+' · tylko online':'') : '';
 }
 
 export function buildRoomCostSummary(design: RoomDesign): string {
@@ -157,6 +179,7 @@ export function buildRoomCostSummary(design: RoomDesign): string {
       ...zones.flatMap((zone) => [zone.drawing.caption, ...zone.lines, ''])
     );
   for (const row of kitchenNotes(design)) lines.push(row.title,row.hint,...row.lines,'');
+  for(const {parts} of muralNotes(design))lines.push('Fototapeta',...parts,'');
   const tubs=tubNotes(design);
   if(tubs.length)lines.push('Wanny',...tubs,'');
   const fittings=mixerNotes(design);
@@ -258,6 +281,7 @@ export function buildRoomCostHtml(design: RoomDesign, imageUri?: string | null):
     <p class="total">${cost.missingCount ? 'Suma częściowa (bez ceny ' + cost.missingCount + ')' : 'Razem'}: ${formatPln(cost.totalPLN)}</p>
     <p>Ceny orientacyjne. Sprawdź aktualną cenę w sklepie przed zakupem.</p>
     ${packNotes(cost.lines).map(([label,note])=>'<p class="usage"><strong>'+escapeHtml(label)+'</strong><br>'+escapeHtml(note)+'</p>').join('')}
+    ${muralNotes(design).map(({parts,diagram})=>'<section class="wall-zone">'+diagram+'<div><h2>Fototapeta</h2><p>'+parts.map(escapeHtml).join('<br>')+'</p></div></section>').join('')}
     ${tubNotes(design).map(l=>'<h2>Wanna</h2><p class="usage">'+escapeHtml(l)+'</p>').join('')}
     ${mixerNotes(design).map(l=>'<h2>Bateria łazienkowa</h2><p class="usage">'+escapeHtml(l)+'</p>').join('')}
     ${showerNotes(design).map(l=>'<h2>Kabina prysznicowa</h2><p class="usage">'+escapeHtml(l)+'</p>').join('')}

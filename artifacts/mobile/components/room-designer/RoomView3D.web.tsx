@@ -1,3 +1,4 @@
+import {loadMuralPhotos} from '@/features/room-designer/mural-texture';
 import React, { createElement, useEffect, useRef } from 'react';
 import { View } from 'react-native';
 import * as THREE from 'three';
@@ -22,6 +23,7 @@ export interface RoomCaptureOptions {
 
 interface RoomView3DProps {
   detail?: boolean;
+  focusWall?: import('@/types/room-designer').WallId;
   design: RoomDesign;
   cameraPreset: CameraPresetId;
   selectedItemId?: string | null;
@@ -34,13 +36,13 @@ export function RoomView3D({
   design,
   cameraPreset,
   selectedItemId = null,
-  detail,
+  detail, focusWall,
   onSelectItem,
   onMoveItem,
   captureRef,
 }: RoomView3DProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const orbit = useOrbitCamera(design, cameraPreset,selectedItemId,detail);
+  const orbit = useOrbitCamera(design, cameraPreset,selectedItemId,detail,focusWall);
   const orbitRef = useRef(orbit);
   const designRef = useRef(design);
   const presetRef = useRef(cameraPreset);
@@ -88,6 +90,8 @@ export function RoomView3D({
     let frame = 0;
     let lastDesign: RoomDesign | undefined;
     let lastPose = '';
+    const refresh = () => { lastPose=''; };
+    loadMuralPhotos(root,refresh);
     let lastW = 0;
     let lastH = 0;
     const tick = () => {
@@ -122,6 +126,7 @@ export function RoomView3D({
         ],
         items: current.items,
         openings: current.openings,
+        murals: current.murals,
         finishes: [
           current.wallColor,
           current.wallFinish,
@@ -150,6 +155,7 @@ export function RoomView3D({
         disposeObject(root);
         root = buildThreeRoom(current, presetRef.current);
         scene.add(root);
+        loadMuralPhotos(root,refresh);
         builtKey = nextKey;
       }
       const cam = orbitRef.current;

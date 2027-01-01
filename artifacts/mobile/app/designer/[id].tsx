@@ -1,3 +1,5 @@
+import { MuralPicker, type MuralRequest } from '@/components/room-designer/MuralPicker';
+import { canPlaceMural } from '@/features/room-designer/mural-layout';
 import { ClearancePreview } from '@/components/room-designer/ClearancePreview';
 import { clearanceProposal } from '@/features/room-designer/clearance-proposal';
 import { TubProfilePicker } from '@/components/room-designer/TubProfilePicker';
@@ -107,6 +109,8 @@ export default function DesignerEditorScreen() {
   const [openingDraft,editOpening]=useState<OpeningDraft>();
   const [pendingModel,setPendingModel]=useState<Candidate>();
   const [measureRequest,setMeasureRequest]=useState<MeasureRequest>();
+  const [muralRequest,setMuralRequest]=useState<MuralRequest>();
+  const [focusWall,setFocusWall]=useState<WallId>();
   const [rugRequest,setRugRequest]=useState<RugRequest>();
   function startModel(c:Candidate){if(c.kind==='rug')setRugRequest({selection:c});else setPendingModel(c)}
   const [bathTapRequest,setBathTapRequest]=useState<BathTapRequest>();
@@ -177,7 +181,7 @@ export default function DesignerEditorScreen() {
   );
 
   useEffect(() => {
-    if (Platform.OS !== 'web' || !editor || electric || measureRequest || placementPreview || tubPicker || rugRequest || trayRequest || bathTapRequest || sinkRequest || mounting || pickingModel || pendingModel) return;
+    if (Platform.OS !== 'web' || !editor || electric || measureRequest || placementPreview || tubPicker || muralRequest || rugRequest || trayRequest || bathTapRequest || sinkRequest || mounting || pickingModel || pendingModel) return;
     const onKey = (event: KeyboardEvent) => {
       if (isTypingTarget(event.target)) return;
       const shortcut = shortcutFromKeyboardEvent(event);
@@ -201,7 +205,7 @@ export default function DesignerEditorScreen() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [dispatch, editor, pickingModel, pendingModel,mounting,placementPreview,tubPicker,rugRequest,trayRequest,bathTapRequest,sinkRequest,measureRequest,electric]);
+  }, [dispatch, editor, pickingModel, pendingModel,mounting,placementPreview,tubPicker,muralRequest,rugRequest,trayRequest,bathTapRequest,sinkRequest,measureRequest,electric]);
 
   const persist = useCallback(async () => {
     if (!design) return;
@@ -417,6 +421,15 @@ export default function DesignerEditorScreen() {
       {tubPicker&&selected?.kind==='bathtub'&&<TubProfilePicker item={selected}
         close={()=>showTubPicker(false)}
         choose={profile=>{dispatch({type:'tubProfile',id:selected.id,profile});showTubPicker(false);}}/>}
+      {muralRequest&&<MuralPicker design={design} request={muralRequest} close={()=>setMuralRequest(undefined)}
+        save={action=>{
+          dispatch(action);setMuralRequest(undefined);
+          if(action.mural){
+            setPanel('none');setDetailId(null);setFocusWall(action.wall);setAccentWall(action.wall);
+            dispatch({type:'setCameraPreset',cameraPreset:'isometric'});
+            dispatch({type:'setViewMode',viewMode:'3d'});
+          }
+        }}/>}
       {rugRequest&&<RugPicker design={design} request={rugRequest} close={()=>setRugRequest(undefined)}
         save={action=>{dispatch(action);setRugRequest(undefined);setPanel('none');dispatch({type:'setViewMode',viewMode:'plan'});}}/>}
       {bathTapRequest&&<BathTapPicker design={design} request={bathTapRequest} close={()=>setBathTapRequest(undefined)}
@@ -532,6 +545,7 @@ export default function DesignerEditorScreen() {
               <View style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
                 <View style={{ flex: 1, minHeight: 0 }}>
                   <RoomView3D
+                    focusWall={focusWall&&design.murals?.[focusWall]?focusWall:undefined}
                     design={design}
                     cameraPreset={detail ? "isometric" : editor.cameraPreset}
                     detail={detail}
@@ -1204,6 +1218,10 @@ export default function DesignerEditorScreen() {
                     ))}
                   </View>
                 )}
+                {!extras && finishTarget==='wall' && <View style={{flexDirection:'row',flexWrap:'wrap',gap:7}}>
+                  <ShopAction label="Fototapety" id="mural-plan" press={()=>setMuralRequest({wall:accentWall})}/>
+                  {WALL_IDS.map(w=>design.murals?.[w]&&<ShopAction key={w} label={'Edytuj wzór · '+WALL_LABELS_PL[w]} id={'mural-edit-'+w} press={()=>setMuralRequest({wall:w,edit:w})}/>)}
+                </View>}
                 {!extras && finishTarget==='wall' && (
                   <WallZonePanel key={accentWall} design={design} wall={accentWall} dispatch={dispatch}/>
                 )}
@@ -1217,6 +1235,7 @@ export default function DesignerEditorScreen() {
                   onModel={startModel}
                   onOpening={key=>editOpening(pickOpening(design,key))}
                   onMeasureSaved={setMeasureRequest}
+                  onMural={good=>setMuralRequest({wall:accentWall,good})}
                   onDevice={good=>setElectric({good})}
                   onBathTap={key=>setBathTapRequest({key})}
                   onTray={key=>setTrayRequest({key})}
@@ -1469,6 +1488,9 @@ export default function DesignerEditorScreen() {
                     actions={(entry,facts)=>{
                       const id=entry.id;
                       if(entry.kind==='tool'||!id.startsWith('store:'))return null;
+                      const muralWall=WALL_IDS.find(w=>design.murals?.[w]?.good.id===id);
+                      if(muralWall)return <ShopAction id={'fit-saved-'+id} label="Edytuj na ścianie" press={()=>setMuralRequest({wall:muralWall,edit:muralWall})}/>;
+                      if(canPlaceMural(entry))return <ShopAction id={'fit-saved-'+id} label="Przymierz na ścianie" press={()=>setMuralRequest({wall:accentWall,good:entry})}/>;
                       if(deviceFor(entry))return <ShopAction id={'fit-saved-'+id} label="Umieść na ścianie" press={()=>setElectric({good:entry})}/>;
                       const request={id,facts};
                       if(purchaseSurface(design,request))

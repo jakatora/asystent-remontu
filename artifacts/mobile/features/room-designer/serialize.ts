@@ -1,3 +1,4 @@
+import { readMurals } from './mural-layout';
 import { readTubProfile } from './tub-profile';
 import { restoreSink } from './sink-layout';
 import { sinkBaseKind } from './sink-products';
@@ -294,6 +295,7 @@ export function parseDesign(raw: string): RoomDesign | null {
       wallMaterialId: typeof data.wallMaterialId === 'string' ? data.wallMaterialId : undefined,
       wallMaterialOverrides: parseMaterialOverrides(data.wallMaterialOverrides),
       wallTileZones: readWallZones(data.wallTileZones),
+      murals: readMurals(data.murals),
       finishSamples: readSamples(data.finishSamples),
       goods: Array.isArray(data.goods)
         ? data.goods.filter(

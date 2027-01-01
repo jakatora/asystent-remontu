@@ -1,3 +1,5 @@
+import {muralCards} from './mural-catalog';
+import {muralsFor} from './mural-layout';
 import type { RoomDesign, RoomGood } from '@/types/room-designer';
 import { bathTapCards } from './bath-tap-products';
 import { deviceAliases } from './electric-kind';
@@ -37,6 +39,9 @@ export function asShopGood(hit: Hit, tool = false): RoomGood {
   const partial = cartonFor(good.id);
   const condition = storeCondition(hit.url);
   const storeNote = condition ? ' · '+condition[0].toLowerCase()+condition.slice(1) : '';
+  const mural=muralCards.get(good.id);
+  if(mural)return {...good,name:mural.name,url:mural.sourceUrl,image:mural.image,price:mural.value,
+    store:good.store+' · '+mural.fetchedAt.split('-').reverse().join('.')+storeNote};
   if (partial && !product) {
     return {...good, name:partial.name, url:partial.sourceUrl, image:partial.image ?? good.image,
       price:partial.value, unit:partial.unit ?? (partial.pack?'opak.':good.unit), packM2:partial.pack,
@@ -75,6 +80,7 @@ export function measuredGood(good: RoomGood, design: RoomDesign) {
     return !!link && good.id==='store:'+link.store+':'+link.sku;
   };
   return (
+    muralsFor(design,good.id).length>0 ||
     design.openings.some(o=>o.shopKey===good.id) ||
     matches(resolveFloorMaterial(design)?.sourceUrl) ||
     WALL_IDS.some((w) => matches(resolveWallMaterial(design, w)?.sourceUrl)) ||
@@ -146,6 +152,7 @@ for (const p of INSTALLATION_CARDS) {
   observations.set(p.sourceUrl, {value:p.value, unit:p.unit, fetchedAt:p.fetchedAt});
 }
 const pairs = new Map<string, string[]>();
+for (const m of muralCards.values()) cards[m.sourceUrl]={...cards[m.sourceUrl],name:m.name,image:m.image};
 for (const p of RUG_CARDS) cards[p.sourceUrl]={...cards[p.sourceUrl],name:p.name,image:p.image,ean:p.rug?.ean??cards[p.sourceUrl]?.ean};
 for (const [url, card] of Object.entries(cards)) {
   if (!card.ean || withdrawn.has(url)) continue;

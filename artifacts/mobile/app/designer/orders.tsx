@@ -30,6 +30,7 @@ import {
   pickRooms,
   quantityText,
   shoppingText,
+  pickupNotice,
   type OrderLine,
   type ShopOrder,
 } from '@/features/room-designer/room-orders';
@@ -596,7 +597,7 @@ export default function Orders() {
         />
       </View>
       {prefs.pickup ? (
-        <Txt style={s.small}>{result.unknown ? 'Część ofert może wymagać wysyłki. Sprawdź odbiór i koszt u sprzedawcy.' : 'Bez dojazdu. Dostępność odbioru sprawdź w sklepie.'}</Txt>
+        <Txt testID="order-pickup-notice" style={s.small}>{pickupNotice(result)}</Txt>
       ) : (
         <>
           <View style={s.row}>

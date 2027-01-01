@@ -22,6 +22,7 @@ if (command === 'pack') {
   const { LM_TILES, LM_PARTIAL } = await import('../artifacts/mobile/data/designer-lm-offers.ts');
   const { MK_TILES, MK_PARTIAL } = await import('../artifacts/mobile/data/designer-merkury-tiles.ts');
   const { RETAIL_TILES } = await import('../artifacts/mobile/data/designer-finishes.ts');
+  const { MURALS,PAPER_ROLLS } = await import('../artifacts/mobile/data/designer-murals.ts');
   const { SURFACE_FACTS } = await import('../artifacts/mobile/data/designer-surfaces.ts');
   const { CARTONS } = await import('../artifacts/mobile/data/designer-cartons.ts');
   const { KITCHEN_TAPS } = await import('../artifacts/mobile/data/designer-taps.ts');
@@ -72,6 +73,7 @@ if (command === 'pack') {
     ...MK_PARTIAL,
     ...CAST_TILES,
     ...CAST_PARTIAL,
+    ...MURALS,...PAPER_ROLLS,
     ...SURFACE_FACTS,
     ...BATH_TAPS,
     ...BATH_MANUAL,

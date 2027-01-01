@@ -206,6 +206,20 @@ export interface RoomGood {
   readonly image?: string;
 }
 
+/** One fixed-size picture on the longest continuous part of a wall. Position is
+ * relative to the viewer inside the room looking at this wall. */
+export interface WallMural {
+  readonly good:RoomGood;
+  readonly widthCm:number;
+  readonly heightCm:number;
+  readonly horizontal:'start'|'center'|'end';
+  readonly vertical:'start'|'center'|'end';
+  readonly usePhoto:boolean;
+  readonly subtractPaint:boolean;
+  readonly panels?:number;
+  readonly color:string;
+}
+
 export interface RoomTile {
   readonly soldByPiece?: true;
   /** Older projects store ceramic tiles without this field. */
@@ -269,6 +283,7 @@ export interface RoomDesign {
   readonly wallTileOffset?: TileOffset;
   /** Wall tile height in meters. Missing means up to the ceiling. */
   readonly wallTileHeightM?: number;
+  readonly murals?: Partial<Record<WallId,WallMural>>;
   readonly wallTileZones?: Partial<Record<WallId, WallTileZone>>;
   readonly supplyPlans?: Partial<Record<SupplyFamily, SupplyPlan>>;
   readonly waterproofingScope?: WaterproofingScope;

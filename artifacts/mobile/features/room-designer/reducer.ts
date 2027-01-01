@@ -1,3 +1,5 @@
+import { muralChange } from './mural-layout';
+import type { WallMural } from '@/types/room-designer';
 import { clearanceProposal } from './clearance-proposal';
 import { readTubProfile } from './tub-profile';
 import {fitBathTap} from './bath-tap-fit';
@@ -86,6 +88,7 @@ export type EditorAction =
   | { type: 'setSnap'; enabled: boolean }
   | { type: 'addItem'; kind: FurnitureKind }
   | { type: 'mountItem'; id:string; mount:MountDraft }
+  | { type:'mural'; wall:WallId; from?:WallId; mural?:WallMural; price?:number }
   | { type: 'bindModel'; id: string; rugPosition?: { x:number;y:number;rotationDeg:number;unitPrice?:number }; mount?:MountDraft; draft?:PlacedItem; replaceId?:string; wall?:FurnitureWall; model: NonNullable<PlacedItem['model']>; widthM:number; depthM:number; heightM:number }
   | { type: 'unbindModel'; id: string }
   | { type: 'selectItem'; id: string | null }
@@ -298,6 +301,10 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
         : state;
     }
 
+    case 'mural': {
+      const patch=muralChange(design,action.wall,action.mural,action.price,action.from);
+      return patch?{...commit(state,touch(design,patch)),selectedItemId:null,selectedOpeningId:null}:state;
+    }
     case 'bindModel':
     case 'unbindModel': {
       const draft=action.type==='bindModel'?action.draft:undefined;

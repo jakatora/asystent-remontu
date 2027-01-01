@@ -59,10 +59,10 @@ Zestawienie działów z 2027-01-01, po odjęciu powtórzeń w obrębie sklepu or
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
 | Castorama | 2 224 | 1 820 | 2 024 | 0 |
-| Leroy Merlin | 3 508 | 3 155 | 3 497 | 313 |
+| Leroy Merlin | 3 701 | 3 347 | 3 690 | 313 |
 | Merkury Market | 12 078 | 11 791 | 12 074 | 0 |
 | Bricomarché | 2 993 | 1 339 | 2 807 | 0 |
-| Łącznie | 20 803 | 18 105 | 20 402 | 313 |
+| Łącznie | 20 996 | 18 297 | 20 595 | 313 |
 
 W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 313 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
@@ -222,6 +222,14 @@ W widoku **3D → Wieczór** przełączaj lampy, aby porównać ustawienia. Na t
 
 Dostępnych jest 206 modeli z trzema wymiarami oraz 45 wymagających uzupełnienia. Uproszczone bryły oddają wymiary, a zdjęcie pokazuje wygląd produktu. Strumień świetlny w lumenach, temperaturę barwową i stopień ochrony aplikacja pokazuje tylko dla potwierdzonych danych. Podgląd daje orientacyjny obraz barwy i jasności. Nie wylicza natężenia światła w luksach ani nie potwierdza możliwości montażu w danej strefie łazienki.
 
+## Fototapety na wybranej ścianie
+
+1. Wejdź w **Materiały → Ściany → Fototapety**. Wybierz ścianę i wpisz np. „las”, „marmur” albo 87899680. Wymiary pomieszczenia decydują o tym, które komplety przechodzą filtr **Mieści się na ścianie**. Filtr sprawdza brzegi, okna i drzwi widać po wybraniu wzoru. Sortowanie obejmuje wczytane wyniki i porównuje ceny za komplet bez dostawy.
+2. Stuknij **Przymierz**. Sprawdź położenie motywu względem otworów, wybierz wyrównanie w poziomie i pionie. Na nieregularnej ścianie można zagospodarować najdłuższy ciągły odcinek. Kolor na rzucie wyznacza zasięg wzoru, a widok 3D pokazuje powierzchnię po odjęciu otworów. Własny kolor możesz wybrać po wyłączeniu zdjęcia.
+3. Jeżeli nazwa sugeruje rozmiar, porównaj go z kartą sklepu. W razie potrzeby zamień boki lub popraw wymiary gotowego obrazu w cm. Potwierdź, że jedna sztuka obejmuje cały obraz. Zgoda na docinki dotyczy konkretnego położenia. Sprawdź też wymiar po zmianie okien, drzwi lub kształtu pokoju.
+4. Domyślnie podłoże nadal jest w kosztorysie. Na ścianie malowanej w całości możesz odjąć od farby wyłącznie pokryty fragment. Obmiar fototapety nie obejmuje kleju, zapasu montażowego ani robocizny. W łazience potwierdź odporność na wilgoć.
+5. Użyj **Nałóż na ścianę**. Zakupy obejmują po jednym komplecie na każdą tak wykończoną ścianę. Jeśli produkt już jest na liście ręcznej, aplikacja wykorzysta z niej jedną sztukę. Cena własna dotyczy tego samego produktu w całym pokoju. **Edytuj wzór** pozwala zmienić ustawienia, przenieść wzór na wolną ścianę albo go usunąć. Wydruk pokazuje schemat, zakres docinek i lewy dolny róg po docięciu.
+
 ## Dywany w salonie i sypialni
 
 1. Wybierz **Meble → Dywany**. Wpisz „czarny 230 na 160”. Działa również „160 × 230”. Włącz **Mieści się**, aby ograniczyć wyniki do potwierdzonych wymiarów pasujących do obrysu pokoju. Filtr uwzględnia obrót o 90° i podział pokoju w kształcie litery L. Dla owalu sprawdza prostokąt opisany na dywanie.
@@ -317,7 +325,8 @@ Każdy rekord dotyczy karty jednego sklepu. Różne sklepy mogą oferować ten s
 
 | Zestaw | Pozycje | Z ceną | Z adresem zdjęcia |
 | --- | ---: | ---: | ---: |
-| Wykończenia po połączeniu danych według karty | 4 389 | 4 191 | 4 372 |
+| Wykończenia po połączeniu danych według karty | 4 401 | 4 203 | 4 384 |
+| Fototapety w kompletach | 181 | 180 | 181 |
 | Płytki z częściowymi danymi o jednostce zakupu | 1 055 | 800 | 1 055 |
 | Wyposażenie z trzema wymiarami, 22 typy | 2 449 | 2 307 | 2 417 |
 | Wyposażenie wymagające uzupełnienia wymiarów | 420 | 335 | 409 |
@@ -345,11 +354,19 @@ Pełne wymiary ma 1 976 modeli Merkury Market, 116 Leroy Merlin, 263 Castoramy i
 
 Wśród 199 luster 41 ma trzy wymiary. Dla pozostałych 158 sprawdź brakujące dane przed dodaniem na plan. Osobno dostępne są m.in. 24 szafki lustrzane i 28 modeli WC z trzema wymiarami. W przypadku płaskich luster bez ramy i półki za głębokość przyjmujemy grubość lustra podaną przez sklep. Sama grubość tafli nie opisuje obrysu zabudowy ani uchwytów.
 
-Wśród wykończeń jest 106 farb, 391 produktów podłogowych poza kategorią płytek, 62 tapety i 66 paneli ściennych. Generator przyjął 613 kart spoza ceramiki, w tym 541 z Merkury Market. Część pokrywa się z wcześniejszą bazą. 79 kart pominięto z powodu danych rolki lub wzoru, dwie z powodu wymiarów. Przy rozbieżności ceny za metr z ceną paczki pozostaje bezpośrednia cena opakowania.
+Wśród wykończeń jest 106 farb, 391 produktów podłogowych poza kategorią płytek, 74 tapety w rolkach i 66 paneli ściennych. Pierwszy import dostarczył 613 kart spoza ceramiki, w tym 541 z Merkury Market. Import tapet dodał 12 rolek z Leroy Merlin. Część pokrywa się z wcześniejszą bazą. 79 kart pominięto z powodu danych rolki lub wzoru, dwie z powodu wymiarów. Przy rozbieżności ceny za metr z ceną paczki pozostaje bezpośrednia cena opakowania.
 
 Na karcie [Gres Stoneline Outdoor Light Grey 30/60](https://www.merkurymarket.pl/produkt/gres-stoneline-outdoor-light-grey-3060,219528.html) sklep używał zastępczej grafiki. W aplikacji taki produkt ma podgląd wzoru. Przy imporcie ceny i parametrów bez nowego zdjęcia generatory zachowują poprzedni adres dla tej samej karty.
 
 Wśród wykończeń sprawdzono przeznaczenie, wymiary i pokrycie sztuki lub paczki dla 3 754 kart płytek. Cenę mają 3 582 z nich, a odnośnik do zdjęcia 3 748. Ceny zakupu pochodzą z kart produktów. Przykładowe wyszukiwanie „czarna płytka” dla łazienki zwraca 156 gotowych wykończeń podłogi i 130 ściany. Niektóre pasują do obu powierzchni. Osobne listy obejmują 260 materiałów i 284 narzędzia z bazy aplikacji. Indeks nie stanowi gwarancji kompletności, dostępności ani najniższej ceny. Brak ceny oznacza sumę częściową. Kosztorys pojedynczego wnętrza pomija transport. Wybrane stawki uwzględnia wspólna lista zakupów.
+
+### Karty fototapet i tapet w rolkach
+
+Wśród 308 sprawdzanych stron Leroy Merlin 181 miało zgodny tytuł, numer artykułu, sprzedawcę i wymiar fototapety z tabeli, a 12 zawierało potwierdzony wymiar rolki z pasowaniem 0 cm. Ceny z dnia odczytu 2027-01-01 są dostępne dla 180 fototapet i 12 rolek. Koszyk rozdziela sprzedawców. Dla marketplace wysyłka wymaga potwierdzenia.
+
+Po kontroli wizualnej 179 kart ma automatyczny podgląd wzoru, w tym 39 wykorzystuje inne zdjęcie z galerii produktu. Na pozostałych dwóch kartach widać aranżację, dlatego wizualizacja zaczyna się od koloru. Sprzeczne liczby pasów w opisach i tabelach dotyczą dwóch produktów, w tym [Las zielony 400 × 250 cm](https://www.leroymerlin.pl/produkty/fototapeta-las-zielony-400-x-250-cm-sanders-sanders-87899680.html). Liczba pasów pozostaje nieznana. Ceny dotyczą całego obrazu.
+
+W bazie v10 hasła „fototapeta” i „tapeta” występują na 57 650 kartach po usunięciu powtórzeń. Z 43 133 kart ze słowem „fototapeta” parser potrafi podpowiedzieć wymiary w 42 391 tytułach, w tym 16 263 bez podanej jednostki. Z pozostałych 14 517 tytułów 8 549 zawiera podpowiedź dla rolki. Te liczby opisują tekst w indeksie. Nie potwierdzają ani parametrów, ani dostępności. Podpowiedź rolki pozostawia raport i przesunięcie do sprawdzenia.
 
 ### Karty dywanów
 
@@ -605,6 +622,17 @@ Polecenie `node scripts/designer-merkury.mjs karty-umywalek 109 index.sqlite --v
 
 W 28 kartach Leroy Merlin pola szerokości i głębokości dotyczą misy. Znacznik `basinDimensions` wymusza wprowadzenie wysokości zestawu. W [Venus 50](https://www.bricomarche.pl/szafka-z-umywalka-venus-50-cm) szerokość misy i szafki się różnią. Karta ma zdjęcie i cenę, ale wymaga ręcznego ustalenia wymiarów. Nie wliczono jej do 179 modeli.
 
+### Import fototapet i rolek
+
+Plik wejściowy jest tablicą kart z polami `store`, `sku`, `url`, `image`, `name`, `age` (wiek odczytu strony) i `info` (wiersze oferty i parametrów). Po obejrzeniu zdjęcia wpisz adres wzoru w `patternUrl`. Jeśli wybierasz inne ujęcie, potwierdź je na tej samej stronie i przekaż również listę `gallery`. Przechowuj plik wejściowy poza repozytorium. Użyj daty faktycznego odczytu.
+
+```powershell
+node --experimental-strip-types scripts/designer-murals.mjs mural-reviewed27.json 2027-01-01 artifacts/mobile/data/designer-murals.ts
+node --experimental-strip-types --test scripts/designer-murals.test.mjs
+```
+
+Skrypt wymaga zgodności identyfikatora, nazwy, adresu, sprzedawcy i jednostki sprzedaży. Wartość liczbowa trafia do katalogu tylko przy zgodnej kwocie w nagłówku i przy zamówieniu. Rozbieżne wymiary oraz rolki bez potwierdzonego zerowego pasowania pozostają do sprawdzenia. W aplikacji obrazy są pobierane z serwera sklepu, bez dołączania ich do pakietu.
+
 ### Import dywanów
 
 Użyj pełnej kopii SQLite v10. Pliki pośrednie trzymaj poza repozytorium. Pierwsze polecenie czyta strony publicznej kategorii z przerwami, wznawia zapis z katalogu i zatrzymuje się po odmowie. Do nowego odczytu wybierz nowy katalog.
@@ -685,6 +713,7 @@ Ustawienie `QA_FURNITURE=1` dla testu przeglądarkowego włącza scenariusz kuch
 - W `artifacts/mobile` uruchom `pnpm run typecheck` i `pnpm test`. Osobne testy API i skrypt `designer-verify.mjs` sprawdzają wyszukiwanie, stronicowanie i brak danych.
 - Scenariusz `QA_ONLINE=1` sprawdza typy, stronicowanie, filtrowanie, awarię jednej sieci i ponowienie zapytania, ilość i zapis zakupów. Korzysta z działającego indeksu.
 - Scenariusz `QA_INSTALL=1` sprawdza poprawność własnego zużycia kleju, wybór opakowań w dwóch sklepach, dodawanie i oznaczenie posiadanego narzędzia, zapis, ponowne otwarcie i obliczenia w wydruku.
+- `QA_MURAL=1` sprawdza ofertę, docinki i otwory, podgląd zdjęcia, zmianę ściany, cenę własną, zapis i ponowne otwarcie, przerwę w połączeniu, podpowiedzi i osobnego sprzedawcę.
 - `QA_RUG=1` sprawdza wybór rozmiaru, cenę własną, rzut i 3D, zapis, utratę sieci, ponowienie zapytania i oddzielną grupę ofert bez wskazanego sprzedawcy.
 - `QA_MIXER=1` sprawdza przeniesienie baterii, oś ścienną, własny pomiar i cenę, zbliżenie oraz odczyt po zapisie. `QA_MK_BATH=1` przechodzi od karty do zakupów, sprawdza obrys wanny, brodzik z różnymi danymi, zmianę zestawu, propozycję układu i wydruk.
 - Scenariusz `QA_TRAY=1` sprawdza przeniesienie brodzika z zakupów na plan, ręczne ustalenie strefy walk-in, wysokość nad podłogą, zamianę wanny, kosztorys po odświeżeniu, wydruk i kabinę półokrągłą z brodzikiem w zestawie.

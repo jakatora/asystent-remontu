@@ -1,3 +1,4 @@
+import {muralCards} from './mural-catalog';
 import type { DesignerRoomType, RoomGood } from '@/types/room-designer';
 import { cartonFor, cartonIssue, marketInfo, tileDetails } from './cartons';
 import { lightKeywords } from './search';
@@ -49,7 +50,7 @@ function entries() {
     const opening = openingProduct('store:' + hit.store + ':' + hit.sku);
     const accessory = installationCards.get(url);
     const mixer=bathTap(sinkKey(hit));
-    const [group, section] = bathManual.has(sinkKey(hit)) ? ['bath','Sprawdź wymiary'] as const :
+    const [group, section] = muralCards.has(sinkKey(hit)) ? ['walls','Fototapety'] as const : bathManual.has(sinkKey(hit)) ? ['bath','Sprawdź wymiary'] as const :
       mixer ? ['bath',tapSections[mixer.target]] as const : trayProduct(sinkKey(hit)) ? ['bath','Brodziki'] as const : kitchenTap(sinkKey(hit)) ? ['kitchen','Baterie kuchenne'] as const : cartonFor(sinkKey(hit)) ? ['tiles','Sprawdź parametry'] as const : sinkProduct(sinkKey(hit)) ? ['kitchen','Zlewy'] as const : accessory ? [accessory.group,accessory.section] as const : opening
       ? ['joinery' as const, opening.kind === 'door' ? 'Drzwi' : 'Okna']
       : sectionFor(category, finish, model);
@@ -58,6 +59,7 @@ function entries() {
   }
   // Prefer entries whose verified metadata allows applying them to the plan.
   for (const p of FINISH_CATALOG) add(p.sourceUrl, p);
+  for (const m of muralCards.values()) add(m.sourceUrl);
   for (const m of [...FIXTURES, ...PARTIAL_FIXTURES, ...RUG_CARDS]) add(m.sourceUrl, undefined, m);
   for (const url of Object.keys(linkedCards)) add(url);
   const score = (r: Entry) =>

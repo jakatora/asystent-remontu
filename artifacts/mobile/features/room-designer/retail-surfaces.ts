@@ -1,3 +1,4 @@
+import {PAPER_ROLLS} from '@/data/designer-murals';
 import type { ColorFamily, FinishProduct } from './finish-catalog';
 import { SURFACE_FACTS } from '@/data/designer-surfaces';
 import { parseProductLink } from './product-link';
@@ -151,7 +152,7 @@ function key(url: string) {
   return ref ? ref.store + ':' + ref.sku : url;
 }
 export function retailSurfaces(base: readonly FinishProduct[]): FinishProduct[] {
-  const facts = new Map(SURFACE_FACTS.map((f) => [key(f.sourceUrl), f]));
+  const facts = new Map([...SURFACE_FACTS,...PAPER_ROLLS].map((f) => [key(f.sourceUrl), f]));
   const existing = base.map((row) => {
     const id = key(row.sourceUrl),
       f = facts.get(id);
