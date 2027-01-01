@@ -55,6 +55,18 @@ Etap 2: kadrowanie izometryczne, modele łazienki i kuchni, lampa na przewodzie,
 
 Kuchnia w szablonie `l-kitchen` pokazuje ostrzeżenie „brakuje miejsca z przodu” dla blatów, stołu i krzeseł. `collidingIds` jest puste. To odstępy z pozycji szablonu, nie modele. Szablonu nie zmieniano.
 
+## 2027-01-01 — Grok, etap 3 (grafika 3D)
+
+Gałąź: `grok/wnetrza-grafika-3d`. Scalono `codex/remont-wnetrza-20270101` (`681d7799`). Reducera, schematu i szablonów nie zmieniano.
+
+Dotknięte pliki graficzne: `furniture-models.ts`, `three-builder.ts`, `RoomView3D.web.tsx`, `stage3-graphics.test.ts`.
+
+### Kuchnia — szablon, nie model
+
+W `l-kitchen` stół stoi na `(1.70, 2.10)`, blat prep na `(3.70, 2.00)` z obrotem 270°, a krzesło od strony blatu na `(2.80, 2.10)`. Między wschodnią krawędzią stołu a zachodnią krawędzią blatu zostaje około 1,0 m, a krzesło zajmuje środek tej przerwy. `findClearanceIssues` zgłasza `front` dla obu blatów, stołu i czterech krzeseł. `collidingIds` jest puste. Szablonu nie zmieniano. Jeśli Codex chce luźniejszy układ, to zmiana danych szablonu po jego stronie.
+
+Łazienka w `functional-bath` nadal zostawia około 10 cm między pralką a WC. Lustro jest już w szablonie nad umywalką. Szablonu nie zmieniano.
+
 ## Zasady na kolejne etapy
 
 - Grok scala bazę Codexa przez merge, bez rebase i bez pushowania na gałąź Codexa.

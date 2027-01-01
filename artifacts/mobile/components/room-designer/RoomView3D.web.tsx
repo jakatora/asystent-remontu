@@ -111,18 +111,19 @@ export function RoomView3D({
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, preserveDrawingBuffer: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const compact = Math.min(canvas.clientWidth || window.innerWidth, window.innerWidth) < 720;
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: !compact, alpha: false, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, compact ? 1.25 : 2));
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = compact ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
     renderer.setClearColor('#D6DEE8', 1);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = compact ? 0.92 : 1.05;
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#D6DEE8');
-    applyRoomEnvironment(renderer, scene, false);
+    applyRoomEnvironment(renderer, scene, compact);
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 80);
     let root = buildThreeRoom(designRef.current, presetRef.current);
     scene.add(root);
@@ -223,7 +224,7 @@ export function RoomView3D({
       applyPreviewLift(root, previewLift.current?.id ?? null, previewLift.current?.baseM ?? null);
       const collidingNow = collidingIds(current.items, current.heightM);
       highlightSelectedItem(root, cam.detail ? null : selectedRef.current, collidingNow);
-      scene.environmentIntensity = environmentLevel(false, current.lightingMood === 'evening');
+      scene.environmentIntensity = environmentLevel(compact, current.lightingMood === 'evening');
       const bg = lightingBackground(current.lightingMood);
       renderer.setClearColor(bg, 1);
       scene.background = new THREE.Color(bg);
