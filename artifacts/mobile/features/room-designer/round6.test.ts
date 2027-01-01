@@ -98,7 +98,8 @@ describe('bathroom 3D fixtures', () => {
     const washer = design.items.find((item) => item.kind === 'washer')!;
     expect(washer.y).toBeGreaterThan(1.9);
     expect(washer.rotationDeg).toBe(180);
-    expect(Math.abs(washer.x - 1.48)).toBeLessThan(0.2);
+    const door = design.openings.find((opening) => opening.kind === 'door' && opening.wall === 'south')!;
+    expect(washer.x - washer.widthM / 2).toBeGreaterThan(door.offsetM + door.widthM);
     expect(collidingIds(design.items).size).toBe(0);
     expect(itemOutOfBounds(design, washer)).toBe(false);
     expect(findClearanceIssues(design).filter((issue) => issue.itemId === washer.id)).toEqual([]);

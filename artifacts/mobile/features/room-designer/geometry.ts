@@ -316,6 +316,40 @@ export function clearanceOutOfBounds(design: RoomDesign, item: PlacedItem): bool
   );
 }
 
+// A chair faces the dining table by design. Only let the two share their
+// front clearance if the chair can actually be pulled out into free space.
+function diningPair(
+  design: RoomDesign,
+  a: PlacedItem,
+  b: PlacedItem,
+  obstacles: readonly PlacedItem[] = design.items
+) {
+  const [chair, table] = a.kind === 'chair' ? [a, b] : [b, a];
+  if (chair.kind !== 'chair' || table.kind !== 'dining-table') return false;
+  // Use only axis-aligned pairs. An oblique bounding box can reach a table
+  // even when the chair points past the corner.
+  if (chair.rotationDeg % 90 || table.rotationDeg % 90) return false;
+  const edge = itemAabb(table);
+  const side = chair.rotationDeg % 180 !== 0;
+  const within = side ? chair.y >= edge.minY && chair.y <= edge.maxY : chair.x >= edge.minX && chair.x <= edge.maxX;
+  const distance = getCatalogItem('chair').clearanceFrontM;
+  if (!within || aabbOverlap(itemAabb(chair), edge, 0.01) ||
+      !aabbOverlap(frontClearanceBox(chair, distance), edge, 0.02)) return false;
+  const reverse = { ...chair, rotationDeg: chair.rotationDeg + 180 };
+  if (clearanceOutOfBounds(design, reverse)) return false;
+  const back = frontClearanceBox(reverse, distance);
+  if (design.openings.some(o => o.kind === 'door' && aabbOverlap(back, openingClearance(design, o), 1e-5))) return false;
+  return !obstacles.some(o => o.id !== chair.id && sameHeight(chair, o, design.heightM) &&
+    aabbOverlap(back, itemAabb(o), 0.01));
+}
+
+export function furnitureClearanceBox(design: RoomDesign, item: PlacedItem) {
+  const distance = getCatalogItem(item.kind).clearanceFrontM;
+  if (!distance) return null;
+  const seated = item.kind === 'chair' && design.items.some(other => diningPair(design, item, other));
+  return frontClearanceBox(seated ? { ...item, rotationDeg: item.rotationDeg + 180 } : item, distance);
+}
+
 export function findClearanceIssues(design: RoomDesign): ClearanceIssue[] {
   const issues: ClearanceIssue[] = [];
   const collisions = collidingIds(design.items,design.heightM);
@@ -336,7 +370,7 @@ export function findClearanceIssues(design: RoomDesign): ClearanceIssue[] {
     const blockedByWall = clearanceOutOfBounds(design, item);
     const blockedByItem = design.items.some((other) => {
       if (other.id === item.id || collisionLayer(other.kind) !== collisionLayer(item.kind)) return false;
-      return aabbOverlap(front, itemAabb(other), 0.02);
+      return aabbOverlap(front, itemAabb(other), 0.02) && !diningPair(design, item, other);
     });
     if (blockedByWall || blockedByItem) {
       issues.push({ itemId: item.id, reason: 'front' });
@@ -403,8 +437,8 @@ function fitItems(design: RoomDesign, checkFront: boolean, newItem?: PlacedItem)
     result.set(item.id, item);
     const layer = collisionLayer(item.kind);
     if (layer === 'none') return;
-    const clearance = getCatalogItem(item.kind).clearanceFrontM;
-    occupied.push({ item, layer, box: itemAabb(item), front: clearance ? frontClearanceBox(item, clearance) : undefined });
+    const front = furnitureClearanceBox(design, item) ?? undefined;
+    occupied.push({ item, layer, box: itemAabb(item), front });
   };
   const ordered = [...design.items].sort((a, b) => b.widthM * b.depthM - a.widthM * a.depthM);
   const displaced: PlacedItem[] = [];
@@ -431,6 +465,8 @@ function fitItems(design: RoomDesign, checkFront: boolean, newItem?: PlacedItem)
     const clearance = getCatalogItem(item.kind).clearanceFrontM;
     const { width, depth } = itemFootprint(item);
     const others = occupied.filter(o => sameHeight(o.item,item,design.heightM));
+    const dining = item.kind === 'chair' || item.kind === 'dining-table';
+    const reserved = dining ? occupied.map(o => o.item) : [];
     const attached = attachesToWall(item);
     let best: PlacedItem | undefined;
     let score = Infinity;
@@ -457,10 +493,12 @@ function fitItems(design: RoomDesign, checkFront: boolean, newItem?: PlacedItem)
         const toWall = Math.min(box.minX - bounds.minX, bounds.maxX - box.maxX, box.minY - bounds.minY, bounds.maxY - box.maxY);
         if (toWall > 0.05) cost += 1.5;
       }
-      if (others.some(o => o.front && aabbOverlap(o.front, box, 0.02))) cost += 3;
+      const paired = (other: PlacedItem) => dining && diningPair(design, candidate, other, reserved);
+      if (others.some(o => o.front && aabbOverlap(o.front, box, 0.02) && !paired(o.item))) cost += 3;
       if (clearance) {
         const front = frontClearanceBox(candidate, clearance);
-        if (clearanceOutOfBounds(design, candidate) || others.some(o => aabbOverlap(front, o.box, 0.02))) cost += 3;
+        if (clearanceOutOfBounds(design, candidate) ||
+            others.some(o => aabbOverlap(front, o.box, 0.02) && !paired(o.item))) cost += 3;
       }
       if (cost < score) {
         best = candidate;

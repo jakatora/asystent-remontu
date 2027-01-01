@@ -155,13 +155,13 @@ export function createArrangement(id: ArrangementId): RoomDesign {
     items = [
       place(design, 'bathtub', 0.95, 0.46),
       place(design, 'shower', 2.22, 0.52),
-      place(design, 'toilet', 2.15, 2.05, 180),
+      place(design, 'toilet', 2.4, 2.05, 180),
       place(design, 'washbasin', 0.32, 2.02, 90),
-      place(design, 'washer', 1.48, 2.08, 180),
+      place(design, 'washer', 1.8, 2.08, 180),
       place(design, 'mirror', 0.08, 2.02),
       place(design, 'towel-radiator', 2.72, 1.42),
       place(design, 'outlet', 0.08, 1.35),
-      place(design, 'light-switch', 1.45, 2.32),
+      place(design, 'light-switch', 1.6, 2.32),
       place(design, 'ceiling-light-point', 1.4, 1.2),
     ];
   } else if (id === 'l-kitchen') {
@@ -169,17 +169,17 @@ export function createArrangement(id: ArrangementId): RoomDesign {
       place(design, 'fridge', 0.38, 0.4),
       place(design, 'kitchen-counter', 2.15, 0.36, 0, 'cook'),
       place(design, 'kitchen-counter', 3.64, 1.85, 270, 'prep'),
-      place(design, 'dining-table', 1.7, 2.15),
-      place(design, 'chair', 1.7, 1.32),
-      place(design, 'chair', 1.7, 2.92, 180),
-      place(design, 'chair', 0.62, 2.15, 90),
-      place(design, 'chair', 2.78, 2.15, 270),
+      place(design, 'dining-table', 1.5, 2.2, 90),
+      place(design, 'chair', 0.8, 1.8, 90),
+      place(design, 'chair', 0.8, 2.4, 90),
+      place(design, 'chair', 2.2, 1.8, 270),
+      place(design, 'chair', 2.2, 2.4, 270),
       place(design, 'range-hood', 2.15, 0.12),
       place(design, 'wall-cabinet', 1.2, 0.12),
       place(design, 'outlet', 2.7, 0.08),
       place(design, 'outlet', 3.92, 2.55),
-      place(design, 'light-switch', 0.28, 3.12),
-      place(design, 'ceiling-light-point', 1.9, 1.7),
+      place(design, 'light-switch', 2.3, 3.12),
+      place(design, 'ceiling-light-point', 1.5, 1.8),
     ];
   } else {
     items = [
@@ -213,13 +213,13 @@ function openingsFor(
   }
   if (id === 'functional-bath') {
     return [
-      clampOpening(base, createOpening('door', 'south', 1.7)),
+      clampOpening(base, createOpening('door', 'south', 0.55)),
       clampOpening(base, { ...createOpening('window', 'east', 0.18), widthM: 0.9, heightM: 1.1 }),
     ];
   }
   if (id === 'l-kitchen') {
     return [
-      clampOpening(base, createOpening('door', 'south', 0.28)),
+      clampOpening(base, createOpening('door', 'south', 2.48)),
       clampOpening(base, createOpening('window', 'west', 1.7)),
     ];
   }
