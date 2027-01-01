@@ -39,6 +39,7 @@ import {canAdjustMount} from '@/features/room-designer/placement';
 import {mountLayout,type MountDraft} from '@/features/room-designer/wall-mount';
 import { checkFit, dimensionFields } from '@/features/room-designer/model-fit';
 
+import { bathInfo, cabinHeight } from '@/features/room-designer/shower-trays';
 interface Props {
   item: PlacedItem;
   draft?: Candidate;
@@ -206,7 +207,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
     const partial = matchingCard(model.url);
     const saved = item.model?.url === model.url;
     const source = saved ? item.model! : found ? modelFor(found)
-      : partial?.kind === item.kind && partial.vanity ? modelFor(partial) : model;
+      : partial?.kind === item.kind && (partial.vanity || partial.bath) ? modelFor(partial) : model;
     const list = alreadyOnList(design, source.url);
     const price = saved
       ? (design.priceOverrides?.[item.id] ?? source.price)
@@ -216,9 +217,11 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
     const dims =
       !saved && found
         ? [found.widthCm, found.depthCm, found.heightCm]
-        : !saved&&partial?.basinDimensions&&item.kind==='washbasin'
-          ? [partial.widthCm,partial.depthCm,null]
-          : [item.widthM * 100, item.depthM * 100, item.heightM * 100];
+        : !saved && partial?.kind === item.kind && partial.bath
+          ? [partial.widthCm, partial.depthCm, partial.heightCm]
+          : !saved && partial?.basinDimensions && item.kind === 'washbasin'
+            ? [partial.widthCm, partial.depthCm, null]
+            : [item.widthM * 100, item.depthM * 100, cabinHeight(item) * 100];
     setFields([...dims.map(n=>n==null?'':pl(n)), price == null ? '' : pl(price)]);
     setChecked(facts);
     setApplied(undefined);
@@ -284,7 +287,8 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
       return setError('Wymiary muszą mieć od 5 do 2000 cm.');
     }
     if (manualBasin && !selection.basinType) return setError('Wybierz rodzaj umywalki, aby ustawić ją na planie.');
-    if (height > design.heightM * 100 + 1e-6) return setError('Model jest wyższy od pomieszczenia.');
+    if (fit.state === 'tall') return setError(item.showerBase && item.model?.url===selection.url
+      ? 'Kabina z brodzikiem przekracza wysokość pokoju.' : 'Model jest wyższy od pomieszczenia.');
     if (fields[3].trim() && (price == null || !/^\d+(?:[,.]\d{1,2})?$/.test(fields[3].trim())))
       return setError('Sprawdź cenę za sztukę.');
     if(mount&&mountedItem&&fit.state!=='placed')
@@ -359,10 +363,17 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                     </Txt>
                   </View>
                 </View>
+                {cardInfo?.bath?.walkIn && <Txt style={small}>To sama ścianka. W polu głębokości wpisz planowaną głębokość strefy natrysku. Sprawdź sposób montażu i odpływ.</Txt>}
+                {!!bathInfo(cardInfo?.bath) && <Txt style={small}>{bathInfo(cardInfo?.bath)}</Txt>}
+                {item.showerBase && <Txt style={small}>
+                  {item.model?.url!==selection.url || (mw && mw/100!==item.widthM) || (md && md/100!==item.depthM)
+                    ? 'Zmiana modelu lub podstawy kabiny usunie przypisanie brodzika.'
+                    : 'Wpisz wysokość samej kabiny. Do zestawu doliczamy ' + pl(item.showerBase.liftCm) + ' cm brodzika nad podłogą.'}
+                </Txt>}
                 {(!cardInfo?.basinDimensions || !!notice) && <Txt style={small}>
                   {notice ||
                     (fit.state === 'input'
-                      ? 'Sprawdź kartę produktu i uzupełnij trzy wymiary w centymetrach.'
+                      ? cardInfo?.bath?.walkIn ? 'Uzupełnij brakujące wymiary w centymetrach.' : 'Sprawdź kartę produktu i uzupełnij trzy wymiary w centymetrach.'
                       : fromStore
                         ? 'Wymiary z karty sklepu. Na planie zobaczysz uproszczony model.'
                         : draft
@@ -547,7 +558,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                       ))}
                     </View>
                   )}
-                  {['Szer. (cm)', 'Gł. (cm)', item.kind === 'rug' ? 'Grub. (cm)' : 'Wys. (cm)', vanity?'Cena zestawu (zł)':'Cena za sztukę (zł)'].map((label, i) => (
+                  {['Szer. (cm)', cardInfo?.bath?.walkIn?'Strefa (cm)':'Gł. (cm)', item.kind === 'rug' ? 'Grub. (cm)' : 'Wys. (cm)', vanity?'Cena zestawu (zł)':'Cena za sztukę (zł)'].map((label, i) => (
                     <View key={label} style={{ flexGrow: 1, flexBasis: i === 3 ? '100%' : 74, gap: 4 }}>
                       <Txt style={small}>{label}</Txt>
                       <TextInput

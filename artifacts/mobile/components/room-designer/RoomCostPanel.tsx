@@ -138,6 +138,7 @@ export function RoomCostBreakdown({
                   <View key={line.id} style={{ paddingTop: 6, gap: 4 }}>
                     <TouchableOpacity
                       accessibilityRole="button"
+                      testID={'cost-line-'+line.id}
                       accessibilityState={{ expanded }}
                       style={{ flexDirection: 'row', gap: 10, alignItems: 'center', minHeight: 44 }}
                       onPress={() => setOpenLine(expanded ? null : line.id)}

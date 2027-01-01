@@ -8,6 +8,7 @@ import {
   type CostLine,
 } from './room-cost';
 import { openingProduct, openingFit, sizeLabel, sizeCm, swingConflicts, passageConflicts } from './opening-products';
+import { showerNotes } from './shower-trays';
 import { sinkNotes } from './sink-layout';
 import { basinDetails } from './basin';
 
@@ -154,6 +155,7 @@ export function buildRoomCostSummary(design: RoomDesign): string {
       ...zones.flatMap((zone) => [zone.drawing.caption, ...zone.lines, ''])
     );
   for (const row of kitchenNotes(design)) lines.push(row.title,row.hint,...row.lines,'');
+  if (showerNotes(design).length) lines.push('Kabiny prysznicowe', ...showerNotes(design), '');
   if (sinkNotes(design).length) lines.push('Zlewozmywaki', ...sinkNotes(design), '');
   const basins=basinNotes(design);
   if (basins.length) lines.push('Umywalki i szafki', ...basins, '');
@@ -250,6 +252,7 @@ export function buildRoomCostHtml(design: RoomDesign, imageUri?: string | null):
     <p class="total">${cost.missingCount ? 'Suma częściowa (bez ceny ' + cost.missingCount + ')' : 'Razem'}: ${formatPln(cost.totalPLN)}</p>
     <p>Ceny orientacyjne. Sprawdź aktualną cenę w sklepie przed zakupem.</p>
     ${packNotes(cost.lines).map(([label,note])=>'<p class="usage"><strong>'+escapeHtml(label)+'</strong><br>'+escapeHtml(note)+'</p>').join('')}
+    ${showerNotes(design).map(l=>'<h2>Kabina prysznicowa</h2><p class="usage">'+escapeHtml(l)+'</p>').join('')}
     ${sinkNotes(design).map(l=>'<h2>Zlewozmywak w zabudowie</h2><p class="usage">'+escapeHtml(l)+'</p>').join('')}
     ${basinNotes(design).map(l=>'<h2>Umywalka w łazience</h2><p class="usage">'+escapeHtml(l)+'</p>').join('')}
     ${kitchenNotes(design).map(row=>'<h2>Zabudowa kuchenna · '+escapeHtml(row.title)+'</h2><p class="usage">'+escapeHtml(row.hint)+'</p>'+row.lines.map(l=>'<p class="usage">'+escapeHtml(l)+'</p>').join('')).join('')}

@@ -138,7 +138,7 @@ async function scenario(page, shot, destination) {
   await page.getByTestId('catalog-shower').click();
   await shot('shower');
   await tap('Wybierz model');
-  await page.getByTestId('model-3663602317128').waitFor({ timeout: 5000 });
+  await page.getByTestId('find-model').waitFor({ timeout: 5000 });
   await shot('models');
   await page.getByTestId('find-model').fill('Madera');
   await page
@@ -155,7 +155,7 @@ async function scenario(page, shot, destination) {
   assert.equal(await page.getByTestId('model-field-3').inputValue(), '1899');
   await shot('ferra');
   await tap('Wróć do modeli');
-  await page.getByTestId('find-model').fill('Beloya');
+  await page.getByTestId('find-model').fill('Beloya 80');
   await page.getByTestId('model-3663602317128').click();
   await shot('selection');
   for (const [i, v] of ['80', '80', '195', '798'].entries()) {
@@ -274,7 +274,8 @@ async function scenario(page, shot, destination) {
     };
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 100000 });
     await page.getByText('Dalej', { exact: true }).first().waitFor({ timeout: 80000 });
-    if (process.env.QA_TILE_SAVINGS === '1') await require('./designer-savings-smoke.cjs')(page, shot);
+    if (process.env.QA_TRAY === '1') await require('./designer-tray-smoke.cjs')(page, shot);
+    else if (process.env.QA_TILE_SAVINGS === '1') await require('./designer-savings-smoke.cjs')(page, shot);
     else if (process.env.QA_MK_TILES === '1') await require('./designer-merkury-tiles-smoke.cjs')(page, shot);
     else if (process.env.QA_MOSAIC === '1') await require('./designer-mosaic-smoke.cjs')(page, shot);
     else if (process.env.QA_TILE_SIZE === '1') await require('./designer-tile-size-smoke.cjs')(page, shot);

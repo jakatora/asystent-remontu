@@ -11,6 +11,7 @@ export type FixtureCard = {
   name: string;
   kind: FurnitureKind;
   colour?: string;
+  bath?: import('./shower-trays').BathSpec;
   vanity?: 'standing' | 'hanging';
   basinDimensions?: true;
   front?: string;

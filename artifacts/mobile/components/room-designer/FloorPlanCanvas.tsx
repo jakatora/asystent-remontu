@@ -1,3 +1,4 @@
+import { bathFor, showerOutline } from '@/features/room-designer/shower-trays';
 import { SinkSymbol } from './SinkSymbol';
 import { installedSink, sinkLocal, sinkWorktops } from '@/features/room-designer/sink-layout';
 import {wallItemsBlockingOpenings} from '@/features/room-designer/openings-audit';
@@ -298,6 +299,16 @@ export function FloorPlanCanvas({
                   stroke={selected ? Colors.primary : '#B45309'}
                   strokeWidth={selected ? 2.5 : 1.4}
                 />
+              ) : item.kind==='shower' ? (
+                <G transform={'translate('+cx+' '+cy+') rotate('+(-item.rotationDeg)+')'}>
+                  <Path d={'M '+showerOutline(item).map(([x,z])=>(x*scale)+' '+(z*scale)).join(' L ')+' Z'}
+                    fill={item.color} fillOpacity={.88} stroke={bad?'#EF4444':selected?Colors.primary:'#185D7A'}
+                    strokeWidth={selected||bad?2.5:1.2} strokeDasharray={bathFor(item)?.walkIn?'4 3':undefined} />
+                  {bathFor(item)?.walkIn&&<Line x1={-item.widthM*scale/2} x2={item.widthM*scale/2}
+                    y1={item.depthM*scale/2} y2={item.depthM*scale/2} stroke="#0E7490" strokeWidth={3}/>}
+                  {!!item.showerBase && <Circle cx={-item.widthM*scale*.22} cy={-item.depthM*scale*.22}
+                    r={Math.max(1.7,Math.min(4,scale*.048))} fill="#F8FAFC" stroke="#334155" strokeWidth={1.2}/>}
+                </G>
               ) : install ? (
                 <>
                   <Circle

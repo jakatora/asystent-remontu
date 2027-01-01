@@ -66,6 +66,8 @@ import { fixtureMissing } from '@/features/room-designer/fixture-products';
 import { WallZonePanel } from '@/components/room-designer/WallZonePanel';
 import { TileCutPlanner } from '@/components/room-designer/TileCutPlanner';
 import { FinishCatalogPanel } from '@/components/room-designer/FinishCatalogPanel';
+import { TrayPicker, type TrayRequest } from '@/components/room-designer/TrayPicker';
+import { trayProduct, bathFor } from '@/features/room-designer/shower-trays';
 import { SinkPlanner, type SinkRequest } from '@/components/room-designer/SinkPlanner';
 import { isSinkBase } from '@/features/room-designer/sink-products';
 import { KitchenPlanner } from '@/components/room-designer/KitchenPlanner';
@@ -97,6 +99,7 @@ export default function DesignerEditorScreen() {
   const [openingDraft,editOpening]=useState<OpeningDraft>();
   const [pendingModel,setPendingModel]=useState<Candidate>();
   const [measureRequest,setMeasureRequest]=useState<MeasureRequest>();
+  const [trayRequest, setTrayRequest] = useState<TrayRequest>();
   const [sinkRequest, setSinkRequest] = useState<SinkRequest>();
   const [electric,setElectric]=useState<ElectricRequest>();
   const [mounting,setMounting]=useState(false);
@@ -152,7 +155,7 @@ export default function DesignerEditorScreen() {
   );
 
   useEffect(() => {
-    if (Platform.OS !== 'web' || !editor || electric || measureRequest || sinkRequest || mounting || pickingModel || pendingModel) return;
+    if (Platform.OS !== 'web' || !editor || electric || measureRequest || trayRequest || sinkRequest || mounting || pickingModel || pendingModel) return;
     const onKey = (event: KeyboardEvent) => {
       if (isTypingTarget(event.target)) return;
       const shortcut = shortcutFromKeyboardEvent(event);
@@ -176,7 +179,7 @@ export default function DesignerEditorScreen() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [dispatch, editor, pickingModel, pendingModel,mounting,sinkRequest,measureRequest,electric]);
+  }, [dispatch, editor, pickingModel, pendingModel,mounting,trayRequest,sinkRequest,measureRequest,electric]);
 
   const persist = useCallback(async () => {
     if (!design) return;
@@ -386,6 +389,8 @@ export default function DesignerEditorScreen() {
             requestAnimationFrame(()=>finishScroll.current?.scrollTo({y:0,animated:false}));
           }}/>
       )}
+      {trayRequest && <TrayPicker design={design} request={trayRequest} close={()=>setTrayRequest(undefined)}
+        save={action=>{dispatch(action);setTrayRequest(undefined);setPanel('none');}} />}
       {sinkRequest && (
         <SinkPlanner design={design} request={sinkRequest} close={()=>setSinkRequest(undefined)}
           save={action=>{dispatch(action);setSinkRequest(undefined);setPanel('none');}} />
@@ -587,6 +592,9 @@ export default function DesignerEditorScreen() {
               contentContainerStyle={{ paddingHorizontal: 12, gap: 8, paddingBottom: 8, alignItems: 'center' }}
             >
               <Tool label="Gotowe" onPress={() => dispatch({ type: 'selectItem', id: null })} />
+              {selected.kind==='shower' && !bathFor(selected)?.walkIn && (
+                <Tool label={selected.showerBase?'Edytuj brodzik':bathFor(selected)?.trayIncluded?'Brodzik w zestawie':'Dobierz brodzik'} onPress={()=>setTrayRequest({id:selected.id})}/>
+              )}
               {isSinkBase(selected) && <Tool label={selected.fittedSink?'Edytuj zlew':'Dobierz zlew'} onPress={()=>setSinkRequest({id:selected.id})} />}
               {isDevice(selected.kind)&&stacked.map(other=><Tool key={other.id} label={'Wybierz · '+other.name+' · '+initialMount(design,other).bottom+' cm'} onPress={()=>dispatch({type:'selectItem',id:other.id})}/>)}
               {isDevice(selected.kind)&&<Tool label={selected.model?'Zmień osprzęt':'Dobierz osprzęt'} onPress={()=>setElectric({point:selected})} />}
@@ -1161,6 +1169,7 @@ export default function DesignerEditorScreen() {
                   onOpening={key=>editOpening(pickOpening(design,key))}
                   onMeasureSaved={setMeasureRequest}
                   onDevice={good=>setElectric({good})}
+                  onTray={key=>setTrayRequest({key})}
                   onSink={shopKey=>setSinkRequest(kitchenTap(shopKey)?{tapKey:shopKey}:{shopKey})}
                   toTop={(y=0)=>finishScroll.current?.scrollTo({y,animated:false})}
                   onPick={(product, surface, checked) => {
@@ -1414,6 +1423,7 @@ export default function DesignerEditorScreen() {
                       const request={id,facts};
                       if(purchaseSurface(design,request))
                         return <ShopAction id={'measure-saved-'+id} label="Oblicz ilość" press={()=>setMeasureRequest(request)} />;
+                      if(trayProduct(id))return <ShopAction id={'fit-saved-'+id} label="Dobierz do kabiny" press={()=>setTrayRequest({key:id})}/>;
                       if(kitchenTap(id))return <ShopAction id={'fit-saved-'+id} label="Dobierz do zlewu" press={()=>setSinkRequest({tapKey:id})}/>;
                       if(sinkProduct(id))
                         return <ShopAction id={'fit-saved-'+id} label="Dobierz do szafki" press={()=>setSinkRequest({shopKey:id})}/>;

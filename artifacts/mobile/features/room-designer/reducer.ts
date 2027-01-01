@@ -1,3 +1,4 @@
+import { cabinHeight, fitTray, sizeWithBase } from './shower-trays';
 import { fitSink, type FittedSink } from './sink-layout';
 import { installRow } from './kitchen-rows';
 import type { KitchenDraft } from './kitchen-modules';
@@ -69,6 +70,7 @@ export interface EditorState {
 }
 
 export type EditorAction =
+  | { type: 'fitTray'; id: string; choice?: PlacedItem['showerBase'] }
   | { type: 'fitSink'; id: string; spec?: FittedSink; create?: KitchenDraft }
   | { type: 'installRow'; draft: KitchenDraft }
   | { type: 'load'; design: RoomDesign }
@@ -244,6 +246,10 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       if(!layout||layout.error)return state;
       return commit(state,touch(design,{items:design.items.map(i=>i===current?layout.placed:i)}));
     }
+    case 'fitTray': {
+      const patch = fitTray(design, action.id, action.choice);
+      return patch ? commit(state, touch(design,patch)) : state;
+    }
     case 'fitSink': {
       let room = design;
       let id = action.id;
@@ -281,7 +287,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       const priceOverrides = { ...design.priceOverrides };
       delete priceOverrides[current.id];
       let goods = design.goods;
-      let next: PlacedItem = { ...current, model: undefined, fittedSink: undefined, kitchenRow: undefined };
+      let next: PlacedItem = { ...current, model: undefined, fittedSink: undefined, kitchenRow: undefined, showerBase: undefined, heightM:current.showerBase?cabinHeight(current):current.heightM };
       if (action.type === 'bindModel') {
         const { widthM, depthM, heightM } = action;
         if (![widthM, depthM, heightM].every((n,i) => Number.isFinite(n) && n >= minAxisCm(current.kind,i)/100 && n <= 20) || heightM > design.heightM) return state;
@@ -300,9 +306,11 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
         const colour=changeModel&&isDevice(current.kind) ? swatch(model.name) ?? getCatalogItem(current.kind).color : changeModel&&card?.kind===current.kind?swatch(card.colour):undefined;
         const accent=changeModel&&card?.kind===current.kind?swatch(card.caseColour):undefined;
         const named=card?.kind===current.kind?fixtureLabel(card):getCatalogItem(current.kind).namePl;
-        const base={...current, fittedSink:changeModel?undefined:current.fittedSink, kitchenRow:changeModel?undefined:current.kitchenRow,
+        const size = sizeWithBase(current, model.url, widthM, depthM, heightM);
+        if (size.heightM > design.heightM) return state;
+        const base={...current, ...size, fittedSink:changeModel?undefined:current.fittedSink, kitchenRow:changeModel?undefined:current.kitchenRow,
           mountM: current.kind==='washbasin'&&(changeModel || model.basinType!==current.model?.basinType)?undefined:current.mountM,
-          widthM,depthM,heightM,model,name:named,color:colour??current.color,
+          model,name:named,color:colour??current.color,
           materials:changeModel&&(card?.cabinet||card?.vanity)?{body:colour,accent}:current.materials};
         const placed=placePurchasedModel(design,base,action.wall,replaceId,action.mount);
         if(!placed)return state;
@@ -337,7 +345,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
     case 'resizeItem': {
       const item = design.items.find((entry) => entry.id === action.id);
       if (!item) return state;
-      if(isDevice(item.kind))return state;
+      if(isDevice(item.kind)||item.showerBase)return state;
       const widthM = Math.max(0.2, Math.min(action.widthM, design.lengthM));
       const depthM = Math.max(0.2, Math.min(action.depthM, design.widthM));
       const resized: PlacedItem = { ...item, widthM, depthM };

@@ -1,3 +1,4 @@
+import { bathSearch } from './shower-trays';
 import { FIXTURES } from '@/data/designer-models';
 import { basinTerms } from './basin';
 import { PARTIAL_FIXTURES } from '@/data/designer-partial-models';
@@ -18,6 +19,7 @@ export type Candidate = {
   facts?: ProductFacts;
 };
 export function fixtureLabel(card: PartialFixtureCard) {
+  if(card.bath?.walkIn)return 'Prysznic walk-in';
   if(card.vanity)return card.vanity==='standing'?'Zestaw stojący':'Zestaw wiszący';
   if(card.light?.form==='flush')return 'Plafon';
   if(card.light?.form==='pendant')return 'Lampa wisząca';
@@ -60,7 +62,7 @@ const index = cards.map((card) => {
         : '';
   return {
     card,
-    tokens: productTerms([card.name, label, variants, basinTerms(card), card.colour, card.series, card.sku,lightKeywords(card.light)].join(' ')),
+    tokens: productTerms([card.name, label, variants, bathSearch(card), basinTerms(card), card.colour, card.series, card.sku,lightKeywords(card.light)].join(' ')),
   };
 });
 export function sizeLimits(fields: readonly string[]) {

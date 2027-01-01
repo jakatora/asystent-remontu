@@ -58,11 +58,11 @@ Zestawienie działów z 2027-01-01, po odjęciu powtórzeń w obrębie sklepu or
 
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
-| Castorama | 1 275 | 1 247 | 1 270 | 0 |
+| Castorama | 1 636 | 1 455 | 1 558 | 0 |
 | Leroy Merlin | 3 384 | 3 103 | 3 373 | 313 |
 | Merkury Market | 3 339 | 3 328 | 3 338 | 0 |
-| Bricomarché | 2 993 | 1 338 | 2 802 | 0 |
-| Łącznie | 10 991 | 9 016 | 10 783 | 313 |
+| Bricomarché | 2 993 | 1 339 | 2 807 | 0 |
+| Łącznie | 11 352 | 9 225 | 11 076 | 313 |
 
 W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 313 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
@@ -162,6 +162,17 @@ Blat na rysunku jest poglądowy. Koszt blatu, jego wycięcia, montażu i dostawy
 4. Jeżeli bateria jest w zestawie, wybierz **Zostaw tylko zestaw**. Możesz też zacząć od **Dobierz do zlewu** w produktach lub zakupach. Zapis przenosi jedną sztukę z listy na plan i zachowuje własną cenę. Zmiana szafki w edytorze pozostawia zamontowany zestaw w poprzedniej szafce.
 
 Przykład z 2027-01-01. Do powyższego zestawu za 1 466,99 zł dodano [baterię GoodHome Gevuina](https://www.castorama.pl/bateria-zlewozmywakowa-goodhome-gevuina-ruchoma-wylewka-czarna/3663602482017_CAPL.prd) za 308 zł. Razem to 1 774,99 zł przed doliczeniem blatu, usług i dostawy. Po ponownym otwarciu edytora zobaczysz wartość zlewu i baterii 1 007,99 zł. Szafki są już na planie i pozostają w kosztorysie pokoju.
+
+## Dobór brodzika i planowanie strefy prysznica
+
+1. W łazience otwórz **Meble → Modele ze sklepów**. Wpisz „Beloya 90” albo numer produktu. Wybierz **Ustaw w pokoju**. W małej łazience możesz zastąpić istniejącą wannę. Ścianka walk-in wymaga wpisania głębokości strefy natrysku. Jej wysokość nie określa tej głębokości.
+2. Zaznacz kabinę i stuknij **Dobierz brodzik**. Lista pokazuje produkty o takich samych wymiarach podstawy i kształcie. Wyszukaj nazwę, kolor lub numer. Przy modelu sprzedawanym z brodzikiem możesz sprawdzić zawartość zestawu. Drugiego brodzika aplikacja nie doliczy.
+3. Wybierz **Sprawdź zestaw**. Domyślna wysokość nad podłogą jest równa wysokości całego brodzika. Przy montażu wpuszczanym wprowadź wysokość z rysunku montażowego. Po zatwierdzeniu zobaczysz zestaw w 2D i 3D. Aby zmienić lub usunąć brodzik, zaznacz prysznic i użyj **Edytuj brodzik**.
+4. **Zakupy → Wyposażenie** zawiera kabinę i oddzielnie kupowany brodzik. Jeśli brodzik był już na ręcznej liście, jedna sztuka przechodzi na plan. Wydruk podaje wysokość zestawu i informacje o odpływie, o ile są znane.
+
+**Przykład z 2027-01-01.** [GoodHome Beloya 90 cm](https://www.castorama.pl/kabina-prysznicowa-kwadratowa-goodhome-beloya-90-x-90-x-195-cm-chrom-szklo-lustrzane/3663602317166_CAPL.prd) za 798 zł i [Dommel 90 × 90 cm](https://www.castorama.pl/brodzik-akrylowy-dommel-kwadratowy-90-x-90-x-15-cm/5063022090607_CAPL.prd) za 358 zł kosztowały łącznie 1 156 zł bez transportu, syfonu i montażu. Zestaw ma 210 cm, jeśli cały brodzik wystaje nad posadzkę. Do sufitu na wysokości 260 cm zostaje 50 cm.
+
+Kontur łuku jest poglądowy. Do kolizji liczymy pełny prostokąt. Zgodność podstawy nie gwarantuje prawidłowego montażu. Przed zakupem sprawdź promień łuku, tolerancję profili, szerokość rantu, otwieranie drzwi i miejsce na odpływ. W zestawach oznaczonych jako komplet wysokość kabiny odczytujemy z karty bez doliczania kolejnego podwyższenia.
 
 ## Umywalki i szafki
 
@@ -284,8 +295,9 @@ Każdy rekord dotyczy karty jednego sklepu. Różne sklepy mogą oferować ten s
 | --- | ---: | ---: | ---: |
 | Wykończenia po połączeniu danych według karty | 4 389 | 4 191 | 4 372 |
 | Płytki z częściowymi danymi o jednostce zakupu | 1 055 | 800 | 1 055 |
-| Wyposażenie z trzema wymiarami, 22 typy | 1 517 | 1 481 | 1 517 |
-| Wyposażenie wymagające uzupełnienia wymiarów | 313 | 286 | 313 |
+| Wyposażenie z trzema wymiarami, 22 typy | 1 715 | 1 593 | 1 683 |
+| Wyposażenie wymagające uzupełnienia wymiarów | 400 | 317 | 389 |
+| Osobne brodziki z wymiarami | 137 | 79 | 107 |
 | W tym szafki z umywalką z obu grup wyposażenia | 179 | 173 | 179 |
 | Zlewozmywaki | 264 | 254 | 264 |
 | Baterie kuchenne | 198 | 70 | 198 |
@@ -302,7 +314,7 @@ Dla 121 produktów z kodem EAN w obu sklepach aplikacja ma szczegółowe karty z
 
 Import lokalnych kart Brico uruchom poleceniem `node scripts/designer-brico-cards.mjs obserwacje.json zdjecia.json`. Pierwszy plik zawiera tablicę obserwacji z polami `name`, `sourceUrl`, `category`, opcjonalnie `image`, `ean` oraz `value`, `unit` i `fetchedAt` dla cen w PLN. Drugi plik przypisuje adresy produktów do sprawdzonych adresów obrazów. Import zachowuje wcześniejsze karty i odrzuca sprzeczne ceny z tego samego dnia. Odrębny plik `data/designer-compared.ts` zawiera karty z drugiej sieci oraz wyłączenia. Testy kontrolują zgodność identyfikatorów i różnice w groszach.
 
-Pełne wymiary ma 1 242 modeli Merkury Market, 116 Leroy Merlin, 99 Castoramy i 60 Bricomarché. Wśród nich jest 616 elementów zabudowy kuchennej, w tym 277 szafek dolnych, 261 górnych i 78 słupków. Częściowe wymiary ma 246 kart Merkury Market, 37 Leroy Merlin, 29 Bricomarché i jedna Castoramy. Każda z 1 830 pozycji ma odnośnik do zdjęcia. Brakujących parametrów nie przypisujemy automatycznie na podstawie tytułu ani wymiarów paczki. Karty z niejednoznacznymi wymiarami i rozpoznane narożne szafki GR/DRL pominięto przy tworzeniu gotowych brył.
+Pełne wymiary ma 1 242 modeli Merkury Market, 116 Leroy Merlin, 263 Castoramy i 94 Bricomarché. Wśród nich jest 616 elementów zabudowy kuchennej, w tym 277 szafek dolnych, 261 górnych i 78 słupków. Częściowe wymiary ma 246 kart Merkury Market, 37 Leroy Merlin, 41 Bricomarché i 76 Castoramy. Spośród 2 115 kart 2 072 mają odnośnik do zdjęcia. Nie przypisujemy wymiarów paczki do bryły. W przypadku 11 kabin przyjęto jednoznaczne trzy wymiary z tytułu produktu, co sygnalizuje opis w aplikacji. Karty z niejednoznacznymi wymiarami i rozpoznane narożne szafki GR/DRL pominięto przy tworzeniu gotowych brył.
 
 Wśród 199 luster 41 ma trzy wymiary. Dla pozostałych 158 sprawdź brakujące dane przed dodaniem na plan. Osobno dostępne są m.in. 24 szafki lustrzane i 28 modeli WC z trzema wymiarami. W przypadku płaskich luster bez ramy i półki za głębokość przyjmujemy grubość lustra podaną przez sklep. Sama grubość tafli nie opisuje obrysu zabudowy ani uchwytów.
 
@@ -311,6 +323,15 @@ Wśród wykończeń jest 106 farb, 391 produktów podłogowych poza kategorią p
 Na karcie [Gres Stoneline Outdoor Light Grey 30/60](https://www.merkurymarket.pl/produkt/gres-stoneline-outdoor-light-grey-3060,219528.html) sklep używał zastępczej grafiki. W aplikacji taki produkt ma podgląd wzoru. Przy imporcie ceny i parametrów bez nowego zdjęcia generatory zachowują poprzedni adres dla tej samej karty.
 
 Wśród wykończeń sprawdzono przeznaczenie, wymiary i pokrycie sztuki lub paczki dla 3 754 kart płytek. Cenę mają 3 582 z nich, a odnośnik do zdjęcia 3 748. Ceny zakupu pochodzą z kart produktów. Przykładowe wyszukiwanie „czarna płytka” dla łazienki zwraca 156 gotowych wykończeń podłogi i 130 ściany. Niektóre pasują do obu powierzchni. Osobne listy obejmują 260 materiałów i 284 narzędzia z bazy aplikacji. Indeks nie stanowi gwarancji kompletności, dostępności ani najniższej ceny. Brak ceny oznacza sumę częściową. Kosztorys pojedynczego wnętrza pomija transport. Wybrane stawki uwzględnia wspólna lista zakupów.
+
+### Karty kabin, wanien i brodzików
+
+Z 455 nazw Castoramy i Bricomarché 454 udało się potwierdzić na podstawie identyfikatora. Jedna karta ścianki Kerra Alfa 100 była niedostępna. Dwanaście kolejnych pozycji pominięto z powodu rozbieżnych lub brakujących danych. Stan sprawdzenia na 2027-01-01.
+
+- 201 kabin i ścianek oraz 104 wanny. W tej grupie 218 ma wszystkie trzy wymiary, 87 wymaga uzupełnienia, 159 ma cenę, 262 adres zdjęcia. To 285 nowych modeli i 20 uzupełnionych.
+- Wśród 201 kart pryszniców jest 79 ścianek walk-in. W 47 zestawach potwierdzono brodzik, a 57 kabin jest sprzedawanych bez niego. W pozostałych 18 przypadkach trzeba sprawdzić zawartość opakowania.
+- Karta 5906508403228 ma sprzeczne informacje o zawartości kompletu. Pomiń ją przy automatycznym doborze do czasu wyjaśnienia. We wszystkich 442 przyjętych rekordach kod i pełny adres zgadzają się z indeksem v10. Nazwy przyjęto z bieżących kart, ponieważ skróty z adresów mogą zawierać stare rozmiary.
+- 137 oddzielnych brodzików obejmuje 122 z Castoramy i 15 z Bricomarché. Rozmiar i kształt filtrują listę. Znana różnica promienia wyklucza parę. Nieznana cena pozostaje pusta i powoduje oznaczenie sumy jako częściowej.
 
 ### Karty Leroy Merlin i warunki obmiaru
 
@@ -524,6 +545,13 @@ Polecenie `node scripts/designer-merkury.mjs karty-umywalek 109 index.sqlite --v
 
 W 28 kartach Leroy Merlin pola szerokości i głębokości dotyczą misy. Znacznik `basinDimensions` wymusza wprowadzenie wysokości zestawu. W [Venus 50](https://www.bricomarche.pl/szafka-z-umywalka-venus-50-cm) szerokość misy i szafki się różnią. Karta ma zdjęcie i cenę, ale wymaga ręcznego ustalenia wymiarów. Nie wliczono jej do 179 modeli.
 
+### Import zestawów prysznicowych
+
+1. Zapisz obserwacje jako tablicę JSON z nazwą, adresem karty, kodem produktu, polami technicznymi, cenami i datami. Mapa zweryfikowanych zdjęć przypisuje adresy do kodów. Format pojedynczego odczytu i przypadki odrzucenia zawiera `scripts/designer-bath.test.mjs`.
+2. Uruchom `node scripts/designer-bath.mjs bath24.json bathphotos24.json bathmodels24.json 2027-01-01` na kompletnym zbiorze. Powstaje katalog brodzików i plik wejściowy dla modeli. Ceny z ostatnich siedmiu dni wymagają jednostki sztuki i właściwego sprzedawcy lub potwierdzenia oferty online. Data odczytu pozostaje przy cenie.
+3. Uruchom `node --experimental-strip-types scripts/designer-models.mjs bath24-source --replace-bath bathmodels24.json`. Używaj `--replace-bath` tylko z pełnym zestawem obserwacji kabin i wanien. Ta opcja usuwa z modeli wcześniejsze wpisy tej grupy, które nie przeszły kolejnej weryfikacji. Katalog źródłowy musi zawierać także wcześniejsze dane innych mebli. Wymiary wanny dotyczą obrysu całego produktu. Głębokość misy nie wyznacza dłuższego boku.
+4. Surowe obserwacje są poza repozytorium. Wersjonowane pliki wynikowe zawierają źródła i działają bez ponownego importu. Po zmianie sprawdź ponownie liczniki, ceny i brak powtórzeń adresów.
+
 ### Wyposażenie łazienki
 
 `node scripts/designer-furniture.mjs index.sqlite mirror-cards 126 --bathroom` pobiera karty z Merkury Market. Zapis z 2027-01-01 zawiera 126 luster, 24 szafki lustrzane i 40 kompaktów. Sprawdź, czy podano wymiary całego produktu. Odrzuć przeliczniki centymetrowe dla zamówień na wymiar, np. 155289, a także wymiary samego opakowania.
@@ -579,6 +607,7 @@ Ustawienie `QA_FURNITURE=1` dla testu przeglądarkowego włącza scenariusz kuch
 - W `artifacts/mobile` uruchom `pnpm run typecheck` i `pnpm test`. Osobne testy API i skrypt `designer-verify.mjs` sprawdzają wyszukiwanie, stronicowanie i brak danych.
 - Scenariusz `QA_ONLINE=1` sprawdza typy, stronicowanie, filtrowanie, awarię jednej sieci i ponowienie zapytania, ilość i zapis zakupów. Korzysta z działającego indeksu.
 - Scenariusz `QA_INSTALL=1` sprawdza poprawność własnego zużycia kleju, wybór opakowań w dwóch sklepach, dodawanie i oznaczenie posiadanego narzędzia, zapis, ponowne otwarcie i obliczenia w wydruku.
+- Scenariusz `QA_TRAY=1` sprawdza przeniesienie brodzika z zakupów na plan, ręczne ustalenie strefy walk-in, wysokość nad podłogą, zamianę wanny, kosztorys po odświeżeniu, wydruk i kabinę półokrągłą z brodzikiem w zestawie.
 - Scenariusz `QA_TRANSFER=1` sprawdza produkty z czterech sieci, przejście z zakupów na plan, przeliczenie kartonów, stawkę za m² z etykiety, zmianę jednostki na rolki, ograniczenia zastosowania, cofnięcie, ponowne otwarcie i zapis modelu kabiny. Wymiary rolki i stawki wpisywane z etykiety w teście są danymi przykładowymi.
 - Scenariusz `QA_BR_TILES=1` sprawdza przeniesienie płytek ze sklepu na pojedynczą ścianę i podłogę, dwa formaty w tej samej ofercie, brak ceny, ponowną edycję i wydruk.
 - Scenariusz `QA_TAPS=1` sprawdza cztery sklepy, wysokość, zasięg, zmianę szafki, zestaw ze zlewem, zapis, koszyk, podgląd 2D i 3D oraz wydruk.

@@ -1,3 +1,4 @@
+import { sizeWithBase } from './shower-trays';
 import { minAxisCm } from './dimension-limits';
 import { initialMount, mountLayout, type MountDraft } from './wall-mount';
 import type { FixtureModel, PlacedItem, RoomDesign } from '@/types/room-designer';
@@ -49,10 +50,12 @@ export function checkFit(
 ) {
   const [width, depth, height] = dimensionFields(item.kind, fields);
   if (!width || !depth || !height) return { state: 'input' } as const;
-  if (height > design.heightM * 100 + 1e-6) return { state: 'tall' } as const;
+  const source = item.showerBase ? design.items.find(i => i.id === item.id) : undefined;
+  const size = sizeWithBase(source, item.model?.url, width / 100, depth / 100, height / 100);
+  if (size.heightM > design.heightM + 1e-8) return { state: 'tall' } as const;
   const placed = placePurchasedModel(
     design,
-    { ...item, widthM: width / 100, depthM: depth / 100, heightM: height / 100 },
+    { ...item, ...size },
     wall,
     replaceId,
     mount

@@ -1,3 +1,4 @@
+import { bathFor, trayProduct, showerOutline } from './shower-trays';
 import { buildSinkTops } from './sink-tops';
 import * as THREE from 'three';
 import { cameraForPreset, wallsHiddenForCamera } from './camera';
@@ -331,46 +332,46 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
       break;
     }
     case 'shower': {
-      const frame = '#CBD5E1';
-      const chrome = { metalness: 0.72, roughness: 0.18 };
-      const glass = {
-        transparent: true,
-        opacity: 0.28,
-        roughness: 0.08,
-        metalness: 0.06,
-        depthWrite: false,
-      };
-      root.add(box(w, 0.04, d, '#F8FAFC', 0, 0.02, 0, { roughness: 0.22 }));
-      root.add(box(w * 0.9, 0.01, d * 0.9, '#E2E8F0', 0, 0.046, 0, { roughness: 0.18 }));
-      const postH = h - 0.08;
-      [
-        [-w / 2 + 0.012, -d / 2 + 0.012],
-        [w / 2 - 0.012, -d / 2 + 0.012],
-        [-w / 2 + 0.012, d / 2 - 0.012],
-        [w / 2 - 0.012, d / 2 - 0.012],
-      ].forEach(([x, z]) => {
-        root.add(box(0.012, postH, 0.012, frame, x, postH / 2 + 0.04, z, chrome));
-      });
-      root.add(box(w - 0.03, 0.01, 0.01, frame, 0, h - 0.03, -d / 2 + 0.012, chrome));
-      root.add(box(w - 0.03, 0.01, 0.01, frame, 0, h - 0.03, d / 2 - 0.012, chrome));
-      root.add(box(0.01, 0.01, d - 0.03, frame, -w / 2 + 0.012, h - 0.03, 0, chrome));
-      root.add(box(0.01, 0.01, d - 0.03, frame, w / 2 - 0.012, h - 0.03, 0, chrome));
-      const westGlass = box(0.008, h * 0.9, d - 0.05, '#DBEAFE', -w / 2 + 0.016, h * 0.5, 0, glass);
-      westGlass.name = 'shower-glass-west';
-      westGlass.castShadow = false;
-      root.add(westGlass);
-      const southGlass = box(w - 0.05, h * 0.9, 0.008, '#E0F2FE', 0, h * 0.5, d / 2 - 0.016, { ...glass, opacity: 0.24 });
-      southGlass.name = 'shower-glass-south';
-      southGlass.castShadow = false;
-      root.add(southGlass);
-      const eastGlass = box(0.008, h * 0.9, d - 0.05, '#DBEAFE', w / 2 - 0.016, h * 0.5, 0, glass);
-      eastGlass.name = 'shower-glass-east';
-      eastGlass.castShadow = false;
-      root.add(eastGlass);
-      root.add(box(0.018, 0.12, 0.018, '#CBD5E1', w * 0.18, h * 0.52, d / 2 - 0.01, chrome));
-      root.add(cyl(0.012, 0.012, h * 0.55, '#94A3B8', -w * 0.28, h * 0.62, -d * 0.32, chrome));
-      root.add(cyl(0.035, 0.04, 0.03, '#CBD5E1', -w * 0.18, h - 0.16, -d * 0.32, chrome));
-      root.add(box(0.12, 0.012, 0.012, '#94A3B8', -w * 0.22, h - 0.12, -d * 0.32, chrome));
+      const spec=bathFor(item);
+      const tray=trayProduct(item.showerBase?.key);
+      const chrome={metalness:0.66,roughness:0.24};
+      const glass={transparent:true,opacity:.23,roughness:.08,metalness:.06,depthWrite:false};
+      const frame=/czarn|black/i.test(item.model?.name??'')?'#253341':'#BAC8D5';
+      const profile=showerOutline(item);
+      const base=spec?.walkIn?0:item.showerBase?item.showerBase.liftCm/100:spec?.trayHeightCm?spec.trayHeightCm/100:spec?.trayIncluded===false?0:Math.min(.04,h*.1);
+      const start=Math.min(base,h*.7);
+      const surface=new THREE.Shape(profile.map(([x,z])=>new THREE.Vector2(x,-z)));
+      const ceramic=new THREE.ExtrudeGeometry(surface,{depth:Math.max(.006,start),bevelEnabled:false});
+      const colour=/czarn|grafit|antracyt/i.test(tray?.colour??tray?.name??'')?'#455365':'#F1F6F9';
+      const foot=new THREE.Mesh(ceramic,mat(spec?.walkIn?'#94ACBC':colour,{roughness:.29,transparent:start===0,opacity:start===0?.18:1}));
+      foot.rotation.x=-Math.PI/2;
+      foot.name=tray?'shower-tray-'+tray.sku:'shower-floor';
+      root.add(foot);
+      root.add(cyl(Math.min(.05,w*.09),Math.min(.05,w*.09),.008,'#667888',-w*.22,start+.008,-d*.22,chrome));
+      const ph=Math.max(.02,h-start-.025);
+      const points=spec?.walkIn?[profile[profile.length-2],profile[profile.length-1]]:profile.slice(1).concat([profile[0]]);
+      for(let j=0;j<points.length;j++){
+        const [x,z]=points[j];
+        if(j===0||j===1||j>=points.length-2){
+          root.add(box(.013,ph,.013,frame,x,start+ph/2,z,chrome));
+        }
+        if(!j)continue;
+        const [px,pz]=points[j-1];
+        const width=Math.hypot(x-px,z-pz);
+        const angle=-Math.atan2(z-pz,x-px);
+        const sheet=box(width,ph,.007,'#CBE8F9',(px+x)/2,start+ph/2,(pz+z)/2,glass);
+        sheet.name=spec?.walkIn?'walk-in-panel':j===1?'shower-glass-east':j===points.length-1?'shower-glass-west':'shower-glass-south';
+        sheet.rotation.y=angle;
+        sheet.castShadow=false;root.add(sheet);
+        for(const y of [start+.006,start+ph]){
+          const rail=box(width,.012,.012,frame,(px+x)/2,y,(pz+z)/2,chrome);
+          rail.rotation.y=angle;root.add(rail);
+        }
+      }
+      if(!spec?.walkIn)root.add(box(.018,.12,.018,frame,-w*.16,start+ph*.53,d/2,chrome));
+      root.add(cyl(.012,.012,ph*.55,'#94A3B8',-w*.28,start+ph*.62,-d*.32,chrome));
+      root.add(cyl(.035,.04,.03,'#CBD5E1',-w*.18,start+ph*.90,-d*.32,chrome));
+      root.add(box(w*.12,.012,.012,'#94A3B8',-w*.23,start+ph*.90,-d*.32,chrome));
       break;
     }
     case 'toilet': {

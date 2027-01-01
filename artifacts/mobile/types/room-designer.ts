@@ -135,6 +135,8 @@ export interface PlacedItem {
   readonly lightOff?: boolean;
   /** Bottom edge above finished floor for a manually mounted object, in metres. */
   readonly mountM?: number;
+  /** Total heightM includes this tray's elevation above the finished floor. */
+  readonly showerBase?: { readonly key: string; readonly liftCm: number };
   readonly fittedSink?: {
     readonly shopKey: string;
     readonly tapKey?: string;

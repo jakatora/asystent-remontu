@@ -3,7 +3,16 @@ import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { minAxisCm } from '../artifacts/mobile/features/room-designer/dimension-limits.ts';
 import { parseProductLink } from '../artifacts/mobile/features/room-designer/product-link.ts';
-const [dir, ...other] = process.argv.slice(2);
+const [dir, ...inputs] = process.argv.slice(2);
+// Full refresh of the measured shower and tub cards only. Incremental imports
+// cannot remove rows that were later found to contain contradictory kit data.
+const refreshBath = inputs.includes('--replace-bath');
+const other = inputs.filter(arg => arg !== '--replace-bath');
+const bathSnapshot = refreshBath && other.length === 1 ? JSON.parse(readFileSync(other[0], 'utf8')) : null;
+if (refreshBath && (!Array.isArray(bathSnapshot) || !bathSnapshot.length ||
+    !bathSnapshot.every(f => f.bath && ['shower', 'bathtub'].includes(f.kind)) ||
+    new Set(bathSnapshot.map(f => f.sourceUrl)).size !== bathSnapshot.length))
+  throw Error('Supply only a complete bath snapshot for --replace-bath');
 if (!dir) throw Error('Supply observations directory');
 const out = new URL('../artifacts/mobile/data/designer-models.ts', import.meta.url);
 const existing = new Map();
@@ -11,7 +20,7 @@ if (existsSync(out)) {
   for (const line of readFileSync(out, 'utf8').split('\n')) {
     if (!line.startsWith('  {')) continue;
     const fact = JSON.parse(line.trim().replace(/,$/, ''));
-    add(fact);
+    if (!refreshBath || !fact.bath) add(fact);
   }
   if (!existing.size) throw Error('Previous snapshot unreadable');
 }
@@ -142,7 +151,7 @@ if (existsSync(partialOut)) {
   for (const line of readFileSync(partialOut, 'utf8').split('\n')) {
     if (line.startsWith('  {')) {
       const row = JSON.parse(line.trim().replace(/,$/, ''));
-      partial.set(row.sourceUrl, row);
+      if (!refreshBath || !row.bath) partial.set(row.sourceUrl, row);
     }
   }
 }
@@ -281,8 +290,18 @@ for (const file of readdirSync(dir).filter((f) => /^\d+\.json$/.test(f))) {
   } else add(fact);
 }
 for (const path of other)
-  for (const fact of JSON.parse(readFileSync(path, 'utf8'))) {
-    if (fact.vanity && fact.heightCm == null) {
+  for (const fact of bathSnapshot ?? JSON.parse(readFileSync(path, 'utf8'))) {
+    if (fact.bath && (fact.heightCm==null || fact.depthCm==null)) {
+      const ref=parseProductLink(fact.sourceUrl);
+      if(!ref || ref.sku!==fact.sku || ref.url!==fact.sourceUrl || ref.store!==fact.store ||
+         !['castorama','bricomarche'].includes(ref.store)||!['shower','bathtub'].includes(fact.kind)||
+         !/^\d{4}-\d\d-\d\d$/.test(fact.fetchedAt)||!fact.name||fact.currency!=='PLN'||
+         ![fact.widthCm,fact.depthCm,fact.heightCm].every((v,i)=>i>0&&v===null||Number.isFinite(v)&&v>=5&&v<=300)||
+         (fact.value!=null&&(!Number.isFinite(fact.value)||fact.value<=0||fact.value>100000)))
+        throw Error('Invalid bath model '+fact.sku);
+      if (!existing.has(fact.sourceUrl) && (partial.get(fact.sourceUrl)?.fetchedAt ?? '') <= fact.fetchedAt)
+        partial.set(fact.sourceUrl, fact);
+    } else if (fact.vanity && fact.heightCm == null) {
       if (!verifiedVanity(fact)) throw Error('Invalid partial washstand ' + fact.sku);
       if (!existing.has(fact.sourceUrl) && (partial.get(fact.sourceUrl)?.fetchedAt ?? '') <= fact.fetchedAt)
         partial.set(fact.sourceUrl, fact);
@@ -331,6 +350,8 @@ for (const [url, card] of existing) {
     partial.set(url, { ...card, widthCm: null });
   }
 }
+if (bathSnapshot && bathSnapshot.some(f => !(existing.get(f.sourceUrl) ?? partial.get(f.sourceUrl))?.bath))
+  throw Error('Incomplete bath import. Review the data before replacing existing cards.');
 const sorted = [...existing.values()].sort((a, b) => a.sourceUrl.localeCompare(b.sourceUrl, 'en'));
 if (!sorted.length) throw Error('No models');
 // Typed batches keep TypeScript from constructing an enormous object-literal union.

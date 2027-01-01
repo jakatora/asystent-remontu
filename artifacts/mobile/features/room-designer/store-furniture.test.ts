@@ -112,9 +112,14 @@ describe('Store gallery and kitchen layout', () => {
       expect(completeCard(c)).toBe(false);
       expect([c.widthCm, c.heightCm, c.depthCm].some((n) => n != null && n > 0)).toBe(true);
       if(c.value==null){
-        expect(c).toMatchObject({store:'bricomarche',kind:'mirror',depthCm:null});
+        if (c.bath) {
+          expect(['bathtub','shower']).toContain(c.kind);
+          expect(c.depthCm==null||c.heightCm==null).toBe(true);
+        } else {
+          expect(c).toMatchObject({store:'bricomarche',kind:'mirror',depthCm:null});
+          expect(c.heightCm).toBeGreaterThan(0);
+        }
         expect(c.widthCm).toBeGreaterThan(0);
-        expect(c.heightCm).toBeGreaterThan(0);
         expect(browseFixtures('lazienka',c.sku,c.store,c.kind,true)).not.toContain(c);
       }else expect(c.value).toBeGreaterThan(0);
     }

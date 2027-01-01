@@ -61,6 +61,7 @@ function readKitchenRow(raw: unknown): PlacedItem['kitchenRow'] {
   return { group, segment, leftM, spanM, count };
 }
 
+import { readBase } from './shower-trays';
 function parseItem(raw: unknown): PlacedItem | null {
   if (!raw || typeof raw !== 'object') return null;
   const item = raw as Record<string, unknown>;
@@ -77,7 +78,7 @@ function parseItem(raw: unknown): PlacedItem | null {
   const model = restoreModel(item.model);
   const heightM = Math.max(minAxisCm(furnitureKind,2)/100, asNumber(item.heightM, 0.8));
   const minSize = model ? 0.05 : isInstallationKind(furnitureKind) ? 0.06 : 0.2;
-  return {
+  const placed: PlacedItem = {
     id: asString(item.id, `itm_${Math.random().toString(36).slice(2, 10)}`),
     kind: furnitureKind,
     model,
@@ -97,6 +98,7 @@ function parseItem(raw: unknown): PlacedItem | null {
     variant: parseCounterVariant(item.variant),
     materials: parseItemMaterials(item.materials),
   };
+  return {...placed, showerBase: readBase(item.showerBase, placed)};
 }
 
 function parseItemMaterials(raw: unknown): PlacedItem['materials'] {
