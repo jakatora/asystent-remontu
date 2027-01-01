@@ -9,6 +9,7 @@ interface Props {
   design: RoomDesign;
   cameraPreset: CameraPresetId;
   selectedItemId?:string|null;
+  detail?: boolean;
 }
 
 function project(
@@ -42,8 +43,8 @@ function project(
   return { x: width / 2 + cx * scale, y: height / 2 - cy * scale, z: cz };
 }
 
-export function SvgRoomFallback({ design, cameraPreset,selectedItemId }: Props) {
-  const orbit = useOrbitCamera(design, cameraPreset,selectedItemId);
+export function SvgRoomFallback({ design, cameraPreset,selectedItemId,detail }: Props) {
+  const orbit = useOrbitCamera(design, cameraPreset,selectedItemId,detail);
   const [size, setSize] = useState({ width: 320, height: 280 });
   const last = React.useRef({ x: 0, y: 0 });
   const pan = PanResponder.create({

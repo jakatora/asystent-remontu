@@ -17,9 +17,16 @@ export type BathSpec = {
   radiusCm?: number;
   trayHeightCm?: number;
   fromName?: true;
+  article?: string;
+  frame?: string;
+  style?: 'wall' | 'island' | 'built-in';
+  capacityLitres?: number;
+  siphon?: boolean;
+  support?: boolean;
 };
 export type ShowerTray = {
-  store: 'castorama' | 'bricomarche';
+  store: 'castorama' | 'bricomarche' | 'merkurymarket';
+  article?: string;
   sku: string;
   sourceUrl: string;
   name: string;
@@ -31,6 +38,8 @@ export type ShowerTray = {
   widthCm: number;
   depthCm: number;
   heightCm: number;
+  /** Present only when the name and technical sheet disagree. Never preset the installed lift. */
+  titleHeightCm?: number;
   colour?: string;
   siphon?: boolean;
   outletMm?: number;
@@ -67,8 +76,20 @@ export function bathInfo(b?: BathSpec) {
     b.walkIn ? 'Ścianka walk-in' : shapeLabel(b.shape),
     b.side,
     b.doors,
+    b.frame ? 'Profil ' + b.frame : '',
+    b.style === 'island'
+      ? 'Wolnostojąca'
+      : b.style === 'wall'
+        ? 'Przyścienna'
+        : b.style === 'built-in'
+          ? 'Do zabudowy'
+          : '',
+    b.capacityLitres ? cm(b.capacityLitres) + ' l' : '',
+    b.siphon == null ? '' : b.siphon ? 'Syfon w zestawie' : 'Bez syfonu',
+    b.support == null ? '' : b.support ? 'Stelaż w zestawie' : 'Bez stelaża',
     b.trayIncluded === true ? 'Brodzik w zestawie' : b.trayIncluded === false ? 'Bez brodzika' : '',
     b.trayHeightCm ? 'Brodzik ' + cm(b.trayHeightCm) + ' cm' : '',
+    b.article ? 'Kod ' + b.article : '',
     b.fromName ? 'Wymiary z nazwy produktu' : '',
   ]
     .filter(Boolean)
@@ -76,16 +97,24 @@ export function bathInfo(b?: BathSpec) {
 }
 export function trayInfo(t: ShowerTray) {
   return [
+    t.titleHeightCm ? 'Wysokość do sprawdzenia' : '',
     t.siphon == null ? 'Sprawdź, czy syfon jest w zestawie' : t.siphon ? 'Syfon w zestawie' : 'Bez syfonu',
     t.outletMm ? 'odpływ Ø ' + cm(t.outletMm) + '\u00a0mm' : '',
+    t.article ? 'Kod ' + t.article : '',
     t.radiusCm ? 'R ' + cm(t.radiusCm) + ' cm' : '',
   ]
     .filter(Boolean)
     .join(' · ');
 }
 export function traySize(t: ShowerTray) {
-  return [t.widthCm, t.depthCm, t.heightCm].map(cm).join(' × ') + '\u00a0cm';
+  return [t.widthCm, t.depthCm, ...(t.titleHeightCm ? [] : [t.heightCm])].map(cm).join(' × ') + '\u00a0cm';
 }
+export function liftInput(t?: ShowerTray, item?: PlacedItem) {
+  if (!t) return '';
+  if (item?.showerBase?.key === baseId(t)) return cm(item.showerBase.liftCm);
+  return t.titleHeightCm ? '' : cm(t.heightCm);
+}
+const liftLimit = (t: ShowerTray) => Math.max(t.heightCm, t.titleHeightCm ?? 0);
 export function trayPurchase(t: ShowerTray): RoomGood {
   return {
     kind: 'material',
@@ -110,6 +139,10 @@ export function bathSearch(
   return [
     sizes,
     card?.bath?.doors,
+    card?.bath?.article,
+    card?.bath?.frame,
+    card?.bath?.capacityLitres,
+    tray?.article,
     card?.kind === 'shower' ? 'kabina prysznicowa prysznic' : '',
     tray?.colour,
   ].join(' ');
@@ -188,31 +221,38 @@ export function readBase(raw: unknown, item: PlacedItem): ShowerBase | undefined
     typeof liftCm !== 'number' ||
     !Number.isFinite(liftCm) ||
     liftCm < 0 ||
-    liftCm > t.heightCm ||
+    liftCm > liftLimit(t) ||
     item.heightM - liftCm / 100 < 0.2
   )
     return;
   return { key, liftCm };
+}
+export function showerAxisIssue(item: PlacedItem, liftCm: number) {
+  const axis = item.bathTap?.mount === 'wall' ? item.bathTap.wallCm : undefined;
+  if (axis == null) return;
+  if (axis <= liftCm) return 'Bateria będzie poniżej górnej krawędzi brodzika. Najpierw podnieś oś baterii.';
+  if (axis >= Number((cabinHeight(item) * 100 + liftCm).toFixed(3)))
+    return 'Bateria będzie ponad kabiną. Najpierw obniż oś baterii.';
 }
 export function trayFit(room: RoomDesign, item: PlacedItem, t: ShowerTray, liftCm: number) {
   const heightM = Number((cabinHeight(item) + liftCm / 100).toFixed(5));
   const changed = { ...item, heightM, showerBase: { key: baseId(t), liftCm } };
   const problem =
     shapeIssue(item, t) ??
-    (!Number.isFinite(liftCm) || liftCm < 0 || liftCm > t.heightCm
-      ? 'Podaj wysokość od 0 do ' + cm(t.heightCm) + ' cm.'
+    (!Number.isFinite(liftCm) || liftCm < 0 || liftCm > liftLimit(t)
+      ? 'Podaj wysokość od 0 do ' + cm(liftLimit(t)) + ' cm.'
       : heightM > room.heightM + 0.00001
         ? 'Kabina z brodzikiem przekracza wysokość pokoju.'
         : !fitsAtPosition(room, changed)
           ? 'Sprawdź położenie kabiny. Po podniesieniu koliduje z wyposażeniem lub otworem.'
-          : undefined);
+          : showerAxisIssue(item, liftCm));
   return { changed, problem };
 }
 export function fitTray(room: RoomDesign, id: string, choice?: ShowerBase): Partial<RoomDesign> | undefined {
   const item = room.items.find((t) => t.id === id);
   if (!item || item.kind !== 'shower') return;
   if (choice === undefined) {
-    if (!item.showerBase) return;
+    if (!item.showerBase || showerAxisIssue(item, 0)) return;
     return {
       items: room.items.map((t) =>
         t === item ? { ...t, showerBase: undefined, heightM: cabinHeight(t) } : t

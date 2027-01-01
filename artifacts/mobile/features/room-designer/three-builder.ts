@@ -1,3 +1,5 @@
+import { detailHiddenWalls } from './detail-camera';
+import { bathMixerMesh } from './bath-tap-mesh';
 import { bathFor, trayProduct, showerOutline } from './shower-trays';
 import { buildSinkTops } from './sink-tops';
 import * as THREE from 'three';
@@ -336,7 +338,8 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
       const tray=trayProduct(item.showerBase?.key);
       const chrome={metalness:0.66,roughness:0.24};
       const glass={transparent:true,opacity:.23,roughness:.08,metalness:.06,depthWrite:false};
-      const frame=/czarn|black/i.test(item.model?.name??'')?'#253341':'#BAC8D5';
+      const finish=spec?.frame??item.model?.name??'';
+      const frame=/czarn|black/i.test(finish)?'#253341':/złot|gold/i.test(finish)?'#D2A054':'#BAC8D5';
       const profile=showerOutline(item);
       const base=spec?.walkIn?0:item.showerBase?item.showerBase.liftCm/100:spec?.trayHeightCm?spec.trayHeightCm/100:spec?.trayIncluded===false?0:Math.min(.04,h*.1);
       const start=Math.min(base,h*.7);
@@ -532,11 +535,17 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
     }
     root.add(shell);
   }
+  const mixer = bathMixerMesh(item);
+  if (mixer) root.add(mixer);
   if (!isCeilingKind(kind) && kind !== 'rug' && !canAdjustMount(item) && !isInstallationKind(kind)) {
     const shadow = new THREE.Mesh(
       new THREE.CircleGeometry(Math.max(w, d) * 0.48, 24),
       new THREE.MeshBasicMaterial({ color: '#0F172A', transparent: true, opacity: 0.18, depthWrite: false })
     );
+    if (kind==='bathtub' || kind==='shower') {
+      const length=Math.max(w,d);
+      shadow.scale.set(w/length,d/length,1);
+    }
     shadow.rotation.x = -Math.PI / 2;
     shadow.position.y = 0.012;
     shadow.name = `contact-${item.id}`;
@@ -846,9 +855,10 @@ export function updateWallCutaway(
   root: THREE.Object3D,
   design: RoomDesign,
   cameraPosition: readonly [number, number, number],
-  cameraPreset: CameraPresetId
+  cameraPreset: CameraPresetId,
+  detailId?: string|null
 ): void {
-  const hidden = wallsHiddenForCamera(cameraPosition, design, cameraPreset);
+  const hidden = detailId ? detailHiddenWalls(cameraPosition, design) : wallsHiddenForCamera(cameraPosition, design, cameraPreset);
   (['north', 'south', 'west', 'east'] as WallId[]).forEach((wall) => {
     const visible = !hidden.includes(wall);
     ['wall', 'baseboard', 'crown'].forEach((prefix) => {
@@ -868,25 +878,33 @@ export function updateWallCutaway(
   });
   applyCutawayVisibility(root, design, hidden);
   applyCutawayLights(root, design, hidden);
+  if (detailId) {
+    const object = root.getObjectByName('item-' + detailId);
+    if (object) object.visible=true;
+  }
 }
 
 export function highlightSelectedItem(root: THREE.Object3D, selectedItemId: string | null): void {
   root.traverse((obj) => {
     const mesh = obj as THREE.Mesh;
     if (!mesh.isMesh) return;
-    const material = mesh.material as THREE.MeshStandardMaterial;
-    if (!material || !('emissive' in material)) return;
-    const selected = Boolean(selectedItemId && mesh.userData.itemId === selectedItemId);
-    if (selected) {
-      if (!material.userData.selectionBackup) {
-        material.userData.selectionBackup = { color: material.emissive.getHex(), intensity: material.emissiveIntensity };
+    for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+      if (!(material instanceof THREE.MeshStandardMaterial)) continue;
+      const selected = Boolean(selectedItemId && mesh.userData.itemId === selectedItemId);
+      if (selected) {
+        if (!material.userData.selectionBackup) {
+          material.userData.selectionBackup = {
+            color: material.emissive.getHex(),
+            intensity: material.emissiveIntensity,
+          };
+        }
+        material.emissive.setHex(0xf97316);
+        material.emissiveIntensity = 0.08;
+      } else if (material.userData.selectionBackup) {
+        material.emissive.setHex(material.userData.selectionBackup.color);
+        material.emissiveIntensity = material.userData.selectionBackup.intensity;
+        delete material.userData.selectionBackup;
       }
-      material.emissive = new THREE.Color('#F97316');
-      material.emissiveIntensity = 0.08;
-    } else if (material.userData.selectionBackup) {
-      material.emissive.setHex(material.userData.selectionBackup.color);
-      material.emissiveIntensity = material.userData.selectionBackup.intensity;
-      delete material.userData.selectionBackup;
     }
   });
 }

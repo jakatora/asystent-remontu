@@ -129,12 +129,13 @@ export function sphericalToCartesian(
 
 export function cartesianToSpherical(
   position: readonly [number, number, number],
-  target: readonly [number, number, number]
+  target: readonly [number, number, number],
+  minimumRadius=0.8
 ): { radius: number; theta: number; phi: number } {
   const dx = position[0] - target[0];
   const dy = position[1] - target[1];
   const dz = position[2] - target[2];
-  const radius = Math.max(0.8, Math.sqrt(dx * dx + dy * dy + dz * dz));
+  const radius = Math.max(minimumRadius, Math.sqrt(dx * dx + dy * dy + dz * dz));
   const theta = Math.atan2(dx, dz);
   const phi = Math.acos(Math.min(1, Math.max(-1, dy / radius)));
   return { radius, theta, phi };

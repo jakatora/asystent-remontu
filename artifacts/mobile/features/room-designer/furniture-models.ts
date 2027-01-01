@@ -1,3 +1,4 @@
+import { tubMesh } from './tub-mesh';
 import { buildKitchenTap } from './tap-mesh';
 import { fittedBasinMesh } from './basin-mesh';
 import { sinkDrawing } from './sink-drawing';
@@ -170,38 +171,27 @@ export function buildFurnitureModel(item: PlacedItem, variant: 'cook' | 'prep' |
   }
 
   if (item.kind === 'bathtub') {
-    const wallT = 0.055;
-    const shell = tone.body;
-    root.add(rounded(w - 0.02, 0.07, d - 0.02, shell, 0, 0.035, 0, 0.02, ceramic));
-    root.add(rounded(wallT, h - 0.02, d, shell, -w / 2 + wallT / 2, h / 2, 0, 0.02, ceramic));
-    root.add(rounded(wallT, h - 0.02, d, shell, w / 2 - wallT / 2, h / 2, 0, 0.02, ceramic));
-    root.add(rounded(w - wallT * 2, h - 0.02, wallT, shell, 0, h / 2, d / 2 - wallT / 2, 0.02, ceramic));
-    root.add(rounded(w - wallT * 2, h - 0.02, wallT, shell, 0, h / 2, -d / 2 + wallT / 2, 0.02, ceramic));
-    root.add(rounded(w + 0.02, 0.045, 0.09, '#FFFFFF', 0, h - 0.01, d / 2 - 0.02, 0.012, ceramic));
-    root.add(rounded(w + 0.02, 0.045, 0.09, '#FFFFFF', 0, h - 0.01, -d / 2 + 0.02, 0.012, ceramic));
-    root.add(rounded(0.09, 0.045, d + 0.02, '#FFFFFF', -w / 2 + 0.02, h - 0.01, 0, 0.012, ceramic));
-    root.add(rounded(0.09, 0.045, d + 0.02, '#FFFFFF', w / 2 - 0.02, h - 0.01, 0, 0.012, ceramic));
-    const basin = rounded(w - 0.16, 0.02, d - 0.16, '#7DD3FC', 0, h * 0.58, 0, 0.01, { roughness: 0.08, metalness: 0.04, transparent: true, opacity: 0.88 });
-    basin.name = 'tub-basin';
-    root.add(basin);
-    const tap = mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.18, 12), '#CBD5E1', w * 0.32, h + 0.1, -d * 0.28, chrome);
-    tap.name = 'tub-tap';
-    root.add(tap);
-    const spout = mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.14, 10), '#CBD5E1', w * 0.32, h + 0.16, -d * 0.18, chrome);
-    spout.rotation.x = Math.PI / 2;
-    root.add(spout);
-    root.add(mesh(new THREE.SphereGeometry(0.018, 12, 10), '#CBD5E1', w * 0.32, h + 0.16, -d * 0.1, chrome));
+    root.add(tubMesh(item,tone.body));
     return root;
   }
 
   if (item.kind === 'washbasin') {
     const installed=fittedBasinMesh(item);
     if(installed)return installed;
+    if(item.bathTap){
+      const bowlH=Math.min(.16,h*.23);
+      root.add(rounded(.14,h-bowlH,.14,'#E2E8F0',0,(h-bowlH)/2,0,.03,ceramic));
+      root.add(rounded(w,bowlH,d,'#FFFFFF',0,h-bowlH/2,0,.052,ceramic));
+      const bowl=mesh(new THREE.CylinderGeometry(1,1,.005,40),'#DAEBF2',0,h+.001,d*.065,ceramic);
+      bowl.scale.set(w*.412,1,d*.33);bowl.name='basin-bowl';root.add(bowl);
+      return root;
+    }
     root.add(rounded(0.14, h * 0.58, 0.14, '#E2E8F0', 0, h * 0.29, 0.02, 0.03, ceramic));
     const basin = oval(lathe([[0.02, 0], [w * 0.38, 0.01], [w * 0.46, 0.05], [w * 0.42, 0.1], [w * 0.3, 0.09], [w * 0.22, 0.04]], '#FFFFFF', 0, h * 0.6, 0.04, ceramic), 1.05, 0.92);
     basin.name = 'basin-bowl';
     root.add(basin);
     root.add(oval(lathe([[0.01, 0], [w * 0.2, 0], [w * 0.2, 0.01]], '#E0F2FE', 0, h * 0.66, 0.04, { roughness: 0.08 }), 1, 0.9));
+    if (item.bathTap) return root;
     const faucet = mesh(new THREE.CylinderGeometry(0.012, 0.014, 0.18, 12), '#CBD5E1', 0, h * 0.86, -d * 0.18, chrome);
     faucet.name = 'basin-faucet';
     root.add(faucet);

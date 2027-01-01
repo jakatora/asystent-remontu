@@ -10,7 +10,9 @@ import { CompareFinishes } from './CompareFinishes';
 import { SAMPLE_LIMIT, sampleIds } from '@/features/room-designer/samples';
 import { deviceFor } from '@/features/room-designer/electric-kind';
 import { kitchenTap } from '@/features/room-designer/tap-products';
+import { bathTap } from '@/features/room-designer/bath-tap-products';
 import { trayProduct } from '@/features/room-designer/shower-trays';
+import { bathManual } from '@/features/room-designer/local-shop';
 import { sinkProduct } from '@/features/room-designer/sink-products';
 import { openingProduct } from '@/features/room-designer/opening-products';
 import { browseHit, productActions } from '@/features/room-designer/shop-browser';
@@ -103,6 +105,7 @@ export function FinishCatalogPanel({
   onModel,
   onOpening,
   onDevice,
+  onBathTap,
   onTray,
   onSink,
   onMeasureSaved,
@@ -121,6 +124,7 @@ export function FinishCatalogPanel({
   onModel: (candidate: Candidate) => void;
   onOpening:(key:string)=>void;
   onDevice:(good:RoomGood)=>void;
+  onBathTap:(key:string)=>void;
   onTray:(key:string)=>void;
   onSink:(key:string)=>void;
   onMeasureSaved:(request:MeasureRequest)=>void;
@@ -346,7 +350,12 @@ export function FinishCatalogPanel({
   const actions =
     extras && !tools
       ? (good: RoomGood, checked?: ProductFacts) => {
+          const manual=bathManual.get(good.id);
+          if(manual)return <Txt testID={'bath-manual-'+manual.sku} style={{color:'#854D0E',fontSize:13,lineHeight:19,flexShrink:1}}>
+            Kod {manual.article} · Tylko do zakupów. {manual.why==='title'?'Wymiary w nazwie i tabeli są różne.':manual.why==='kit conflict'?'Potwierdź zawartość zestawu.':'Potwierdź obrys i wymiary u producenta.'}
+          </Txt>;
           if(deviceFor(good))return <Action id={'use-'+good.id} label="Umieść na ścianie" press={()=>onDevice(good)}/>;
+          if(bathTap(good.id))return <Action id={'use-'+good.id} label="Dobierz do wyposażenia" press={()=>onBathTap(good.id)}/>;
           if(trayProduct(good.id))return <Action id={'use-'+good.id} label="Dobierz do kabiny" press={()=>onTray(good.id)}/>;
           if(kitchenTap(good.id))return <Action id={'use-'+good.id} label="Dobierz do zlewu" press={()=>onSink(good.id)}/>;
           if(sinkProduct(good.id))return <Action id={'use-'+good.id} label="Dobierz do szafki" press={()=>onSink(good.id)}/>;

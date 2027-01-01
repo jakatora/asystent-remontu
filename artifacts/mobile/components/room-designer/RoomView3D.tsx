@@ -13,6 +13,7 @@ import {
 } from '@/features/room-designer/three-builder';
 import { cameraForPreset, roomFov } from '@/features/room-designer/camera';
 import { applyRoomEnvironment, environmentLevel } from '@/features/room-designer/render-quality';
+import { detailFov } from '@/features/room-designer/detail-camera';
 import { useOrbitCamera } from './useOrbitCamera';
 import { SvgRoomFallback } from './SvgRoomFallback';
 import type { CameraPresetId, RoomDesign } from '@/types/room-designer';
@@ -22,6 +23,7 @@ export interface RoomCaptureOptions {
 }
 
 interface RoomView3DProps {
+  detail?: boolean;
   design: RoomDesign;
   cameraPreset: CameraPresetId;
   selectedItemId?: string | null;
@@ -88,11 +90,12 @@ export function RoomView3D({
   design,
   cameraPreset,
   selectedItemId = null,
+  detail,
   onSelectItem,
   onMoveItem,
   captureRef,
 }: RoomView3DProps) {
-  const orbit = useOrbitCamera(design, cameraPreset,selectedItemId);
+  const orbit = useOrbitCamera(design, cameraPreset,selectedItemId,detail);
   const orbitRef = useRef(orbit);
   const designRef = useRef(design);
   const presetRef = useRef(cameraPreset);
@@ -103,8 +106,8 @@ export function RoomView3D({
   designRef.current = design;
   presetRef.current = cameraPreset;
   selectedRef.current = selectedItemId;
-  onSelectRef.current = onSelectItem;
-  onMoveRef.current = onMoveItem;
+  onSelectRef.current = detail ? undefined : onSelectItem;
+  onMoveRef.current = detail ? undefined : onMoveItem;
 
   const [failed, setFailed] = useState(false);
   const stateRef = useRef<{
@@ -247,7 +250,7 @@ export function RoomView3D({
             current.camera.lookAt(cam.target[0], cam.target[1], cam.target[2]);
           }
           current.camera.aspect = sizeRef.current.width / Math.max(sizeRef.current.height, 1);
-          current.camera.fov = roomFov(current.camera.fov, current.camera.aspect, preset ?? presetRef.current, designRef.current);
+          current.camera.fov = !preset && orbitRef.current.detail ? detailFov(current.camera.fov, current.camera.aspect) : roomFov(current.camera.fov, current.camera.aspect, preset ?? presetRef.current, designRef.current);
           current.camera.updateProjectionMatrix();
         };
 
@@ -305,9 +308,9 @@ export function RoomView3D({
             current.root,
             designNow,
             [current.camera.position.x, current.camera.position.y, current.camera.position.z],
-            presetRef.current
+            presetRef.current, orbitRef.current.detail ? selectedRef.current : null
           );
-          highlightSelectedItem(current.root, selectedRef.current);
+          highlightSelectedItem(current.root, orbitRef.current.detail ? null : selectedRef.current);
           current.scene.environmentIntensity = environmentLevel(true, designNow.lightingMood === 'evening');
           current.renderer.setClearColor(lightingBackground(designNow.lightingMood), 1);
           current.renderer.render(current.scene, current.camera);
@@ -344,7 +347,7 @@ export function RoomView3D({
   );
 
   if (failed) {
-    return <SvgRoomFallback design={design} cameraPreset={cameraPreset} selectedItemId={selectedItemId} />;
+    return <SvgRoomFallback design={design} cameraPreset={cameraPreset} selectedItemId={selectedItemId} detail={detail} />;
   }
 
   return (

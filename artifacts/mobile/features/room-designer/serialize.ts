@@ -1,3 +1,4 @@
+import { readTubProfile } from './tub-profile';
 import { restoreSink } from './sink-layout';
 import { sinkBaseKind } from './sink-products';
 import { openingProduct, hingesFor } from './opening-products';
@@ -61,6 +62,7 @@ function readKitchenRow(raw: unknown): PlacedItem['kitchenRow'] {
   return { group, segment, leftM, spanM, count };
 }
 
+import {readBathTap} from './bath-tap-fit';
 import { readBase } from './shower-trays';
 function parseItem(raw: unknown): PlacedItem | null {
   if (!raw || typeof raw !== 'object') return null;
@@ -98,7 +100,7 @@ function parseItem(raw: unknown): PlacedItem | null {
     variant: parseCounterVariant(item.variant),
     materials: parseItemMaterials(item.materials),
   };
-  return {...placed, showerBase: readBase(item.showerBase, placed)};
+  return {...placed, tubProfile:readTubProfile(placed,item.tubProfile), bathTap: readBathTap(item.bathTap,placed), showerBase: readBase(item.showerBase, placed)};
 }
 
 function parseItemMaterials(raw: unknown): PlacedItem['materials'] {

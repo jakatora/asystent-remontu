@@ -12,6 +12,7 @@ import {
 } from '@/features/room-designer/three-builder';
 import { cameraForPreset, roomFov } from '@/features/room-designer/camera';
 import { applyRoomEnvironment, environmentLevel } from '@/features/room-designer/render-quality';
+import { detailFov } from '@/features/room-designer/detail-camera';
 import { useOrbitCamera } from './useOrbitCamera';
 import type { CameraPresetId, RoomDesign } from '@/types/room-designer';
 
@@ -20,6 +21,7 @@ export interface RoomCaptureOptions {
 }
 
 interface RoomView3DProps {
+  detail?: boolean;
   design: RoomDesign;
   cameraPreset: CameraPresetId;
   selectedItemId?: string | null;
@@ -32,12 +34,13 @@ export function RoomView3D({
   design,
   cameraPreset,
   selectedItemId = null,
+  detail,
   onSelectItem,
   onMoveItem,
   captureRef,
 }: RoomView3DProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const orbit = useOrbitCamera(design, cameraPreset,selectedItemId);
+  const orbit = useOrbitCamera(design, cameraPreset,selectedItemId,detail);
   const orbitRef = useRef(orbit);
   const designRef = useRef(design);
   const presetRef = useRef(cameraPreset);
@@ -49,8 +52,8 @@ export function RoomView3D({
   designRef.current = design;
   presetRef.current = cameraPreset;
   selectedRef.current = selectedItemId;
-  onSelectRef.current = onSelectItem;
-  onMoveRef.current = onMoveItem;
+  onSelectRef.current = detail ? undefined : onSelectItem;
+  onMoveRef.current = detail ? undefined : onMoveItem;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -150,12 +153,12 @@ export function RoomView3D({
         builtKey = nextKey;
       }
       const cam = orbitRef.current;
-      camera.fov = roomFov(cam.fov, camera.aspect, presetRef.current, current);
+      camera.fov = cam.detail ? detailFov(cam.fov, camera.aspect) : roomFov(cam.fov, camera.aspect, presetRef.current, current);
       camera.position.set(cam.position[0], cam.position[1], cam.position[2]);
       camera.lookAt(cam.target[0], cam.target[1], cam.target[2]);
       camera.updateProjectionMatrix();
-      updateWallCutaway(root, current, cam.position, presetRef.current);
-      highlightSelectedItem(root, selectedRef.current);
+      updateWallCutaway(root, current, cam.position, presetRef.current, cam.detail ? selectedRef.current : null);
+      highlightSelectedItem(root, cam.detail ? null : selectedRef.current);
       scene.environmentIntensity = environmentLevel(false, current.lightingMood === 'evening');
       const bg = lightingBackground(current.lightingMood);
       renderer.setClearColor(bg, 1);

@@ -27,6 +27,8 @@ if (command === 'pack') {
   const { KITCHEN_TAPS } = await import('../artifacts/mobile/data/designer-taps.ts');
   const { SINKS } = await import('../artifacts/mobile/data/designer-sinks.ts');
   const { OPENING_MODELS } = await import('../artifacts/mobile/data/designer-openings.ts');
+  const { BATH_TAPS } = await import('../artifacts/mobile/data/designer-bath-taps.ts');
+  const { BATH_MANUAL } = await import('../artifacts/mobile/data/designer-bath-manual.ts');
   const { SHOWER_TRAYS } = await import('../artifacts/mobile/data/designer-trays.ts');
   const { FIXTURES } = await import('../artifacts/mobile/data/designer-models.ts');
   const { PARTIAL_FIXTURES } = await import('../artifacts/mobile/data/designer-partial-models.ts');
@@ -70,6 +72,8 @@ if (command === 'pack') {
     ...CAST_TILES,
     ...CAST_PARTIAL,
     ...SURFACE_FACTS,
+    ...BATH_TAPS,
+    ...BATH_MANUAL,
     ...SHOWER_TRAYS,
     ...FIXTURES,
     ...PARTIAL_FIXTURES,

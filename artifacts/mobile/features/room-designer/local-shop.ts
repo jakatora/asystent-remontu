@@ -1,8 +1,10 @@
 import type { RoomDesign, RoomGood } from '@/types/room-designer';
+import { bathTapCards } from './bath-tap-products';
 import { deviceAliases } from './electric-kind';
 import { openingTerms, openingProduct } from './opening-products';
 import { CAST_RETIRED } from '@/data/designer-cast-tiles';
 import { SHOWER_TRAYS } from '@/data/designer-trays';
+import { BATH_MANUAL } from '@/data/designer-bath-manual';
 import { ALL_CARTONS, cartonFor, marketInfo, storeCondition } from './cartons';
 import { tapCards, kitchenTap, tapTerms } from './tap-products';
 import { SINKS } from '@/data/designer-sinks';
@@ -112,7 +114,13 @@ for (const item of MATCHED_CARDS) {
     observations.set(item.sourceUrl, { value: item.value, unit: item.unit, fetchedAt: item.fetchedAt });
 }
 for (const c of ALL_CARTONS) cards[c.sourceUrl]={...cards[c.sourceUrl],name:c.name,image:c.image};
-for (const p of SHOWER_TRAYS) {
+for (const p of bathTapCards.values()) {
+  const prior=cards[p.sourceUrl];
+  cards[p.sourceUrl]={...prior,name:p.name,image:p.image??prior?.image,ean:p.ean??prior?.ean};
+  if(p.value!=null) observations.set(p.sourceUrl,{value:p.value,unit:'szt.',fetchedAt:p.fetchedAt});
+}
+export const bathManual = new Map(BATH_MANUAL.map(t=>['store:'+t.store+':'+t.sku,t]));
+for (const p of [...SHOWER_TRAYS,...BATH_MANUAL]) {
   cards[p.sourceUrl]={...cards[p.sourceUrl],name:p.name,image:p.image};
   if(p.value!=null) observations.set(p.sourceUrl,{value:p.value,unit:'szt.',fetchedAt:p.fetchedAt});
 }

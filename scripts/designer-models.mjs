@@ -14,13 +14,15 @@ if (refreshBath && (!Array.isArray(bathSnapshot) || !bathSnapshot.length ||
     new Set(bathSnapshot.map(f => f.sourceUrl)).size !== bathSnapshot.length))
   throw Error('Supply only a complete bath snapshot for --replace-bath');
 if (!dir) throw Error('Supply observations directory');
+const refreshedStores = new Set((bathSnapshot??[]).map(t=>t.store));
+const replaceBath = t => refreshedStores.has(t.store) && (t.bath || (t.store==='merkurymarket' && ['shower','bathtub'].includes(t.kind)));
 const out = new URL('../artifacts/mobile/data/designer-models.ts', import.meta.url);
 const existing = new Map();
 if (existsSync(out)) {
   for (const line of readFileSync(out, 'utf8').split('\n')) {
     if (!line.startsWith('  {')) continue;
     const fact = JSON.parse(line.trim().replace(/,$/, ''));
-    if (!refreshBath || !fact.bath) add(fact);
+    if (!replaceBath(fact)) add(fact);
   }
   if (!existing.size) throw Error('Previous snapshot unreadable');
 }
@@ -151,7 +153,7 @@ if (existsSync(partialOut)) {
   for (const line of readFileSync(partialOut, 'utf8').split('\n')) {
     if (line.startsWith('  {')) {
       const row = JSON.parse(line.trim().replace(/,$/, ''));
-      if (!refreshBath || !row.bath) partial.set(row.sourceUrl, row);
+      if (!replaceBath(row)) partial.set(row.sourceUrl, row);
     }
   }
 }
@@ -294,7 +296,7 @@ for (const path of other)
     if (fact.bath && (fact.heightCm==null || fact.depthCm==null)) {
       const ref=parseProductLink(fact.sourceUrl);
       if(!ref || ref.sku!==fact.sku || ref.url!==fact.sourceUrl || ref.store!==fact.store ||
-         !['castorama','bricomarche'].includes(ref.store)||!['shower','bathtub'].includes(fact.kind)||
+         !['castorama','bricomarche','merkurymarket'].includes(ref.store)||!['shower','bathtub'].includes(fact.kind)||
          !/^\d{4}-\d\d-\d\d$/.test(fact.fetchedAt)||!fact.name||fact.currency!=='PLN'||
          ![fact.widthCm,fact.depthCm,fact.heightCm].every((v,i)=>i>0&&v===null||Number.isFinite(v)&&v>=5&&v<=300)||
          (fact.value!=null&&(!Number.isFinite(fact.value)||fact.value<=0||fact.value>100000)))

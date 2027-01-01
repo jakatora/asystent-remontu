@@ -365,6 +365,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                 </View>
                 {cardInfo?.bath?.walkIn && <Txt style={small}>To sama ścianka. W polu głębokości wpisz planowaną głębokość strefy natrysku. Sprawdź sposób montażu i odpływ.</Txt>}
                 {!!bathInfo(cardInfo?.bath) && <Txt style={small}>{bathInfo(cardInfo?.bath)}</Txt>}
+                {item.bathTap && item.model?.url!==selection.url && <Txt style={small}>Zmiana modelu odłączy wybraną baterię. Po zmianie dobierz armaturę do nowego produktu.</Txt>}
                 {item.showerBase && <Txt style={small}>
                   {item.model?.url!==selection.url || (mw && mw/100!==item.widthM) || (md && md/100!==item.depthM)
                     ? 'Zmiana modelu lub podstawy kabiny usunie przypisanie brodzika.'

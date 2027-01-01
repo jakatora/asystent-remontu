@@ -13,6 +13,18 @@ function selection(index, selectionType) {
     .prepare("SELECT store,sku,name,url,image FROM products WHERE store='merkurymarket' ORDER BY id")
     .all();
   db.close();
+  if (selectionType === '--bath-fixtures') {
+    // Collect a cross-section first, so even an interrupted refresh covers all groups.
+    const groups = [/^brodzik /i, /^kabina /i, /^wanna /i].map(re => rows.filter(r => re.test(r.name)));
+    const ordered = [];
+    for (let i=0; i<Math.max(...groups.map(g=>g.length));i++) {
+      for (const list of groups) {
+        const item=list[i];
+        if (item) ordered.push([item.store,item.sku,item.name,item.url,item.image]);
+      }
+    }
+    return ordered;
+  }
   if (selectionType === '--tiles-by-code') {
     const ids = JSON.parse(readFileSync(process.argv[6], 'utf8'));
     const byId = new Map(rows.map((r) => [r.sku, r]));
@@ -94,6 +106,27 @@ const text = (s) =>
     .replace(/\s+/g, ' ')
     .trim();
 const keys = new Set([
+  'Kształt',
+  'Kształt brodzika',
+  'Kształt wanny',
+  'Kształt kabiny',
+  'Obudowa brodzika',
+  'Kabina z brodzikiem',
+  'Brodzik w zestawie',
+  'Wysokość brodzika (cm)',
+  'Średnica syfonu (cm)',
+  'Średnica odpływu (mm)',
+  'Pojemność (l)',
+  'Stelaż w komplecie',
+  'Typ otwierania',
+  'Kolor profilu',
+  'Kolor szkła',
+  'Promień (cm)',
+  'Promień (mm)',
+  'Marka',
+  'Seria',
+  'Otwór na baterię',
+  'Typ produktu',
   'Typ kuchni',
   'Minimalna szerokość szafki (cm)',
   'Głębokość (mm)',
@@ -188,7 +221,7 @@ for (const [, sku, , url, image] of targets) {
     }
     const price = text(s.match(/<p class="cena cena_hu_produkt[^"]*">([\s\S]{1,1600}?)<\/p>/i)?.[1]);
     const data = { sku, name, url, image, details, price, observed: new Date().toISOString() };
-    if (process.argv[5] === '--tiles-by-code') {
+    if (['--tiles-by-code','--bath-fixtures'].includes(process.argv[5])) {
       // Extract only visible product facts and the first three sale increments.
       const picker = s.match(/<select\b[^>]*id="changeCount"[^>]*>([\s\S]*?)<\/select>/i)?.[1] ?? '';
       const nav = s.match(/<div class="breadcrumbs">([\s\S]*?)<div class="breadcrumbhider_left"/i)?.[1] ?? '';

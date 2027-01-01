@@ -1,3 +1,7 @@
+import { ClearancePreview } from '@/components/room-designer/ClearancePreview';
+import { clearanceProposal } from '@/features/room-designer/clearance-proposal';
+import { TubProfilePicker } from '@/components/room-designer/TubProfilePicker';
+import { tubShape } from '@/features/room-designer/tub-profile';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { checkpoint } from '@/features/room-designer/recovery';
 import {
@@ -66,6 +70,9 @@ import { fixtureMissing } from '@/features/room-designer/fixture-products';
 import { WallZonePanel } from '@/components/room-designer/WallZonePanel';
 import { TileCutPlanner } from '@/components/room-designer/TileCutPlanner';
 import { FinishCatalogPanel } from '@/components/room-designer/FinishCatalogPanel';
+import {BathTapPicker,type BathTapRequest} from '@/components/room-designer/BathTapPicker';
+import {bathTap,canFitTap} from '@/features/room-designer/bath-tap-products';
+import {hasMixer} from '@/features/room-designer/bath-tap-fit';
 import { TrayPicker, type TrayRequest } from '@/components/room-designer/TrayPicker';
 import { trayProduct, bathFor } from '@/features/room-designer/shower-trays';
 import { SinkPlanner, type SinkRequest } from '@/components/room-designer/SinkPlanner';
@@ -99,11 +106,15 @@ export default function DesignerEditorScreen() {
   const [openingDraft,editOpening]=useState<OpeningDraft>();
   const [pendingModel,setPendingModel]=useState<Candidate>();
   const [measureRequest,setMeasureRequest]=useState<MeasureRequest>();
+  const [bathTapRequest,setBathTapRequest]=useState<BathTapRequest>();
   const [trayRequest, setTrayRequest] = useState<TrayRequest>();
   const [sinkRequest, setSinkRequest] = useState<SinkRequest>();
   const [electric,setElectric]=useState<ElectricRequest>();
   const [mounting,setMounting]=useState(false);
   const [pickingModel, setPickingModel] = useState(false);
+  const [placementPreview,previewPlacement]=useState(false);
+  const [tubPicker,showTubPicker]=useState(false);
+  const [detailId,setDetailId] = useState<string|null>(null);
   const [sceneOptions, setSceneOptions] = useState(false);
   const [panel, setPanel] = useState<Panel>('none');
   const [savedAt, setSavedAt] = useState<string | null>(null);
@@ -146,16 +157,24 @@ export default function DesignerEditorScreen() {
     setEditor((prev) => (prev ? reduceEditor(prev, action) : prev));
   }, []);
 
+  useEffect(()=>{
+    if (detailId && (editor?.selectedItemId!==detailId || panel!=='none')) setDetailId(null);
+  },[detailId,editor?.selectedItemId,panel]);
+
   const design = editor ? currentDesign(editor) : null;
   const areas = useMemo(() => (design ? computeRoomAreas(design) : null), [design]);
   const issues = useMemo(() => (design ? layoutIssues(design) : []), [design]);
+  const proposal = useMemo(()=>{
+    const id=editor?.selectedItemId;
+    return design&&id&&issues.some(i=>i.itemId===id)?clearanceProposal(design,id):undefined;
+  },[design,editor?.selectedItemId,issues]);
   const installationSummary = useMemo(
     () => (design ? formatInstallationSummary(countInstallations(design.items)) : ''),
     [design]
   );
 
   useEffect(() => {
-    if (Platform.OS !== 'web' || !editor || electric || measureRequest || trayRequest || sinkRequest || mounting || pickingModel || pendingModel) return;
+    if (Platform.OS !== 'web' || !editor || electric || measureRequest || placementPreview || tubPicker || trayRequest || bathTapRequest || sinkRequest || mounting || pickingModel || pendingModel) return;
     const onKey = (event: KeyboardEvent) => {
       if (isTypingTarget(event.target)) return;
       const shortcut = shortcutFromKeyboardEvent(event);
@@ -179,7 +198,7 @@ export default function DesignerEditorScreen() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [dispatch, editor, pickingModel, pendingModel,mounting,trayRequest,sinkRequest,measureRequest,electric]);
+  }, [dispatch, editor, pickingModel, pendingModel,mounting,placementPreview,tubPicker,trayRequest,bathTapRequest,sinkRequest,measureRequest,electric]);
 
   const persist = useCallback(async () => {
     if (!design) return;
@@ -239,7 +258,8 @@ export default function DesignerEditorScreen() {
     compact && (panel !== 'none' || sceneOptions) ? null : (design.items.find((item) => item.id === editor.selectedItemId) ?? null);
   const stacked=selected?stackedWith(design.items,selected):[];
   const phonePanel = compact && panel !== 'none';
-  const showPlan = editor.viewMode === 'plan' || (editor.viewMode === 'split' && !phonePanel);
+  const detail = !!detailId && detailId===editor.selectedItemId && panel==='none' && design.items.some(i=>i.id===detailId);
+  const showPlan = !detail && (editor.viewMode === 'plan' || (editor.viewMode === 'split' && !phonePanel));
   const problems = issues.filter((issue, i) => issues.findIndex(other => other.itemId === issue.itemId) === i);
   const focus = problems.findIndex(issue => issue.itemId === selected?.id);
   const problem = problems[Math.max(0, focus)];
@@ -251,7 +271,7 @@ export default function DesignerEditorScreen() {
     : problem?.reason === 'front'
     ? t('designer.problem.front')
     : problem?.reason === 'bounds' ? t('designer.problem.bounds') : t('designer.problem.overlap');
-  const show3d = editor.viewMode === '3d' || editor.viewMode === 'split';
+  const show3d = detail || editor.viewMode === '3d' || editor.viewMode === 'split';
   const splitRow = editor.viewMode === 'split' && wide;
   const facing = accentWall === 'all' ? design.wallFinish : resolveWallSurface(design,accentWall).finish;
   const activeMaterial = finishTarget==='floor' ? resolveFloorMaterial(design) :
@@ -389,6 +409,13 @@ export default function DesignerEditorScreen() {
             requestAnimationFrame(()=>finishScroll.current?.scrollTo({y:0,animated:false}));
           }}/>
       )}
+      {placementPreview&&proposal&&<ClearancePreview design={design} proposal={proposal}
+        close={()=>previewPlacement(false)} save={()=>{previewPlacement(false);dispatch({type:'applyClearance',id:proposal.item.id});}}/>}
+      {tubPicker&&selected?.kind==='bathtub'&&<TubProfilePicker item={selected}
+        close={()=>showTubPicker(false)}
+        choose={profile=>{dispatch({type:'tubProfile',id:selected.id,profile});showTubPicker(false);}}/>}
+      {bathTapRequest&&<BathTapPicker design={design} request={bathTapRequest} close={()=>setBathTapRequest(undefined)}
+        save={action=>{dispatch(action);setBathTapRequest(undefined);setPanel('none');}} />}
       {trayRequest && <TrayPicker design={design} request={trayRequest} close={()=>setTrayRequest(undefined)}
         save={action=>{dispatch(action);setTrayRequest(undefined);setPanel('none');}} />}
       {sinkRequest && (
@@ -408,6 +435,7 @@ export default function DesignerEditorScreen() {
                   label: t(`designer.view.${mode}Short` as TranslationKey),
                   active: (showPlan && show3d ? 'split' : show3d ? '3d' : 'plan') === mode,
                   onPress: () => {
+                    setDetailId(null);
                     if (mode === 'split' && compact) setPanel('none');
                     setSceneOptions(false);
                     dispatch({ type: 'setViewMode', viewMode: mode });
@@ -452,8 +480,8 @@ export default function DesignerEditorScreen() {
                     label: t(
                       (compact ? `designer.camera.${preset.id}Short` : `designer.camera.${preset.id}`) as TranslationKey
                     ),
-                    active: editor.cameraPreset === preset.id,
-                    onPress: () => dispatch({ type: 'setCameraPreset', cameraPreset: preset.id as CameraPresetId }),
+                    active: !detail && editor.cameraPreset === preset.id,
+                    onPress: () => {setDetailId(null);dispatch({ type: 'setCameraPreset', cameraPreset: preset.id as CameraPresetId });},
                   }))}
                 />
               )}
@@ -500,7 +528,8 @@ export default function DesignerEditorScreen() {
                 <View style={{ flex: 1, minHeight: 0 }}>
                   <RoomView3D
                     design={design}
-                    cameraPreset={editor.cameraPreset}
+                    cameraPreset={detail ? "isometric" : editor.cameraPreset}
+                    detail={detail}
                     selectedItemId={editor.selectedItemId}
                     onSelectItem={(itemId) => {
                       dispatch({ type: 'selectItem', id: itemId });
@@ -511,7 +540,13 @@ export default function DesignerEditorScreen() {
                     }
                     captureRef={captureRef}
                   />
-                  {selected && clearanceGuides(design, selected.id) && (
+                  {detail && <TouchableOpacity accessibilityRole="button" testID="back-from-detail" onPress={()=>setDetailId(null)}
+                    style={{position:'absolute',top:10,left:10,flexDirection:'row',alignItems:'center',gap:6,minHeight:44,
+                      paddingHorizontal:12,borderRadius:12,backgroundColor:'rgba(255,255,255,.96)',borderWidth:1,borderColor:Colors.border}}>
+                    <Feather name="minimize-2" size={16} color={Colors.primaryDark}/>
+                    <Txt w="semibold" style={{fontSize:13,color:Colors.primaryDark}}>Cały pokój</Txt>
+                  </TouchableOpacity>}
+                  {!detail && selected && clearanceGuides(design, selected.id) && (
                     <View
                       style={{
                         position: 'absolute',
@@ -537,8 +572,10 @@ export default function DesignerEditorScreen() {
             <TouchableOpacity
               testID="locate-problem"
               accessibilityRole="button"
-              disabled={located && problems.length === 1}
+              disabled={located && !proposal && problems.length === 1}
               onPress={() => {
+                if(located&&proposal&&problems.length===1){previewPlacement(true);return;}
+                setDetailId(null);
                 const next = located ? problems[(focus + 1) % problems.length] : problem;
                 dispatch({ type: 'selectItem', id: next.itemId });
                 dispatch({ type: 'setViewMode', viewMode: 'plan' });
@@ -559,6 +596,7 @@ export default function DesignerEditorScreen() {
               <Txt w="medium" style={{ flex: 1, fontSize: 13, color: '#A61B1B' }}>
                 {problemItem.name} · {problemLabel}
               </Txt>
+              {located && proposal && problems.length===1 && <Txt w="semibold" style={{fontSize:13,color:'#A61B1B'}}>Zobacz propozycję →</Txt>}
               {(!located || problems.length > 1) && (
                 <Txt w="semibold" style={{ fontSize: 13, color: '#A61B1B' }}>
                   {located ? t('designer.problem.next') : t('designer.problem.show')}
@@ -592,6 +630,10 @@ export default function DesignerEditorScreen() {
               contentContainerStyle={{ paddingHorizontal: 12, gap: 8, paddingBottom: 8, alignItems: 'center' }}
             >
               <Tool label="Gotowe" onPress={() => dispatch({ type: 'selectItem', id: null })} />
+              {proposal && (!located||problems.length>1) && <Tool label="Zobacz propozycję" onPress={()=>previewPlacement(true)}/>}
+              {!detail && <Tool label="Zbliż w 3D" onPress={()=>{setPanel('none');setSceneOptions(false);setDetailId(selected.id);}}/>}
+              {selected.kind==='bathtub'&&!tubShape(selected)&&<Tool label="Obrys wanny" onPress={()=>showTubPicker(true)}/>}
+              {canFitTap(selected)&&!hasMixer(selected)&&<Tool label={selected.bathTap?'Edytuj baterię':'Dobierz baterię'} onPress={()=>setBathTapRequest({id:selected.id})}/>}
               {selected.kind==='shower' && !bathFor(selected)?.walkIn && (
                 <Tool label={selected.showerBase?'Edytuj brodzik':bathFor(selected)?.trayIncluded?'Brodzik w zestawie':'Dobierz brodzik'} onPress={()=>setTrayRequest({id:selected.id})}/>
               )}
@@ -1169,6 +1211,7 @@ export default function DesignerEditorScreen() {
                   onOpening={key=>editOpening(pickOpening(design,key))}
                   onMeasureSaved={setMeasureRequest}
                   onDevice={good=>setElectric({good})}
+                  onBathTap={key=>setBathTapRequest({key})}
                   onTray={key=>setTrayRequest({key})}
                   onSink={shopKey=>setSinkRequest(kitchenTap(shopKey)?{tapKey:shopKey}:{shopKey})}
                   toTop={(y=0)=>finishScroll.current?.scrollTo({y,animated:false})}
@@ -1423,6 +1466,7 @@ export default function DesignerEditorScreen() {
                       const request={id,facts};
                       if(purchaseSurface(design,request))
                         return <ShopAction id={'measure-saved-'+id} label="Oblicz ilość" press={()=>setMeasureRequest(request)} />;
+                      if(bathTap(id))return <ShopAction id={'fit-saved-'+id} label="Dobierz do wyposażenia" press={()=>setBathTapRequest({key:id})}/>;
                       if(trayProduct(id))return <ShopAction id={'fit-saved-'+id} label="Dobierz do kabiny" press={()=>setTrayRequest({key:id})}/>;
                       if(kitchenTap(id))return <ShopAction id={'fit-saved-'+id} label="Dobierz do zlewu" press={()=>setSinkRequest({tapKey:id})}/>;
                       if(sinkProduct(id))

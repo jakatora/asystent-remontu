@@ -2,7 +2,9 @@ import type { DesignerRoomType, RoomGood } from '@/types/room-designer';
 import { cartonFor, cartonIssue, marketInfo, tileDetails } from './cartons';
 import { lightKeywords } from './search';
 import { onlineKinds } from './online-kinds';
+import { bathTap,bathTapTerms,tapSections } from './bath-tap-products';
 import { bathSearch, trayProduct } from './shower-trays';
+import { bathManual } from './local-shop';
 import { kitchenTap, tapTerms } from './tap-products';
 import { sinkProduct, sinkTerms, sinkKey } from './sink-products';
 import { openingProduct, openingTerms } from './opening-products';
@@ -45,7 +47,9 @@ function entries() {
     const category = card?.category ?? (card?.ean && byBarcode.get(card.ean)) ?? '';
     const opening = openingProduct('store:' + hit.store + ':' + hit.sku);
     const accessory = installationCards.get(url);
-    const [group, section] = trayProduct(sinkKey(hit)) ? ['bath','Brodziki'] as const : kitchenTap(sinkKey(hit)) ? ['kitchen','Baterie kuchenne'] as const : cartonFor(sinkKey(hit)) ? ['tiles','Sprawdź parametry'] as const : sinkProduct(sinkKey(hit)) ? ['kitchen','Zlewy'] as const : accessory ? [accessory.group,accessory.section] as const : opening
+    const mixer=bathTap(sinkKey(hit));
+    const [group, section] = bathManual.has(sinkKey(hit)) ? ['bath','Sprawdź wymiary'] as const :
+      mixer ? ['bath',tapSections[mixer.target]] as const : trayProduct(sinkKey(hit)) ? ['bath','Brodziki'] as const : kitchenTap(sinkKey(hit)) ? ['kitchen','Baterie kuchenne'] as const : cartonFor(sinkKey(hit)) ? ['tiles','Sprawdź parametry'] as const : sinkProduct(sinkKey(hit)) ? ['kitchen','Zlewy'] as const : accessory ? [accessory.group,accessory.section] as const : opening
       ? ['joinery' as const, opening.kind === 'door' ? 'Drzwi' : 'Okna']
       : sectionFor(category, finish, model);
     const good = asShopGood({ ...hit, url }, group === 'tools');
@@ -160,7 +164,8 @@ function matchCard(entry: Entry, tokens: string[]) {
   const opening = openingProduct(good.id);
   const sink = sinkProduct(good.id);
   const tap = kitchenTap(good.id);
-  entry.terms ??= tap ? tapTerms(tap) : sink ? sinkTerms(sink) : opening
+  const mixer=bathTap(good.id);
+  entry.terms ??= mixer ? bathTapTerms(mixer) : tap ? tapTerms(tap) : sink ? sinkTerms(sink) : opening
     ? openingTerms(opening)
     : productTerms(
         [
@@ -175,6 +180,7 @@ function matchCard(entry: Entry, tokens: string[]) {
           finish?.formatLabel,
           model?.series,
           bathSearch(model,trayProduct(good.id)),
+          bathManual.get(good.id)?.article,
           basinTerms(model),
           model?.colour,
           lightKeywords(model?.light),

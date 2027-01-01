@@ -28,6 +28,8 @@ import {
   trayProduct,
   traySize,
   trayInfo,
+  showerAxisIssue,
+  liftInput,
   type ShowerTray,
 } from '@/features/room-designer/shower-trays';
 import { fixtureMissing } from '@/features/room-designer/fixture-products';
@@ -47,9 +49,7 @@ export function TrayPicker({ design, request, close, save }: Props) {
   const [selected, select] = useState(initial?.id);
   const item = showers.find((i) => i.id === selected);
   const [key, setKey] = useState(request.key ?? initial?.showerBase?.key);
-  const [lift, setLift] = useState(
-    cm((request.key ? trayProduct(request.key)?.heightCm : initial?.showerBase?.liftCm) ?? 0)
-  );
+  const [lift, setLift] = useState(liftInput(trayProduct(key), initial));
   const [query, search] = useState('');
   const [count, show] = useState(8);
   const [store, setStore] = useState<ShowerTray['store']>();
@@ -80,7 +80,7 @@ export function TrayPicker({ design, request, close, save }: Props) {
       show(8);
     }
     setKey(t && baseId(t));
-    setLift(cm((t && item?.showerBase?.key === baseId(t) ? item.showerBase.liftCm : t?.heightCm) ?? 0));
+    setLift(liftInput(t, item));
   };
   const summary = (t: ShowerTray) => (
     <View style={s.product}>
@@ -146,9 +146,7 @@ export function TrayPicker({ design, request, close, save }: Props) {
                     press={() => {
                       select(s.id);
                       setKey(request.key ?? s.showerBase?.key);
-                      setLift(
-                        cm((request.key ? trayProduct(request.key)?.heightCm : s.showerBase?.liftCm) ?? 0)
-                      );
+                      setLift(liftInput(trayProduct(request.key ?? s.showerBase?.key), s));
                       search('');
                       setStore(undefined);
                       show(8);
@@ -189,14 +187,23 @@ export function TrayPicker({ design, request, close, save }: Props) {
                       maxLength={6}
                       onChangeText={setLift}
                     />
-                    <Txt style={s.small}>
-                      Cały brodzik ma {cm(base.heightCm)} cm. Przy montażu wpuszczanym sprawdź w instrukcji,
-                      jaka część wystaje ponad podłogę.
-                    </Txt>
-                    {preview.problem ? (
-                      <Txt testID="tray-warning" style={s.warning}>
-                        {preview.problem}
+                    {base.titleHeightCm ? (
+                      <Txt style={s.warning} testID="tray-discrepancy">
+                        W nazwie produktu jest {cm(base.titleHeightCm)} cm, a w tabeli {cm(base.heightCm)} cm.
+                        Sprawdź rysunek techniczny i wpisz, ile brodzik wystaje nad podłogę.
                       </Txt>
+                    ) : (
+                      <Txt style={s.small}>
+                        Cały brodzik ma {cm(base.heightCm)} cm. Przy montażu wpuszczanym sprawdź w instrukcji,
+                        jaka część wystaje ponad podłogę.
+                      </Txt>
+                    )}
+                    {preview.problem ? (
+                      base.titleHeightCm && !lift.trim() ? null : (
+                        <Txt testID="tray-warning" style={s.warning}>
+                          {preview.problem}
+                        </Txt>
+                      )
                     ) : (
                       <View style={[s.box, { backgroundColor: '#EAF7F1' }]} testID="tray-summary">
                         <Txt w="semibold" style={[s.name, { color: '#13573B' }]}>
@@ -275,9 +282,10 @@ export function TrayPicker({ design, request, close, save }: Props) {
                           show(8);
                         }}
                       />
-                      {(['castorama', 'bricomarche'] as const).map((v) => (
+                      {(['castorama', 'bricomarche', 'merkurymarket'] as const).map((v) => (
                         <Action
                           key={v}
+                          id={'tray-store-' + v}
                           label={stores[v]}
                           active={v === store}
                           press={() => {
@@ -304,13 +312,18 @@ export function TrayPicker({ design, request, close, save }: Props) {
                     {matches.length > count && <Action label="Pokaż więcej" press={() => show(count + 8)} />}
                   </>
                 )}
-                {!!item.showerBase && (
-                  <Action
-                    label="Odłącz brodzik"
-                    id="tray-remove"
-                    press={() => save({ type: 'fitTray', id: item.id })}
-                  />
-                )}
+                {!!item.showerBase &&
+                  (showerAxisIssue(item, 0) ? (
+                    <Txt style={s.warning}>
+                      Przed odłączeniem brodzika obniż oś baterii poniżej {cm(cabinHeight(item) * 100)} cm.
+                    </Txt>
+                  ) : (
+                    <Action
+                      label="Odłącz brodzik"
+                      id="tray-remove"
+                      press={() => save({ type: 'fitTray', id: item.id })}
+                    />
+                  ))}
               </>
             )}
           </ScrollView>

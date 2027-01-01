@@ -1,3 +1,6 @@
+import {bathTap, bathTapInfo} from './bath-tap-products';
+import {bathManual} from './local-shop';
+import {purchasesWithBathTaps,tapFit,mixerMeasurements} from './bath-tap-fit';
 import { bathFor, bathInfo, purchasesWithTrays, trayInfo, trayProduct } from './shower-trays';
 import { kitchenTap } from './tap-products';
 import { installedSink, purchasesWithSinks } from './sink-layout';
@@ -113,11 +116,17 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
 
   const supplies=estimateSupplies(design);
   const automatic=new Set(supplies.map(s=>s.sourceUrl));
-  for (const good of purchasesWithTrays(design, purchasesWithSinks(design, purchasesWithOpenings(design)))) {
+  const goods=purchasesWithTrays(design, purchasesWithSinks(design, purchasesWithOpenings(design)));
+  for (const good of purchasesWithBathTaps(design,goods)) {
     if(good.url&&automatic.has(good.url))continue;
     const owned=design.ownedItemIds?.includes(good.id);
     const installed=design.openings.filter(o=>o.shopKey===good.id);
     const fitIssue=installed.map(o=>openingFit(o)).find(f=>f?.problem);
+    const mixer=bathTap(good.id);
+    const tapNotes=mixer?design.items.filter(i=>i.bathTap?.key===good.id).map(i=>{
+      const fit=tapFit(design,i,mixer,i.bathTap!);
+      return [i.name,mixerMeasurements(mixer,i.bathTap!)?'Własne wymiary · '+mixerMeasurements(mixer,i.bathTap!):'',fit.problem,...fit.warnings].filter(Boolean).join(' · ');
+    }):[];
     const tray = trayProduct(good.id);
     const trayCount=tray?design.items.filter(i=>i.showerBase?.key===good.id).length:0;
     const sink = sinkProduct(good.id) ?? kitchenTap(good.id);
@@ -127,7 +136,7 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
     lines.push({
       id: good.id,
       editableKey: good.id,
-      category: tray ? 'wyposazenie' : 'wykonczenie',
+      category: tray || mixer ? 'wyposazenie' : 'wykonczenie',
       name: good.name+(owned?' · mam już':''),
       quantity: good.quantity,
       unit: good.unit,
@@ -136,7 +145,7 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
       owned, totalPLN: owned ? 0 : round2((price ?? 0) * good.quantity),
       missing: !owned && price == null,
       priceKind: price == null ? 'sprawdz' : 'orientacyjna',
-      note: [good.store ?? 'Dodano z katalogu',tray&&trayInfo(tray),trayCount?'Pod kabiną '+trayCount+' szt.':'',installed.length?'Na planie '+installed.length+' szt.':'',fitIssue?.note, sinks.length?'W zabudowie '+sinks.length+' szt.':'',sink&&(overrides[good.id]!=null?'Twoja cena':price!=null?sink.fetchedAt.split('-').reverse().join('.'):''),placementIssue].filter(Boolean).join(' · '),
+      note: [good.store ?? 'Dodano z katalogu',bathManual.has(good.id)?'Przed zakupem potwierdź wymiary, kształt i skład zestawu.':'',mixer&&bathTapInfo(mixer),mixer&&overrides[good.id]!=null?'Twoja cena':'',tapNotes.length?'Na planie '+tapNotes.length+' szt.':'',...tapNotes,tray&&trayInfo(tray),trayCount?'Pod kabiną '+trayCount+' szt.':'',installed.length?'Na planie '+installed.length+' szt.':'',fitIssue?.note, sinks.length?'W zabudowie '+sinks.length+' szt.':'',sink&&(overrides[good.id]!=null?'Twoja cena':price!=null?sink.fetchedAt.split('-').reverse().join('.'):''),placementIssue].filter(Boolean).join(' · '),
       url: good.url,
       image: good.image,
     });

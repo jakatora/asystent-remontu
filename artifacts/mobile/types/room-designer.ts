@@ -135,7 +135,19 @@ export interface PlacedItem {
   readonly lightOff?: boolean;
   /** Bottom edge above finished floor for a manually mounted object, in metres. */
   readonly mountM?: number;
+  /** Bathroom mixer fixed to this fixture. Wall centre is above the finished floor. */
+  readonly bathTap?: {
+    readonly key:string;
+    readonly mount:'deck'|'wall'|'floor';
+    readonly offset:-1|0|1;
+    readonly wallCm?:number;
+    /** User measurements are separate from the supplier's catalogue entry. */
+    readonly heightMm?:number;
+    readonly reachMm?:number;
+    readonly spoutMm?:number;
+  };
   /** Total heightM includes this tray's elevation above the finished floor. */
+  readonly tubProfile?: 'oval' | 'rectangle' | 'flatBack';
   readonly showerBase?: { readonly key: string; readonly liftCm: number };
   readonly fittedSink?: {
     readonly shopKey: string;

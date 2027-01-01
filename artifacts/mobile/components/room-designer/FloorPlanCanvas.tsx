@@ -1,3 +1,7 @@
+import { tubProfile, tubPath, tubRim } from '@/features/room-designer/tub-profile';
+import { bathTap } from '@/features/room-designer/bath-tap-products';
+import { mixerGeometry } from '@/features/room-designer/bath-tap-fit';
+import {tapFinish} from '@/features/room-designer/tap-products';
 import { bathFor, showerOutline } from '@/features/room-designer/shower-trays';
 import { SinkSymbol } from './SinkSymbol';
 import { installedSink, sinkLocal, sinkWorktops } from '@/features/room-designer/sink-layout';
@@ -73,7 +77,11 @@ export function FloorPlanCanvas({
   const spanX = bounds.maxX - bounds.minX,
     spanY = bounds.maxY - bounds.minY;
   const scale = Math.max(0.01, Math.min((size.width - pad * 2) / spanX, (size.height - pad * 2) / spanY));
-  const originX = (size.width - spanX * scale) / 2 - bounds.minX * scale;
+  // Keep the entire width (including the unit) inside a narrow modal. Pinch neither
+  // the plan nor the hit targets when the existing margin is already sufficient.
+  const horizontalSpace = size.width - spanX * scale;
+  const unitSpace = design.widthM >= 10 ? 48 : 43;
+  const originX = Math.min(horizontalSpace / 2, horizontalSpace - unitSpace) - bounds.minX * scale;
   const originY = (size.height - spanY * scale) / 2 - bounds.minY * scale;
   const outline = roomOutline(design)
     .map((p) => [originX + p.x * scale, originY + p.y * scale].join(','))
@@ -299,6 +307,14 @@ export function FloorPlanCanvas({
                   stroke={selected ? Colors.primary : '#B45309'}
                   strokeWidth={selected ? 2.5 : 1.4}
                 />
+              ) : item.kind==='bathtub' ? (
+                <G transform={'translate('+cx+' '+cy+') rotate('+(-item.rotationDeg)+')'}>
+                  <Path d={tubPath(tubProfile(item),item.widthM*scale,item.depthM*scale)}
+                    fill={item.materials?.body??item.color} fillOpacity={.92} stroke={bad?'#EF4444':selected?Colors.primary:'#334155'}
+                    strokeWidth={selected||bad?2.5:1.2}/>
+                  <Path d={tubPath(tubProfile(item),item.widthM*scale,item.depthM*scale,tubRim(item.widthM,item.depthM)*scale)}
+                    fill="#E0F2FE" stroke="#7993A6" strokeWidth={.9}/>
+                </G>
               ) : item.kind==='shower' ? (
                 <G transform={'translate('+cx+' '+cy+') rotate('+(-item.rotationDeg)+')'}>
                   <Path d={'M '+showerOutline(item).map(([x,z])=>(x*scale)+' '+(z*scale)).join(' L ')+' Z'}
@@ -343,6 +359,18 @@ export function FloorPlanCanvas({
                   <Circle cx={cx} cy={cy} r={Math.max(1,Math.min(2,item.widthM*scale*.05))} fill="#475569" />
                 </G>
               )}
+              {item.bathTap && !stack.length && (()=>{
+                const tap=bathTap(item.bathTap.key);
+                if(!tap)return null;
+                const shape=mixerGeometry(item,tap,item.bathTap);
+                const x=shape.x*scale,y=shape.z*scale;
+                return <G transform={'translate('+cx+' '+cy+') rotate('+(-item.rotationDeg)+')'}>
+                  <Line x1={x} y1={y} x2={x} y2={y+Math.max(4,Math.min(scale*shape.reach,drawH*.31))}
+                    stroke="#334155" strokeWidth={2.2} strokeLinecap="round" />
+                  <Circle cx={x} cy={y} r={Math.max(2.2,Math.min(4,scale*.03))}
+                    fill={tapFinish(tap)} stroke="#334155" strokeWidth={1}/>
+                </G>
+              })()}
               {onTop && (isDevice(item.kind) || (drawW >= 13 && drawH >= 13)) && (
                 <G>
                   <Circle

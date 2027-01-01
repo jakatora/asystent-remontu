@@ -1,3 +1,4 @@
+import { tubNotes } from './tub-profile';
 import {
   categoryLabel,
   estimateRoomCost,
@@ -8,6 +9,7 @@ import {
   type CostLine,
 } from './room-cost';
 import { openingProduct, openingFit, sizeLabel, sizeCm, swingConflicts, passageConflicts } from './opening-products';
+import { mixerNotes } from './bath-tap-fit';
 import { showerNotes } from './shower-trays';
 import { sinkNotes } from './sink-layout';
 import { basinDetails } from './basin';
@@ -155,6 +157,10 @@ export function buildRoomCostSummary(design: RoomDesign): string {
       ...zones.flatMap((zone) => [zone.drawing.caption, ...zone.lines, ''])
     );
   for (const row of kitchenNotes(design)) lines.push(row.title,row.hint,...row.lines,'');
+  const tubs=tubNotes(design);
+  if(tubs.length)lines.push('Wanny',...tubs,'');
+  const fittings=mixerNotes(design);
+  if(fittings.length) lines.push('Baterie łazienkowe', ...fittings, '');
   if (showerNotes(design).length) lines.push('Kabiny prysznicowe', ...showerNotes(design), '');
   if (sinkNotes(design).length) lines.push('Zlewozmywaki', ...sinkNotes(design), '');
   const basins=basinNotes(design);
@@ -252,6 +258,8 @@ export function buildRoomCostHtml(design: RoomDesign, imageUri?: string | null):
     <p class="total">${cost.missingCount ? 'Suma częściowa (bez ceny ' + cost.missingCount + ')' : 'Razem'}: ${formatPln(cost.totalPLN)}</p>
     <p>Ceny orientacyjne. Sprawdź aktualną cenę w sklepie przed zakupem.</p>
     ${packNotes(cost.lines).map(([label,note])=>'<p class="usage"><strong>'+escapeHtml(label)+'</strong><br>'+escapeHtml(note)+'</p>').join('')}
+    ${tubNotes(design).map(l=>'<h2>Wanna</h2><p class="usage">'+escapeHtml(l)+'</p>').join('')}
+    ${mixerNotes(design).map(l=>'<h2>Bateria łazienkowa</h2><p class="usage">'+escapeHtml(l)+'</p>').join('')}
     ${showerNotes(design).map(l=>'<h2>Kabina prysznicowa</h2><p class="usage">'+escapeHtml(l)+'</p>').join('')}
     ${sinkNotes(design).map(l=>'<h2>Zlewozmywak w zabudowie</h2><p class="usage">'+escapeHtml(l)+'</p>').join('')}
     ${basinNotes(design).map(l=>'<h2>Umywalka w łazience</h2><p class="usage">'+escapeHtml(l)+'</p>').join('')}

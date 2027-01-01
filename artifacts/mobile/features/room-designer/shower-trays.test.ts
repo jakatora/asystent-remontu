@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SHOWER_TRAYS } from '@/data/designer-trays';
+import { BATH_MANUAL } from '@/data/designer-bath-manual';
 import type { RoomDesign, PlacedItem } from '@/types/room-designer';
 import { createRoomDesign, createPlacedItem } from './factory';
 import { candidateForCard, matchingCard, browseFixtures } from './store-furniture';
@@ -18,6 +19,8 @@ import {
   baseId,
   cabinHeight,
   fitTray,
+  liftInput,
+  traySize,
   showerNotes,
   trayFit,
   trayProduct,
@@ -51,6 +54,66 @@ const room = (item = shower()): RoomDesign => ({
   openings: [],
 });
 describe('Bath fixtures and matching trays', () => {
+  it('lets the user buy a real item with disputed dimensions without suggesting a fit', () => {
+    const all = new Map(localDepartment().map(({ good }) => [good.id, good]));
+    for (const p of BATH_MANUAL) {
+      const id = 'store:' + p.store + ':' + p.sku;
+      const entry = all.get(id);
+      expect(entry?.url).toBe(p.sourceUrl);
+      expect(entry?.name).toBe(p.name);
+      expect(entry?.price).toBe(p.value);
+      expect(trayProduct(id)).toBeUndefined();
+      expect(matchingCard(p.sourceUrl)).toBeUndefined();
+    }
+    expect(searchLocalGoods('1800844').some((p) => p.id === 'store:merkurymarket:181129')).toBe(true);
+  });
+  it('requires an explicit installed height for conflicting tray specifications and retains it', () => {
+    const item = shower('238311'),
+      d = room(item);
+    const t = trayProduct('store:merkurymarket:129076')!;
+    expect(availableTrays(item)).toContain(t);
+    expect(t.titleHeightCm).toBe(1.5);
+    expect(t.heightCm).toBe(3);
+    expect(traySize(t)).toBe('90 × 90\u00a0cm');
+    expect(liftInput(t, item)).toBe('');
+    expect(trayFit(d, item, t, NaN).problem).toBeTruthy();
+    expect(trayFit(d, item, t, 4).problem).toBeTruthy();
+    const change = fitTray(d, item.id, { key: baseId(t), liftCm: 1.5 })!;
+    const saved = parseDesign(serializeDesign({ ...d, ...change }))!;
+    expect(liftInput(t, saved.items[0])).toBe('1,5');
+    expect(saved.items[0].heightM).toBeCloseTo(1.915);
+  });
+  it('searches by article and combines Merkury cabin and matching tray exactly once', () => {
+    const item = shower('238311'),
+      d = room(item);
+    const t = trayProduct('store:merkurymarket:233207')!;
+    expect(
+      browseFixtures('lazienka', '3101117', 'merkurymarket', 'shower').find((c) => c.sku === '238311')
+    ).toBeDefined();
+    expect(searchLocalGoods('3101181').some((p) => p.id === baseId(t))).toBe(true);
+    expect(liftInput(t, item)).toBe('16');
+    const { changed, problem } = trayFit(d, item, t, 16);
+    expect(problem).toBeUndefined();
+    expect(changed.heightM).toBe(2.06);
+    const lines = estimateRoomCost({ ...d, items: [changed] }).lines.filter(
+      (l) => l.id === item.id || l.id === baseId(t)
+    );
+    expect(lines).toHaveLength(2);
+    expect(lines.reduce((acc, l) => acc + l.totalPLN, 0)).toBe(1498);
+  });
+  it('rejects raising the tray over a mixer or lowering the roof below one', () => {
+    const item = { ...shower(), bathTap: { key: 'fixture', offset: 0, mount: 'wall', wallCm: 15 } } as const;
+    expect(trayFit(room(item), item, tray, 15).problem).toContain('Bateria');
+    const raised = {
+      ...item,
+      showerBase: select.choice,
+      heightM: 2.1,
+      bathTap: { ...item.bathTap, wallCm: 202 },
+    };
+    expect(fitTray(room(raised), item.id)).toBeUndefined();
+    expect(trayFit(room(raised), raised, tray, 2).problem).toContain('ponad kabiną');
+    expect(trayFit(room(raised), raised, tray, 12).problem).toBeUndefined();
+  });
   it('shows the same product and price in the model picker and local shopping list', () => {
     const entries = new Map(localDepartment().map(({ good }) => [good.url, good]));
     const all = [...FIXTURES, ...PARTIAL_FIXTURES].filter((t) => t.bath);
