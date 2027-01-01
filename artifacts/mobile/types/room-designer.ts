@@ -145,6 +145,13 @@ export interface RoomGood {
 }
 
 export interface RoomTile {
+  /** Older projects store ceramic tiles without this field. */
+  readonly kind?: 'tile' | 'paint' | 'wallpaper' | 'floor-panel' | 'wall-panel';
+  readonly canLiters?: number;
+  readonly coverageM2PerLiter?: number;
+  readonly coats?: number;
+  readonly repeatCm?: number;
+  readonly shiftCm?: number;
   readonly id: string;
   readonly name: string;
   readonly url: string;

@@ -32,6 +32,7 @@ export function estimateSupplies(design: RoomDesign): SupplyLine[] {
     floor?.category === 'podlogi' ||
     (!floor && (design.floorFinish === 'oak-panels' || design.floorFinish === 'parquet'));
   const vinyl =
+    /\b(spc|lvt)\b|winylow/i.test(floor?.namePl??'') ||
     floor?.id.includes('vinyl') === true ||
     floor?.id.includes('spc') === true ||
     floor?.id.includes('kronostep') === true ||
@@ -125,7 +126,8 @@ export function estimateSupplies(design: RoomDesign): SupplyLine[] {
     );
   }
 
-  if (floating) {
+  const integrated = /\bixpe\b|(?:wbudowan|zintegrowan)\w* podkład/i.test(floor?.namePl ?? '');
+  if (floating && !integrated) {
     const need = areas.floorM2 * 1.05;
     if (vinyl) {
       const packs = Math.max(1, Math.ceil(need / 6));
@@ -137,7 +139,7 @@ export function estimateSupplies(design: RoomDesign): SupplyLine[] {
           'opak.',
           112.38,
           'zweryfikowana',
-          `Pokrycie 6 m² z karty produktu. Sprawdzono ${D}.`,
+          'Przyjęto ostrożnie 6 m² z tabeli, nazwa produktu podaje 6,25 m². Sprawdź podkład do wybranych paneli. Sprawdzono 01.01.2027.',
           'https://www.castorama.pl/podklad-podlogowy-pod-panele-winylowe-volden-xps-lvt-pod-panele-winylowe-1-mm-6-25-m2/5063022038326_CAPL.prd'
         )
       );
@@ -156,7 +158,8 @@ export function estimateSupplies(design: RoomDesign): SupplyLine[] {
         )
       );
     }
-    if (!tiledFloor) {
+  }
+  if (floating && !tiledFloor) {
       const pieces = Math.max(1, Math.ceil((areas.perimeterM * 1.1) / 2.2));
       lines.push(
         supply(
@@ -170,7 +173,6 @@ export function estimateSupplies(design: RoomDesign): SupplyLine[] {
           'https://www.castorama.pl/listwa-mdf-goodhome-60-mm-biala-lakierowana-decor-4/5059340804392_CAPL.prd'
         )
       );
-    }
   }
 
   return lines;

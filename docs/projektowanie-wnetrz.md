@@ -8,9 +8,18 @@ Stan na 2027-01-01. Funkcje z gałęzi `cursor/room-interior-designer-1ffa` (f38
 2. Ustaw nazwę, wymiary, kształt i opcjonalnie powiązanie z istniejącym remontem. W zakładce **Pokój** zmienisz również położenie wnęki, wycięcie narożnika, drzwi i okna. Otwory leżą na najdłuższym odcinku wybranej ściany.
 3. W **Meblach** dodaj wyposażenie i wybierz **Wybierz model**. Możesz wyszukać konkretny model, wybrać sklep lub wkleić link. Sprawdź szerokość, głębokość i wysokość w centymetrach i zatwierdź przyciskiem **Zastosuj na planie**. Jeśli produkt jest już na liście, jedna sztuka zostanie przeniesiona do wyposażenia. **Zmień model** pozwala edytować lub odłączyć produkt. Widok 3D przedstawia uproszczoną bryłę, a zdjęcie na karcie i liście zakupów przedstawia produkt sklepu.
 4. W **Materiałach** wybierz podłogę, wszystkie ściany albo jedną stronę. Wpisz „czarna płytka”, „czarne płytki 60 x 60” lub numer produktu. Karty z gotowymi parametrami pozwalają zastosować wykończenie jednym dotknięciem. Przy innych wynikach sprawdź przeznaczenie produktu i podaj rzeczywiste wymiary oraz metraż paczki. Pozycję bez wymiarów możesz dodać w sztukach do zakupów.
-5. Jeśli brakuje modelu, do pola wyszukiwania możesz wkleić link do karty w jednej z czterech sieci. Aplikacja rozpoznaje standardowe adresy produktów i usuwa parametry śledzące. Dla nieznanych kart podpowiada nazwę z adresu bez potwierdzania oferty. Sprawdź, czy produkt nadaje się na daną powierzchnię, i użyj **Ustaw wymiary** tylko dla płytki. Dla innych produktów wybierz **Do zakupów**. Obsługa linku działa też bez dostępu do katalogu online.
+5. Jeśli brakuje modelu, do pola wyszukiwania możesz wkleić link do karty w jednej z czterech sieci. Aplikacja rozpoznaje standardowe adresy produktów i usuwa parametry śledzące. Dla nieznanych kart podpowiada nazwę z adresu bez potwierdzania oferty. Sprawdź przeznaczenie produktu. W opcji **Ustaw wymiary** wybierz płytki, panele, farbę lub tapetę i uzupełnij dane z opakowania. Produkty bez obmiaru dodasz przez **Do zakupów**. Obsługa linku działa też bez dostępu do katalogu online.
 6. W **Materiałach → Produkty** są inne materiały i narzędzia. Dla obsługiwanych narzędzi przycisk **Sprawdź cenę** pobiera oferty zgodne z identyfikatorem i opakowaniem. Cena podana ręcznie ma pierwszeństwo.
 7. **Zakupy** pokazują obmiar, zapas, pełne paczki lub puszki, ceny i brakujące wyceny. Można włączyć szacunek robocizny i przygotować wydruk. Powiązany projekt pozwala przenieść pozycje do listy remontu. Aktualizacja jest transakcyjna i osobna dla każdego pokoju. Zachowuje zakupy oznaczone jako kupione, posiadane i ręczne korekty. Robocizna nie jest pozycją zakupową.
+
+## Malowanie, tapetowanie i panele
+
+- Wybierz powierzchnię, następnie kategorię lub wpisz nazwę, np. „panele winylowe Verde”, „tapeta 234144” albo „biała farba 10 l”. Sklep można też wpisać w zapytaniu, np. „pędzel płaski Brico”.
+- Przy farbie obmiar uwzględnia powierzchnię netto, liczbę warstw, deklarowaną wydajność i 10% zapasu. Liczba puszek wynika z zużycia przed zaokrągleniem litrów do wyświetlenia. Dla części farb Śnieżka Barwy Natury używane są [parametry serii producenta](https://www.sniezka.pl/produkt/sniezka-barwy-natury/160-gorska-sciezka). Chłonne podłoże może zwiększyć zużycie.
+- Przy tapetach szerokość każdego odcinka ściany jest przeliczana na całe pionowe pasy. Na docięcie każdego pasa przewidziano 10 cm. Aplikacja uwzględnia powtarzalność i przesunięcie wzoru, przewiduje rezerwę na dopasowanie początku rolki i łączy pasy tego samego produktu przed zakupem całych rolek. Powierzchnia jest podana netto, a liczba pasów zachowawczo pomija odzysk materiału przy otworach. Układ poziomy i wykorzystanie ścinków wymagają oddzielnego planu.
+- Przy panelach obmiar uwzględnia opakowanie lub sztukę. Dla jodełki przyjęto 15% zapasu, dla pozostałych paneli 10%. Wykrycie zintegrowanego podkładu w nazwie eliminuje oddzielny podkład. Wzór, słoje i odcień na planie są poglądowe. Do oceny wyglądu użyj zdjęcia i próbki produktu.
+- Nowe karty wykończeń bez potwierdzonego zastosowania w łazience są dostępne jako gotowe materiały w pozostałych pomieszczeniach. Przy ręcznym wpisie sprawdź przeznaczenie samodzielnie.
+- Jeśli ten sam produkt ze sklepu był wcześniej dodany ręcznie, wybór **Zastąp ilość obmiarem** na gotowej karcie zastępuje wpis automatycznym wyliczeniem. Ręczna cena przechodzi przy zgodnych jednostkach, o ile nie ma już ceny przypisanej do wykończenia. Można cofnąć całą operację.
 
 ## Jak czytać koszty
 
@@ -32,8 +41,13 @@ Każdy rekord dotyczy karty jednego sklepu. Różne sklepy mogą oferować ten s
 
 | Zestaw | Pozycje | Z ceną | Z adresem zdjęcia |
 | --- | ---: | ---: | ---: |
-| Wykończenia po połączeniu danych według karty | 1 007 | 881 | 1 006 |
-| Wyposażenie z trzema wymiarami, 17 typów | 115 | 114 | 115 |
+| Wykończenia po połączeniu danych według karty | 1 617 | 1 465 | 1 605 |
+| Wyposażenie z trzema wymiarami, 18 typów | 144 | 130 | 144 |
+| Lokalne karty Bricomarché z 23 kategorii | 418 | 176 | 346 |
+
+Zestawy częściowo się pokrywają. Dodatkowe karty pochodzą z publicznych kategorii Bricomarché, między innymi [pędzli i wałków](https://www.bricomarche.pl/farby-i-lakiery/akcesoria-do-malowania/pedzle-i-walki) i [klejów do płytek](https://www.bricomarche.pl/plytki-i-gresy/kleje-do-plytek). Przechowywane są nazwa, adres produktu i kategorii, opcjonalny adres zdjęcia w `data/designer-links.json` oraz oddzielnie cena, sklep, jednostka, źródło i data w `data/designer-shop-prices.ts`. Wyszukanie działa też przy awarii usługi. Lokalny zestaw nie zwiększa liczby kart na serwerze. Cena z karty może się różnić od ceny w wybranym sklepie.
+
+Wśród wykończeń jest 106 farb, 391 produktów podłogowych poza kategorią płytek, 62 tapety i 66 paneli ściennych. Generator przyjął 613 kart spoza ceramiki, w tym 541 z Merkury Market. Część pokrywa się z wcześniejszą bazą. 79 kart pominięto z powodu danych rolki lub wzoru, dwie z powodu wymiarów. Przy rozbieżności ceny za metr z ceną paczki pozostaje bezpośrednia cena opakowania.
 
 Na karcie [Gres Stoneline Outdoor Light Grey 30/60](https://www.merkurymarket.pl/produkt/gres-stoneline-outdoor-light-grey-3060,219528.html) sklep używał zastępczej grafiki. W aplikacji taki produkt ma podgląd wzoru. Przy imporcie ceny i parametrów bez nowego zdjęcia generatory zachowują poprzedni adres dla tej samej karty.
 
@@ -62,17 +76,20 @@ Używaj nowych katalogów obserwacji poza repozytorium. Skrypty pomijają już o
 ```powershell
 node scripts/designer-merkury.mjs $env:TILES 10
 node scripts/designer-finishes.mjs $env:TILES
+node scripts/designer-merkury.mjs $env:SURFACES 650 $env:INDEX
+node scripts/designer-surfaces.mjs $env:SURFACES
 node scripts/designer-furniture.mjs $env:INDEX $env:MODELS 4
 node scripts/designer-models.mjs $env:MODELS
 ```
 
-Generatory zachowują poprzednie rekordy z plików `designer-finishes.ts` i `designer-models.ts`. Każdy odczyt ma adres źródła, datę, identyfikator sklepu i walutę. Opcjonalne kolejne ścieżki po katalogu obserwacji przyjmują tablice JSON z danymi z kart pozostałych sklepów. Pola opisują funkcje `add` obu generatorów. Przed aktualizacją sprawdź liczbę pominiętych pozycji, stare karty i spójność jednostek. Nie formatuj wygenerowanych tablic automatycznie, bo generator czyta po jednym rekordzie na linię.
+Generatory zachowują poprzednie rekordy z plików `designer-finishes.ts`, `designer-surfaces.ts` i `designer-models.ts`. Użyj różnych katalogów `TILES`, `SURFACES` i `MODELS`. Każdy odczyt ma adres źródła, datę, identyfikator sklepu i walutę. Opcjonalne kolejne ścieżki po katalogu obserwacji przyjmują tablice JSON z danymi z kart pozostałych sklepów. Pola opisują funkcje `add` w generatorach. Przed aktualizacją sprawdź liczbę pominiętych pozycji, stare karty i spójność jednostek. Nie formatuj wygenerowanych tablic automatycznie, bo generator czyta po jednym rekordzie na linię.
 
 ## Konfiguracja i testy
 
 - API używa `REMONT_DESIGNER_DB` lub wersjonowanego pliku `/data/remont-designer-20270101-v1.sqlite` na wolumenie Railway. Uruchom proces ponownie po podmianie wersji. Brak indeksu oznacza HTTP 503 i przejście klienta do bazy lokalnej.
 - Produkcja korzysta z istniejącej ścieżki `/api/remont/designer/products`. Klient przesyła znormalizowane słowa `terms`, opcjonalny identyfikator sklepu `store` i kursor `after`. Parametr `EXPO_PUBLIC_DESIGNER_URL` może wskazywać pełny adres tego zasobu. Dla lokalnej wersji web Metro przy ustawionym `REMONT_DESIGNER_DB` udostępnia odpowiednik pod `/api/designer/products`.
+- W okresie przejściowym, gdy forma słowa zmieniła się od utworzenia indeksu, klient pyta o obie pisownie, łączy wyniki po numerze wiersza i przesuwa kursor za ostatnią wyświetloną kartę. W ten sposób zapytanie „panele winylowe” nadal znajduje odmianę zapisaną w starszym indeksie.
 - Wspólny backend PrzetargAI używa tego samego modułu zapytań w `backend/src/services/remont-designer.cjs` i odczytu danych w `remont-product-facts.cjs`. Zapytanie `?store=merkurymarket&facts=151995` działa wyłącznie dla SKU pochodzącego z indeksu. Serwer ustala adres samodzielnie. Przy przebudowie całego modułu `remont-pricing.cjs` zachowaj jedną rejestrację trasy.
 - W `artifacts/mobile` uruchom `pnpm run typecheck` i `pnpm test`. Osobne testy API i skrypt `designer-verify.mjs` sprawdzają wyszukiwanie, stronicowanie i brak danych.
-- Test przeglądarkowy wymaga Playwright w środowisku testowym oraz lokalnej wersji aplikacji. Przykładowe wywołanie z repozytorium to `node scripts/designer-smoke.cjs http://127.0.0.1:8099/designer G:/Projekty/QA-remont 390 844`. Opcjonalne `QA_BROWSER` wskazuje Chrome, a `QA_CHECK_TOOL_PRICE=1` sprawdza ofertę narzędzia, cenę paczki płytek oraz odczyt wymiarów i ceny kabiny w sieci. Test celowo symuluje też awarię katalogu.
+- Test przeglądarkowy wymaga Playwright w środowisku testowym oraz lokalnej wersji aplikacji. Przykładowe wywołanie z repozytorium to `node scripts/designer-smoke.cjs http://127.0.0.1:8099/designer G:/Projekty/QA-remont 390 844`. Opcjonalne `QA_BROWSER` wskazuje Chrome, a `QA_CHECK_TOOL_PRICE=1` sprawdza ofertę narzędzia, cenę paczki płytek oraz odczyt wymiarów i ceny kabiny w sieci. Test celowo symuluje też awarię katalogu. Zmienna `QA_SURFACES=1` uruchamia drugi scenariusz z salonem, zamianą dodatkowego zakupu na obmiar, panelami, farbą, tapetami, walidacją i produktami Bricomarché z listy lokalnej. Parametry i cena testowego wpisu ręcznego służą wyłącznie do sprawdzenia formularza.
 - Na telefonie **Światło i kadr** rozwija opcje sceny. Otwarty panel edycji zajmuje miejsce planu 2D w trybie podwójnym. Dotknięcie **Oba** przywraca pełny widok planu i bryły.

@@ -3,9 +3,10 @@ import { productTerms, searchTerms, matchesTerms } from './search';
 import type { FloorFinish, RoomDesign, WallFinish, WallId } from '@/types/room-designer';
 import type { ShopPrice } from '@/types/domain';
 import { withRetailTiles } from './retail-tiles';
+import { retailSurfaces } from './retail-surfaces';
 import { EXTRA_FINISH_CATALOG } from './finish-catalog-extra';
 
-export type FinishCategory = 'plytki-podlogowe' | 'plytki-scienne' | 'podlogi' | 'farby' | 'panele-scienne';
+export type FinishCategory = 'plytki-podlogowe' | 'plytki-scienne' | 'podlogi' | 'farby' | 'panele-scienne' | 'tapety';
 export type FinishSurface = 'mat' | 'polysk' | 'struktura' | 'satyna' | 'inna';
 export type FinishLook = 'marmur' | 'beton' | 'kamien' | 'drewno' | 'cegielka' | 'mozaika' | 'gladka';
 export type ColorFamily = 'jasny' | 'bez' | 'szary' | 'ciemny' | 'kolor';
@@ -34,6 +35,8 @@ export interface FinishProduct {
   readonly coverageM2PerLiter?: number;
   readonly coats?: number;
   readonly canLiters?: number;
+  readonly soldByPiece?: boolean;
+  readonly roll?: { widthM: number; lengthM: number; repeatCm: number; shiftCm: number };
   readonly sourceUrl: string;
   readonly fetchedAt: string;
   readonly shops: readonly ShopPrice[];
@@ -601,11 +604,12 @@ const BASE_FINISH_CATALOG: readonly FinishProduct[] = [
   },
 ];
 
-export const FINISH_CATALOG: readonly FinishProduct[] = withRetailTiles([
+const BUILT_IN = withRetailTiles([
   ...STORE_FINISHES,
   ...BASE_FINISH_CATALOG,
   ...EXTRA_FINISH_CATALOG,
 ]);
+export const FINISH_CATALOG: readonly FinishProduct[] = retailSurfaces(BUILT_IN);
 
 const BY_ID = new Map(FINISH_CATALOG.map((item) => [item.id, item]));
 
@@ -699,8 +703,14 @@ export interface FinishQuantity {
   readonly withWasteM2: number;
   readonly packages: number;
   readonly liters?: number;
+  readonly strips?: number;
+  readonly stripsPerRoll?: number;
   readonly totalPLN: number | null;
   readonly unitPricePLN: number | null;
+}
+
+export function saleUnit(product: FinishProduct) {
+  return product.roll ? 'rol.' : product.canLiters ? 'pusz.' : product.soldByPiece ? 'szt.' : 'opak.';
 }
 
 export function quantityForFinish(product: FinishProduct, areaM2: number, unitPriceOverride?: number): FinishQuantity {

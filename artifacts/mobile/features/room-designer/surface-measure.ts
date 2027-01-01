@@ -1,8 +1,36 @@
 import type { RoomDesign, WallId } from '@/types/room-designer';
 import { computeRoomAreas, wallNetM2 } from './geometry';
 import { WALL_IDS, resolveWallSurface } from './walls';
-import { quantityForFinish, resolveFloorMaterial, resolveWallMaterial, type FinishProduct } from './finish-catalog';
+import {
+  quantityForFinish,
+  saleUnit,
+  resolveFloorMaterial,
+  resolveWallMaterial,
+  type FinishProduct,
+  type FinishQuantity,
+} from './finish-catalog';
+import { alreadyOnList } from './fixture-products';
+import { wallSegments } from './room-shape';
 import { wallTileHeightM } from './tile-layout';
+
+// Buy the same SKU only once when an extra item becomes a measured surface.
+export function previousPurchase(design: RoomDesign, product: FinishProduct) {
+  return design.goods?.length ? alreadyOnList(design, product.sourceUrl) : undefined;
+}
+function priceForFinish(design: RoomDesign, product: FinishProduct) {
+  const prior = previousPurchase(design, product);
+  const fromList = prior && prior.unit === saleUnit(product) ? design.priceOverrides?.[prior.id] : undefined;
+  return design.priceOverrides?.[product.id] ?? fromList;
+}
+export function transferPurchase(design: RoomDesign, product: FinishProduct): Partial<RoomDesign> {
+  const prior = previousPurchase(design, product);
+  if (!prior) return {};
+  const priceOverrides = { ...design.priceOverrides };
+  const price = priceForFinish(design, product);
+  if (price != null) priceOverrides[product.id] = price;
+  delete priceOverrides[prior.id];
+  return { goods: design.goods?.filter((g) => g.id !== prior.id), priceOverrides };
+}
 
 export function surfaceArea(design: RoomDesign, wall: WallId | 'all', tiled: boolean) {
   const height = tiled ? wallTileHeightM(design) : design.heightM;
@@ -14,6 +42,7 @@ interface Group {
   finish: string;
   floor: number;
   wall: number;
+  sides: WallId[];
 }
 
 export function finishAreas(design: RoomDesign): Group[] {
@@ -24,16 +53,79 @@ export function finishAreas(design: RoomDesign): Group[] {
     finish: design.floorFinish,
     floor: computeRoomAreas(design).floorM2,
     wall: 0,
+    sides: [],
   });
   for (const side of WALL_IDS) {
     const product = resolveWallMaterial(design, side);
     const finish = product?.wallFinish ?? resolveWallSurface(design, side).finish;
     const key = product?.id ?? 'wall:' + finish;
-    const group = groups.get(key) ?? { product, finish, floor: 0, wall: 0 };
+    const group: Group = groups.get(key) ?? { product, finish, floor: 0, wall: 0, sides: [] };
+    group.sides.push(side);
     group.wall += surfaceArea(design, side, finish === 'tiles');
     groups.set(key, group);
   }
   return [...groups.values()].filter((g) => g.wall + g.floor > 1e-8);
+}
+
+/** Wallpaper is cut into full vertical drops, including 5 cm at either end.
+ * The strip count is rounded up separately at each corner. No offcut credits at openings.
+ * Reserve enough paper to align the next drop in either direction of a staggered pattern. */
+export function quantityOnSurfaces(
+  design: RoomDesign,
+  product: FinishProduct,
+  areaM2: number,
+  sides: readonly WallId[]
+): FinishQuantity {
+  const override = priceForFinish(design, product);
+  if (!product.roll) return quantityForFinish(product, areaM2, override);
+  const { widthM, lengthM, repeatCm, shiftCm } = product.roll;
+  const strips = wallSegments(design)
+    .filter((s) => sides.includes(s.wall))
+    .reduce((count, s) => count + Math.ceil(Math.hypot(s.x2 - s.x1, s.y2 - s.y1) / widthM - 1e-8), 0);
+  const cut = Math.round(design.heightM * 1000) + 100;
+  const repeat = Math.round(repeatCm * 10);
+  const shift = Math.round(shiftCm * 10);
+  const step = (phase: number) => (repeat ? Math.ceil((cut - phase) / repeat) * repeat + phase : cut);
+  const gap = Math.max(step(shift), step(shift ? repeat - shift : 0));
+  const length = Math.round(lengthM * 1000);
+  // A fresh roll may need up to one repeat to match the previous roll.
+  const perRoll = Math.max(1, 1 + Math.floor((length - cut - repeat) / gap));
+  const packages = areaM2 > 0 ? Math.ceil(strips / perRoll) : 0;
+  const unit = override ?? product.packagePricePLN ?? null;
+  return {
+    areaM2: Math.round(areaM2 * 100) / 100,
+    withWasteM2: Math.round((strips * gap * widthM) / 10) / 100,
+    strips,
+    stripsPerRoll: perRoll,
+    packages,
+    unitPricePLN: unit,
+    totalPLN: unit == null ? null : Math.round(packages * unit * 100) / 100,
+  };
+}
+
+export function usageLabel(qty: FinishQuantity) {
+  if (qty.strips != null) {
+    const count = qty.strips;
+    const noun =
+      count === 1
+        ? 'pas'
+        : count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 12 || count % 100 > 14)
+          ? 'pasy'
+          : 'pasów';
+    return (
+      count +
+      ' ' +
+      noun +
+      ' · ' +
+      qty.stripsPerRoll +
+      ' z rolki · całe ściany bez odliczania otworów, 10 cm na docięcie każdego pasa'
+    );
+  }
+  return (
+    String(qty.withWasteM2).replace('.', ',') +
+    ' m² z zapasem' +
+    (qty.liters ? ' · ' + String(qty.liters).replace('.', ',') + ' l' : '')
+  );
 }
 
 /** Comparable, standalone cost for this selection. The final room list combines matching packs again. */
@@ -47,13 +139,17 @@ export function quoteSelection(
   const floor = target === 'floor' ? computeRoomAreas(design).floorM2 : 0;
   const tiled = target === 'wall' ? surfaceArea(design, wall, true) : 0;
   const full = target === 'wall' ? surfaceArea(design, wall, false) : 0;
-  const quotes = items.map(product => {
+  const quotes = items.map((product) => {
     const area = target === 'floor' ? floor : product.wallFinish === 'tiles' ? tiled : full;
-    const override = design.priceOverrides?.[product.id];
-    return { product, qty: quantityForFinish(product, area, override), manual: override != null };
+    const override = priceForFinish(design, product);
+    return {
+      product,
+      qty: quantityOnSurfaces(design, product, area, wall === 'all' ? WALL_IDS : [wall]),
+      manual: override != null,
+    };
   });
   if (cheapestFirst) {
-    quotes.sort((a,b) => {
+    quotes.sort((a, b) => {
       const left = a.qty.packages ? a.qty.totalPLN : null;
       const right = b.qty.packages ? b.qty.totalPLN : null;
       if (left == null || right == null) return Number(left == null) - Number(right == null);

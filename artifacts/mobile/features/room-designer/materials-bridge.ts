@@ -1,8 +1,8 @@
 import { computeRoomAreas, round1 } from './geometry';
 import { countInstallations } from './placement';
-import { quantityForFinish, resolveFloorMaterial, resolveWallMaterial } from './finish-catalog';
+import { saleUnit, resolveFloorMaterial, resolveWallMaterial } from './finish-catalog';
 import { estimateSupplies } from './supplies';
-import { finishAreas } from './surface-measure';
+import { finishAreas, quantityOnSurfaces, usageLabel } from './surface-measure';
 import type { MaterialSuggestion, RoomDesign } from '@/types/room-designer';
 
 const PAINT_COVERAGE_M2_PER_L = 10;
@@ -37,15 +37,15 @@ export function buildMaterialSuggestions(design: RoomDesign): MaterialSuggestion
     },
   ];
 
-  for (const { product, finish, floor, wall } of finishAreas(design)) {
+  for (const { product, finish, floor, wall, sides } of finishAreas(design)) {
     if (product) {
-      const qty = quantityForFinish(product, floor + wall, design.priceOverrides?.[product.id]);
+      const qty = quantityOnSurfaces(design, product, floor + wall, sides);
       suggestions.push({
         materialId: 'designer-finish-' + product.id,
         name: product.namePl,
         quantity: qty.packages,
-        unit: product.canLiters ? 'pusz.' : 'opak.',
-        notes: product.notesPl + ' Z zapasem ' + qty.withWasteM2.toFixed(2).replace('.', ',') + ' m².',
+        unit: saleUnit(product),
+        notes: product.notesPl + ' · ' + usageLabel(qty),
       });
     } else if (wall && (finish === 'paint' || finish === 'wallpaper')) {
       suggestions.push({

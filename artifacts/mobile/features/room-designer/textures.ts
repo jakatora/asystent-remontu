@@ -10,6 +10,8 @@ export interface FinishVisual {
   readonly tileBandM?: number;
   readonly surfaceWM?: number;
   readonly surfaceHM?: number;
+  readonly roll?: {widthM:number; lengthM:number; repeatCm:number; shiftCm:number};
+  readonly searchKeywords?: string;
 }
 
 const textureCache = new Map<string, THREE.DataTexture>();
@@ -210,7 +212,7 @@ export function createFloorTexture(
 ): THREE.DataTexture {
   const tiled = Boolean(visual && visual.tileWM > 0 && visual.tileHM > 0 && (finish === 'tiles' || visual.look === 'drewno'));
   const canvasW = 1024;
-  const canvasH = tiled ? Math.max(256, Math.round(1024 * (widthM / Math.max(lengthM, 0.1)))) : 512;
+  const canvasH = tiled ? Math.min(1536,Math.max(256, Math.round(1024 * (widthM / Math.max(lengthM, 0.1))))) : 512;
   const key = cacheKey(['floor', finish, color, lengthM, widthM, visual?.tileWM, visual?.tileHM, visual?.look, visual?.surface, visual?.offset, visual?.tileBandM, canvasW, canvasH]);
   const cached = textureCache.get(key);
   if (cached) return cached;
@@ -279,15 +281,43 @@ export function createWallTexture(finish: WallFinish, color: string, visual?: Fi
   const surfaceWM = visual?.surfaceWM && visual.surfaceWM > 0 ? visual.surfaceWM : 2.4;
   const surfaceHM = visual?.surfaceHM && visual.surfaceHM > 0 ? visual.surfaceHM : 2.6;
   const canvasW = 512;
-  const canvasH = Math.max(128, Math.round(512 * (surfaceHM / surfaceWM)));
-  const key = cacheKey(['wall', finish, color, surfaceWM, surfaceHM, visual?.tileWM, visual?.tileHM, visual?.look, visual?.surface, visual?.offset, visual?.tileBandM, canvasW, canvasH]);
+  // Narrow returns in a niche can be only a few centimetres wide.
+  const canvasH = Math.min(1024,Math.max(128, Math.round(512 * (surfaceHM / surfaceWM))));
+  const key = cacheKey(['wall', finish, color, surfaceWM, surfaceHM, visual?.tileWM, visual?.tileHM, visual?.look, visual?.surface, visual?.offset, visual?.tileBandM, visual?.roll?.repeatCm,visual?.roll?.shiftCm,visual?.roll?.widthM,visual?.roll?visual.searchKeywords:'',canvasW,canvasH]);
   const cached = textureCache.get(key);
   if (cached) return cached;
 
   const canvas = new PixelCanvas(canvasW, canvasH);
   canvas.fill(color);
 
-  if (visual && visual.tileWM > 0 && visual.tileHM > 0 && (finish === 'tiles' || finish === 'architectural-concrete')) {
+  if(finish==='wallpaper' && visual?.roll) {
+    const {widthM,repeatCm,shiftCm}=visual.roll;
+    const stepX=Math.max(8,canvasW*widthM/surfaceWM);
+    const stepY=Math.max(10,canvasH*(repeatCm/100||widthM)/surfaceHM);
+    const ink=rgbCss(shadeRgb(color,isDark(color)?58:-46));
+    const accent=rgbCss(shadeRgb(color,isDark(color)?25:-20));
+    const rad=Math.max(1,Math.min(16,Math.min(stepX,stepY)*.11));
+    const floral=/kwiat|natura/.test(visual.searchKeywords??'');
+    for(let i=0;i*stepX<canvasW;i++){
+      const start=repeatCm?((i*shiftCm)%repeatCm)/repeatCm:0;
+      const center=(i+.5)*stepX;
+      canvas.strokeLine(i*stepX,0,i*stepX,canvasH,accent,1,55);
+      for(let y=(start-.5)*stepY;y<canvasH+rad*3;y+=stepY){
+        if(floral){
+          for(let petal=0;petal<6;petal++){
+            const angle=petal*Math.PI/3;
+            canvas.fillCircle(center+Math.cos(angle)*rad*1.35,y+Math.sin(angle)*rad*1.35,rad,petal%2?ink:accent);
+          }
+          canvas.fillCircle(center,y,rad*.86,rgbCss(shadeRgb(color,12)));
+        }else{
+          canvas.fillRotatedRect(center,y,rad*2,rad*2,Math.PI/4,accent);
+          canvas.fillCircle(center,y,rad*.5,ink);
+        }
+      }
+    }
+    return textureFromPixels(canvas,1,1,key);
+  }
+  if (visual && visual.tileWM > 0 && visual.tileHM > 0 && (finish === 'tiles' || finish === 'panels' || finish === 'architectural-concrete')) {
     drawSurfaceTiles(canvas, canvasW, canvasH, color, visual, surfaceWM, surfaceHM);
     return textureFromPixels(canvas, 1, 1, key);
   }
@@ -342,10 +372,11 @@ function drawSurfaceTiles(
   const pxW = Math.max(4, (visual.tileWM / surfaceWM) * canvasW);
   const pxH = Math.max(4, (visual.tileHM / surfaceHM) * canvasH);
   const dark = isDark(color);
-  const groutPx = Math.max(2, Math.round(Math.min(canvasW, canvasH) / 140));
+  const wood = visual.look==='drewno';
+  const groutPx = wood ? .65 : Math.max(1, Math.round(Math.min(canvasW, canvasH) / 360));
   const bandPx = visual.tileBandM != null ? Math.min(canvasH, (visual.tileBandM / surfaceHM) * canvasH) : canvasH;
   canvas.fill(color);
-  canvas.fillRect(0, canvasH - bandPx, canvasW, bandPx, dark ? '#C5CED6' : shadeRgb(color, -28));
+  canvas.fillRect(0, canvasH - bandPx, canvasW, bandPx, wood ? shadeRgb(color,-36) : dark ? '#ACB2B7' : shadeRgb(color, -28));
   const shiftFrac = visual.offset === '1/2' ? 0.5 : visual.offset === '1/3' ? 1 / 3 : visual.look === 'cegielka' ? 0.5 : 0;
   let row = 0;
   for (let y = canvasH - bandPx; y < canvasH + pxH; y += pxH) {
@@ -365,8 +396,22 @@ function drawSurfaceTiles(
         Math.max(2, Math.min(pxH, canvasH - top) - groutPx * 2),
         shadeRgb(color, tone)
       );
-      if (visual.look === 'marmur' || visual.look === 'drewno') {
-        const stroke = dark ? 'rgba(226,232,240,0.45)' : rgbCss(shadeRgb(color, visual.look === 'drewno' ? -22 : 18));
+      if (wood) {
+        const horizontal=pxW>=pxH;
+        const short=Math.min(pxW,pxH);
+        const count=Math.min(22,Math.floor(short/3));
+        if(x+shift<canvasW && x+shift+pxW>0 && y<canvasH && Math.max(pxW,pxH)<canvasW*3){
+          for(let k=1;k<=count;k++){
+            const phase=k*13+row*27+col*41;
+            const u=short*(k+.23*Math.sin(phase))/(count+1);
+            const bend=Math.sin(phase*1.7)*Math.min(3,short*.06);
+            const grain=rgbCss(shadeRgb(color,tone+(k%3===0?8:-9)));
+            if(horizontal) canvas.strokeQuad(x+shift+1,y+u,x+shift+pxW*.45,y+u+bend,x+shift+pxW-1,y+u-bend*.42,grain,1);
+            else canvas.strokeQuad(x+shift+u,y+1,x+shift+u+bend,y+pxH*.45,x+shift+u-bend*.42,y+pxH-1,grain,1);
+          }
+        }
+      } else if (visual.look === 'marmur') {
+        const stroke = dark ? 'rgba(226,232,240,0.45)' : rgbCss(shadeRgb(color, 18));
         canvas.strokeQuad(x + shift + 4, y + pxH * 0.35, x + shift + pxW * 0.5, y + pxH * 0.2, x + shift + pxW - 4, y + pxH * 0.55, stroke, 1);
       }
       col += 1;

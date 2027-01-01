@@ -1,5 +1,6 @@
 import { clampOpening, clampRoomDimensions, DEFAULT_GRID_M } from './geometry';
 import { restoreModel } from './fixture-products';
+import { validSurface } from './surface-input';
 import { getCatalogItem } from './catalog';
 import { isInstallationKind } from './placement';
 import { isLightingMood, isWallFinish } from './walls';
@@ -275,6 +276,7 @@ export function parseDesign(raw: string): RoomDesign | null {
         ? data.tiles.filter(
             (t) =>
               validEntry(t) &&
+              validSurface(t) &&
               typeof t.url === 'string' &&
               positive(t.packageM2) &&
               (t.packagePricePLN == null || positive(t.packagePricePLN)) &&

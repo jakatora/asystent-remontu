@@ -4,10 +4,12 @@ import { Feather } from '@expo/vector-icons';
 import { Txt } from '@/components/ui/Txt';
 import { Colors } from '@/constants/colors';
 import type { RoomDesign, RoomGood, RoomTile } from '@/types/room-designer';
-import { packedResults, parseDecimal, searchShops, toGood, type Page } from '@/features/room-designer/products';
+import { packedResults, searchShops, type Page } from '@/features/room-designer/products';
 import { refreshCatalogProduct, pricingApiBaseUrl } from '@/features/pricing/pricingApi';
-import { stores, type Store } from '@/features/room-designer/store-finishes';
-import { isTileTitle, productTerms, searchTerms } from '@/features/room-designer/search';
+import type { Store } from '@/features/room-designer/store-finishes';
+import { isTileTitle, productTerms } from '@/features/room-designer/search';
+import { asShopGood, measuredGood, supplementalHits } from '@/features/room-designer/local-shop';
+import { buildSurface, fits, kindFor, titles, type SurfaceKind } from '@/features/room-designer/surface-input';
 import { FINISH_CATALOG } from '@/features/room-designer/finish-catalog';
 import {
   parseCatalogRefreshIdentity,
@@ -70,32 +72,83 @@ export function Picture({ uri, fallback }: { uri?: string; fallback?: React.Reac
   );
 }
 
-function TileFields({
+const pl = (n: number | undefined) => (n == null ? '' : String(n).replace('.', ','));
+function SurfaceFields({
   good,
   facts,
   onTile,
   target,
+  previous,
+  inUse,
 }: {
   good: RoomGood;
   facts?: ProductFacts;
   onTile: (tile: RoomTile) => void;
   target: 'floor' | 'wall';
+  previous?: RoomTile;
+  inUse: boolean;
 }) {
-  const [values, set] = useState(() =>
-    facts?.tile && facts.dimensions
-      ? [facts.dimensions.widthCm, facts.dimensions.lengthCm, facts.tile.packM2].map((n) =>
-          String(n).replace('.', ',')
-        )
-      : ['', '', '']
+  const suggested = kindFor(good.name, target) ?? 'tile';
+  const [kind, pick] = useState<SurfaceKind>(previous?.kind ?? suggested);
+  const [values, set] = useState<string[]>(() => {
+    if (facts?.tile && facts.dimensions)
+      return [pl(facts.dimensions.widthCm!), pl(facts.dimensions.lengthCm!), pl(facts.tile.packM2)];
+    if (previous) {
+      if (previous.kind === 'paint') return [previous.canLiters, previous.coverageM2PerLiter, previous.coats].map(pl);
+      if (previous.kind === 'wallpaper')
+        return [previous.widthCm, previous.heightCm / 100, previous.repeatCm, previous.shiftCm].map(pl);
+      return [previous.widthCm, previous.heightCm, previous.packageM2].map(pl);
+    }
+    return kind === 'wallpaper' ? ['', '', '', ''] : ['', '', ''];
+  });
+  const [price, setPrice] = useState(pl(facts?.tile ? facts.packagePLN : previous?.packagePricePLN));
+  const [color, setColor] = useState(
+    previous?.color ?? (productTerms(good.name).includes('czarn') ? '#202124' : '#BBB5AE')
   );
-  const [color, setColor] = useState(productTerms(good.name).includes('czarn') ? '#202124' : '#BBB5AE');
-  const [error, setError] = useState(false);
+  const [error, setError] = useState('');
+  const labels =
+    kind === 'paint'
+      ? ['Puszka (l)', 'Wydajność (m²/l)', 'Warstwy']
+      : kind === 'wallpaper'
+        ? ['Szer. (cm)', 'Rolka (m)', 'Raport (cm)', 'Przesunięcie (cm)']
+        : ['Szer. (cm)', 'Dł. (cm)', 'Paczka (m²)'];
+  const unit = kind === 'wallpaper' ? 'rolkę' : kind === 'paint' ? 'puszkę' : 'paczkę';
   return (
-    <View style={{ gap: 8 }}>
-      <Txt style={small}>Sprawdź przeznaczenie płytki i wpisz dane z opakowania. Kolor na planie jest poglądowy.</Txt>
-      <View style={row}>
-        {['Szer. (cm)', 'Dł. (cm)', 'Paczka (m²)'].map((label, i) => (
-          <View key={label} style={{ flex: 1, minWidth: 74, gap: 4 }}>
+    <View style={{ gap: 9 }}>
+      <Txt w="semibold" style={{ fontSize: 14, color: Colors.text }}>
+        Parametry do obmiaru
+      </Txt>
+      {!inUse && !facts?.tile && (
+        <View style={row}>
+          {(Object.keys(titles) as SurfaceKind[])
+            .filter((t) => fits(t, target))
+            .map((t) => (
+              <Action
+                key={t}
+                active={kind === t}
+                label={titles[t]}
+                press={() => {
+                  if (t === kind) return;
+                  pick(t);
+                  set(t === 'wallpaper' ? ['', '', '', ''] : ['', '', '']);
+                  setPrice('');
+                  setError('');
+                }}
+              />
+            ))}
+        </View>
+      )}
+      <Txt style={small}>
+        Sprawdź przeznaczenie produktu i podaj parametry z opakowania. Kolor na planie jest poglądowy.
+      </Txt>
+      {kind === 'wallpaper' && (
+        <Txt style={small}>
+          Raport to odstęp między powtórzeniami wzoru. Przy dowolnym pasowaniu wpisz 0 w obu polach wzoru.
+        </Txt>
+      )}
+      <View style={{ ...row, alignItems: 'flex-end' }}>
+        {labels.map((label, i) => (
+          <View key={label} style={{ flex: 1, minWidth: kind === 'wallpaper' ? 113 : 82, gap: 4 }}>
             <Txt style={{ ...small, fontSize: 12 }}>{label}</Txt>
             <TextInput
               testID={'tile-value-' + i}
@@ -103,12 +156,44 @@ function TileFields({
               value={values[i]}
               keyboardType="decimal-pad"
               maxLength={8}
-              style={{ padding: 8, borderRadius: 8, borderWidth: 1, borderColor: Colors.border, color: Colors.text }}
-              onChangeText={(v) => set(values.map((old, j) => (j === i ? v : old)))}
+              style={{
+                minHeight: 42,
+                padding: 8,
+                borderRadius: 8,
+                borderWidth: 1,
+                borderColor: Colors.border,
+                color: Colors.text,
+              }}
+              onChangeText={(v) => {
+                setError('');
+                set(values.map((old, j) => (j === i ? v : old)));
+              }}
             />
           </View>
         ))}
       </View>
+      <Txt style={small}>Cena za {unit} (zł, opcjonalnie)</Txt>
+      <TextInput
+        testID="measure-price"
+        accessibilityLabel={'Cena za ' + unit}
+        value={price}
+        keyboardType="decimal-pad"
+        maxLength={10}
+        placeholder="Brak ceny"
+        placeholderTextColor={Colors.textMuted}
+        style={{
+          minHeight: 42,
+          padding: 8,
+          borderRadius: 8,
+          borderWidth: 1,
+          borderColor: Colors.border,
+          color: Colors.text,
+        }}
+        onChangeText={(v) => {
+          setPrice(v);
+          setError('');
+        }}
+      />
       <View style={row}>
         {['#202124', '#575B60', '#BBB5AE', '#F1EEEA', '#DBBF9B', '#936042', '#486A5D', '#4F657E'].map((c) => (
           <TouchableOpacity
@@ -126,34 +211,31 @@ function TileFields({
           />
         ))}
       </View>
-      {error && <Txt style={small}>Podaj wymiary od 1 do 400 cm i metraż od 0,001 do 100 m².</Txt>}
+      {!!error && (
+        <Txt accessibilityRole="alert" style={{ ...small, color: '#A61B1B' }}>
+          {error}
+        </Txt>
+      )}
       <Action
         active
         label={target === 'floor' ? 'Zastosuj na podłodze' : 'Zastosuj na ścianie'}
         press={() => {
-          const w = parseDecimal(values[0], 1, 400),
-            h = parseDecimal(values[1], 1, 400),
-            pack = parseDecimal(values[2], 0.001, 100);
-          if (!w || !h || !pack || !good.url) {
-            setError(true);
+          const result = buildSurface(good, kind, values, price, color);
+          if ('error' in result) {
+            setError(result.error);
             return;
           }
-          onTile({
-            id: 'tile:' + good.id,
-            name: good.name,
-            url: good.url,
-            image: good.image,
-            color,
-            widthCm: w,
-            heightCm: h,
-            packageM2: pack,
-            ...(facts?.tile &&
-            pack === facts.tile.packM2 &&
-            w === facts.dimensions?.widthCm &&
-            h === facts.dimensions?.lengthCm
-              ? { packagePricePLN: facts.packagePLN, checkedOn: facts.checkedAt.slice(0, 10) }
-              : {}),
-          });
+          const t = result.product;
+          if (
+            kind === 'tile' &&
+            facts?.tile &&
+            facts.tile.packM2 === t.packageM2 &&
+            facts.dimensions?.widthCm === t.widthCm &&
+            facts.dimensions?.lengthCm === t.heightCm &&
+            t.packagePricePLN === facts.packagePLN
+          ) {
+            onTile({ ...t, checkedOn: facts.checkedAt.slice(0, 10) });
+          } else onTile(t);
         }}
       />
     </View>
@@ -161,6 +243,8 @@ function TileFields({
 }
 
 interface Props {
+  toolSearch?: boolean;
+  searchKind?: SurfaceKind;
   design: RoomDesign;
   onGood: (good: RoomGood) => void;
   onTile?: (tile: RoomTile) => void;
@@ -187,7 +271,10 @@ export function GoodsCard({ good, design, onGood, onTile, target, chooseModel }:
   const [edit, setEdit] = useState(false);
   const identity = toolIdentity(good);
   const [details, setDetails] = useState<ProductFacts>();
-  const canMeasure = !details?.tile || details.tile.appliesTo === 'both' || details.tile.appliesTo === target;
+  const previous = design.tiles?.find((t) => t.id === 'tile:' + good.id);
+  const canMeasure =
+    (!previous || fits(previous.kind ?? 'tile', target)) &&
+    (!details?.tile || details.tile.appliesTo === 'both' || details.tile.appliesTo === target);
   const [offer, setOffer] = useState<CatalogRefreshOffer>();
   const [refresh, setRefresh] = useState('');
   const saved = design.goods?.find((g) => g.id === good.id);
@@ -257,11 +344,7 @@ export function GoodsCard({ good, design, onGood, onTile, target, chooseModel }:
       setRefresh('Nie udało się potwierdzić ceny. Spróbuj później.');
     }
   };
-  const inUse = [
-    design.floorMaterialId,
-    design.wallMaterialId,
-    ...Object.values(design.wallMaterialOverrides ?? {}),
-  ].includes('tile:' + good.id);
+  const inUse = measuredGood(good, design);
   return (
     <View style={{ gap: 8, padding: 12, borderWidth: 1, borderColor: Colors.border, borderRadius: 12 }}>
       <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
@@ -311,6 +394,7 @@ export function GoodsCard({ good, design, onGood, onTile, target, chooseModel }:
         {!chooseModel && !inUse && (
           <Action
             active
+            id={'add-good-' + good.id}
             label={number ? '+' : 'Do zakupów'}
             press={() => onGood({ ...shown, quantity: number + 1 })}
           />
@@ -320,14 +404,16 @@ export function GoodsCard({ good, design, onGood, onTile, target, chooseModel }:
             W obmiarze
           </Txt>
         )}
-        {onTile && !canMeasure && <Txt style={small}>Inne przeznaczenie płytki według sklepu.</Txt>}
+        {onTile && !canMeasure && <Txt style={small}>Ten produkt jest przeznaczony na inną powierzchnię.</Txt>}
         {onTile && canMeasure && !number && (
           <Action label={edit ? 'Anuluj' : 'Ustaw wymiary'} press={() => setEdit(!edit)} />
         )}
         {shown.url && <Action label="Sklep ↗" press={() => void Linking.openURL(shown.url!)} />}
       </View>
       {edit && canMeasure && onTile && !number && (
-        <TileFields
+        <SurfaceFields
+          previous={previous}
+          inUse={inUse}
           key={details?.checkedAt ?? 'manual'}
           good={good}
           facts={details}
@@ -349,6 +435,7 @@ export function ShopSearch({ query, store, ...props }: Props & { query: string; 
   const [retry, setRetry] = useState(0);
   const [offline, setOffline] = useState(!endpoint);
   const [loaded, setLoaded] = useState<RoomGood[]>([]);
+  const [localLimit, setLocalLimit] = useState(12);
   useEffect(() => {
     if (query.length < 3) return;
     if (offline) {
@@ -385,16 +472,19 @@ export function ShopSearch({ query, store, ...props }: Props & { query: string; 
   if (query.length < 3) return null;
   if (status === 'load') return <Txt style={small}>Szukam w katalogach sklepów…</Txt>;
   if (!page) return null;
-  if (!offline && store && !page.sources.some((s) => s.store === store))
-    return <Txt style={small}>{stores[store]} · dostępne są tylko wybrane karty w aplikacji.</Txt>;
-  const tilesOnly = searchTerms(query).some((term) =>
-    ['plytka', 'glazura', 'gres', 'mozaika', 'terakota'].includes(term)
+  const tilesOnly = isTileTitle(query);
+  const relevant = (rows: Page['items']) =>
+    rows
+      .filter((hit) => !props.searchKind || kindFor(hit.name, props.target) === props.searchKind)
+      .filter((hit) => !props.chooseModel || !isTileTitle(hit.name))
+      .filter((hit) => !props.onTile || (!direct.has(hit.url) && (!tilesOnly || isTileTitle(hit.name))))
+      .map((hit) => asShopGood(hit, props.toolSearch));
+  const local = relevant(supplementalHits(query, store));
+  const items = relevant(page.items);
+  const shifted = local.slice(0, localLimit);
+  const shown = Array.from(
+    new Map([...loaded, ...items.slice(0, 2), ...shifted, ...items.slice(2)].map((g) => [g.id, g] as const)).values()
   );
-  const items = page.items
-    .filter((hit) => !props.chooseModel || !isTileTitle(hit.name))
-    .filter((hit) => !props.onTile || (!direct.has(hit.url) && (!tilesOnly || isTileTitle(hit.name))))
-    .map(toGood);
-  const shown = Array.from(new Map([...loaded, ...items].map((good) => [good.id, good])).values());
   return (
     <View style={{ gap: 10 }}>
       <Txt w="semibold" style={{ fontSize: 15, color: Colors.text }}>
@@ -405,7 +495,7 @@ export function ShopSearch({ query, store, ...props }: Props & { query: string; 
           <Txt style={small}>
             {props.chooseModel
               ? 'Katalog online niedostępny. Możesz wkleić link do produktu.'
-              : 'Katalog online niedostępny. Szukam w zapisanych kartach płytek.'}
+              : 'Katalog online niedostępny. Szukam w zapisanych kartach produktów.'}
           </Txt>
           {!!endpoint && (
             <Action
@@ -421,16 +511,28 @@ export function ShopSearch({ query, store, ...props }: Props & { query: string; 
         </View>
       )}
       <Txt style={small}>Wyniki według nazw. Dostępność i parametry wymagają potwierdzenia w sklepie.</Txt>
-      {!shown.length && <Txt style={small}>Brak kolejnych wyników. Spróbuj krótszej nazwy.</Txt>}
+      {!shown.length && !page.after && <Txt style={small}>Brak kolejnych wyników. Spróbuj krótszej nazwy.</Txt>}
       {shown.map((good) => (
-        <GoodsCard key={good.id} {...props} good={good} onTile={isTileTitle(good.name) ? props.onTile : undefined} />
+        <GoodsCard
+          key={good.id}
+          {...props}
+          good={good}
+          onTile={kindFor(good.name, props.target) ? props.onTile : undefined}
+        />
       ))}
       <View style={row}>
-        {after > 0 && (
+        {local.length > localLimit && (
+          <Action
+            label={'Więcej z Bricomarché (' + (local.length - localLimit) + ')'}
+            press={() => setLocalLimit(localLimit + 12)}
+          />
+        )}
+        {(after > 0 || localLimit > 12) && (
           <Action
             label="Początek listy"
             press={() => {
               setLoaded([]);
+              setLocalLimit(12);
               setAfter(0);
             }}
           />

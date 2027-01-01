@@ -1,5 +1,5 @@
 // Keep the same tokens in the bundled catalogue and the server-side product index.
-const forms: Record<string, string> = {
+const originalForms: Record<string, string> = {
   plytka: 'plytka',
   plytki: 'plytka',
   plytek: 'plytka',
@@ -57,22 +57,62 @@ const forms: Record<string, string> = {
   brico: 'bricomarche',
   mercury: 'merkury',
 };
+const forms: Record<string, string> = {
+  ...originalForms,
+  scian: 'scien',
+  sciane: 'scien',
+  podlogi: 'podlog',
+  paneli: 'panel',
+  panelami: 'panel',
+  tapety: 'tapeta',
+  tapet: 'tapeta',
+  tapete: 'tapeta',
+  tapetami: 'tapeta',
+  farbe: 'farba',
+  farb: 'farba',
+  winylowe: 'winylowy',
+  winylowych: 'winylowy',
+  laminowane: 'laminowany',
+  krzesla: 'krzeslo',
+  szafy: 'szafa',
+  szafki: 'szafka',
+  sofy: 'sofa',
+  kabiny: 'kabina',
+  prysznicowe: 'prysznicowa',
+  umywalki: 'umywalka',
+  wanny: 'wanna',
+  kabine: 'kabina',
+  prysznicowych: 'prysznicowa',
+  biurka: 'biurko',
+  fotele: 'fotel',
+  lozka: 'lozko',
+  stoly: 'stol',
+  lustra: 'lustro',
+  baterie: 'bateria',
+  drzwiami: 'drzwi',
+};
 export function searchTerms(value: string) {
-  const clean = value
+  return termsForIndex(value, false);
+}
+// The first production index kept some Polish inflections and units intact.
+export function termsForIndex(value: string, original: boolean) {
+  const aliases = original ? originalForms : forms;
+  let clean = value
     .toLowerCase()
     .replace(/ł/g, 'l')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/(\d)\s*[×x]\s*(?=\d)/g, '$1x')
     .replace(/(\d),(?=\d)/g, '$1.');
+  if (!original) clean = clean.replace(/(\d)\s*(?:litr(?:y|ow)?|l)\b/g, '$1 l');
   const words = clean.match(/\d+(?:\.\d+)?x\d+(?:\.\d+)?|[a-z0-9]+(?:\.[0-9]+)?/g) ?? [];
   return [
     ...new Set(
       words
         .filter((t) => !['do', 'w', 'na', 'z', 'i', 'cm'].includes(t))
         .map((word) =>
-          Object.prototype.hasOwnProperty.call(forms, word)
-            ? forms[word]
+          Object.prototype.hasOwnProperty.call(aliases, word)
+            ? aliases[word]
             : word
                 .replace(
                   /^(czarn|bial|szar|zielon|niebiesk|czerwon|brazow|bezow|granatow)(?:a|e|i|y|ej|ych|ego|ym|u|ie)$/,
@@ -158,5 +198,7 @@ export function isTileTitle(value: string) {
   );
 }
 export function matchesTerms(terms: readonly string[], query: readonly string[]) {
-  return query.every((q) => terms.some((word) => word === q || (q.length >= 3 && !/\d/.test(q) && word.startsWith(q))));
+  return query.every((q) =>
+    terms.some((word) => word === q || (q.length >= 3 && !/\d/.test(q) && word.startsWith(q)))
+  );
 }

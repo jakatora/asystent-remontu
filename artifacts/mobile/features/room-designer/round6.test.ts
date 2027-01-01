@@ -10,10 +10,39 @@ import {
   nextKitchenCounterVariant,
   wallForAttachedItem,
 } from './placement';
-import { cameraForPreset, wallsHiddenForCamera } from './camera';
+import { cameraForPreset, roomFov, wallsHiddenForCamera } from './camera';
 import { buildThreeRoom, updateWallCutaway } from './three-builder';
 import { buildSceneGraph } from './scene3d';
 import { parseDesign, serializeDesign } from './serialize';
+
+describe('responsive 3D framing', () => {
+  it('keeps every corner visible while making use of the available space', () => {
+    for (const [lengthM, widthM, heightM] of [
+      [5.2, 4, 2.6],
+      [2, 2, 2.6],
+      [10, 2, 3.8],
+      [3.1, 8, 2.5],
+    ]) {
+      const room = { lengthM, widthM, heightM };
+      const { fov, position, target } = cameraForPreset('isometric', room);
+      for (const aspect of [0.44, 1, 1.9]) {
+        const camera = new THREE.PerspectiveCamera(roomFov(fov, aspect, 'isometric', room), aspect, 0.1, 100);
+        camera.position.set(...position);
+        camera.lookAt(...target);
+        camera.updateMatrixWorld();
+        let coverage = 0;
+        for (const x of [0, lengthM])
+          for (const y of [0, heightM])
+            for (const z of [0, widthM]) {
+              const point = new THREE.Vector3(x, y, z).project(camera);
+              coverage = Math.max(coverage, Math.abs(point.x), Math.abs(point.y));
+            }
+        expect(coverage).toBeLessThan(0.92);
+        expect(coverage).toBeGreaterThan(0.85);
+      }
+    }
+  });
+});
 
 describe('cutaway wall attachments', () => {
   it('maps wall-mounted items to the wall they face and hides them with that wall', () => {

@@ -2,10 +2,10 @@ import { getLaborRate } from '@/data/prices/labor-rates';
 import { fixtureMissing } from './fixture-products';
 import { storeLabel } from './store-finishes';
 import { computeRoomAreas } from './geometry';
-import { quantityForFinish, resolveFloorMaterial } from './finish-catalog';
+import { saleUnit, resolveFloorMaterial } from './finish-catalog';
 import { getFixturePrice, tierPrice } from './fixture-prices';
 import { estimateSupplies } from './supplies';
-import { finishAreas } from './surface-measure';
+import { finishAreas, quantityOnSurfaces, usageLabel } from './surface-measure';
 import { isInstallationKind } from './placement';
 import type { FurnitureKind, PlacedItem, RoomDesign } from '@/types/room-designer';
 
@@ -53,22 +53,22 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
   const lines: CostLine[] = [];
   const overrides = design.priceOverrides ?? {};
 
-  for (const { floor, wall, product, finish } of finishAreas(design)) {
+  for (const { floor, wall, product, finish, sides } of finishAreas(design)) {
     const category = floor ? 'podloga' : 'sciany';
     if (!product) {
       lines.push(legacyFinishLine(category, finish, floor + wall, overrides[`legacy-${category}-${finish}`]));
       continue;
     }
     const override = overrides[product.id];
-    const qty = quantityForFinish(product, floor + wall, override);
+    const qty = quantityOnSurfaces(design, product, floor + wall, sides);
     const both = floor > 0 && wall > 0;
     lines.push({
       id: (floor ? 'floor-' : 'wall-') + product.id,
       category: both ? 'wykonczenie' : category,
       name: product.namePl + (both ? ' · podłoga i ściany' : ''),
       quantity: qty.packages,
-      unit: product.canLiters ? 'pusz.' : 'opak.',
-      priceUnit: product.canLiters ? 'zł/pusz.' : 'zł/opak.',
+      unit: saleUnit(product),
+      priceUnit: 'zł/' + saleUnit(product),
       unitPricePLN: qty.unitPricePLN ?? 0,
       totalPLN: qty.totalPLN ?? 0,
       missing: qty.totalPLN == null,
@@ -76,7 +76,7 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
       editableKey: product.id,
       url: product.sourceUrl,
       image: product.image,
-      note: `${formatPlNumber(qty.withWasteM2)} m² z zapasem · ${qty.liters ? formatPlNumber(qty.liters) + ' l · ' : ''}${product.notesPl}`,
+      note: usageLabel(qty) + " · " + product.notesPl,
     });
   }
 

@@ -16,7 +16,7 @@ function floorMatClearMap(floor: THREE.Mesh): void {
   }
 }
 
-function addFloorTiles(group: THREE.Group, design: RoomDesign, product: FinishProduct): void {
+function addFloorTiles(group: THREE.Group, design: RoomDesign, product: FinishProduct, map: THREE.Texture): void {
   const size = orientedTileSize(product, design.floorTileDirection);
   const grout = 0.006;
   for (const tile of layoutTiles(design.lengthM, design.widthM, size.w, size.h, design.floorTileOffset)) {
@@ -36,11 +36,17 @@ function addFloorTiles(group: THREE.Group, design: RoomDesign, product: FinishPr
       Math.max(0.02, tile.w - grout),
       0.008,
       Math.max(0.02, tile.h - grout),
-      product.color,
+      '#FFFFFF',
       tile.x + tile.w / 2,
       0.012,
-      tile.y + tile.h / 2
+      tile.y + tile.h / 2,
+      {map,roughness:floorRoughness('tiles',product.surface)}
     );
+    const positions=plank.geometry.getAttribute('position');
+    const uv=plank.geometry.getAttribute('uv');
+    for(let i=0;i<positions.count;i++){
+      uv.setXY(i,(positions.getX(i)+plank.position.x)/design.lengthM,1-(positions.getZ(i)+plank.position.z)/design.widthM);
+    }
     plank.castShadow = false;
     group.add(plank);
   }
@@ -512,7 +518,7 @@ function addWall(group: THREE.Group, design: RoomDesign, wall: WallId, hidden: r
       }
     : undefined;
   const wallMap = createWallTexture(surface.finish, surface.color, wallSize);
-  const wallMat = mat(surface.color, {
+  const wallMat = mat('#FFFFFF', {
     roughness: wallProduct?.surface === 'polysk' ? 0.12 : surface.finish === 'tiles' ? 0.35 : surface.finish === 'slats' ? 0.55 : 0.82,
   });
   if (wallMap) wallMat.map = wallMap;
@@ -593,7 +599,7 @@ function addWallSegment(
   const surface = resolveWallSurface(design, segment.wall);
   const wallProduct = resolveWallMaterial(design, segment.wall);
   const wallMap = createWallTexture(surface.finish, surface.color, wallProduct ? { ...wallProduct, surfaceWM: length, surfaceHM: design.heightM, tileBandM: wallProduct.wallFinish === 'tiles' ? wallTileHeightM(design) : undefined } : undefined);
-  const wallMat = mat(surface.color, { roughness: surface.finish === 'tiles' ? 0.22 : 0.82, metalness: surface.finish === 'tiles' ? 0.08 : 0.02 });
+  const wallMat = mat('#FFFFFF', { roughness: surface.finish === 'tiles' ? 0.22 : 0.82, metalness: surface.finish === 'tiles' ? 0.08 : 0.02 });
   if (wallMap) wallMat.map = wallMap;
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(length, design.heightM, WALL_T), wallMat);
   mesh.position.set((segment.x1 + segment.x2) / 2, design.heightM / 2, (segment.y1 + segment.y2) / 2);
@@ -671,7 +677,8 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(design.lengthM, design.widthM),
     (() => {
-      const floorMat = mat(design.floorColor, { roughness: floorRoughness(design.floorFinish, floorProduct?.surface) });
+      // The texture already contains the colour. A second tint would darken wood and wallpaper.
+      const floorMat = mat('#FFFFFF', { roughness: floorRoughness(design.floorFinish, floorProduct?.surface) });
       if (floorMap) floorMat.map = floorMap;
       floorMat.side = THREE.DoubleSide;
       return floorMat;
@@ -686,6 +693,10 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
     const outline = roomOutline(design);
     const shape = new THREE.Shape(outline.map((point) => new THREE.Vector2(point.x, -point.y)));
     const shaped = new THREE.Mesh(new THREE.ShapeGeometry(shape), floor.material);
+    // ShapeGeometry UVs are given in metres, unlike PlaneGeometry's normalised UVs.
+    const uv = shaped.geometry.getAttribute('uv');
+    for(let i=0;i<uv.count;i++) uv.setXY(i,uv.getX(i)/design.lengthM,1+uv.getY(i)/design.widthM);
+    floor.geometry.dispose();
     shaped.rotation.x = -Math.PI / 2;
     shaped.name = 'floor';
     shaped.receiveShadow = true;
@@ -694,7 +705,7 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
   // Keep the procedural texture for dense mosaics instead of creating millions of meshes.
   if (floorProduct && floorProduct.tileWM > 0 && floorProduct.tileHM > 0 && floorProduct.floorFinish === 'tiles' &&
     roomShapeOf(design)==='rect' && design.lengthM*design.widthM/(floorProduct.tileWM*floorProduct.tileHM)<1200) {
-    addFloorTiles(group, design, floorProduct);
+    addFloorTiles(group, design, floorProduct, floorMap);
     floorMatClearMap(floor);
   }
 

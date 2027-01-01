@@ -8,8 +8,34 @@ export const CAMERA_PRESETS: readonly { id: CameraPresetId; labelPl: string }[] 
 ];
 
 /** Keep the whole cutaway visible in a narrow split pane while preserving manual zoom. */
-export function roomFov(fov: number, aspect: number, preset: CameraPresetId) {
+export function roomFov(
+  fov: number,
+  aspect: number,
+  preset: CameraPresetId,
+  design?: Pick<RoomDesign, 'lengthM' | 'widthM' | 'heightM'>
+) {
   if (preset === 'interior' || preset === 'corner') return fov;
+  if (preset === 'isometric' && design && aspect > 0) {
+    // Project the eight corners at the initial pose only. Re-fitting after a gesture would cancel zoom.
+    const { position, target } = cameraForPreset(preset, design);
+    const horizontal = (position[0] - target[0]) * Math.SQRT2;
+    const rise = position[1] - target[1];
+    const radius = Math.hypot(horizontal, rise);
+    const cos = horizontal / radius,
+      sin = rise / radius;
+    let tangent = 0;
+    for (const x of [-target[0], target[0]])
+      for (const z of [-target[2], target[2]]) {
+        const offset = (x + z) * Math.SQRT1_2;
+        for (const y of [-target[1], design.heightM - target[1]]) {
+          const depth = radius - offset * cos - y * sin;
+          const vertical = Math.abs(y * cos - offset * sin);
+          const horizontal = Math.abs(x - z) * Math.SQRT1_2;
+          tangent = Math.max(tangent, vertical / depth, horizontal / (aspect * depth));
+        }
+      }
+    return Math.min(140, (Math.atan(tangent * 1.12) * 360) / Math.PI);
+  }
   const min = preset === 'top' ? 42 : 57;
   return Math.min(
     114,

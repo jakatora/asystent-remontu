@@ -6,20 +6,27 @@ import { canLookup, fetchProductFacts } from '@/features/room-designer/product-f
 import { Action, GoodsCard, Picture, ShopSearch, endpoint } from './ShopSearch';
 import { stores, storeLabel, storeFor, type Store } from '@/features/room-designer/store-finishes';
 import { looksLikeLink, parseProductLink } from '@/features/room-designer/product-link';
-import { knownTile, toGood } from '@/features/room-designer/products';
+import { linkedHit, asShopGood } from '@/features/room-designer/local-shop';
+import { knownTile } from '@/features/room-designer/products';
 import { matchesTerms, productTerms, searchTerms } from '@/features/room-designer/search';
 import { MATERIAL_PRICES } from '@/data/prices/materials';
 import { getProductPhoto } from '@/data/products/photos';
 import { ALL_JOBS } from '@/features/content/registry';
 import { collectBasketTools } from '@/features/pricing/basketTools';
-import { finishAreas, quoteSelection } from '@/features/room-designer/surface-measure';
+import {
+  finishAreas,
+  quoteSelection,
+  previousPurchase,
+  quantityOnSurfaces,
+  usageLabel,
+} from '@/features/room-designer/surface-measure';
 import {
   FINISH_CATALOG,
   filterFinishCatalog,
   resolveFloorMaterial,
   resolveWallMaterial,
   interleaveByColor,
-  quantityForFinish,
+  saleUnit,
   type ColorFamily,
   type FinishCategory,
   type FinishProduct,
@@ -35,6 +42,7 @@ const CATEGORIES: Array<{ id: FinishCategory | 'wszystkie'; label: string; targe
   { id: 'plytki-scienne', label: 'Płytki ścienne', targets: ['wall'] },
   { id: 'podlogi', label: 'Podłogi', targets: ['floor'] },
   { id: 'farby', label: 'Farby', targets: ['wall'] },
+  { id: 'tapety', label: 'Tapety', targets: ['wall'] },
   { id: 'panele-scienne', label: 'Panele ścienne', targets: ['wall'] },
 ];
 
@@ -133,7 +141,7 @@ export function FinishCatalogPanel({
   }, [target, extras]);
   const linkMode = looksLikeLink(query);
   const link = useMemo(() => (linkMode ? parseProductLink(query) : undefined), [query, linkMode]);
-  const known = useMemo(() => link && knownTile(link), [link]);
+  const known = useMemo(() => link && (linkedHit(link) ?? knownTile(link)), [link]);
   const direct =
     link &&
     FINISH_CATALOG.find((product) => {
@@ -177,7 +185,7 @@ export function FinishCatalogPanel({
   const measured = selected && finishAreas(design).find((g) => g.product?.id === selected.id);
   const qty =
     measured && selected
-      ? quantityForFinish(selected, measured.floor + measured.wall, design.priceOverrides?.[selected.id])
+      ? quantityOnSurfaces(design, selected, measured.floor + measured.wall, measured.sides)
       : null;
   const activeFilters =
     (category !== 'wszystkie' ? 1 : 0) +
@@ -185,7 +193,24 @@ export function FinishCatalogPanel({
     (surface !== 'wszystkie' ? 1 : 0) +
     (format !== 'wszystkie' ? 1 : 0) +
     (maxPrice != null ? 1 : 0);
+  const searchKind =
+    category === 'podlogi'
+      ? 'floor-panel'
+      : category === 'farby'
+        ? 'paint'
+        : category === 'tapety'
+          ? 'wallpaper'
+          : category === 'panele-scienne'
+            ? 'wall-panel'
+            : undefined;
   const showFilters = filtersOpen;
+  const pickCategory = (id: FinishCategory | 'wszystkie') => {
+    setCategory(id);
+    setFormat('wszystkie');
+    setSurface('wszystkie');
+    setMoreFormats(false);
+  };
+  const quickCategories = !extras && !linkMode && !showFilters && !query && !store;
   const clearFilters = () => {
     setQuery('');
     setStore(undefined);
@@ -217,18 +242,20 @@ export function FinishCatalogPanel({
             {selected.namePl}
           </Txt>
           <Txt style={{ color: Colors.text, fontSize: 13 }}>
-            W całym pokoju · {formatPlNumber(qty.areaM2)} m² · {qty.packages} {selected.canLiters ? 'pusz.' : 'opak.'}{' '}
-            · {qty.totalPLN == null ? 'Brak ceny' : formatPln(qty.totalPLN)}
+            W całym pokoju · {formatPlNumber(qty.areaM2)} m² · {qty.packages} {saleUnit(selected)} ·{' '}
+            {qty.totalPLN == null ? 'Brak ceny' : formatPln(qty.totalPLN)}
           </Txt>
           <Txt style={{ fontSize: 12, color: Colors.textSecondary }}>
-            Zapas {Math.round(selected.wasteRatio * 100)}% · {storeLabel(selected.sourceUrl) ?? 'Własny wybór'}
+            {selected.roll ? usageLabel(qty) : 'Zapas ' + Math.round(selected.wasteRatio * 100) + '%'}
+            {qty.liters ? ' · ' + formatPlNumber(qty.liters) + ' l · warstwy: ' + selected.coats : ''} ·{' '}
+            {storeLabel(selected.sourceUrl) ?? 'Własny wybór'}
             {design.priceOverrides?.[selected.id] != null
               ? ' · Twoja cena'
               : selected.fetchedAt && qty.totalPLN != null
                 ? ' · ' + formatPlDate(selected.fetchedAt)
                 : ''}
           </Txt>
-          {canLookup(selected.sourceUrl) && (
+          {canLookup(selected.sourceUrl) && (selected.wallFinish === 'tiles' || selected.floorFinish === 'tiles') && (
             <CheckPackage key={selected.id} product={selected} current={qty.unitPricePLN} onPrice={onPrice} />
           )}
         </View>
@@ -242,7 +269,15 @@ export function FinishCatalogPanel({
           autoCapitalize="none"
           autoCorrect={false}
           accessibilityLabel="Wyszukaj produkt"
-          placeholder={extras ? (tools ? 'Pędzel lub link' : 'Fuga lub link') : 'Czarna płytka lub link'}
+          placeholder={
+            extras
+              ? tools
+                ? 'Pędzel lub link'
+                : 'Fuga lub link'
+              : target === 'wall'
+                ? 'Farba, tapeta, płytki lub link'
+                : 'Czarna płytka, panele lub link'
+          }
           placeholderTextColor={Colors.textMuted}
           style={{
             minWidth: 0,
@@ -296,7 +331,27 @@ export function FinishCatalogPanel({
           </TouchableOpacity>
         )}
       </View>
-      {!linkMode && (!extras || !tools) && (
+      {quickCategories && (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+          {CATEGORIES.filter(
+            (entry) => entry.targets.includes(target) && (target !== 'wall' || entry.id !== 'plytki-podlogowe')
+          ).map((entry) => (
+            <Chip
+              key={entry.id}
+              active={category === entry.id}
+              onPress={() => pickCategory(entry.id)}
+              label={
+                entry.id.startsWith('plytki')
+                  ? 'Płytki'
+                  : entry.id === 'podlogi' || entry.id === 'panele-scienne'
+                    ? 'Panele'
+                    : entry.label
+              }
+            />
+          ))}
+        </View>
+      )}
+      {!quickCategories && !linkMode && (!extras || !tools) && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           <Chip label="Wszystkie" active={!store} onPress={() => setStore(undefined)} />
           {(Object.keys(stores) as Store[]).map((k) => (
@@ -317,7 +372,7 @@ export function FinishCatalogPanel({
                 key={entry.id}
                 label={entry.label}
                 active={category === entry.id}
-                onPress={() => setCategory(entry.id)}
+                onPress={() => pickCategory(entry.id)}
               />
             ))}
           </FilterGroup>
@@ -375,7 +430,7 @@ export function FinishCatalogPanel({
           <>
             <Txt style={{ color: Colors.textSecondary, fontSize: 13 }}>
               {excluded
-                ? 'Producent wyklucza zastosowanie w pomieszczeniach mokrych.'
+                ? 'Nie potwierdziliśmy przydatności tego produktu do łazienki. Możesz go dodać do zakupów.'
                 : direct && !extras
                   ? 'Ten produkt ma inne przeznaczenie. Możesz go dodać do zakupów.'
                   : known || direct
@@ -385,8 +440,16 @@ export function FinishCatalogPanel({
             <GoodsCard
               key={link.url + target + tools}
               good={{
-                ...toGood(known ?? link),
-                ...(direct ? { name: direct.namePl, image: direct.image, url: direct.sourceUrl } : {}),
+                ...asShopGood(known ?? link),
+                ...(direct
+                  ? {
+                      name: direct.namePl,
+                      image: direct.image,
+                      url: direct.sourceUrl,
+                      price: direct.packagePricePLN,
+                      unit: saleUnit(direct),
+                    }
+                  : {}),
                 kind: extras && tools ? 'tool' : 'material',
               }}
               design={design}
@@ -413,9 +476,23 @@ export function FinishCatalogPanel({
         <>
           <Txt style={{ fontSize: 13, color: Colors.textSecondary }}>
             {items.length
-              ? 'Gotowe do użycia · ' + items.length
+              ? 'Gotowe do użycia · ' +
+                items.length +
+                (category !== 'wszystkie' && !quickCategories
+                  ? ' · ' + CATEGORIES.find((entry) => entry.id === category)?.label
+                  : '')
               : 'Brak gotowych materiałów. Zmień filtr lub wyszukaj produkt.'}
           </Txt>
+          {!items.length &&
+            design.roomType === 'lazienka' &&
+            (category === 'podlogi' ||
+              category === 'panele-scienne' ||
+              category === 'tapety' ||
+              category === 'farby') && (
+              <Txt style={{ fontSize: 13, color: Colors.textSecondary }}>
+                W łazience pomijamy produkty bez potwierdzonego zastosowania w pomieszczeniach mokrych.
+              </Txt>
+            )}
           {items.length > 1 && (
             <View style={{ gap: 6 }}>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
@@ -434,7 +511,8 @@ export function FinishCatalogPanel({
           )}
           {visibleItems.map(({ product: item, qty: offer, manual }) => {
             const active = selected?.id === item.id;
-            const pack = design.priceOverrides?.[item.id] ?? item.packagePricePLN;
+            const pack = offer.unitPricePLN;
+            const previous = previousPurchase(design, item);
             return (
               <View
                 key={item.id}
@@ -469,21 +547,33 @@ export function FinishCatalogPanel({
                     </Txt>
                     <Txt style={{ fontSize: 12, color: Colors.textSecondary }}>
                       {storeLabel(item.sourceUrl) ?? 'Wzór'} ·{' '}
-                      {item.canLiters
-                        ? item.canLiters + ' l'
-                        : item.packageM2.toString().replace('.', ',') + ' m² / opak.'}{' '}
-                      · {surfaceLabel(item.surface)}
+                      {item.roll
+                        ? item.formatLabel
+                        : item.canLiters
+                          ? String(item.canLiters).replace('.', ',') +
+                            ' l · ' +
+                            String(item.coverageM2PerLiter).replace('.', ',') +
+                            ' m²/l'
+                          : String(item.packageM2).replace('.', ',') + ' m² / ' + saleUnit(item)}
+                      {item.surface !== 'inna' ? ' · ' + surfaceLabel(item.surface) : ''}
                     </Txt>
                     <Txt style={{ fontSize: 13, color: Colors.text }}>
-                      {pack == null ? 'Brak ceny' : formatPln(pack) + (item.canLiters ? ' / pusz.' : ' / opak.')}
+                      {pack == null ? 'Brak ceny' : formatPln(pack) + ' / ' + saleUnit(item)}
                       {pack != null && !manual && item.pricePerM2 != null && !item.canLiters
                         ? ' · ' + formatPln(item.pricePerM2) + '/m²'
                         : ''}
                     </Txt>
                     {offer.packages > 0 && (
                       <Txt w="semibold" style={{ fontSize: 13, color: Colors.text }}>
-                        {formatPlNumber(offer.areaM2)} m² · {offer.packages} {item.canLiters ? 'pusz.' : 'opak.'}
+                        {formatPlNumber(offer.areaM2)} m² · {offer.packages} {saleUnit(item)}
                         {offer.totalPLN != null ? ' · ' + formatPln(offer.totalPLN) : ''}
+                      </Txt>
+                    )}
+                    {(offer.strips != null || offer.liters != null) && (
+                      <Txt style={{ fontSize: 12, color: Colors.textSecondary }}>
+                        {offer.strips != null
+                          ? 'Pasy: ' + offer.strips + ' · z rolki: ' + offer.stripsPerRoll
+                          : formatPlNumber(offer.liters!) + ' l z zapasem · warstwy: ' + item.coats}
                       </Txt>
                     )}
                     {pack != null && (
@@ -494,15 +584,27 @@ export function FinishCatalogPanel({
                             (item.fetchedAt ? ' · ' + formatPlDate(item.fetchedAt) : '')}
                       </Txt>
                     )}
+                    {previous && (
+                      <Txt style={{ fontSize: 12, color: Colors.textSecondary }}>
+                        Na liście masz {previous.quantity} {previous.unit} Po zastosowaniu obmiar zastąpi tę ilość.
+                      </Txt>
+                    )}
                     <Txt w="semibold" style={{ color: Colors.primary, fontSize: 13 }}>
-                      {active ? '✓ Wybrano' : target === 'floor' ? 'Użyj na podłodze' : 'Użyj na ścianie'}
+                      {previous
+                        ? 'Zastąp ilość obmiarem'
+                        : active
+                          ? '✓ Wybrano'
+                          : target === 'floor'
+                            ? 'Użyj na podłodze'
+                            : 'Użyj na ścianie'}
                     </Txt>
                   </View>
                 </TouchableOpacity>
                 {active && (
                   <View style={{ gap: 4 }}>
                     <Txt style={{ fontSize: 12, color: Colors.textSecondary }}>
-                      {item.formatLabel} · {lookLabel(item.look)} · {item.notesPl}
+                      {item.canLiters || item.roll ? '' : item.formatLabel + ' · ' + lookLabel(item.look) + ' · '}
+                      {item.notesPl}
                     </Txt>
                     {!!item.sourceUrl && (
                       <Action label="Sprawdź w sklepie ↗" press={() => void Linking.openURL(item.sourceUrl)} />
@@ -531,9 +633,11 @@ export function FinishCatalogPanel({
           </Txt>
         </TouchableOpacity>
       )}
-      {!linkMode && (extras || activeFilters === 0) && (
+      {!linkMode && (extras || activeFilters === 0 || (activeFilters === 1 && searchKind)) && (
         <ShopSearch
-          key={query + store + target + extras + tools}
+          key={query + store + target + extras + tools + category}
+          searchKind={extras ? undefined : searchKind}
+          toolSearch={extras && tools}
           design={design}
           target={target}
           onGood={onGood}

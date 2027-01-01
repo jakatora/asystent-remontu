@@ -15,6 +15,7 @@ import { useRoomDesigner } from '@/context/RoomDesignerContext';
 import { useApp } from '@/context/AppContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { FloorPlanCanvas } from '@/components/room-designer/FloorPlanCanvas';
+import { resolveFloorMaterial, resolveWallMaterial } from '@/features/room-designer/finish-catalog';
 import { RoomView3D } from '@/components/room-designer/RoomView3D';
 import { Txt } from '@/components/ui/Txt';
 import { Button } from '@/components/ui/Button';
@@ -201,6 +202,11 @@ export default function DesignerEditorScreen() {
   const showPlan = editor.viewMode === 'plan' || (editor.viewMode === 'split' && !phonePanel);
   const show3d = editor.viewMode === '3d' || editor.viewMode === 'split';
   const splitRow = editor.viewMode === 'split' && wide;
+  const facing = accentWall === 'all' ? design.wallFinish : resolveWallSurface(design,accentWall).finish;
+  const activeMaterial = finishTarget==='floor' ? resolveFloorMaterial(design) :
+    resolveWallMaterial(design,accentWall==='all'?undefined:accentWall);
+  const showLayout = finishTarget==='floor' ? design.floorFinish==='tiles' || activeMaterial?.look==='drewno'
+    : facing==='tiles';
 
   const selectedOpening = design.openings.find((opening) => opening.id === editor.selectedOpeningId) ?? null;
 
@@ -1167,7 +1173,7 @@ export default function DesignerEditorScreen() {
                 />
                 {!extras && (
                   <>
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                    {showLayout && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                       <Chip
                         label="Wzdłuż"
                         active={
@@ -1202,8 +1208,8 @@ export default function DesignerEditorScreen() {
                         active={(finishTarget === 'floor' ? design.floorTileOffset : design.wallTileOffset) === '1/3'}
                         onPress={() => dispatch({ type: 'setTileLayout', target: finishTarget, offset: '1/3' })}
                       />
-                    </View>
-                    {finishTarget === 'wall' && (
+                    </View>}
+                    {finishTarget === 'wall' && showLayout && (
                       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                         <Chip
                           label="Do sufitu"

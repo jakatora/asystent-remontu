@@ -264,7 +264,14 @@ export function FloorPlanCanvas({
                 drawW > 36 &&
                 drawH > 16 &&
                 cy > originY + 16 && (
-                  <SvgText x={cx} y={cy + 3} fill="#0F172A" fontSize={10} fontWeight="600" textAnchor="middle">
+                  <SvgText
+                    x={cx}
+                    y={cy + 3}
+                    fill={itemTextColor(item.color)}
+                    fontSize={10}
+                    fontWeight="700"
+                    textAnchor="middle"
+                  >
                     {item.name.length * 5.4 > drawW - 3
                       ? item.name.slice(0, Math.max(1, Math.floor((drawW - 9) / 5.4))) + '…'
                       : item.name}
@@ -314,6 +321,25 @@ function floorTileLines(design: RoomDesign, originX: number, originY: number, sc
       strokeWidth={1}
     />
   ));
+}
+
+function itemTextColor(color: string) {
+  const hex = color.slice(1);
+  const rgb = Number.parseInt(
+    hex.length === 3
+      ? hex
+          .split('')
+          .map((c) => c + c)
+          .join('')
+      : hex,
+    16
+  );
+  const linear = (channel: number) => {
+    const value = (channel & 255) / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  };
+  const luminance = 0.2126 * linear(rgb >> 16) + 0.7152 * linear(rgb >> 8) + 0.0722 * linear(rgb);
+  return luminance < 0.18 ? '#FFFFFF' : '#050A12';
 }
 
 function floorLineColor(hex: string): string {

@@ -247,7 +247,7 @@ export function RoomView3D({
             current.camera.lookAt(cam.target[0], cam.target[1], cam.target[2]);
           }
           current.camera.aspect = sizeRef.current.width / Math.max(sizeRef.current.height, 1);
-          current.camera.fov = roomFov(current.camera.fov, current.camera.aspect, preset ?? presetRef.current);
+          current.camera.fov = roomFov(current.camera.fov, current.camera.aspect, preset ?? presetRef.current, designRef.current);
           current.camera.updateProjectionMatrix();
         };
 

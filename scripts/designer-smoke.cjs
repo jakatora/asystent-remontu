@@ -258,7 +258,8 @@ async function scenario(page, shot, destination) {
     };
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 100000 });
     await page.getByText('Dalej', { exact: true }).first().waitFor({ timeout: 80000 });
-    await scenario(page, shot, destination);
+    if (process.env.QA_SURFACES === '1') await require('./designer-surfaces-smoke.cjs')(page, shot);
+    else await scenario(page, shot, destination);
     assert.deepEqual(errors, []);
     console.log('Designer shopping smoke passed', width, height);
   } finally {

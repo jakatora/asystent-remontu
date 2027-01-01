@@ -1,8 +1,8 @@
 import type { RoomGood } from '@/types/room-designer';
 import { stores, storeFor, type Store } from './store-finishes';
-import { searchTerms, matchesTerms, productTerms, isTileTitle } from './search';
+import { termsForIndex, matchesTerms, productTerms, isTileTitle } from './search';
 
-export type Hit = { store: Store; sku: string; name: string; url: string; image?: string | null };
+export type Hit = { cursor?: number; store: Store; sku: string; name: string; url: string; image?: string | null };
 export type Page = { items: Hit[]; after: number | null; sources: { store: Store; products: number }[] };
 
 export function toGood(hit: Hit): RoomGood {
@@ -46,18 +46,18 @@ export function knownTile(hit: Hit): Hit | undefined {
 }
 
 export function packedResults(query: string, shop?: Store, after = 0): Page {
-  const tokens = searchTerms(query);
-  cache ??= tileRows().map(
-    ([store, sku, name, url, image]) => ({
-      hit: { store, sku, name, url, image },
-      terms: productTerms(name + ' ' + sku + ' ' + stores[store]),
-    })
-  );
+  const { tokens, store } = shopQuery(query, shop);
+  shop = store;
+  if (!tokens.length) return { items: [], after: null, sources: [] };
+  cache ??= tileRows().map(([store, sku, name, url, image]) => ({
+    hit: { store, sku, name, url, image },
+    terms: productTerms(name + ' ' + sku + ' ' + stores[store]),
+  }));
   const items: Hit[] = [];
   let next: number | null = null;
   for (let i = after; i < cache.length; i++) {
     const { hit, terms } = cache[i];
-    if (tokens.includes('plytka') && !isTileTitle(hit.name)) continue;
+    if (tokens.includes('plytka') && isTileTitle(query) && !isTileTitle(hit.name)) continue;
     if ((shop && hit.store !== shop) || !matchesTerms(terms, tokens)) continue;
     if (items.length === 20) {
       next = i;
@@ -75,16 +75,49 @@ export async function searchShops(
   shop?: Store,
   after = 0
 ): Promise<Page> {
-  const tokens = searchTerms(query).slice(0, 11);
+  const { tokens, store } = shopQuery(query, shop);
   if (!tokens.length) return { items: [], after: null, sources: [] };
-  if (tokens.includes('plytka')) tokens.push('finishcandidate');
-  const url =
-    endpoint + '?terms=' + encodeURIComponent(tokens.join(' ')) + '&after=' + after + (shop ? '&store=' + shop : '');
-  const response = await fetch(url, { signal });
-  if (!response.ok) throw Error('index unavailable');
-  const data = (await response.json()) as Page;
-  if (!Array.isArray(data.items) || !Array.isArray(data.sources)) throw Error('invalid page');
-  return { ...data, items: data.items.filter(validHit) };
+  const lookup = async (words: string[]): Promise<Page> => {
+    const tokens = [...words];
+    if (tokens.includes('plytka') && isTileTitle(query)) tokens.push('finishcandidate');
+    const url =
+      endpoint +
+      '?terms=' +
+      encodeURIComponent(tokens.join(' ')) +
+      '&after=' +
+      after +
+      (store ? '&store=' + store : '');
+    const response = await fetch(url, { signal });
+    if (!response.ok) throw Error('index unavailable');
+    const data = (await response.json()) as Page;
+    if (!Array.isArray(data.items) || !Array.isArray(data.sources)) throw Error('invalid page');
+    return { ...data, items: data.items.filter(validHit) };
+  };
+  const previous = shopQuery(query, shop, true).tokens;
+  if (!previous.length || previous.join(' ') === tokens.join(' ')) return lookup(tokens);
+  // Both queries address the same SQLite sequence. Only advance past displayed rows.
+  const [current, legacy] = await Promise.all([lookup(tokens), lookup(previous)]);
+  const rows = [...current.items, ...legacy.items].filter((h) => Number.isSafeInteger(h.cursor) && h.cursor! > after);
+  const hits = [...new Map(rows.map((h) => [h.cursor!, h])).values()].sort((a, b) => a.cursor! - b.cursor!);
+  const items = hits.slice(0, 20);
+  const more = hits.length > 20 || current.after != null || legacy.after != null;
+  return { items, after: more ? (items[items.length - 1]?.cursor ?? null) : null, sources: current.sources };
+}
+
+export function shopQuery(query: string, store?: Store, original = false) {
+  const words = termsForIndex(query, original);
+  // Store names are metadata in the full-text index, never part of a retailer's product title.
+  const aliases: Record<Store, string[]> = {
+    leroymerlin: ['leroy', 'merlin', 'leroymerlin'],
+    merkurymarket: ['merkury', 'merkurymarket', 'market'],
+    castorama: ['castorama'],
+    bricomarche: ['bricomarche'],
+  };
+  const named = (Object.keys(aliases) as Store[]).find((k) =>
+    words.some((w) => w !== 'market' && aliases[k].includes(w))
+  );
+  const tokens = words.filter((w) => !named || !aliases[named].includes(w)).slice(0, 11);
+  return { tokens, store: store ?? named };
 }
 
 export function parseDecimal(value: string, min: number, max: number) {

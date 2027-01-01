@@ -147,7 +147,7 @@ export function RoomView3D({
         builtKey = nextKey;
       }
       const cam = orbitRef.current;
-      camera.fov = roomFov(cam.fov, camera.aspect, presetRef.current);
+      camera.fov = roomFov(cam.fov, camera.aspect, presetRef.current, current);
       camera.position.set(cam.position[0], cam.position[1], cam.position[2]);
       camera.lookAt(cam.target[0], cam.target[1], cam.target[2]);
       camera.updateProjectionMatrix();
@@ -165,7 +165,7 @@ export function RoomView3D({
         resize();
         if (options?.preset) {
           const pose = cameraForPreset(options.preset, designRef.current);
-          camera.fov = roomFov(pose.fov, camera.aspect, options.preset);
+          camera.fov = roomFov(pose.fov, camera.aspect, options.preset, designRef.current);
           camera.position.set(pose.position[0], pose.position[1], pose.position[2]);
           camera.lookAt(pose.target[0], pose.target[1], pose.target[2]);
           camera.updateProjectionMatrix();

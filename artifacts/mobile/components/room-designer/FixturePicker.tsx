@@ -9,7 +9,8 @@ import {
   type FixtureCard,
 } from '@/features/room-designer/fixture-products';
 import { looksLikeLink, parseProductLink } from '@/features/room-designer/product-link';
-import { parseDecimal, toGood } from '@/features/room-designer/products';
+import { linkedHit, asShopGood, observedPrice } from '@/features/room-designer/local-shop';
+import { parseDecimal } from '@/features/room-designer/products';
 import { formatPlDate, formatPln } from '@/features/room-designer/room-cost';
 import { stores, storeLabel, type Store } from '@/features/room-designer/store-finishes';
 import type { EditorAction } from '@/features/room-designer/reducer';
@@ -50,7 +51,8 @@ export function FixturePicker({ item, design, onClose, dispatch }: Props) {
   const [fromStore, setFromStore] = useState(false);
   const ready = furnitureMatches(item.kind, query, store);
   const linkMode = looksLikeLink(query);
-  const link = linkMode ? parseProductLink(query) : undefined;
+  const parsed = linkMode ? parseProductLink(query) : undefined;
+  const link = parsed && (linkedHit(parsed) ?? parsed);
   const transferring = selection && selection.url !== item.model?.url && alreadyOnList(design, selection.url);
   function choose(model: FixtureModel) {
     const found = identifiedFixture(item.kind, model.url);
@@ -73,7 +75,16 @@ export function FixturePicker({ item, design, onClose, dispatch }: Props) {
     setError('');
   }
   function chooseGood(good: RoomGood) {
-    if (good.url) choose({ name: good.name, url: good.url, image: good.image });
+    if (!good.url) return;
+    const offer = observedPrice(good.url);
+    const unitPrice = offer?.unit === 'szt.' ? offer : undefined;
+    choose({
+      name: good.name,
+      url: good.url,
+      image: good.image,
+      price: unitPrice?.value,
+      fetchedAt: unitPrice?.fetchedAt,
+    });
   }
   async function checkStore() {
     if (!selection || busy) return;
@@ -265,7 +276,7 @@ export function FixturePicker({ item, design, onClose, dispatch }: Props) {
                         id="choose-linked-model"
                         label="Wybierz model"
                         active
-                        press={() => chooseGood(toGood(link))}
+                        press={() => chooseGood(asShopGood(link))}
                       />
                     </View>
                   ) : (

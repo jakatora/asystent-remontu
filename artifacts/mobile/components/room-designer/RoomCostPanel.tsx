@@ -142,6 +142,7 @@ export function RoomCostBreakdown({
                             line.unit === 'opak.' ||
                               line.unit === 'szt.' ||
                               line.unit === 'pusz.' ||
+                              line.unit === 'rol.' ||
                               line.unit === 'worek'
                               ? 0
                               : 2

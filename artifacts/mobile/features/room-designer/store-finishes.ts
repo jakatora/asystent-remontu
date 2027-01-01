@@ -174,20 +174,35 @@ export const STORE_FINISHES: FinishProduct[] = [
 
 export function asFinish(tile?: RoomTile): FinishProduct | undefined {
   if (!tile) return undefined;
+  const panel = tile.kind==='floor-panel' || tile.kind==='wall-panel';
+  const wallOnly = tile.kind==='wall-panel' || tile.kind==='paint' || tile.kind==='wallpaper';
+  const paint = tile.kind==='paint';
+  const wallpaper = tile.kind==='wallpaper';
+  const custom = paint || wallpaper || panel;
   return {
     ...base,
+    category:paint?'farby':wallpaper?'tapety':panel?(wallOnly?'panele-scienne':'podlogi'):base.category,
+    appliesTo:wallOnly?'wall':panel?'floor':'both',
+    wallFinish:paint?'paint':wallpaper?'wallpaper':wallOnly?'panels':panel?undefined:'tiles',
+    floorFinish:wallOnly?undefined:panel?'oak-panels':'tiles',
+    look:panel?'drewno':'gladka',
+    canLiters:paint ? tile.canLiters : undefined,
+    coverageM2PerLiter:paint ? tile.coverageM2PerLiter : undefined,
+    coats:paint ? tile.coats : undefined,
+    wasteRatio:wallpaper?0:.1,
+    roll:wallpaper ? {widthM:tile.widthCm/100,lengthM:tile.heightCm/100,repeatCm:tile.repeatCm??0,shiftCm:tile.shiftCm??0} : undefined,
     id: tile.id,
     namePl: tile.name,
     image: tile.image,
     sourceUrl: tile.url,
     packageM2: tile.packageM2,
-    formatLabel: tile.widthCm + '×' + tile.heightCm,
-    tileWM: tile.widthCm / 100,
-    tileHM: tile.heightCm / 100,
+    formatLabel: paint ? tile.canLiters + ' l' : tile.widthCm + '×' + tile.heightCm,
+    tileWM: paint ? 0 : tile.widthCm / 100,
+    tileHM: paint ? 0 : tile.heightCm / 100,
     color: tile.color,
     surface: 'mat',
     fetchedAt: tile.checkedOn ?? '',
-    priceKind: tile.packagePricePLN != null ? 'zweryfikowana' : 'sprawdz',
+    priceKind: tile.packagePricePLN != null ? (tile.checkedOn && !custom?'zweryfikowana':'orientacyjna') : 'sprawdz',
     packagePricePLN: tile.packagePricePLN,
     notesPl: (storeLabel(tile.url) ?? '') + (tile.checkedOn ? ' · Parametry z karty produktu.' : ' · Parametry podane przez użytkownika.'),
   };

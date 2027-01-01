@@ -2,13 +2,40 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
+import { DatabaseSync } from 'node:sqlite';
 const out = process.argv[2];
 if (!out) throw Error('Specify a snapshot directory');
 mkdirSync(out, { recursive: true });
-const cards = JSON.parse(readFileSync(new URL('../artifacts/mobile/data/designer-tiles.json', import.meta.url)));
-const targets = cards
-  .filter(([shop, , name]) => shop === 'merkurymarket' && /^(gres|glazura|terakota|płytka|mozaika) /i.test(name))
-  .sort((a, b) => Number(/black|czarn|nero/i.test(b[2])) - Number(/black|czarn|nero/i.test(a[2])));
+// Optional 4th argument selects other finishes from a previously verified full index.
+function surfaces(index) {
+  const db = new DatabaseSync(index, { readOnly: true });
+  const rows = db
+    .prepare("SELECT store,sku,name,url,image FROM products WHERE store='merkurymarket' ORDER BY id")
+    .all();
+  db.close();
+  const classes = [
+    /^panele? podłogow/i,
+    /^panele? winylow/i,
+    /^panele? ścienn/i,
+    /^tapeta /i,
+    /^farba (?:barwy natury|do wnętrz|lateksow|akrylow.*wewn|ceramiczn)/i,
+  ];
+  const groups = classes.map((re) => rows.filter((r) => re.test(r.name)));
+  const targets = [];
+  for (let i = 0; i < Math.max(...groups.map((g) => g.length)); i++) {
+    for (const list of groups)
+      if (list[i]) {
+        const { store, sku, name, url, image } = list[i];
+        targets.push([store, sku, name, url, image]);
+      }
+  }
+  return targets;
+}
+const targets = process.argv[4]
+  ? surfaces(process.argv[4])
+  : JSON.parse(readFileSync(new URL('../artifacts/mobile/data/designer-tiles.json', import.meta.url)))
+      .filter(([shop, , name]) => shop === 'merkurymarket' && /^(gres|glazura|terakota|płytka|mozaika) /i.test(name))
+      .sort((a, b) => Number(/black|czarn|nero/i.test(b[2])) - Number(/black|czarn|nero/i.test(a[2])));
 const text = (s) =>
   s
     ?.replace(/<[^>]*>/g, '')
@@ -26,6 +53,29 @@ const keys = new Set([
   'Typ płytki',
   'Ilość m2 w opakowaniu',
   'Ilość sztuk w opakowaniu',
+  'Szerokość (mm)',
+  'Długość (mm)',
+  'Gama kolorystyczna',
+  'Grubość (mm)',
+  'Dekor',
+  'Wzór paneli',
+  'Klasa ścieralności',
+  'Wodoodporność',
+  'Materiał',
+  'Wzór',
+  'Typ',
+  'Długość',
+  'Długość (m)',
+  'Szerokość (m)',
+  'Przesunięcie wzoru (cm)',
+  'Raport (cm)',
+  'Zawartość opakowania',
+  'Odcień farby',
+  'Marka produktu',
+  'Wydajność (m2/l)',
+  'Wydajność',
+  'Ilość warstw',
+  'Liczba warstw',
 ]);
 let fail = 0,
   count = 0;

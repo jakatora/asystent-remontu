@@ -21,6 +21,9 @@ import {
 import { canRedo, canUndo, createHistory, pushHistory, redoHistory, undoHistory, type HistoryState } from './history';
 import { getStylePreset } from './presets';
 import { getFinishProduct } from './finish-catalog';
+import { asFinish } from './store-finishes';
+import { transferPurchase } from './surface-measure';
+import { validSurface, fits } from './surface-input';
 import type {
   CameraPresetId,
   FloorFinish,
@@ -402,12 +405,17 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
 
     case 'applyTile': {
       const { tile } = action;
+      if(!validSurface(tile) || !fits(tile.kind??'tile',action.target))return state;
+      const material = asFinish(tile)!;
+      const prior=design.tiles?.find(t=>t.id===tile.id);
+      if(prior && (prior.kind??'tile') !== (tile.kind??'tile') &&
+        [design.floorMaterialId,design.wallMaterialId,...Object.values(design.wallMaterialOverrides??{})].includes(tile.id))return state;
       const tiles = [...(design.tiles ?? []).filter((t) => t.id !== tile.id), tile];
-      const surface = { color: tile.color, finish: 'tiles' as const };
+      const surface = { color: tile.color, finish: material.wallFinish ?? 'tiles' as const };
       if (action.target === 'floor')
         return commit(
           state,
-          touch(design, { tiles, floorMaterialId: tile.id, floorColor: tile.color, floorFinish: 'tiles' })
+          touch(design, { tiles, floorMaterialId: tile.id, floorColor: tile.color, floorFinish: material.floorFinish ?? 'tiles' })
         );
       if (action.wall)
         return commit(
@@ -423,7 +431,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
         touch(design, {
           tiles,
           wallMaterialId: tile.id,
-          wallFinish: 'tiles',
+          wallFinish: surface.finish,
           wallColor: tile.color,
           wallOverrides: undefined,
           wallMaterialOverrides: undefined,
@@ -437,6 +445,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       return commit(
         state,
         touch(design, {
+          ...transferPurchase(design,product),
           floorMaterialId: product.id,
           floorFinish: product.floorFinish ?? design.floorFinish,
           floorColor: product.color,
@@ -452,6 +461,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
         return commit(
           state,
           touch(design, {
+            ...transferPurchase(design,product),
             wallMaterialOverrides: { ...(design.wallMaterialOverrides ?? {}), [action.wall]: product.id },
             wallOverrides: setAccentWall(design, action.wall, {
               color: product.color,
@@ -463,6 +473,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       return commit(
         state,
         touch(design, {
+          ...transferPurchase(design,product),
           wallMaterialId: product.id,
           wallMaterialOverrides: undefined,
           wallColor: product.color,
