@@ -391,6 +391,92 @@ const batch0: readonly ShopPrice[] = [
   {"store":"bricomarche","sku":"gladz-szpachlowa-wykonczeniowa-fs20-finisz-27-kg-acryl-putz","sourceUrl":"https://www.bricomarche.pl/gladz-szpachlowa-wykonczeniowa-fs20-finisz-27-kg-acryl-putz","currency":"PLN","unit":"opak.","value":74.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/glowica-termostatyczna-wi-fi-tuya-smart-orno
   {"store":"bricomarche","sku":"glowica-termostatyczna-wi-fi-tuya-smart-orno","sourceUrl":"https://www.bricomarche.pl/glowica-termostatyczna-wi-fi-tuya-smart-orno","currency":"PLN","unit":"szt.","value":179,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-antenowe-pojedyncze-typ-f-biale-simon-54
+  {"store":"bricomarche","sku":"gniazdo-antenowe-pojedyncze-typ-f-biale-simon-54","sourceUrl":"https://www.bricomarche.pl/gniazdo-antenowe-pojedyncze-typ-f-biale-simon-54","currency":"PLN","unit":"szt.","value":21.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-bryzgoszczelne-akcent-biale-z-uziemieniem-ip-44
+  {"store":"bricomarche","sku":"gniazdo-bryzgoszczelne-akcent-biale-z-uziemieniem-ip-44","sourceUrl":"https://www.bricomarche.pl/gniazdo-bryzgoszczelne-akcent-biale-z-uziemieniem-ip-44","currency":"PLN","unit":"szt.","value":18.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-do-wersji-ip44-simon10-z-uszczelka-biale-klapka-transparentna-modul-16-a-250-v-zaciski
+  {"store":"bricomarche","sku":"gniazdo-do-wersji-ip44-simon10-z-uszczelka-biale-klapka-transparentna-modul-16-a-250-v-zaciski","sourceUrl":"https://www.bricomarche.pl/gniazdo-do-wersji-ip44-simon10-z-uszczelka-biale-klapka-transparentna-modul-16-a-250-v-zaciski","currency":"PLN","unit":"szt.","value":14.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-hermetyczne-podwojne-z-uziemieniem-gh-2z-bialy-dymna-klapka
+  {"store":"bricomarche","sku":"gniazdo-hermetyczne-podwojne-z-uziemieniem-gh-2z-bialy-dymna-klapka","sourceUrl":"https://www.bricomarche.pl/gniazdo-hermetyczne-podwojne-z-uziemieniem-gh-2z-bialy-dymna-klapka","currency":"PLN","unit":"szt.","value":15.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-hermetyczne-podwojne-z-uziemieniem-gh-2z-bialy-klapka
+  {"store":"bricomarche","sku":"gniazdo-hermetyczne-podwojne-z-uziemieniem-gh-2z-bialy-klapka","sourceUrl":"https://www.bricomarche.pl/gniazdo-hermetyczne-podwojne-z-uziemieniem-gh-2z-bialy-klapka","currency":"PLN","unit":"szt.","value":15.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-hermetyczne-podwojne-z-uziemieniem-gh-2z-czarne-dymna-klapka
+  {"store":"bricomarche","sku":"gniazdo-hermetyczne-podwojne-z-uziemieniem-gh-2z-czarne-dymna-klapka","sourceUrl":"https://www.bricomarche.pl/gniazdo-hermetyczne-podwojne-z-uziemieniem-gh-2z-czarne-dymna-klapka","currency":"PLN","unit":"szt.","value":15.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-hermetyczne-pojedyncze-z-uziemieniem-gh-1-bialy-biala-klapka
+  {"store":"bricomarche","sku":"gniazdo-hermetyczne-pojedyncze-z-uziemieniem-gh-1-bialy-biala-klapka","sourceUrl":"https://www.bricomarche.pl/gniazdo-hermetyczne-pojedyncze-z-uziemieniem-gh-1-bialy-biala-klapka","currency":"PLN","unit":"szt.","value":11.49,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-hermetyczne-pojedyncze-z-uziemieniem-gh-1-bialy-dymna-klapka
+  {"store":"bricomarche","sku":"gniazdo-hermetyczne-pojedyncze-z-uziemieniem-gh-1-bialy-dymna-klapka","sourceUrl":"https://www.bricomarche.pl/gniazdo-hermetyczne-pojedyncze-z-uziemieniem-gh-1-bialy-dymna-klapka","currency":"PLN","unit":"szt.","value":11.49,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-natynkowe-ip55-tuya-smart-orno
+  {"store":"bricomarche","sku":"gniazdo-natynkowe-ip55-tuya-smart-orno","sourceUrl":"https://www.bricomarche.pl/gniazdo-natynkowe-ip55-tuya-smart-orno","currency":"PLN","unit":"szt.","value":99.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-poczworne-natynkowe-4x-2p-z-biale-todo-orno
+  {"store":"bricomarche","sku":"gniazdo-poczworne-natynkowe-4x-2p-z-biale-todo-orno","sourceUrl":"https://www.bricomarche.pl/gniazdo-poczworne-natynkowe-4x-2p-z-biale-todo-orno","currency":"PLN","unit":"szt.","value":17.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-podwojne-akcent-biale-z-uziemieniem
+  {"store":"bricomarche","sku":"gniazdo-podwojne-akcent-biale-z-uziemieniem","sourceUrl":"https://www.bricomarche.pl/gniazdo-podwojne-akcent-biale-z-uziemieniem","currency":"PLN","unit":"szt.","value":12.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-podwojne-natynkowe-2x-2p-z-biale-todo-orno
+  {"store":"bricomarche","sku":"gniazdo-podwojne-natynkowe-2x-2p-z-biale-todo-orno","sourceUrl":"https://www.bricomarche.pl/gniazdo-podwojne-natynkowe-2x-2p-z-biale-todo-orno","currency":"PLN","unit":"szt.","value":11.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-podwojne-natynkowe-ip44-z-klapka-dymna-hydroluxe-brazowe
+  {"store":"bricomarche","sku":"gniazdo-podwojne-natynkowe-ip44-z-klapka-dymna-hydroluxe-brazowe","sourceUrl":"https://www.bricomarche.pl/gniazdo-podwojne-natynkowe-ip44-z-klapka-dymna-hydroluxe-brazowe","currency":"PLN","unit":"szt.","value":19.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-podwojne-vega-z-uziemieniem-biale
+  {"store":"bricomarche","sku":"gniazdo-podwojne-vega-z-uziemieniem-biale","sourceUrl":"https://www.bricomarche.pl/gniazdo-podwojne-vega-z-uziemieniem-biale","currency":"PLN","unit":"szt.","value":11.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-podwojne-z-uziemieniem-czarne-gp-2z-simon10
+  {"store":"bricomarche","sku":"gniazdo-podwojne-z-uziemieniem-czarne-gp-2z-simon10","sourceUrl":"https://www.bricomarche.pl/gniazdo-podwojne-z-uziemieniem-czarne-gp-2z-simon10","currency":"PLN","unit":"szt.","value":17.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-podwojne-z-uziemieniem-hydroluxe-biale
+  {"store":"bricomarche","sku":"gniazdo-podwojne-z-uziemieniem-hydroluxe-biale","sourceUrl":"https://www.bricomarche.pl/gniazdo-podwojne-z-uziemieniem-hydroluxe-biale","currency":"PLN","unit":"szt.","value":18.79,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-podwojne-z-uziemieniem-i-przeslonami-biale-simon-54-premium
+  {"store":"bricomarche","sku":"gniazdo-podwojne-z-uziemieniem-i-przeslonami-biale-simon-54-premium","sourceUrl":"https://www.bricomarche.pl/gniazdo-podwojne-z-uziemieniem-i-przeslonami-biale-simon-54-premium","currency":"PLN","unit":"szt.","value":29.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-podwojne-z-uziemieniem-vega-czarny
+  {"store":"bricomarche","sku":"gniazdo-podwojne-z-uziemieniem-vega-czarny","sourceUrl":"https://www.bricomarche.pl/gniazdo-podwojne-z-uziemieniem-vega-czarny","currency":"PLN","unit":"szt.","value":16.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-pojedyncze-akcent-biale-z-uziemieniem
+  {"store":"bricomarche","sku":"gniazdo-pojedyncze-akcent-biale-z-uziemieniem","sourceUrl":"https://www.bricomarche.pl/gniazdo-pojedyncze-akcent-biale-z-uziemieniem","currency":"PLN","unit":"szt.","value":10.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-pojedyncze-hermetyczne-vega-z-uziemieniem-biale
+  {"store":"bricomarche","sku":"gniazdo-pojedyncze-hermetyczne-vega-z-uziemieniem-biale","sourceUrl":"https://www.bricomarche.pl/gniazdo-pojedyncze-hermetyczne-vega-z-uziemieniem-biale","currency":"PLN","unit":"szt.","value":19.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-pojedyncze-hermetyczne-z-uziemieniem-vega-czarny
+  {"store":"bricomarche","sku":"gniazdo-pojedyncze-hermetyczne-z-uziemieniem-vega-czarny","sourceUrl":"https://www.bricomarche.pl/gniazdo-pojedyncze-hermetyczne-z-uziemieniem-vega-czarny","currency":"PLN","unit":"szt.","value":21.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-pojedyncze-natynkowe-ip44-z-klapka-dymna-hydroluxe-brazowe
+  {"store":"bricomarche","sku":"gniazdo-pojedyncze-natynkowe-ip44-z-klapka-dymna-hydroluxe-brazowe","sourceUrl":"https://www.bricomarche.pl/gniazdo-pojedyncze-natynkowe-ip44-z-klapka-dymna-hydroluxe-brazowe","currency":"PLN","unit":"szt.","value":13.49,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-pojedyncze-vega-z-uziemieniem-biale
+  {"store":"bricomarche","sku":"gniazdo-pojedyncze-vega-z-uziemieniem-biale","sourceUrl":"https://www.bricomarche.pl/gniazdo-pojedyncze-vega-z-uziemieniem-biale","currency":"PLN","unit":"szt.","value":7.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-pojedyncze-z-uziemieniem-biale-klapka-biala-simon10
+  {"store":"bricomarche","sku":"gniazdo-pojedyncze-z-uziemieniem-biale-klapka-biala-simon10","sourceUrl":"https://www.bricomarche.pl/gniazdo-pojedyncze-z-uziemieniem-biale-klapka-biala-simon10","currency":"PLN","unit":"szt.","value":13.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-pojedyncze-z-uziemieniem-czarne-gp-1z-simon10
+  {"store":"bricomarche","sku":"gniazdo-pojedyncze-z-uziemieniem-czarne-gp-1z-simon10","sourceUrl":"https://www.bricomarche.pl/gniazdo-pojedyncze-z-uziemieniem-czarne-gp-1z-simon10","currency":"PLN","unit":"szt.","value":14.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-pojedyncze-z-uziemieniem-czarne-klapka-czarna-simon10
+  {"store":"bricomarche","sku":"gniazdo-pojedyncze-z-uziemieniem-czarne-klapka-czarna-simon10","sourceUrl":"https://www.bricomarche.pl/gniazdo-pojedyncze-z-uziemieniem-czarne-klapka-czarna-simon10","currency":"PLN","unit":"szt.","value":22.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-pojedyncze-z-uziemieniem-czarne-klapka-transparentna-simon10
+  {"store":"bricomarche","sku":"gniazdo-pojedyncze-z-uziemieniem-czarne-klapka-transparentna-simon10","sourceUrl":"https://www.bricomarche.pl/gniazdo-pojedyncze-z-uziemieniem-czarne-klapka-transparentna-simon10","currency":"PLN","unit":"szt.","value":17.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-pojedyncze-z-uziemieniem-dymne-hydroluxe-biale
+  {"store":"bricomarche","sku":"gniazdo-pojedyncze-z-uziemieniem-dymne-hydroluxe-biale","sourceUrl":"https://www.bricomarche.pl/gniazdo-pojedyncze-z-uziemieniem-dymne-hydroluxe-biale","currency":"PLN","unit":"szt.","value":11.49,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-pojedyncze-z-uziemieniem-ip44-biale-z-przeslonami-simon-54-premium
+  {"store":"bricomarche","sku":"gniazdo-pojedyncze-z-uziemieniem-ip44-biale-z-przeslonami-simon-54-premium","sourceUrl":"https://www.bricomarche.pl/gniazdo-pojedyncze-z-uziemieniem-ip44-biale-z-przeslonami-simon-54-premium","currency":"PLN","unit":"szt.","value":26.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-pojedyncze-z-uziemieniem-simon10-modul-16-a-250-v-biale
+  {"store":"bricomarche","sku":"gniazdo-pojedyncze-z-uziemieniem-simon10-modul-16-a-250-v-biale","sourceUrl":"https://www.bricomarche.pl/gniazdo-pojedyncze-z-uziemieniem-simon10-modul-16-a-250-v-biale","currency":"PLN","unit":"szt.","value":8.49,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-pojedyncze-z-uziemieniem-vega-czarny
+  {"store":"bricomarche","sku":"gniazdo-pojedyncze-z-uziemieniem-vega-czarny","sourceUrl":"https://www.bricomarche.pl/gniazdo-pojedyncze-z-uziemieniem-vega-czarny","currency":"PLN","unit":"szt.","value":13.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-potrojne-natynkowe-3x-2p-z-biale-todo-orno
+  {"store":"bricomarche","sku":"gniazdo-potrojne-natynkowe-3x-2p-z-biale-todo-orno","sourceUrl":"https://www.bricomarche.pl/gniazdo-potrojne-natynkowe-3x-2p-z-biale-todo-orno","currency":"PLN","unit":"szt.","value":13.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-przenosne-16a-380-415v-ip44-3p-z-elektro
+  {"store":"bricomarche","sku":"gniazdo-przenosne-16a-380-415v-ip44-3p-z-elektro","sourceUrl":"https://www.bricomarche.pl/gniazdo-przenosne-16a-380-415v-ip44-3p-z-elektro","currency":"PLN","unit":"szt.","value":36.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-silowe-przenosne-4p-16-a
+  {"store":"bricomarche","sku":"gniazdo-silowe-przenosne-4p-16-a","sourceUrl":"https://www.bricomarche.pl/gniazdo-silowe-przenosne-4p-16-a","currency":"PLN","unit":"szt.","value":27.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-silowe-przenosne-4p-32-a-szare
+  {"store":"bricomarche","sku":"gniazdo-silowe-przenosne-4p-32-a-szare","sourceUrl":"https://www.bricomarche.pl/gniazdo-silowe-przenosne-4p-32-a-szare","currency":"PLN","unit":"szt.","value":31.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-silowe-przenosne-5p-16-a
+  {"store":"bricomarche","sku":"gniazdo-silowe-przenosne-5p-16-a","sourceUrl":"https://www.bricomarche.pl/gniazdo-silowe-przenosne-5p-16-a","currency":"PLN","unit":"szt.","value":28.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-silowe-przenosne-5p-32-a
+  {"store":"bricomarche","sku":"gniazdo-silowe-przenosne-5p-32-a","sourceUrl":"https://www.bricomarche.pl/gniazdo-silowe-przenosne-5p-32-a","currency":"PLN","unit":"szt.","value":29.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-silowe-stale-4p-16-a-400-v
+  {"store":"bricomarche","sku":"gniazdo-silowe-stale-4p-16-a-400-v","sourceUrl":"https://www.bricomarche.pl/gniazdo-silowe-stale-4p-16-a-400-v","currency":"PLN","unit":"szt.","value":22.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-silowe-stale-4p-32-a-400-v
+  {"store":"bricomarche","sku":"gniazdo-silowe-stale-4p-32-a-400-v","sourceUrl":"https://www.bricomarche.pl/gniazdo-silowe-stale-4p-32-a-400-v","currency":"PLN","unit":"szt.","value":26.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-silowe-stale-5p-16-a
+  {"store":"bricomarche","sku":"gniazdo-silowe-stale-5p-16-a","sourceUrl":"https://www.bricomarche.pl/gniazdo-silowe-stale-5p-16-a","currency":"PLN","unit":"szt.","value":38.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-silowe-stale-5p-32-a
+  {"store":"bricomarche","sku":"gniazdo-silowe-stale-5p-32-a","sourceUrl":"https://www.bricomarche.pl/gniazdo-silowe-stale-5p-32-a","currency":"PLN","unit":"szt.","value":42.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-stale-16a-380-415v-ip44-3p-z-n-elektro
+  {"store":"bricomarche","sku":"gniazdo-stale-16a-380-415v-ip44-3p-z-n-elektro","sourceUrl":"https://www.bricomarche.pl/gniazdo-stale-16a-380-415v-ip44-3p-z-n-elektro","currency":"PLN","unit":"szt.","value":36.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/gniazdo-usb-podwojne-quadrum-qr1028b-2-1-a-czarne-vilma
+  {"store":"bricomarche","sku":"gniazdo-usb-podwojne-quadrum-qr1028b-2-1-a-czarne-vilma","sourceUrl":"https://www.bricomarche.pl/gniazdo-usb-podwojne-quadrum-qr1028b-2-1-a-czarne-vilma","currency":"PLN","unit":"szt.","value":99.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/gotowa-gladz-szpachlowa-finisz-1-5-kg-franspol
   {"store":"bricomarche","sku":"gotowa-gladz-szpachlowa-finisz-1-5-kg-franspol","sourceUrl":"https://www.bricomarche.pl/gotowa-gladz-szpachlowa-finisz-1-5-kg-franspol","currency":"PLN","unit":"opak.","value":11.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/gotowa-masa-szpachlowa-super-finish-28-kg-knauf
@@ -453,6 +539,8 @@ const batch0: readonly ShopPrice[] = [
   {"store":"bricomarche","sku":"hydrozelowy-klej-do-plytek-q-4-plus-5-kg-cekol","sourceUrl":"https://www.bricomarche.pl/hydrozelowy-klej-do-plytek-q-4-plus-5-kg-cekol","currency":"PLN","unit":"opak.","value":22.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/inteligentne-gniazdo-podtynkowe-pojedyncze-tuya-smart-biale-orno
   {"store":"bricomarche","sku":"inteligentne-gniazdo-podtynkowe-pojedyncze-tuya-smart-biale-orno","sourceUrl":"https://www.bricomarche.pl/inteligentne-gniazdo-podtynkowe-pojedyncze-tuya-smart-biale-orno","currency":"PLN","unit":"szt.","value":79.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/inteligentne-gniazdo-podtynkowe-pojedyncze-tuya-smart-czarne-orno
+  {"store":"bricomarche","sku":"inteligentne-gniazdo-podtynkowe-pojedyncze-tuya-smart-czarne-orno","sourceUrl":"https://www.bricomarche.pl/inteligentne-gniazdo-podtynkowe-pojedyncze-tuya-smart-czarne-orno","currency":"PLN","unit":"szt.","value":79.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/kabina-prysznicowa-hydromasazowa-faro-80-cm-kerra
   {"store":"bricomarche","sku":"kabina-prysznicowa-hydromasazowa-faro-80-cm-kerra","sourceUrl":"https://www.bricomarche.pl/kabina-prysznicowa-hydromasazowa-faro-80-cm-kerra","currency":"PLN","unit":"szt.","value":1449,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/kabina-prysznicowa-hydromasazowa-faro-90-cm-kerra
@@ -561,6 +649,8 @@ const batch0: readonly ShopPrice[] = [
   {"store":"bricomarche","sku":"klucz-nastawny-300-mm-zakres-0-35-mm-top-tools","sourceUrl":"https://www.bricomarche.pl/klucz-nastawny-300-mm-zakres-0-35-mm-top-tools","currency":"PLN","unit":"szt.","value":39.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/klucz-plasko-oczkowy-6-22-mm-zestaw-12-sztuk-top-tools
   {"store":"bricomarche","sku":"klucz-plasko-oczkowy-6-22-mm-zestaw-12-sztuk-top-tools","sourceUrl":"https://www.bricomarche.pl/klucz-plasko-oczkowy-6-22-mm-zestaw-12-sztuk-top-tools","currency":"PLN","unit":"szt.","value":27.99,"fetchedAt":"2027-01-01"},
+];
+const batch1: readonly ShopPrice[] = [
   // source: https://www.bricomarche.pl/klucz-szesciokatny-2-0-10-mm-zestaw-8-sztuk-top-tools
   {"store":"bricomarche","sku":"klucz-szesciokatny-2-0-10-mm-zestaw-8-sztuk-top-tools","sourceUrl":"https://www.bricomarche.pl/klucz-szesciokatny-2-0-10-mm-zestaw-8-sztuk-top-tools","currency":"PLN","unit":"szt.","value":7.49,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/kolek-ramowy-rozporowy-z-wkretem-z-lbem-szesciokatnym-10-x-140-wkret-met-2
@@ -649,8 +739,6 @@ const batch0: readonly ShopPrice[] = [
   {"store":"bricomarche","sku":"koncowka-wyciskacza-21b330-i-21b360-topex","sourceUrl":"https://www.bricomarche.pl/koncowka-wyciskacza-21b330-i-21b360-topex","currency":"PLN","unit":"szt.","value":5.49,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/konektor-kablowy-prosty-3-x-1-5-mm2-orno
   {"store":"bricomarche","sku":"konektor-kablowy-prosty-3-x-1-5-mm2-orno","sourceUrl":"https://www.bricomarche.pl/konektor-kablowy-prosty-3-x-1-5-mm2-orno","currency":"PLN","unit":"szt.","value":11.99,"fetchedAt":"2027-01-01"},
-];
-const batch1: readonly ShopPrice[] = [
   // source: https://www.bricomarche.pl/konektor-kablowy-prosty-3-x-4-mm2-orno
   {"store":"bricomarche","sku":"konektor-kablowy-prosty-3-x-4-mm2-orno","sourceUrl":"https://www.bricomarche.pl/konektor-kablowy-prosty-3-x-4-mm2-orno","currency":"PLN","unit":"szt.","value":12.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/konektor-kablowy-trojnik-t-3-x-4-mm2-orno
@@ -699,6 +787,8 @@ const batch1: readonly ShopPrice[] = [
   {"store":"bricomarche","sku":"lacznik-do-szynoprzewodow-connector-l-black-horoz","sourceUrl":"https://www.bricomarche.pl/lacznik-do-szynoprzewodow-connector-l-black-horoz","currency":"PLN","unit":"szt.","value":19.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/lacznik-do-szynoprzewodow-connector-l-white-horoz
   {"store":"bricomarche","sku":"lacznik-do-szynoprzewodow-connector-l-white-horoz","sourceUrl":"https://www.bricomarche.pl/lacznik-do-szynoprzewodow-connector-l-white-horoz","currency":"PLN","unit":"szt.","value":19.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/lacznik-gniazdo-2p-z-aquatic-mini-bialo-czarny-orno
+  {"store":"bricomarche","sku":"lacznik-gniazdo-2p-z-aquatic-mini-bialo-czarny-orno","sourceUrl":"https://www.bricomarche.pl/lacznik-gniazdo-2p-z-aquatic-mini-bialo-czarny-orno","currency":"PLN","unit":"szt.","value":24.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/lacznik-jednobiegunowy-10-ax-bialy-simon-54-premium
   {"store":"bricomarche","sku":"lacznik-jednobiegunowy-10-ax-bialy-simon-54-premium","sourceUrl":"https://www.bricomarche.pl/lacznik-jednobiegunowy-10-ax-bialy-simon-54-premium","currency":"PLN","unit":"szt.","value":17.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/lacznik-jednobiegunowy-akcent-bialy
@@ -805,6 +895,18 @@ const batch1: readonly ShopPrice[] = [
   {"store":"bricomarche","sku":"lata-tynkarska-typ-h-2-m","sourceUrl":"https://www.bricomarche.pl/lata-tynkarska-typ-h-2-m","currency":"PLN","unit":"szt.","value":148.49,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/lata-z-uchwytami-i-wskaznikami-250-cm-faster-tools
   {"store":"bricomarche","sku":"lata-z-uchwytami-i-wskaznikami-250-cm-faster-tools","sourceUrl":"https://www.bricomarche.pl/lata-z-uchwytami-i-wskaznikami-250-cm-faster-tools","currency":"PLN","unit":"szt.","value":159,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/listwa-podblatowa-3-gniazda-1-4-m
+  {"store":"bricomarche","sku":"listwa-podblatowa-3-gniazda-1-4-m","sourceUrl":"https://www.bricomarche.pl/listwa-podblatowa-3-gniazda-1-4-m","currency":"PLN","unit":"szt.","value":93.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/listwa-podblatowa-4-gniazda-1-4-m
+  {"store":"bricomarche","sku":"listwa-podblatowa-4-gniazda-1-4-m","sourceUrl":"https://www.bricomarche.pl/listwa-podblatowa-4-gniazda-1-4-m","currency":"PLN","unit":"szt.","value":109,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/listwa-przedluzacza-wpuszczana-w-blat-2-gniazda-2-x-usb-srebrna
+  {"store":"bricomarche","sku":"listwa-przedluzacza-wpuszczana-w-blat-2-gniazda-2-x-usb-srebrna","sourceUrl":"https://www.bricomarche.pl/listwa-przedluzacza-wpuszczana-w-blat-2-gniazda-2-x-usb-srebrna","currency":"PLN","unit":"szt.","value":175,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/listwa-przedluzacza-wpuszczana-w-blat-3-gniazda-czarna
+  {"store":"bricomarche","sku":"listwa-przedluzacza-wpuszczana-w-blat-3-gniazda-czarna","sourceUrl":"https://www.bricomarche.pl/listwa-przedluzacza-wpuszczana-w-blat-3-gniazda-czarna","currency":"PLN","unit":"szt.","value":157,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/listwa-przedluzacza-wpuszczana-w-blat-3-gniazda-srebrna
+  {"store":"bricomarche","sku":"listwa-przedluzacza-wpuszczana-w-blat-3-gniazda-srebrna","sourceUrl":"https://www.bricomarche.pl/listwa-przedluzacza-wpuszczana-w-blat-3-gniazda-srebrna","currency":"PLN","unit":"szt.","value":179,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/listwa-przedluzacza-wpuszczana-w-blat-3-gniazda-srebrna-2
+  {"store":"bricomarche","sku":"listwa-przedluzacza-wpuszczana-w-blat-3-gniazda-srebrna-2","sourceUrl":"https://www.bricomarche.pl/listwa-przedluzacza-wpuszczana-w-blat-3-gniazda-srebrna-2","currency":"PLN","unit":"szt.","value":157,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/lustro-arsena-z-polka-biale-mont
   {"store":"bricomarche","sku":"lustro-arsena-z-polka-biale-mont","sourceUrl":"https://www.bricomarche.pl/lustro-arsena-z-polka-biale-mont","currency":"PLN","unit":"szt.","value":199,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/lustro-olivia-white
@@ -1189,6 +1291,8 @@ const batch1: readonly ShopPrice[] = [
   {"store":"bricomarche","sku":"paca-z-hydrogabka-28-x-14-cm-grubosc-okladziny-30-mm-raczka-czarna-hardy","sourceUrl":"https://www.bricomarche.pl/paca-z-hydrogabka-28-x-14-cm-grubosc-okladziny-30-mm-raczka-czarna-hardy","currency":"PLN","unit":"szt.","value":19.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/paca-z-zebami-270-x-128-mm-zab-6-x-6-x-6-mm-uchwyt-drewniany-neo
   {"store":"bricomarche","sku":"paca-z-zebami-270-x-128-mm-zab-6-x-6-x-6-mm-uchwyt-drewniany-neo","sourceUrl":"https://www.bricomarche.pl/paca-z-zebami-270-x-128-mm-zab-6-x-6-x-6-mm-uchwyt-drewniany-neo","currency":"PLN","unit":"szt.","value":35.99,"fetchedAt":"2027-01-01"},
+];
+const batch2: readonly ShopPrice[] = [
   // source: https://www.bricomarche.pl/paca-z-zebami-270-x-128-mm-zab-8-x-8-x-8-mm-uchwyt-drewniany-neo
   {"store":"bricomarche","sku":"paca-z-zebami-270-x-128-mm-zab-8-x-8-x-8-mm-uchwyt-drewniany-neo","sourceUrl":"https://www.bricomarche.pl/paca-z-zebami-270-x-128-mm-zab-8-x-8-x-8-mm-uchwyt-drewniany-neo","currency":"PLN","unit":"szt.","value":33.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/paca-z-zebami-380-x-128-mm-zab-10-x-10-x-10-mm-uchwyt-drewniany-neo
@@ -1291,8 +1395,6 @@ const batch1: readonly ShopPrice[] = [
   {"store":"bricomarche","sku":"pilka-do-metalu-150-mm-3-brzeszczoty","sourceUrl":"https://www.bricomarche.pl/pilka-do-metalu-150-mm-3-brzeszczoty","currency":"PLN","unit":"szt.","value":17.49,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/pistolet-do-farb-0-8-l-tc-sy-400-p-spray-system-einhell
   {"store":"bricomarche","sku":"pistolet-do-farb-0-8-l-tc-sy-400-p-spray-system-einhell","sourceUrl":"https://www.bricomarche.pl/pistolet-do-farb-0-8-l-tc-sy-400-p-spray-system-einhell","currency":"PLN","unit":"szt.","value":217,"fetchedAt":"2027-01-01"},
-];
-const batch2: readonly ShopPrice[] = [
   // source: https://www.bricomarche.pl/pistolet-do-farb-tc-sy-500-p-spray-sys
   {"store":"bricomarche","sku":"pistolet-do-farb-tc-sy-500-p-spray-sys","sourceUrl":"https://www.bricomarche.pl/pistolet-do-farb-tc-sy-500-p-spray-sys","currency":"PLN","unit":"szt.","value":247,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/pistolet-do-farb-tc-sy-700-s
@@ -1505,8 +1607,86 @@ const batch2: readonly ShopPrice[] = [
   {"store":"bricomarche","sku":"punktak-8-0-x-120-mm-neo","sourceUrl":"https://www.bricomarche.pl/punktak-8-0-x-120-mm-neo","currency":"PLN","unit":"szt.","value":14.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/punktak-9-4-x-127-5-mm-topex
   {"store":"bricomarche","sku":"punktak-9-4-x-127-5-mm-topex","sourceUrl":"https://www.bricomarche.pl/punktak-9-4-x-127-5-mm-topex","currency":"PLN","unit":"szt.","value":8.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-1-krotna-simon10-uniwersalna-poziom-i-pion-biala
+  {"store":"bricomarche","sku":"ramka-1-krotna-simon10-uniwersalna-poziom-i-pion-biala","sourceUrl":"https://www.bricomarche.pl/ramka-1-krotna-simon10-uniwersalna-poziom-i-pion-biala","currency":"PLN","unit":"szt.","value":2.49,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/ramka-do-panelu-o100-biala
   {"store":"bricomarche","sku":"ramka-do-panelu-o100-biala","sourceUrl":"https://www.bricomarche.pl/ramka-do-panelu-o100-biala","currency":"PLN","unit":"szt.","value":11.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-poczworna-biala-simon-54-premium
+  {"store":"bricomarche","sku":"ramka-poczworna-biala-simon-54-premium","sourceUrl":"https://www.bricomarche.pl/ramka-poczworna-biala-simon-54-premium","currency":"PLN","unit":"szt.","value":12.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-poczworna-czarna-simon10
+  {"store":"bricomarche","sku":"ramka-poczworna-czarna-simon10","sourceUrl":"https://www.bricomarche.pl/ramka-poczworna-czarna-simon10","currency":"PLN","unit":"szt.","value":21.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-poczworna-niloe-step-biala-legrand
+  {"store":"bricomarche","sku":"ramka-poczworna-niloe-step-biala-legrand","sourceUrl":"https://www.bricomarche.pl/ramka-poczworna-niloe-step-biala-legrand","currency":"PLN","unit":"szt.","value":21.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-poczworna-perla-biala
+  {"store":"bricomarche","sku":"ramka-poczworna-perla-biala","sourceUrl":"https://www.bricomarche.pl/ramka-poczworna-perla-biala","currency":"PLN","unit":"szt.","value":12.49,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-poczworna-perla-srebrna
+  {"store":"bricomarche","sku":"ramka-poczworna-perla-srebrna","sourceUrl":"https://www.bricomarche.pl/ramka-poczworna-perla-srebrna","currency":"PLN","unit":"szt.","value":10.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-poczworna-rosa-biala
+  {"store":"bricomarche","sku":"ramka-poczworna-rosa-biala","sourceUrl":"https://www.bricomarche.pl/ramka-poczworna-rosa-biala","currency":"PLN","unit":"szt.","value":13.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-poczworna-rosa-czarny-mat
+  {"store":"bricomarche","sku":"ramka-poczworna-rosa-czarny-mat","sourceUrl":"https://www.bricomarche.pl/ramka-poczworna-rosa-czarny-mat","currency":"PLN","unit":"szt.","value":18.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-poczworna-szklana-biala-quad
+  {"store":"bricomarche","sku":"ramka-poczworna-szklana-biala-quad","sourceUrl":"https://www.bricomarche.pl/ramka-poczworna-szklana-biala-quad","currency":"PLN","unit":"szt.","value":109,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-poczworna-uniwersalna-poziom-i-pion-biala-simon10
+  {"store":"bricomarche","sku":"ramka-poczworna-uniwersalna-poziom-i-pion-biala-simon10","sourceUrl":"https://www.bricomarche.pl/ramka-poczworna-uniwersalna-poziom-i-pion-biala-simon10","currency":"PLN","unit":"szt.","value":12.49,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-podwojna-szklana-biala-oval
+  {"store":"bricomarche","sku":"ramka-podwojna-szklana-biala-oval","sourceUrl":"https://www.bricomarche.pl/ramka-podwojna-szklana-biala-oval","currency":"PLN","unit":"szt.","value":31.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-podwojna-szklana-biala-quad
+  {"store":"bricomarche","sku":"ramka-podwojna-szklana-biala-quad","sourceUrl":"https://www.bricomarche.pl/ramka-podwojna-szklana-biala-quad","currency":"PLN","unit":"szt.","value":51.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-podwojna-szklana-czarna-quad
+  {"store":"bricomarche","sku":"ramka-podwojna-szklana-czarna-quad","sourceUrl":"https://www.bricomarche.pl/ramka-podwojna-szklana-czarna-quad","currency":"PLN","unit":"szt.","value":52.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-podwojna-szklana-czarny-oval
+  {"store":"bricomarche","sku":"ramka-podwojna-szklana-czarny-oval","sourceUrl":"https://www.bricomarche.pl/ramka-podwojna-szklana-czarny-oval","currency":"PLN","unit":"szt.","value":32.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-pojedyncza-as-r-1g-00
+  {"store":"bricomarche","sku":"ramka-pojedyncza-as-r-1g-00","sourceUrl":"https://www.bricomarche.pl/ramka-pojedyncza-as-r-1g-00","currency":"PLN","unit":"szt.","value":2.79,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-pojedyncza-as-r-1g-18
+  {"store":"bricomarche","sku":"ramka-pojedyncza-as-r-1g-18","sourceUrl":"https://www.bricomarche.pl/ramka-pojedyncza-as-r-1g-18","currency":"PLN","unit":"szt.","value":7.29,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-pojedyncza-biala-simon-54-premium
+  {"store":"bricomarche","sku":"ramka-pojedyncza-biala-simon-54-premium","sourceUrl":"https://www.bricomarche.pl/ramka-pojedyncza-biala-simon-54-premium","currency":"PLN","unit":"szt.","value":3.79,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-pojedyncza-czarna-simon10
+  {"store":"bricomarche","sku":"ramka-pojedyncza-czarna-simon10","sourceUrl":"https://www.bricomarche.pl/ramka-pojedyncza-czarna-simon10","currency":"PLN","unit":"szt.","value":7.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-pojedyncza-inox-rosa
+  {"store":"bricomarche","sku":"ramka-pojedyncza-inox-rosa","sourceUrl":"https://www.bricomarche.pl/ramka-pojedyncza-inox-rosa","currency":"PLN","unit":"szt.","value":8.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-pojedyncza-medium-biala
+  {"store":"bricomarche","sku":"ramka-pojedyncza-medium-biala","sourceUrl":"https://www.bricomarche.pl/ramka-pojedyncza-medium-biala","currency":"PLN","unit":"szt.","value":2.29,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-pojedyncza-niloe-step-bialy-mat
+  {"store":"bricomarche","sku":"ramka-pojedyncza-niloe-step-bialy-mat","sourceUrl":"https://www.bricomarche.pl/ramka-pojedyncza-niloe-step-bialy-mat","currency":"PLN","unit":"szt.","value":3.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-pojedyncza-niloe-step-czarny-mat
+  {"store":"bricomarche","sku":"ramka-pojedyncza-niloe-step-czarny-mat","sourceUrl":"https://www.bricomarche.pl/ramka-pojedyncza-niloe-step-czarny-mat","currency":"PLN","unit":"szt.","value":11.49,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-pojedyncza-perla-ra-1p-czarny-mat
+  {"store":"bricomarche","sku":"ramka-pojedyncza-perla-ra-1p-czarny-mat","sourceUrl":"https://www.bricomarche.pl/ramka-pojedyncza-perla-ra-1p-czarny-mat","currency":"PLN","unit":"szt.","value":5.49,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-pojedyncza-plastikowa-biala-oval
+  {"store":"bricomarche","sku":"ramka-pojedyncza-plastikowa-biala-oval","sourceUrl":"https://www.bricomarche.pl/ramka-pojedyncza-plastikowa-biala-oval","currency":"PLN","unit":"szt.","value":2.19,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-pojedyncza-plastikowa-czarna-oval
+  {"store":"bricomarche","sku":"ramka-pojedyncza-plastikowa-czarna-oval","sourceUrl":"https://www.bricomarche.pl/ramka-pojedyncza-plastikowa-czarna-oval","currency":"PLN","unit":"szt.","value":3.19,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-pojedyncza-plastikowa-czarna-quad
+  {"store":"bricomarche","sku":"ramka-pojedyncza-plastikowa-czarna-quad","sourceUrl":"https://www.bricomarche.pl/ramka-pojedyncza-plastikowa-czarna-quad","currency":"PLN","unit":"szt.","value":3.89,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-pojedyncza-r-1d-grafit-mat-sigma
+  {"store":"bricomarche","sku":"ramka-pojedyncza-r-1d-grafit-mat-sigma","sourceUrl":"https://www.bricomarche.pl/ramka-pojedyncza-r-1d-grafit-mat-sigma","currency":"PLN","unit":"szt.","value":7.5,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-pojedyncza-rosa-2
+  {"store":"bricomarche","sku":"ramka-pojedyncza-rosa-2","sourceUrl":"https://www.bricomarche.pl/ramka-pojedyncza-rosa-2","currency":"PLN","unit":"szt.","value":7.79,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-pojedyncza-rosa-czarny-mat
+  {"store":"bricomarche","sku":"ramka-pojedyncza-rosa-czarny-mat","sourceUrl":"https://www.bricomarche.pl/ramka-pojedyncza-rosa-czarny-mat","currency":"PLN","unit":"szt.","value":7.49,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-pojedyncza-szklana-biala-oval
+  {"store":"bricomarche","sku":"ramka-pojedyncza-szklana-biala-oval","sourceUrl":"https://www.bricomarche.pl/ramka-pojedyncza-szklana-biala-oval","currency":"PLN","unit":"szt.","value":16.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-pojedyncza-szklana-biala-quad
+  {"store":"bricomarche","sku":"ramka-pojedyncza-szklana-biala-quad","sourceUrl":"https://www.bricomarche.pl/ramka-pojedyncza-szklana-biala-quad","currency":"PLN","unit":"szt.","value":25.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-pojedyncza-szklana-czarna-oval
+  {"store":"bricomarche","sku":"ramka-pojedyncza-szklana-czarna-oval","sourceUrl":"https://www.bricomarche.pl/ramka-pojedyncza-szklana-czarna-oval","currency":"PLN","unit":"szt.","value":17.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-pojedyncza-szklana-czarna-quad
+  {"store":"bricomarche","sku":"ramka-pojedyncza-szklana-czarna-quad","sourceUrl":"https://www.bricomarche.pl/ramka-pojedyncza-szklana-czarna-quad","currency":"PLN","unit":"szt.","value":26.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-pojedyncza-szklana-gleboka-czern-r-1q-rosa
+  {"store":"bricomarche","sku":"ramka-pojedyncza-szklana-gleboka-czern-r-1q-rosa","sourceUrl":"https://www.bricomarche.pl/ramka-pojedyncza-szklana-gleboka-czern-r-1q-rosa","currency":"PLN","unit":"szt.","value":29.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-pojedyncza-szklana-krysztalowa-biel-r-1q-rosa
+  {"store":"bricomarche","sku":"ramka-pojedyncza-szklana-krysztalowa-biel-r-1q-rosa","sourceUrl":"https://www.bricomarche.pl/ramka-pojedyncza-szklana-krysztalowa-biel-r-1q-rosa","currency":"PLN","unit":"szt.","value":29.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-potrojna-szklana-biala-oval
+  {"store":"bricomarche","sku":"ramka-potrojna-szklana-biala-oval","sourceUrl":"https://www.bricomarche.pl/ramka-potrojna-szklana-biala-oval","currency":"PLN","unit":"szt.","value":48.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-potrojna-szklana-biala-quad
+  {"store":"bricomarche","sku":"ramka-potrojna-szklana-biala-quad","sourceUrl":"https://www.bricomarche.pl/ramka-potrojna-szklana-biala-quad","currency":"PLN","unit":"szt.","value":81.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-potrojna-szklana-czarna-oval
+  {"store":"bricomarche","sku":"ramka-potrojna-szklana-czarna-oval","sourceUrl":"https://www.bricomarche.pl/ramka-potrojna-szklana-czarna-oval","currency":"PLN","unit":"szt.","value":53.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/ramka-potrojna-szklana-czarna-quad
+  {"store":"bricomarche","sku":"ramka-potrojna-szklana-czarna-quad","sourceUrl":"https://www.bricomarche.pl/ramka-potrojna-szklana-czarna-quad","currency":"PLN","unit":"szt.","value":56.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/redukcja-1-2-x-3-8-jufisto
   {"store":"bricomarche","sku":"redukcja-1-2-x-3-8-jufisto","sourceUrl":"https://www.bricomarche.pl/redukcja-1-2-x-3-8-jufisto","currency":"PLN","unit":"szt.","value":8.29,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/redukcja-1-4-x-3-8-jufisto
@@ -1753,6 +1933,8 @@ const batch2: readonly ShopPrice[] = [
   {"store":"bricomarche","sku":"syfon-umywalkowy-universal-spust-klik-klak-bez-przelewu-czyszczony-z-gory-duzy-grzybek-nierdzewny","sourceUrl":"https://www.bricomarche.pl/syfon-umywalkowy-universal-spust-klik-klak-bez-przelewu-czyszczony-z-gory-duzy-grzybek-nierdzewny","currency":"PLN","unit":"szt.","value":29.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/syfon-wannowy-przelewowy-ze-spustem-metalowym-typu-click-clack
   {"store":"bricomarche","sku":"syfon-wannowy-przelewowy-ze-spustem-metalowym-typu-click-clack","sourceUrl":"https://www.bricomarche.pl/syfon-wannowy-przelewowy-ze-spustem-metalowym-typu-click-clack","currency":"PLN","unit":"szt.","value":89.99,"fetchedAt":"2027-01-01"},
+];
+const batch3: readonly ShopPrice[] = [
   // source: https://www.bricomarche.pl/syfon-zlewozmywakowy-1-komorowy-automatyczny-sitko-3-5
   {"store":"bricomarche","sku":"syfon-zlewozmywakowy-1-komorowy-automatyczny-sitko-3-5","sourceUrl":"https://www.bricomarche.pl/syfon-zlewozmywakowy-1-komorowy-automatyczny-sitko-3-5","currency":"PLN","unit":"szt.","value":63.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/syfon-zlewozmywakowy-1-komorowy-butelkowy-odejscie-proste-o50
@@ -1805,10 +1987,10 @@ const batch2: readonly ShopPrice[] = [
   {"store":"bricomarche","sku":"szafka-wiszaca-rubid-60-szara-dsm","sourceUrl":"https://www.bricomarche.pl/szafka-wiszaca-rubid-60-szara-dsm","currency":"PLN","unit":"szt.","value":289,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/szafka-wiszaca-slupek-gaja-c32-1d0s-0nw-dsm-dab-craft-zloty
   {"store":"bricomarche","sku":"szafka-wiszaca-slupek-gaja-c32-1d0s-0nw-dsm-dab-craft-zloty","sourceUrl":"https://www.bricomarche.pl/szafka-wiszaca-slupek-gaja-c32-1d0s-0nw-dsm-dab-craft-zloty","currency":"PLN","unit":"szt.","value":339,"fetchedAt":"2027-01-01"},
-  // source: https://www.bricomarche.pl/szafka-z-umywalka-venus-50-cm
-  {"store":"bricomarche","sku":"szafka-z-umywalka-venus-50-cm","sourceUrl":"https://www.bricomarche.pl/szafka-z-umywalka-venus-50-cm","currency":"PLN","unit":"szt.","value":287,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/szafka-wiszaca-venus-a30-dsm-l-p-1d0s-biala
   {"store":"bricomarche","sku":"szafka-wiszaca-venus-a30-dsm-l-p-1d0s-biala","sourceUrl":"https://www.bricomarche.pl/szafka-wiszaca-venus-a30-dsm-l-p-1d0s-biala","currency":"PLN","unit":"szt.","value":157,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/szafka-z-umywalka-venus-50-cm
+  {"store":"bricomarche","sku":"szafka-z-umywalka-venus-50-cm","sourceUrl":"https://www.bricomarche.pl/szafka-z-umywalka-venus-50-cm","currency":"PLN","unit":"szt.","value":287,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/szczypce-do-glazury-200-mm-topex
   {"store":"bricomarche","sku":"szczypce-do-glazury-200-mm-topex","sourceUrl":"https://www.bricomarche.pl/szczypce-do-glazury-200-mm-topex","currency":"PLN","unit":"szt.","value":21.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/szczypce-do-glazury-210-mm-topex
@@ -1935,8 +2117,6 @@ const batch2: readonly ShopPrice[] = [
   {"store":"bricomarche","sku":"tasma-dwustronna-usuwalna-do-mocowania-wykladzin-i-materialow-podlogowych-z-pcv-10-m-x-50-mm-tesa","sourceUrl":"https://www.bricomarche.pl/tasma-dwustronna-usuwalna-do-mocowania-wykladzin-i-materialow-podlogowych-z-pcv-10-m-x-50-mm-tesa","currency":"PLN","unit":"szt.","value":54.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/tasma-dywanowa-4-cm-kolor-jasnobrazowy-ciemnobezowy-2
   {"store":"bricomarche","sku":"tasma-dywanowa-4-cm-kolor-jasnobrazowy-ciemnobezowy-2","sourceUrl":"https://www.bricomarche.pl/tasma-dywanowa-4-cm-kolor-jasnobrazowy-ciemnobezowy-2","currency":"PLN","unit":"szt.","value":5.29,"fetchedAt":"2027-01-01"},
-];
-const batch3: readonly ShopPrice[] = [
   // source: https://www.bricomarche.pl/tasma-naroznikowa-244-50-mm-x-30-m-scley
   {"store":"bricomarche","sku":"tasma-naroznikowa-244-50-mm-x-30-m-scley","sourceUrl":"https://www.bricomarche.pl/tasma-naroznikowa-244-50-mm-x-30-m-scley","currency":"PLN","unit":"szt.","value":86.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/tasma-ochronna-tkaninowa-211-38-mm-x-50-m-uniwersalna-scley
@@ -2285,6 +2465,18 @@ const batch3: readonly ShopPrice[] = [
   {"store":"bricomarche","sku":"wkretarka-sieciowa-nutool-red","sourceUrl":"https://www.bricomarche.pl/wkretarka-sieciowa-nutool-red","currency":"PLN","unit":"szt.","value":179,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/wkretarka-z-udarem-18-v-z-akumulatorem-sthor
   {"store":"bricomarche","sku":"wkretarka-z-udarem-18-v-z-akumulatorem-sthor","sourceUrl":"https://www.bricomarche.pl/wkretarka-z-udarem-18-v-z-akumulatorem-sthor","currency":"PLN","unit":"szt.","value":157,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/wtyczka-przenosna-16-a-380-415-v-ip44-3p-z-elektro
+  {"store":"bricomarche","sku":"wtyczka-przenosna-16-a-380-415-v-ip44-3p-z-elektro","sourceUrl":"https://www.bricomarche.pl/wtyczka-przenosna-16-a-380-415-v-ip44-3p-z-elektro","currency":"PLN","unit":"szt.","value":21.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/wtyczka-przenosna-16-a-380-415-v-ip44-3p-z-n-elektro
+  {"store":"bricomarche","sku":"wtyczka-przenosna-16-a-380-415-v-ip44-3p-z-n-elektro","sourceUrl":"https://www.bricomarche.pl/wtyczka-przenosna-16-a-380-415-v-ip44-3p-z-n-elektro","currency":"PLN","unit":"szt.","value":27.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/wtyczka-przenosna-32-a-380-415-v-ip44-3p-z-n-elektro
+  {"store":"bricomarche","sku":"wtyczka-przenosna-32-a-380-415-v-ip44-3p-z-n-elektro","sourceUrl":"https://www.bricomarche.pl/wtyczka-przenosna-32-a-380-415-v-ip44-3p-z-n-elektro","currency":"PLN","unit":"szt.","value":36.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/wtyczka-silowa-4p-16-a-duwi
+  {"store":"bricomarche","sku":"wtyczka-silowa-4p-16-a-duwi","sourceUrl":"https://www.bricomarche.pl/wtyczka-silowa-4p-16-a-duwi","currency":"PLN","unit":"szt.","value":18.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/wtyczka-silowa-5p-16-a-duwi
+  {"store":"bricomarche","sku":"wtyczka-silowa-5p-16-a-duwi","sourceUrl":"https://www.bricomarche.pl/wtyczka-silowa-5p-16-a-duwi","currency":"PLN","unit":"szt.","value":18.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/wtyczka-silowa-5p-32-a-duwi
+  {"store":"bricomarche","sku":"wtyczka-silowa-5p-32-a-duwi","sourceUrl":"https://www.bricomarche.pl/wtyczka-silowa-5p-32-a-duwi","currency":"PLN","unit":"szt.","value":25.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/wybijak-3-0-mm-neo
   {"store":"bricomarche","sku":"wybijak-3-0-mm-neo","sourceUrl":"https://www.bricomarche.pl/wybijak-3-0-mm-neo","currency":"PLN","unit":"szt.","value":14.79,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/wycinak-otworow-do-glazury-30-110-mm-condor
@@ -2383,6 +2575,8 @@ const batch3: readonly ShopPrice[] = [
   {"store":"bricomarche","sku":"zaslona-z-kolkami-grater-140-x-260-cm-zielony","sourceUrl":"https://www.bricomarche.pl/zaslona-z-kolkami-grater-140-x-260-cm-zielony","currency":"PLN","unit":"szt.","value":69.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/zaslona-z-kolkami-velvet-140-x-260-cm-bezowa
   {"store":"bricomarche","sku":"zaslona-z-kolkami-velvet-140-x-260-cm-bezowa","sourceUrl":"https://www.bricomarche.pl/zaslona-z-kolkami-velvet-140-x-260-cm-bezowa","currency":"PLN","unit":"szt.","value":84.99,"fetchedAt":"2027-01-01"},
+];
+const batch4: readonly ShopPrice[] = [
   // source: https://www.bricomarche.pl/zaslona-z-kolkami-velvet-140-x-260-cm-granatowa
   {"store":"bricomarche","sku":"zaslona-z-kolkami-velvet-140-x-260-cm-granatowa","sourceUrl":"https://www.bricomarche.pl/zaslona-z-kolkami-velvet-140-x-260-cm-granatowa","currency":"PLN","unit":"szt.","value":84.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/zaslona-z-tasma-velutto-140-x-260-cm-bezowy
@@ -2496,4 +2690,4 @@ const batch3: readonly ShopPrice[] = [
   // source: https://www.bricomarche.pl/zszywki-32-mm-rockworth
   {"store":"bricomarche","sku":"zszywki-32-mm-rockworth","sourceUrl":"https://www.bricomarche.pl/zszywki-32-mm-rockworth","currency":"PLN","unit":"opak.","value":31.99,"fetchedAt":"2027-01-01"},
 ];
-export const SHOP_PRICES: readonly ShopPrice[] = [...batch0, ...batch1, ...batch2, ...batch3];
+export const SHOP_PRICES: readonly ShopPrice[] = [...batch0, ...batch1, ...batch2, ...batch3, ...batch4];

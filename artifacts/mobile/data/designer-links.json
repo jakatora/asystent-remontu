@@ -16339,5 +16339,542 @@
     "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-z-wyciagana-wylewka",
     "ean": "5907791127709",
     "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/23/238887/bateria-zlewozmywakowa-stojaca-z-wyciagana-wylewka-l-luna-blz-069d-chrom-laveo-317076.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-hermetyczne-podwojne-z-uziemieniem-gh-2z-bialy-dymna-klapka": {
+    "name": "Gniazdo hermetyczne podwójne z uziemieniem GH-2Z biały dymna klapka",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/natynkowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/11/1106495/gniazdo-hermetyczne-podwojne-z-uziemieniem-gh-2z-bialy-dymna-klapka-660781.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-hermetyczne-podwojne-z-uziemieniem-gh-2z-czarne-dymna-klapka": {
+    "name": "Gniazdo hermetyczne podwójne z uziemieniem GH-2Z czarne dymna klapka",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/natynkowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/11/1106355/gniazdo-hermetyczne-podwojne-z-uziemieniem-gh-2z-czarne-dymna-klapka-660752.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-podwojne-natynkowe-2x-2p-z-biale-todo-orno": {
+    "name": "Gniazdo podwójne natynkowe 2x 2P+Z białe ToDo ORNO",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/natynkowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/11/1172823/gniazdo-podwojne-natynkowe-2x-2p-z-biale-todo-orno-676883.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-poczworne-natynkowe-4x-2p-z-biale-todo-orno": {
+    "name": "Gniazdo poczwórne natynkowe 4x 2P+Z białe ToDo ORNO",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/natynkowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/11/1172839/gniazdo-poczworne-natynkowe-4x-2p-z-biale-todo-orno-676863.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-potrojne-natynkowe-3x-2p-z-biale-todo-orno": {
+    "name": "Gniazdo potrójne natynkowe 3x 2P+Z białe ToDo ORNO",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/natynkowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/11/1172831/gniazdo-potrojne-natynkowe-3x-2p-z-biale-todo-orno-676867.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-hermetyczne-pojedyncze-z-uziemieniem-gh-1-bialy-dymna-klapka": {
+    "name": "Gniazdo hermetyczne pojedyncze z uziemieniem GH-1 biały dymna klapka",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/natynkowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/11/1106395/gniazdo-hermetyczne-pojedyncze-z-uziemieniem-gh-1-bialy-dymna-klapka-660798.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-hermetyczne-pojedyncze-z-uziemieniem-gh-1-bialy-biala-klapka": {
+    "name": "Gniazdo hermetyczne pojedyncze z uziemieniem GH-1 biały biała klapka",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/natynkowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/11/1106399/gniazdo-hermetyczne-pojedyncze-z-uziemieniem-gh-1-bialy-biala-klapka-660787.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-hermetyczne-podwojne-z-uziemieniem-gh-2z-bialy-klapka": {
+    "name": "Gniazdo hermetyczne podwójne z uziemieniem GH-2Z biały klapka",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/natynkowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/11/1106403/gniazdo-hermetyczne-podwojne-z-uziemieniem-gh-2z-bialy-klapka-660780.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-natynkowe-ip55-tuya-smart-orno": {
+    "name": "Gniazdo natynkowe IP55 Tuya Smart ORNO",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/natynkowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/11/1178012/gniazdo-natynkowe-ip55-tuya-smart-orno-784520.jpg"
+  },
+  "https://www.bricomarche.pl/lacznik-gniazdo-2p-z-aquatic-mini-bialo-czarny-orno": {
+    "name": "Łącznik + gniazdo 2P+Z AQUATIC MINI biało-czarny ORNO",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/natynkowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/11/1178024/lacznik-gniazdo-2p-z-aquatic-mini-bialo-czarny-orno-784474.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-podwojne-natynkowe-ip44-z-klapka-dymna-hydroluxe-brazowe": {
+    "name": "Gniazdo podwójne natynkowe IP44 z klapką dymną HydroLuxe brązowe",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/natynkowe",
+    "ean": "4008297220138",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/26/268039/gniazdo-podwojne-natynkowe-ip44-z-klapka-dymna-hydroluxe-brazowe-154647.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-pojedyncze-z-uziemieniem-dymne-hydroluxe-biale": {
+    "name": "Gniazdo pojedyncze z uziemieniem dymne HydroLuxe białe",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/natynkowe",
+    "ean": "4008297220015",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/26/268071/gniazdo-pojedyncze-z-uziemieniem-dymne-hydroluxe-biale-442694.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-pojedyncze-natynkowe-ip44-z-klapka-dymna-hydroluxe-brazowe": {
+    "name": "Gniazdo pojedyncze natynkowe IP44 z klapką dymną HydroLuxe brązowe",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/natynkowe",
+    "ean": "4008297220039",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/26/268075/gniazdo-pojedyncze-natynkowe-ip44-z-klapka-dymna-hydroluxe-brazowe-375355.png"
+  },
+  "https://www.bricomarche.pl/gniazdo-podwojne-z-uziemieniem-hydroluxe-biale": {
+    "name": "Gniazdo podwójne z uziemieniem HydroLuxe białe",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/natynkowe",
+    "ean": "4008297220213",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/26/268515/gniazdo-podwojne-z-uziemieniem-hydroluxe-biale-375357.png"
+  },
+  "https://www.bricomarche.pl/gniazdo-podwojne-z-uziemieniem-i-przeslonami-biale-simon-54-premium": {
+    "name": "Gniazdo podwójne z uziemieniem i przesłonami białe Simon 54 Premium",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/podtynkowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/86/866469/gniazdo-podwojne-z-uziemieniem-i-przeslonami-biale-simon-54-premium-430541.png"
+  },
+  "https://www.bricomarche.pl/gniazdo-antenowe-pojedyncze-typ-f-biale-simon-54": {
+    "name": "Gniazdo antenowe pojedyncze typ F białe Simon 54",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/podtynkowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/86/866433/gniazdo-antenowe-pojedyncze-typ-f-biale-simon-54-442690.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-pojedyncze-z-uziemieniem-ip44-biale-z-przeslonami-simon-54-premium": {
+    "name": "Gniazdo pojedyncze z uziemieniem IP44 białe z przesłonami Simon 54 Premium",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/podtynkowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/86/866465/gniazdo-pojedyncze-z-uziemieniem-ip44-biale-z-przeslonami-simon-54-premium-430542.png"
+  },
+  "https://www.bricomarche.pl/gniazdo-podwojne-vega-z-uziemieniem-biale": {
+    "name": "Gniazdo podwójne VEGA z uziemieniem białe",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/podtynkowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/51/519251/gniazdo-podwojne-vega-z-uziemieniem-biale-648852.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-podwojne-akcent-biale-z-uziemieniem": {
+    "name": "Gniazdo podwójne AKCENT białe z uziemieniem",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/podtynkowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/65/655212/gniazdo-podwojne-akcent-biale-z-uziemieniem-161076.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-do-wersji-ip44-simon10-z-uszczelka-biale-klapka-transparentna-modul-16-a-250-v-zaciski": {
+    "name": "Gniazdo do wersji IP44 simon10 z uszczelką białe klapka transparentna moduł 16 A 250 V zaciski",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/podtynkowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1096523/gniazdo-do-wersji-ip44-simon10-z-uszczelka-biale-klapka-transparentna-modul-16-a-250-v-zaciski-644819.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-pojedyncze-akcent-biale-z-uziemieniem": {
+    "name": "Gniazdo pojedyncze AKCENT białe z uziemieniem",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/podtynkowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/65/655468/gniazdo-pojedyncze-akcent-biale-z-uziemieniem-161065.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-pojedyncze-z-uziemieniem-biale-klapka-biala-simon10": {
+    "name": "Gniazdo pojedyncze z uziemieniem białe klapka biała SIMON10",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/podtynkowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1096475/gniazdo-pojedyncze-z-uziemieniem-biale-klapka-biala-simon10-644818.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-pojedyncze-vega-z-uziemieniem-biale": {
+    "name": "Gniazdo pojedyncze VEGA z uziemieniem białe",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/podtynkowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/51/519239/gniazdo-pojedyncze-vega-z-uziemieniem-biale-206916.png"
+  },
+  "https://www.bricomarche.pl/gniazdo-pojedyncze-hermetyczne-vega-z-uziemieniem-biale": {
+    "name": "Gniazdo pojedyncze hermetyczne VEGA z uziemieniem białe",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/podtynkowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/64/647376/gniazdo-pojedyncze-hermetyczne-vega-z-uziemieniem-biale-648857.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-pojedyncze-z-uziemieniem-simon10-modul-16-a-250-v-biale": {
+    "name": "Gniazdo pojedyncze z uziemieniem SIMON10 moduł 16 A 250 V białe",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/podtynkowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1094509/gniazdo-pojedyncze-z-uziemieniem-simon10-modul-16-a-250-v-biale-644814.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-pojedyncze-z-uziemieniem-czarne-klapka-czarna-simon10": {
+    "name": "Gniazdo pojedyncze z uziemieniem czarne klapka czarna SIMON10",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/podtynkowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1096459/gniazdo-pojedyncze-z-uziemieniem-czarne-klapka-czarna-simon10-644846.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-pojedyncze-z-uziemieniem-czarne-klapka-transparentna-simon10": {
+    "name": "Gniazdo pojedyncze z uziemieniem czarne klapka transparentna SIMON10",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/podtynkowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1096463/gniazdo-pojedyncze-z-uziemieniem-czarne-klapka-transparentna-simon10-644803.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-podwojne-z-uziemieniem-czarne-gp-2z-simon10": {
+    "name": "Gniazdo podwójne z uziemieniem czarne GP-2Z SIMON10",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/podtynkowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1096467/gniazdo-podwojne-z-uziemieniem-czarne-gp-2z-simon10-644838.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-pojedyncze-z-uziemieniem-czarne-gp-1z-simon10": {
+    "name": "Gniazdo pojedyncze z uziemieniem czarne GP-1Z SIMON10",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/podtynkowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1096471/gniazdo-pojedyncze-z-uziemieniem-czarne-gp-1z-simon10-644845.jpg"
+  },
+  "https://www.bricomarche.pl/inteligentne-gniazdo-podtynkowe-pojedyncze-tuya-smart-czarne-orno": {
+    "name": "Inteligentne gniazdo podtynkowe pojedyncze TUYA Smart czarne ORNO",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/podtynkowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/11/1178016/inteligentne-gniazdo-podtynkowe-pojedyncze-tuya-smart-czarne-orno-784517.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-bryzgoszczelne-akcent-biale-z-uziemieniem-ip-44": {
+    "name": "Gniazdo bryzgoszczelne AKCENT białe z uziemieniem IP-44",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/podtynkowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/65/655216/gniazdo-bryzgoszczelne-akcent-biale-z-uziemieniem-ip-44-161078.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-pojedyncze-z-uziemieniem-vega-czarny": {
+    "name": "Gniazdo pojedyncze z uziemieniem VEGA czarny",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/podtynkowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/79/794272/gniazdo-pojedyncze-z-uziemieniem-vega-czarny-364831.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-podwojne-z-uziemieniem-vega-czarny": {
+    "name": "Gniazdo podwójne z uziemieniem VEGA czarny",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/podtynkowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/79/794276/gniazdo-podwojne-z-uziemieniem-vega-czarny-364834.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-pojedyncze-hermetyczne-z-uziemieniem-vega-czarny": {
+    "name": "Gniazdo pojedyncze hermetyczne z uziemieniem VEGA czarny",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/podtynkowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/79/794280/gniazdo-pojedyncze-hermetyczne-z-uziemieniem-vega-czarny-364835.jpg"
+  },
+  "https://www.bricomarche.pl/listwa-przedluzacza-wpuszczana-w-blat-3-gniazda-srebrna-2": {
+    "name": "Listwa przedłużacza wpuszczana w blat 3 gniazda srebrna",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/meblowe",
+    "ean": "5906881215210",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1047995/listwa-przedluzacza-wpuszczana-w-blat-3-gniazda-srebrna-403288.jpg"
+  },
+  "https://www.bricomarche.pl/listwa-podblatowa-4-gniazda-1-4-m": {
+    "name": "Listwa podblatowa 4 gniazda, 1,4 m",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/meblowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/76/760034/listwa-podblatowa-4-gniazda-1-4-m-303023.jpg"
+  },
+  "https://www.bricomarche.pl/listwa-podblatowa-3-gniazda-1-4-m": {
+    "name": "Listwa podblatowa 3 gniazda 1,4 m",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/meblowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/76/760060/listwa-podblatowa-3-gniazda-1-4-m-303070.jpg"
+  },
+  "https://www.bricomarche.pl/listwa-przedluzacza-wpuszczana-w-blat-3-gniazda-czarna": {
+    "name": "Listwa przedłużacza wpuszczana w blat 3 gniazda czarna",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/meblowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/82/825231/listwa-przedluzacza-wpuszczana-w-blat-3-gniazda-czarna-427437.jpg"
+  },
+  "https://www.bricomarche.pl/listwa-przedluzacza-wpuszczana-w-blat-2-gniazda-2-x-usb-srebrna": {
+    "name": "Listwa przedłużacza wpuszczana w blat 2 gniazda 2 x USB srebrna",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/meblowe",
+    "ean": "5906881215227",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/82/825235/listwa-przedluzacza-wpuszczana-w-blat-2-gniazda-2-x-usb-srebrna-427435.jpg"
+  },
+  "https://www.bricomarche.pl/listwa-przedluzacza-wpuszczana-w-blat-3-gniazda-srebrna": {
+    "name": "Listwa przedłużacza wpuszczana w blat 3 gniazda srebrna",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/meblowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1047995/listwa-przedluzacza-wpuszczana-w-blat-3-gniazda-srebrna-403288.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-usb-podwojne-quadrum-qr1028b-2-1-a-czarne-vilma": {
+    "name": "Gniazdo USB podwójne QUADRUM QR1028B 2,1 A czarne VILMA",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/gniazda-z-usb",
+    "ean": "4779101102031",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/63/635438/gniazdo-usb-podwojne-quadrum-qr1028b-2-1-a-czarne-vilma-302946.jpg"
+  },
+  "https://www.bricomarche.pl/wtyczka-silowa-4p-16-a-duwi": {
+    "name": "Wtyczka siłowa 4P 16 A Duwi",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/silowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/33/339139/wtyczka-silowa-4p-16-a-duwi-154846.jpg"
+  },
+  "https://www.bricomarche.pl/wtyczka-silowa-5p-16-a-duwi": {
+    "name": "Wtyczka siłowa 5P 16 A Duwi",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/silowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/33/339143/wtyczka-silowa-5p-16-a-duwi-154549.jpg"
+  },
+  "https://www.bricomarche.pl/wtyczka-silowa-5p-32-a-duwi": {
+    "name": "Wtyczka siłowa 5P 32 A Duwi",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/silowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/33/339151/wtyczka-silowa-5p-32-a-duwi-154550.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-silowe-stale-4p-16-a-400-v": {
+    "name": "Gniazdo siłowe stałe 4P 16 A 400 V",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/silowe",
+    "ean": "4008297250104",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/40/408179/gniazdo-silowe-stale-4p-16-a-400-v-154844.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-silowe-stale-5p-16-a": {
+    "name": "Gniazdo siłowe stałe 5P 16 A",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/silowe",
+    "ean": "4008297106005",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/40/408191/gniazdo-silowe-stale-5p-16-a-154537.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-silowe-stale-4p-32-a-400-v": {
+    "name": "Gniazdo siłowe stałe 4P 32 A 400 V",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/silowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/40/408203/gniazdo-silowe-stale-4p-32-a-400-v-154845.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-silowe-stale-5p-32-a": {
+    "name": "Gniazdo siłowe stałe 5P 32 A",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/silowe",
+    "ean": "4008297106203",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/40/408215/gniazdo-silowe-stale-5p-32-a-154538.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-silowe-przenosne-5p-32-a": {
+    "name": "Gniazdo siłowe przenośne 5P 32 A",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/silowe",
+    "ean": "4008297125808",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/40/408835/gniazdo-silowe-przenosne-5p-32-a-168141.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-silowe-przenosne-5p-16-a": {
+    "name": "Gniazdo siłowe przenośne 5P 16 A",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/silowe",
+    "ean": "4008297125600",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/40/408843/gniazdo-silowe-przenosne-5p-16-a-168140.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-silowe-przenosne-4p-16-a": {
+    "name": "Gniazdo siłowe przenośne 4P 16 A",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/silowe",
+    "ean": "4008297250166",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/40/408855/gniazdo-silowe-przenosne-4p-16-a-168170.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-przenosne-16a-380-415v-ip44-3p-z-elektro": {
+    "name": "Gniazdo przenośne 16A 380-415V IP44 3P+Z ELEKTRO",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/silowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/64/649956/gniazdo-przenosne-16a-380-415v-ip44-3p-z-elektro-257265.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-stale-16a-380-415v-ip44-3p-z-n-elektro": {
+    "name": "Gniazdo stałe 16A 380-415V IP44 3P+Z+N ELEKTRO",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/silowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/64/649996/gniazdo-stale-16a-380-415v-ip44-3p-z-n-elektro-257263.jpg"
+  },
+  "https://www.bricomarche.pl/wtyczka-przenosna-16-a-380-415-v-ip44-3p-z-n-elektro": {
+    "name": "Wtyczka przenośna 16 A 380-415 V IP44 3P+Z+N ELEKTRO",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/silowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/65/651084/wtyczka-przenosna-16-a-380-415-v-ip44-3p-z-n-elektro-257259.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-silowe-przenosne-4p-32-a-szare": {
+    "name": "Gniazdo siłowe przenośne 4p 32 A szare",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/silowe",
+    "ean": "4008297250173",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/11/1127967/gniazdo-silowe-przenosne-4p-32-a-szare-541410.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-przenosne-16a-380-415v-ip44-3p-z-n-elektro": {
+    "name": "Gniazdo przenośne 16A 380-415V IP44 3P+Z+N ELEKTRO",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/silowe",
+    "ean": "5902767413855",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/64/649964/gniazdo-przenosne-16a-380-415v-ip44-3p-z-n-elektro-257267.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-przenosne-32a-380-415v-ip44-3p-z-elektro": {
+    "name": "Gniazdo przenośne 32A 380-415V IP44 3P+Z ELEKTRO",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/silowe",
+    "ean": "5902767413848",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/64/649972/gniazdo-przenosne-32a-380-415v-ip44-3p-z-elektro-257266.jpg"
+  },
+  "https://www.bricomarche.pl/wtyczka-przenosna-32-a-380-415-v-ip44-3p-z-n-elektro": {
+    "name": "Wtyczka przenośna 32 A 380-415 V IP44 3P+Z+N ELEKTRO",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/silowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/65/651092/wtyczka-przenosna-32-a-380-415-v-ip44-3p-z-n-elektro-257260.jpg"
+  },
+  "https://www.bricomarche.pl/wtyczka-przenosna-16-a-380-415-v-ip44-3p-z-elektro": {
+    "name": "Wtyczka przenośna 16 A 380-415 V IP44 3P+Z ELEKTRO",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/silowe",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/65/651308/wtyczka-przenosna-16-a-380-415-v-ip44-3p-z-elektro-257257.jpg"
+  },
+  "https://www.bricomarche.pl/wtyczka-silowa-4p-32-a-duwi": {
+    "name": "Wtyczka siłowa 4P 32 A Duwi",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/silowe",
+    "ean": "4008297250142",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/33/339147/wtyczka-silowa-4p-32-a-duwi-154847.jpg"
+  },
+  "https://www.bricomarche.pl/gniazdo-przenosne-32a-380-415v-ip44-3p-z-n-elektro": {
+    "name": "Gniazdo przenośne 32A 380-415V IP44 3P+Z+N ELEKTRO",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/gniazda/silowe",
+    "ean": "5902767413862",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/64/649980/gniazdo-przenosne-32a-380-415v-ip44-3p-z-n-elektro-257268.jpg"
+  },
+  "https://www.bricomarche.pl/ramka-podwojna-szklana-biala-oval": {
+    "name": "Ramka podwójna szklana biała OVAL",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/szklane",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/75/756876/ramka-podwojna-szklana-biala-oval-306374.jpg"
+  },
+  "https://www.bricomarche.pl/ramka-potrojna-szklana-czarna-oval": {
+    "name": "Ramka potrójna szklana czarna OVAL",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/szklane",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/75/757000/ramka-potrojna-szklana-czarna-oval-306375.jpg"
+  },
+  "https://www.bricomarche.pl/ramka-potrojna-szklana-biala-oval": {
+    "name": "Ramka potrójna szklana biała OVAL",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/szklane",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/75/758076/ramka-potrojna-szklana-biala-oval-306376.jpg"
+  },
+  "https://www.bricomarche.pl/ramka-podwojna-szklana-czarny-oval": {
+    "name": "Ramka podwójna szklana czarny OVAL",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/szklane",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1047859/ramka-podwojna-szklana-czarny-oval-306373.jpg"
+  },
+  "https://www.bricomarche.pl/ramka-pojedyncza-szklana-gleboka-czern-r-1q-rosa": {
+    "name": "Ramka pojedyncza szklana głęboka czerń R-1Q rosa",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/pojedyncze",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/11/1107333/ramka-pojedyncza-szklana-gleboka-czern-r-1q-rosa-661366.jpg"
+  },
+  "https://www.bricomarche.pl/ramka-pojedyncza-szklana-krysztalowa-biel-r-1q-rosa": {
+    "name": "Ramka pojedyncza szklana kryształowa biel R-1Q rosa",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/pojedyncze",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/11/1107605/ramka-pojedyncza-szklana-krysztalowa-biel-r-1q-rosa-661368.jpg"
+  },
+  "https://www.bricomarche.pl/ramka-pojedyncza-szklana-biala-quad": {
+    "name": "Ramka pojedyncza szklana biała QUAD",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/pojedyncze",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/75/756948/ramka-pojedyncza-szklana-biala-quad-304419.jpg"
+  },
+  "https://www.bricomarche.pl/ramka-podwojna-szklana-czarna-quad": {
+    "name": "Ramka podwójna szklana czarna QUAD",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/szklane",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/75/756952/ramka-podwojna-szklana-czarna-quad-304422.jpg"
+  },
+  "https://www.bricomarche.pl/ramka-pojedyncza-szklana-czarna-quad": {
+    "name": "Ramka pojedyncza szklana czarna QUAD",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/pojedyncze",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/75/757100/ramka-pojedyncza-szklana-czarna-quad-304418.jpg"
+  },
+  "https://www.bricomarche.pl/ramka-podwojna-szklana-biala-quad": {
+    "name": "Ramka podwójna szklana biała QUAD",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/szklane",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/75/757116/ramka-podwojna-szklana-biala-quad-304423.jpg"
+  },
+  "https://www.bricomarche.pl/ramka-potrojna-szklana-czarna-quad": {
+    "name": "Ramka potrójna szklana czarna QUAD",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/szklane",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/75/757124/ramka-potrojna-szklana-czarna-quad-304426.jpg"
+  },
+  "https://www.bricomarche.pl/ramka-potrojna-szklana-biala-quad": {
+    "name": "Ramka potrójna szklana biała QUAD",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/szklane",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/75/757400/ramka-potrojna-szklana-biala-quad-304427.jpg"
+  },
+  "https://www.bricomarche.pl/ramka-pojedyncza-szklana-biala-oval": {
+    "name": "Ramka pojedyncza szklana biała OVAL",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/szklane",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/75/758058/ramka-pojedyncza-szklana-biala-oval-295897.jpg"
+  },
+  "https://www.bricomarche.pl/ramka-pojedyncza-szklana-czarna-oval": {
+    "name": "Ramka pojedyncza szklana czarna OVAL",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/szklane",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/75/758360/ramka-pojedyncza-szklana-czarna-oval-296073.jpg"
+  },
+  "https://www.bricomarche.pl/ramka-pojedyncza-szklana-r-1q-rozowe-zloto-rosa": {
+    "name": "Ramka pojedyncza szklana R-1Q różowe złoto rosa",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/szklane",
+    "ean": "5907559870779",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/11/1107377/ramka-pojedyncza-szklana-r-1q-rozowe-zloto-rosa-661363.jpg"
+  },
+  "https://www.bricomarche.pl/ramka-pojedyncza-szklana-intensywna-czerwien-r-1q-rosa": {
+    "name": "Ramka pojedyncza szklana intensywna czerwień R-1Q rosa",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/szklane",
+    "ean": "5907559870724",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/11/1107517/ramka-pojedyncza-szklana-intensywna-czerwien-r-1q-rosa-661365.jpg"
+  },
+  "https://www.bricomarche.pl/ramka-poczworna-szklana-biala-quad": {
+    "name": "Ramka poczwórna szklana biała QUAD",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/poczworne",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/75/757424/ramka-poczworna-szklana-biala-quad-304431.jpg"
+  },
+  "https://www.bricomarche.pl/ramka-pojedyncza-biala-simon-54-premium": {
+    "name": "Ramka pojedyncza biała Simon 54 Premium",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/pojedyncze",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/86/866445/ramka-pojedyncza-biala-simon-54-premium-430543.png"
+  },
+  "https://www.bricomarche.pl/ramka-1-krotna-simon10-uniwersalna-poziom-i-pion-biala": {
+    "name": "Ramka 1-krotna SIMON10 uniwersalna poziom i pion biała",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/pojedyncze",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1094451/ramka-1-krotna-simon10-uniwersalna-poziom-i-pion-biala-644706.png"
+  },
+  "https://www.bricomarche.pl/ramka-pojedyncza-czarna-simon10": {
+    "name": "Ramka pojedyncza czarna SIMON10",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/pojedyncze",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1096435/ramka-pojedyncza-czarna-simon10-644824.jpg"
+  },
+  "https://www.bricomarche.pl/ramka-pojedyncza-medium-biala": {
+    "name": "Ramka pojedyncza Medium biała",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/pojedyncze",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/40/408539/ramka-pojedyncza-medium-biala-155051.jpg"
+  },
+  "https://www.bricomarche.pl/ramka-pojedyncza-perla-ra-1p-czarny-mat": {
+    "name": "Ramka pojedyncza perła Ra-1P czarny mat",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/pojedyncze",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1047111/ramka-pojedyncza-perla-ra-1p-czarny-mat-502426.jpg"
+  },
+  "https://www.bricomarche.pl/ramka-pojedyncza-as-r-1g-00": {
+    "name": "Ramka pojedyncza as R-1G/00",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/pojedyncze",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/11/1107341/ramka-pojedyncza-as-r-1g-00-661182.jpg"
+  },
+  "https://www.bricomarche.pl/ramka-pojedyncza-as-r-1g-18": {
+    "name": "Ramka pojedyncza as R-1G/18",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/pojedyncze",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/11/1107451/ramka-pojedyncza-as-r-1g-18-661142.jpg"
+  },
+  "https://www.bricomarche.pl/ramka-pojedyncza-rosa-2": {
+    "name": "Ramka pojedyncza Rosa",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/pojedyncze",
+    "ean": "5907559861418",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/11/1107717/ramka-pojedyncza-rosa-661373.png"
+  },
+  "https://www.bricomarche.pl/ramka-pojedyncza-r-1d-grafit-mat-sigma": {
+    "name": "Ramka pojedyncza R-1D grafit mat sigma",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/pojedyncze",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/11/1107991/ramka-pojedyncza-r-1d-grafit-mat-sigma-661636.jpg"
+  },
+  "https://www.bricomarche.pl/ramka-pojedyncza-inox-rosa": {
+    "name": "Ramka pojedyncza, inox ROSA",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/pojedyncze",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/23/238223/ramka-pojedyncza-inox-rosa-135524.png"
+  },
+  "https://www.bricomarche.pl/ramka-pojedyncza-niloe-step-bialy-mat": {
+    "name": "Ramka pojedyncza NILOE STEP biały mat",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/pojedyncze",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/63/637972/ramka-pojedyncza-niloe-step-bialy-mat-240312.jpg"
+  },
+  "https://www.bricomarche.pl/ramka-pojedyncza-niloe-step-czarny-mat": {
+    "name": "Ramka pojedyncza NILOE STEP czarny mat",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/pojedyncze",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/63/637992/ramka-pojedyncza-niloe-step-czarny-mat-240318.jpg"
+  },
+  "https://www.bricomarche.pl/ramka-pojedyncza-rosa-czarny-mat": {
+    "name": "Ramka pojedyncza ROSA czarny mat",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/pojedyncze",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/65/655472/ramka-pojedyncza-rosa-czarny-mat-789233.png"
+  },
+  "https://www.bricomarche.pl/ramka-pojedyncza-plastikowa-czarna-quad": {
+    "name": "Ramka pojedyncza plastikowa czarna QUAD",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/pojedyncze",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/75/756944/ramka-pojedyncza-plastikowa-czarna-quad-304417.jpg"
+  },
+  "https://www.bricomarche.pl/ramka-pojedyncza-plastikowa-czarna-oval": {
+    "name": "Ramka pojedyncza plastikowa czarna OVAL",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/pojedyncze",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/75/757120/ramka-pojedyncza-plastikowa-czarna-oval-304437.jpg"
+  },
+  "https://www.bricomarche.pl/ramka-pojedyncza-plastikowa-biala-oval": {
+    "name": "Ramka pojedyncza plastikowa biała OVAL",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/pojedyncze",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/75/757132/ramka-pojedyncza-plastikowa-biala-oval-304438.jpg"
+  },
+  "https://www.bricomarche.pl/ramka-poczworna-biala-simon-54-premium": {
+    "name": "Ramka poczwórna biała Simon 54 Premium",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/poczworne",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1096479/ramka-poczworna-biala-simon-54-premium-644702.jpg"
+  },
+  "https://www.bricomarche.pl/ramka-poczworna-czarna-simon10": {
+    "name": "Ramka poczwórna czarna SIMON10",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/poczworne",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1096423/ramka-poczworna-czarna-simon10-644833.jpg"
+  },
+  "https://www.bricomarche.pl/ramka-poczworna-uniwersalna-poziom-i-pion-biala-simon10": {
+    "name": "Ramka poczwórna uniwersalna poziom i pion biała SIMON10",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/poczworne",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1096499/ramka-poczworna-uniwersalna-poziom-i-pion-biala-simon10-644805.jpg"
+  },
+  "https://www.bricomarche.pl/ramka-poczworna-niloe-step-biala-legrand": {
+    "name": "Ramka poczwórna NILOE STEP biała LEGRAND",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/poczworne",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1096491/ramka-poczworna-niloe-step-biala-legrand-541366.jpg"
+  },
+  "https://www.bricomarche.pl/ramka-poczworna-perla-srebrna": {
+    "name": "Ramka poczwórna Perła srebrna",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/poczworne",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/40/408883/ramka-poczworna-perla-srebrna-168201.jpg"
+  },
+  "https://www.bricomarche.pl/ramka-poczworna-perla-biala": {
+    "name": "Ramka poczwórna Perła biała",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/poczworne",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/40/408887/ramka-poczworna-perla-biala-168202.jpg"
+  },
+  "https://www.bricomarche.pl/ramka-poczworna-rosa-czarny-mat": {
+    "name": "Ramka poczwórna ROSA czarny mat",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/poczworne",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/65/655244/ramka-poczworna-rosa-czarny-mat-256068.jpg"
+  },
+  "https://www.bricomarche.pl/ramka-poczworna-rosa-biala": {
+    "name": "Ramka poczwórna ROSA biała",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/poczworne",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/65/655272/ramka-poczworna-rosa-biala-231808.jpg"
+  },
+  "https://www.bricomarche.pl/ramka-poczworna-deco-biala-2": {
+    "name": "Ramka poczwórna Deco biała",
+    "category": "https://www.bricomarche.pl/elektryka/osprzet-elektryczny/ramki/poczworne",
+    "ean": "5903418064891",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/40/408683/ramka-poczworna-deco-biala-168189.jpg"
   }
 }
