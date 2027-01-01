@@ -96,15 +96,17 @@ module.exports = async function mount(page, shot) {
     await tap('Produkty');
     await el('find-product').fill('73328905');
     await click('place-store:leroymerlin:73328905');
-    await click('pair-direct');
-    assert.equal(await el('model-field-0').inputValue(), '80');
-    assert.equal(await el('model-field-1').inputValue(), '150');
-    assert.equal(await el('model-field-2').inputValue(), '');
-    // User input for a layout scenario, not an observed store measurement.
-    await el('model-field-2').fill('0,6');
-    await focus('model-field-2', 'rug-input');
-    await click('fixture-apply');
-    await el('fixture-apply').waitFor({ state: 'hidden', timeout: 6000 });
+    // The specialised rug editor uses centimetres for the footprint and mm for total thickness.
+    assert.equal(await el('rug-width').inputValue(), '80');
+    assert.equal(await el('rug-depth').inputValue(), '150');
+    assert.equal(await el('rug-thickness').inputValue(), '');
+    assert.equal(await el('rug-apply').isDisabled(),true);
+    await click('rug-confirm');
+    await el('rug-thickness').fill('6');
+    await focus('rug-thickness', 'rug-input');
+    await click('rug-apply');
+    await el('rug-apply').waitFor({ state: 'hidden', timeout: 6000 });
+    await tap('Gotowe');
     await tap('3D');
     await wait(1000);
     await shot('rug');

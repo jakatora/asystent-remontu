@@ -31,6 +31,7 @@ if (command === 'pack') {
   const { BATH_MANUAL } = await import('../artifacts/mobile/data/designer-bath-manual.ts');
   const { SHOWER_TRAYS } = await import('../artifacts/mobile/data/designer-trays.ts');
   const { FIXTURES } = await import('../artifacts/mobile/data/designer-models.ts');
+  const rugs=JSON.parse(readFileSync(new URL('../artifacts/mobile/data/designer-rugs.json',import.meta.url),'utf8'));
   const { PARTIAL_FIXTURES } = await import('../artifacts/mobile/data/designer-partial-models.ts');
   const { INSTALLATION_CARDS } = await import('../artifacts/mobile/data/designer-supplies.ts');
   const { MATCHED_CARDS, WITHDRAWN } = await import('../artifacts/mobile/data/designer-compared.ts');
@@ -39,7 +40,7 @@ if (command === 'pack') {
   );
   const all = new Map();
   const identity = (ref) => ref.store + ':' + ref.sku;
-  const withdrawn = new Set([...WITHDRAWN,...CAST_RETIRED].map((url) => identity(parseProductLink(url))));
+  const withdrawn = new Set([...WITHDRAWN,...CAST_RETIRED,...rugs.retired].map((url) => identity(parseProductLink(url))));
   function add(url, item) {
     const ref = parseProductLink(url);
     if (!ref || withdrawn.has(identity(ref))) return;
@@ -77,6 +78,7 @@ if (command === 'pack') {
     ...SHOWER_TRAYS,
     ...FIXTURES,
     ...PARTIAL_FIXTURES,
+    ...rugs.cards,
     ...OPENING_MODELS,
     ...CARTONS,
     ...SINKS,

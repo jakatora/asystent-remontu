@@ -58,11 +58,11 @@ Zestawienie działów z 2027-01-01, po odjęciu powtórzeń w obrębie sklepu or
 
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
-| Castorama | 1 890 | 1 581 | 1 747 | 0 |
-| Leroy Merlin | 3 467 | 3 143 | 3 456 | 313 |
-| Merkury Market | 5 669 | 5 382 | 5 665 | 0 |
+| Castorama | 2 224 | 1 820 | 2 024 | 0 |
+| Leroy Merlin | 3 508 | 3 155 | 3 497 | 313 |
+| Merkury Market | 12 078 | 11 791 | 12 074 | 0 |
 | Bricomarché | 2 993 | 1 339 | 2 807 | 0 |
-| Łącznie | 14 019 | 11 445 | 13 675 | 313 |
+| Łącznie | 20 803 | 18 105 | 20 402 | 313 |
 
 W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 313 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
@@ -222,10 +222,20 @@ W widoku **3D → Wieczór** przełączaj lampy, aby porównać ustawienia. Na t
 
 Dostępnych jest 206 modeli z trzema wymiarami oraz 45 wymagających uzupełnienia. Uproszczone bryły oddają wymiary, a zdjęcie pokazuje wygląd produktu. Strumień świetlny w lumenach, temperaturę barwową i stopień ochrony aplikacja pokazuje tylko dla potwierdzonych danych. Podgląd daje orientacyjny obraz barwy i jasności. Nie wylicza natężenia światła w luksach ani nie potwierdza możliwości montażu w danej strefie łazienki.
 
+## Dywany w salonie i sypialni
+
+1. Wybierz **Meble → Dywany**. Wpisz „czarny 230 na 160”. Działa również „160 × 230”. Włącz **Mieści się**, aby ograniczyć wyniki do potwierdzonych wymiarów pasujących do obrysu pokoju. Filtr uwzględnia obrót o 90° i podział pokoju w kształcie litery L. Dla owalu sprawdza prostokąt opisany na dywanie.
+2. **Z ceną od najtańszych** porządkuje oferty według ceny sklepu za sztukę bez transportu. W **Szukaj online** znajdziesz również karty bez podanej ceny lub wymiaru. Sprawdź propozycję odczytaną z tytułu. Dla koła wystarczy średnica.
+3. Naciśnij **Przymierz w pokoju**. Wybierz środek pokoju albo wyśrodkuj dywan pod konkretnym meblem. Sprawdź ułożenie na rzucie. Jeśli dywan trzeba odsunąć od ściany, zobaczysz informację o przesunięciu. Prostokąt, owal, koło, kolory i pasy służą do przymiarki. Dokładny wzór sprawdź na powiększonym zdjęciu.
+4. Grubość całkowitą wpisz w milimetrach. Przy braku danych wizualizacja używa 10 mm. Wysokość runa opisuje tylko włos. Sprawdź prześwit pod drzwiami i uwzględnij podkład.
+5. Zatwierdź wymianę lub dodaj kolejny dywan. Przeniesienie sztuki z zakupów na plan pomniejsza liczbę sztuk na liście. Cofnięcie przywraca poprzedni stan. Gdy dywan jest zakryty, wróć do **Meble → Dywany** i wybierz **Edytuj ułożenie**.
+
+W **Zakupy z pokoi i dostawa** dywany Leroy Merlin z niepotwierdzonym sprzedawcą trafiają do oddzielnej grupy. Sprawdź koszt wysyłki i możliwość odbioru przy każdej ofercie.
+
 ## Meble wprost z katalogu
 
 1. Wybierz **Meble → Modele ze sklepów**. W kuchni skróty prowadzą do szafek dolnych i górnych, słupków, zlewozmywaków i stołów. Działają również wyszukiwanie po numerze lub nazwie, wklejanie odnośnika i filtr sklepu. **Od najtańszych** pokazuje tylko pozycje z ceną za sztukę, bez dostawy. Wyłącz ten filtr, aby zobaczyć także pozostałe karty i wyniki online.
-2. Na karcie sprawdź szerokość, głębokość i wysokość w cm. Znak „–” oznacza brak parametru. Przy wyniku online spoza lokalnego zestawu można zmienić typ mebla. Jeśli tytuł zawiera trzy wymiary z jednostką, potwierdź kolejność liczb po sprawdzeniu karty. Sam tytuł nie przesądza, który wymiar opisuje wysokość. Przy dwóch wymiarach z jednostką, np. dla lustra Leroy Merlin 44830884, wybierz **Szer. × wys.** albo **Wys. × szer.**. Uzupełnij głębokość z karty. Podobne podpowiedzi obejmują grzejniki, wanny i dywany. Dla dywanu wpisz grubość, np. 0,6 cm dla 6 mm. Podpowiedź nie zmieni wcześniej wpisanych liczb.
+2. Na karcie sprawdź szerokość, głębokość i wysokość w cm. Znak „–” oznacza brak parametru. Przy wyniku online spoza lokalnego zestawu można zmienić typ mebla. Jeśli tytuł zawiera trzy wymiary z jednostką, potwierdź kolejność liczb po sprawdzeniu karty. Sam tytuł nie przesądza, który wymiar opisuje wysokość. Przy dwóch wymiarach z jednostką, np. dla lustra Leroy Merlin 44830884, wybierz **Szer. × wys.** albo **Wys. × szer.**. Uzupełnij głębokość z karty. Podobne podpowiedzi obejmują grzejniki i wanny. Podpowiedź nie zmieni wcześniej wpisanych liczb. Przymiarka dywanu ma osobne pole na grubość w milimetrach.
 3. Wybierz ścianę albo pozostaw ustawienie automatyczne. Projektant szuka wolnego odcinka z uwzględnieniem wnęk, wysokości okien, drzwi i innych przedmiotów. Preferuje wolną przestrzeń przed frontami oraz wyrównanie szafek. Uproszczone bryły nie odwzorowują dokładnego ruchu drzwi i szuflad. Przed zakupem sprawdź luz montażowy, przyłącza i wymagania producenta. Wymiary zabudowy nie obejmują dodatkowego blatu, nóżek i akcesoriów poza wymiarami na karcie.
 4. Na planie liczba w kółku wskazuje nakładające się rzuty, np. szafkę górną nad dolną. Wybierz jedną i użyj **Wybierz** z nazwą drugiej na przesuwanym pasku. Kolor frontu i korpusu możesz zmieniać osobno. Wizualizacja rozpoznaje wybrane oznaczenia otwartych półek, drzwi i szuflad w nazwie. Układ i kolory są poglądowe. Zmiana koloru podglądu nie zmienia produktu w zakupach.
 5. **Zmień model → Edytuj model** pozwala poprawić wymiary lub cenę. Dla obsługiwanych produktów Merkury Market po sprawdzeniu karty widać różnicę względem wpisanej ceny. Zatwierdzenie nowych danych wymaga wyboru proponowanej wartości i zastosowania na planie.
@@ -311,6 +321,7 @@ Każdy rekord dotyczy karty jednego sklepu. Różne sklepy mogą oferować ten s
 | Płytki z częściowymi danymi o jednostce zakupu | 1 055 | 800 | 1 055 |
 | Wyposażenie z trzema wymiarami, 22 typy | 2 449 | 2 307 | 2 417 |
 | Wyposażenie wymagające uzupełnienia wymiarów | 420 | 335 | 409 |
+| Dywany, w tym 6 324 z potwierdzonym rozmiarem | 6 803 | 6 662 | 6 746 |
 | Osobne brodziki, w tym 110 z wysokością do sprawdzenia | 523 | 458 | 493 |
 | Wyposażenie łazienki z Merkury Market tylko do zakupów | 47 | 47 | 47 |
 | Baterie łazienkowe | 1 529 | 1 074 | 1 460 |
@@ -339,6 +350,20 @@ Wśród wykończeń jest 106 farb, 391 produktów podłogowych poza kategorią p
 Na karcie [Gres Stoneline Outdoor Light Grey 30/60](https://www.merkurymarket.pl/produkt/gres-stoneline-outdoor-light-grey-3060,219528.html) sklep używał zastępczej grafiki. W aplikacji taki produkt ma podgląd wzoru. Przy imporcie ceny i parametrów bez nowego zdjęcia generatory zachowują poprzedni adres dla tej samej karty.
 
 Wśród wykończeń sprawdzono przeznaczenie, wymiary i pokrycie sztuki lub paczki dla 3 754 kart płytek. Cenę mają 3 582 z nich, a odnośnik do zdjęcia 3 748. Ceny zakupu pochodzą z kart produktów. Przykładowe wyszukiwanie „czarna płytka” dla łazienki zwraca 156 gotowych wykończeń podłogi i 130 ściany. Niektóre pasują do obu powierzchni. Osobne listy obejmują 260 materiałów i 284 narzędzia z bazy aplikacji. Indeks nie stanowi gwarancji kompletności, dostępności ani najniższej ceny. Brak ceny oznacza sumę częściową. Kosztorys pojedynczego wnętrza pomija transport. Wybrane stawki uwzględnia wspólna lista zakupów.
+
+### Karty dywanów
+
+Dane zebrane 2027-01-01. Rozmiar oznacza oba wymiary powierzchni. Kolumna „Z nazwy” opisuje podpowiedzi wymagające potwierdzenia. Ceny pochodzą z odczytu wybranego wariantu za sztukę. Dla części kart sklep nie podał aktualnej ceny w dostępnych danych.
+
+| Sieć | Karty | Z ceną | Zdjęcie (URL) | Rozmiar | Z nazwy | Grubość |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Merkury Market](https://www.merkurymarket.pl/dywany/) | 6 409 | 6 409 | 6 409 | 5 950 | 392 | 0 |
+| [Castorama](https://www.castorama.pl/dywan-andara-kamien-120-x-160-cm/5905549008959_CAPL.prd) | 334 | 239 | 277 | 317 | 1 | 230 |
+| [Leroy Merlin](https://www.leroymerlin.pl/produkty/dywan-3d-geometryczny-deep-200-x-290-cm-kremowy-cool-inspire-93873822.html) | 41 | 12 | 41 | 40 | 1 | 40 |
+| [Bricomarché](https://www.bricomarche.pl/dywan-super-soft-80-x-120-cm-mietowy) | 19 | 2 | 19 | 17 | 2 | 0 |
+| Razem | 6 803 | 6 662 | 6 746 | 6 324 | 396 | 270 |
+
+83 dywany wymagają samodzielnego podania wymiarów. 25 kart Castoramy oznaczonych jako wycofane wykluczono. Odnośniki do zdjęć sprawdzono na próbie 406 adresów. Wyniki słowa „dywan” w indeksie v10 obejmują 45 076 kart przed filtrowaniem, w tym akcesoria, produkty partnerów i pozycje o niepotwierdzonej dostępności. Karty z tabeli stanowią część tego zbioru. Każda zawiera źródło produktu.
 
 ### Wyposażenie Merkury Market i baterie łazienkowe
 
@@ -580,6 +605,18 @@ Polecenie `node scripts/designer-merkury.mjs karty-umywalek 109 index.sqlite --v
 
 W 28 kartach Leroy Merlin pola szerokości i głębokości dotyczą misy. Znacznik `basinDimensions` wymusza wprowadzenie wysokości zestawu. W [Venus 50](https://www.bricomarche.pl/szafka-z-umywalka-venus-50-cm) szerokość misy i szafki się różnią. Karta ma zdjęcie i cenę, ale wymaga ręcznego ustalenia wymiarów. Nie wliczono jej do 179 modeli.
 
+### Import dywanów
+
+Użyj pełnej kopii SQLite v10. Pliki pośrednie trzymaj poza repozytorium. Pierwsze polecenie czyta strony publicznej kategorii z przerwami, wznawia zapis z katalogu i zatrzymuje się po odmowie. Do nowego odczytu wybierz nowy katalog.
+
+```powershell
+node scripts/designer-rug-pages.mjs mk-rug26
+node --experimental-strip-types scripts/designer-rugs.mjs catalog-20270101-v10.sqlite mk-rug26 rug-full26.json 2027-01-01 artifacts/mobile/data/designer-rugs.json
+node --experimental-strip-types --test scripts/designer-rugs.test.mjs
+```
+
+Dodatkowy plik `rug-full26.json` zawiera tablicę zapisów publicznych kart pozostałych sieci. Pola `store`, `sku`, `name`, `url` i opcjonalne `image` identyfikują kartę. `info` to tekst z podziałem na wiersze z nagłówkiem produktu, ceną, sprzedawcą i tabelą danych. `age` podaje wiek odczytu względem daty przekazanej do importera, np. `today`, `yesterday` albo `3 days ago`. Import pomija cenę starszą niż siedem dni oraz bez daty obserwacji. Nie przechowuj materiałów źródłowych w paczce aplikacji.
+
 ### Baterie i wyposażenie łazienki z Merkury Market
 
 - `scripts/designer-merkury.mjs` z opcją `--bath-fixtures` pobiera parametry kart z indeksu. W katalogu wejściowym przechowuj tylko rekordy danego przebiegu, poza repozytorium. `node --no-warnings scripts/designer-mk-bath.mjs baza.sqlite folder modele.json RRRR-MM-DD` tworzy raport z brakami, oddzielnym wykazem brodzików i wynikami do zakupów. Zweryfikuj różnice. Parametr `--publish` zapisuje lokalne pliki brodzików i kart ręcznych po kontroli kompletności. Następnie uruchom `node --experimental-strip-types scripts/designer-models.mjs pusty-folder --replace-bath modele.json`. Pozostałe sklepy zachowują swoje dane.
@@ -648,6 +685,7 @@ Ustawienie `QA_FURNITURE=1` dla testu przeglądarkowego włącza scenariusz kuch
 - W `artifacts/mobile` uruchom `pnpm run typecheck` i `pnpm test`. Osobne testy API i skrypt `designer-verify.mjs` sprawdzają wyszukiwanie, stronicowanie i brak danych.
 - Scenariusz `QA_ONLINE=1` sprawdza typy, stronicowanie, filtrowanie, awarię jednej sieci i ponowienie zapytania, ilość i zapis zakupów. Korzysta z działającego indeksu.
 - Scenariusz `QA_INSTALL=1` sprawdza poprawność własnego zużycia kleju, wybór opakowań w dwóch sklepach, dodawanie i oznaczenie posiadanego narzędzia, zapis, ponowne otwarcie i obliczenia w wydruku.
+- `QA_RUG=1` sprawdza wybór rozmiaru, cenę własną, rzut i 3D, zapis, utratę sieci, ponowienie zapytania i oddzielną grupę ofert bez wskazanego sprzedawcy.
 - `QA_MIXER=1` sprawdza przeniesienie baterii, oś ścienną, własny pomiar i cenę, zbliżenie oraz odczyt po zapisie. `QA_MK_BATH=1` przechodzi od karty do zakupów, sprawdza obrys wanny, brodzik z różnymi danymi, zmianę zestawu, propozycję układu i wydruk.
 - Scenariusz `QA_TRAY=1` sprawdza przeniesienie brodzika z zakupów na plan, ręczne ustalenie strefy walk-in, wysokość nad podłogą, zamianę wanny, kosztorys po odświeżeniu, wydruk i kabinę półokrągłą z brodzikiem w zestawie.
 - Scenariusz `QA_TRANSFER=1` sprawdza produkty z czterech sieci, przejście z zakupów na plan, przeliczenie kartonów, stawkę za m² z etykiety, zmianę jednostki na rolki, ograniczenia zastosowania, cofnięcie, ponowne otwarcie i zapis modelu kabiny. Wymiary rolki i stawki wpisywane z etykiety w teście są danymi przykładowymi.

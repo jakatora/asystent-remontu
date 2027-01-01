@@ -37,7 +37,7 @@ export function localZone(code: string, choice?: string) {
 export type DeliveryEstimate = {
   grosze?: number;
   area?: string;
-  reason: 'area' | 'unknown' | 'choose' | 'missing' | 'expired' | 'pickup' | 'other' | 'stationary' | 'marketplace' | 'stock';
+  reason: 'area' | 'unknown' | 'choose' | 'missing' | 'expired' | 'pickup' | 'other' | 'stationary' | 'marketplace' | 'stock' | 'seller';
   threshold?: number;
 };
 export const tariffChecked = '2027-01-01';

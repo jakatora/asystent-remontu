@@ -73,6 +73,7 @@ import { FinishCatalogPanel } from '@/components/room-designer/FinishCatalogPane
 import {BathTapPicker,type BathTapRequest} from '@/components/room-designer/BathTapPicker';
 import {bathTap,canFitTap} from '@/features/room-designer/bath-tap-products';
 import {hasMixer} from '@/features/room-designer/bath-tap-fit';
+import { RugPicker,type RugRequest } from '@/components/room-designer/RugPicker';
 import { TrayPicker, type TrayRequest } from '@/components/room-designer/TrayPicker';
 import { trayProduct, bathFor } from '@/features/room-designer/shower-trays';
 import { SinkPlanner, type SinkRequest } from '@/components/room-designer/SinkPlanner';
@@ -106,6 +107,8 @@ export default function DesignerEditorScreen() {
   const [openingDraft,editOpening]=useState<OpeningDraft>();
   const [pendingModel,setPendingModel]=useState<Candidate>();
   const [measureRequest,setMeasureRequest]=useState<MeasureRequest>();
+  const [rugRequest,setRugRequest]=useState<RugRequest>();
+  function startModel(c:Candidate){if(c.kind==='rug')setRugRequest({selection:c});else setPendingModel(c)}
   const [bathTapRequest,setBathTapRequest]=useState<BathTapRequest>();
   const [trayRequest, setTrayRequest] = useState<TrayRequest>();
   const [sinkRequest, setSinkRequest] = useState<SinkRequest>();
@@ -174,7 +177,7 @@ export default function DesignerEditorScreen() {
   );
 
   useEffect(() => {
-    if (Platform.OS !== 'web' || !editor || electric || measureRequest || placementPreview || tubPicker || trayRequest || bathTapRequest || sinkRequest || mounting || pickingModel || pendingModel) return;
+    if (Platform.OS !== 'web' || !editor || electric || measureRequest || placementPreview || tubPicker || rugRequest || trayRequest || bathTapRequest || sinkRequest || mounting || pickingModel || pendingModel) return;
     const onKey = (event: KeyboardEvent) => {
       if (isTypingTarget(event.target)) return;
       const shortcut = shortcutFromKeyboardEvent(event);
@@ -198,7 +201,7 @@ export default function DesignerEditorScreen() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [dispatch, editor, pickingModel, pendingModel,mounting,placementPreview,tubPicker,trayRequest,bathTapRequest,sinkRequest,measureRequest,electric]);
+  }, [dispatch, editor, pickingModel, pendingModel,mounting,placementPreview,tubPicker,rugRequest,trayRequest,bathTapRequest,sinkRequest,measureRequest,electric]);
 
   const persist = useCallback(async () => {
     if (!design) return;
@@ -414,6 +417,8 @@ export default function DesignerEditorScreen() {
       {tubPicker&&selected?.kind==='bathtub'&&<TubProfilePicker item={selected}
         close={()=>showTubPicker(false)}
         choose={profile=>{dispatch({type:'tubProfile',id:selected.id,profile});showTubPicker(false);}}/>}
+      {rugRequest&&<RugPicker design={design} request={rugRequest} close={()=>setRugRequest(undefined)}
+        save={action=>{dispatch(action);setRugRequest(undefined);setPanel('none');dispatch({type:'setViewMode',viewMode:'plan'});}}/>}
       {bathTapRequest&&<BathTapPicker design={design} request={bathTapRequest} close={()=>setBathTapRequest(undefined)}
         save={action=>{dispatch(action);setBathTapRequest(undefined);setPanel('none');}} />}
       {trayRequest && <TrayPicker design={design} request={trayRequest} close={()=>setTrayRequest(undefined)}
@@ -643,7 +648,7 @@ export default function DesignerEditorScreen() {
               {canAdjustMount(selected)&&<Tool label="Montaż" onPress={()=>setMounting(true)} />}
               {!isDevice(selected.kind)&&stacked.map(other=><Tool key={other.id} label={'Wybierz · '+other.name} onPress={()=>dispatch({type:'selectItem',id:other.id})}/>)}
               {!isInstallationKind(selected.kind) && selected.kind !== 'partition' && (
-                <Tool label={selected.model ? 'Zmień model' : 'Wybierz model'} onPress={() => setPickingModel(true)} />
+                <Tool label={selected.model ? 'Zmień model' : 'Wybierz model'} onPress={() => selected.kind==='rug'?setRugRequest({id:selected.id}):setPickingModel(true)} />
               )}
               <Tool
                 label={t('designer.toolbar.rotate15')}
@@ -825,6 +830,7 @@ export default function DesignerEditorScreen() {
                   ['top', 'Blat'],
                 ] as const
               )
+                .filter(([slot]) => selected.kind!=='rug' || slot!=='accent' || !!selected.model?.rug?.stripes)
                 .filter(([slot]) => slot !== 'top' || (selected.kind === 'kitchen-counter' && !selected.model) || selected.kind === 'sink')
                 .map(([slot, label]) => (
                   <TouchableOpacity
@@ -1078,6 +1084,7 @@ export default function DesignerEditorScreen() {
                 <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>
                   <FurnitureTab id="show-basic" active={!storeModels} label="Elementy" press={()=>setStoreModels(false)}/>
                   <FurnitureTab id="electric-plan" label="Gniazdka i włączniki" press={()=>setElectric({})}/>
+                  <FurnitureTab id="rug-plan" label="Dywany" press={()=>setRugRequest({})}/>
                   <FurnitureTab id="show-products" active={storeModels} label="Modele ze sklepów" press={()=>setStoreModels(true)}/>
                 </View>
                 <TextInput
@@ -1096,7 +1103,7 @@ export default function DesignerEditorScreen() {
                     paddingHorizontal: 12,
                   }}
                 />
-                {storeModels?<StoreFurniture design={design} query={furnitureQuery} onQuery={setFurnitureQuery} onChoose={setPendingModel}/>:<>
+                {storeModels?<StoreFurniture design={design} query={furnitureQuery} onQuery={setFurnitureQuery} onChoose={startModel}/>:<>
                 {!!furnitureQuery.trim()&&<FurnitureTab id="search-models" label="Szukaj tej nazwy w sklepach" press={()=>setStoreModels(true)}/>}
                 <Txt style={{ fontSize: 13, color: Colors.textSecondary }}>
                   Wybierz element, a potem przesuń go na planie.
@@ -1207,7 +1214,7 @@ export default function DesignerEditorScreen() {
                   target={finishTarget}
                   accentWall={accentWall}
                   compact={compact}
-                  onModel={setPendingModel}
+                  onModel={startModel}
                   onOpening={key=>editOpening(pickOpening(design,key))}
                   onMeasureSaved={setMeasureRequest}
                   onDevice={good=>setElectric({good})}
@@ -1475,7 +1482,7 @@ export default function DesignerEditorScreen() {
                       if(part)return <ShopAction id={'fit-saved-'+id} label={part.kind==='door'?'Wybierz drzwi na planie':'Wybierz okno na planie'} press={()=>editOpening(pickOpening(design,id))}/>;
                       const candidate=entry.unit==='szt.' && candidateForGood(entry);
                       if(candidate&&candidate.kind)
-                        return <ShopAction id={'fit-saved-'+id} label="Wstaw na plan" press={()=>setPendingModel({...candidate,facts})}/>;
+                        return <ShopAction id={'fit-saved-'+id} label="Wstaw na plan" press={()=>startModel({...candidate,facts})}/>;
                       return null;
                     }}
                     onGood={(next, replaceId) => dispatch({ type: 'setGood', good: next, replaceId })}

@@ -150,6 +150,13 @@ export async function searchShops(
         requests.set(alternative.join(' '),alternative);
       }
     }
+    if(words.includes('dywan')){
+      const rugSize=words.find(w=>/^\d+x\d+$/.test(w));
+      if(rugSize){
+        const inverse=words.map(w=>w===rugSize?w.split('x').reverse().join('x'):w);
+        requests.set(inverse.join(' '),inverse);
+      }
+    }
     const swapped = reversedTileSize(words);
     if(swapped && tileRequest(query)?.size) {
       const other = words.map(w=>w===swapped.size?swapped.reverse:w);
@@ -169,7 +176,8 @@ export async function searchShops(
 }
 
 export function shopQuery(query: string, store?: Store, original = false) {
-  const words = termsForIndex(tileRequest(query)?.query ?? query, original);
+  const raw=/\bdywan(?:y)?\b/i.test(query)?query.replace(/(\d)\s+na\s+(?=\d)/gi,'$1x'):query;
+  const words = termsForIndex(tileRequest(raw)?.query ?? raw, original);
   // Store names are metadata in the full-text index, never part of a retailer's product title.
   const aliases: Record<Store, string[]> = {
     leroymerlin: ['leroy', 'merlin', 'leroymerlin'],

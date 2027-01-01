@@ -7,6 +7,7 @@ import { SinkSymbol } from './SinkSymbol';
 import { installedSink, sinkLocal, sinkWorktops } from '@/features/room-designer/sink-layout';
 import {wallItemsBlockingOpenings} from '@/features/room-designer/openings-audit';
 import React, { useMemo, useRef, useState } from 'react';
+import { curvedRug, rugContains, rugSurface } from '@/features/room-designer/rug-layout';
 import { PanResponder, View } from 'react-native';
 import { openingProduct, productTone, passageConflicts, swingConflicts, swingPlan } from '@/features/room-designer/opening-products';
 import Svg, { Circle, Ellipse, G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
@@ -70,7 +71,7 @@ export function FloorPlanCanvas({
     }
     return { items, passage, swing };
   },[design]);
-  const planItems = useMemo(() => visiblePlanItems(design).sort((a,b)=>Number(isDevice(a.kind))-Number(isDevice(b.kind))), [design]);
+  const planItems = useMemo(() => visiblePlanItems(design).sort((a,b)=>Number(b.kind==='rug')-Number(a.kind==='rug')||Number(isDevice(a.kind))-Number(isDevice(b.kind))), [design]);
 
   const pad = Math.max(28, Math.min(52, Math.min(size.width, size.height) * 0.12));
   const bounds = outlineBounds(roomOutline(design));
@@ -95,6 +96,7 @@ export function FloorPlanCanvas({
     const world = toWorld(sx, sy);
     for (let i = planItems.length - 1; i >= 0; i--) {
       const item = planItems[i];
+      if(item.kind==='rug'&&!rugContains(item,world.x,world.y))continue;
       const box = itemAabb(item);
       // Hit-test at least the visible wall symbol, even for a 3 mm mirror.
       const wall=isWallMountedKind(item.kind)||isDevice(item.kind);
@@ -273,6 +275,7 @@ export function FloorPlanCanvas({
           const catalog = getCatalogItem(item.kind);
           const front = catalog.clearanceFrontM > 0 ? frontClearanceBox(item, catalog.clearanceFrontM) : null;
           const frontTl = front ? toScreen(front.minX, front.minY) : null;
+          const rug=item.kind==='rug'?rugSurface(item):undefined;
           const install = isInstallationKind(item.kind);
           const wallMounted = isWallMountedKind(item.kind);
           const drawW = Math.max(footprint.width * scale, wallMounted || install ? 18 : 8);
@@ -283,7 +286,7 @@ export function FloorPlanCanvas({
           const cy = tl.y + (footprint.depth * scale) / 2;
           const cabinet = item.kind === 'kitchen-counter' && item.model;
           const caption = cabinet ? Math.round(item.widthM * 1000) / 10 + ' cm' :
-            item.kind === 'fridge' && drawW < 56 ? 'Lod.' : item.name;
+            item.kind === 'coffee-table' && drawW < 89 ? 'Stolik' : item.kind === 'fridge' && drawW < 56 ? 'Lod.' : item.name;
           const marker = item.kind === 'outlet' ? 'G' : item.kind === 'light-switch' ? 'W' : 'P';
           return (
             <G key={item.id}>
@@ -307,6 +310,14 @@ export function FloorPlanCanvas({
                   stroke={selected ? Colors.primary : '#B45309'}
                   strokeWidth={selected ? 2.5 : 1.4}
                 />
+              ) : rug ? (
+                <G transform={'translate('+cx+' '+cy+') rotate('+(-item.rotationDeg)+')'}>
+                  {curvedRug(item)?<Ellipse cx={0} cy={0} rx={item.widthM*scale/2} ry={item.depthM*scale/2}
+                    fill={rug.body} stroke={selected?Colors.primary:'#665949'} strokeWidth={selected?2.5:1} />:
+                    <Rect x={-item.widthM*scale/2} y={-item.depthM*scale/2} width={item.widthM*scale} height={item.depthM*scale}
+                    fill={rug.body} stroke={selected?Colors.primary:'#665949'} strokeWidth={selected?2.5:1} />}
+                  {rug.bands.map(b=><Rect key={b.offset} x={-b.width*scale*.49} y={(b.offset-b.depth/2)*scale} width={b.width*scale*.98} height={b.depth*scale} fill={rug.accent}/>)}
+                </G>
               ) : item.kind==='bathtub' ? (
                 <G transform={'translate('+cx+' '+cy+') rotate('+(-item.rotationDeg)+')'}>
                   <Path d={tubPath(tubProfile(item),item.widthM*scale,item.depthM*scale)}
@@ -350,7 +361,7 @@ export function FloorPlanCanvas({
                   stroke={bad ? '#EF4444' : selected ? Colors.primary : wallMounted ? '#0369A1' : '#0F172A'}
                   strokeWidth={selected || bad ? 2.5 : wallMounted ? 1.8 : 1}
                   strokeDasharray={wallMounted ? '5 3' : undefined}
-                  opacity={0.92}
+                  opacity={wallMounted?0.92:1}
                 />
               )}
               {item.kind==='washbasin'&&item.model&&!stack.length&&(

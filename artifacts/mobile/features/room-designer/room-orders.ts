@@ -1,3 +1,4 @@
+import {checkRugSeller} from './rug-cards';
 import { inStoreOnly, sellerFor, needsStockCheck, storeCondition, cartonContents } from './cartons';
 import type { ShoppingItem } from '@/types/domain';
 import type { RoomDesign } from '@/types/room-designer';
@@ -56,6 +57,7 @@ export interface OrderLine {
 export interface ShopOrder {
   store?: Store;
   seller?: string;
+  verifySeller?: boolean;
   label: string;
   lines: OrderLine[];
   subtotal: number;
@@ -332,10 +334,11 @@ export function buildOrders(
     // The marketplace hosts multiple sellers. Their packages cannot be
     // pooled into the chain's own shipment or assumed eligible for pickup.
     const seller=sellerFor(line.url);
-    const groupKey=JSON.stringify([store,seller]);
+    const verifySeller = !seller && checkRugSeller(store,sku,line.name);
+    const groupKey=JSON.stringify([store,seller,verifySeller]);
     const order: ShopOrder = storesMap.get(groupKey) ?? {
-      store,seller,
-      label: store ? stores[store]+(seller?' · '+seller:'') : 'Bez wybranego sklepu',
+      store,seller,verifySeller,
+      label: store ? stores[store]+(seller?' · '+seller:verifySeller?' · sprawdź sprzedawcę':'') : 'Bez wybranego sklepu',
       lines: [],
       subtotal: 0,
       missing: 0,
@@ -368,7 +371,7 @@ export function buildOrders(
   for (const order of orders) {
     if (!order.pending) continue;
     const pending = order.lines.filter(l=>!l.done);
-    order.delivery = order.seller
+    order.delivery = order.verifySeller ? {reason:'seller'} : order.seller
       ? {reason:'marketplace'}
       : !settings.pickup && pending.some(l=>inStoreOnly(l.url))
         ? {reason:'stationary'}
@@ -420,7 +423,8 @@ export function shoppingText(basket: RoomOrders, settings: OrderSettings) {
       if (condition) text.push(condition+'.');
       if (line.url) text.push(line.url);
     }
-    if(order.seller) text.push('Tylko online. Sprawdź koszt wysyłki u sprzedawcy.');
+    if(order.verifySeller) text.push('Potwierdź sprzedawcę, możliwość odbioru i koszt wysyłki dla każdej oferty.');
+    else if(order.seller) text.push('Tylko online. Sprawdź koszt wysyłki u sprzedawcy.');
     else if (!settings.pickup)
       text.push(
         order.delivery.reason === 'stationary' ? 'Ustal odbiór lub transport w sklepie.' : order.delivery.grosze == null
@@ -430,7 +434,7 @@ export function shoppingText(basket: RoomOrders, settings: OrderSettings) {
   }
   text.push('', (basket.missing ? 'Produkty z ceną · ' : 'Produkty · ') + asMoney(basket.total));
   if (basket.missing) text.push('Brak ceny dla ' + basket.missing + ' poz.');
-  if (settings.pickup) text.push(basket.unknown?'Odbiór własny z wyjątkiem ofert online. Wysyłka do potwierdzenia.':'Odbiór własny. Bez kosztów dojazdu.');
+  if (settings.pickup) text.push(basket.unknown?'Odbiór własny tam, gdzie jest dostępny. Wysyłka do potwierdzenia.':'Odbiór własny. Bez kosztów dojazdu.');
   else if (basket.final != null) text.push('Szacunek z dostawą · ' + asMoney(basket.final));
   else
     text.push(

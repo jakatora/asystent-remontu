@@ -1,4 +1,5 @@
 import { bathSearch } from './shower-trays';
+import { RUG_CARDS, rugTerms } from './rug-cards';
 import { FIXTURES } from '@/data/designer-models';
 import { basinTerms } from './basin';
 import { PARTIAL_FIXTURES } from '@/data/designer-partial-models';
@@ -46,7 +47,7 @@ export function candidateForCard(card: PartialFixtureCard): Candidate {
   };
 }
 
-const cards: readonly PartialFixtureCard[] = [...FIXTURES, ...PARTIAL_FIXTURES];
+const cards: readonly PartialFixtureCard[] = [...FIXTURES, ...PARTIAL_FIXTURES, ...RUG_CARDS];
 const byProduct = new Map(cards.map((c) => [c.store + ':' + c.sku, c]));
 export function matchingCard(url: string) {
   const product = parseProductLink(url);
@@ -62,7 +63,7 @@ const index = cards.map((card) => {
         : '';
   return {
     card,
-    tokens: productTerms([card.name, label, variants, bathSearch(card), basinTerms(card), card.colour, card.series, card.sku,lightKeywords(card.light)].join(' ')),
+    tokens: productTerms([card.name, label, variants,rugTerms(card), bathSearch(card), basinTerms(card), card.colour, card.series, card.sku,lightKeywords(card.light)].join(' ')),
   };
 });
 export function sizeLimits(fields: readonly string[]) {
@@ -139,6 +140,7 @@ const hints: [RegExp, FurnitureKind][] = [
 ];
 export function suggestKind(name: string) {
   const words = searchTerms(name).join(' ');
+  if(/^dywan\b/.test(words))return 'rug';
   if (words.includes('szafka') && words.includes('umywalka')) {
     if (/\bz\s+(?:\w+\s+){0,2}(?:umywalk[aą]|szafk[aą])(?=$|[\s,-])/iu.test(name)) return 'washbasin';
     if (/\b(bez|pod|do)\s+umywalk/iu.test(name))

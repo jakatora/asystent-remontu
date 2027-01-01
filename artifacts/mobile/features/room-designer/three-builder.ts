@@ -2,6 +2,7 @@ import { detailHiddenWalls } from './detail-camera';
 import { bathMixerMesh } from './bath-tap-mesh';
 import { bathFor, trayProduct, showerOutline } from './shower-trays';
 import { buildSinkTops } from './sink-tops';
+import {rugSurface} from './rug-layout';
 import * as THREE from 'three';
 import { cameraForPreset, wallsHiddenForCamera } from './camera';
 import {matchingCard} from './store-furniture';
@@ -437,10 +438,20 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
       break;
     case 'rug': {
       // Preserve very thin rugs even if the tile pattern uses raised meshes.
-      const rug = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c, { roughness: 0.95 }));
+      const curved=item.model?.rug?.shape==='round'||item.model?.rug?.shape==='oval';
+      const geometry=curved?new THREE.CylinderGeometry(.5,.5,h,64).scale(w,1,d):new THREE.BoxGeometry(w,h,d);
+      const {body,accent,bands}=rugSurface(item);
+      const rug = new THREE.Mesh(geometry, mat(body, { roughness: 0.95 }));
       rug.position.y = h / 2;
       rug.receiveShadow = true;
       root.add(rug);
+      for(const b of bands){
+        const stripe=new THREE.Mesh(new THREE.PlaneGeometry(b.width*.98,b.depth),mat(accent,{roughness:.95,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
+        stripe.rotation.x=-Math.PI/2;
+        stripe.position.set(0,h+.0002,b.offset);
+        stripe.receiveShadow=true;
+        root.add(stripe);
+      }
       break;
     }
     case 'wall-tv': {

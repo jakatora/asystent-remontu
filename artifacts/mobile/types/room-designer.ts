@@ -180,6 +180,7 @@ export interface PlacedItem {
 }
 
 export interface FixtureModel {
+  readonly rug?: {shape:'round'|'oval'|'rectangle'; visualHeight?:true; stripes?:true};
   /** User-selected interpretation of a product outside the measured catalogue. */
   readonly basinType?: 'counter' | 'bowl' | 'hanging' | 'standing';
   readonly name: string;

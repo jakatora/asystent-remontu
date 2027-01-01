@@ -11,6 +11,7 @@ export type FixtureCard = {
   name: string;
   kind: FurnitureKind;
   colour?: string;
+  rug?: import('./rug-size').RugInfo;
   bath?: import('./shower-trays').BathSpec;
   vanity?: 'standing' | 'hanging';
   basinDimensions?: true;
@@ -59,7 +60,7 @@ export function restoreModel(raw: unknown): FixtureModel | undefined {
   if (typeof name !== 'string' || name.trim().length === 0 || typeof url !== 'string') return;
   const ref = parseProductLink(url);
   if (!ref) return;
-  const { table, basinType } = raw as Partial<FixtureModel>;
+  const { table, basinType, rug } = raw as Partial<FixtureModel>;
   const validTable =
     table &&
     table.closedCm < table.openCm &&
@@ -67,6 +68,7 @@ export function restoreModel(raw: unknown): FixtureModel | undefined {
       (n) => typeof n === 'number' && Number.isFinite(n) && n >= 5 && n <= 600
     );
   return {
+    rug: rug && ['round','oval','rectangle'].includes(rug.shape) ? {shape:rug.shape,stripes:rug.stripes===true||undefined, visualHeight:rug.visualHeight===true||undefined} : undefined,
     basinType: basinType && ['counter','bowl','hanging','standing'].includes(basinType) ? basinType : undefined,
     table: validTable
       ? { closedCm: table.closedCm, openCm: table.openCm, depthCm: table.depthCm, heightCm: table.heightCm }

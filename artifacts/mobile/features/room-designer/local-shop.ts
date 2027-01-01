@@ -13,6 +13,7 @@ import { OPENING_MODELS } from '@/data/designer-openings';
 import { INSTALLATION_CARDS } from '@/data/designer-supplies';
 import { SHOP_PRICES } from '@/data/designer-shop-prices';
 import { MATCHED_CARDS, WITHDRAWN } from '@/data/designer-compared';
+import { RUG_CARDS, RETIRED_RUGS, rugTerms } from './rug-cards';
 import { FIXTURES } from '@/data/designer-models';
 import { PARTIAL_FIXTURES } from '@/data/designer-partial-models';
 import { parseProductLink } from './product-link';
@@ -28,7 +29,7 @@ const observations = new Map<string, { value: number; fetchedAt: string; unit: '
   SHOP_PRICES.map((p) => [p.sourceUrl, p])
 );
 export const observedPrice = (url: string) => observations.get(url);
-const models = new Map([...FIXTURES, ...PARTIAL_FIXTURES].map((p) => [p.sourceUrl, p]));
+const models = new Map([...FIXTURES, ...PARTIAL_FIXTURES, ...RUG_CARDS].map((p) => [p.sourceUrl, p]));
 export function asShopGood(hit: Hit, tool = false): RoomGood {
   const product = finishes.get(hit.url);
   const model = sinkProduct(sinkKey(hit)) ? undefined : models.get(hit.url);
@@ -91,6 +92,7 @@ export const linkedCards: Readonly<Links> = cards;
 const withdrawn = new Set<string>([
   ...WITHDRAWN,
   ...CAST_RETIRED,
+  ...RETIRED_RUGS,
   // Leroy Merlin explicitly marks this item as no longer available on 2027-01-01.
   'https://www.leroymerlin.pl/produkty/gres-szkliwiony-hiszpanski-el-molino-betera-black-white-mat-58x58-gat-i-78156284.html',
   // HTTP 404 on 2027-01-01.
@@ -144,6 +146,7 @@ for (const p of INSTALLATION_CARDS) {
   observations.set(p.sourceUrl, {value:p.value, unit:p.unit, fetchedAt:p.fetchedAt});
 }
 const pairs = new Map<string, string[]>();
+for (const p of RUG_CARDS) cards[p.sourceUrl]={...cards[p.sourceUrl],name:p.name,image:p.image,ean:p.rug?.ean??cards[p.sourceUrl]?.ean};
 for (const [url, card] of Object.entries(cards)) {
   if (!card.ean || withdrawn.has(url)) continue;
   const rows = pairs.get(card.ean) ?? [];
@@ -251,7 +254,7 @@ export function supplementalHits(query: string, store?: Store) {
       const opening=openingProduct('store:'+hit.store+':'+hit.sku);
       return {
         hit,
-        terms: kitchenTap(sinkKey(hit)) ? tapTerms(kitchenTap(sinkKey(hit))!) : sinkProduct(sinkKey(hit)) ? sinkTerms(sinkProduct(sinkKey(hit))!) : opening?openingTerms(opening):productTerms([hit.name, hit.sku, marketInfo(sinkKey(hit))?.article, cards[hit.url]?.ean, deviceAliases(hit.name)].join(' ')),
+        terms: kitchenTap(sinkKey(hit)) ? tapTerms(kitchenTap(sinkKey(hit))!) : sinkProduct(sinkKey(hit)) ? sinkTerms(sinkProduct(sinkKey(hit))!) : opening?openingTerms(opening):productTerms([hit.name,rugTerms(models.get(hit.url)),models.get(hit.url)?.colour, hit.sku, marketInfo(sinkKey(hit))?.article, cards[hit.url]?.ean, deviceAliases(hit.name)].join(' ')),
       };
     });
   }

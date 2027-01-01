@@ -131,6 +131,7 @@ function feeText(order: ShopOrder) {
   const d = order.delivery;
   if (!order.pending) return 'Wszystko odhaczone';
   if (d.reason === 'stock') return 'Potwierdź dostępność i koszt dostawy w sklepie';
+  if (d.reason === 'seller') return 'Potwierdź możliwość odbioru i koszt wysyłki dla każdej oferty.';
   if (d.reason === 'marketplace') return 'Tylko online · sprawdź koszt wysyłki u sprzedawcy';
   if (d.reason === 'stationary') return 'Ustal odbiór lub transport w sklepie';
   if (d.reason === 'pickup') return 'Odbiór własny';
@@ -315,7 +316,7 @@ function Order({
       {!folded && (
         <>
           <View style={{ gap: 4 }}>
-            <Txt w="medium" style={s.label}>
+            <Txt testID={order.verifySeller?'order-check-seller':undefined} w="medium" style={s.label}>
               {feeText(order)}
             </Txt>
             {d.reason === 'area' && (
@@ -324,7 +325,7 @@ function Order({
                 {d.threshold ? ' · bez opłaty powyżej ' + asMoney(d.threshold) : ''}
               </Txt>
             )}
-            {order.pending > 0 && order.store && !order.seller && d.reason !== 'pickup' && (
+            {order.pending > 0 && order.store && !order.seller && !order.verifySeller && d.reason !== 'pickup' && (
               <Link label="Warunki dostawy" url={deliveryInfo[order.store]} />
             )}
           </View>
@@ -595,7 +596,7 @@ export default function Orders() {
         />
       </View>
       {prefs.pickup ? (
-        <Txt style={s.small}>{result.unknown ? 'Oferty tylko online wymagają osobnej wysyłki. Sprawdź koszt u sprzedawcy.' : 'Bez dojazdu. Dostępność odbioru sprawdź w sklepie.'}</Txt>
+        <Txt style={s.small}>{result.unknown ? 'Część ofert może wymagać wysyłki. Sprawdź odbiór i koszt u sprzedawcy.' : 'Bez dojazdu. Dostępność odbioru sprawdź w sklepie.'}</Txt>
       ) : (
         <>
           <View style={s.row}>

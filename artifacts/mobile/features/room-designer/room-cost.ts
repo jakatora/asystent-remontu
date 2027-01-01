@@ -1,3 +1,4 @@
+import {rugMeasurement} from './rug-layout';
 import {bathTap, bathTapInfo} from './bath-tap-products';
 import {bathManual} from './local-shop';
 import {purchasesWithBathTaps,tapFit,mixerMeasurements} from './bath-tap-fit';
@@ -244,7 +245,7 @@ function itemCostLine(item: PlacedItem, design: RoomDesign, overrides: Readonly<
       tiered.priceKind === 'orientacyjna' ? 'orientacyjna' : ref.priceKind,
     editableKey: item.id,
     note: owned ? 'Mam już' : item.model
-      ? [storeLabel(item.model.url), manual ? 'Twoja cena' : item.model.fetchedAt ? formatPlDate(item.model.fetchedAt) : '', missing ? 'Brak ceny' : '',bathInfo(bathFor(item)),basin?.line,basin?.note].filter(Boolean).join(' · ')
+      ? [storeLabel(item.model.url), manual ? 'Twoja cena' : item.model.fetchedAt ? formatPlDate(item.model.fetchedAt) : '', missing ? 'Brak ceny' : '',rugMeasurement(item),bathInfo(bathFor(item)),basin?.line,basin?.note].filter(Boolean).join(' · ')
       : edited ? 'Cena poprawiona przez użytkownika' : tiered.note,
   };
 }

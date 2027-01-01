@@ -8,6 +8,7 @@ import { bathManual } from './local-shop';
 import { kitchenTap, tapTerms } from './tap-products';
 import { sinkProduct, sinkTerms, sinkKey } from './sink-products';
 import { openingProduct, openingTerms } from './opening-products';
+import { RUG_CARDS,rugTerms } from './rug-cards';
 import { FIXTURES } from '@/data/designer-models';
 import { basinTerms } from './basin';
 import { PARTIAL_FIXTURES } from '@/data/designer-partial-models';
@@ -57,7 +58,7 @@ function entries() {
   }
   // Prefer entries whose verified metadata allows applying them to the plan.
   for (const p of FINISH_CATALOG) add(p.sourceUrl, p);
-  for (const m of [...FIXTURES, ...PARTIAL_FIXTURES]) add(m.sourceUrl, undefined, m);
+  for (const m of [...FIXTURES, ...PARTIAL_FIXTURES, ...RUG_CARDS]) add(m.sourceUrl, undefined, m);
   for (const url of Object.keys(linkedCards)) add(url);
   const score = (r: Entry) =>
     Number(r.good.price != null) * 4 + Number(!!r.good.image) * 2 + Number(!!(r.finish || r.model));
@@ -179,6 +180,7 @@ function matchCard(entry: Entry, tokens: string[]) {
           finish?.searchKeywords,
           finish?.formatLabel,
           model?.series,
+          rugTerms(model),
           bathSearch(model,trayProduct(good.id)),
           bathManual.get(good.id)?.article,
           basinTerms(model),

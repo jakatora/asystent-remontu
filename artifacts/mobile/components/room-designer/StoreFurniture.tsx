@@ -270,7 +270,7 @@ export function StoreFurniture({ design, query, onChoose, onQuery }: BrowseProps
               {stores[card.store]} · {formatPlDate(card.fetchedAt)}
             </Txt>
             <Txt style={small}>
-              {card.basinDimensions
+              {card.kind==='rug' ? (card.widthCm && card.depthCm ? cm(card.widthCm)+' × '+cm(card.depthCm)+' cm'+(card.rug?.suggested?' · z nazwy':'') : 'Sprawdź rozmiar') : card.basinDimensions
                 ? 'Misa ' + [card.widthCm, card.depthCm].map(cm).join(' × ') + ' cm · sprawdź zestaw'
                 : [card.widthCm, card.depthCm, card.heightCm].map(cm).join(' × ') +
                   (card.maxHeightCm ? '–' + cm(card.maxHeightCm) : '') + ' cm'}
@@ -282,7 +282,7 @@ export function StoreFurniture({ design, query, onChoose, onQuery }: BrowseProps
               {card.value != null ? formatPln(card.value) : 'Brak ceny'}
             </Txt>
             <Txt w="semibold" style={{ color: Colors.primary, fontSize: 13 }}>
-              {completeCard(card) ? 'Ustaw w pokoju' : 'Uzupełnij wymiary'} →
+              {card.kind==='rug' ? 'Przymierz w pokoju' : completeCard(card) ? 'Ustaw w pokoju' : 'Uzupełnij wymiary'} →
             </Txt>
           </View>
         </TouchableOpacity>

@@ -12,6 +12,7 @@ import { generateId } from '@/shared/lib/id';
 import { openingProduct, openingError, openingFit, hingesFor } from './opening-products';
 import { cheaperPurchase } from './local-shop';
 import { getCatalogItem } from './catalog';
+import { locateRug, rugZones, rugColour } from './rug-layout';
 import {minAxisCm} from './dimension-limits';
 import {initialMount,mountLayout,type MountDraft} from './wall-mount';
 import { placePurchasedModel, positionCopy, type FurnitureWall } from './fixture-placement';
@@ -85,7 +86,7 @@ export type EditorAction =
   | { type: 'setSnap'; enabled: boolean }
   | { type: 'addItem'; kind: FurnitureKind }
   | { type: 'mountItem'; id:string; mount:MountDraft }
-  | { type: 'bindModel'; id: string; mount?:MountDraft; draft?:PlacedItem; replaceId?:string; wall?:FurnitureWall; model: NonNullable<PlacedItem['model']>; widthM:number; depthM:number; heightM:number }
+  | { type: 'bindModel'; id: string; rugPosition?: { x:number;y:number;rotationDeg:number;unitPrice?:number }; mount?:MountDraft; draft?:PlacedItem; replaceId?:string; wall?:FurnitureWall; model: NonNullable<PlacedItem['model']>; widthM:number; depthM:number; heightM:number }
   | { type: 'unbindModel'; id: string }
   | { type: 'selectItem'; id: string | null }
   | { type: 'selectOpening'; id: string | null }
@@ -318,10 +319,11 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
         if (isDevice(current.kind) && (!action.mount || deviceKind(model.name)!==current.kind)) return state;
         const previous = alreadyOnList(design, model.url);
         if (previous && model.url !== current.model?.url) {
+          if(current.kind==='rug' && (previous.unit!=='szt.'||!Number.isInteger(previous.quantity)||previous.quantity<1))return state;
           goods = design.goods?.map(g => g.id === previous.id ? { ...g, quantity: g.quantity - 1 } : g)
             .filter(g => g.quantity > 0);
-          const manual = priceOverrides[previous.id] ?? previous.price;
-          if (manual != null && model.price == null) priceOverrides[current.id] = manual;
+          const manual = current.kind==='rug' && action.rugPosition ? previous.price : priceOverrides[previous.id] ?? previous.price;
+          if (manual != null && (model.price == null || (current.kind==='rug' && !action.rugPosition && priceOverrides[previous.id]!=null))) priceOverrides[current.id] = manual;
         }
         const card=matchingCard(model.url);
         const changeModel=model.url!==current.model?.url;
@@ -334,7 +336,16 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
           mountM: current.kind==='washbasin'&&(changeModel || model.basinType!==current.model?.basinType)?undefined:current.mountM,
           model,name:named,color:colour??current.color,
           materials:changeModel&&(card?.cabinet||card?.vanity)?{body:colour,accent}:current.materials};
-        const placed=placePurchasedModel(design,base,action.wall,replaceId,action.mount);
+        let placed:PlacedItem|undefined;
+        if(current.kind==='rug'&&action.rugPosition) {
+          const {x,y,rotationDeg,unitPrice}=action.rugPosition;
+          if(replaceId || !model.rug || ![x,y,rotationDeg].every(Number.isFinite) || (model.rug.shape==='round'&&widthM!==depthM) || heightM>0.1)return state;
+          if(unitPrice!=null) {
+            if(!Number.isFinite(unitPrice)||unitPrice<=0||unitPrice>=1e8)return state;
+            priceOverrides[current.id]=unitPrice;
+          }
+          placed=locateRug(rugZones(design),{...base,x,y,rotationDeg,materials:changeModel?undefined:current.materials,color:changeModel?rugColour(card?.colour||model.name):current.color},false);
+        } else placed=placePurchasedModel(design,base,action.wall,replaceId,action.mount);
         if(!placed)return state;
         next=placed;
       } else {
@@ -347,7 +358,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       const items = draft && replaceId === undefined ? [...design.items, next] :
         design.items.map(i => i.id === (replaceId ?? current.id) ? next : i);
       let ownedItemIds = replaceId === undefined ? design.ownedItemIds : design.ownedItemIds?.filter(id => id !== replaceId);
-      if (isDevice(next.kind) && next.model?.url !== current.model?.url) {
+      if ((isDevice(next.kind) || (next.kind==='rug'&&next.model)) && next.model?.url !== current.model?.url) {
         const previous = next.model && alreadyOnList(design,next.model.url);
         const owned=new Set(ownedItemIds);
         // Ownership belongs to the unit moved from the shopping list, never a new SKU.
@@ -367,7 +378,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
     case 'resizeItem': {
       const item = design.items.find((entry) => entry.id === action.id);
       if (!item) return state;
-      if(isDevice(item.kind)||item.showerBase)return state;
+      if(isDevice(item.kind)||item.showerBase||(item.kind==='rug'&&item.model))return state;
       const widthM = Math.max(0.2, Math.min(action.widthM, design.lengthM));
       const depthM = Math.max(0.2, Math.min(action.depthM, design.widthM));
       const resized: PlacedItem = { ...item, widthM, depthM };

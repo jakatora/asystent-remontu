@@ -51,6 +51,9 @@ export function itemFootprint(item: PlacedItem): { width: number; depth: number 
   const rad = (item.rotationDeg * Math.PI) / 180;
   const cos = Math.abs(Math.cos(rad));
   const sin = Math.abs(Math.sin(rad));
+  if(item.kind==='rug'&&(item.model?.rug?.shape==='round'||item.model?.rug?.shape==='oval'))return {
+    width:Math.hypot(item.widthM*cos,item.depthM*sin),depth:Math.hypot(item.widthM*sin,item.depthM*cos)
+  };
   return {
     width: item.widthM * cos + item.depthM * sin,
     depth: item.widthM * sin + item.depthM * cos,
