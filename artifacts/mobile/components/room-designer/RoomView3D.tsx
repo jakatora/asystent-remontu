@@ -460,6 +460,7 @@ export function RoomView3D({
             collidingIds(designNow.items, designNow.heightM)
           );
           current.scene.environmentIntensity = environmentLevel(true, designNow.lightingMood === 'evening');
+          current.renderer.toneMappingExposure = designNow.lightingMood === 'evening' ? 0.46 : 1;
           current.renderer.setClearColor(lightingBackground(designNow.lightingMood), 1);
           current.renderer.render(current.scene, current.camera);
           current.gl.endFrameEXP();

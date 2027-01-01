@@ -132,12 +132,12 @@ function basinShell(
 function mixerTap(x: number, y: number, z: number, chrome: THREE.MeshStandardMaterialParameters): THREE.Group {
   const tap = new THREE.Group();
   tap.name = 'basin-faucet';
-  tap.add(mesh(new THREE.CylinderGeometry(0.016, 0.02, 0.028, 14), '#CBD5E1', x, y, z, chrome));
-  tap.add(mesh(new THREE.CylinderGeometry(0.011, 0.013, 0.16, 12), '#CBD5E1', x, y + 0.09, z, chrome));
-  const spout = mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.13, 10), '#CBD5E1', x, y + 0.16, z + 0.055, chrome);
+  tap.add(mesh(new THREE.CylinderGeometry(0.016, 0.02, 0.028, 14), '#F8FAFC', x, y, z, chrome));
+  tap.add(mesh(new THREE.CylinderGeometry(0.011, 0.013, 0.16, 12), '#F8FAFC', x, y + 0.09, z, chrome));
+  const spout = mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.13, 10), '#F8FAFC', x, y + 0.16, z + 0.055, chrome);
   spout.rotation.x = Math.PI / 2.15;
   tap.add(spout);
-  tap.add(mesh(new THREE.BoxGeometry(0.07, 0.012, 0.018), '#94A3B8', x, y + 0.175, z - 0.01, chrome));
+  tap.add(mesh(new THREE.BoxGeometry(0.07, 0.012, 0.018), '#F8FAFC', x, y + 0.175, z - 0.01, chrome));
   return tap;
 }
 
@@ -198,7 +198,7 @@ export function buildFurnitureModel(item: PlacedItem, variant: 'cook' | 'prep' |
   const d = item.depthM;
   const h = item.heightM;
   const tone = colors(item);
-  const chrome = { metalness: 0.86, roughness: 0.16, envMapIntensity: 1.15 };
+  const chrome = { metalness: 0.96, roughness: 0.12, envMapIntensity: 1.35 };
   const ceramic = { roughness: 0.14, metalness: 0.02, envMapIntensity: 0.55 };
   const glass = { roughness: 0.06, metalness: 0.18, transparent: true, opacity: 0.72, envMapIntensity: 1.2 };
 
@@ -273,10 +273,10 @@ export function buildFurnitureModel(item: PlacedItem, variant: 'cook' | 'prep' |
 
   if (item.kind === 'bathtub') {
     root.add(tubMesh(item,tone.body));
-    const tap = mesh(new THREE.CylinderGeometry(0.014, 0.016, 0.16, 12), '#CBD5E1', w * 0.38, h + 0.06, -d * 0.28, chrome);
+    const tap = mesh(new THREE.CylinderGeometry(0.014, 0.016, 0.16, 12), '#F8FAFC', w * 0.38, h + 0.06, -d * 0.28, chrome);
     tap.name = 'tub-tap';
     root.add(tap);
-    const spout = mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.12, 10), '#CBD5E1', w * 0.38, h + 0.12, -d * 0.18, chrome);
+    const spout = mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.12, 10), '#F8FAFC', w * 0.38, h + 0.12, -d * 0.18, chrome);
     spout.rotation.x = Math.PI / 2.2;
     root.add(spout);
     return root;
@@ -448,8 +448,8 @@ export function buildFurnitureModel(item: PlacedItem, variant: 'cook' | 'prep' |
       const drain = mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.008, 14), '#94A3B8', sinkX, h * 0.79, 0.02, chrome);
       drain.name = 'counter-drain';
       root.add(drain);
-      root.add(mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.22, 12), '#CBD5E1', sinkX, h * 1.08, -d * 0.16, chrome));
-      const spout = mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.12, 10), '#CBD5E1', sinkX, h * 1.16, -d * 0.08, chrome);
+      root.add(mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.22, 12), '#F8FAFC', sinkX, h * 1.08, -d * 0.16, chrome));
+      const spout = mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.12, 10), '#F8FAFC', sinkX, h * 1.16, -d * 0.08, chrome);
       spout.rotation.x = Math.PI / 2.3;
       root.add(spout);
       if (cook) {
@@ -485,13 +485,14 @@ export function buildFurnitureModel(item: PlacedItem, variant: 'cook' | 'prep' |
   }
 
   if (item.kind === 'towel-radiator' && !item.model) {
-    const rail = '#E8EEF2';
-    root.add(rounded(0.028, h, 0.028, rail, -w / 2 + 0.02, h / 2, 0, 0.006, chrome));
-    root.add(rounded(0.028, h, 0.028, rail, w / 2 - 0.02, h / 2, 0, 0.006, chrome));
+    const rail = '#F8FAFC';
+    const chromeRail = { metalness: 0.98, roughness: 0.1, envMapIntensity: 1.4 };
+    root.add(rounded(0.028, h, 0.028, rail, -w / 2 + 0.02, h / 2, 0, 0.006, chromeRail));
+    root.add(rounded(0.028, h, 0.028, rail, w / 2 - 0.02, h / 2, 0, 0.006, chromeRail));
     const bars = 7;
     for (let i = 0; i < bars; i++) {
       const y = 0.1 + (i * (h - 0.2)) / (bars - 1);
-      const bar = mesh(new THREE.CylinderGeometry(0.012, 0.012, w - 0.05, 12), rail, 0, y, 0.012, chrome);
+      const bar = mesh(new THREE.CylinderGeometry(0.012, 0.012, w - 0.05, 12), rail, 0, y, 0.012, chromeRail);
       bar.rotation.z = Math.PI / 2;
       bar.name = 'towel-bar';
       root.add(bar);
@@ -513,19 +514,45 @@ export function buildFurnitureModel(item: PlacedItem, variant: 'cook' | 'prep' |
 
   if (item.kind === 'sofa' || item.kind === 'armchair') {
     root.add(rounded(w * 0.92, 0.08, d * 0.86, '#44403C', 0, 0.06, 0, 0.02));
-    root.add(rounded(w, 0.2, d, tone.accent, 0, 0.2, 0, 0.05));
-    root.add(rounded(w * 0.9, 0.16, d * 0.62, tone.body, 0, 0.4, 0.08, 0.06));
-    root.add(rounded(w * 0.9, h * 0.46, 0.18, tone.body, 0, 0.6, -d * 0.34, 0.05));
-    root.add(rounded(0.16, 0.42, d * 0.9, tone.accent, -w * 0.44, 0.42, 0.02, 0.05));
-    root.add(rounded(0.16, 0.42, d * 0.9, tone.accent, w * 0.44, 0.42, 0.02, 0.05));
-    const cushion = rounded(w * (item.kind === 'sofa' ? 0.38 : 0.68), 0.14, d * 0.5, tone.body, item.kind === 'sofa' ? -w * 0.2 : 0, 0.52, 0.06, 0.05);
+    root.add(rounded(w, 0.2, d, tone.accent, 0, 0.2, 0, 0.06));
+    root.add(rounded(w * 0.9, 0.16, d * 0.62, tone.body, 0, 0.4, 0.08, 0.07));
+    root.add(rounded(w * 0.9, h * 0.46, 0.18, tone.body, 0, 0.6, -d * 0.34, 0.06));
+    root.add(rounded(0.16, 0.42, d * 0.9, tone.accent, -w * 0.44, 0.42, 0.02, 0.06));
+    root.add(rounded(0.16, 0.42, d * 0.9, tone.accent, w * 0.44, 0.42, 0.02, 0.06));
+    const cushion = rounded(w * (item.kind === 'sofa' ? 0.38 : 0.68), 0.15, d * 0.52, tone.body, item.kind === 'sofa' ? -w * 0.2 : 0, 0.53, 0.06, 0.07);
     cushion.name = 'cushion';
     root.add(cushion);
+    const seam = (x: number, y: number, z: number, sw: number, sd: number) => {
+      const line = rounded(sw, 0.008, sd, shade(tone.body, -22), x, y, z, 0.003);
+      line.name = 'cushion-seam';
+      root.add(line);
+    };
+    seam(item.kind === 'sofa' ? -w * 0.2 : 0, 0.605, 0.06, w * (item.kind === 'sofa' ? 0.34 : 0.6), 0.012);
     if (item.kind === 'sofa') {
-      root.add(rounded(w * 0.38, 0.14, d * 0.5, tone.body, w * 0.2, 0.52, 0.06, 0.05));
-      root.add(rounded(0.28, 0.22, 0.12, shade(tone.body, 18), -w * 0.2, 0.66, -d * 0.18, 0.04));
-      root.add(rounded(0.28, 0.22, 0.12, shade(tone.body, 10), w * 0.2, 0.66, -d * 0.18, 0.04));
+      root.add(rounded(w * 0.38, 0.15, d * 0.52, tone.body, w * 0.2, 0.53, 0.06, 0.07));
+      seam(w * 0.2, 0.605, 0.06, w * 0.34, 0.012);
+      seam(0, 0.53, 0.06, 0.012, d * 0.42);
+      root.add(rounded(0.28, 0.22, 0.12, shade(tone.body, 18), -w * 0.2, 0.66, -d * 0.18, 0.055));
+      root.add(rounded(0.28, 0.22, 0.12, shade(tone.body, 10), w * 0.2, 0.66, -d * 0.18, 0.055));
     }
+    return root;
+  }
+
+  if (item.kind === 'fridge') {
+    const steel = { metalness: 0.48, roughness: 0.28, envMapIntensity: 0.9 };
+    root.add(rounded(w, h, d, tone.body, 0, h / 2, 0, 0.028, steel));
+    root.add(rounded(w * 0.94, h * 0.6, 0.02, shade(tone.body, 10), 0, h * 0.66, d / 2 + 0.008, 0.012, steel));
+    root.add(rounded(w * 0.94, h * 0.28, 0.02, shade(tone.body, 4), 0, h * 0.18, d / 2 + 0.008, 0.012, steel));
+    const split = rounded(w * 0.92, 0.012, 0.012, '#64748B', 0, h * 0.4, d / 2 + 0.02, 0.003, steel);
+    split.name = 'fridge-split';
+    root.add(split);
+    const handle = (y: number, hh: number) => {
+      const bar = rounded(0.014, hh, 0.018, '#CBD5E1', w * 0.38, y, d / 2 + 0.028, 0.004, chrome);
+      bar.name = 'fridge-handle';
+      root.add(bar);
+    };
+    handle(h * 0.66, h * 0.28);
+    handle(h * 0.18, h * 0.16);
     return root;
   }
 

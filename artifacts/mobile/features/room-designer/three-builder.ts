@@ -7,6 +7,7 @@ import { bathFor, trayProduct, showerOutline } from './shower-trays';
 import { buildSinkTops } from './sink-tops';
 import {rugSurface} from './rug-layout';
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { cameraForPreset, wallsHiddenForCamera } from './camera';
 import {matchingCard} from './store-furniture';
 import { lightPreview } from './lamp-data';
@@ -86,6 +87,52 @@ function mat(color: string, extras?: THREE.MeshStandardMaterialParameters): THRE
     metalness: 0.04,
     ...extras,
   });
+}
+
+function rugFabric(): THREE.DataTexture {
+  const size = 64;
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const noise = ((x * 17 + y * 29) % 11) - 5;
+      const tone = Math.max(0, Math.min(255, 246 + noise));
+      const i = (y * size + x) * 4;
+      data[i] = tone;
+      data[i + 1] = tone;
+      data[i + 2] = tone;
+      data[i + 3] = 255;
+    }
+  }
+  const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(6, 4);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.needsUpdate = true;
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearFilter;
+  return texture;
+}
+
+function lightPoolTexture(): THREE.DataTexture {
+  const size = 64;
+  const data = new Uint8Array(size * size * 4);
+  const mid = (size - 1) / 2;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const falloff = Math.max(0, 1 - Math.hypot(x - mid, y - mid) / mid);
+      const i = (y * size + x) * 4;
+      data[i] = 255;
+      data[i + 1] = 214;
+      data[i + 2] = 150;
+      data[i + 3] = Math.round(falloff * falloff * 210);
+    }
+  }
+  const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  texture.needsUpdate = true;
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearFilter;
+  return texture;
 }
 
 function box(
@@ -362,6 +409,9 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
       foot.rotation.x=-Math.PI/2;
       foot.name=tray?'shower-tray-'+tray.sku:'shower-floor';
       root.add(foot);
+      const rim = box(w * 0.96, 0.028, 0.03, '#E2E8F0', 0, Math.max(start, 0.02), d / 2 - 0.02, { roughness: 0.28 });
+      rim.name = 'shower-tray-rim';
+      root.add(rim);
       root.add(cyl(Math.min(.05,w*.09),Math.min(.05,w*.09),.008,'#667888',-w*.22,start+.008,-d*.22,chrome));
       const ph=Math.max(.02,h-start-.025);
       const points=spec?.walkIn?[profile[profile.length-2],profile[profile.length-1]]:profile.slice(1).concat([profile[0]]);
@@ -404,14 +454,20 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
     }
     case 'floor-lamp': {
       const beam=lightPreview(item, design);
+      const evening = design.lightingMood === 'evening';
       root.add(cyl(0.13, 0.15, 0.03, '#44403C', 0, 0.015, 0));
       root.add(cyl(0.018, 0.018, h * 0.72, '#78716C', 0, h * 0.38, 0));
-      root.add(cyl(0.18, 0.22, 0.24, c, 0, h * 0.86, 0, { emissive: beam.color, emissiveIntensity: item.lightOff ? 0 : .25 }));
+      const shade = cyl(0.18, 0.22, 0.24, item.lightOff ? '#78716C' : c, 0, h * 0.86, 0, {
+        emissive: item.lightOff ? '#000000' : evening ? '#FFD7A1' : beam.color,
+        emissiveIntensity: item.lightOff ? 0 : evening ? 1.35 : 0.25,
+      });
+      shade.name = 'lamp-shade';
+      root.add(shade);
       break;
     }
     case 'ceiling-lamp': {
       const beam=lightPreview(item, design);
-      const glow={ emissive: beam.color, emissiveIntensity: item.lightOff ? 0 : design.lightingMood==='evening' ? .85 : .2 };
+      const glow={ emissive: item.lightOff ? '#000000' : design.lightingMood==='evening' ? '#FFD7A1' : beam.color, emissiveIntensity: item.lightOff ? 0 : design.lightingMood==='evening' ? 1.45 : .2 };
       const drop = Math.min(0.72, Math.max(0.42, roomHeight * 0.22));
       root.add(cyl(0.07, 0.07, 0.02, '#E7E5E4', 0, -0.01, 0));
       const cord = cyl(0.006, 0.006, drop, '#78716C', 0, -drop / 2, 0);
@@ -466,9 +522,11 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
       const curved=item.model?.rug?.shape==='round'||item.model?.rug?.shape==='oval';
       const geometry=curved?new THREE.CylinderGeometry(.5,.5,h,64).scale(w,1,d):new THREE.BoxGeometry(w,h,d);
       const {body,accent,bands}=rugSurface(item);
-      const rug = new THREE.Mesh(geometry, mat(body, { roughness: 0.95 }));
+      const fabric = rugFabric();
+      const rug = new THREE.Mesh(geometry, mat(body, { map: fabric, roughness: 0.96, metalness: 0 }));
       rug.position.y = h / 2;
       rug.receiveShadow = true;
+      rug.name = 'rug-fabric';
       root.add(rug);
       for(const b of bands){
         const stripe=new THREE.Mesh(new THREE.PlaneGeometry(b.width*.98,b.depth),mat(accent,{roughness:.95,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
@@ -516,22 +574,47 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
       break;
     }
     case 'range-hood': {
-      root.add(box(w, h * 0.28, d, c, 0, h * 0.18, 0, { metalness: 0.45, roughness: 0.28 }));
-      root.add(box(w * 0.42, h * 0.72, d * 0.42, darken(c), 0, h * 0.62, -d * 0.12, { metalness: 0.4, roughness: 0.3 }));
+      const steel = { metalness: 0.62, roughness: 0.22 };
+      const canopy = box(w, 0.045, d * 0.9, '#E2E8F0', 0, 0.07, 0.03, steel);
+      canopy.name = 'hood-canopy';
+      root.add(canopy);
+      root.add(box(w * 0.86, 0.07, d * 0.62, '#CBD5E1', 0, 0.12, -d * 0.04, steel));
+      root.add(box(w * 0.96, 0.02, 0.035, '#94A3B8', 0, 0.04, d * 0.42, steel));
+      const chimneyH = Math.max(0.45, roomHeight - yBase - 0.14);
+      const chimney = box(Math.min(0.28, w * 0.46), chimneyH, 0.2, '#F8FAFC', 0, 0.14 + chimneyH / 2, -d * 0.06, steel);
+      chimney.name = 'hood-chimney';
+      root.add(chimney);
       break;
     }
     case 'outlet': {
-      root.add(box(0.08, 0.08, 0.018, c, 0, h/2, -d/2+0.009));
+      const plate = new THREE.Mesh(
+        new RoundedBoxGeometry(0.086, 0.086, 0.018, 3, 0.008),
+        mat('#FFFFFF', { roughness: 0.36 })
+      );
+      plate.position.set(0, h / 2, -d / 2 + 0.012);
+      plate.castShadow = true;
+      plate.receiveShadow = true;
+      plate.name = 'outlet-plate';
+      root.add(plate);
+      root.add(box(0.064, 0.064, 0.005, '#F8FAFC', 0, h / 2, -d / 2 + 0.022));
       for(const x of [-0.014,0.014]) {
-        const pin=cyl(0.006,0.006,0.003, '#111827',x,h/2,-d/2+0.019);
+        const pin=cyl(0.006,0.006,0.003, '#111827',x,h/2,-d/2+0.026);
         pin.rotation.x=Math.PI/2;
         root.add(pin);
       }
       break;
     }
     case 'light-switch': {
-      root.add(box(0.08, 0.08, 0.018, c, 0, h/2, -d/2+0.009));
-      root.add(box(0.052, 0.056, 0.012, darken(c), 0, h/2, -d/2+0.021));
+      const plate = new THREE.Mesh(
+        new RoundedBoxGeometry(0.086, 0.086, 0.018, 3, 0.008),
+        mat('#FFFFFF', { roughness: 0.36 })
+      );
+      plate.position.set(0, h / 2, -d / 2 + 0.012);
+      plate.castShadow = true;
+      plate.receiveShadow = true;
+      plate.name = 'switch-plate';
+      root.add(plate);
+      root.add(box(0.042, 0.046, 0.008, '#F1F5F9', 0, h / 2, -d / 2 + 0.024));
       break;
     }
     case 'ceiling-light-point': {
@@ -605,6 +688,7 @@ function wallGroup(design:RoomDesign,segment:WallSegment,name:string){
       offset:design.wallTileOffset,grid:finish==='tiles'?design.wallTileGrid:undefined,surfaceWM:width,surfaceHM:height}:undefined;
     const material=mat('#FFFFFF',{roughness:product?.surface==='polysk'?.12:finish==='tiles'?.35:finish==='slats'?.55:.82});
     material.map=createWallTexture(finish,color,visual);
+    if (design.lightingMood === 'evening') material.color.set('#6B5344');
     if(finish==='tiles' && product) material.userData.tilePhoto=tileSurface(design,product,'wall',width,height);
     const mesh=new THREE.Mesh(new THREE.BoxGeometry(width,height,WALL_T),material);
     // Both sides use increasing plan coordinates. BoxGeometry mirrors its
@@ -735,15 +819,29 @@ function addOpening(group: THREE.Group, design: RoomDesign, opening: RoomOpening
     root.add(box(.03,.034,.07,'#364152',sign*w*.33,h*.48,front+.09));
     root.add(box(.135,.024,.027,'#364152',sign*w*.27,h*.48,front+.126));
   }else{
-    const glass=box(w-2*unit,h-2*unit,.016,'#9FD3EF',0,h/2,front+.037,{
-      roughness:.14,metalness:.08,emissive:'#A2D8F8',emissiveIntensity:design.lightingMood==='evening'?.07:.32,
+    const evening = design.lightingMood === 'evening';
+    const glass=box(w-2*unit,h-2*unit,.016, evening ? '#1E3A5F' : '#9FD3EF',0,h/2,front+.037,{
+      roughness:.08,metalness:.18,emissive: evening ? '#1E3A5F' : '#D7EEF8', emissiveIntensity: evening ? .04 : .22,
     });
     glass.name='glazing';
     root.add(glass);
-    root.add(box(w-2*unit,unit,.06,frame,0,unit/2,front+.032));
-    if(w>.84)root.add(box(.042,h-2*unit,.029,frame,0,h/2,front+.052));
-    if(h>1.1)root.add(box(w-2*unit,.035,.021,frame,0,h*.72,front+.054));
-    root.add(box(w+.066,.032,.144,'#E2E8F0',0,.007,front+.078));
+    const sky = box(w * 0.42, h * 0.18, 0.004, evening ? '#334155' : '#F8FBFF', -w * 0.12, h * 0.68, front + 0.048, {
+      transparent: true,
+      opacity: evening ? 0.18 : 0.38,
+      roughness: 0.05,
+      metalness: 0.2,
+    });
+    sky.name = 'sky-reflection';
+    root.add(sky);
+    root.add(box(w-2*unit,unit,.08,frame,0,unit/2,front+.04));
+    if(w>.84)root.add(box(.042,h-2*unit,.036,frame,0,h/2,front+.056));
+    if(h>1.1)root.add(box(w-2*unit,.035,.028,frame,0,h*.72,front+.058));
+    const innerSill = box(w + 0.08, 0.036, 0.16, '#F8FAFC', 0, 0.012, front + 0.09);
+    innerSill.name = 'sill-inside';
+    root.add(innerSill);
+    const outerSill = box(w + 0.1, 0.03, 0.12, '#E2E8F0', 0, 0.008, -front - 0.04);
+    outerSill.name = 'sill-outside';
+    root.add(outerSill);
   }
   root.visible=!hidden.includes(wall);
   group.add(root);
@@ -834,6 +932,7 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
   }
   design.openings.forEach((opening) => addOpening(group, design, opening, hidden));
   visiblePlanItems(design).forEach((item) => addFurniture(group, item, design.heightM, design, floorTop));
+  addFixtureGapShadow(group, design);
   addBacksplashes(group, design, hidden);
   for(const counter of buildSinkTops(design))group.add(counter);
   applyCutawayVisibility(group, design, hidden);
@@ -860,7 +959,7 @@ function applyCutawayLights(root: THREE.Object3D, design: RoomDesign, hidden: re
 }
 
 export function lightingBackground(mood: RoomDesign['lightingMood']): string {
-  if (mood === 'evening') return '#1E293B';
+  if (mood === 'evening') return '#0F172A';
   if (mood === 'day') return '#E8F1FA';
   return '#D6DEE8';
 }
@@ -913,6 +1012,23 @@ function wallShade(design: RoomDesign, wall: WallId, visible: boolean): THREE.Me
   return mesh;
 }
 
+function addFixtureGapShadow(group: THREE.Group, design: RoomDesign): void {
+  const toilet = design.items.find((item) => item.kind === 'toilet');
+  const washer = design.items.find((item) => item.kind === 'washer');
+  if (!toilet || !washer) return;
+  const gap = Math.hypot(toilet.x - washer.x, toilet.y - washer.y) - (toilet.widthM + washer.widthM) / 2;
+  if (gap <= 0 || gap > 0.28) return;
+  const shadow = new THREE.Mesh(
+    new THREE.CircleGeometry(Math.max(0.08, gap * 0.9), 20),
+    new THREE.MeshBasicMaterial({ color: '#0F172A', transparent: true, opacity: 0.34, depthWrite: false })
+  );
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.scale.set(1.6, 0.7, 1);
+  shadow.position.set((toilet.x + washer.x) / 2, 0.014, (toilet.y + washer.y) / 2);
+  shadow.name = 'fixture-gap-shadow';
+  group.add(shadow);
+}
+
 function addBacksplashes(group: THREE.Group, design: RoomDesign, hidden: readonly WallId[]): void {
   const counters = visiblePlanItems(design).filter((item) => item.kind === 'kitchen-counter' || item.kind === 'sink');
   if (!counters.length) return;
@@ -927,8 +1043,16 @@ function addBacksplashes(group: THREE.Group, design: RoomDesign, hidden: readonl
     const wall = wallForAttachedItem(item) ?? nearestWall(design, item.x, item.y);
     const alongX = wall === 'north' || wall === 'south';
     const span = alongX ? item.widthM : item.depthM;
-    const height = 0.52;
-    const y = item.heightM + height / 2 + 0.02;
+    const cabinet = visiblePlanItems(design).find((entry) => {
+      if (entry.kind !== 'wall-cabinet') return false;
+      const cabinetWall = wallForAttachedItem(entry) ?? nearestWall(design, entry.x, entry.y);
+      if (cabinetWall !== wall) return false;
+      const gap = alongX ? Math.abs(entry.x - item.x) : Math.abs(entry.y - item.y);
+      return gap < (alongX ? item.widthM : item.depthM) / 2 + entry.widthM / 2;
+    });
+    const top = cabinet ? itemBaseYM(cabinet, design.heightM) - 0.01 : item.heightM + 0.54;
+    const height = Math.max(0.42, top - item.heightM - 0.02);
+    const y = item.heightM + 0.02 + height / 2;
     const splash = new THREE.Mesh(
       new THREE.PlaneGeometry(span * 0.98, height),
       mat('#FFFFFF', { map, roughness: 0.32, metalness: 0.04 })
@@ -979,13 +1103,14 @@ function windowDaylight(group: THREE.Group, design: RoomDesign, mood: RoomDesign
 function addLighting(group: THREE.Group, design: RoomDesign): void {
   const mood = design.lightingMood ?? 'studio';
   if (mood === 'evening') {
-    const hemi = new THREE.HemisphereLight('#F6C98A', '#1E293B', 0.16);
+    const hemi = new THREE.HemisphereLight('#6B4423', '#070B14', 0.028);
     hemi.name = 'hemi';
     group.add(hemi);
-    const sun = new THREE.DirectionalLight('#FDBA74', 0.08);
+    const sun = new THREE.DirectionalLight('#FDBA74', 0.012);
     sun.name = 'sun';
     sun.position.set(design.lengthM * 0.4, design.heightM * 1.6, design.widthM * 0.2);
     group.add(sun);
+    const poolMap = lightPoolTexture();
     let shadows = 0;
     visiblePlanItems(design)
       .filter(
@@ -998,7 +1123,7 @@ function addLighting(group: THREE.Group, design: RoomDesign): void {
       .forEach((item) => {
         if (item.lightOff) return;
         const beam=lightPreview(item,design);
-        const lamp = new THREE.PointLight('#FFD7A1', Math.max(beam.intensity, 1.4) * 1.35, 6.2);
+        const lamp = new THREE.PointLight('#FFD7A1', Math.max(beam.intensity, 1.15) * 0.78, 3.6);
         lamp.position.set(item.x, beam.y, item.y);
         // Limit cube shadow maps on phones. All other fittings still emit light.
         lamp.castShadow = shadows++ < 2;
@@ -1006,6 +1131,34 @@ function addLighting(group: THREE.Group, design: RoomDesign): void {
         lamp.shadow.bias = -0.0005;
         lamp.name = `lamp-light-${item.id}`;
         group.add(lamp);
+        const pool = new THREE.Mesh(
+          new THREE.CircleGeometry(item.kind === 'floor-lamp' ? 0.95 : 1.25, 28),
+          new THREE.MeshBasicMaterial({ map: poolMap, transparent: true, opacity: 0.88, depthWrite: false })
+        );
+        pool.rotation.x = -Math.PI / 2;
+        pool.position.set(item.x, 0.02, item.y);
+        pool.name = `lamp-pool-${item.id}`;
+        group.add(pool);
+        const wall = nearestWall(design, item.x, item.y);
+        const wash = new THREE.Mesh(
+          new THREE.PlaneGeometry(1.35, 1.55),
+          new THREE.MeshBasicMaterial({ map: poolMap, transparent: true, opacity: 0.48, depthWrite: false })
+        );
+        if (wall === 'north') wash.position.set(item.x, Math.min(design.heightM - 0.7, beam.y), WALL_T / 2 + 0.012);
+        if (wall === 'south') {
+          wash.position.set(item.x, Math.min(design.heightM - 0.7, beam.y), design.widthM - WALL_T / 2 - 0.012);
+          wash.rotation.y = Math.PI;
+        }
+        if (wall === 'west') {
+          wash.position.set(WALL_T / 2 + 0.012, Math.min(design.heightM - 0.7, beam.y), item.y);
+          wash.rotation.y = Math.PI / 2;
+        }
+        if (wall === 'east') {
+          wash.position.set(design.lengthM - WALL_T / 2 - 0.012, Math.min(design.heightM - 0.7, beam.y), item.y);
+          wash.rotation.y = -Math.PI / 2;
+        }
+        wash.name = `lamp-wall-${item.id}`;
+        group.add(wash);
       });
     return;
   }

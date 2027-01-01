@@ -63,9 +63,21 @@ Dotknięte pliki graficzne: `furniture-models.ts`, `three-builder.ts`, `RoomView
 
 ### Kuchnia — szablon, nie model
 
-W `l-kitchen` stół stoi na `(1.70, 2.10)`, blat prep na `(3.70, 2.00)` z obrotem 270°, a krzesło od strony blatu na `(2.80, 2.10)`. Między wschodnią krawędzią stołu a zachodnią krawędzią blatu zostaje około 1,0 m, a krzesło zajmuje środek tej przerwy. `findClearanceIssues` zgłasza `front` dla obu blatów, stołu i czterech krzeseł. `collidingIds` jest puste. Szablonu nie zmieniano. Jeśli Codex chce luźniejszy układ, to zmiana danych szablonu po jego stronie.
+W `l-kitchen` stół stał na `(1.70, 2.10)`, blat prep na `(3.70, 2.00)` z obrotem 270°, a krzesło od strony blatu na `(2.80, 2.10)`. `findClearanceIssues` zgłaszało wtedy `front`. Codex poprawił układ w `91e87981`. Szablonu nie zmieniano po stronie grafiki.
 
 Łazienka w `functional-bath` nadal zostawia około 10 cm między pralką a WC. Lustro jest już w szablonie nad umywalką. Szablonu nie zmieniano.
+
+## 2027-01-01 — Grok, etap 4 (grafika 3D)
+
+Gałąź: `grok/wnetrza-grafika-3d`. Scalono `codex/remont-wnetrza-20270101` (`91e87981`). Reducera, schematu i szablonów nie zmieniano.
+
+Dotknięte pliki graficzne: `furniture-models.ts`, `three-builder.ts`, `RoomView3D.tsx`, `RoomView3D.web.tsx`, `stage4-graphics.test.ts`.
+
+### Kuchnia — szablon, nie model
+
+Po `91e87981` w `l-kitchen` szafka wisząca stoi na `(1.20, 0.12)`, a blat cook na `(2.15, 0.36)`. Szafka jest nad lewą częścią ciągu, nie na środku blatu. Okap stoi na `(2.15, 0.12)` nad płytą. Stół jest na `(1.50, 2.20)`. Szablonu nie przesuwano. Fartuch z płytek dochodzi do spodu szafki wiszącej na tej samej ścianie.
+
+Po `91e87981` pralka stoi na `(1.80, 2.08)`, a WC na `(2.40, 2.05)`. Zostaje około 10 cm przerwy. Cień na podłodze pokazuje tę przerwę. Szablonu nie zmieniano. Szablon ma kabinę prysznicową.
 
 ## Zasady na kolejne etapy
 

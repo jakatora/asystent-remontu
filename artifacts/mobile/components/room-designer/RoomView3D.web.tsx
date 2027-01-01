@@ -225,6 +225,7 @@ export function RoomView3D({
       const collidingNow = collidingIds(current.items, current.heightM);
       highlightSelectedItem(root, cam.detail ? null : selectedRef.current, collidingNow);
       scene.environmentIntensity = environmentLevel(compact, current.lightingMood === 'evening');
+      renderer.toneMappingExposure = current.lightingMood === 'evening' ? (compact ? 0.46 : 0.48) : compact ? 0.92 : 1.05;
       const bg = lightingBackground(current.lightingMood);
       renderer.setClearColor(bg, 1);
       scene.background = new THREE.Color(bg);

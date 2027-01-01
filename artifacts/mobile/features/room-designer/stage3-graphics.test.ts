@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { createArrangement } from './templates';
 import { buildThreeRoom } from './three-builder';
-import { findClearanceIssues } from './geometry';
+import { collidingIds, findClearanceIssues } from './geometry';
 
 function named(root: THREE.Object3D, name: string) {
   const found: THREE.Object3D[] = [];
@@ -86,9 +86,9 @@ describe('stage 3 graphics', () => {
     expect(doorRoot.getObjectByName('door-trim')).toBeTruthy();
   });
 
-  it('records the kitchen template clearance without treating it as a model collision', () => {
+  it('keeps the kitchen template clear after the Codex layout fix', () => {
     const design = createArrangement('l-kitchen');
-    const issues = findClearanceIssues(design);
-    expect(issues.length).toBeGreaterThan(0);
+    expect(findClearanceIssues(design)).toEqual([]);
+    expect([...collidingIds(design.items, design.heightM)]).toEqual([]);
   });
 });
