@@ -88,9 +88,13 @@ export type ItemRotation = number;
 
 export interface RoomOpening {
   readonly id: string;
+  /** SKU of a purchase, separate from the measured aperture in the wall. */
+  readonly shopKey?: string;
+  readonly swing?: 'in' | 'out';
+  readonly hinges?: 'left' | 'right';
   readonly kind: OpeningKind;
   readonly wall: WallId;
-  /** Distance from the wall start (west for N/S, south for E/W), metres. */
+  /** Distance from the wall start (west for N/S, north for E/W), metres. */
   readonly offsetM: number;
   readonly widthM: number;
   readonly heightM: number;

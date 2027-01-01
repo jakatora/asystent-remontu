@@ -7,6 +7,7 @@ import { Action, GoodsCard, Picture, ShopSearch, SurfaceFields, endpoint } from 
 import { ShopBrowser } from './ShopBrowser';
 import { CompareFinishes } from './CompareFinishes';
 import { SAMPLE_LIMIT, sampleIds } from '@/features/room-designer/samples';
+import { openingProduct } from '@/features/room-designer/opening-products';
 import { browseHit, productActions } from '@/features/room-designer/shop-browser';
 import { candidateForCard, candidateForGood, type Candidate } from '@/features/room-designer/store-furniture';
 import { fits, kindFor } from '@/features/room-designer/surface-input';
@@ -89,6 +90,7 @@ export function FinishCatalogPanel({
   onPick,
   onSample,
   onModel,
+  onOpening,
   toTop,
   extras,
   onGood,
@@ -102,6 +104,7 @@ export function FinishCatalogPanel({
   onSample: (id:string,replaceId?:string)=>void;
   onPick: (product: FinishProduct, surface?: 'floor' | 'wall', checked?: RoomGood) => void;
   onModel: (candidate: Candidate) => void;
+  onOpening:(key:string)=>void;
   toTop: (y?: number) => void;
   extras: boolean;
   onGood: (good: RoomGood, replaceId?: string) => void;
@@ -279,6 +282,8 @@ export function FinishCatalogPanel({
   const actions =
     extras && !tools
       ? (good: RoomGood, checked?: ProductFacts) => {
+          const modelOpening=openingProduct(good.id);
+          if(modelOpening)return <Action id={'use-'+good.id} label={modelOpening.kind==='door'?'Wybierz drzwi na planie':'Wybierz okno na planie'} press={()=>onOpening(good.id)}/>;
           const item = productActions(good, design.roomType);
           if (item?.model) {
             const card = item.model;

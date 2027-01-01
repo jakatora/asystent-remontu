@@ -1,4 +1,6 @@
 import type { RoomDesign, RoomGood } from '@/types/room-designer';
+import { openingTerms, openingProduct } from './opening-products';
+import { OPENING_MODELS } from '@/data/designer-openings';
 import { SHOP_PRICES } from '@/data/designer-shop-prices';
 import { MATCHED_CARDS, WITHDRAWN } from '@/data/designer-compared';
 import { FIXTURES } from '@/data/designer-models';
@@ -49,6 +51,7 @@ export function asShopGood(hit: Hit, tool = false): RoomGood {
 export function measuredGood(good: RoomGood, design: RoomDesign) {
   if (!good.url) return false;
   return (
+    design.openings.some(o=>o.shopKey===good.id) ||
     resolveFloorMaterial(design)?.sourceUrl === good.url ||
     WALL_IDS.some((w) => resolveWallMaterial(design, w)?.sourceUrl === good.url) ||
     tiledSides(design, 'all').some(
@@ -76,6 +79,11 @@ for (const item of MATCHED_CARDS) {
   cards[item.sourceUrl] = { name: item.name, image: item.image, ean: item.sku };
   if (item.value != null)
     observations.set(item.sourceUrl, { value: item.value, unit: item.unit, fetchedAt: item.fetchedAt });
+}
+for (const p of OPENING_MODELS) {
+  const prior=cards[p.sourceUrl];
+  cards[p.sourceUrl]={...prior,name:p.name,image:p.image??prior?.image,ean:p.ean??prior?.ean};
+  if(p.value!=null)observations.set(p.sourceUrl,{value:p.value,unit:'szt.',fetchedAt:p.fetchedAt});
 }
 const pairs = new Map<string, string[]>();
 for (const [url, card] of Object.entries(cards)) {
@@ -171,7 +179,6 @@ export function linkedHit(hit: Hit): Hit | undefined {
 let cached: { hit: Hit; terms: string[] }[] | undefined;
 export function supplementalHits(query: string, store?: Store) {
   const parsed = shopQuery(query, store);
-  if (parsed.store && parsed.store !== 'bricomarche' && parsed.store !== 'castorama') return [];
   if (!cached) {
     const indexed = new Map<string, Hit>();
     function add(url: string, name: string, image?: string) {
@@ -182,10 +189,13 @@ export function supplementalHits(query: string, store?: Store) {
     for (const [url, c] of Object.entries(cards)) add(url, c.name, c.image);
     for (const p of FINISH_CATALOG) add(p.sourceUrl, p.namePl, p.image);
     for (const m of models.values()) add(m.sourceUrl, m.name, m.image);
-    cached = Array.from(indexed.values(), (hit) => ({
-      hit,
-      terms: productTerms([hit.name, hit.sku, cards[hit.url]?.ean].join(' ')),
-    }));
+    cached = Array.from(indexed.values(), (hit) => {
+      const opening=openingProduct('store:'+hit.store+':'+hit.sku);
+      return {
+        hit,
+        terms: opening?openingTerms(opening):productTerms([hit.name, hit.sku, cards[hit.url]?.ean].join(' ')),
+      };
+    });
   }
   const terms = parsed.tokens;
   if (!terms.length) return [];

@@ -41,11 +41,13 @@ import { findVariantSiblings } from '@/features/room-designer/variants';
 import { isTypingTarget, shortcutFromKeyboardEvent } from '@/features/room-designer/shortcuts';
 import { CAMERA_PRESETS } from '@/features/room-designer/camera';
 import { FLOOR_FINISHES, STYLE_PRESETS, WALL_COLORS, WALL_FINISHES } from '@/features/room-designer/presets';
-import { computeRoomAreas, findClearanceIssues } from '@/features/room-designer/geometry';
+import { layoutIssues } from '@/features/room-designer/opening-products';
+import { computeRoomAreas } from '@/features/room-designer/geometry';
 import { LIGHTING_MOODS, WALL_IDS, WALL_LABELS_PL, resolveWallSurface } from '@/features/room-designer/walls';
 import { clearanceGuides, formatClearanceGuide } from '@/features/room-designer/clearance';
 import { downloadDataUrl, snapshotFileName } from '@/features/room-designer/snapshot';
 import { matchesTerms, productTerms, searchTerms } from '@/features/room-designer/search';
+import { OpeningDialog, OpeningList, type OpeningDraft, pickOpening } from '@/components/room-designer/OpeningDialog';
 import { RoomFields, OutlineFields } from '@/components/room-designer/RoomFields';
 import { GoodsCard } from '@/components/room-designer/ShopSearch';
 import { FixturePicker } from '@/components/room-designer/FixturePicker';
@@ -78,6 +80,7 @@ export default function DesignerEditorScreen() {
 
   const [editor, setEditor] = useState<EditorState | null>(null);
   const [storeModels,setStoreModels]=useState(false);
+  const [openingDraft,editOpening]=useState<OpeningDraft>();
   const [pendingModel,setPendingModel]=useState<Candidate>();
   const [pickingModel, setPickingModel] = useState(false);
   const [sceneOptions, setSceneOptions] = useState(false);
@@ -124,7 +127,7 @@ export default function DesignerEditorScreen() {
 
   const design = editor ? currentDesign(editor) : null;
   const areas = useMemo(() => (design ? computeRoomAreas(design) : null), [design]);
-  const issues = useMemo(() => (design ? findClearanceIssues(design) : []), [design]);
+  const issues = useMemo(() => (design ? layoutIssues(design) : []), [design]);
   const installationSummary = useMemo(
     () => (design ? formatInstallationSummary(countInstallations(design.items)) : ''),
     [design]
@@ -221,7 +224,9 @@ export default function DesignerEditorScreen() {
   const problem = problems[Math.max(0, focus)];
   const problemItem = problem && design.items.find(item => item.id === problem.itemId);
   const located = showPlan && focus >= 0;
-  const problemLabel = problem?.reason === 'front'
+  const problemLabel = problem?.reason === 'swing' ? t('designer.problem.swing')
+    : problem?.reason === 'passage' ? t('designer.problem.passage')
+    : problem?.reason === 'front'
     ? t('designer.problem.front')
     : problem?.reason === 'bounds' ? t('designer.problem.bounds') : t('designer.problem.overlap');
   const show3d = editor.viewMode === '3d' || editor.viewMode === 'split';
@@ -350,6 +355,8 @@ export default function DesignerEditorScreen() {
         }}
       />
 
+      {openingDraft && <OpeningDialog design={design} draft={openingDraft} dispatch={dispatch}
+        close={()=>editOpening(undefined)} />}
       <View style={{ flex: 1, minHeight: 0, flexDirection: wide && panel !== 'none' ? 'row' : 'column' }}>
         <View style={phonePanel ? { flexGrow: 0, flexShrink: 0, minHeight: 0 } : { flex: 1, minHeight: 0 }}>
           <View style={{ paddingHorizontal: 10, paddingTop: 6, gap: 6 }}>
@@ -437,7 +444,8 @@ export default function DesignerEditorScreen() {
                   }}
                   onSelectOpening={(openingId) => {
                     dispatch({ type: 'selectOpening', id: openingId });
-                    if (openingId) setPanel('room');
+                    const opening=design.openings.find(o=>o.id===openingId);
+                    if (opening) editOpening({opening,create:false});
                   }}
                   onMoveItem={(itemId, x, y, recordHistory) =>
                     dispatch({ type: 'moveItem', id: itemId, x, y, recordHistory })
@@ -956,148 +964,7 @@ export default function DesignerEditorScreen() {
                   design={design}
                   dispatch={dispatch}
                 />
-                <Txt w="semibold" style={{ fontSize: 15, color: Colors.text }}>
-                  Drzwi i okna
-                </Txt>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                  {design.openings.map((o) => (
-                    <Chip
-                      key={o.id}
-                      active={selectedOpening?.id === o.id}
-                      label={(o.kind === 'door' ? 'Drzwi' : 'Okno') + ' · ' + WALL_LABELS_PL[o.wall]}
-                      onPress={() => dispatch({ type: 'selectOpening', id: o.id })}
-                    />
-                  ))}
-                </View>
-                {selectedOpening && (
-                  <Txt style={{ fontSize: 13, color: Colors.textSecondary }}>
-                    {formatPlNumber(selectedOpening.widthM)} × {formatPlNumber(selectedOpening.heightM)} m · od
-                    narożnika {formatPlNumber(selectedOpening.offsetM)} m
-                  </Txt>
-                )}
-                <View style={{ flexDirection: 'row', gap: 8 }}>
-                  <Chip
-                    label={t('designer.finish.addDoor')}
-                    active={false}
-                    onPress={() => dispatch({ type: 'addOpening', kind: 'door', wall: 'south' })}
-                  />
-                  <Chip
-                    label={t('designer.finish.addWindow')}
-                    active={false}
-                    onPress={() => dispatch({ type: 'addOpening', kind: 'window', wall: 'north' })}
-                  />
-                </View>
-                {selectedOpening && (
-                  <View style={{ gap: 8 }}>
-                    <Txt w="semibold" style={{ fontSize: 13, color: Colors.text }}>
-                      {selectedOpening.kind === 'door' ? t('designer.opening.door') : t('designer.opening.window')} ·{' '}
-                      {WALL_LABELS_PL[selectedOpening.wall]}
-                    </Txt>
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                      {WALL_IDS.map((wall) => (
-                        <Chip
-                          key={wall}
-                          label={WALL_LABELS_PL[wall]}
-                          active={selectedOpening.wall === wall}
-                          onPress={() => dispatch({ type: 'updateOpening', id: selectedOpening.id, patch: { wall } })}
-                        />
-                      ))}
-                    </View>
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                      <Tool
-                        label={t('designer.opening.left')}
-                        onPress={() =>
-                          dispatch({
-                            type: 'updateOpening',
-                            id: selectedOpening.id,
-                            patch: { offsetM: selectedOpening.offsetM - 0.1 },
-                          })
-                        }
-                      />
-                      <Tool
-                        label={t('designer.opening.right')}
-                        onPress={() =>
-                          dispatch({
-                            type: 'updateOpening',
-                            id: selectedOpening.id,
-                            patch: { offsetM: selectedOpening.offsetM + 0.1 },
-                          })
-                        }
-                      />
-                      <Tool
-                        label={t('designer.opening.wider')}
-                        onPress={() =>
-                          dispatch({
-                            type: 'updateOpening',
-                            id: selectedOpening.id,
-                            patch: { widthM: selectedOpening.widthM + 0.1 },
-                          })
-                        }
-                      />
-                      <Tool
-                        label={t('designer.opening.narrower')}
-                        onPress={() =>
-                          dispatch({
-                            type: 'updateOpening',
-                            id: selectedOpening.id,
-                            patch: { widthM: selectedOpening.widthM - 0.1 },
-                          })
-                        }
-                      />
-                      <Tool
-                        label={t('designer.opening.taller')}
-                        onPress={() =>
-                          dispatch({
-                            type: 'updateOpening',
-                            id: selectedOpening.id,
-                            patch: { heightM: selectedOpening.heightM + 0.1 },
-                          })
-                        }
-                      />
-                      <Tool
-                        label={t('designer.opening.shorter')}
-                        onPress={() =>
-                          dispatch({
-                            type: 'updateOpening',
-                            id: selectedOpening.id,
-                            patch: { heightM: selectedOpening.heightM - 0.1 },
-                          })
-                        }
-                      />
-                      <Tool
-                        label={t('designer.toolbar.remove')}
-                        onPress={() => dispatch({ type: 'removeOpening', id: selectedOpening.id })}
-                        danger
-                      />
-                    </View>
-                    <Txt style={{ fontSize: 12, color: Colors.textSecondary }}>
-                      {t('designer.summary.walls')}: {formatPlNumber(areas.netWallM2)} m²
-                    </Txt>
-                  </View>
-                )}
-
-                {selectedOpening?.kind === 'window' && (
-                  <>
-                    <Txt style={{ fontSize: 13, color: Colors.text }}>
-                      Parapet na wysokości {formatPlNumber(selectedOpening.sillM)} m
-                    </Txt>
-                    <View style={{ flexDirection: 'row', gap: 8 }}>
-                      {[-0.1, 0.1].map((delta) => (
-                        <Tool
-                          key={delta}
-                          label={delta > 0 ? '+ 10 cm' : '− 10 cm'}
-                          onPress={() =>
-                            dispatch({
-                              type: 'updateOpening',
-                              id: selectedOpening.id,
-                              patch: { sillM: selectedOpening.sillM + delta },
-                            })
-                          }
-                        />
-                      ))}
-                    </View>
-                  </>
-                )}
+                <OpeningList design={design} selected={selectedOpening?.id} edit={editOpening}/>
               </ScrollView>
             )}
             {panel === 'catalog' && (
@@ -1234,6 +1101,7 @@ export default function DesignerEditorScreen() {
                   accentWall={accentWall}
                   compact={compact}
                   onModel={setPendingModel}
+                  onOpening={key=>editOpening(pickOpening(design,key))}
                   toTop={(y=0)=>finishScroll.current?.scrollTo({y,animated:false})}
                   onPick={(product, surface, checked) => {
                     if (surface) {

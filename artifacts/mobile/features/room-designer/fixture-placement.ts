@@ -3,6 +3,7 @@ import { getCatalogItem } from './catalog';
 import {
   aabbOverlap,
   clampOpening,
+  openingClearance,
   collisionLayer,
   footprintInsideRoom,
   itemAabb,
@@ -11,7 +12,7 @@ import {
   frontClearanceBox,
 } from './geometry';
 import { itemBaseYM, isWallMountedKind } from './placement';
-import { openingStart, wallSegments } from './room-shape';
+import { wallSegments } from './room-shape';
 
 export type FurnitureWall = 'auto' | WallId;
 const epsilon = 0.00001;
@@ -30,16 +31,7 @@ function blocksAtHeight(design: RoomDesign, item: PlacedItem) {
   for (const raw of design.openings) {
     const opening = clampOpening(design, raw);
     if (opening.sillM >= above - epsilon || opening.sillM + opening.heightM <= below + epsilon) continue;
-    const { x, y, along } = openingStart(design, opening);
-    const space = opening.kind === 'door' ? 0.5 : 0.02;
-    const dx = along ? opening.widthM : opening.wall === 'east' ? -space : space;
-    const dy = !along ? opening.widthM : opening.wall === 'south' ? -space : space;
-    blocks.push({
-      minX: Math.min(x, x + dx),
-      maxX: Math.max(x, x + dx),
-      minY: Math.min(y, y + dy),
-      maxY: Math.max(y, y + dy),
-    });
+    blocks.push(openingClearance(design,opening));
   }
   return blocks;
 }

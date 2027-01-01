@@ -159,17 +159,19 @@ export function clampOpening(
   opening: RoomOpening
 ): RoomOpening {
   const length = wallLength(design, opening.wall);
-  const widthM = clamp(opening.widthM, 0.5, Math.max(0.5, length - 0.2));
-  const heightM = clamp(opening.heightM, 0.6, Math.max(0.6, design.heightM - 0.1));
+  const minWidth=opening.kind==='door'?0.5:0.2;
+  const minHeight=opening.kind==='door'?0.6:0.2;
+  const widthM = clamp(opening.widthM, minWidth, Math.max(minWidth, length - 0.1));
+  const heightM = clamp(opening.heightM, minHeight, Math.max(minHeight, design.heightM - 0.1));
   const maxSill = Math.max(0, design.heightM - heightM);
   const sillM = opening.kind === 'door' ? 0 : clamp(opening.sillM, 0, maxSill);
   const offsetM = clamp(opening.offsetM, 0.05, Math.max(0.05, length - widthM - 0.05));
   return {
     ...opening,
-    widthM: round2(widthM),
-    heightM: round2(heightM),
-    sillM: round2(sillM),
-    offsetM: round2(offsetM),
+    widthM: Math.round(widthM*1000)/1000,
+    heightM: Math.round(heightM*1000)/1000,
+    sillM: Math.round(sillM*1000)/1000,
+    offsetM: Math.round(offsetM*1000)/1000,
   };
 }
 
@@ -366,17 +368,25 @@ export function clampRoomDimensions(
   };
 }
 
+/** Space reserved inside the room by the placement solver, independent of swing. */
+export function openingClearance(design:RoomDesign, raw:RoomOpening) {
+  const opening=clampOpening(design, raw);
+  const { x, y, along } = openingStart(design, opening);
+  const space = opening.kind === 'door' ? 0.5 : 0.02;
+  const dx = along ? opening.widthM : opening.wall === 'east' ? -space : space;
+  const dy = !along ? opening.widthM : opening.wall === 'south' ? -space : space;
+  return {
+    minX: Math.min(x, x + dx), maxX: Math.max(x, x + dx),
+    minY: Math.min(y, y + dy), maxY: Math.max(y, y + dy),
+  };
+}
+
 /** Keep valid positions. Reserve them before looking for space for displaced pieces. */
 function fitItems(design: RoomDesign, checkFront: boolean, newItem?: PlacedItem): PlacedItem[] {
   const bounds = outlineBounds(roomOutline(design));
   const result = new Map<string, PlacedItem>();
   const occupied: { layer: ReturnType<typeof collisionLayer>; box: ReturnType<typeof itemAabb>; front?: ReturnType<typeof itemAabb> }[] = [];
-  const doors = design.openings.filter(o => o.kind === 'door').map(o => {
-    const { x, y, along } = openingStart(design, clampOpening(design, o));
-    const dx = along ? o.widthM : o.wall === 'east' ? -0.5 : 0.5;
-    const dy = !along ? o.widthM : o.wall === 'south' ? -0.5 : 0.5;
-    return { minX: Math.min(x, x + dx), maxX: Math.max(x, x + dx), minY: Math.min(y, y + dy), maxY: Math.max(y, y + dy) };
-  });
+  const doors = design.openings.filter(o => o.kind === 'door').map(o => openingClearance(design,o));
   const reserve = (item: PlacedItem) => {
     result.set(item.id, item);
     const layer = collisionLayer(item.kind);

@@ -14,7 +14,7 @@ Stan na 2027-01-01. Funkcje z gałęzi `cursor/room-interior-designer-1ffa` (f38
 
 ## Przeglądanie bez wpisywania nazwy
 
-W **Materiały → Produkty** pozostaw wyszukiwarkę pustą. Wybierz **Przeglądaj kategorie** lub stuknij nazwę sklepu. W trzynastu działach dostępne są karty zapisane w aplikacji. Wybierz na przykład **Narzędzia → Pomiary** i wpisz w polu działu „poziomice 600 mm MAAN” lub kod 5907776919527. Użyj **Tylko z ceną**, aby pominąć pozycje bez wyceny. Rosnące sortowanie ceny dotyczy jednej jednostki sprzedaży, np. sztuki. Używa ceny widocznej w projekcie. Paczki mogą mieć różną zawartość. Do porównania kosztu pokrycia podłogi lub ścian służy obmiar. Tryb **Narzędzia → Narzędzia ze sklepów** zawiera rozpoznane narzędzia.
+W **Materiały → Produkty** pozostaw wyszukiwarkę pustą. Wybierz **Przeglądaj kategorie** lub stuknij nazwę sklepu. W czternastu działach dostępne są karty zapisane w aplikacji. Wybierz na przykład **Narzędzia → Pomiary** i wpisz w polu działu „poziomice 600 mm MAAN” lub kod 5907776919527. Użyj **Tylko z ceną**, aby pominąć pozycje bez wyceny. Rosnące sortowanie ceny dotyczy jednej jednostki sprzedaży, np. sztuki. Używa ceny widocznej w projekcie. Paczki mogą mieć różną zawartość. Do porównania kosztu pokrycia podłogi lub ścian służy obmiar. Tryb **Narzędzia → Narzędzia ze sklepów** zawiera rozpoznane narzędzia.
 
 Po wybraniu **Do zakupów** naciśnij **Ilość** i wpisz liczbę całkowitą od 1 do 9999. Na karcie zobaczysz wartość pozycji przed zapisem. Narzędzia możesz współdzielić przy łączeniu kilku pokoi. Taśmy, folie, kleje i pozostałe materiały zużywalne są sumowane.
 
@@ -24,11 +24,11 @@ Zestawienie działów z 2027-01-01, po odjęciu powtórzeń w obrębie sklepu or
 
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
-| Castorama | 767 | 745 | 767 | 349 |
-| Leroy Merlin | 1 421 | 1 407 | 1 410 | 2 089 |
-| Merkury Market | 1 815 | 1 799 | 1 814 | 159 |
-| Bricomarché | 2 596 | 1 188 | 2 403 | 0 |
-| Łącznie | 6 599 | 5 139 | 6 394 | 2 597 |
+| Castorama | 879 | 857 | 879 | 349 |
+| Leroy Merlin | 1 548 | 1 534 | 1 537 | 2 089 |
+| Merkury Market | 2 091 | 2 075 | 2 090 | 159 |
+| Bricomarché | 2 596 | 1 188 | 2 420 | 0 |
+| Łącznie | 7 114 | 5 654 | 6 926 | 2 597 |
 
 W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 2 248 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
@@ -72,6 +72,16 @@ Nowa łazienka z domyślnymi ustawieniami zaczyna z podłogą z płytek bez ceny
 4. Wymiary na rysunku i wydruku dotyczą powierzchni netto. Odliczamy część otworów, która przecina daną strefę, łącznie z przypadkami nakładania się otworów. Do zamówienia doliczamy zapas. Rysunek jest poglądowy, nie zastępuje planu cięcia. Po zmniejszeniu pokoju pole wykraczające poza ścianę jest przycinane, a ustawienia pozostają zapisane.
 
 Scenariusz `QA_ZONES=1` sprawdza pole przecinające okno, błędne wymiary, wybór farby, ponowne otwarcie, powrót do pełnej ściany oraz eksport rysunku i kosztorysu. Dla szerokości 1140 px zapisuje również PDF A4.
+
+## Drzwi i okna
+
+W **Pokój → Drzwi i okna** otwórz istniejący otwór albo dodaj nowy. Możesz też stuknąć otwór na rzucie 2D lub wybrać produkt w **Materiały → Produkty → Drzwi i okna**. Przy kilku otworach wskaż, w którym chcesz zastosować model. Przed zapisem sprawdź zaznaczony otwór na widoku ściany. Podawaj wymiary w centymetrach z dokładnością do milimetra. Dla ścian poziomych mierz od lewej strony planu, dla pionowych od góry.
+
+- Filtry sklepu, strony zawiasów, ceny i wymiarów działają łącznie. Wpisz np. „białe drzwi 80 lewe”, numer produktu, kod kreskowy lub wklej adres karty. **Od najtańszych** porównuje sztuki bez transportu. Sprawdź, czy podana cena obejmuje ościeżnicę.
+- [Drzwi Wanda z Bricomarché](https://www.bricomarche.pl/skrzydlo-wewnetrzne-wanda-kasztan-cosico-pokoj-80-l) mają nominalny rozmiar 80 i skrzydło 84,4 × 203,5 cm. [Wariant Vinci Nero z Leroy Merlin](https://www.leroymerlin.pl/produkty/drzwi-wewnetrzne-80-lewe-lazienkowe-dab-burgund-artens-vinci-nero-90042090.html) ma 84,4 × 203 cm. Wymiary produktu są oddzielone od otworu w ścianie. To otwór pomniejsza powierzchnię wykończenia.
+- [Okno Merkury Market](https://www.merkurymarket.pl/produkt/okno-1200x1000-biale,108512.html) mierzy 120 × 100 cm i wymaga minimum 123 × 103 cm. **Wpisz minimalny otwór** zmienia wymiary w edytorze. Stosuj tę opcję przy planowaniu otworu, a dla istniejącego zachowaj rzeczywisty pomiar. Dla pozostałych modeli, np. [ACO z Castoramy](https://www.castorama.pl/okno-gospodarcze-aco-pcv-60-x-40-cm-antracyt/5900280617828_CAPL.prd), bez potwierdzonego minimum porównujemy tylko wymiar produktu. Filtr **Nie większe niż otwór** i blokada za małych otworów korzystają z tych samych wymiarów. Przed zakupem sprawdź luz montażowy i instrukcję producenta.
+- Łuk na planie pokazuje orientacyjny zasięg drzwi do środka. Czerwony łuk sygnalizuje możliwą kolizję z meblem. Sprawdzamy prostokąt obrysu na podłodze, pomijając wysokość, inne skrzydła i wyposażenie ścienne. Strzałka na zewnątrz oznacza kierunek bez sprawdzania przestrzeni za ścianą. Dla obu kierunków sprawdzamy też pas 50 cm od wejścia w głąb pokoju. Jest to wskazówka przy ustawianiu mebli. Kolory i przeszklenia na podglądzie są poglądowe.
+- Jeśli jedna sztuka była wcześniej dodana do zakupów, projektant przypisze ją do otworu. Dodatkowe sztuki zostaną na liście. Zmiana modelu lub usunięcie otworu aktualizuje obmiar i zakupy. Układ i ostrzeżenia są też na wydruku.
 
 ## Meble wprost z katalogu
 
@@ -137,6 +147,8 @@ Każdy rekord dotyczy karty jednego sklepu. Różne sklepy mogą oferować ten s
 | Wykończenia po połączeniu danych według karty | 3 244 | 3 082 | 3 232 |
 | Wyposażenie z trzema wymiarami, 20 typów | 668 | 651 | 668 |
 | Wyposażenie wymagające uzupełnienia wymiarów | 116 | 116 | 116 |
+| Drzwi wewnętrzne | 416 | 401 | 416 |
+| Okna, w tym 84 ze znanym minimalnym otworem | 116 | 116 | 116 |
 | Lokalne karty Bricomarché ze 143 kategorii | 2 512 | 1 187 | 2 319 |
 | Karty Castoramy powiązane z Bricomarché po kodzie produktu | 121 | 121 | 121 |
 
@@ -214,6 +226,10 @@ node scripts/designer-models.mjs $env:FITTINGS
 
 Generatory zachowują poprzednie rekordy z plików `designer-finishes.ts`, `designer-surfaces.ts` i `designer-models.ts`. Użyj różnych katalogów `TILES`, `SURFACES` i `MODELS`. Każdy odczyt ma adres źródła, datę, identyfikator sklepu i walutę. Opcjonalne kolejne ścieżki po katalogu obserwacji przyjmują tablice JSON z danymi z kart pozostałych sklepów. Pola opisują funkcje `add` w generatorach. Przed aktualizacją sprawdź liczbę pominiętych pozycji, stare karty i spójność jednostek. Nie formatuj wygenerowanych tablic automatycznie, bo generator czyta po jednym rekordzie na linię.
 
+### Drzwi i okna z kart sklepów
+
+`node scripts/designer-openings.mjs openings-lcb.json openings-mk.json` przetwarza tablice odczytów z kart produktów o strukturze `OpeningProduct`. Dołącz obok każdego pliku mapę `checked-<nazwa pliku>` z wynikiem kontroli odnośnika do zdjęcia według adresu karty (`ok` przy potwierdzonym obrazie). Dane wejściowe pozostają poza repozytorium. Parametry i źródła są zachowane w `artifacts/mobile/data/designer-openings.ts`. Import wymaga poprawnych identyfikatorów, źródeł i wymiarów produktu w mm. Minimalny otwór pochodzi z osobnej pozycji specyfikacji. Wykryte sprzeczności cen z tego samego dnia lub powtórzone modele przerywają import. Odczyt z 2027-01-01 zawiera 112 kart Castoramy, 127 Leroy Merlin, 276 Merkury Market i 17 Bricomarché. Dla 15 kart Bricomarché cena pozostaje nieznana.
+
 ## Konfiguracja i testy
 
 `QA_ORDERS=1` uruchamia test dwóch pokoi. Obejmuje wspólne paczki, wieloznaczny kod, koszt dostawy, odbiór, uzupełnianie cen, kopiowanie, odhaczanie, ponowne otwarcie i wejście z koszyka remontu. Test cen strefowych dotyczy okresu ważności cennika.
@@ -231,6 +247,7 @@ Ustawienie `QA_FURNITURE=1` dla testu przeglądarkowego włącza scenariusz kuch
 - W okresie przejściowym, gdy forma słowa zmieniła się od utworzenia indeksu, klient pyta o obie pisownie, łączy wyniki po numerze wiersza i przesuwa kursor za ostatnią wyświetloną kartę. W ten sposób zapytanie „panele winylowe” nadal znajduje odmianę zapisaną w starszym indeksie.
 - Wspólny backend PrzetargAI używa tego samego modułu zapytań w `backend/src/services/remont-designer.cjs` i odczytu danych w `remont-product-facts.cjs`. Zapytanie `?store=merkurymarket&facts=151995` działa wyłącznie dla SKU pochodzącego z indeksu. Serwer ustala adres samodzielnie. Przy przebudowie całego modułu `remont-pricing.cjs` zachowaj jedną rejestrację trasy.
 - W `artifacts/mobile` uruchom `pnpm run typecheck` i `pnpm test`. Osobne testy API i skrypt `designer-verify.mjs` sprawdzają wyszukiwanie, stronicowanie i brak danych.
+- Scenariusz `QA_OPENINGS=1` w `scripts/designer-smoke.cjs` sprawdza wybór z czterech sieci, filtry, zbyt mały otwór, kolizję mebli, zmianę kierunku, zapis, wymianę drzwi i usunięcie okna, zakupy oraz wydruk.
 - Scenariusz `QA_CUTS=1` w `scripts/designer-smoke.cjs` sprawdza ofertę 79347809, anulowanie, obrót, fugę, podświetlanie docinek, okno, pas płytek, wydruk, odtworzenie i ostrzeżenie po zmianie wymiaru pokoju.
 - Scenariusz `QA_SECTIONS=1` sprawdza działy, EAN, sortowanie, ilość z walidacją i podsumowaniem, pracę po utracie sieci, zmianę sklepu dla dwóch sztuk i powtórne wczytanie projektu.
 - Scenariusz `QA_BROWSE=1` dla `scripts/designer-smoke.cjs` sprawdza działy, filtr cen, cztery sklepy online, nawigację, utratę połączenia i ponowienie zapytania. Następnie stosuje Calacata Gold z Bricomarché, wyszukuje czarną płytkę bez sieci, zamienia wannę na kabinę GoodHome Beloya i po ponownym otwarciu sprawdza cenę modelu w wyposażeniu. Opcja `QA_ZONES=1` obejmuje odjęcie części okna od pasa płytek, wycenę farby, wydruk i przywrócenie po zapisie.

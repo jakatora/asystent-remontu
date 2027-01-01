@@ -1,3 +1,4 @@
+import { openingProduct, hingesFor } from './opening-products';
 import { clampOpening, clampRoomDimensions, DEFAULT_GRID_M } from './geometry';
 import { restoreModel } from './fixture-products';
 import { validSurface } from './surface-input';
@@ -157,7 +158,11 @@ function parseOpening(raw: unknown): RoomOpening | null {
       ? opening.wall
       : null;
   if (!kind || !wall) return null;
+  const product=openingProduct(typeof opening.shopKey==='string'?opening.shopKey:undefined,kind);
   return {
+    shopKey:product?String(opening.shopKey):undefined,
+    swing:kind==='door'&&(opening.swing==='in'||opening.swing==='out')?opening.swing:undefined,
+    hinges:kind==='door'?(hingesFor(product)??(opening.hinges==='left'||opening.hinges==='right'?opening.hinges:undefined)):undefined,
     id: asString(opening.id, `opn_${Math.random().toString(36).slice(2, 10)}`),
     kind,
     wall,

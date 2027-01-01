@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { cameraForPreset, wallsHiddenForCamera } from './camera';
+import { openingProduct,productTone } from './opening-products';
 import { createFloorTexture, createWallTexture, floorRoughness } from './textures';
 import { GROUT, layoutTiles, orientedTileSize } from './tile-layout';
 import { wallFaces } from './wall-zones';
@@ -606,7 +607,9 @@ function addOpening(group: THREE.Group, design: RoomDesign, opening: RoomOpening
   root.position.set(start.x+(start.along?w/2:0),sillM,start.y+(start.along?0:w/2));
   root.rotation.y={north:0,east:-Math.PI/2,south:Math.PI,west:Math.PI/2}[wall];
   const front=WALL_T/2;
-  const frame='#F8FAFC';
+  const model=openingProduct(opening.shopKey,opening.kind);
+  const tone=productTone(model);
+  const frame=(opening.kind==='window'||model?.detail==='Z ościeżnicą')&&tone?tone:'#F8FAFC';
   const unit=Math.min(.055,w*.12,h*.12);
   root.add(box(w,h,.025,'#CBD5E1',0,h/2,front+.014));
   for (const sign of [-1,1]) {
@@ -614,13 +617,16 @@ function addOpening(group: THREE.Group, design: RoomDesign, opening: RoomOpening
   }
   root.add(box(w-2*unit,unit,.06,frame,0,h-unit/2,front+.032));
   if(opening.kind==='door'){
-    const panel=box(w-2*unit,h-unit,.025,'#A9764C',0,(h-unit)/2,front+.039);
+    const panel=box(w-2*unit,h-unit,.025,tone??'#A9764C',0,(h-unit)/2,front+.039);
     panel.name='leaf';
     root.add(panel);
-    root.add(box(w*.63,h*.44,.012,'#8C5D3C',0,h*.67,front+.055));
-    root.add(box(w*.63,h*.26,.012,'#8C5D3C',0,h*.24,front+.055));
-    root.add(box(.03,.034,.07,'#364152',w*.33,h*.48,front+.09));
-    root.add(box(.135,.024,.027,'#364152',w*.27,h*.48,front+.126));
+    if(!model || model.glass){
+      root.add(box(w*.63,h*.44,.012,model?'#B6D1DA':'#8C5D3C',0,h*.67,front+.055));
+      if(!model)root.add(box(w*.63,h*.26,.012,'#8C5D3C',0,h*.24,front+.055));
+    }
+    const sign=(opening.hinges==='right'?-1:1)*(opening.swing==='out'?-1:1);
+    root.add(box(.03,.034,.07,'#364152',sign*w*.33,h*.48,front+.09));
+    root.add(box(.135,.024,.027,'#364152',sign*w*.27,h*.48,front+.126));
   }else{
     const glass=box(w-2*unit,h-2*unit,.016,'#9FD3EF',0,h/2,front+.037,{
       roughness:.14,metalness:.08,emissive:'#A2D8F8',emissiveIntensity:design.lightingMood==='evening'?.07:.32,

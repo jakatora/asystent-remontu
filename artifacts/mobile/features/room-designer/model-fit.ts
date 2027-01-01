@@ -1,6 +1,6 @@
 import type { FixtureModel, PlacedItem, RoomDesign } from '@/types/room-designer';
 import { fitsAtPosition, placePurchasedModel, type FurnitureWall } from './fixture-placement';
-import { findClearanceIssues } from './geometry';
+import { layoutIssues, swingConflicts } from './opening-products';
 import { parseDecimal } from './products';
 
 export function checkFit(
@@ -23,16 +23,19 @@ export function checkFit(
   if (!placed) return { state: 'blocked' } as const;
   const others = design.items.filter((i) => i.id !== placed.id && i.id !== replaceId);
   const target = { ...design, items: [...others, placed] };
-  const problems = findClearanceIssues(target);
+  const problems = layoutIssues(target);
   const old = new Set(
-    findClearanceIssues({ ...design, items: others }).map((i) => i.itemId + '-' + i.reason)
+    layoutIssues({ ...design, items: others }).map((i) => i.itemId + '-' + i.reason)
   );
   const warnings = problems.filter((p) => !old.has(p.itemId + '-' + p.reason));
   const alternative =
     table && width === table.closedCm && depth === table.depthCm && height === table.heightCm
       ? { ...placed, widthM: table.openCm / 100 }
       : undefined;
-  const unfolds = alternative ? fitsAtPosition(design, alternative, replaceId) : undefined;
+  const unfolds = alternative
+    ? fitsAtPosition(design, alternative, replaceId) &&
+      !design.openings.some((o) => swingConflicts({ ...design, items: [alternative] }, o).length)
+    : undefined;
   return { state: 'placed', placed, others, alternative, unfolds, warnings } as const;
 }
 export type ModelFit = ReturnType<typeof checkFit>;

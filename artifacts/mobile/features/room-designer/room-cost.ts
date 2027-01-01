@@ -1,3 +1,4 @@
+import { openingFit,purchasesWithOpenings } from './opening-products';
 import { getLaborRate } from '@/data/prices/labor-rates';
 import { fixtureMissing } from './fixture-products';
 import { storeLabel } from './store-finishes';
@@ -87,7 +88,9 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
     });
   }
 
-  for (const good of design.goods ?? []) {
+  for (const good of purchasesWithOpenings(design)) {
+    const installed=design.openings.filter(o=>o.shopKey===good.id);
+    const fitIssue=installed.map(o=>openingFit(o)).find(f=>f?.problem);
     const price = overrides[good.id] ?? good.price;
     lines.push({
       id: good.id,
@@ -101,7 +104,7 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
       totalPLN: round2((price ?? 0) * good.quantity),
       missing: price == null,
       priceKind: price == null ? 'sprawdz' : 'orientacyjna',
-      note: good.store ?? 'Dodano z katalogu',
+      note: [good.store ?? 'Dodano z katalogu', installed.length?'Na planie '+installed.length+' szt.':'',fitIssue?.note].filter(Boolean).join(' · '),
       url: good.url,
       image: good.image,
     });

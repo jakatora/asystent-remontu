@@ -123,7 +123,9 @@ export function ModelFitPreview({ design, fit }: { design: RoomDesign; fit: Mode
           Linia przerywana zakłada rozłożenie symetryczne.
         </Txt>
       )}
-      {warnings.length > 0 && <Txt style={small}>Sprawdź przejścia i przestrzeń przed meblami.</Txt>}
+      {warnings.some(w => w.reason==='swing')
+        ? <Txt style={small}>Mebel w zasięgu drzwi. Zmień ustawienie lub kierunek otwierania.</Txt>
+        : warnings.length > 0 && <Txt style={small}>Sprawdź przejścia i przestrzeń przed meblami.</Txt>}
     </View>
   );
 }

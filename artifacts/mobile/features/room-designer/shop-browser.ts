@@ -1,4 +1,5 @@
 import type { DesignerRoomType, RoomGood } from '@/types/room-designer';
+import { openingProduct, openingTerms } from './opening-products';
 import { FIXTURES } from '@/data/designer-models';
 import { PARTIAL_FIXTURES } from '@/data/designer-partial-models';
 import { FINISH_CATALOG, type FinishProduct } from './finish-catalog';
@@ -34,7 +35,8 @@ function entries() {
     if (!hit || isWithdrawn(url)) return;
     const card = linkedCards[url];
     const category = card?.category ?? (card?.ean && byBarcode.get(card.ean)) ?? '';
-    const [group, section] = sectionFor(category, finish, model);
+    const opening=openingProduct('store:'+hit.store+':'+hit.sku);
+    const [group, section] = opening ? ['joinery' as const, opening.kind==='door'?'Drzwi':'Okna'] : sectionFor(category, finish, model);
     const good = asShopGood({ ...hit, url }, group === 'tools');
     if (!rows.has(good.id)) rows.set(good.id, { good, shop: hit.store, group, section, finish, model });
   }
@@ -84,7 +86,8 @@ export function productActions(good: RoomGood, room: DesignerRoomType) {
 }
 function matchCard(entry: Entry, tokens: string[]) {
   const { good, finish, model } = entry;
-  entry.terms ??= productTerms(
+  const opening=openingProduct(good.id);
+  entry.terms ??= opening ? openingTerms(opening) : productTerms(
     [
       good.name,
       good.id.split(':').pop(),

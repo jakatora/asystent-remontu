@@ -1,9 +1,11 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { PanResponder, View } from 'react-native';
-import Svg, { Circle, G, Line, Rect, Text as SvgText } from 'react-native-svg';
+import { openingProduct, productTone, passageConflicts, swingConflicts, swingPlan } from '@/features/room-designer/opening-products';
+import Svg, { Circle, G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
 import {
   collidingIds,
   findClearanceIssues,
+  openingClearance,
   frontClearanceBox,
   itemAabb,
   itemFootprint,
@@ -39,6 +41,22 @@ export function FloorPlanCanvas({
   const dragRef = useRef<{ moved: boolean; id: string; offsetX: number; offsetY: number } | null>(null);
   const collisions = useMemo(() => collidingIds(design.items), [design.items]);
   const clearance = useMemo(() => new Set(findClearanceIssues(design).map((issue) => issue.itemId)), [design]);
+  const obstructions = useMemo(() => {
+    const items = new Set<string>();
+    const passage = new Set<string>();
+    const swing = new Set<string>();
+    for (const o of design.openings) {
+      for (const item of passageConflicts(design,o)) {
+        items.add(item.id);
+        passage.add(o.id);
+      }
+      for (const item of swingConflicts(design,o)) {
+        items.add(item.id);
+        swing.add(o.id);
+      }
+    }
+    return { items, passage, swing };
+  },[design]);
   const planItems = useMemo(() => visiblePlanItems(design), [design]);
 
   const pad = Math.max(28, Math.min(52, Math.min(size.width, size.height) * 0.12));
@@ -180,17 +198,46 @@ export function FloorPlanCanvas({
           const { x, y, along } = openingStart(design, opening);
           const start = toScreen(x, y);
           const length = opening.widthM * scale;
+          const swing=swingPlan(design,opening);
+          const tone=productTone(openingProduct(opening.shopKey,opening.kind));
+          const blocked=obstructions.swing.has(opening.id);
+          const entry=obstructions.passage.has(opening.id)?openingClearance(design,opening):null;
+          const entrance=entry?toScreen(entry.minX,entry.minY):null;
+          const color=blocked?'#B91C1C':'#25616E';
+          let arc='';
+          let arrow='';
+          if(swing && opening.swing==='out'){
+            // Use a short arrow across the wall so an exterior arc never runs off the canvas.
+            const mx=start.x+(along?length/2:0),my=start.y+(along?0:length/2);
+            const sx=along?0:swing.dx,sy=along?swing.dy:0;
+            const pt=(normal:number,side=0)=>(mx+sx*normal+sy*side)+' '+(my+sy*normal-sx*side);
+            arrow='M'+pt(-14)+'L'+pt(9)+'M'+pt(4,5)+'L'+pt(9)+'L'+pt(4,-5);
+          } else if(swing){
+            const h=toScreen(swing.hx,swing.hy),r=scale*swing.r;
+            const x=h.x+swing.dx*r,y=h.y+swing.dy*r;
+            const sweep=(swing.dx*swing.dy*(swing.along?1:-1))>0?1:0;
+            arc='M'+h.x+' '+h.y+'L'+(swing.along?x:h.x)+' '+(swing.along?h.y:y)+
+              ' A'+r+' '+r+' 0 0 '+sweep+' '+(swing.along?h.x:x)+' '+(swing.along?y:h.y)+'Z';
+          }
           return (
+            <G key={opening.id}>
+            {entry && entrance && (
+              <Rect x={entrance.x} y={entrance.y}
+                width={(entry.maxX-entry.minX)*scale} height={(entry.maxY-entry.minY)*scale}
+                fill="#EF4444" fillOpacity={0.12} stroke="#B91C1C" strokeWidth={1.5} strokeDasharray="4 2"/>
+            )}
+            {!!arc&&<Path d={arc} fill={color} fillOpacity={0.14} stroke={color} strokeWidth={1.5} strokeDasharray="4 2"/>}
             <Rect
-              key={opening.id}
               x={along ? start.x : start.x - 4}
               y={along ? start.y - 4 : start.y}
               width={Math.max(0, along ? length : 8)}
               height={Math.max(0, along ? 8 : length)}
-              fill={opening.kind === 'door' ? '#92400E' : '#38BDF8'}
-              stroke={opening.id === selectedOpeningId ? Colors.primary : 'transparent'}
-              strokeWidth={opening.id === selectedOpeningId ? 2 : 0}
+              fill={opening.kind === 'door' ? tone??'#92400E' : '#38BDF8'}
+              stroke={opening.id === selectedOpeningId ? Colors.primary : tone?'#475569':'transparent'}
+              strokeWidth={opening.id === selectedOpeningId ? 2 : tone?1:0}
             />
+            {!!arrow&&<Path d={arrow} fill="none" stroke={entry?"#B91C1C":"#075985"} strokeWidth={2.25} strokeLinecap="round" strokeLinejoin="round"/>}
+            </G>
           );
         })}
         {planItems.map((item, index) => {
@@ -200,7 +247,7 @@ export function FloorPlanCanvas({
           const tl = toScreen(box.minX, box.minY);
           const footprint = itemFootprint(item);
           const selected = item.id === selectedItemId;
-          const bad = collisions.has(item.id);
+          const bad = collisions.has(item.id) || obstructions.items.has(item.id);
           const tight = clearance.has(item.id);
           const catalog = getCatalogItem(item.kind);
           const front = catalog.clearanceFrontM > 0 ? frontClearanceBox(item, catalog.clearanceFrontM) : null;

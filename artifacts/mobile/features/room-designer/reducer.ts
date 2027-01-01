@@ -1,5 +1,6 @@
 import { nowISO } from '@/shared/lib/date';
 import { generateId } from '@/shared/lib/id';
+import { openingProduct, openingError, openingFit, hingesFor } from './opening-products';
 import { cheaperPurchase } from './local-shop';
 import { getCatalogItem } from './catalog';
 import { placePurchasedModel, positionCopy, type FurnitureWall } from './fixture-placement';
@@ -75,6 +76,7 @@ export type EditorAction =
   | { type: 'duplicateItem'; id: string }
   | { type: 'removeItem'; id: string }
   | { type: 'addOpening'; kind: RoomOpening['kind']; wall: WallId }
+  | { type: 'planOpening'; opening:RoomOpening; create:boolean }
   | { type: 'updateOpening'; id: string; patch: Partial<RoomOpening> }
   | { type: 'removeOpening'; id: string }
   | { type: 'setWallFinish'; wallColor?: string; wallFinish?: WallFinish; wall?: WallId }
@@ -351,6 +353,29 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       };
     }
 
+    case 'planOpening': {
+      const o=action.opening;
+      const before=design.openings.find(old=>old.id===o.id);
+      if(!o.id || (action.create ? !!before : !before || before.kind!==o.kind) || openingError(design,o))return state;
+      const product=openingProduct(o.shopKey,o.kind);
+      if(openingFit(o,product)?.problem)return state;
+      const next:RoomOpening={...o,
+        swing:o.kind==='door'?o.swing:undefined,hinges:o.kind==='door'?hingesFor(product)??o.hinges:undefined};
+      const openings=before?design.openings.map(x=>x.id===o.id?next:x):[...design.openings,next];
+      let goods=design.goods;
+      let priceOverrides=design.priceOverrides;
+      // Use one existing purchase when a model is assigned. Extras remain in the basket.
+      if(product && next.shopKey && before?.shopKey!==next.shopKey){
+        const id=next.shopKey;
+        const prior=goods?.find(g=>g.id===id&&g.unit==='szt.');
+        if(prior){
+          if(prior.price!=null&&priceOverrides?.[id]==null&&prior.price!==product.value)
+            priceOverrides={...priceOverrides,[id]:prior.price};
+          goods=goods?.map(g=>g.id!==id?g:{...g,quantity:g.quantity-1}).filter(g=>g.quantity>0);
+        }
+      }
+      return {...commit(state,touch(design,{openings,goods,priceOverrides})),selectedOpeningId:next.id,selectedItemId:null};
+    }
     case 'updateOpening': {
       const openings = design.openings.map((opening) =>
         opening.id === action.id ? clampOpening(design, { ...opening, ...action.patch, id: opening.id }) : opening

@@ -14,6 +14,7 @@ export const departments = {
   supplies: 'Montaż i chemia',
   systems: 'Instalacje',
   decor: 'Dekoracje',
+  joinery: 'Drzwi i okna',
   other: 'Pozostałe',
 } as const;
 export type Department = keyof typeof departments;
@@ -68,7 +69,7 @@ const sections: readonly [RegExp, ...Section][] = [
   [/\/hydraulika\//, 'systems', 'Hydraulika'],
   [/\/ogrzewanie\//, 'systems', 'Ogrzewanie'],
   [/\/ogrzewanie-i-wentylacja\//, 'systems', 'Wentylacja'],
-  [/\/stolarka\//, 'other', 'Drzwi i okna'],
+  [/\/stolarka\//, 'joinery', 'Akcesoria i pozostałe'],
 ];
 const furniture: Partial<Record<PartialFixtureCard['kind'], Section>> = {
   bathtub: ['bath', 'Wanny'],

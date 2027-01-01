@@ -7,6 +7,8 @@ import {
   type CostCategory,
   type CostLine,
 } from './room-cost';
+import { openingProduct, openingFit, sizeLabel, sizeCm, swingConflicts, passageConflicts } from './opening-products';
+import { WALL_LABELS_PL } from './walls';
 import { parseProductLink } from './product-link';
 import { resolveWallMaterial } from './finish-catalog';
 import { tiledSides, zoneSettings, zoneArea, zonePaint, zoneFits } from './wall-zones';
@@ -46,6 +48,31 @@ function wallNotes(design: RoomDesign) {
   });
 }
 
+function joineryNotes(design:RoomDesign){
+  return design.openings.flatMap(o=>{
+    const p=openingProduct(o.shopKey,o.kind);
+    if(!p && !o.swing)return [];
+    const direction=o.kind==='door'&&o.swing&&o.hinges?
+      (o.hinges==='left'?'lewe':'prawe')+' · '+(o.swing==='in'?'do środka':'na zewnątrz'):'';
+    const problem=swingConflicts(design,o).length?'Sprawdź meble w zasięgu drzwi.':
+      passageConflicts(design,o).length?'Sprawdź przejście przed drzwiami.':'';
+    const start=o.wall==='north'||o.wall==='south'?'od lewej':'od góry planu';
+    return [[
+      (o.kind==='door'?'Drzwi':'Okno')+' · '+WALL_LABELS_PL[o.wall]+' · otwór '+sizeLabel(o.widthM*1000,o.heightM*1000),
+      [sizeCm(o.offsetM*1000)+' cm '+start,o.kind==='window'?'parapet '+sizeCm(o.sillM*1000)+' cm':'',direction].filter(Boolean).join(' · '),
+      p?p.name+' · produkt '+sizeLabel(p.widthMm,p.heightMm):'',
+      p?.openingWidth&&p.openingHeight?'Minimalny otwór '+sizeLabel(p.openingWidth,p.openingHeight):'',
+      openingFit(o,p)?.note??'',problem
+    ].filter(Boolean)];
+  });
+}
+
+function printJoinery(d:RoomDesign){
+  const sections=joineryNotes(d);
+  return sections.length?'<h2>Drzwi i okna</h2>'+sections.map(([first,...lines])=>
+    '<section class="tile-sheet"><strong>'+escapeHtml(first)+'</strong><p>'+
+    lines.map(escapeHtml).join('<br>')+'</p></section>').join(''):'';
+}
 function savedLayouts(d: RoomDesign) {
   const sides: CutSurface[] = [];
   if (d.floorTileGrid) sides.push('floor');
@@ -89,6 +116,7 @@ export function buildRoomCostSummary(design: RoomDesign): string {
       'Zakres płytek na ścianach · powierzchnie netto',
       ...zones.flatMap((zone) => [zone.drawing.caption, ...zone.lines, ''])
     );
+  for (const info of joineryNotes(design)) lines.push(...info,'');
   for (const sheet of savedLayouts(design))
     lines.push(sheet.title, ...sheet.plan.panels.map(panelCaption), ...sheet.lines, '');
   for (const category of ORDER) {
@@ -177,6 +205,7 @@ export function buildRoomCostHtml(design: RoomDesign, imageUri?: string | null):
     ${sections}
     <p class="total">${cost.missingCount ? 'Suma częściowa (bez ceny ' + cost.missingCount + ')' : 'Razem'}: ${formatPln(cost.totalPLN)}</p>
     <p>Ceny orientacyjne. Sprawdź aktualną cenę w sklepie przed zakupem.</p>
+    ${printJoinery(design)}
     ${printLayouts(design)}
   </body></html>`;
 }
