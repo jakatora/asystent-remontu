@@ -1,5 +1,18 @@
+import type { PlacedItem } from '@/types/room-designer';
 import type { SinkCard } from './sink-products';
 
+export function sinkLocal(base: PlacedItem, card: SinkCard, depth: number, side: 'left'|'right') {
+  const width = card.widthCm / 100;
+  const extra = Math.max(0, width - base.widthM);
+  return {
+    width,
+    depth: card.depthCm / 100,
+    x: ((side === 'left' ? -1 : 1) * extra) / 2,
+    z: (depth / 100 - base.depthM) / 2,
+  };
+}
+
+export const plannedTopThickness = 0.025;
 export const roundedSink = (card: SinkCard) => card.form === 'okrągły' || card.form === 'owalny';
 
 // Schematic, in metres relative to the centre of the product. Only the outside

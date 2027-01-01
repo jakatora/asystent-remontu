@@ -1,3 +1,4 @@
+import { kitchenTap } from './tap-products';
 import { installedSink, purchasesWithSinks } from './sink-layout';
 import { sinkProduct } from './sink-products';
 import { openingFit,purchasesWithOpenings } from './opening-products';
@@ -98,8 +99,8 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
     const owned=design.ownedItemIds?.includes(good.id);
     const installed=design.openings.filter(o=>o.shopKey===good.id);
     const fitIssue=installed.map(o=>openingFit(o)).find(f=>f?.problem);
-    const sink = sinkProduct(good.id);
-    const sinks = sink ? design.items.filter(i=>i.fittedSink?.shopKey===good.id) : [];
+    const sink = sinkProduct(good.id) ?? kitchenTap(good.id);
+    const sinks = sink ? design.items.filter(i=>i.fittedSink?.shopKey===good.id || i.fittedSink?.tapKey===good.id) : [];
     const placementIssue = sinks.map(i=>installedSink(design,i)?.problem).find(Boolean);
     const price = overrides[good.id] ?? good.price;
     lines.push({

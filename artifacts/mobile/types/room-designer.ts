@@ -135,6 +135,9 @@ export interface PlacedItem {
   readonly mountM?: number;
   readonly fittedSink?: {
     readonly shopKey: string;
+    readonly tapKey?: string;
+    /** Manually confirmed overall height. Only for models without a catalogue height. */
+    readonly tapHeightMm?: number;
     readonly topDepthCm: number;
     readonly side: 'left' | 'right';
   };

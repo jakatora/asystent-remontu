@@ -385,7 +385,7 @@ export function FloorPlanCanvas({
           const cx = originX + item.x * scale, cy = originY + item.y * scale;
           return <G key={'basin-' + item.id} transform={'translate(' + cx + ' ' + cy + ') rotate(' + (-item.rotationDeg) + ')'}>
             <SinkSymbol
-              card={card} baseWidthM={item.widthM} side={spec.side}
+              card={card} tapKey={spec.tapKey} baseWidthM={item.widthM} side={spec.side}
               x={v.x * scale} y={v.z * scale} scale={scale}
               stroke={fit.problem ? '#B91C1C' : '#334155'} emphasis={!!fit.problem}
             />

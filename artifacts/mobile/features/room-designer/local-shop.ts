@@ -2,6 +2,7 @@ import type { RoomDesign, RoomGood } from '@/types/room-designer';
 import { openingTerms, openingProduct } from './opening-products';
 import { CARTONS } from '@/data/designer-cartons';
 import { cartonFor } from './cartons';
+import { tapCards, kitchenTap, tapTerms } from './tap-products';
 import { SINKS } from '@/data/designer-sinks';
 import { sinkProduct, sinkTerms, sinkKey } from './sink-products';
 import { OPENING_MODELS } from '@/data/designer-openings';
@@ -106,6 +107,11 @@ for (const item of MATCHED_CARDS) {
     observations.set(item.sourceUrl, { value: item.value, unit: item.unit, fetchedAt: item.fetchedAt });
 }
 for (const c of CARTONS) cards[c.sourceUrl]={...cards[c.sourceUrl],name:c.name,image:c.image};
+for (const p of tapCards.values()) {
+  const prior=cards[p.sourceUrl];
+  cards[p.sourceUrl]={...prior,name:p.name,image:p.image??prior?.image,ean:p.ean??prior?.ean};
+  if(p.value!=null)observations.set(p.sourceUrl,{value:p.value,unit:'szt.',fetchedAt:p.fetchedAt});
+}
 for (const p of SINKS) {
   cards[p.sourceUrl]={...cards[p.sourceUrl],name:p.name,image:p.image};
   if (p.value!=null) observations.set(p.sourceUrl,{value:p.value,unit:p.kit?'kpl.':'szt.',fetchedAt:p.fetchedAt});
@@ -228,7 +234,7 @@ export function supplementalHits(query: string, store?: Store) {
       const opening=openingProduct('store:'+hit.store+':'+hit.sku);
       return {
         hit,
-        terms: sinkProduct(sinkKey(hit)) ? sinkTerms(sinkProduct(sinkKey(hit))!) : opening?openingTerms(opening):productTerms([hit.name, hit.sku, cards[hit.url]?.ean].join(' ')),
+        terms: kitchenTap(sinkKey(hit)) ? tapTerms(kitchenTap(sinkKey(hit))!) : sinkProduct(sinkKey(hit)) ? sinkTerms(sinkProduct(sinkKey(hit))!) : opening?openingTerms(opening):productTerms([hit.name, hit.sku, cards[hit.url]?.ean].join(' ')),
       };
     });
   }

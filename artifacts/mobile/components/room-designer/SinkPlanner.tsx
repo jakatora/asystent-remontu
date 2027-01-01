@@ -12,6 +12,9 @@ import {
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { TapPicker, TapSummary, tapPrice } from './TapPicker';
+import { kitchenTap } from '@/features/room-designer/tap-products';
+import { tapClearance } from '@/features/room-designer/tap-fit';
 import { SinkSymbol } from './SinkSymbol';
 import Svg, { Line, Rect, Text as Label } from 'react-native-svg';
 import { Colors as C } from '@/constants/colors';
@@ -34,7 +37,7 @@ import { sinkFit, sinkSupport, type FittedSink } from '@/features/room-designer/
 import { sinkBases, newSinkBases, sinkRowOptions, type SinkBase } from '@/features/room-designer/sink-bases';
 import { Action, Picture } from './ShopSearch';
 
-export type SinkRequest = { id?: string; shopKey?: string };
+export type SinkRequest = { id?: string; shopKey?: string; tapKey?: string };
 type Props = { design: RoomDesign; request: SinkRequest; save: (a: EditorAction) => void; close: () => void };
 type Side = FittedSink['side'];
 const shopList: Store[] = ['merkurymarket', 'castorama', 'leroymerlin', 'bricomarche'];
@@ -48,12 +51,14 @@ const depthFor = (base?: SinkBase) =>
   ).replace('.', ',');
 function Diagram({
   card,
+  tapKey,
   depth,
   base,
   side,
   valid,
 }: {
   card: SinkCard;
+  tapKey?: string;
   depth: number;
   base: SinkBase;
   side: Side;
@@ -80,6 +85,7 @@ function Diagram({
           rx={4}
         />
         <SinkSymbol
+          tapKey={tapKey}
           card={card}
           baseWidthM={base.item.widthM}
           side={side}
@@ -113,6 +119,13 @@ export function SinkPlanner({ design, request, close, save }: Props) {
   const [base, setBase] = useState(origin);
   const [pickBase, setPickBase] = useState(!origin);
   const [key, select] = useState(request.shopKey ?? origin?.item.fittedSink?.shopKey);
+  const [tapKey, setTapKey] = useState(request.tapKey ?? origin?.item.fittedSink?.tapKey);
+  const oldHeight = (b?: SinkBase) =>
+    b?.item.fittedSink?.tapHeightMm ? sinkNumber(b.item.fittedSink.tapHeightMm / 10) : '';
+  const [tapHeight, editHeight] = useState(
+    request.tapKey && request.tapKey !== origin?.item.fittedSink?.tapKey ? '' : oldHeight(origin)
+  );
+  const [browsingTaps, showTaps] = useState(false);
   const [side, setSide] = useState<Side>(origin?.item.fittedSink?.side ?? 'right');
   const [input, edit] = useState(depthFor(origin));
   const depth = parseDecimal(input, 25, 150) ?? 0;
@@ -149,19 +162,35 @@ export function SinkPlanner({ design, request, close, save }: Props) {
           a.c.name.localeCompare(b.c.name, 'pl')
       );
   }, [room, base, picked, pickBase, query, store, limit, depth, support, priced, design]);
+  // Only a new selection travels to a different cabinet. Fittings already on
+  // the plan remain on their own base and must not be added a second time.
+  const saved = base?.item.fittedSink;
+  const pendingSink = picked && (key !== saved?.shopKey || key === request.shopKey);
+  const pendingTap = tapKey && (tapKey !== saved?.tapKey || tapKey === request.tapKey);
   const chooseBase = (b: SinkBase) => {
-    setBase(b);
     setPickBase(false);
+    top();
+    if (b.key === base?.key) return;
+    setBase(b);
     edit(depthFor(b));
     setSide(b.item.fittedSink?.side ?? 'right');
-    if (!picked) select(b.item.fittedSink?.shopKey);
-    top();
+    if (!pendingSink) {
+      select(b.item.fittedSink?.shopKey);
+      search('');
+    }
+    if (!pendingTap) setTapKey(b.item.fittedSink?.tapKey);
+    if (!pendingTap || (tapKey === b.item.fittedSink?.tapKey && !tapHeight)) editHeight(oldHeight(b));
   };
   const changeCard = () => {
     select(undefined);
     top();
   };
   const back = () => {
+    if (browsingTaps) {
+      showTaps(false);
+      top();
+      return;
+    }
     if (pickBase) {
       if (base) setPickBase(false);
       else close();
@@ -187,6 +216,9 @@ export function SinkPlanner({ design, request, close, save }: Props) {
             </Txt>
           )}
           {b.item.fittedSink && <Txt style={s.small}>{sinkProduct(b.item.fittedSink.shopKey)?.name}</Txt>}
+          {b.item.fittedSink?.tapKey && (
+            <Txt style={s.small}>{kitchenTap(b.item.fittedSink.tapKey)?.name}</Txt>
+          )}
         </View>
       </View>
       {b.depths && <Txt style={s.small}>Głębokość szafek · {b.depths} cm</Txt>}
@@ -247,10 +279,31 @@ export function SinkPlanner({ design, request, close, save }: Props) {
     </View>
   );
   const item = base?.item;
-  const subtotal =
-    base && picked && (!base.create || base.price != null) && (owned(picked) || price(picked) != null)
-      ? (base.create ? (base.price ?? 0) : 0) + (owned(picked) ? 0 : (price(picked) ?? 0))
+  const tap = kitchenTap(tapKey);
+  const tapHeightMm =
+    tap && !tap.heightMm && /^\d{1,2}([,.]\d)?$/.test(tapHeight.trim())
+      ? Math.round(Number(tapHeight.replace(',', '.')) * 10)
       : undefined;
+  const tapDraft = tap ? { tapKey, ...(tapHeightMm ? { tapHeightMm } : {}) } : {};
+  const tapResult =
+    base && picked && tap ? tapClearance(room, base.item, picked, depth, side, tapDraft) : undefined;
+  const issue = fit?.problem ?? tapResult?.problem;
+  const extra = tap ? tapPrice(design, tap) : 0;
+  const subtotal =
+    base &&
+    picked &&
+    (!base.create || base.price != null) &&
+    (owned(picked) || price(picked) != null) &&
+    extra != null
+      ? (base.create ? (base.price ?? 0) : 0) + (owned(picked) ? 0 : (price(picked) ?? 0)) + extra
+      : undefined;
+  function chooseTap(id?: string) {
+    const same = id === item?.fittedSink?.tapKey;
+    setTapKey(id);
+    editHeight(same ? oldHeight(base) : '');
+    showTaps(false);
+    top();
+  }
   const hasOld = !!item?.fittedSink;
   return (
     <Modal transparent visible onRequestClose={back} animationType="fade">
@@ -272,7 +325,13 @@ export function SinkPlanner({ design, request, close, save }: Props) {
               </TouchableOpacity>
             )}
             <Txt w="bold" style={[s.header, s.grow, { paddingLeft: pickBase && !base ? 8 : 0 }]}>
-              {pickBase ? 'Szafka pod zlew' : picked ? 'Zlew na blacie' : 'Wybierz zlew'}
+              {browsingTaps
+                ? 'Wybierz baterię'
+                : pickBase
+                  ? 'Szafka pod zlew'
+                  : picked
+                    ? 'Zlew na blacie'
+                    : 'Wybierz zlew'}
             </Txt>
             <TouchableOpacity
               testID="sink-close"
@@ -284,7 +343,7 @@ export function SinkPlanner({ design, request, close, save }: Props) {
               <Feather name="x" size={20} color={C.text} />
             </TouchableOpacity>
           </View>
-          {!pickBase && base && (
+          {!browsingTaps && !pickBase && base && (
             <TouchableOpacity
               testID="sink-change-base"
               style={s.selected}
@@ -308,9 +367,25 @@ export function SinkPlanner({ design, request, close, save }: Props) {
             contentContainerStyle={s.list}
             keyboardShouldPersistTaps="handled"
           >
-            {pickBase || !base ? (
+            {tap && (pickBase ? pendingTap : !picked) && (
+              <View style={s.card}>
+                <Txt style={s.small}>Do wybranej baterii dobierz szafkę i zlew</Txt>
+                <Txt w="semibold" style={s.name}>
+                  {tap.name}
+                </Txt>
+                <Action id="tap-clear" label="Pomiń baterię" press={() => chooseTap()} />
+              </View>
+            )}
+            {browsingTaps ? (
+              <TapPicker design={design} choose={chooseTap} selected={tapKey} />
+            ) : pickBase || !base ? (
               <>
-                {picked && (
+                {saved && (
+                  <Txt style={s.small}>
+                    Zamontowany zestaw zostanie w swojej szafce. Wybierz inną, aby edytować jej wyposażenie.
+                  </Txt>
+                )}
+                {picked && pendingSink && (
                   <View style={s.card}>
                     <Txt style={s.small}>Wybrany zlew</Txt>
                     <Txt w="semibold" style={s.name}>
@@ -354,6 +429,23 @@ export function SinkPlanner({ design, request, close, save }: Props) {
               </>
             ) : picked && fit ? (
               <>
+                <TapSummary
+                  design={design}
+                  result={tapResult}
+                  height={tapHeight}
+                  edit={editHeight}
+                  included={!!picked.tap}
+                  fromList={
+                    !!tapKey &&
+                    tapKey !== item?.fittedSink?.tapKey &&
+                    !!design.goods?.some((g) => g.id === tapKey)
+                  }
+                  browse={() => {
+                    showTaps(true);
+                    top();
+                  }}
+                  remove={() => chooseTap()}
+                />
                 <View style={s.card}>
                   {data(picked)}
                   {topInput}
@@ -371,7 +463,14 @@ export function SinkPlanner({ design, request, close, save }: Props) {
                     </View>
                   )}
                   {!!depth && (
-                    <Diagram base={base} depth={depth} side={side} card={picked} valid={fit.valid} />
+                    <Diagram
+                      base={base}
+                      tapKey={tapKey}
+                      depth={depth}
+                      side={side}
+                      card={picked}
+                      valid={!issue}
+                    />
                   )}
                   <Txt w="semibold" style={s.name}>
                     {base.item.model?.name ?? base.item.name}
@@ -511,34 +610,35 @@ export function SinkPlanner({ design, request, close, save }: Props) {
               </>
             )}
           </ScrollView>
-          {!pickBase && picked && base && fit && (
+          {!browsingTaps && !pickBase && picked && base && fit && (
             <View style={s.footer}>
-              {fit.problem ? (
+              {issue ? (
                 <Txt testID="sink-issue" w="semibold" style={s.bad}>
-                  {fit.problem}
+                  {issue}
                 </Txt>
               ) : (
                 <Txt testID="sink-total" w="semibold" style={s.name}>
-                  {base.description ? 'Rząd i zlew' : base.create ? 'Szafka i zlew' : 'Zlew'} ·{' '}
-                  {subtotal == null ? 'brak pełnej ceny' : formatPln(subtotal)}
+                  {base.description ? 'Rząd i zlew' : base.create ? 'Szafka i zlew' : 'Zlew'}
+                  {tap ? ' + bateria' : ''} · {subtotal == null ? 'brak pełnej ceny' : formatPln(subtotal)}
                 </Txt>
               )}
               <TouchableOpacity
                 accessibilityRole="button"
                 testID="sink-save"
-                disabled={!fit.valid}
-                style={[s.submit, !fit.valid && { backgroundColor: C.textMuted }]}
+                disabled={!!issue}
+                accessibilityState={{ disabled: !!issue }}
+                style={[s.submit, !!issue && { backgroundColor: C.textMuted }]}
                 onPress={() =>
                   save({
                     type: 'fitSink',
                     id: base.item.id,
                     create: base.create,
-                    spec: { shopKey: sinkKey(picked), topDepthCm: depth, side },
+                    spec: { shopKey: sinkKey(picked), topDepthCm: depth, side, ...tapDraft },
                   })
                 }
               >
                 <Txt w="bold" style={s.white}>
-                  {!fit.valid
+                  {issue
                     ? 'Sprawdź wymiary'
                     : base.description
                       ? 'Zastąp zabudowę'

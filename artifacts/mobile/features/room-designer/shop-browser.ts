@@ -2,6 +2,7 @@ import type { DesignerRoomType, RoomGood } from '@/types/room-designer';
 import { cartonFor, cartonIssue } from './cartons';
 import { lightKeywords } from './search';
 import { onlineKinds } from './online-kinds';
+import { kitchenTap, tapTerms } from './tap-products';
 import { sinkProduct, sinkTerms, sinkKey } from './sink-products';
 import { openingProduct, openingTerms } from './opening-products';
 import { FIXTURES } from '@/data/designer-models';
@@ -41,7 +42,7 @@ function entries() {
     const category = card?.category ?? (card?.ean && byBarcode.get(card.ean)) ?? '';
     const opening = openingProduct('store:' + hit.store + ':' + hit.sku);
     const accessory = installationCards.get(url);
-    const [group, section] = cartonFor(sinkKey(hit)) ? ['tiles','Sprawdź parametry'] as const : sinkProduct(sinkKey(hit)) ? ['kitchen','Zlewy'] as const : accessory ? [accessory.group,accessory.section] as const : opening
+    const [group, section] = kitchenTap(sinkKey(hit)) ? ['kitchen','Baterie kuchenne'] as const : cartonFor(sinkKey(hit)) ? ['tiles','Sprawdź parametry'] as const : sinkProduct(sinkKey(hit)) ? ['kitchen','Zlewy'] as const : accessory ? [accessory.group,accessory.section] as const : opening
       ? ['joinery' as const, opening.kind === 'door' ? 'Drzwi' : 'Okna']
       : sectionFor(category, finish, model);
     const good = asShopGood({ ...hit, url }, group === 'tools');
@@ -155,7 +156,8 @@ function matchCard(entry: Entry, tokens: string[]) {
   const { good, finish, model } = entry;
   const opening = openingProduct(good.id);
   const sink = sinkProduct(good.id);
-  entry.terms ??= sink ? sinkTerms(sink) : opening
+  const tap = kitchenTap(good.id);
+  entry.terms ??= tap ? tapTerms(tap) : sink ? sinkTerms(sink) : opening
     ? openingTerms(opening)
     : productTerms(
         [

@@ -3,7 +3,8 @@ import type { RoomDesign } from '@/types/room-designer';
 import { sinkWorktops } from './sink-layout';
 
 // Presentation thickness only. Cutting dimensions are not product specifications.
-export const visualTopThickness = 0.025;
+import { plannedTopThickness } from './sink-drawing';
+export const visualTopThickness = plannedTopThickness;
 export function sinkOutline(path: THREE.Path, x: number, y: number, width: number, depth: number, r: number) {
   const l = x - width / 2,
     b = y - depth / 2,

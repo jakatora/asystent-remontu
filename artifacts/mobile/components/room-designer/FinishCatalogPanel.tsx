@@ -7,6 +7,7 @@ import { Action, GoodsCard, Picture, ShopSearch, SurfaceFields, endpoint } from 
 import { ShopBrowser } from './ShopBrowser';
 import { CompareFinishes } from './CompareFinishes';
 import { SAMPLE_LIMIT, sampleIds } from '@/features/room-designer/samples';
+import { kitchenTap } from '@/features/room-designer/tap-products';
 import { sinkProduct } from '@/features/room-designer/sink-products';
 import { openingProduct } from '@/features/room-designer/opening-products';
 import { browseHit, productActions } from '@/features/room-designer/shop-browser';
@@ -290,6 +291,7 @@ export function FinishCatalogPanel({
   const actions =
     extras && !tools
       ? (good: RoomGood, checked?: ProductFacts) => {
+          if(kitchenTap(good.id))return <Action id={'use-'+good.id} label="Dobierz do zlewu" press={()=>onSink(good.id)}/>;
           if(sinkProduct(good.id))return <Action id={'use-'+good.id} label="Dobierz do szafki" press={()=>onSink(good.id)}/>;
           const modelOpening=openingProduct(good.id);
           if(modelOpening)return <Action id={'use-'+good.id} label={modelOpening.kind==='door'?'Wybierz drzwi na planie':'Wybierz okno na planie'} press={()=>onOpening(good.id)}/>;

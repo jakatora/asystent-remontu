@@ -14683,5 +14683,1660 @@
     "category": "https://www.bricomarche.pl/hydraulika/odplyw-sciekow,-syfony/korki-umywalkowe",
     "ean": "5907726050263",
     "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/28/285267/korek-klik-klak-1-1-4-abs-chrom-630513.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-umywalkowo-zlewozmywakowa-perea-scienna-invena": {
+    "name": "Bateria umywalkowo-zlewozmywakowa Perea ścienna Invena",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-scienne",
+    "ean": "5907798786008",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/22/222143/bateria-umywalkowo-zlewozmywakowa-perea-scienna-invena-127495.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-parea-invena": {
+    "name": "Bateria zlewozmywakowa Parea Invena",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-scienne",
+    "ean": "5907798789627",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/22/222211/bateria-zlewozmywakowa-parea-invena-127504.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-verso-scienna-invena": {
+    "name": "Bateria zlewozmywakowa Verso ścienna Invena",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-scienne",
+    "ean": "5907798782864",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/22/222259/bateria-zlewozmywakowa-verso-scienna-invena-127494.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-siros-scienna-invena": {
+    "name": "Bateria zlewozmywakowa Siros ścienna Invena",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-scienne",
+    "ean": "5907798705375",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/22/222279/bateria-zlewozmywakowa-siros-scienna-invena-127454.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-scienna-argo-bka-080d-chrom-kuchinox": {
+    "name": "Bateria zlewozmywakowa ścienna ARGO BKA 080D chrom Kuchinox",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-scienne",
+    "ean": "5906775342701",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/23/238663/bateria-zlewozmywakowa-scienna-argo-bka-080d-chrom-kuchinox-316965.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-scienna-stilo-bki-580d-mosiadz-antyczny-kuchinox": {
+    "name": "Bateria zlewozmywakowa ścienna STILO BKI 580D mosiądz antyczny Kuchinox",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-scienne",
+    "ean": "5906775341391",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/23/238679/bateria-zlewozmywakowa-scienna-stilo-bki-580d-mosiadz-antyczny-kuchinox-316952.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-scienna-pana-bkn-080d-chrom-kuchinox": {
+    "name": "Bateria zlewozmywakowa ścienna PANA BKN 080D chrom Kuchinox",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-scienne",
+    "ean": "5907791109040",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/23/238727/bateria-zlewozmywakowa-scienna-pana-bkn-080d-chrom-kuchinox-317017.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-scienna-rondo-blx-080d-chrom-laveo": {
+    "name": "Bateria zlewozmywakowa ścienna RONDO BLX 080D chrom Laveo",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-scienne",
+    "ean": "5907791127693",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/23/238883/bateria-zlewozmywakowa-scienna-rondo-blx-080d-chrom-laveo-317075.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-scienna-madera-bqm-080d-chrom-kuchinox": {
+    "name": "Bateria zlewozmywakowa ścienna MADERA BQM 080D chrom Kuchinox",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-scienne",
+    "ean": "5907791101129",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/23/238939/bateria-zlewozmywakowa-scienna-madera-bqm-080d-chrom-kuchinox-191242.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-scienna-norm-bqn-080d-chrom-kuchinox": {
+    "name": "Bateria zlewozmywakowa ścienna NORM BQN 080D chrom Kuchinox",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-scienne",
+    "ean": "5907791139535",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/23/238959/bateria-zlewozmywakowa-scienna-norm-bqn-080d-chrom-kuchinox-317095.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-scienna-borgo-chrom": {
+    "name": "Bateria zlewozmywakowa ścienna, BORGO chrom",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-scienne",
+    "ean": "5907791146304",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/40/407267/bateria-zlewozmywakowa-scienna-borgo-chrom-317136.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-symetrio-chromowana-scienna": {
+    "name": "Bateria zlewozmywakowa Symetrio chromowana ścienna",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-scienne",
+    "ean": "5908212087794",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/53/533249/bateria-zlewozmywakowa-symetrio-chromowana-scienna-198774.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-jednouchwytowa-zlewozmywakowa-scienna-sigma": {
+    "name": "Bateria jednouchwytowa zlewozmywakowa ścienna SIGMA",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-scienne",
+    "ean": "5902230824928",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/58/589100/bateria-jednouchwytowa-zlewozmywakowa-scienna-sigma-236800.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-scienna-omikron": {
+    "name": "Bateria zlewozmywakowa ścienna Omikron",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-scienne",
+    "ean": "5908293519887",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/67/67655/bateria-zlewozmywakowa-scienna-omikron-135609.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-sztorcowa-lapis": {
+    "name": "Bateria zlewozmywakowa sztorcowa Lapis",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5908293519917",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/67/67659/bateria-zlewozmywakowa-sztorcowa-lapis-135614.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-sztorcowa-vesto": {
+    "name": "Bateria zlewozmywakowa sztorcowa Vesto",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5908293527318",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/67/67683/bateria-zlewozmywakowa-sztorcowa-vesto-135623.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-sztorcowa-asymetryczna-vesto": {
+    "name": "Bateria zlewozmywakowa sztorcowa asymetryczna Vesto",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5908293527349",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/67/67687/bateria-zlewozmywakowa-sztorcowa-asymetryczna-vesto-135626.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-jednouchwytowa-zlewozmywakowa-sztorcowa-lavo-biala": {
+    "name": "Bateria jednouchwytowa zlewozmywakowa sztorcowa LAVO biała",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5902230800236",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/67/67695/bateria-jednouchwytowa-zlewozmywakowa-sztorcowa-lavo-biala-243233.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-niska-mitris-czarna": {
+    "name": "Bateria zlewozmywakowa niska MITRIS czarna",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907798723003",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1005205/bateria-zlewozmywakowa-niska-mitris-czarna-559443.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-luno-nero-z-elastyczna-wylewka-deante": {
+    "name": "Bateria zlewozmywakowa LUNO NERO z elastyczną wylewką Deante",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907650810148",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1074729/bateria-zlewozmywakowa-luno-nero-z-elastyczna-wylewka-deante-619085.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-luno-stalowo-biala-z-elastyczna-wylewka-deante": {
+    "name": "Bateria zlewozmywakowa LUNO stalowo-biała z elastyczną wylewką Deante",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907650810155",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1074737/bateria-zlewozmywakowa-luno-stalowo-biala-z-elastyczna-wylewka-deante-619086.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-hula-plus-trend-z-ruchoma-2-funkcyjna-wylewka-czarna-invena": {
+    "name": "Bateria zlewozmywakowa HULA PLUS TREND z ruchomą 2-funkcyjną wylewką czarna Invena",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907798716326",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/11/1115315/bateria-zlewozmywakowa-hula-plus-trend-z-ruchoma-2-funkcyjna-wylewka-czarna-invena-674782.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-hula-plus-trend-z-ruchoma-2-funkcyjna-wylewka-bezowa-invena": {
+    "name": "Bateria zlewozmywakowa HULA PLUS TREND z ruchomą 2-funkcyjną wylewką beżowa Invena",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907798716333",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/11/1115319/bateria-zlewozmywakowa-hula-plus-trend-z-ruchoma-2-funkcyjna-wylewka-bezowa-invena-674781.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-hula-plus-trend-z-ruchoma-2-funkcyjna-wylewka-biala-invena": {
+    "name": "Bateria zlewozmywakowa HULA PLUS TREND z ruchomą 2-funkcyjną wylewką biała Invena",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907798716302",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/11/1115409/bateria-zlewozmywakowa-hula-plus-trend-z-ruchoma-2-funkcyjna-wylewka-biala-invena-646446.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-lamana-lila-bld-06ld-chrom-laveo": {
+    "name": "Bateria zlewozmywakowa stojąca łamana LILA BLD 06LD chrom Laveo",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907791105899",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/23/238799/bateria-zlewozmywakowa-stojaca-lamana-lila-bld-06ld-chrom-laveo-317007.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-z-wylewka-u-appia-blp-068d-chrom-laveo": {
+    "name": "Bateria zlewozmywakowa stojąca z wylewką U APPIA BLP 068D chrom Laveo",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907791122810",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/23/238863/bateria-zlewozmywakowa-stojaca-z-wylewka-u-appia-blp-068d-chrom-laveo-317032.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-z-wylewka-u-rondo-blx-068d-chrom-laveo": {
+    "name": "Bateria zlewozmywakowa stojąca z wylewką U RONDO BLX 068D chrom Laveo",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907791127686",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/23/238879/bateria-zlewozmywakowa-stojaca-z-wylewka-u-rondo-blx-068d-chrom-laveo-317074.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-luga-bql-060d-chrom-kuchinox": {
+    "name": "Bateria zlewozmywakowa stojąca LUGA BQL 060D chrom Kuchinox",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907791101372",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/23/238907/bateria-zlewozmywakowa-stojaca-luga-bql-060d-chrom-kuchinox-316993.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-madera-bqm-060d-chrom-kuchinox": {
+    "name": "Bateria zlewozmywakowa stojąca MADERA BQM 060D chrom Kuchinox",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907791101105",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/23/238927/bateria-zlewozmywakowa-stojaca-madera-bqm-060d-chrom-kuchinox-191240.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-z-wylewka-u-madera-bqm-068d-chrom-kuchinox": {
+    "name": "Bateria zlewozmywakowa stojąca z wylewką U MADERA BQM 068D chrom Kuchinox",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907791105752",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/23/238935/bateria-zlewozmywakowa-stojaca-z-wylewka-u-madera-bqm-068d-chrom-kuchinox-191241.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-norm-bqn-060d-chrom-kuchinox": {
+    "name": "Bateria zlewozmywakowa stojąca NORM BQN 060D chrom Kuchinox",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907791139528",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/23/238955/bateria-zlewozmywakowa-stojaca-norm-bqn-060d-chrom-kuchinox-317094.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-z-wylewka-f-ofir-bqx-067d-chrom-kuchinox": {
+    "name": "Bateria zlewozmywakowa stojąca z wylewką F OFIR BQX 067D chrom Kuchinox",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907791125385",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/23/238971/bateria-zlewozmywakowa-stojaca-z-wylewka-f-ofir-bqx-067d-chrom-kuchinox-317045.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-z-wylewka-u-lete-bqx-468d-bez-kuchinox": {
+    "name": "Bateria zlewozmywakowa stojąca z wylewką U LETE BQX 468D beż Kuchinox",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907791125446",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/23/238983/bateria-zlewozmywakowa-stojaca-z-wylewka-u-lete-bqx-468d-bez-kuchinox-320056.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-granit-bez-z-wylewka-u-lete-bez": {
+    "name": "Bateria zlewozmywakowa granit beż z wylewką U, LETE beż",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907791125439",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/40/407235/bateria-zlewozmywakowa-granit-bez-z-wylewka-u-lete-bez-111474.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlew-stojacy-z-wylewka-f-inga-bez": {
+    "name": "Bateria zlew stojący z wylewką F, INGA beż",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907791127501",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/40/407239/bateria-zlew-stojacy-z-wylewka-f-inga-bez-317060.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-borgo-chrom": {
+    "name": "Bateria zlewozmywakowa stojąca, BORGO chrom",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907791146298",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/40/407271/bateria-zlewozmywakowa-stojaca-borgo-chrom-317135.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-z-elastyczna-wylewka-elza-chrom-czarny": {
+    "name": "Bateria zlewozmywakowa stojąca z elastyczną wylewką, ELZA chrom/czarny",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907791146496",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/40/407279/bateria-zlewozmywakowa-stojaca-z-elastyczna-wylewka-elza-chrom-czarny-317144.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-z-elastyczna-wylewka-elza-chrom-szary": {
+    "name": "Bateria zlewozmywakowa stojąca z elastyczną wylewką, ELZA chrom/szary",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907791146502",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/40/407287/bateria-zlewozmywakowa-stojaca-z-elastyczna-wylewka-elza-chrom-szary-317145.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-z-wylewka-l-evora-chrom": {
+    "name": "Bateria zlewozmywakowa stojąca z wylewką L, EVORA chrom",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907791142245",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/40/407331/bateria-zlewozmywakowa-stojaca-z-wylewka-l-evora-chrom-317114.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-symetrio-stojaca-chromowana": {
+    "name": "Bateria zlewozmywakowa Symetrio stojąca chromowana",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5908212087770",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/53/533285/bateria-zlewozmywakowa-symetrio-stojaca-chromowana-198773.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-elite-stojaca-z-wylewka-u-inox-milo": {
+    "name": "Bateria zlewozmywakowa Elite stojąca z wylewką \"U\" inox Miló",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5903140008460",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/57/572546/bateria-zlewozmywakowa-elite-stojaca-z-wylewka-u-inox-milo-217927.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-avia-stojaca-z-wylewka-u-dior-gray-milo": {
+    "name": "Bateria zlewozmywakowa Avia stojąca z wylewką \"U\" dior gray Miló",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5903140013242",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/57/572562/bateria-zlewozmywakowa-avia-stojaca-z-wylewka-u-dior-gray-milo-217934.png"
+  },
+  "https://www.bricomarche.pl/bateria-kuchenna-elite-stojaca-z-wylewka-j-inox": {
+    "name": "Bateria kuchenna ELITE stojąca z wylewką \"J\" inox",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5903140008774",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/57/575526/bateria-kuchenna-elite-stojaca-z-wylewka-j-inox-186259.png"
+  },
+  "https://www.bricomarche.pl/bateria-jednouchwytowa-zlewozmywakowa-sztorcowa-lavo-jasnoszara": {
+    "name": "Bateria jednouchwytowa zlewozmywakowa sztorcowa LAVO jasnoszara",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5902230824676",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/58/589068/bateria-jednouchwytowa-zlewozmywakowa-sztorcowa-lavo-jasnoszara-236778.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-jednouchwytowa-zlewozmywakowa-sztorcowa-luna-czarna": {
+    "name": "Bateria jednouchwytowa zlewozmywakowa sztorcowa LUNA czarna",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5902230825475",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/58/589132/bateria-jednouchwytowa-zlewozmywakowa-sztorcowa-luna-czarna-236820.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-jednouchwytowa-zlewozmywakowa-sztorcowa-luna-latte": {
+    "name": "Bateria jednouchwytowa zlewozmywakowa sztorcowa LUNA LATTE",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5902230825505",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/58/589140/bateria-jednouchwytowa-zlewozmywakowa-sztorcowa-luna-latte-236822.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-wasabi-grafit-deante": {
+    "name": "Bateria zlewozmywakowa Wasabi grafit Deante",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5908212020999",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/60/60547/bateria-zlewozmywakowa-wasabi-grafit-deante-191682.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-z-wylewka-f-salto-chrom": {
+    "name": "Bateria zlewozmywakowa stojąca z wylewką F, SALTO chrom",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907791146755",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/40/407319/bateria-zlewozmywakowa-stojaca-z-wylewka-f-salto-chrom-317166.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-york-z-wylewka-u": {
+    "name": "Bateria zlewozmywakowa YORK z wylewką U",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5901885282626",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/53/533183/bateria-zlewozmywakowa-york-z-wylewka-u-198673.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-pionowa-40-mm-ocean": {
+    "name": "Bateria zlewozmywakowa pionowa 40 mm OCEAN",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5902230824812",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/58/589072/bateria-zlewozmywakowa-pionowa-40-mm-ocean-236792.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-jednouchwytowa-zlewozmywakowa-sztorcowa-braxo-szara": {
+    "name": "Bateria jednouchwytowa zlewozmywakowa sztorcowa BRAXO szara",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5902230824706",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/58/589104/bateria-jednouchwytowa-zlewozmywakowa-sztorcowa-braxo-szara-236781.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-jednouchwytowa-zlewozmywakowa-sztorcowa-nexo": {
+    "name": "Bateria jednouchwytowa zlewozmywakowa sztorcowa NEXO",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5902230825451",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/58/589124/bateria-jednouchwytowa-zlewozmywakowa-sztorcowa-nexo-236818.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-jednouchwytowa-zlewozmywakowa-stojaca-z-wylewka-40-cm": {
+    "name": "Bateria jednouchwytowa zlewozmywakowa stojąca z wylewką 40 cm",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5908293520005",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/58/589160/bateria-jednouchwytowa-zlewozmywakowa-stojaca-z-wylewka-40-cm-236829.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-gietka-rubi-czarna": {
+    "name": "Bateria zlewozmywakowa giętka Rubi czarna",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5901885288390",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/15/150055/bateria-zlewozmywakowa-gietka-rubi-czarna-197316.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-gietka-rubi-bezowa": {
+    "name": "Bateria zlewozmywakowa giętka Rubi beżowa",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5903140008941",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/15/150059/bateria-zlewozmywakowa-gietka-rubi-bezowa-197315.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-selena-05-chrom-loge": {
+    "name": "Bateria zlewozmywakowa SELENA 05 chrom Loge",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907548100245",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/20/202863/bateria-zlewozmywakowa-selena-05-chrom-loge-68498.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-victorian-02-chrom-loge": {
+    "name": "Bateria zlewozmywakowa VICTORIAN 02 chrom Loge",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5906365576134",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/20/202867/bateria-zlewozmywakowa-victorian-02-chrom-loge-68446.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-jednouchwytowa-zlewozmywakowa-lavo-niebieska": {
+    "name": "Bateria jednouchwytowa zlewozmywakowa LAVO niebieska",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5902230802353",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/22/220799/bateria-jednouchwytowa-zlewozmywakowa-lavo-niebieska-68410.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-jednouchwytowa-zlewozmywakowa-lavo-rozowa": {
+    "name": "Bateria jednouchwytowa zlewozmywakowa LAVO różowa",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5902230802360",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/22/220803/bateria-jednouchwytowa-zlewozmywakowa-lavo-rozowa-68411.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-jednouchwytowa-zlewozmywakowa-sztorcowa-asymetryczna-yonic": {
+    "name": "Bateria jednouchwytowa zlewozmywakowa sztorcowa asymetryczna YONIC",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5902230850187",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/22/220815/bateria-jednouchwytowa-zlewozmywakowa-sztorcowa-asymetryczna-yonic-68435.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-dokos-z-wylewka-l-chrom-invena": {
+    "name": "Bateria zlewozmywakowa Dokos z wylewką L chrom Invena",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907798794232",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/22/222159/bateria-zlewozmywakowa-dokos-z-wylewka-l-chrom-invena-127511.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-iga-bgg-760d-czarny-kuchinox": {
+    "name": "Bateria zlewozmywakowa stojąca IGA BGG 760D czarny Kuchinox",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907791101488",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/23/238655/bateria-zlewozmywakowa-stojaca-iga-bgg-760d-czarny-kuchinox-316997.jpg"
+  },
+  "https://www.bricomarche.pl/okap-kominowy-spark-black-czarny-60-cm-focus": {
+    "name": "Okap kominowy Spark Black czarny 60 cm Focus",
+    "category": "https://www.bricomarche.pl/kuchnia/okapy-akcesoria/okapy-kominowe",
+    "ean": "5907548109057",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/32/323679/okap-kominowy-spark-black-czarny-60-cm-focus-81887.jpg"
+  },
+  "https://www.bricomarche.pl/okap-kominowy-jts-eco": {
+    "name": "Okap kominowy JTS ECO",
+    "category": "https://www.bricomarche.pl/kuchnia/okapy-akcesoria/okapy-kominowe",
+    "ean": "5902429924316",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/52/529571/okap-kominowy-jts-eco-208993.jpg"
+  },
+  "https://www.bricomarche.pl/okap-kominowy-nti-60-czarny-ciarko": {
+    "name": "Okap kominowy NTI 60 Czarny Ciarko",
+    "category": "https://www.bricomarche.pl/kuchnia/okapy-akcesoria/okapy-kominowe",
+    "ean": "5904036023031",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/31/316027/okap-kominowy-nti-60-czarny-ciarko-107276.jpg"
+  },
+  "https://www.bricomarche.pl/okap-kominowy-essenza-90-stal-nierdzewna-90-cm-focus": {
+    "name": "Okap kominowy Essenza 90 stal nierdzewna 90 cm Focus",
+    "category": "https://www.bricomarche.pl/kuchnia/okapy-akcesoria/okapy-kominowe",
+    "ean": "5907548109118"
+  },
+  "https://www.bricomarche.pl/okap-kuchenny-kominowy-60-cm-czarny-norin": {
+    "name": "Okap kuchenny, kominowy, 60 cm, czarny NORIN",
+    "category": "https://www.bricomarche.pl/kuchnia/okapy-akcesoria/okapy-kominowe",
+    "ean": "5907791161024",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/41/413883/okap-kuchenny-kominowy-60-cm-czarny-norin-173764.jpg"
+  },
+  "https://www.bricomarche.pl/okap-kominowy-przyscienny-osaka-inox": {
+    "name": "Okap kominowy przyścienny Osaka inox",
+    "category": "https://www.bricomarche.pl/kuchnia/okapy-akcesoria/okapy-kominowe",
+    "ean": "5907548112521",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/57/573258/okap-kominowy-przyscienny-osaka-inox-217982.png"
+  },
+  "https://www.bricomarche.pl/okap-podszafkowy-modo-50-black-czarny-50-cm-focus": {
+    "name": "Okap podszafkowy Modo 50 black czarny 50 cm Focus",
+    "category": "https://www.bricomarche.pl/kuchnia/okapy-akcesoria/okapy-podszafkowe",
+    "ean": "5907548112590",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/32/323647/okap-podszafkowy-modo-50-black-czarny-50-cm-focus-81899.jpg"
+  },
+  "https://www.bricomarche.pl/okap-podszafkowy-bialy-60-cm-argo": {
+    "name": "Okap podszafkowy, biały 60 cm ARGO",
+    "category": "https://www.bricomarche.pl/kuchnia/okapy-akcesoria/okapy-podszafkowe",
+    "ean": "5907791144010",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/41/413743/okap-podszafkowy-bialy-60-cm-argo-173716.jpg"
+  },
+  "https://www.bricomarche.pl/okap-podszafkowy-inox-60-cm-argo": {
+    "name": "Okap podszafkowy, inox 60 cm ARGO",
+    "category": "https://www.bricomarche.pl/kuchnia/okapy-akcesoria/okapy-podszafkowe",
+    "ean": "5907791144034",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/41/413767/okap-podszafkowy-inox-60-cm-argo-173718.jpg"
+  },
+  "https://www.bricomarche.pl/okap-podszafkowy-satyna-czarne-szklo-60-cm-lomo": {
+    "name": "Okap podszafkowy, satyna czarne szkło 60 cm LOMO",
+    "category": "https://www.bricomarche.pl/kuchnia/okapy-akcesoria/okapy-podszafkowe",
+    "ean": "5907791144249",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/41/413803/okap-podszafkowy-satyna-czarne-szklo-60-cm-lomo-173735.jpg"
+  },
+  "https://www.bricomarche.pl/okap-podszafkowy-satyna-60-cm-norm": {
+    "name": "Okap podszafkowy, satyna 60 cm NORM",
+    "category": "https://www.bricomarche.pl/kuchnia/okapy-akcesoria/okapy-podszafkowe",
+    "ean": "5907791144287",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/41/413811/okap-podszafkowy-satyna-60-cm-norm-173739.jpg"
+  },
+  "https://www.bricomarche.pl/okap-podszafkowy-bialy-60-cm-norm": {
+    "name": "Okap podszafkowy, biały 60 cm NORM",
+    "category": "https://www.bricomarche.pl/kuchnia/okapy-akcesoria/okapy-podszafkowe",
+    "ean": "5907791144294",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/41/413819/okap-podszafkowy-bialy-60-cm-norm-173740.jpg"
+  },
+  "https://www.bricomarche.pl/filtr-weglowy-spark-fala-focus": {
+    "name": "Filtr węglowy Spark-Fala Focus",
+    "category": "https://www.bricomarche.pl/kuchnia/okapy-akcesoria/filtry-do-okapow",
+    "ean": "5907548111258",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/39/396471/filtr-weglowy-spark-fala-focus-106936.jpg"
+  },
+  "https://www.bricomarche.pl/filtr-weglowy-do-okapu-kuchennego-typ-l3-kaseta": {
+    "name": "Filtr węglowy do okapu kuchennego TYP L3 (kaseta)",
+    "category": "https://www.bricomarche.pl/kuchnia/okapy-akcesoria/filtry-do-okapow",
+    "ean": "5907791158796",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/63/632198/filtr-weglowy-do-okapu-kuchennego-typ-l3-kaseta-241220.png"
+  },
+  "https://www.bricomarche.pl/tabletki-do-pochlaniacza-6-sztuk": {
+    "name": "Tabletki do pochłaniacza 6 sztuk",
+    "category": "https://www.bricomarche.pl/kuchnia/okapy-akcesoria/filtry-do-okapow",
+    "ean": "5906725252500",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/64/640212/tabletki-do-pochlaniacza-6-sztuk-245479.png"
+  },
+  "https://www.bricomarche.pl/wklad-do-pochlaniacza-wilgoci-tabletka-250-g": {
+    "name": "Wkład do pochłaniacza wilgoci tabletka 250 g",
+    "category": "https://www.bricomarche.pl/kuchnia/okapy-akcesoria/filtry-do-okapow",
+    "ean": "5903111748265",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/66/663860/wklad-do-pochlaniacza-wilgoci-tabletka-250-g-264693.jpg"
+  },
+  "https://www.bricomarche.pl/filtr-matowy-poliestrowy-fm-focus": {
+    "name": "Filtr matowy poliestrowy FM Focus",
+    "category": "https://www.bricomarche.pl/kuchnia/okapy-akcesoria/filtry-do-okapow",
+    "ean": "5907548112019",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/39/396435/filtr-matowy-poliestrowy-fm-focus-106937.jpg"
+  },
+  "https://www.bricomarche.pl/filtr-weglowy-cf110-focus": {
+    "name": "Filtr węglowy CF110 Focus",
+    "category": "https://www.bricomarche.pl/kuchnia/okapy-akcesoria/filtry-do-okapow",
+    "ean": "5907548109408",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/39/396447/filtr-weglowy-cf110-focus-106935.jpg"
+  },
+  "https://www.bricomarche.pl/filtr-matowy-weglowy-fwm-focus": {
+    "name": "Filtr matowy węglowy FWM Focus",
+    "category": "https://www.bricomarche.pl/kuchnia/okapy-akcesoria/filtry-do-okapow",
+    "ean": "5907548112026",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/39/396459/filtr-matowy-weglowy-fwm-focus-106938.jpg"
+  },
+  "https://www.bricomarche.pl/filtr-weglowy-flavio": {
+    "name": "Filtr węglowy FLAVIO",
+    "category": "https://www.bricomarche.pl/kuchnia/okapy-akcesoria/filtry-do-okapow",
+    "ean": "5907548114389",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/58/587652/filtr-weglowy-flavio-224515.jpg"
+  },
+  "https://www.bricomarche.pl/tabletki-do-pochlaniacza-2-sztuki": {
+    "name": "Tabletki do pochłaniacza 2 sztuki",
+    "category": "https://www.bricomarche.pl/kuchnia/okapy-akcesoria/filtry-do-okapow",
+    "ean": "5906725252494",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/64/640176/tabletki-do-pochlaniacza-2-sztuki-245478.png"
+  },
+  "https://www.bricomarche.pl/szafka-wiszaca-dwudrzwiowa-first-a80-2d0s-dsm-biala": {
+    "name": "Szafka wisząca dwudrzwiowa First A80 2D0S DSM biała",
+    "category": "https://www.bricomarche.pl/kuchnia/meble-kuchenne/meble-kuchenne-wiszace-i-stojace",
+    "ean": "5906365407605",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1000281/szafka-wiszaca-dwudrzwiowa-first-a80-2d0s-dsm-biala-543471.jpg"
+  },
+  "https://www.bricomarche.pl/zestaw-mebli-kuchennych-first-5-elementowy-bialy-polysk": {
+    "name": "Zestaw mebli kuchennych First 5-elementowy biały połysk",
+    "category": "https://www.bricomarche.pl/kuchnia/meble-kuchenne/meble-kuchenne-wiszace-i-stojace",
+    "ean": "5906365407735",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/82/827483/zestaw-mebli-kuchennych-first-5-elementowy-bialy-polysk-412616.jpg"
+  },
+  "https://www.bricomarche.pl/szafka-wiszaca-kuchenna-58-x-80-cm-biala-deftrans": {
+    "name": "Szafka wisząca kuchenna 58 x 80 cm biała Deftrans",
+    "category": "https://www.bricomarche.pl/kuchnia/meble-kuchenne/meble-kuchenne-wiszace-i-stojace",
+    "ean": "5906365558727",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/85/855509/szafka-wiszaca-kuchenna-58-x-80-cm-biala-deftrans-437150.jpg"
+  },
+  "https://www.bricomarche.pl/zestaw-mebli-kuchennych-mito-5-elementow-bialo-brazowy-deftrans": {
+    "name": "Zestaw mebli kuchennych Mito 5 elementów biało-brązowy Deftrans",
+    "category": "https://www.bricomarche.pl/kuchnia/meble-kuchenne/meble-kuchenne-wiszace-i-stojace",
+    "ean": "5906365421229",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/89/890235/zestaw-mebli-kuchennych-mito-5-elementow-bialo-brazowy-deftrans-439386.jpg"
+  },
+  "https://www.bricomarche.pl/szafka-kuchenna-stojaca-parma-b60-1d0s-dsm-biala": {
+    "name": "Szafka kuchenna stojąca PARMA B60 1D0S DSM biała",
+    "category": "https://www.bricomarche.pl/kuchnia/meble-kuchenne/meble-kuchenne-wiszace-i-stojace",
+    "ean": "5906365435530",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/93/938455/szafka-kuchenna-stojaca-parma-b60-1d0s-dsm-biala-437141.jpg"
+  },
+  "https://www.bricomarche.pl/szafka-kuchenna-stojaca-parma-b40-1d1s-dsm-biala": {
+    "name": "Szafka kuchenna stojąca PARMA B40 1D1S DSM biała",
+    "category": "https://www.bricomarche.pl/kuchnia/meble-kuchenne/meble-kuchenne-wiszace-i-stojace",
+    "ean": "5906365435097",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/93/938483/szafka-kuchenna-stojaca-parma-b40-1d1s-dsm-biala-437381.jpg"
+  },
+  "https://www.bricomarche.pl/szafka-kuchenna-stojaca-parma-d80-2d0s-dsm-biala": {
+    "name": "Szafka kuchenna stojąca PARMA D80 2D0S DSM biała",
+    "category": "https://www.bricomarche.pl/kuchnia/meble-kuchenne/meble-kuchenne-wiszace-i-stojace",
+    "ean": "5906365435141",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/93/938499/szafka-kuchenna-stojaca-parma-d80-2d0s-dsm-biala-437143.jpg"
+  },
+  "https://www.bricomarche.pl/szafka-kuchenna-wiszaca-parma-a60-2d0s-dsm-biala": {
+    "name": "Szafka kuchenna wisząca PARMA A60 2D0S DSM biała",
+    "category": "https://www.bricomarche.pl/kuchnia/meble-kuchenne/meble-kuchenne-wiszace-i-stojace",
+    "ean": "5906365435318",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/93/938503/szafka-kuchenna-wiszaca-parma-a60-2d0s-dsm-biala-437135.jpg"
+  },
+  "https://www.bricomarche.pl/szafka-kuchenna-wiszaca-parma-a40-1d0s-dsm-biala": {
+    "name": "Szafka kuchenna wisząca PARMA A40 1D0S DSM biała",
+    "category": "https://www.bricomarche.pl/kuchnia/meble-kuchenne/meble-kuchenne-wiszace-i-stojace",
+    "ean": "5906365435165",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/93/938531/szafka-kuchenna-wiszaca-parma-a40-1d0s-dsm-biala-437128.jpg"
+  },
+  "https://www.bricomarche.pl/szafka-kuchenna-wiszaca-parma-a80-2d0s-dsm-biala": {
+    "name": "Szafka kuchenna wisząca PARMA A80 2D0S DSM biała",
+    "category": "https://www.bricomarche.pl/kuchnia/meble-kuchenne/meble-kuchenne-wiszace-i-stojace",
+    "ean": "5906365435202",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/93/938559/szafka-kuchenna-wiszaca-parma-a80-2d0s-dsm-biala-437138.jpg"
+  },
+  "https://www.bricomarche.pl/zestaw-kuchenny-viego": {
+    "name": "Zestaw Kuchenny Viego",
+    "category": "https://www.bricomarche.pl/kuchnia/meble-kuchenne/meble-kuchenne-wiszace-i-stojace",
+    "ean": "5906365444044",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1000341/zestaw-kuchenny-viego-798356.jpg"
+  },
+  "https://www.bricomarche.pl/szafka-kuchenna-clever-korpus-a100-60-x-31-cm-dab-artisan": {
+    "name": "Szafka kuchenna Clever korpus A100 60 x 31 cm dąb artisan",
+    "category": "https://www.bricomarche.pl/kuchnia/meble-kuchenne/meble-kuchenne-wiszace-i-stojace",
+    "ean": "5906365457426"
+  },
+  "https://www.bricomarche.pl/szafka-kuchenna-clever-d100-82-x-59-2d2s-dab-artisan": {
+    "name": "Szafka kuchenna Clever D100 82 x 59 2D2S dąb artisan",
+    "category": "https://www.bricomarche.pl/kuchnia/meble-kuchenne/meble-kuchenne-wiszace-i-stojace",
+    "ean": "5906365400842",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/11/1155237/szafka-kuchenna-clever-d100-82-x-59-2d2s-dab-artisan-797736.jpg"
+  },
+  "https://www.bricomarche.pl/szafka-stojaca-kuchenna-80-x-83-cm-biala-deftrans": {
+    "name": "Szafka stojąca kuchenna 80 x 83 cm biała Deftrans",
+    "category": "https://www.bricomarche.pl/kuchnia/meble-kuchenne/meble-kuchenne-wiszace-i-stojace",
+    "ean": "5906365558741",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/85/855513/szafka-stojaca-kuchenna-80-x-83-cm-biala-deftrans-437149.jpg"
+  },
+  "https://www.bricomarche.pl/dozownik-okragly-york-bialy-milo": {
+    "name": "Dozownik okrągły York biały Miló",
+    "category": "https://www.bricomarche.pl/kuchnia/zlewozmywaki/akcesoria-do-zlewozmywakow",
+    "ean": "5901885282800",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/69/69559/dozownik-okragly-york-bialy-milo-34120.jpg"
+  },
+  "https://www.bricomarche.pl/organizer-wiszacy-28-5-x-12-x-31-5-cm-bialy": {
+    "name": "Organizer wiszący 28,5 x 12 x 31,5 cm biały",
+    "category": "https://www.bricomarche.pl/kuchnia/zlewozmywaki/akcesoria-do-zlewozmywakow",
+    "ean": "5902719540349",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/76/768752/organizer-wiszacy-28-5-x-12-x-31-5-cm-bialy-343043.jpg"
+  },
+  "https://www.bricomarche.pl/dozownik-do-plynu-chrom": {
+    "name": "Dozownik do płynu chrom",
+    "category": "https://www.bricomarche.pl/kuchnia/zlewozmywaki/akcesoria-do-zlewozmywakow",
+    "ean": "5908310666150",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/28/285147/dozownik-do-plynu-chrom-104770.jpg"
+  },
+  "https://www.bricomarche.pl/dozownik-libra-na-plyn-do-mycia-naczyn-2": {
+    "name": "Dozownik Libra na płyn do mycia naczyń",
+    "category": "https://www.bricomarche.pl/kuchnia/zlewozmywaki/akcesoria-do-zlewozmywakow",
+    "ean": "5907791150271",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/63/632578/dozownik-libra-na-plyn-do-mycia-naczyn-241217.png"
+  },
+  "https://www.bricomarche.pl/dozownik-kuchenny-zestaw-3-el-czarny": {
+    "name": "Dozownik kuchenny zestaw 3 el. czarny",
+    "category": "https://www.bricomarche.pl/kuchnia/zlewozmywaki/akcesoria-do-zlewozmywakow",
+    "ean": "5901487076746",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/65/653616/dozownik-kuchenny-zestaw-3-el-czarny-258816.jpg"
+  },
+  "https://www.bricomarche.pl/dozownik-kuchenny-zestaw-3-el-lemon": {
+    "name": "Dozownik kuchenny zestaw 3 el. lemon",
+    "category": "https://www.bricomarche.pl/kuchnia/zlewozmywaki/akcesoria-do-zlewozmywakow",
+    "ean": "5901487078702",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/65/653636/dozownik-kuchenny-zestaw-3-el-lemon-258849.jpg"
+  },
+  "https://www.bricomarche.pl/dozownik-kuchenny-zestaw-3-el-srebrny": {
+    "name": "Dozownik kuchenny zestaw 3 el. srebrny",
+    "category": "https://www.bricomarche.pl/kuchnia/zlewozmywaki/akcesoria-do-zlewozmywakow",
+    "ean": "5901487076739",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/65/653660/dozownik-kuchenny-zestaw-3-el-srebrny-258815.jpg"
+  },
+  "https://www.bricomarche.pl/dozownik-kuchenny-zestaw-3-el-szary": {
+    "name": "Dozownik kuchenny zestaw 3 el. szary",
+    "category": "https://www.bricomarche.pl/kuchnia/zlewozmywaki/akcesoria-do-zlewozmywakow",
+    "ean": "5901487076753",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/65/653684/dozownik-kuchenny-zestaw-3-el-szary-258817.jpg"
+  },
+  "https://www.bricomarche.pl/dozownik-kuchenny-zestaw-3-el-turkus": {
+    "name": "Dozownik kuchenny zestaw 3 el. turkus",
+    "category": "https://www.bricomarche.pl/kuchnia/zlewozmywaki/akcesoria-do-zlewozmywakow",
+    "ean": "5901487078726",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/65/653708/dozownik-kuchenny-zestaw-3-el-turkus-258851.jpg"
+  },
+  "https://www.bricomarche.pl/dozownik-kuchenny-zestaw-3-el-bialy": {
+    "name": "Dozownik kuchenny zestaw 3 el. biały",
+    "category": "https://www.bricomarche.pl/kuchnia/zlewozmywaki/akcesoria-do-zlewozmywakow",
+    "ean": "5901487078719",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/65/654084/dozownik-kuchenny-zestaw-3-el-bialy-258850.png"
+  },
+  "https://www.bricomarche.pl/kratka-do-zlewu-miekka-okragla-czarna": {
+    "name": "Kratka do zlewu miękka okrągła czarna",
+    "category": "https://www.bricomarche.pl/kuchnia/zlewozmywaki/akcesoria-do-zlewozmywakow",
+    "ean": "5902869243282",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/68/682372/kratka-do-zlewu-miekka-okragla-czarna-274264.jpg"
+  },
+  "https://www.bricomarche.pl/kratka-do-zlewu-miekka-okragla-krem": {
+    "name": "Kratka do zlewu miękka okrągła krem",
+    "category": "https://www.bricomarche.pl/kuchnia/zlewozmywaki/akcesoria-do-zlewozmywakow",
+    "ean": "5902869243299",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/68/682428/kratka-do-zlewu-miekka-okragla-krem-274265.jpg"
+  },
+  "https://www.bricomarche.pl/dozownik-okragly-york-czarny-milo": {
+    "name": "Dozownik okrągły York czarny Miló",
+    "category": "https://www.bricomarche.pl/kuchnia/zlewozmywaki/akcesoria-do-zlewozmywakow",
+    "ean": "5901885282787",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/69/69547/dozownik-okragly-york-czarny-milo-34123.jpg"
+  },
+  "https://www.bricomarche.pl/oprawa-podszafkowa-listwa-led-20-w-cabinetlight": {
+    "name": "Oprawa podszafkowa listwa LED 20 W cabinetlight",
+    "category": "https://www.bricomarche.pl/oswietlenie/oswietlenie-wewnetrzne/oswietlenie-podszafkowe",
+    "ean": "4048599109922",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1079881/oprawa-podszafkowa-listwa-led-20-w-cabinetlight-366926.jpg"
+  },
+  "https://www.bricomarche.pl/suszarka-do-naczyn-bez": {
+    "name": "Suszarka do naczyń beż",
+    "category": "https://www.bricomarche.pl/kuchnia/akcesoria-kuchenne/ociekacze-kuchenne",
+    "ean": "5901110005242",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/44/448571/suszarka-do-naczyn-bez-312776.jpg"
+  },
+  "https://www.bricomarche.pl/odsaczarka-do-naczyn-pierre-z-duza-taca-transparent-keeeper": {
+    "name": "Odsączarka do naczyń Pierre z dużą tacą transparent keeeper",
+    "category": "https://www.bricomarche.pl/kuchnia/akcesoria-kuchenne/ociekacze-kuchenne",
+    "ean": "4001515586016"
+  },
+  "https://www.bricomarche.pl/ociekacz-do-naczyn-mata-silikonowa-39-x-25-cm-bezowy": {
+    "name": "Ociekacz do naczyń mata silikonowa 39 x 25 cm beżowy",
+    "category": "https://www.bricomarche.pl/kuchnia/akcesoria-kuchenne/ociekacze-kuchenne",
+    "ean": "5904252392591",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1065203/ociekacz-do-naczyn-mata-silikonowa-39-x-25-cm-bezowy-613497.jpg"
+  },
+  "https://www.bricomarche.pl/suszarka-molly-mala": {
+    "name": "Suszarka MOLLY mała",
+    "category": "https://www.bricomarche.pl/kuchnia/akcesoria-kuchenne/ociekacze-kuchenne",
+    "ean": "5902869244166",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/68/681240/suszarka-molly-mala-273560.jpg"
+  },
+  "https://www.bricomarche.pl/odsaczarka-do-naczyn-pierre-z-mala-taca-szara-keeeper": {
+    "name": "Odsączarka do naczyń Pierre z małą tacą szara keeeper",
+    "category": "https://www.bricomarche.pl/kuchnia/akcesoria-kuchenne/ociekacze-kuchenne",
+    "ean": "4052396081251"
+  },
+  "https://www.bricomarche.pl/odsaczarka-do-naczyn-pierre-z-duza-taca-szara-keeeper": {
+    "name": "Odsączarka do naczyń Pierre z dużą tacą szara keeeper",
+    "category": "https://www.bricomarche.pl/kuchnia/akcesoria-kuchenne/ociekacze-kuchenne",
+    "ean": "4052396081268",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/82/821919/odsaczarka-do-naczyn-pierre-z-duza-taca-szara-keeeper-399444.jpg"
+  },
+  "https://www.bricomarche.pl/odsaczarka-do-naczyn-pierre-z-mala-taca-transparent-keeeper": {
+    "name": "Odsączarka do naczyń Pierre z małą tacą transparent keeeper",
+    "category": "https://www.bricomarche.pl/kuchnia/akcesoria-kuchenne/ociekacze-kuchenne",
+    "ean": "4001515585019"
+  },
+  "https://www.bricomarche.pl/suszarka-do-naczyn-silikonowa-camelia-2-poziomy-biala": {
+    "name": "Suszarka do naczyń silikonowa Camelia 2 poziomy biała",
+    "category": "https://www.bricomarche.pl/kuchnia/akcesoria-kuchenne/ociekacze-kuchenne",
+    "ean": "5902869270851",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1022655/suszarka-do-naczyn-silikonowa-camelia-2-poziomy-biala-453778.jpg"
+  },
+  "https://www.bricomarche.pl/tacka-do-suszarki-srebrna-55-x-24-cm": {
+    "name": "Tacka do suszarki srebrna 55 x 24 cm",
+    "category": "https://www.bricomarche.pl/kuchnia/akcesoria-kuchenne/ociekacze-kuchenne",
+    "ean": "5906551040432",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1026759/tacka-do-suszarki-srebrna-55-x-24-cm-458172.jpg"
+  },
+  "https://www.bricomarche.pl/tacka-do-suszarki-srebrna-waska-75-x-22-5-cm": {
+    "name": "Tacka do suszarki srebrna wąska 75 x 22,5 cm",
+    "category": "https://www.bricomarche.pl/kuchnia/akcesoria-kuchenne/ociekacze-kuchenne",
+    "ean": "5906551040395",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1030445/tacka-do-suszarki-srebrna-waska-75-x-22-5-cm-458169.jpg"
+  },
+  "https://www.bricomarche.pl/tacka-biala-35-5-x-23-cm": {
+    "name": "Tacka biała 35,5 x 23 cm",
+    "category": "https://www.bricomarche.pl/kuchnia/akcesoria-kuchenne/ociekacze-kuchenne",
+    "ean": "5906551040777",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1030457/tacka-biala-35-5-x-23-cm-458183.jpg"
+  },
+  "https://www.bricomarche.pl/tacka-do-suszarki-srebrna-28-x-26-1-cm": {
+    "name": "Tacka do suszarki srebrna 28 x 26,1 cm",
+    "category": "https://www.bricomarche.pl/kuchnia/akcesoria-kuchenne/ociekacze-kuchenne",
+    "ean": "5906551041224",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1030473/tacka-do-suszarki-srebrna-28-x-26-1-cm-458199.jpg"
+  },
+  "https://www.bricomarche.pl/tacka-do-suszarki-biala-szeroka-utwardzana-50-x-22-5-cm": {
+    "name": "Tacka do suszarki biała szeroka utwardzana 50 x 22,5 cm",
+    "category": "https://www.bricomarche.pl/kuchnia/akcesoria-kuchenne/ociekacze-kuchenne",
+    "ean": "5906551041774",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1030509/tacka-do-suszarki-biala-szeroka-utwardzana-50-x-22-5-cm-458204.jpg"
+  },
+  "https://www.bricomarche.pl/wklad-do-szuflad-pelny-molly-bialy": {
+    "name": "Wkład do szuflad pełny MOLLY biały",
+    "category": "https://www.bricomarche.pl/kuchnia/akcesoria-kuchenne/wklady-do-szuflad",
+    "ean": "5907767899814",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/44/447759/wklad-do-szuflad-pelny-molly-bialy-124009.jpg"
+  },
+  "https://www.bricomarche.pl/wklad-do-szuflad-pelny-molly-szary": {
+    "name": "Wkład do szuflad pełny MOLLY szary",
+    "category": "https://www.bricomarche.pl/kuchnia/akcesoria-kuchenne/wklady-do-szuflad",
+    "ean": "5902869242582",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/63/634162/wklad-do-szuflad-pelny-molly-szary-239111.jpg"
+  },
+  "https://www.bricomarche.pl/wklad-do-szuflad-pelny-molly-zielony": {
+    "name": "Wkład do szuflad pełny MOLLY zielony",
+    "category": "https://www.bricomarche.pl/kuchnia/akcesoria-kuchenne/wklady-do-szuflad",
+    "ean": "5902869242599",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/63/634166/wklad-do-szuflad-pelny-molly-zielony-239112.jpg"
+  },
+  "https://www.bricomarche.pl/wklad-do-szuflad-azurowy-zielony": {
+    "name": "Wkład do szuflad ażurowy zielony",
+    "category": "https://www.bricomarche.pl/kuchnia/akcesoria-kuchenne/wklady-do-szuflad",
+    "ean": "5902869242650",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/68/682360/wklad-do-szuflad-azurowy-zielony-274237.jpg"
+  },
+  "https://www.bricomarche.pl/wklad-do-szuflad-azurowy-szary": {
+    "name": "Wkład do szuflad ażurowy szary",
+    "category": "https://www.bricomarche.pl/kuchnia/akcesoria-kuchenne/wklady-do-szuflad",
+    "ean": "5902869242643",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/68/682368/wklad-do-szuflad-azurowy-szary-274236.jpg"
+  },
+  "https://www.bricomarche.pl/wklad-do-szuflad-azurowy-antracyt": {
+    "name": "Wkład do szuflad ażurowy antracyt",
+    "category": "https://www.bricomarche.pl/kuchnia/akcesoria-kuchenne/wklady-do-szuflad",
+    "ean": "5902869242629",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/68/682404/wklad-do-szuflad-azurowy-antracyt-274234.jpg"
+  },
+  "https://www.bricomarche.pl/organizer-do-lodowki-mini-transparentny": {
+    "name": "Organizer do lodówki mini transparentny",
+    "category": "https://www.bricomarche.pl/kuchnia/akcesoria-kuchenne/wklady-do-szuflad",
+    "ean": "5902719584992",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1071135/organizer-do-lodowki-mini-transparentny-571171.jpg"
+  },
+  "https://www.bricomarche.pl/wklad-do-szuflad-pelny-molly-rozowy": {
+    "name": "Wkład do szuflad pełny MOLLY różowy",
+    "category": "https://www.bricomarche.pl/kuchnia/akcesoria-kuchenne/wklady-do-szuflad",
+    "ean": "5902869242612",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/63/634170/wklad-do-szuflad-pelny-molly-rozowy-239113.jpg"
+  },
+  "https://www.bricomarche.pl/organizer-do-szuflad-l-infinity-curver": {
+    "name": "Organizer do szuflad L Infinity CURVER",
+    "category": "https://www.bricomarche.pl/kuchnia/akcesoria-kuchenne/wklady-do-szuflad",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/73/734596/organizer-do-szuflad-l-infinity-curver-294399.jpg"
+  },
+  "https://www.bricomarche.pl/wklad-do-szuflad-rozsuwany": {
+    "name": "Wkład do szuflad rozsuwany",
+    "category": "https://www.bricomarche.pl/kuchnia/akcesoria-kuchenne/wklady-do-szuflad",
+    "ean": "3253925752234",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/73/735084/wklad-do-szuflad-rozsuwany-294427.jpg"
+  },
+  "https://www.bricomarche.pl/stojak-na-talerze-quick-dry-szary": {
+    "name": "Stojak na talerze QUICK DRY szary",
+    "category": "https://www.bricomarche.pl/kuchnia/akcesoria-kuchenne/wklady-do-szuflad",
+    "ean": "5903456110932",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/74/745096/stojak-na-talerze-quick-dry-szary-309512.jpg"
+  },
+  "https://www.bricomarche.pl/stojak-na-talerze-quick-dry-czarny-kosmos": {
+    "name": "Stojak na talerze \"quick dry\" czarny kosmos",
+    "category": "https://www.bricomarche.pl/kuchnia/akcesoria-kuchenne/wklady-do-szuflad",
+    "ean": "5903456105389",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/76/763068/stojak-na-talerze-quick-dry-czarny-kosmos-316460.jpg"
+  },
+  "https://www.bricomarche.pl/organizer-do-lodowki-midi": {
+    "name": "Organizer do lodówki MIDI",
+    "category": "https://www.bricomarche.pl/kuchnia/akcesoria-kuchenne/wklady-do-szuflad",
+    "ean": "5902719585005",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/78/782628/organizer-do-lodowki-midi-343099.jpg"
+  },
+  "https://www.bricomarche.pl/pojemnik-na-sztucce-pablo-7-czesciowy-szary-keeeper": {
+    "name": "Pojemnik na sztućce Pablo 7 częściowy szary keeeper",
+    "category": "https://www.bricomarche.pl/kuchnia/akcesoria-kuchenne/wklady-do-szuflad",
+    "ean": "4052396080780",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/82/821903/pojemnik-na-sztucce-pablo-7-czesciowy-szary-keeeper-399448.jpg"
+  },
+  "https://www.bricomarche.pl/pojemnik-na-sztucce-pablo-5-czesciowy-transparent-keeeper": {
+    "name": "Pojemnik na sztućce Pablo 5 częściowy transparent keeeper",
+    "category": "https://www.bricomarche.pl/kuchnia/akcesoria-kuchenne/wklady-do-szuflad",
+    "ean": "4001515162012",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/82/821909/pojemnik-na-sztucce-pablo-5-czesciowy-transparent-keeeper-399449.jpg"
+  },
+  "https://www.bricomarche.pl/pojemnik-na-sztucce-pablo-7-czesciowy-transparent-keeeper": {
+    "name": "Pojemnik na sztućce Pablo 7 częściowy transparent keeeper",
+    "category": "https://www.bricomarche.pl/kuchnia/akcesoria-kuchenne/wklady-do-szuflad",
+    "ean": "4001515163019",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/82/822079/pojemnik-na-sztucce-pablo-7-czesciowy-transparent-keeeper-399447.jpg"
+  },
+  "https://www.bricomarche.pl/okap-wyspowy-shadow-white-bialy-35-cm-focus": {
+    "name": "Okap wyspowy Shadow white biały 35 cm Focus",
+    "category": "https://www.bricomarche.pl/kuchnia/okapy-akcesoria/okapy-wyspowe",
+    "ean": "5907548111418",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/32/323667/okap-wyspowy-shadow-white-bialy-35-cm-focus-81892.jpg"
+  },
+  "https://www.bricomarche.pl/okap-wyspowy-shadow-black-czarny-35-cm-focus": {
+    "name": "Okap wyspowy Shadow black czarny 35 cm Focus",
+    "category": "https://www.bricomarche.pl/kuchnia/okapy-akcesoria/okapy-wyspowe",
+    "ean": "5907548109149",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/32/323671/okap-wyspowy-shadow-black-czarny-35-cm-focus-81891.jpg"
+  },
+  "https://www.bricomarche.pl/okap-kuchenny-wyspowy-tango-czarny": {
+    "name": "Okap kuchenny wyspowy Tango czarny",
+    "category": "https://www.bricomarche.pl/kuchnia/okapy-akcesoria/okapy-wyspowe",
+    "ean": "5907548112118",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/57/573254/okap-kuchenny-wyspowy-tango-czarny-217977.jpg"
+  },
+  "https://www.bricomarche.pl/szafka-kuchenna-stojaca-first-40-cm-biala-deftrans": {
+    "name": "Szafka kuchenna stojąca First 40 cm biała Deftrans",
+    "category": "https://www.bricomarche.pl/kuchnia/meble-kuchenne/meble-kuchenne-wiszace-i-stojace",
+    "ean": "5906365420475",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/85/855765/szafka-kuchenna-stojaca-first-40-cm-biala-deftrans-437123.jpg"
+  },
+  "https://www.bricomarche.pl/szafka-kuchenna-stojaca-first-40-cm-biala-deftrans-2": {
+    "name": "Szafka kuchenna stojąca First 40 cm biała Deftrans",
+    "category": "https://www.bricomarche.pl/kuchnia/meble-kuchenne/meble-kuchenne-wiszace-i-stojace",
+    "ean": "5906365407629"
+  },
+  "https://www.bricomarche.pl/szafka-kuchenna-stojaca-first-80-cm-biala-deftrans": {
+    "name": "Szafka kuchenna stojąca First 80 cm biała Deftrans",
+    "category": "https://www.bricomarche.pl/kuchnia/meble-kuchenne/meble-kuchenne-wiszace-i-stojace",
+    "ean": "5906365420543",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/85/855877/szafka-kuchenna-stojaca-first-80-cm-biala-deftrans-437125.jpg"
+  },
+  "https://www.bricomarche.pl/szafka-kuchenna-wiszaca-first-80-cm-biala-deftrans": {
+    "name": "Szafka kuchenna wisząca First 80 cm biała Deftrans",
+    "category": "https://www.bricomarche.pl/kuchnia/meble-kuchenne/meble-kuchenne-wiszace-i-stojace",
+    "ean": "5906365420482",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/85/855885/szafka-kuchenna-wiszaca-first-80-cm-biala-deftrans-437119.jpg"
+  },
+  "https://www.bricomarche.pl/szafka-kuchenna-stojaca-parma-b60-1d1s-dsm-biala": {
+    "name": "Szafka kuchenna stojąca PARMA B60 1D1S DSM biała",
+    "category": "https://www.bricomarche.pl/kuchnia/meble-kuchenne/meble-kuchenne-wiszace-i-stojace",
+    "ean": "5906365435332",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/93/938379/szafka-kuchenna-stojaca-parma-b60-1d1s-dsm-biala-437142.jpg"
+  },
+  "https://www.bricomarche.pl/szafka-kuchenna-wiszaca-parma-a60-1d0s-dsm-biala": {
+    "name": "Szafka kuchenna wisząca PARMA A60 1D0S DSM biała",
+    "category": "https://www.bricomarche.pl/kuchnia/meble-kuchenne/meble-kuchenne-wiszace-i-stojace",
+    "ean": "5906365435172",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/93/938515/szafka-kuchenna-wiszaca-parma-a60-1d0s-dsm-biala-437131.jpg"
+  },
+  "https://www.bricomarche.pl/szafka-wiszaca-jednodrzwiowa-first-a40-1d0s-dsm-bialy": {
+    "name": "Szafka wisząca jednodrzwiowa First A40 1D0S DSM biały",
+    "category": "https://www.bricomarche.pl/kuchnia/meble-kuchenne/meble-kuchenne-wiszace-i-stojace",
+    "ean": "5906365407575",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/95/952093/szafka-wiszaca-jednodrzwiowa-first-a40-1d0s-dsm-bialy-437111.jpg"
+  },
+  "https://www.bricomarche.pl/kratka-do-zlewu-okragla-szara-practic": {
+    "name": "Kratka do zlewu okrągła szara PRACTIC",
+    "category": "https://www.bricomarche.pl/kuchnia/zlewozmywaki/akcesoria-do-zlewozmywakow",
+    "ean": "5903456110864",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/99/991385/kratka-do-zlewu-okragla-szara-practic-455413.jpg"
+  },
+  "https://www.bricomarche.pl/kratka-do-zlewu-28-x-28-cm-szara-practic": {
+    "name": "Kratka do zlewu 28 x 28 cm szara PRACTIC",
+    "category": "https://www.bricomarche.pl/kuchnia/zlewozmywaki/akcesoria-do-zlewozmywakow",
+    "ean": "5903456110857",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/99/991389/kratka-do-zlewu-28-x-28-cm-szara-practic-455412.jpg"
+  },
+  "https://www.bricomarche.pl/kratka-do-zlewu-okragla-biala-practic": {
+    "name": "Kratka do zlewu okrągła biała PRACTIC",
+    "category": "https://www.bricomarche.pl/kuchnia/zlewozmywaki/akcesoria-do-zlewozmywakow",
+    "ean": "5903456011222",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/99/991393/kratka-do-zlewu-okragla-biala-practic-455400.jpg"
+  },
+  "https://www.bricomarche.pl/kratka-do-zlewu-29-x-29-cm-biala-practic": {
+    "name": "Kratka do zlewu 29 x 29 cm biała PRACTIC",
+    "category": "https://www.bricomarche.pl/kuchnia/zlewozmywaki/akcesoria-do-zlewozmywakow",
+    "ean": "5903456011086",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/99/991517/kratka-do-zlewu-29-x-29-cm-biala-practic-455398.jpg"
+  },
+  "https://www.bricomarche.pl/mata-do-zlewu-okragla-czarna-practic": {
+    "name": "Mata do zlewu okrągła czarna PRACTIC",
+    "category": "https://www.bricomarche.pl/kuchnia/zlewozmywaki/akcesoria-do-zlewozmywakow",
+    "ean": "5903456011260",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/99/991521/mata-do-zlewu-okragla-czarna-practic-455401.jpg"
+  },
+  "https://www.bricomarche.pl/mata-do-zlewu-bable-29-x-29-cm-czarna-practic": {
+    "name": "Mata do zlewu Bąble 29 x 29 cm czarna PRACTIC",
+    "category": "https://www.bricomarche.pl/kuchnia/zlewozmywaki/akcesoria-do-zlewozmywakow",
+    "ean": "5903456011123",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/99/991529/mata-do-zlewu-bable-29-x-29-cm-czarna-practic-455399.jpg"
+  },
+  "https://www.bricomarche.pl/organizer-na-gabke-silikonowy-29780-czarny": {
+    "name": "Organizer na gąbkę silikonowy 29780 czarny",
+    "category": "https://www.bricomarche.pl/kuchnia/zlewozmywaki/akcesoria-do-zlewozmywakow",
+    "ean": "5902869297803",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1021439/organizer-na-gabke-silikonowy-29780-czarny-495586.jpg"
+  },
+  "https://www.bricomarche.pl/organizer-na-gabke-silikonowy-29780-szary": {
+    "name": "Organizer na gąbkę silikonowy 29780 szary",
+    "category": "https://www.bricomarche.pl/kuchnia/zlewozmywaki/akcesoria-do-zlewozmywakow",
+    "ean": "5902869297810",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1022743/organizer-na-gabke-silikonowy-29780-szary-495587.jpg"
+  },
+  "https://www.bricomarche.pl/stojak-na-gabki-i-szczotki-antracytowy": {
+    "name": "Stojak na gąbki i szczotki antracytowy",
+    "category": "https://www.bricomarche.pl/kuchnia/zlewozmywaki/akcesoria-do-zlewozmywakow",
+    "ean": "4043891370742",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1068875/stojak-na-gabki-i-szczotki-antracytowy-616953.jpg"
+  },
+  "https://www.bricomarche.pl/organizer-na-zlew-srebrny": {
+    "name": "Organizer na zlew srebrny",
+    "category": "https://www.bricomarche.pl/kuchnia/zlewozmywaki/akcesoria-do-zlewozmywakow",
+    "ean": "4043891370353",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1068899/organizer-na-zlew-srebrny-616946.jpg"
+  },
+  "https://www.bricomarche.pl/organizer-na-zlew-duzy-srebrny": {
+    "name": "Organizer na zlew duży srebrny",
+    "category": "https://www.bricomarche.pl/kuchnia/zlewozmywaki/akcesoria-do-zlewozmywakow",
+    "ean": "4043891370445",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1068967/organizer-na-zlew-duzy-srebrny-616949.jpg"
+  },
+  "https://www.bricomarche.pl/uchwyt-na-gabke-wyspa-okazji-12-cm-szary": {
+    "name": "Uchwyt na gąbkę Wyspa okazji 12 cm szary",
+    "category": "https://www.bricomarche.pl/kuchnia/zlewozmywaki/akcesoria-do-zlewozmywakow",
+    "ean": "5906900913639",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1086355/uchwyt-na-gabke-wyspa-okazji-12-cm-szary-632139.jpg"
+  },
+  "https://www.bricomarche.pl/kuchenny-dozownik-do-plynu-z-gabka-szary": {
+    "name": "Kuchenny dozownik do płynu z gąbką szary",
+    "category": "https://www.bricomarche.pl/kuchnia/zlewozmywaki/akcesoria-do-zlewozmywakow",
+    "ean": "2000000781198",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/11/1179164/kuchenny-dozownik-do-plynu-z-gabka-szary-783085.png"
+  },
+  "https://www.bricomarche.pl/kuchenny-dozownik-do-plynu-z-gabka-czarny": {
+    "name": "Kuchenny dozownik do płynu z gąbką czarny",
+    "category": "https://www.bricomarche.pl/kuchnia/zlewozmywaki/akcesoria-do-zlewozmywakow",
+    "ean": "2000000781181",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/11/1179168/kuchenny-dozownik-do-plynu-z-gabka-czarny-696036.jpg"
+  },
+  "https://www.bricomarche.pl/kratka-do-zlewu-hb2530": {
+    "name": "Kratka do zlewu HB2530",
+    "category": "https://www.bricomarche.pl/kuchnia/zlewozmywaki/akcesoria-do-zlewozmywakow",
+    "ean": "2000000811307",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/11/1182840/kratka-do-zlewu-hb2530-789658.png"
+  },
+  "https://www.bricomarche.pl/kratka-do-zlewu-hb2529": {
+    "name": "Kratka do zlewu HB2529",
+    "category": "https://www.bricomarche.pl/kuchnia/zlewozmywaki/akcesoria-do-zlewozmywakow",
+    "ean": "2000000811291",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/11/1182844/kratka-do-zlewu-hb2529-789659.png"
+  },
+  "https://www.bricomarche.pl/kuchenny-dozownik-do-mydla-z-gabka-szary-kamien-150-ml": {
+    "name": "Kuchenny dozownik do mydła z gąbką szary kamień 150 ml",
+    "category": "https://www.bricomarche.pl/kuchnia/zlewozmywaki/akcesoria-do-zlewozmywakow",
+    "ean": "2000000781228",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/11/1183164/kuchenny-dozownik-do-mydla-z-gabka-szary-kamien-150-ml-696040.jpg"
+  },
+  "https://www.bricomarche.pl/oprawa-podszafkowa-i-meblowa-manuel-led-6-5w-white-4000k-struehm": {
+    "name": "Oprawa podszafkowa i meblowa MANUEL LED 6,5W WHITE 4000K STRÜHM",
+    "category": "https://www.bricomarche.pl/oswietlenie/oswietlenie-wewnetrzne/oswietlenie-podszafkowe",
+    "ean": "5901477335600"
+  },
+  "https://www.bricomarche.pl/oprawa-podszafkowa-i-meblowa-manuel-led-10w-white-4000k-struehm": {
+    "name": "Oprawa podszafkowa i meblowa MANUEL LED 10W WHITE 4000K STRÜHM",
+    "category": "https://www.bricomarche.pl/oswietlenie/oswietlenie-wewnetrzne/oswietlenie-podszafkowe",
+    "ean": "5901477335617"
+  },
+  "https://www.bricomarche.pl/podszafkowa-oprawa-liniowa-tamara-led-10-w-4000k-struehm": {
+    "name": "Podszafkowa oprawa liniowa TAMARA LED 10 W 4000K STRÜHM",
+    "category": "https://www.bricomarche.pl/oswietlenie/oswietlenie-wewnetrzne/oswietlenie-podszafkowe",
+    "ean": "5901477337956"
+  },
+  "https://www.bricomarche.pl/podszafkowa-oprawa-liniowa-tamara-led-15-w-4000k-struehm": {
+    "name": "Podszafkowa oprawa liniowa TAMARA LED 15 W 4000K STRÜHM",
+    "category": "https://www.bricomarche.pl/oswietlenie/oswietlenie-wewnetrzne/oswietlenie-podszafkowe",
+    "ean": "5901477337963"
+  },
+  "https://www.bricomarche.pl/podszafkowa-oprawa-liniowa-tamara-led-20-w-4000k-struehm": {
+    "name": "Podszafkowa oprawa liniowa TAMARA LED 20 W 4000K STRÜHM",
+    "category": "https://www.bricomarche.pl/oswietlenie/oswietlenie-wewnetrzne/oswietlenie-podszafkowe",
+    "ean": "5901477337970"
+  },
+  "https://www.bricomarche.pl/listwa-podszafkowa-led-10-w-cabinetlight-bialy": {
+    "name": "Listwa podszafkowa LED 10 W Cabinetlight biały",
+    "category": "https://www.bricomarche.pl/oswietlenie/oswietlenie-wewnetrzne/oswietlenie-podszafkowe",
+    "ean": "4048599110850",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/79/794308/listwa-podszafkowa-led-10-w-cabinetlight-bialy-366924.jpg"
+  },
+  "https://www.bricomarche.pl/oprawa-podszafkowa-10w-nw-mera-led": {
+    "name": "Oprawa podszafkowa 10W NW MERA LED",
+    "category": "https://www.bricomarche.pl/oswietlenie/oswietlenie-wewnetrzne/oswietlenie-podszafkowe",
+    "ean": "5905339292117",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/82/826031/oprawa-podszafkowa-10w-nw-mera-led-366527.jpg"
+  },
+  "https://www.bricomarche.pl/oprawa-podszafkowa-5w-nw-mera-led": {
+    "name": "Oprawa podszafkowa 5W NW MERA LED",
+    "category": "https://www.bricomarche.pl/oswietlenie/oswietlenie-wewnetrzne/oswietlenie-podszafkowe",
+    "ean": "5905339292100",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/82/826035/oprawa-podszafkowa-5w-nw-mera-led-366549.jpg"
+  },
+  "https://www.bricomarche.pl/oprawa-podszafkowa-20w-nw-mera-led": {
+    "name": "Oprawa podszafkowa 20W NW MERA LED",
+    "category": "https://www.bricomarche.pl/oswietlenie/oswietlenie-wewnetrzne/oswietlenie-podszafkowe",
+    "ean": "5905339292131",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/82/826075/oprawa-podszafkowa-20w-nw-mera-led-366531.jpg"
+  },
+  "https://www.bricomarche.pl/oprawa-podszafkowa-15w-nw-mera-led": {
+    "name": "Oprawa podszafkowa 15W NW MERA LED",
+    "category": "https://www.bricomarche.pl/oswietlenie/oswietlenie-wewnetrzne/oswietlenie-podszafkowe",
+    "ean": "5905339292124",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/82/826079/oprawa-podszafkowa-15w-nw-mera-led-366528.jpg"
+  },
+  "https://www.bricomarche.pl/oprawa-kuchenna-streaky-light-36led-4w-biala": {
+    "name": "Oprawa kuchenna Streaky light 36LED/4W biała",
+    "category": "https://www.bricomarche.pl/oswietlenie/oswietlenie-wewnetrzne/oswietlenie-podszafkowe",
+    "ean": "5998250323886",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/45/452506/oprawa-kuchenna-streaky-light-36led-4w-biala-180468.jpg"
+  },
+  "https://www.bricomarche.pl/oprawa-kuchenna-streaky-light-45led-7w-biala": {
+    "name": "Oprawa kuchenna Streaky light 45LED/7W biała",
+    "category": "https://www.bricomarche.pl/oswietlenie/oswietlenie-wewnetrzne/oswietlenie-podszafkowe",
+    "ean": "5998250323893",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/45/452510/oprawa-kuchenna-streaky-light-45led-7w-biala-180469.jpg"
+  },
+  "https://www.bricomarche.pl/oprawa-podszafkowa-1x36w-srebrna": {
+    "name": "Oprawa podszafkowa 1x36W srebrna",
+    "category": "https://www.bricomarche.pl/oswietlenie/oswietlenie-wewnetrzne/oswietlenie-podszafkowe",
+    "ean": "5998250323091",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/45/452406/oprawa-podszafkowa-1x36w-srebrna-180436.jpg"
+  },
+  "https://www.bricomarche.pl/oprawa-podszafkowa-easy-light-g5-t5-1x8w-biala": {
+    "name": "Oprawa podszafkowa Easy light G5/T5/1x8W biała",
+    "category": "https://www.bricomarche.pl/oswietlenie/oswietlenie-wewnetrzne/oswietlenie-podszafkowe",
+    "ean": "5998250323619",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/45/452466/oprawa-podszafkowa-easy-light-g5-t5-1x8w-biala-180458.jpg"
+  },
+  "https://www.bricomarche.pl/oprawa-podszafkowa-easy-light-1x13w-srebrna": {
+    "name": "Oprawa podszafkowa Easy light 1x13W srebrna",
+    "category": "https://www.bricomarche.pl/oswietlenie/oswietlenie-wewnetrzne/oswietlenie-podszafkowe",
+    "ean": "5998250323657",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/45/452482/oprawa-podszafkowa-easy-light-1x13w-srebrna-180462.jpg"
+  },
+  "https://www.bricomarche.pl/oprawa-kuchenna-streaky-light-76led-13w-biala": {
+    "name": "Oprawa kuchenna Streaky light 76LED/13W biała",
+    "category": "https://www.bricomarche.pl/oswietlenie/oswietlenie-wewnetrzne/oswietlenie-podszafkowe",
+    "ean": "5998250323909",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/45/452514/oprawa-kuchenna-streaky-light-76led-13w-biala-180470.jpg"
+  },
+  "https://www.bricomarche.pl/oprawa-podszafkowa-i-meblowa-nadel-led-9-w-4000k-struehm": {
+    "name": "Oprawa podszafkowa i meblowa NADEL LED 9 W 4000K STRÜHM",
+    "category": "https://www.bricomarche.pl/oswietlenie/oswietlenie-wewnetrzne/oswietlenie-podszafkowe",
+    "ean": "5901477337291"
+  },
+  "https://www.bricomarche.pl/oprawa-podszafkowa-sigma-4-hl2001l-4-w-horoz": {
+    "name": "Oprawa podszafkowa SIGMA-4 HL2001L 4 W HOROZ",
+    "category": "https://www.bricomarche.pl/oswietlenie/oswietlenie-wewnetrzne/oswietlenie-podszafkowe",
+    "ean": "5901477326899",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/61/61299/oprawa-podszafkowa-sigma-4-hl2001l-4-w-horoz-147416.jpg"
+  },
+  "https://www.bricomarche.pl/lampa-podszafkowa-led-solo-4w-3000k-z-wlacznikiem-elektro": {
+    "name": "Lampa podszafkowa LED SOLO 4W 3000K z włącznikiem Elektro",
+    "category": "https://www.bricomarche.pl/oswietlenie/oswietlenie-wewnetrzne/oswietlenie-podszafkowe",
+    "ean": "5902767416559",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/65/652304/lampa-podszafkowa-led-solo-4w-3000k-z-wlacznikiem-elektro-257592.jpg"
+  },
+  "https://www.bricomarche.pl/oprawa-podszafkowa-i-meblowa-diego-led-9-w-silver-cct-struehm": {
+    "name": "Oprawa podszafkowa i meblowa DIEGO LED 9 W SILVER CCT STRÜHM",
+    "category": "https://www.bricomarche.pl/oswietlenie/oswietlenie-wewnetrzne/oswietlenie-podszafkowe",
+    "ean": "5901477339141"
+  },
+  "https://www.bricomarche.pl/oprawa-podszafkowa-sigma-7-hl2001l-7-w-horoz": {
+    "name": "Oprawa podszafkowa SIGMA-7 HL2001L 7 W HOROZ",
+    "category": "https://www.bricomarche.pl/oswietlenie/oswietlenie-wewnetrzne/oswietlenie-podszafkowe",
+    "ean": "5901477326905",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/61/61303/oprawa-podszafkowa-sigma-7-hl2001l-7-w-horoz-147417.jpg"
+  },
+  "https://www.bricomarche.pl/oprawa-podszafkowa-i-meblowa-diego-led-18-w-silver-cct-struehm": {
+    "name": "Oprawa podszafkowa i meblowa DIEGO LED 18 W SILVER CCT STRÜHM",
+    "category": "https://www.bricomarche.pl/oswietlenie/oswietlenie-wewnetrzne/oswietlenie-podszafkowe",
+    "ean": "5901477339158",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/66/666284/oprawa-podszafkowa-i-meblowa-diego-led-18-w-silver-cct-struhm-265519.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-scienna-kakadu-bkk-680d-bialy-kuchinox": {
+    "name": "Bateria zlewozmywakowa ścienna KAKADU BKK 680D biały Kuchinox",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-scienne",
+    "ean": "5907791106476",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/23/238687/bateria-zlewozmywakowa-scienna-kakadu-bkk-680d-bialy-kuchinox-317013.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-scienna-lapis": {
+    "name": "Bateria zlewozmywakowa ścienna Lapis",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-scienne",
+    "ean": "5908293519948",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/67/67663/bateria-zlewozmywakowa-scienna-lapis-135619.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-scienna-stilo-bki-080d-chrom-kuchinox": {
+    "name": "Bateria zlewozmywakowa ścienna STILO BKI 080D chrom Kuchinox",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-scienne",
+    "ean": "5907791106421",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/23/238671/bateria-zlewozmywakowa-scienna-stilo-bki-080d-chrom-kuchinox-320053.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-scienna-grace-bky-080d-chrom-kuchinox": {
+    "name": "Bateria zlewozmywakowa ścienna GRACE BKY 080D chrom Kuchinox",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-scienne",
+    "ean": "5906775347812",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/23/238791/bateria-zlewozmywakowa-scienna-grace-bky-080d-chrom-kuchinox-316981.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-scienna-cento-chrom": {
+    "name": "Bateria zlewozmywakowa ścienna, CENTO chrom",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-scienne",
+    "ean": "5907791146427",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/40/407283/bateria-zlewozmywakowa-scienna-cento-chrom-317143.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-scienna-format-chrom": {
+    "name": "Bateria zlewozmywakowa ścienna FORMAT chrom",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-scienne",
+    "ean": "5901095699528",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/81/814733/bateria-zlewozmywakowa-scienna-format-chrom-417204.png"
+  },
+  "https://www.bricomarche.pl/bateria-kuchenna-scienna-verso-zlota-z-elastyczna-czarna-wylewka": {
+    "name": "Bateria kuchenna ścienna VERSO złota z elastyczną czarną wylewką",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-scienne",
+    "ean": "5907798723027",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/10/1093633/bateria-kuchenna-scienna-verso-zlota-z-elastyczna-czarna-wylewka-442702.png"
+  },
+  "https://www.bricomarche.pl/bateria-jednouchwytowa-zlewozmywakowa-scienna-chrom-vesto": {
+    "name": "Bateria jednouchwytowa zlewozmywakowa ścienna chrom VESTO",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-scienne",
+    "ean": "5902230850033",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/16/163947/bateria-jednouchwytowa-zlewozmywakowa-scienna-chrom-vesto-72460.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-economico-08-chrom-loge": {
+    "name": "Bateria zlewozmywakowa ECONOMICO 08 chrom Loge",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-scienne",
+    "ean": "5907548105127",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/20/201983/bateria-zlewozmywakowa-economico-08-chrom-loge-68547.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-jednouchwytowa-zlewozmywakowa-scienna-yonic": {
+    "name": "Bateria jednouchwytowa zlewozmywakowa ścienna YONIC",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-scienne",
+    "ean": "5902230850156",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/22/220819/bateria-jednouchwytowa-zlewozmywakowa-scienna-yonic-68432.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-ave-new-scienna-invena": {
+    "name": "Bateria zlewozmywakowa Ave New ścienna Invena",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-scienne",
+    "ean": "5907798791705",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/22/222083/bateria-zlewozmywakowa-ave-new-scienna-invena-127507.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-inis-scienna-invena": {
+    "name": "Bateria zlewozmywakowa Inis ścienna Invena",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-scienne",
+    "ean": "5907798753147",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/22/222107/bateria-zlewozmywakowa-inis-scienna-invena-127471.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-selva-stojaca-z-elastyczna-2-funkcyjna-wylewka-czarny": {
+    "name": "Bateria zlewozmywakowa Selva stojąca z elastyczną 2-funkcyjną wylewką czarny",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5905358224984",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/11/1131531/bateria-zlewozmywakowa-selva-stojaca-z-elastyczna-2-funkcyjna-wylewka-czarny-674730.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-selva-stojaca-z-elastyczna-2-funkcyjna-wylewka-bez": {
+    "name": "Bateria zlewozmywakowa Selva stojąca z elastyczną 2-funkcyjną wylewką beż",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5905358224991",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/11/1131543/bateria-zlewozmywakowa-selva-stojaca-z-elastyczna-2-funkcyjna-wylewka-bez-674719.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-kuchenna-stojaca-fitness-nero-z-elastyczna-wylewka-ferro": {
+    "name": "Bateria kuchenna stojąca FITNESS NERO z elastyczną wylewką FERRO",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5903738231522",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/11/1159929/bateria-kuchenna-stojaca-fitness-nero-z-elastyczna-wylewka-ferro-748669.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-z-filtrem-magic-czarna-invena": {
+    "name": "Bateria zlewozmywakowa z filtrem MAGIC czarna Invena",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907798723539",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/11/1157525/bateria-zlewozmywakowa-z-filtrem-magic-czarna-invena-746869.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-limanero-35-mm-deante": {
+    "name": "Bateria zlewozmywakowa LIMAnero 35 mm Deante",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907650809272",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/84/849269/bateria-zlewozmywakowa-limanero-35-mm-deante-438246.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-siros-z-wylewka-l-czarna-invena": {
+    "name": "Bateria zlewozmywakowa Siros z wylewką L czarna Invena",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907798705436",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/22/222287/bateria-zlewozmywakowa-siros-z-wylewka-l-czarna-invena-127456.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-sztorcowa-omikron-srebrna": {
+    "name": "Bateria zlewozmywakowa sztorcowa 40 mm srebrna Omikron",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "2050003120661",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/67/67651/bateria-zlewozmywakowa-sztorcowa-omikron-srebrna-135605.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-gietka-rubi-biala": {
+    "name": "Bateria zlewozmywakowa giętka Rubi biała",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5901885288406",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/15/150047/bateria-zlewozmywakowa-gietka-rubi-biala-197318.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-maroko-ma-05": {
+    "name": "Bateria zlewozmywakowa MAROKO MA 05",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907548111494",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/15/150139/bateria-zlewozmywakowa-maroko-ma-05-217975.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-perea-invena": {
+    "name": "Bateria zlewozmywakowa Perea Invena",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907798786015",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/22/222139/bateria-zlewozmywakowa-perea-invena-274353.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-dokos-z-wylewka-l-bialy-chrom-invena": {
+    "name": "Bateria zlewozmywakowa Dokos z wylewką L biały/chrom Invena",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907798794294",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/22/222147/bateria-zlewozmywakowa-dokos-z-wylewka-l-bialy-chrom-invena-127512.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-siros-z-wylewka-l-invena": {
+    "name": "Bateria zlewozmywakowa Siros z wylewką L chrom Invena",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907798705382"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-z-wylewka-l-bona-bab-265d-stal-szczotkowana-laveo": {
+    "name": "Bateria zlewozmywakowa stojąca z wylewką L BONA BAB 265D stal szczotkowana Laveo",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907791108685"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-z-wylewka-l-lena-bku-465d-bez-kuchinox": {
+    "name": "Bateria zlewozmywakowa stojąca z wylewką L LENA BKU 465D beż Kuchinox",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907791127488",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/23/238763/bateria-zlewozmywakowa-stojaca-z-wylewka-l-lena-bku-465d-bez-kuchinox-320057.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-z-wyciagana-wylewka-u-daru-bld-069d-chrom-laveo": {
+    "name": "Bateria zlewozmywakowa stojąca z wyciąganą wylewką U DARU BLD 069D chrom Laveo",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-z-wyciagana-wylewka",
+    "ean": "5907791126344",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/23/238795/bateria-zlewozmywakowa-stojaca-z-wyciagana-wylewka-u-daru-bld-069d-chrom-laveo-317057.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-z-wyciagana-wylewka-u-daru-bld-769d-czarny-laveo": {
+    "name": "Bateria zlewozmywakowa stojąca z wyciąganą wylewką U DARU BLD 769D czarny Laveo",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-z-wyciagana-wylewka",
+    "ean": "5907791126368"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-kameleon-czarny-chrom-invena": {
+    "name": "Bateria zlewozmywakowa Kameleon czarny/chrom Invena",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-z-wyciagana-wylewka",
+    "ean": "5907798701438",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/21/218575/bateria-zlewozmywakowa-kameleon-czarny-chrom-invena-127427.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-kameleon-szary-chrom-invena": {
+    "name": "Bateria zlewozmywakowa Kameleon szary/chrom Invena",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-z-wyciagana-wylewka",
+    "ean": "5907798703852",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/21/218583/bateria-zlewozmywakowa-kameleon-szary-chrom-invena-127439.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-magnetic-z-dwufunkcyjna-wylewka-bialy-chrom-invena": {
+    "name": "Bateria zlewozmywakowa Magnetic z dwufunkcyjną wylewką biały/chrom Invena",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-z-wyciagana-wylewka",
+    "ean": "5907798705221",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/22/222231/bateria-zlewozmywakowa-magnetic-z-dwufunkcyjna-wylewka-bialy-chrom-invena-127448.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-magnetic-z-dwufunkcyjna-wylewka-czarno-srebrna-invena": {
+    "name": "Bateria zlewozmywakowa Magnetic z dwufunkcyjną wylewką czarno-srebrna Invena",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-z-wyciagana-wylewka",
+    "ean": "5907798705214",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/22/222235/bateria-zlewozmywakowa-magnetic-z-dwufunkcyjna-wylewka-czarno-srebrna-invena-127446.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-elia-z-wyciagana-wylewka-chrom-invena": {
+    "name": "Bateria zlewozmywakowa Elia z wyciąganą wylewką chrom Invena",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-z-wyciagana-wylewka",
+    "ean": "5907798705184",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/22/222271/bateria-zlewozmywakowa-elia-z-wyciagana-wylewka-chrom-invena-127443.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-elia-z-wyciagana-wylewka-czarna-invena": {
+    "name": "Bateria zlewozmywakowa Elia z wyciąganą wylewką czarna Invena",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-z-wyciagana-wylewka",
+    "ean": "5907798706846",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/22/222275/bateria-zlewozmywakowa-elia-z-wyciagana-wylewka-czarna-invena-127466.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-duet-z-wyciagana-wylewka-czarny-invena": {
+    "name": "Bateria zlewozmywakowa Duet z wyciąganą wylewką czarny Invena",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-z-wyciagana-wylewka",
+    "ean": "5907798705917",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/22/222295/bateria-zlewozmywakowa-duet-z-wyciagana-wylewka-czarny-invena-127463.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-z-wyciagana-wylewka-rosso-bkr-069d-chrom-kuchinox": {
+    "name": "Bateria zlewozmywakowa stojąca z wyciąganą wylewką ROSSO BKR 069D chrom Kuchinox",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-z-wyciagana-wylewka",
+    "ean": "5906775342596",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/23/238747/bateria-zlewozmywakowa-stojaca-z-wyciagana-wylewka-rosso-bkr-069d-chrom-kuchinox-316959.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-z-wyciagana-wylewka-daga-blg-769d-czarny-laveo": {
+    "name": "Bateria zlewozmywakowa stojąca z wyciąganą wylewką DAGA BLG 769D czarny Laveo",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-z-wyciagana-wylewka",
+    "ean": "5907791106353",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/23/238835/bateria-zlewozmywakowa-stojaca-z-wyciagana-wylewka-daga-blg-769d-czarny-laveo-317011.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-gresogranit-z-wyciagana-wylewka-daga-bez": {
+    "name": "Bateria zlewozmywakowa gresogranit z wyciąganą wylewką, DAGA beż",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-z-wyciagana-wylewka",
+    "ean": "5906775348093",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/40/407229/bateria-zlewozmywakowa-gresogranit-z-wyciagana-wylewka-daga-bez-111440.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-z-wylewka-f-luga-bql-067d-chrom-kuchinox": {
+    "name": "Bateria zlewozmywakowa stojąca z wylewką F LUGA BQL 067D chrom Kuchinox",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907791101389",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/23/238911/bateria-zlewozmywakowa-stojaca-z-wylewka-f-luga-bql-067d-chrom-kuchinox-316994.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-z-wylewka-u-madera-bqm-768d-czarny-kuchinox": {
+    "name": "Bateria zlewozmywakowa stojąca z wylewką U MADERA BQM 768D czarny Kuchinox",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907791105783",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/23/238951/bateria-zlewozmywakowa-stojaca-z-wylewka-u-madera-bqm-768d-czarny-kuchinox-317006.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-z-wylewka-u-cento-chrom": {
+    "name": "Bateria zlewozmywakowa stojąca z wylewką U, CENTO chrom",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907791146410",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/40/407275/bateria-zlewozmywakowa-stojaca-z-wylewka-u-cento-chrom-317142.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-z-wylewka-f-inga-czarny": {
+    "name": "Bateria zlewozmywakowa stojąca z wylewką F, INGA czarny",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907791127518",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/40/407315/bateria-zlewozmywakowa-stojaca-z-wylewka-f-inga-czarny-317061.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-z-wylewka-l-evora-czarny": {
+    "name": "Bateria zlewozmywakowa stojąca z wylewką L, EVORA czarny",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907791142276",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/40/407327/bateria-zlewozmywakowa-stojaca-z-wylewka-l-evora-czarny-317117.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-petite-chrom": {
+    "name": "Bateria zlewozmywakowa stojąca PETITE chrom",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5902194929813",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/52/527837/bateria-zlewozmywakowa-stojaca-petite-chrom-222812.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-maroko-ma-25-black": {
+    "name": "Bateria zlewozmywakowa MAROKO MA 25 BLACK",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907548113726",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/57/573148/bateria-zlewozmywakowa-maroko-ma-25-black-218030.png"
+  },
+  "https://www.bricomarche.pl/bateria-jednouchwytowa-zlewozmywakowa-sztorcowa-luna-czarno-zlota": {
+    "name": "Bateria jednouchwytowa zlewozmywakowa sztorcowa LUNA czarno-złota",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5902230825482",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/58/589136/bateria-jednouchwytowa-zlewozmywakowa-sztorcowa-luna-czarno-zlota-236821.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-wasabi-grafit-granit-deante": {
+    "name": "Bateria zlewozmywakowa Wasabi grafit granit Deante",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5908212021019",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/60/60543/bateria-zlewozmywakowa-wasabi-grafit-granit-deante-191684.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-scienna-kaja": {
+    "name": "Bateria zlewozmywakowa ścienna Kaja",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-scienne",
+    "ean": "5908293518583",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/67/67671/bateria-zlewozmywakowa-scienna-kaja-135601.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-scienna-35-mm-sigma-black": {
+    "name": "Bateria zlewozmywakowa ścienna 35 mm SIGMA BLACK",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-scienne",
+    "ean": "5902230800885",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/84/842105/bateria-zlewozmywakowa-scienna-35-mm-sigma-black-409244.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-scienna-35-mm-chrom-aqua": {
+    "name": "Bateria zlewozmywakowa ścienna 35 mm chrom AQUA",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-scienne",
+    "ean": "5908293527233",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/16/163959/bateria-zlewozmywakowa-scienna-35-mm-chrom-aqua-72465.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-scienna-luga-bql-080d-chrom-kuchinox": {
+    "name": "Bateria zlewozmywakowa ścienna LUGA BQL 080D chrom Kuchinox",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-scienne",
+    "ean": "5907791139542",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/23/238919/bateria-zlewozmywakowa-scienna-luga-bql-080d-chrom-kuchinox-317096.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-scienna-medyczna-madera-bqm-08md-chrom-kuchinox": {
+    "name": "Bateria zlewozmywakowa ścienna medyczna MADERA BQM 08MD chrom Kuchinox",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-scienne",
+    "ean": "5907791105523",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/23/238995/bateria-zlewozmywakowa-scienna-medyczna-madera-bqm-08md-chrom-kuchinox-317003.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-scienna-40-mm-ocean": {
+    "name": "Bateria zlewozmywakowa ścienna 40 mm OCEAN",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-scienne",
+    "ean": "5902230824805",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/58/589120/bateria-zlewozmywakowa-scienna-40-mm-ocean-236791.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-scienna-play-milo-chrom": {
+    "name": "Bateria zlewozmywakowa ścienna Play Miló chrom",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-scienne",
+    "ean": "5901885284071",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/70/70015/bateria-zlewozmywakowa-scienna-play-milo-chrom-53826.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-joko-neo": {
+    "name": "Bateria zlewozmywakowa Joko Neo",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-scienne",
+    "ean": "5908212028605",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/33/331799/bateria-zlewozmywakowa-joko-neo-84079.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-scienna-chrom-faro": {
+    "name": "Bateria zlewozmywakowa ścienna chrom Faro",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-scienne",
+    "ean": "5907650808404",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/65/65999/bateria-zlewozmywakowa-scienna-chrom-faro-191622.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-jednouchwytowa-zlewozmywakowa-czarny-mat-liveno": {
+    "name": "Bateria jednouchwytowa zlewozmywakowa czarny mat Liveno",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5902230802957",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/11/1154425/bateria-jednouchwytowa-zlewozmywakowa-czarny-mat-liveno-726124.png"
+  },
+  "https://www.bricomarche.pl/bateria-format-zlewozmywakowa-stojaca-chrom-ferro": {
+    "name": "Bateria FORMAT zlewozmywakowa stojąca chrom FERRO",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5901095699504"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-eser-05-chrom-loge": {
+    "name": "Bateria zlewozmywakowa ESER 05 chrom Loge",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907548111531",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/15/150135/bateria-zlewozmywakowa-eser-05-chrom-loge-138654.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-jednouchwytowa-zlewozmywakowa-sztorcowa-asymetryczna-chrom-aqua": {
+    "name": "Bateria jednouchwytowa zlewozmywakowa sztorcowa asymetryczna chrom AQUA",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5902230801943",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/16/163951/bateria-jednouchwytowa-zlewozmywakowa-sztorcowa-asymetryczna-chrom-aqua-72454.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-ave-new-invena": {
+    "name": "Bateria zlewozmywakowa Ave New Invena",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907798791743",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/22/222087/bateria-zlewozmywakowa-ave-new-invena-127508.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-ave-new-z-obrotowa-wylewka-lux-invena": {
+    "name": "Bateria zlewozmywakowa Ave New z obrotową wylewką Lux Invena",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907798794102",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/22/222091/bateria-zlewozmywakowa-ave-new-z-obrotowa-wylewka-lux-invena-127509.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-mitris-invena": {
+    "name": "Bateria zlewozmywakowa Mitris Invena",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907798781393",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/22/222123/bateria-zlewozmywakowa-mitris-invena-127489.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-mitris-z-obrotowa-wylewka-lux-invena": {
+    "name": "Bateria zlewozmywakowa Mitris z obrotową wylewką Lux Invena",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907798786589",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/22/222127/bateria-zlewozmywakowa-mitris-z-obrotowa-wylewka-lux-invena-127496.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-corso-invena": {
+    "name": "Bateria zlewozmywakowa Corso Invena",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907798786596",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/22/222135/bateria-zlewozmywakowa-corso-invena-127497.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-dokos-z-dwufunkcyjna-wylewka-invena": {
+    "name": "Bateria zlewozmywakowa Dokos z dwufunkcyjną wylewką Invena",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907798799206",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/22/222163/bateria-zlewozmywakowa-dokos-z-dwufunkcyjna-wylewka-invena-127516.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-elsa-z-wylewka-l-invena": {
+    "name": "Bateria zlewozmywakowa Elsa z wylewką L Invena",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907798794171",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/22/222175/bateria-zlewozmywakowa-elsa-z-wylewka-l-invena-127510.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-corso-z-wylewka-l-czarny-invena": {
+    "name": "Bateria zlewozmywakowa Corso z wylewką L czarny Invena",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907798798339",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/22/222207/bateria-zlewozmywakowa-corso-z-wylewka-l-czarny-invena-127515.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-verso-z-wylewka-l-invena": {
+    "name": "Bateria zlewozmywakowa Verso z wylewką L Invena",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907798786602",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/22/222219/bateria-zlewozmywakowa-verso-z-wylewka-l-invena-127499.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-elza-z-elastyczna-wylewka-bez": {
+    "name": "Bateria zlewozmywakowa stojąca ELZA z elastyczną wylewką beż",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907791149008",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/63/631774/bateria-zlewozmywakowa-stojaca-elza-z-elastyczna-wylewka-bez-241567.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-dima-z-wylewka-u-chrom": {
+    "name": "Bateria zlewozmywakowa stojąca DIMA z wylewką U chrom",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907791161994",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/63/632226/bateria-zlewozmywakowa-stojaca-dima-z-wylewka-u-chrom-241571.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-dima-z-wylewka-u-czarna": {
+    "name": "Bateria zlewozmywakowa stojąca DIMA z wylewką U czarna",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907791162052",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/63/632266/bateria-zlewozmywakowa-stojaca-dima-z-wylewka-u-czarna-241572.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-lete-z-wylewka-granit-szary-laveo": {
+    "name": "Bateria zlewozmywakowa Lete z wylewką granit szary Laveo",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907791164469",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/63/632318/bateria-zlewozmywakowa-lete-z-wylewka-granit-szary-laveo-241573.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-alanis-z-wylewka-l": {
+    "name": "Bateria zlewozmywakowa stojąca ALANIS z wylewką L chrom",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907791170071"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-alanis-z-wylewka-l-czarna": {
+    "name": "Bateria zlewozmywakowa stojąca ALANIS z wylewką L czarna",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907791170095",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/63/632458/bateria-zlewozmywakowa-stojaca-alanis-z-wylewka-l-czarna-241576.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-alanis-z-wylewka-l-bialo-zlota": {
+    "name": "Bateria zlewozmywakowa stojąca ALANIS z wylewką L biało-złota",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907791170088",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/63/632466/bateria-zlewozmywakowa-stojaca-alanis-z-wylewka-l-bialo-zlota-241575.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-alanis-z-wylewka-l-czarno-zlota": {
+    "name": "Bateria zlewozmywakowa stojąca ALANIS z wylewką L czarno-złota",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907791170101",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/63/632538/bateria-zlewozmywakowa-stojaca-alanis-z-wylewka-l-czarno-zlota-241577.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-sztorcowa-sinar": {
+    "name": "Bateria zlewozmywakowa sztorcowa Sinar",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5902230800212",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/67/67707/bateria-zlewozmywakowa-sztorcowa-sinar-135560.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-kuchenna-carelia-wysoka-wylewka": {
+    "name": "Bateria kuchenna Carelia wysoka wylewka",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "8433290696707",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/76/767700/bateria-kuchenna-carelia-wysoka-wylewka-323188.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-sztorcowa-asymetryczna-35-mm-sigma-black": {
+    "name": "Bateria zlewozmywakowa sztorcowa asymetryczna 35 mm SIGMA BLACK",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5902230800915",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/84/842101/bateria-zlewozmywakowa-sztorcowa-asymetryczna-35-mm-sigma-black-409239.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-z-filtrem-magic-chrom-czarna": {
+    "name": "Bateria zlewozmywakowa z filtrem MAGIC chrom/czarna",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907798723522",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/93/938367/bateria-zlewozmywakowa-z-filtrem-magic-chrom-czarna-497624.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-start-grohe": {
+    "name": "Bateria zlewozmywakowa stojąca Start Grohe",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "4005176478529",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/94/941971/bateria-zlewozmywakowa-stojaca-start-grohe-522210.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-nea-chrom-invena": {
+    "name": "Bateria zlewozmywakowa Nea chrom Invena",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907798753406",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/22/222067/bateria-zlewozmywakowa-nea-chrom-invena-127473.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-patras-z-dwufunkcyjna-wylewka-invena": {
+    "name": "Bateria zlewozmywakowa Patras z dwufunkcyjną wylewką Invena",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5907798705825",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/22/222247/bateria-zlewozmywakowa-patras-z-dwufunkcyjna-wylewka-invena-127461.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-stilo-bki-560d-mosiadz-antyczny-kuchinox": {
+    "name": "Bateria zlewozmywakowa stojąca STILO BKI 560D mosiądz antyczny Kuchinox",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5906775341568",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/23/238675/bateria-zlewozmywakowa-stojaca-stilo-bki-560d-mosiadz-antyczny-kuchinox-320046.jpg"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-coriander-deante": {
+    "name": "Bateria zlewozmywakowa Coriander Deante",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-sztorcowe",
+    "ean": "5908212018279",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/33/331791/bateria-zlewozmywakowa-coriander-deante-84066.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-rhea-sprezyna": {
+    "name": "Bateria zlewozmywakowa stojąca RHEA sprężyna",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-z-wyciagana-wylewka",
+    "ean": "5907791171306",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/63/632382/bateria-zlewozmywakowa-stojaca-rhea-sprezyna-241578.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-inis-z-wyciagana-wylewka-invena": {
+    "name": "Bateria zlewozmywakowa Inis z wyciąganą wylewką Invena",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-z-wyciagana-wylewka",
+    "ean": "5907798753130",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/22/222103/bateria-zlewozmywakowa-inis-z-wyciagana-wylewka-invena-127468.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-kameleon-bialy-chrom-invena": {
+    "name": "Bateria zlewozmywakowa Kameleon biały/chrom Invena",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-z-wyciagana-wylewka",
+    "ean": "5907798701797",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/22/222167/bateria-zlewozmywakowa-kameleon-bialy-chrom-invena-127436.png"
+  },
+  "https://www.bricomarche.pl/bateria-zlewozmywakowa-stojaca-z-wyciagana-wylewka-l-luna-blz-069d-chrom-laveo": {
+    "name": "Bateria zlewozmywakowa stojąca z wyciąganą wylewką L LUNA BLZ 069D chrom Laveo",
+    "category": "https://www.bricomarche.pl/kuchnia/baterie-kuchenne/baterie-z-wyciagana-wylewka",
+    "ean": "5907791127709",
+    "image": "https://api.bricomarche.pl/api/images/gallery_545_400/thumbnails/images/23/238887/bateria-zlewozmywakowa-stojaca-z-wyciagana-wylewka-l-luna-blz-069d-chrom-laveo-317076.jpg"
   }
 }

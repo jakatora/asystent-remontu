@@ -1,5 +1,8 @@
 import type { PlacedItem, RoomDesign, RoomGood } from '@/types/room-designer';
-import { roundedSink } from './sink-drawing';
+import { tapClearance, tapSize, type TapSelection } from './tap-fit';
+import { kitchenTap, tapPurchase, tapDims } from './tap-products';
+export { sinkLocal } from './sink-drawing';
+import { roundedSink, sinkLocal } from './sink-drawing';
 import { itemBaseYM } from './placement';
 import {
   aabbOverlap,
@@ -36,21 +39,15 @@ export function restoreSink(raw: unknown) {
     (side !== 'left' && side !== 'right')
   )
     return;
-  const value: FittedSink = { shopKey, topDepthCm, side };
+  const {tapKey,tapHeightMm}=raw as Record<string,unknown>;
+  const tap=typeof tapKey==='string'?kitchenTap(tapKey):undefined;
+  const manual=typeof tapHeightMm==='number'?tapHeightMm:undefined;
+  const choice:TapSelection=tap && !sinkProduct(shopKey)?.tap && tapSize(tap,manual) ?
+    {tapKey:sinkKey(tap),...(tap.heightMm==null?{tapHeightMm:manual}:{})} : {};
+  const value: FittedSink = { shopKey, topDepthCm, side, ...choice };
   return value;
 }
 
-// Cabinet-local axes. Looking at the doors, +x goes to the right, +z toward the viewer.
-export function sinkLocal(base: PlacedItem, card: SinkCard, depth: number, side: Side) {
-  const width = card.widthCm / 100;
-  const extra = Math.max(0, width - base.widthM);
-  return {
-    width,
-    depth: card.depthCm / 100,
-    x: ((side === 'left' ? -1 : 1) * extra) / 2,
-    z: (depth / 100 - base.depthM) / 2,
-  };
-}
 function axes(item: PlacedItem) {
   const a = (item.rotationDeg * Math.PI) / 180;
   return { c: Math.cos(a), s: Math.sin(a) };
@@ -247,7 +244,10 @@ export function installedSink(room: RoomDesign, item: PlacedItem) {
   const spec = item.fittedSink,
     card = sinkProduct(spec?.shopKey);
   if (!spec || !card) return;
-  return { spec, card, ...sinkFit(room, item, card, spec.topDepthCm, spec.side) };
+  const fit=sinkFit(room,item,card,spec.topDepthCm,spec.side);
+  const tap=tapClearance(room,item,card,spec.topDepthCm,spec.side,spec);
+  const problem=fit.problem??tap?.problem;
+  return { spec, card, ...fit, tap, problem, valid:!problem };
 }
 export function fitSink(room: RoomDesign, id: string, choice?: FittedSink): Partial<RoomDesign> | undefined {
   const item = room.items.find((v) => v.id === id);
@@ -259,19 +259,24 @@ export function fitSink(room: RoomDesign, id: string, choice?: FittedSink): Part
     (!spec || !card || !sinkFit(room, item, card, spec.topDepthCm, spec.side).valid)
   )
     return;
+  if (choice?.tapKey != null && (!spec?.tapKey || spec.tapKey!==choice.tapKey || !card ||
+      tapClearance(room,item,card,spec.topDepthCm,spec.side,spec)?.problem)) return;
   if (!spec && !item.fittedSink) return;
   let goods = room.goods;
   let priceOverrides = room.priceOverrides;
-  if (spec && card && item.fittedSink?.shopKey !== spec.shopKey) {
-    const previous = goods?.find((g) => g.id === spec.shopKey && g.quantity >= 1);
+  function movePurchase(nextKey?:string,priorKey?:string,value?:number) {
+    if (!nextKey || nextKey===priorKey) return;
+    const previous = goods?.find((g) => g.id === nextKey && g.quantity >= 1);
     if (previous) {
       goods = goods
         ?.map((g) => (g.id !== previous.id ? g : { ...g, quantity: g.quantity - 1 }))
         .filter((g) => g.quantity > 0);
-      if (previous.price != null && previous.price !== card.value && priceOverrides?.[previous.id] == null)
+      if (previous.price != null && previous.price !== value && priceOverrides?.[previous.id] == null)
         priceOverrides = { ...priceOverrides, [previous.id]: previous.price };
     }
   }
+  movePurchase(spec?.shopKey,item.fittedSink?.shopKey,card?.value);
+  movePurchase(spec?.tapKey,item.fittedSink?.tapKey,kitchenTap(spec?.tapKey)?.value);
   return {
     items: room.items.map((v) => (v.id === item.id ? { ...v, fittedSink: spec } : v)),
     goods,
@@ -286,6 +291,11 @@ export function purchasesWithSinks(room: RoomDesign, goods: readonly RoomGood[])
     const key = sinkKey(card);
     const prior = rows.get(key);
     rows.set(key, prior ? { ...prior, quantity: prior.quantity + 1 } : sinkPurchase(card));
+    const tap=kitchenTap(item.fittedSink?.tapKey);
+    if(tap&&!card.tap){
+      const id=sinkKey(tap), row=rows.get(id);
+      rows.set(id,row?{...row,quantity:row.quantity+1}:tapPurchase(tap));
+    }
   }
   return [...rows.values()];
 }
@@ -308,11 +318,14 @@ export function sinkNotes(room: RoomDesign) {
             ' cm'
           : '',
         sinkExtras(card),
+        fit.tap && fit.tap.card.name,
+        fit.tap && tapDims(fit.tap.card, spec.tapHeightMm),
+        fit.tap?.clearance,
       ]
         .filter(Boolean)
         .join(' · ') +
         '. ' +
-        [fit.problem, fit.warning, 'Przed zakupem sprawdź szablon wycięcia, miejsce na syfon i baterię.']
+        [fit.problem, fit.tap?.warning, fit.warning, 'Przed zakupem sprawdź szablon wycięcia, miejsce na syfon i baterię.']
           .filter(Boolean)
           .join(' '),
     ];

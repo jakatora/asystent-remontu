@@ -18,17 +18,17 @@ W **Materiały → Produkty** pozostaw wyszukiwarkę pustą. Wybierz **Przegląd
 
 Po wybraniu **Do zakupów** naciśnij **Ilość** i wpisz liczbę całkowitą od 1 do 9999. Na karcie zobaczysz wartość pozycji przed zapisem. Narzędzia możesz współdzielić przy łączeniu kilku pokoi. Taśmy, folie, kleje i pozostałe materiały zużywalne są sumowane.
 
-Po wskazaniu sklepu **Indeks online** otwiera strony do 20 produktów z indeksu internetowego. Wyniki w obu widokach częściowo się pokrywają. Dla Bricomarché indeks online v3 zawiera 2 596 kart, a lokalne działy 2 618 przed filtrowaniem według pomieszczenia. Wyszukiwanie tekstowe łączy oba źródła według pary sklep i SKU. Brak internetu nie usuwa projektu, a zdjęcia spoza pamięci podręcznej wymagają połączenia. Wybierz **Spróbuj ponownie**, aby wrócić do przerwanej strony.
+Po wskazaniu sklepu **Indeks online** otwiera strony do 20 produktów z indeksu internetowego. Wyniki w obu widokach częściowo się pokrywają. Dla Bricomarché indeks online v3 zawiera 2 596 kart, a lokalne działy 2 890 przed filtrowaniem według pomieszczenia. Wyszukiwanie tekstowe łączy oba źródła według pary sklep i SKU. Brak internetu nie usuwa projektu, a zdjęcia spoza pamięci podręcznej wymagają połączenia. Wybierz **Spróbuj ponownie**, aby wrócić do przerwanej strony.
 
 Zestawienie działów z 2027-01-01, po odjęciu powtórzeń w obrębie sklepu oraz pozycji oznaczonych jako wycofane. To osobne podsumowanie lokalnego katalogu. Nie dodawaj go do wielkości indeksu.
 
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
-| Castorama | 938 | 914 | 938 | 349 |
-| Leroy Merlin | 1 699 | 1 683 | 1 688 | 2 001 |
-| Merkury Market | 3 049 | 3 033 | 3 048 | 159 |
-| Bricomarché | 2 618 | 1 188 | 2 442 | 0 |
-| Łącznie | 8 304 | 6 818 | 8 116 | 2 509 |
+| Castorama | 961 | 935 | 961 | 349 |
+| Leroy Merlin | 1 737 | 1 706 | 1 726 | 2 001 |
+| Merkury Market | 3 074 | 3 052 | 3 073 | 159 |
+| Bricomarché | 2 890 | 1 240 | 2 696 | 0 |
+| Łącznie | 8 662 | 6 933 | 8 456 | 2 509 |
 
 W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 2 160 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
@@ -115,6 +115,15 @@ W **Meble → Zlewozmywak i szafka** wybierz szafkę pod zlew na planie, dodaj j
 Przykład z 2027-01-01. Trzy szafki Valorous o szerokości 80 cm każda kosztowały razem 767 zł. [Zlew Ryga 58 × 50 cm](https://www.leroymerlin.pl/produkty/zlewozmywak-czarny-58x50cm-zlew-kuchenny-1-komorowy-syfon-nablatowy-do-szafki-od-60cm-ryga-primagran-95484807.html) za 699,99 zł wymaga szafki od 60 cm. Suma za rząd i zlew wynosiła 1 466,99 zł. Projekt przenosi jedną sztukę z listy zakupów na plan i zachowuje ręcznie ustawioną cenę.
 
 Blat na rysunku jest poglądowy. Koszt blatu, jego wycięcia, montażu i dostawy trzeba uwzględnić osobno. Sprawdź szablon wycięcia, luzy, miejsce na syfon i baterię oraz otwieranie okna. Brak podanej minimalnej szerokości szafki oznacza konieczność sprawdzenia jej u producenta. Model narożny można dopisać do zakupów, ale nie osadzić w prostym rzędzie.
+
+## Baterie kuchenne
+
+1. Po wyborze zlewu naciśnij **Dobierz baterię**. Wpisz „czarna bateria”, nazwę serii, numer produktu lub EAN. Możesz wybrać sklep, ograniczyć wysokość i włączyć **Tylko z ceną**. Gdy podasz maksymalną wysokość, zobaczysz tylko modele ze znanym wymiarem.
+2. Jeśli sklep nie podaje wysokości, wpisz całkowitą wysokość w centymetrach z karty technicznej. Wartość dotyczy tylko tej instalacji. Zasięg wylewki jest innym parametrem. Gdy go brakuje, podgląd pokazuje szacowany kształt i ostrzeżenie.
+3. Sprawdź luz nad baterią i otwieranie okna. Przy obliczaniu luzu przyjęto blat 2,5 cm i rant 0,8 cm. Rysunki w 2D i 3D są poglądowe. Przed zakupem sprawdź położenie otworu, grubość blatu i wymagania montażowe.
+4. Jeżeli bateria jest w zestawie, wybierz **Zostaw tylko zestaw**. Możesz też zacząć od **Dobierz do zlewu** w produktach lub zakupach. Zapis przenosi jedną sztukę z listy na plan i zachowuje własną cenę. Zmiana szafki w edytorze pozostawia zamontowany zestaw w poprzedniej szafce.
+
+Przykład z 2027-01-01. Do powyższego zestawu za 1 466,99 zł dodano [baterię GoodHome Gevuina](https://www.castorama.pl/bateria-zlewozmywakowa-goodhome-gevuina-ruchoma-wylewka-czarna/3663602482017_CAPL.prd) za 308 zł. Razem to 1 774,99 zł przed doliczeniem blatu, usług i dostawy. Po ponownym otwarciu edytora zobaczysz wartość zlewu i baterii 1 007,99 zł. Szafki są już na planie i pozostają w kosztorysie pokoju.
 
 ## Montaż na ścianach
 
@@ -223,14 +232,15 @@ Każdy rekord dotyczy karty jednego sklepu. Różne sklepy mogą oferować ten s
 | Wyposażenie z trzema wymiarami, 22 typy | 1 367 | 1 336 | 1 367 |
 | Wyposażenie wymagające uzupełnienia wymiarów | 285 | 258 | 285 |
 | Zlewozmywaki | 264 | 254 | 264 |
+| Baterie kuchenne | 198 | 70 | 198 |
 | Drzwi wewnętrzne | 416 | 401 | 416 |
 | Okna, w tym 84 ze znanym minimalnym otworem | 116 | 116 | 116 |
-| Lokalne karty Bricomarché ze 143 kategorii | 2 512 | 1 187 | 2 319 |
+| Lokalne karty Bricomarché ze 154 kategorii | 2 791 | 1 239 | 2 580 |
 | Karty Castoramy powiązane z Bricomarché po kodzie produktu | 121 | 121 | 121 |
 
 Zestawy częściowo się pokrywają. Dodatkowe karty pochodzą z publicznych kategorii Bricomarché, między innymi [pędzli i wałków](https://www.bricomarche.pl/farby-i-lakiery/akcesoria-do-malowania/pedzle-i-walki) i [klejów do płytek](https://www.bricomarche.pl/plytki-i-gresy/kleje-do-plytek). Przechowywane są nazwa, adres produktu i kategorii, opcjonalny adres zdjęcia w `data/designer-links.json` oraz oddzielnie cena, sklep, jednostka, źródło i data w `data/designer-shop-prices.ts`. Wyszukanie działa też przy awarii usługi. Do indeksu v2 trafiły także dodatkowe karty z aplikacji. Cena z karty może się różnić od ceny w wybranym sklepie.
 
-Wśród lokalnych kart Bricomarché 2 318 zawiera sprawdzony numer EAN. Można wyszukać go w polu produktów. Listy lokalne otwierają się w czasie oczekiwania na odpowiedź serwera. Nowe kategorie obejmują m.in. narzędzia glazurnicze, oświetlenie, armaturę i meble łazienkowe. Karty z niepełnymi wymiarami nie tworzą automatycznie wymiarowego modelu.
+Wśród lokalnych kart Bricomarché 2 596 zawiera sprawdzony numer EAN. Można wyszukać go w polu produktów. Listy lokalne otwierają się w czasie oczekiwania na odpowiedź serwera. Nowe kategorie obejmują m.in. narzędzia glazurnicze, oświetlenie, armaturę i meble łazienkowe. Karty z niepełnymi wymiarami nie tworzą automatycznie wymiarowego modelu.
 
 Dla 121 produktów z kodem EAN w obu sklepach aplikacja ma szczegółowe karty z obu sieci. Dla 41 par jednostka sprzedaży i data odczytu cen są zgodne. Przykład to słupek Claso z kodem 5902115748943 w [Bricomarché](https://www.bricomarche.pl/slupek-claso-bialy-dsm) i [Castoramie](https://www.castorama.pl/slupek-lazienkowy-wysoki-cersanit-claso-bialy/5902115748943_CAPL.prd). Przy dwóch sztukach obie karty pokazują 46 zł różnicy bez transportu. Przycisk **Zmień sklep** zamienia całą pozycję ręcznie dodaną do zakupów, zachowując ilość. Jedno cofnięcie przywraca poprzedni wybór. Jeśli tańsza karta już jest w zakupach, przycisk nie tworzy duplikatu. Pozostałe pary nie mają dwóch porównywalnych cen. Nie wyliczamy różnicy między różnymi jednostkami, przy ręcznej korekcie ani dla towaru oznaczonego jako wycofany. Po wklejeniu znanego adresu wycofanej karty aplikacja szuka w innym sklepie produktu z potwierdzonym kodem EAN. Dołączenie go do listy zawsze wymaga decyzji użytkownika. Weryfikacja obejmuje wybrane karty. Nie ma gwarancji stanu magazynowego. Daty w danych oznaczają dzień odczytu, także z kopii publicznej karty.
 
@@ -313,6 +323,10 @@ Kandydat v5 z 2027-01-01 dodaje do v4 jeszcze 13 kart Bricomarché i 2 Castoramy
 
 Kandydat v6 z 2027-01-01 dodaje do v5 po 9 kart Bricomarché i Castoramy. Lokalna kopia ma 2 402 435 kart. Po dodaniu parametrów kolejnych płytek powtórne porównanie 8 304 pozycji nie wykazało brakujących kart ani zdjęć dostępnych w aplikacji. Różnica względem produkcji v3 obejmuje 34 dodatkowe karty, 16 adresów zdjęć i 5 aliasów. Produkcja pozostaje na v3.
 
+Kandydat v7 z 2027-01-01 zawiera 2 402 707 kart. Do v6 doszły 272 karty Bricomarché i 23 adresy zdjęć Castoramy. Ponowne porównanie 8 662 pozycji z aplikacji nie wykazało różnic. W porównaniu z produkcją v3 pozostaje 306 nowych kart, 39 adresów zdjęć i 5 aliasów. Serwer nadal używa v3.
+
+Spisy [Castoramy](https://www.castorama.pl/static/sitemap_products2.xml) i [Bricomarché](https://www.bricomarche.pl/sitemap/sitemap.xml) ponownie zwróciły odpowiednio HTTP 503 i 403. Z publicznych kategorii Bricomarché zweryfikowano 311 kart kuchennych i akcesoriów, z czego 279 było nowych w wykazie odnośników. Oprócz baterii są tam m.in. okapy i blaty do dodania do zakupów. Część pozycji istniała wcześniej w innych zestawach. Pełne pokrycie wymaga udostępnienia pozostałych spisów lub danych partnerskich.
+
 ### Kategorie i oprawy oświetleniowe
 
 Po zmianie indeksu uruchom `node scripts/designer-topics.mjs index.sqlite`. Skrypt przelicza zapytania FTS dla każdego sklepu i zapisuje wersję źródeł w `data/designer-topics.json`. Liczniki dotyczą konkretnego wydania indeksu. Zestawy wyników poszczególnych zapytań mogą się pokrywać.
@@ -352,6 +366,24 @@ node scripts/designer-sinks.mjs ZAPISY INNE-SKLEPY.json
 ```
 
 Plik dodatkowy jest opcjonalny. Zawiera tablicę obiektów `SinkCard` z adresem źródłowym, kodem, datą obserwacji i zweryfikowanymi wymiarami. Import częściowy zachowuje pozostałe karty w `data/designer-sinks.ts`. Opcja `--rebuild` wymaga przekazania wszystkich obserwacji od początku. Po imporcie uruchom testy wymiarów, listy zakupów i powtórz porównanie z indeksem.
+
+### Baterie ze sklepów
+
+Zestaw z 2027-01-01 obejmuje baterie kuchenne do montażu stojącego. Pozycje bez potwierdzonej ceny pozostają bez wyceny sklepu. Wymiary z opakowania nie są danymi montażowymi.
+
+| Sklep i przykładowa karta | Modele | Z ceną | Z wysokością | Z zasięgiem |
+| --- | ---: | ---: | ---: | ---: |
+| [Castorama · Gevuina](https://www.castorama.pl/bateria-zlewozmywakowa-goodhome-gevuina-ruchoma-wylewka-czarna/3663602482017_CAPL.prd) | 23 | 21 | 22 | 19 |
+| [Leroy Merlin · Boro](https://www.leroymerlin.pl/produkty/bateria-kuchenna-boro-czarna-wylewka-u-34-cm-neo-deante-86223891.html) | 38 | 23 | 36 | 0 |
+| [Merkury Market · Rea Fresh High](https://www.merkurymarket.pl/produkt/bateria-kuchenna-rea-fresh-high-czarna,235611.html) | 25 | 19 | 14 | 9 |
+| [Bricomarché · MAGIC](https://www.bricomarche.pl/bateria-zlewozmywakowa-z-filtrem-magic-czarna-invena) | 112 | 7 | 56 | 106 |
+| Łącznie | 198 | 70 | 128 | 134 |
+
+```sh
+node scripts/designer-taps.mjs baterie.json sprawdzone-zdjecia.json
+```
+
+Pierwszy plik zawiera pełną tablicę `TapCard`, drugi mapuje potwierdzone adresy kart na adresy zdjęć. Import sprawdza sklep, SKU, pola liczbowe i adresy zdjęć. Wysokość całkowita i zasięg są niezależne, podane w milimetrach. Testy porównują też adresy, jednostki i ceny z ofertami w dziale kuchennym.
 
 ### Wyposażenie łazienki
 
@@ -409,6 +441,7 @@ Ustawienie `QA_FURNITURE=1` dla testu przeglądarkowego włącza scenariusz kuch
 - Scenariusz `QA_ONLINE=1` sprawdza typy, stronicowanie, filtrowanie, awarię jednej sieci i ponowienie zapytania, ilość i zapis zakupów. Korzysta z działającego indeksu.
 - Scenariusz `QA_INSTALL=1` sprawdza poprawność własnego zużycia kleju, wybór opakowań w dwóch sklepach, dodawanie i oznaczenie posiadanego narzędzia, zapis, ponowne otwarcie i obliczenia w wydruku.
 - Scenariusz `QA_TRANSFER=1` sprawdza produkty z czterech sieci, przejście z zakupów na plan, przeliczenie kartonów, stawkę za m² z etykiety, zmianę jednostki na rolki, ograniczenia zastosowania, cofnięcie, ponowne otwarcie i zapis modelu kabiny. Wymiary rolki i stawki wpisywane z etykiety w teście są danymi przykładowymi.
+- Scenariusz `QA_TAPS=1` sprawdza cztery sklepy, wysokość, zasięg, zmianę szafki, zestaw ze zlewem, zapis, koszyk, podgląd 2D i 3D oraz wydruk.
 - Scenariusz `QA_SINK=1` sprawdza wybór szafek pod zlew, głębokość blatu, podparcie ociekacza, zmianę sklepu, obie drogi wyboru modelu, ponowne otwarcie projektu i wydruk. Z `QA_SINK_SINGLE=1` sprawdza też brak podparcia obok pojedynczej szafki.
 - Scenariusz `QA_ROW=1` sprawdza zastąpienie przykładowej zabudowy, zmianę długości, zamianę za szerokiej szafki, przestawienie elementów, kolizję z oknem, widok 3D, ponowną edycję, wydruk, dodanie szafki Bricomarché bez ceny oraz zachowanie własnej ceny po ponownym zapisie.
 - Scenariusz `QA_MOUNT=1` sprawdza zamianę kolejności wymiarów, wykrycie okna i sufitu, wyrównanie nad umywalką, podgląd 3D, zmianę wysokości po wstawieniu, kosztorys po ponownym otwarciu, wydruk i cienki dywan.

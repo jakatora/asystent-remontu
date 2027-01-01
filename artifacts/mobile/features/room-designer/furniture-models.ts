@@ -1,3 +1,4 @@
+import { buildKitchenTap } from './tap-mesh';
 import { sinkDrawing } from './sink-drawing';
 import { visualTopThickness, sinkOutline } from './sink-tops';
 import { sinkFinish, sinkProduct, type SinkCard } from './sink-products';
@@ -127,6 +128,8 @@ function addInset(root: THREE.Group, item: PlacedItem, card: SinkCard) {
     rib.name = 'drainer-rib';
     group.add(rib);
   }
+  const tap=buildKitchenTap(item,card);
+  if(tap)group.add(tap);
   root.add(group);
 }
 

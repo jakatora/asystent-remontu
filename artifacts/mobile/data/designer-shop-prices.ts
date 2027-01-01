@@ -45,6 +45,8 @@ const batch0: readonly ShopPrice[] = [
   {"store":"bricomarche","sku":"bateria-jednouchwytowa-prysznicowa-swift-35-mm-srebrny-grohe","sourceUrl":"https://www.bricomarche.pl/bateria-jednouchwytowa-prysznicowa-swift-35-mm-srebrny-grohe","currency":"PLN","unit":"szt.","value":257,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/bateria-jednouchwytowa-wannowa-swift-35-mm-srebrny-grohe
   {"store":"bricomarche","sku":"bateria-jednouchwytowa-wannowa-swift-35-mm-srebrny-grohe","sourceUrl":"https://www.bricomarche.pl/bateria-jednouchwytowa-wannowa-swift-35-mm-srebrny-grohe","currency":"PLN","unit":"szt.","value":327,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/bateria-kuchenna-stojaca-fitness-nero-z-elastyczna-wylewka-ferro
+  {"store":"bricomarche","sku":"bateria-kuchenna-stojaca-fitness-nero-z-elastyczna-wylewka-ferro","sourceUrl":"https://www.bricomarche.pl/bateria-kuchenna-stojaca-fitness-nero-z-elastyczna-wylewka-ferro","currency":"PLN","unit":"szt.","value":179,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/bateria-natryskowa-classica-chrom-ferro
   {"store":"bricomarche","sku":"bateria-natryskowa-classica-chrom-ferro","sourceUrl":"https://www.bricomarche.pl/bateria-natryskowa-classica-chrom-ferro","currency":"PLN","unit":"szt.","value":119,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/bateria-natryskowa-scienna-brasco-chrom
@@ -69,6 +71,20 @@ const batch0: readonly ShopPrice[] = [
   {"store":"bricomarche","sku":"bateria-wannowa-dokos-biala-chrom-invena","sourceUrl":"https://www.bricomarche.pl/bateria-wannowa-dokos-biala-chrom-invena","currency":"PLN","unit":"szt.","value":219,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/bateria-wannowa-scienna-lapis
   {"store":"bricomarche","sku":"bateria-wannowa-scienna-lapis","sourceUrl":"https://www.bricomarche.pl/bateria-wannowa-scienna-lapis","currency":"PLN","unit":"szt.","value":67.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/bateria-zlewozmywakowa-limanero-35-mm-deante
+  {"store":"bricomarche","sku":"bateria-zlewozmywakowa-limanero-35-mm-deante","sourceUrl":"https://www.bricomarche.pl/bateria-zlewozmywakowa-limanero-35-mm-deante","currency":"PLN","unit":"szt.","value":239,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/bateria-zlewozmywakowa-scienna-lapis
+  {"store":"bricomarche","sku":"bateria-zlewozmywakowa-scienna-lapis","sourceUrl":"https://www.bricomarche.pl/bateria-zlewozmywakowa-scienna-lapis","currency":"PLN","unit":"szt.","value":89.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/bateria-zlewozmywakowa-selva-stojaca-z-elastyczna-2-funkcyjna-wylewka-bez
+  {"store":"bricomarche","sku":"bateria-zlewozmywakowa-selva-stojaca-z-elastyczna-2-funkcyjna-wylewka-bez","sourceUrl":"https://www.bricomarche.pl/bateria-zlewozmywakowa-selva-stojaca-z-elastyczna-2-funkcyjna-wylewka-bez","currency":"PLN","unit":"szt.","value":109,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/bateria-zlewozmywakowa-selva-stojaca-z-elastyczna-2-funkcyjna-wylewka-czarny
+  {"store":"bricomarche","sku":"bateria-zlewozmywakowa-selva-stojaca-z-elastyczna-2-funkcyjna-wylewka-czarny","sourceUrl":"https://www.bricomarche.pl/bateria-zlewozmywakowa-selva-stojaca-z-elastyczna-2-funkcyjna-wylewka-czarny","currency":"PLN","unit":"szt.","value":109,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/bateria-zlewozmywakowa-sztorcowa-lapis
+  {"store":"bricomarche","sku":"bateria-zlewozmywakowa-sztorcowa-lapis","sourceUrl":"https://www.bricomarche.pl/bateria-zlewozmywakowa-sztorcowa-lapis","currency":"PLN","unit":"szt.","value":43.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/bateria-zlewozmywakowa-sztorcowa-omikron-srebrna
+  {"store":"bricomarche","sku":"bateria-zlewozmywakowa-sztorcowa-omikron-srebrna","sourceUrl":"https://www.bricomarche.pl/bateria-zlewozmywakowa-sztorcowa-omikron-srebrna","currency":"PLN","unit":"szt.","value":76.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/bateria-zlewozmywakowa-z-filtrem-magic-czarna-invena
+  {"store":"bricomarche","sku":"bateria-zlewozmywakowa-z-filtrem-magic-czarna-invena","sourceUrl":"https://www.bricomarche.pl/bateria-zlewozmywakowa-z-filtrem-magic-czarna-invena","currency":"PLN","unit":"szt.","value":449,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/bezszczotkowa-mlotowiertarka-20-v-z-akumulatorem-4-0-ah-i-ladowarka-kaltmann-titanium
   {"store":"bricomarche","sku":"bezszczotkowa-mlotowiertarka-20-v-z-akumulatorem-4-0-ah-i-ladowarka-kaltmann-titanium","sourceUrl":"https://www.bricomarche.pl/bezszczotkowa-mlotowiertarka-20-v-z-akumulatorem-4-0-ah-i-ladowarka-kaltmann-titanium","currency":"PLN","unit":"szt.","value":847,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/bezszczotkowa-mlotowiertarka-akumulatorowa-4-funkcyjna-20-v-kaltmann-titanium
@@ -177,6 +193,22 @@ const batch0: readonly ShopPrice[] = [
   {"store":"bricomarche","sku":"deszczownia-z-bateria-mieszaczowa-neo-joko-square","sourceUrl":"https://www.bricomarche.pl/deszczownia-z-bateria-mieszaczowa-neo-joko-square","currency":"PLN","unit":"szt.","value":249,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/dluto-do-drewna-32-mm-proline
   {"store":"bricomarche","sku":"dluto-do-drewna-32-mm-proline","sourceUrl":"https://www.bricomarche.pl/dluto-do-drewna-32-mm-proline","currency":"PLN","unit":"szt.","value":37.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/dozownik-kuchenny-zestaw-3-el-bialy
+  {"store":"bricomarche","sku":"dozownik-kuchenny-zestaw-3-el-bialy","sourceUrl":"https://www.bricomarche.pl/dozownik-kuchenny-zestaw-3-el-bialy","currency":"PLN","unit":"szt.","value":74.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/dozownik-kuchenny-zestaw-3-el-czarny
+  {"store":"bricomarche","sku":"dozownik-kuchenny-zestaw-3-el-czarny","sourceUrl":"https://www.bricomarche.pl/dozownik-kuchenny-zestaw-3-el-czarny","currency":"PLN","unit":"szt.","value":59.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/dozownik-kuchenny-zestaw-3-el-lemon
+  {"store":"bricomarche","sku":"dozownik-kuchenny-zestaw-3-el-lemon","sourceUrl":"https://www.bricomarche.pl/dozownik-kuchenny-zestaw-3-el-lemon","currency":"PLN","unit":"szt.","value":59.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/dozownik-kuchenny-zestaw-3-el-srebrny
+  {"store":"bricomarche","sku":"dozownik-kuchenny-zestaw-3-el-srebrny","sourceUrl":"https://www.bricomarche.pl/dozownik-kuchenny-zestaw-3-el-srebrny","currency":"PLN","unit":"szt.","value":67.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/dozownik-kuchenny-zestaw-3-el-szary
+  {"store":"bricomarche","sku":"dozownik-kuchenny-zestaw-3-el-szary","sourceUrl":"https://www.bricomarche.pl/dozownik-kuchenny-zestaw-3-el-szary","currency":"PLN","unit":"szt.","value":63.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/dozownik-kuchenny-zestaw-3-el-turkus
+  {"store":"bricomarche","sku":"dozownik-kuchenny-zestaw-3-el-turkus","sourceUrl":"https://www.bricomarche.pl/dozownik-kuchenny-zestaw-3-el-turkus","currency":"PLN","unit":"szt.","value":59.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/dozownik-okragly-york-bialy-milo
+  {"store":"bricomarche","sku":"dozownik-okragly-york-bialy-milo","sourceUrl":"https://www.bricomarche.pl/dozownik-okragly-york-bialy-milo","currency":"PLN","unit":"szt.","value":58.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/dozownik-okragly-york-czarny-milo
+  {"store":"bricomarche","sku":"dozownik-okragly-york-czarny-milo","sourceUrl":"https://www.bricomarche.pl/dozownik-okragly-york-czarny-milo","currency":"PLN","unit":"szt.","value":54.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/drzwi-przeciwpylowe-remontowe-wielorazowego-uzytku
   {"store":"bricomarche","sku":"drzwi-przeciwpylowe-remontowe-wielorazowego-uzytku","sourceUrl":"https://www.bricomarche.pl/drzwi-przeciwpylowe-remontowe-wielorazowego-uzytku","currency":"PLN","unit":"szt.","value":44.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/drzwi-przeciwpylowe-remontowe-z-tasma-wielorazowego-uzytku
@@ -617,6 +649,8 @@ const batch0: readonly ShopPrice[] = [
   {"store":"bricomarche","sku":"koncowka-wyciskacza-21b330-i-21b360-topex","sourceUrl":"https://www.bricomarche.pl/koncowka-wyciskacza-21b330-i-21b360-topex","currency":"PLN","unit":"szt.","value":5.49,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/konektor-kablowy-prosty-3-x-1-5-mm2-orno
   {"store":"bricomarche","sku":"konektor-kablowy-prosty-3-x-1-5-mm2-orno","sourceUrl":"https://www.bricomarche.pl/konektor-kablowy-prosty-3-x-1-5-mm2-orno","currency":"PLN","unit":"szt.","value":11.99,"fetchedAt":"2027-01-01"},
+];
+const batch1: readonly ShopPrice[] = [
   // source: https://www.bricomarche.pl/konektor-kablowy-prosty-3-x-4-mm2-orno
   {"store":"bricomarche","sku":"konektor-kablowy-prosty-3-x-4-mm2-orno","sourceUrl":"https://www.bricomarche.pl/konektor-kablowy-prosty-3-x-4-mm2-orno","currency":"PLN","unit":"szt.","value":12.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/konektor-kablowy-trojnik-t-3-x-4-mm2-orno
@@ -649,8 +683,14 @@ const batch0: readonly ShopPrice[] = [
   {"store":"bricomarche","sku":"kratka-140-x-300-mm-z-siatka-biala","sourceUrl":"https://www.bricomarche.pl/kratka-140-x-300-mm-z-siatka-biala","currency":"PLN","unit":"szt.","value":28.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/kratka-190-x-190-mm-z-siatka-biala
   {"store":"bricomarche","sku":"kratka-190-x-190-mm-z-siatka-biala","sourceUrl":"https://www.bricomarche.pl/kratka-190-x-190-mm-z-siatka-biala","currency":"PLN","unit":"szt.","value":27.99,"fetchedAt":"2027-01-01"},
-];
-const batch1: readonly ShopPrice[] = [
+  // source: https://www.bricomarche.pl/kratka-do-zlewu-28-x-28-cm-szara-practic
+  {"store":"bricomarche","sku":"kratka-do-zlewu-28-x-28-cm-szara-practic","sourceUrl":"https://www.bricomarche.pl/kratka-do-zlewu-28-x-28-cm-szara-practic","currency":"PLN","unit":"szt.","value":8.49,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/kratka-do-zlewu-29-x-29-cm-biala-practic
+  {"store":"bricomarche","sku":"kratka-do-zlewu-29-x-29-cm-biala-practic","sourceUrl":"https://www.bricomarche.pl/kratka-do-zlewu-29-x-29-cm-biala-practic","currency":"PLN","unit":"szt.","value":8.5,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/kratka-do-zlewu-okragla-biala-practic
+  {"store":"bricomarche","sku":"kratka-do-zlewu-okragla-biala-practic","sourceUrl":"https://www.bricomarche.pl/kratka-do-zlewu-okragla-biala-practic","currency":"PLN","unit":"szt.","value":8.49,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/kratka-do-zlewu-okragla-szara-practic
+  {"store":"bricomarche","sku":"kratka-do-zlewu-okragla-szara-practic","sourceUrl":"https://www.bricomarche.pl/kratka-do-zlewu-okragla-szara-practic","currency":"PLN","unit":"szt.","value":8.49,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/kratka-okragla-z-siatka-100-mm-bezowa
   {"store":"bricomarche","sku":"kratka-okragla-z-siatka-100-mm-bezowa","sourceUrl":"https://www.bricomarche.pl/kratka-okragla-z-siatka-100-mm-bezowa","currency":"PLN","unit":"szt.","value":3.69,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/kuweta-malarska-flowtray-581-x-385-x-112-mm-rs
@@ -793,6 +833,10 @@ const batch1: readonly ShopPrice[] = [
   {"store":"bricomarche","sku":"maszynka-do-plytek-ceramicznych-600-mm-topex-2","sourceUrl":"https://www.bricomarche.pl/maszynka-do-plytek-ceramicznych-600-mm-topex-2","currency":"PLN","unit":"szt.","value":317,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/maszynka-do-plytek-ceramicznych-600-mm-topex-8
   {"store":"bricomarche","sku":"maszynka-do-plytek-ceramicznych-600-mm-topex-8","sourceUrl":"https://www.bricomarche.pl/maszynka-do-plytek-ceramicznych-600-mm-topex-8","currency":"PLN","unit":"szt.","value":199,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/mata-do-zlewu-bable-29-x-29-cm-czarna-practic
+  {"store":"bricomarche","sku":"mata-do-zlewu-bable-29-x-29-cm-czarna-practic","sourceUrl":"https://www.bricomarche.pl/mata-do-zlewu-bable-29-x-29-cm-czarna-practic","currency":"PLN","unit":"szt.","value":8.49,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/mata-do-zlewu-okragla-czarna-practic
+  {"store":"bricomarche","sku":"mata-do-zlewu-okragla-czarna-practic","sourceUrl":"https://www.bricomarche.pl/mata-do-zlewu-okragla-czarna-practic","currency":"PLN","unit":"szt.","value":8.49,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/miara-zwijana-stalowa-5-m-x-19-mm-top-tools
   {"store":"bricomarche","sku":"miara-zwijana-stalowa-5-m-x-19-mm-top-tools","sourceUrl":"https://www.bricomarche.pl/miara-zwijana-stalowa-5-m-x-19-mm-top-tools","currency":"PLN","unit":"szt.","value":11.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/miernik-cyfrowy
@@ -1021,6 +1065,14 @@ const batch1: readonly ShopPrice[] = [
   {"store":"bricomarche","sku":"odplyw-liniowy-odwracalny-ruszt-pod-plytki-pelny-60-cm-syfon-deante","sourceUrl":"https://www.bricomarche.pl/odplyw-liniowy-odwracalny-ruszt-pod-plytki-pelny-60-cm-syfon-deante","currency":"PLN","unit":"szt.","value":429,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/odplyw-liniowy-pod-plytke-70-cm
   {"store":"bricomarche","sku":"odplyw-liniowy-pod-plytke-70-cm","sourceUrl":"https://www.bricomarche.pl/odplyw-liniowy-pod-plytke-70-cm","currency":"PLN","unit":"szt.","value":549,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/odsaczarka-do-naczyn-pierre-z-duza-taca-szara-keeeper
+  {"store":"bricomarche","sku":"odsaczarka-do-naczyn-pierre-z-duza-taca-szara-keeeper","sourceUrl":"https://www.bricomarche.pl/odsaczarka-do-naczyn-pierre-z-duza-taca-szara-keeeper","currency":"PLN","unit":"szt.","value":21.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/odsaczarka-do-naczyn-pierre-z-duza-taca-transparent-keeeper
+  {"store":"bricomarche","sku":"odsaczarka-do-naczyn-pierre-z-duza-taca-transparent-keeeper","sourceUrl":"https://www.bricomarche.pl/odsaczarka-do-naczyn-pierre-z-duza-taca-transparent-keeeper","currency":"PLN","unit":"szt.","value":21.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/odsaczarka-do-naczyn-pierre-z-mala-taca-szara-keeeper
+  {"store":"bricomarche","sku":"odsaczarka-do-naczyn-pierre-z-mala-taca-szara-keeeper","sourceUrl":"https://www.bricomarche.pl/odsaczarka-do-naczyn-pierre-z-mala-taca-szara-keeeper","currency":"PLN","unit":"szt.","value":16.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/odsaczarka-do-naczyn-pierre-z-mala-taca-transparent-keeeper
+  {"store":"bricomarche","sku":"odsaczarka-do-naczyn-pierre-z-mala-taca-transparent-keeeper","sourceUrl":"https://www.bricomarche.pl/odsaczarka-do-naczyn-pierre-z-mala-taca-transparent-keeeper","currency":"PLN","unit":"szt.","value":16.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/odwodnienie-liniowe-axus-standard-rynna-abs-l-400-mm-syfon-obrotowy
   {"store":"bricomarche","sku":"odwodnienie-liniowe-axus-standard-rynna-abs-l-400-mm-syfon-obrotowy","sourceUrl":"https://www.bricomarche.pl/odwodnienie-liniowe-axus-standard-rynna-abs-l-400-mm-syfon-obrotowy","currency":"PLN","unit":"szt.","value":189,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/odwodnienie-liniowe-axus-standard-rynna-abs-l-400-mm-syfon-obrotowy-2
@@ -1053,6 +1105,14 @@ const batch1: readonly ShopPrice[] = [
   {"store":"bricomarche","sku":"odwodnienie-liniowe-axus-standard-rynna-abs-l-800-mm-maskownica-nierdzewna-mat-kwadrat","sourceUrl":"https://www.bricomarche.pl/odwodnienie-liniowe-axus-standard-rynna-abs-l-800-mm-maskownica-nierdzewna-mat-kwadrat","currency":"PLN","unit":"szt.","value":217,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/olowek-stolarski-240-mm-hb-neo
   {"store":"bricomarche","sku":"olowek-stolarski-240-mm-hb-neo","sourceUrl":"https://www.bricomarche.pl/olowek-stolarski-240-mm-hb-neo","currency":"PLN","unit":"szt.","value":3.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/organizer-do-lodowki-midi
+  {"store":"bricomarche","sku":"organizer-do-lodowki-midi","sourceUrl":"https://www.bricomarche.pl/organizer-do-lodowki-midi","currency":"PLN","unit":"szt.","value":17.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/organizer-do-lodowki-mini-transparentny
+  {"store":"bricomarche","sku":"organizer-do-lodowki-mini-transparentny","sourceUrl":"https://www.bricomarche.pl/organizer-do-lodowki-mini-transparentny","currency":"PLN","unit":"szt.","value":15.49,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/organizer-do-szuflad-l-infinity-curver
+  {"store":"bricomarche","sku":"organizer-do-szuflad-l-infinity-curver","sourceUrl":"https://www.bricomarche.pl/organizer-do-szuflad-l-infinity-curver","currency":"PLN","unit":"szt.","value":7.49,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/organizer-wiszacy-28-5-x-12-x-31-5-cm-bialy
+  {"store":"bricomarche","sku":"organizer-wiszacy-28-5-x-12-x-31-5-cm-bialy","sourceUrl":"https://www.bricomarche.pl/organizer-wiszacy-28-5-x-12-x-31-5-cm-bialy","currency":"PLN","unit":"szt.","value":16.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/oslona-wentylacyjna-10x14-10
   {"store":"bricomarche","sku":"oslona-wentylacyjna-10x14-10","sourceUrl":"https://www.bricomarche.pl/oslona-wentylacyjna-10x14-10","currency":"PLN","unit":"szt.","value":37.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/oslona-wentylacyjna-11x27-tus-biala-2
@@ -1231,6 +1291,8 @@ const batch1: readonly ShopPrice[] = [
   {"store":"bricomarche","sku":"pilka-do-metalu-150-mm-3-brzeszczoty","sourceUrl":"https://www.bricomarche.pl/pilka-do-metalu-150-mm-3-brzeszczoty","currency":"PLN","unit":"szt.","value":17.49,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/pistolet-do-farb-0-8-l-tc-sy-400-p-spray-system-einhell
   {"store":"bricomarche","sku":"pistolet-do-farb-0-8-l-tc-sy-400-p-spray-system-einhell","sourceUrl":"https://www.bricomarche.pl/pistolet-do-farb-0-8-l-tc-sy-400-p-spray-system-einhell","currency":"PLN","unit":"szt.","value":217,"fetchedAt":"2027-01-01"},
+];
+const batch2: readonly ShopPrice[] = [
   // source: https://www.bricomarche.pl/pistolet-do-farb-tc-sy-500-p-spray-sys
   {"store":"bricomarche","sku":"pistolet-do-farb-tc-sy-500-p-spray-sys","sourceUrl":"https://www.bricomarche.pl/pistolet-do-farb-tc-sy-500-p-spray-sys","currency":"PLN","unit":"szt.","value":247,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/pistolet-do-farb-tc-sy-700-s
@@ -1291,8 +1353,6 @@ const batch1: readonly ShopPrice[] = [
   {"store":"bricomarche","sku":"plafon-led-pirius-48-w-40-cm-bialy-goldlux","sourceUrl":"https://www.bricomarche.pl/plafon-led-pirius-48-w-40-cm-bialy-goldlux","currency":"PLN","unit":"szt.","value":99.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/plafon-led-z-pilotem-syrius-43-cm-bialy-polux
   {"store":"bricomarche","sku":"plafon-led-z-pilotem-syrius-43-cm-bialy-polux","sourceUrl":"https://www.bricomarche.pl/plafon-led-z-pilotem-syrius-43-cm-bialy-polux","currency":"PLN","unit":"szt.","value":139,"fetchedAt":"2027-01-01"},
-];
-const batch2: readonly ShopPrice[] = [
   // source: https://www.bricomarche.pl/plafoniera-adis-led-d-slim-20-w-4200k-struehm
   {"store":"bricomarche","sku":"plafoniera-adis-led-d-slim-20-w-4200k-struehm","sourceUrl":"https://www.bricomarche.pl/plafoniera-adis-led-d-slim-20-w-4200k-struehm","currency":"PLN","unit":"szt.","value":64.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/plafoniera-adis-led-d-slim-28-w-4200k-struehm
@@ -1333,6 +1393,10 @@ const batch2: readonly ShopPrice[] = [
   {"store":"bricomarche","sku":"podkladowa-masa-tynkarska-cerplast-bialy-10-kg-atlas","sourceUrl":"https://www.bricomarche.pl/podkladowa-masa-tynkarska-cerplast-bialy-10-kg-atlas","currency":"PLN","unit":"szt.","value":109,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/pojemnik-do-pistoletu-do-farb-tc-sy-700-s-0-8-l
   {"store":"bricomarche","sku":"pojemnik-do-pistoletu-do-farb-tc-sy-700-s-0-8-l","sourceUrl":"https://www.bricomarche.pl/pojemnik-do-pistoletu-do-farb-tc-sy-700-s-0-8-l","currency":"PLN","unit":"szt.","value":19.79,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/pojemnik-na-sztucce-pablo-7-czesciowy-szary-keeeper
+  {"store":"bricomarche","sku":"pojemnik-na-sztucce-pablo-7-czesciowy-szary-keeeper","sourceUrl":"https://www.bricomarche.pl/pojemnik-na-sztucce-pablo-7-czesciowy-szary-keeeper","currency":"PLN","unit":"szt.","value":13.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/pojemnik-na-sztucce-pablo-7-czesciowy-transparent-keeeper
+  {"store":"bricomarche","sku":"pojemnik-na-sztucce-pablo-7-czesciowy-transparent-keeeper","sourceUrl":"https://www.bricomarche.pl/pojemnik-na-sztucce-pablo-7-czesciowy-transparent-keeeper","currency":"PLN","unit":"szt.","value":11.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/poziomica-aluminiowa-1500-mm-2-libelki-profesjonalna
   {"store":"bricomarche","sku":"poziomica-aluminiowa-1500-mm-2-libelki-profesjonalna","sourceUrl":"https://www.bricomarche.pl/poziomica-aluminiowa-1500-mm-2-libelki-profesjonalna","currency":"PLN","unit":"szt.","value":59.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/poziomica-rs-2-libelle-trapezoidalna-400-mm-maan
@@ -1655,6 +1719,16 @@ const batch2: readonly ShopPrice[] = [
   {"store":"bricomarche","sku":"stelaz-podtynkowy-aqua-do-bidetu-cersanit","sourceUrl":"https://www.bricomarche.pl/stelaz-podtynkowy-aqua-do-bidetu-cersanit","currency":"PLN","unit":"szt.","value":617,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/stelaz-podtynkowy-solido-start-grohe
   {"store":"bricomarche","sku":"stelaz-podtynkowy-solido-start-grohe","sourceUrl":"https://www.bricomarche.pl/stelaz-podtynkowy-solido-start-grohe","currency":"PLN","unit":"szt.","value":599,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/stojak-na-talerze-quick-dry-czarny-kosmos
+  {"store":"bricomarche","sku":"stojak-na-talerze-quick-dry-czarny-kosmos","sourceUrl":"https://www.bricomarche.pl/stojak-na-talerze-quick-dry-czarny-kosmos","currency":"PLN","unit":"szt.","value":13.79,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/stojak-na-talerze-quick-dry-szary
+  {"store":"bricomarche","sku":"stojak-na-talerze-quick-dry-szary","sourceUrl":"https://www.bricomarche.pl/stojak-na-talerze-quick-dry-szary","currency":"PLN","unit":"szt.","value":12.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/suszarka-do-naczyn-bez
+  {"store":"bricomarche","sku":"suszarka-do-naczyn-bez","sourceUrl":"https://www.bricomarche.pl/suszarka-do-naczyn-bez","currency":"PLN","unit":"szt.","value":29.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/suszarka-do-naczyn-silikonowa-camelia-2-poziomy-biala
+  {"store":"bricomarche","sku":"suszarka-do-naczyn-silikonowa-camelia-2-poziomy-biala","sourceUrl":"https://www.bricomarche.pl/suszarka-do-naczyn-silikonowa-camelia-2-poziomy-biala","currency":"PLN","unit":"szt.","value":99.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/suszarka-molly-mala
+  {"store":"bricomarche","sku":"suszarka-molly-mala","sourceUrl":"https://www.bricomarche.pl/suszarka-molly-mala","currency":"PLN","unit":"szt.","value":28.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/syfon-brodzikowy-fi-90-czyszczony-od-gory-dekiel-chrom-stal-nierdzewna
   {"store":"bricomarche","sku":"syfon-brodzikowy-fi-90-czyszczony-od-gory-dekiel-chrom-stal-nierdzewna","sourceUrl":"https://www.bricomarche.pl/syfon-brodzikowy-fi-90-czyszczony-od-gory-dekiel-chrom-stal-nierdzewna","currency":"PLN","unit":"szt.","value":61.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/syfon-brodzikowy-speed-2-o50-2
@@ -1815,6 +1889,18 @@ const batch2: readonly ShopPrice[] = [
   {"store":"bricomarche","sku":"szybka-ladowarka-do-elektronarzedzi-6-a-18-v-hogert","sourceUrl":"https://www.bricomarche.pl/szybka-ladowarka-do-elektronarzedzi-6-a-18-v-hogert","currency":"PLN","unit":"szt.","value":129,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/szybkoschnaca-emulsja-gruntujaca-uni-grunt-1-kg-atlas
   {"store":"bricomarche","sku":"szybkoschnaca-emulsja-gruntujaca-uni-grunt-1-kg-atlas","sourceUrl":"https://www.bricomarche.pl/szybkoschnaca-emulsja-gruntujaca-uni-grunt-1-kg-atlas","currency":"PLN","unit":"opak.","value":14.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/tabletki-do-pochlaniacza-6-sztuk
+  {"store":"bricomarche","sku":"tabletki-do-pochlaniacza-6-sztuk","sourceUrl":"https://www.bricomarche.pl/tabletki-do-pochlaniacza-6-sztuk","currency":"PLN","unit":"szt.","value":67.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/tacka-biala-35-5-x-23-cm
+  {"store":"bricomarche","sku":"tacka-biala-35-5-x-23-cm","sourceUrl":"https://www.bricomarche.pl/tacka-biala-35-5-x-23-cm","currency":"PLN","unit":"szt.","value":14.49,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/tacka-do-suszarki-biala-szeroka-utwardzana-50-x-22-5-cm
+  {"store":"bricomarche","sku":"tacka-do-suszarki-biala-szeroka-utwardzana-50-x-22-5-cm","sourceUrl":"https://www.bricomarche.pl/tacka-do-suszarki-biala-szeroka-utwardzana-50-x-22-5-cm","currency":"PLN","unit":"szt.","value":15.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/tacka-do-suszarki-srebrna-28-x-26-1-cm
+  {"store":"bricomarche","sku":"tacka-do-suszarki-srebrna-28-x-26-1-cm","sourceUrl":"https://www.bricomarche.pl/tacka-do-suszarki-srebrna-28-x-26-1-cm","currency":"PLN","unit":"szt.","value":14.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/tacka-do-suszarki-srebrna-55-x-24-cm
+  {"store":"bricomarche","sku":"tacka-do-suszarki-srebrna-55-x-24-cm","sourceUrl":"https://www.bricomarche.pl/tacka-do-suszarki-srebrna-55-x-24-cm","currency":"PLN","unit":"szt.","value":18.79,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/tacka-do-suszarki-srebrna-waska-75-x-22-5-cm
+  {"store":"bricomarche","sku":"tacka-do-suszarki-srebrna-waska-75-x-22-5-cm","sourceUrl":"https://www.bricomarche.pl/tacka-do-suszarki-srebrna-waska-75-x-22-5-cm","currency":"PLN","unit":"szt.","value":21.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/tapeta-winylowa-na-flizelinie-angielski-wzor-kwiatki
   {"store":"bricomarche","sku":"tapeta-winylowa-na-flizelinie-angielski-wzor-kwiatki","sourceUrl":"https://www.bricomarche.pl/tapeta-winylowa-na-flizelinie-angielski-wzor-kwiatki","currency":"PLN","unit":"szt.","value":74.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/tapeta-winylowa-na-flizelinie-beton
@@ -1847,6 +1933,8 @@ const batch2: readonly ShopPrice[] = [
   {"store":"bricomarche","sku":"tasma-dwustronna-usuwalna-do-mocowania-wykladzin-i-materialow-podlogowych-z-pcv-10-m-x-50-mm-tesa","sourceUrl":"https://www.bricomarche.pl/tasma-dwustronna-usuwalna-do-mocowania-wykladzin-i-materialow-podlogowych-z-pcv-10-m-x-50-mm-tesa","currency":"PLN","unit":"szt.","value":54.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/tasma-dywanowa-4-cm-kolor-jasnobrazowy-ciemnobezowy-2
   {"store":"bricomarche","sku":"tasma-dywanowa-4-cm-kolor-jasnobrazowy-ciemnobezowy-2","sourceUrl":"https://www.bricomarche.pl/tasma-dywanowa-4-cm-kolor-jasnobrazowy-ciemnobezowy-2","currency":"PLN","unit":"szt.","value":5.29,"fetchedAt":"2027-01-01"},
+];
+const batch3: readonly ShopPrice[] = [
   // source: https://www.bricomarche.pl/tasma-naroznikowa-244-50-mm-x-30-m-scley
   {"store":"bricomarche","sku":"tasma-naroznikowa-244-50-mm-x-30-m-scley","sourceUrl":"https://www.bricomarche.pl/tasma-naroznikowa-244-50-mm-x-30-m-scley","currency":"PLN","unit":"szt.","value":86.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/tasma-ochronna-tkaninowa-211-38-mm-x-50-m-uniwersalna-scley
@@ -1933,8 +2021,6 @@ const batch2: readonly ShopPrice[] = [
   {"store":"bricomarche","sku":"umywalka-president-60-cersanit","sourceUrl":"https://www.bricomarche.pl/umywalka-president-60-cersanit","currency":"PLN","unit":"szt.","value":229,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/umywalka-wiszaca-viviana-44-x-34-x-19-cm
   {"store":"bricomarche","sku":"umywalka-wiszaca-viviana-44-x-34-x-19-cm","sourceUrl":"https://www.bricomarche.pl/umywalka-wiszaca-viviana-44-x-34-x-19-cm","currency":"PLN","unit":"szt.","value":149,"fetchedAt":"2027-01-01"},
-];
-const batch3: readonly ShopPrice[] = [
   // source: https://www.bricomarche.pl/uniwersalny-miernik-cyfrowy-orangjo
   {"store":"bricomarche","sku":"uniwersalny-miernik-cyfrowy-orangjo","sourceUrl":"https://www.bricomarche.pl/uniwersalny-miernik-cyfrowy-orangjo","currency":"PLN","unit":"szt.","value":19.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/uszczelniacz-do-zamkow-paneli-clic-protect-125-ml
@@ -2137,6 +2223,24 @@ const batch3: readonly ShopPrice[] = [
   {"store":"bricomarche","sku":"wiertnica-diamentowa-ze-statywem-2200-w-yato","sourceUrl":"https://www.bricomarche.pl/wiertnica-diamentowa-ze-statywem-2200-w-yato","currency":"PLN","unit":"szt.","value":739,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/wilgotnosciomierz-z-ekranem-lcd-drel
   {"store":"bricomarche","sku":"wilgotnosciomierz-z-ekranem-lcd-drel","sourceUrl":"https://www.bricomarche.pl/wilgotnosciomierz-z-ekranem-lcd-drel","currency":"PLN","unit":"szt.","value":69.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/wklad-do-pochlaniacza-wilgoci-tabletka-250-g
+  {"store":"bricomarche","sku":"wklad-do-pochlaniacza-wilgoci-tabletka-250-g","sourceUrl":"https://www.bricomarche.pl/wklad-do-pochlaniacza-wilgoci-tabletka-250-g","currency":"PLN","unit":"szt.","value":9.29,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/wklad-do-szuflad-azurowy-antracyt
+  {"store":"bricomarche","sku":"wklad-do-szuflad-azurowy-antracyt","sourceUrl":"https://www.bricomarche.pl/wklad-do-szuflad-azurowy-antracyt","currency":"PLN","unit":"szt.","value":9.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/wklad-do-szuflad-azurowy-szary
+  {"store":"bricomarche","sku":"wklad-do-szuflad-azurowy-szary","sourceUrl":"https://www.bricomarche.pl/wklad-do-szuflad-azurowy-szary","currency":"PLN","unit":"szt.","value":9.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/wklad-do-szuflad-azurowy-zielony
+  {"store":"bricomarche","sku":"wklad-do-szuflad-azurowy-zielony","sourceUrl":"https://www.bricomarche.pl/wklad-do-szuflad-azurowy-zielony","currency":"PLN","unit":"szt.","value":9.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/wklad-do-szuflad-pelny-molly-bialy
+  {"store":"bricomarche","sku":"wklad-do-szuflad-pelny-molly-bialy","sourceUrl":"https://www.bricomarche.pl/wklad-do-szuflad-pelny-molly-bialy","currency":"PLN","unit":"szt.","value":9.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/wklad-do-szuflad-pelny-molly-rozowy
+  {"store":"bricomarche","sku":"wklad-do-szuflad-pelny-molly-rozowy","sourceUrl":"https://www.bricomarche.pl/wklad-do-szuflad-pelny-molly-rozowy","currency":"PLN","unit":"szt.","value":8.79,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/wklad-do-szuflad-pelny-molly-szary
+  {"store":"bricomarche","sku":"wklad-do-szuflad-pelny-molly-szary","sourceUrl":"https://www.bricomarche.pl/wklad-do-szuflad-pelny-molly-szary","currency":"PLN","unit":"szt.","value":9.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/wklad-do-szuflad-pelny-molly-zielony
+  {"store":"bricomarche","sku":"wklad-do-szuflad-pelny-molly-zielony","sourceUrl":"https://www.bricomarche.pl/wklad-do-szuflad-pelny-molly-zielony","currency":"PLN","unit":"szt.","value":9.99,"fetchedAt":"2027-01-01"},
+  // source: https://www.bricomarche.pl/wklad-do-szuflad-rozsuwany
+  {"store":"bricomarche","sku":"wklad-do-szuflad-rozsuwany","sourceUrl":"https://www.bricomarche.pl/wklad-do-szuflad-rozsuwany","currency":"PLN","unit":"szt.","value":39.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/wklad-workowy-do-wiadra-malarskiego-flowliner-5-sztuk-rs
   {"store":"bricomarche","sku":"wklad-workowy-do-wiadra-malarskiego-flowliner-5-sztuk-rs","sourceUrl":"https://www.bricomarche.pl/wklad-workowy-do-wiadra-malarskiego-flowliner-5-sztuk-rs","currency":"PLN","unit":"szt.","value":39.99,"fetchedAt":"2027-01-01"},
   // source: https://www.bricomarche.pl/wklady-do-kuwety-malarskiej-flowliner-359-x-326-x-112-mm-5-szt-rs

@@ -54,6 +54,7 @@ import { RoomFields, OutlineFields } from '@/components/room-designer/RoomFields
 import { PurchaseMeasure } from '@/components/room-designer/PurchaseMeasure';
 import { purchaseSurface, type MeasureRequest } from '@/features/room-designer/plan-purchase';
 import { candidateForGood } from '@/features/room-designer/store-furniture';
+import { kitchenTap } from '@/features/room-designer/tap-products';
 import { sinkProduct } from '@/features/room-designer/sink-products';
 import { openingProduct } from '@/features/room-designer/opening-products';
 import { Action as ShopAction, GoodsCard } from '@/components/room-designer/ShopSearch';
@@ -1145,7 +1146,7 @@ export default function DesignerEditorScreen() {
                   onModel={setPendingModel}
                   onOpening={key=>editOpening(pickOpening(design,key))}
                   onMeasureSaved={setMeasureRequest}
-                  onSink={shopKey=>setSinkRequest({shopKey})}
+                  onSink={shopKey=>setSinkRequest(kitchenTap(shopKey)?{tapKey:shopKey}:{shopKey})}
                   toTop={(y=0)=>finishScroll.current?.scrollTo({y,animated:false})}
                   onPick={(product, surface, checked) => {
                     if (surface) {
@@ -1397,6 +1398,7 @@ export default function DesignerEditorScreen() {
                       const request={id,facts};
                       if(purchaseSurface(design,request))
                         return <ShopAction id={'measure-saved-'+id} label="Oblicz ilość" press={()=>setMeasureRequest(request)} />;
+                      if(kitchenTap(id))return <ShopAction id={'fit-saved-'+id} label="Dobierz do zlewu" press={()=>setSinkRequest({tapKey:id})}/>;
                       if(sinkProduct(id))
                         return <ShopAction id={'fit-saved-'+id} label="Dobierz do szafki" press={()=>setSinkRequest({shopKey:id})}/>;
                       const part=openingProduct(id);
