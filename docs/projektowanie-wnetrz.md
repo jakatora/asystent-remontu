@@ -14,19 +14,21 @@ Stan na 2027-01-01. Funkcje z gałęzi `cursor/room-interior-designer-1ffa` (f38
 
 ## Przeglądanie bez wpisywania nazwy
 
-W **Materiały → Produkty** pozostaw wyszukiwarkę pustą. Wybierz **Przeglądaj kategorie** lub stuknij nazwę sklepu. W dziesięciu działach dostępne są karty zapisane w aplikacji. Można ograniczyć je do pozycji z ceną. Filtr uwzględnia cenę znaną w momencie przygotowania katalogu. Nie gwarantuje bieżącej ceny w lokalnym sklepie. Tryb **Narzędzia → Narzędzia ze sklepów** zawiera rozpoznane narzędzia, a lista podstawowa jest dostępna również po zwinięciu kategorii.
+W **Materiały → Produkty** pozostaw wyszukiwarkę pustą. Wybierz **Przeglądaj kategorie** lub stuknij nazwę sklepu. W trzynastu działach dostępne są karty zapisane w aplikacji. Wybierz na przykład **Narzędzia → Pomiary** i wpisz w polu działu „poziomice 600 mm MAAN” lub kod 5907776919527. Użyj **Tylko z ceną**, aby pominąć pozycje bez wyceny. Rosnące sortowanie ceny dotyczy jednej jednostki sprzedaży, np. sztuki. Używa ceny widocznej w projekcie. Paczki mogą mieć różną zawartość. Do porównania kosztu pokrycia podłogi lub ścian służy obmiar. Tryb **Narzędzia → Narzędzia ze sklepów** zawiera rozpoznane narzędzia.
 
-Po wskazaniu sklepu **Indeks online** otwiera strony do 20 produktów z indeksu internetowego. Wyniki w obu widokach częściowo się pokrywają. W Bricomarché w aplikacji jest więcej szczegółowych kart niż w indeksie. Wyszukiwanie tekstowe łączy oba źródła według pary sklep i SKU. Brak internetu nie usuwa projektu, a zdjęcia spoza pamięci podręcznej wymagają połączenia. Wybierz **Spróbuj ponownie**, aby wrócić do przerwanej strony.
+Po wybraniu **Do zakupów** naciśnij **Ilość** i wpisz liczbę całkowitą od 1 do 9999. Na karcie zobaczysz wartość pozycji przed zapisem. Narzędzia możesz współdzielić przy łączeniu kilku pokoi. Taśmy, folie, kleje i pozostałe materiały zużywalne są sumowane.
+
+Po wskazaniu sklepu **Indeks online** otwiera strony do 20 produktów z indeksu internetowego. Wyniki w obu widokach częściowo się pokrywają. Dla Bricomarché indeks i lokalne działy zawierają po 2 596 kart przed filtrowaniem według pomieszczenia. Wyszukiwanie tekstowe łączy oba źródła według pary sklep i SKU. Brak internetu nie usuwa projektu, a zdjęcia spoza pamięci podręcznej wymagają połączenia. Wybierz **Spróbuj ponownie**, aby wrócić do przerwanej strony.
 
 Zestawienie działów z 2027-01-01, po odjęciu powtórzeń w obrębie sklepu oraz pozycji oznaczonych jako wycofane. To osobne podsumowanie lokalnego katalogu. Nie dodawaj go do wielkości indeksu.
 
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
-| Castorama | 664 | 642 | 664 | 349 |
+| Castorama | 767 | 745 | 767 | 349 |
 | Leroy Merlin | 800 | 786 | 789 | 2 710 |
 | Merkury Market | 1 815 | 1 799 | 1 814 | 159 |
-| Bricomarché | 1 119 | 332 | 1 042 | 1 |
-| Łącznie | 4 398 | 3 559 | 4 309 | 3 219 |
+| Bricomarché | 2 596 | 1 188 | 2 403 | 0 |
+| Łącznie | 5 978 | 4 518 | 5 773 | 3 218 |
 
 W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. 2 869 z nich mają adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
@@ -105,11 +107,11 @@ Mapa kodów pochodzi z [GeoNames](https://download.geonames.org/export/zip/PL.zi
 
 | Źródło | Karty w indeksie | Karty w lokalnej wyszukiwarce płytek | Zakres |
 | --- | ---: | ---: | --- |
-| [Leroy Merlin](https://www.leroymerlin.pl/sitemap-index.xml) | 2 252 733 | 6 665 | 46 plików, także marketplace |
+| [Leroy Merlin](https://www.leroymerlin.pl/sitemap-index.xml) | 2 252 746 | 6 665 | 46 plików i uzupełnienia, także marketplace |
 | [Merkury Market](https://www.merkurymarket.pl/sitemap.xml) | 97 022 | 957 | 10 plików |
-| [Castorama](https://www.castorama.pl/static/customsitemapindex.xml) | 50 000 | 1 035 | 1 z 13 plików, kolejne zwracały HTTP 503 |
-| [Bricomarché](https://www.bricomarche.pl/plytki-i-gresy/gresy/gres-szkliwiony) | 89 | 89 | Wybrane odnośniki do kart, pełny spis niedostępny (HTTP 403) |
-| Łącznie | 2 399 844 | 8 746 | 7 621 odnośników do zdjęć w lokalnym zestawie |
+| [Castorama](https://www.castorama.pl/static/customsitemapindex.xml) | 50 029 | 1 035 | 1 z 13 plików i uzupełnienia, kolejne pliki zwracały HTTP 503 |
+| [Bricomarché](https://www.bricomarche.pl/plytki-i-gresy/gresy/gres-szkliwiony) | 2 596 | 89 | Wybrane odnośniki do kart, pełny spis niedostępny (HTTP 403) |
+| Łącznie | 2 402 393 | 8 746 | 7 621 odnośników do zdjęć w lokalnym zestawie |
 
 Każdy rekord dotyczy karty jednego sklepu. Różne sklepy mogą oferować ten sam model. Typ płytki w indeksie jest przybliżony na podstawie tytułu. Zdjęcia wymagają połączenia i mogą być niedostępne. Niezależnie od wyszukiwarki kart w aplikacji dostępne są zestawy z parametrami do projektowania. Nie należy dodawać ich liczebności do rozmiaru indeksu.
 
@@ -118,14 +120,14 @@ Każdy rekord dotyczy karty jednego sklepu. Różne sklepy mogą oferować ten s
 | Wykończenia po połączeniu danych według karty | 2 623 | 2 461 | 2 611 |
 | Wyposażenie z trzema wymiarami, 20 typów | 668 | 651 | 668 |
 | Wyposażenie wymagające uzupełnienia wymiarów | 116 | 116 | 116 |
-| Lokalne karty Bricomarché z 62 kategorii | 1 018 | 331 | 941 |
-| Karty Castoramy powiązane z Bricomarché po kodzie produktu | 18 | 18 | 18 |
+| Lokalne karty Bricomarché ze 143 kategorii | 2 512 | 1 187 | 2 319 |
+| Karty Castoramy powiązane z Bricomarché po kodzie produktu | 121 | 121 | 121 |
 
-Zestawy częściowo się pokrywają. Dodatkowe karty pochodzą z publicznych kategorii Bricomarché, między innymi [pędzli i wałków](https://www.bricomarche.pl/farby-i-lakiery/akcesoria-do-malowania/pedzle-i-walki) i [klejów do płytek](https://www.bricomarche.pl/plytki-i-gresy/kleje-do-plytek). Przechowywane są nazwa, adres produktu i kategorii, opcjonalny adres zdjęcia w `data/designer-links.json` oraz oddzielnie cena, sklep, jednostka, źródło i data w `data/designer-shop-prices.ts`. Wyszukanie działa też przy awarii usługi. Lokalny zestaw nie zwiększa liczby kart na serwerze. Cena z karty może się różnić od ceny w wybranym sklepie.
+Zestawy częściowo się pokrywają. Dodatkowe karty pochodzą z publicznych kategorii Bricomarché, między innymi [pędzli i wałków](https://www.bricomarche.pl/farby-i-lakiery/akcesoria-do-malowania/pedzle-i-walki) i [klejów do płytek](https://www.bricomarche.pl/plytki-i-gresy/kleje-do-plytek). Przechowywane są nazwa, adres produktu i kategorii, opcjonalny adres zdjęcia w `data/designer-links.json` oraz oddzielnie cena, sklep, jednostka, źródło i data w `data/designer-shop-prices.ts`. Wyszukanie działa też przy awarii usługi. Do indeksu v2 trafiły także dodatkowe karty z aplikacji. Cena z karty może się różnić od ceny w wybranym sklepie.
 
-Wśród lokalnych kart Bricomarché 514 zawiera sprawdzony numer EAN. Można wyszukać go w polu produktów. Listy lokalne otwierają się w czasie oczekiwania na odpowiedź serwera. Nowe kategorie obejmują m.in. narzędzia glazurnicze, oświetlenie, armaturę i meble łazienkowe. Karty z niepełnymi wymiarami nie tworzą automatycznie wymiarowego modelu.
+Wśród lokalnych kart Bricomarché 2 318 zawiera sprawdzony numer EAN. Można wyszukać go w polu produktów. Listy lokalne otwierają się w czasie oczekiwania na odpowiedź serwera. Nowe kategorie obejmują m.in. narzędzia glazurnicze, oświetlenie, armaturę i meble łazienkowe. Karty z niepełnymi wymiarami nie tworzą automatycznie wymiarowego modelu.
 
-Dla 18 powiązanych produktów tytuły z obu sklepów prowadzą do ofert z tym samym kodem. Dwie pary mają odczyty cen jednostkowych z obu sieci z tego samego dnia. Przykład to słupek Claso z kodem 5902115748943 w [Bricomarché](https://www.bricomarche.pl/slupek-claso-bialy-dsm) i [Castoramie](https://www.castorama.pl/slupek-lazienkowy-wysoki-cersanit-claso-bialy/5902115748943_CAPL.prd). Różnica dotyczy jednej sztuki bez transportu. Pozostałe pary nie mają obu cen. Nie wyliczamy różnicy między różnymi jednostkami, przy ręcznej korekcie ani dla towaru oznaczonego jako wycofany. Po wklejeniu znanego adresu wycofanej karty aplikacja szuka w innym sklepie produktu z potwierdzonym kodem EAN. Dołączenie go do listy zawsze wymaga decyzji użytkownika. Weryfikacja obejmuje wybrane karty. Nie ma gwarancji stanu magazynowego. Daty w danych oznaczają dzień odczytu, także z kopii publicznej karty.
+Dla 121 produktów z kodem EAN w obu sklepach aplikacja ma szczegółowe karty z obu sieci. Dla 41 par jednostka sprzedaży i data odczytu cen są zgodne. Przykład to słupek Claso z kodem 5902115748943 w [Bricomarché](https://www.bricomarche.pl/slupek-claso-bialy-dsm) i [Castoramie](https://www.castorama.pl/slupek-lazienkowy-wysoki-cersanit-claso-bialy/5902115748943_CAPL.prd). Przy dwóch sztukach obie karty pokazują 46 zł różnicy bez transportu. Przycisk **Zmień sklep** zamienia całą pozycję ręcznie dodaną do zakupów, zachowując ilość. Jedno cofnięcie przywraca poprzedni wybór. Jeśli tańsza karta już jest w zakupach, przycisk nie tworzy duplikatu. Pozostałe pary nie mają dwóch porównywalnych cen. Nie wyliczamy różnicy między różnymi jednostkami, przy ręcznej korekcie ani dla towaru oznaczonego jako wycofany. Po wklejeniu znanego adresu wycofanej karty aplikacja szuka w innym sklepie produktu z potwierdzonym kodem EAN. Dołączenie go do listy zawsze wymaga decyzji użytkownika. Weryfikacja obejmuje wybrane karty. Nie ma gwarancji stanu magazynowego. Daty w danych oznaczają dzień odczytu, także z kopii publicznej karty.
 
 Import lokalnych kart Brico uruchom poleceniem `node scripts/designer-brico-cards.mjs obserwacje.json zdjecia.json`. Pierwszy plik zawiera tablicę obserwacji z polami `name`, `sourceUrl`, `category`, opcjonalnie `image`, `ean` oraz `value`, `unit` i `fetchedAt` dla cen w PLN. Drugi plik przypisuje adresy produktów do sprawdzonych adresów obrazów. Import zachowuje wcześniejsze karty i odrzuca sprzeczne ceny z tego samego dnia. Odrębny plik `data/designer-compared.ts` zawiera karty z drugiej sieci oraz wyłączenia. Testy kontrolują zgodność identyfikatorów i różnice w groszach.
 
@@ -154,6 +156,18 @@ node scripts/designer-pack.mjs $env:INDEX
 ```
 
 Skrypt pobierania zgłasza kod błędu także dla niepełnego zestawu. Sprawdź każdy brak i porównaj liczniki z poprzednią wersją przed użyciem wyniku. Nie zastępuj pełniejszego indeksu niepełnym. Dodatkowe oficjalne spisy kart Bricomarché mogą trafić do podkatalogu `bricomarche` w numerowanych plikach XML od 1. Plik 0 jest zarezerwowany dla sprawdzonych kart. Zestaw offline jest generowany jako `artifacts/mobile/data/designer-tiles.json`. Nie dodawaj XML ani SQLite do Git.
+
+### Rozszerzenie indeksu kartami z aplikacji
+
+Wersja z 2027-01-01 dodała 2 549 kart, uzupełniła 698 brakujących adresów zdjęć i zachowała kursory już istniejących pozycji. Indeks online nie przechowuje cen. W skład wyników mogą wchodzić nieaktualne adresy, które klient odfiltrowuje po kodzie produktu. Walidacja publicznych źródeł wykazała 3 kolejne wycofane produkty. Sprawdzono odpowiedź serwerów dla 1 378 nowych zdjęć Bricomarché i 103 zdjęć porównywanych ofert Castoramy.
+
+```powershell
+node scripts/designer-extend.mjs pack "$env:QA/karty.json.gz"
+node scripts/designer-extend.mjs merge "$env:QA/karty.json.gz" "$env:QA/indeks.sqlite" "$env:QA/indeks-nowy.sqlite"
+node scripts/designer-verify.mjs "$env:QA/indeks-nowy.sqlite"
+```
+
+Użyj nowych nazw plików dla pakietu i wyniku. Polecenie merge tworzy oddzielną kopię źródła, sprawdza liczniki i spójność SQLite. Porównaj wyszukiwanie i stronicowanie przed przełączeniem. Aby wrócić do poprzedniego indeksu, ustaw w usłudze poprzednią ścieżkę i wznów wdrożenie tej samej wersji backendu.
 
 ### Parametry materiałów i wyposażenia
 
@@ -191,11 +205,12 @@ Oddzielny katalog `FITTINGS` zawiera obserwacje wyposażenia. Generator zachowuj
 
 Ustawienie `QA_FURNITURE=1` dla testu przeglądarkowego włącza scenariusz kuchni. Obejmuje filtry, odmowę umieszczenia zbyt dużej szafki, dwie warstwy na tej samej ścianie, trwałość po odświeżeniu, zakupy, uzupełnianie parametrów, adres Bricomarché, modele z Castoramy i Leroy Merlin oraz kolejność wymiarów w wyniku online.
 
-- API używa `REMONT_DESIGNER_DB` lub wersjonowanego pliku `/data/remont-designer-20270101-v1.sqlite` na wolumenie Railway. Uruchom proces ponownie po podmianie wersji. Brak indeksu oznacza HTTP 503 i przejście klienta do bazy lokalnej.
+- Produkcyjne API działa z `REMONT_DESIGNER_DB=/data/remont-designer-20270101-v2.sqlite`. Bez zmiennej środowiskowej używa wersjonowanego pliku `/data/remont-designer-20270101-v1.sqlite` na wolumenie Railway. Uruchom proces ponownie po podmianie wersji. Brak indeksu oznacza HTTP 503 i przejście klienta do bazy lokalnej.
 - Produkcja korzysta z istniejącej ścieżki `/api/remont/designer/products`. Klient przesyła znormalizowane słowa `terms`, opcjonalny identyfikator sklepu `store` i kursor `after`. Parametr `EXPO_PUBLIC_DESIGNER_URL` może wskazywać pełny adres tego zasobu. Dla lokalnej wersji web Metro przy ustawionym `REMONT_DESIGNER_DB` udostępnia odpowiednik pod `/api/designer/products`.
 - W okresie przejściowym, gdy forma słowa zmieniła się od utworzenia indeksu, klient pyta o obie pisownie, łączy wyniki po numerze wiersza i przesuwa kursor za ostatnią wyświetloną kartę. W ten sposób zapytanie „panele winylowe” nadal znajduje odmianę zapisaną w starszym indeksie.
 - Wspólny backend PrzetargAI używa tego samego modułu zapytań w `backend/src/services/remont-designer.cjs` i odczytu danych w `remont-product-facts.cjs`. Zapytanie `?store=merkurymarket&facts=151995` działa wyłącznie dla SKU pochodzącego z indeksu. Serwer ustala adres samodzielnie. Przy przebudowie całego modułu `remont-pricing.cjs` zachowaj jedną rejestrację trasy.
 - W `artifacts/mobile` uruchom `pnpm run typecheck` i `pnpm test`. Osobne testy API i skrypt `designer-verify.mjs` sprawdzają wyszukiwanie, stronicowanie i brak danych.
+- Scenariusz `QA_SECTIONS=1` sprawdza działy, EAN, sortowanie, ilość z walidacją i podsumowaniem, pracę po utracie sieci, zmianę sklepu dla dwóch sztuk i powtórne wczytanie projektu.
 - Scenariusz `QA_BROWSE=1` dla `scripts/designer-smoke.cjs` sprawdza działy, filtr cen, cztery sklepy online, nawigację, utratę połączenia i ponowienie zapytania. Następnie stosuje Calacata Gold z Bricomarché, wyszukuje czarną płytkę bez sieci, zamienia wannę na kabinę GoodHome Beloya i po ponownym otwarciu sprawdza cenę modelu w wyposażeniu. Opcja `QA_ZONES=1` obejmuje odjęcie części okna od pasa płytek, wycenę farby, wydruk i przywrócenie po zapisie.
 - Test przeglądarkowy wymaga Playwright w środowisku testowym oraz lokalnej wersji aplikacji. Przykładowe wywołanie z repozytorium to `node scripts/designer-smoke.cjs http://127.0.0.1:8099/designer G:/Projekty/QA-remont 390 844`. Opcjonalne `QA_BROWSER` wskazuje Chrome, a `QA_CHECK_TOOL_PRICE=1` sprawdza ofertę narzędzia, cenę paczki płytek oraz odczyt wymiarów i ceny kabiny w sieci. Test celowo symuluje też awarię katalogu. Zmienna `QA_SURFACES=1` uruchamia drugi scenariusz z salonem, zamianą dodatkowego zakupu na obmiar, panelami, farbą, tapetami, walidacją i produktami Bricomarché z listy lokalnej. Parametry i cena testowego wpisu ręcznego służą wyłącznie do sprawdzenia formularza.
 - Na telefonie **Światło i kadr** rozwija opcje sceny. Otwarty panel edycji zajmuje miejsce planu 2D w trybie podwójnym. Dotknięcie **Oba** przywraca pełny widok planu i bryły.

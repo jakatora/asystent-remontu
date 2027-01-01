@@ -7,7 +7,7 @@ import { Action, GoodsCard, Picture, ShopSearch, SurfaceFields, endpoint } from 
 import { ShopBrowser } from './ShopBrowser';
 import { CompareFinishes } from './CompareFinishes';
 import { SAMPLE_LIMIT, sampleIds } from '@/features/room-designer/samples';
-import { productActions } from '@/features/room-designer/shop-browser';
+import { browseHit, productActions } from '@/features/room-designer/shop-browser';
 import { candidateForCard, candidateForGood, type Candidate } from '@/features/room-designer/store-furniture';
 import { fits, kindFor } from '@/features/room-designer/surface-input';
 import { measuredGood } from '@/features/room-designer/local-shop';
@@ -16,7 +16,6 @@ import { stores, storeLabel, storeFor, type Store } from '@/features/room-design
 import { looksLikeLink, parseProductLink } from '@/features/room-designer/product-link';
 import {
   linkedHit,
-  asShopGood,
   isWithdrawn,
   supplementalHits,
   barcode,
@@ -105,7 +104,7 @@ export function FinishCatalogPanel({
   onModel: (candidate: Candidate) => void;
   toTop: (y?: number) => void;
   extras: boolean;
-  onGood: (good: RoomGood) => void;
+  onGood: (good: RoomGood, replaceId?: string) => void;
   onPrice: (id: string, value: number) => void;
   onTile: (tile: RoomTile, surface?: 'floor' | 'wall') => void;
 }) {
@@ -603,7 +602,7 @@ export function FinishCatalogPanel({
             <GoodsCard
               key={hit.url}
               actions={actions}
-              good={asShopGood(hit, extras && tools)}
+              good={browseHit(hit, extras && tools)}
               design={design}
               onGood={onGood}
               target={target}
@@ -630,7 +629,7 @@ export function FinishCatalogPanel({
               key={link.url + target + tools}
               actions={actions}
               good={{
-                ...asShopGood(known ?? link),
+                ...browseHit(known ?? link, extras && tools),
                 ...(direct
                   ? {
                       name: direct.namePl,
@@ -640,7 +639,6 @@ export function FinishCatalogPanel({
                       unit: saleUnit(direct),
                     }
                   : {}),
-                kind: extras && tools ? 'tool' : 'material',
               }}
               design={design}
               onGood={onGood}

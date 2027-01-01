@@ -1,0 +1,100 @@
+// Produce data on the development machine, then merge into a NEW copy of the
+// immutable FTS5 catalogue. The production process only needs this file and the data.
+// node scripts/designer-extend.mjs pack facts.json.gz
+// node scripts/designer-extend.mjs merge facts.json.gz old.sqlite new.sqlite
+import { strict as assert } from 'node:assert';
+import { constants, copyFileSync, readFileSync, writeFileSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
+import { gzipSync, gunzipSync } from 'node:zlib';
+
+const [command, facts, original, target] = process.argv.slice(2);
+const host =
+  /^(?:www|api)\.bricomarche\.pl$|^media\.adeo\.com$|^www\.merkurymarket\.pl$|^media\d*\.castorama\.pl$/;
+
+if (command === 'pack') {
+  const { parseProductLink } = await import('../artifacts/mobile/features/room-designer/product-link.ts');
+  const { productTerms, isTileTitle } = await import('../artifacts/mobile/features/room-designer/search.ts');
+  const { RETAIL_TILES } = await import('../artifacts/mobile/data/designer-finishes.ts');
+  const { SURFACE_FACTS } = await import('../artifacts/mobile/data/designer-surfaces.ts');
+  const { FIXTURES } = await import('../artifacts/mobile/data/designer-models.ts');
+  const { PARTIAL_FIXTURES } = await import('../artifacts/mobile/data/designer-partial-models.ts');
+  const { MATCHED_CARDS, WITHDRAWN } = await import('../artifacts/mobile/data/designer-compared.ts');
+  const links = JSON.parse(
+    readFileSync(new URL('../artifacts/mobile/data/designer-links.json', import.meta.url), 'utf8')
+  );
+  const all = new Map();
+  const identity = (ref) => ref.store + ':' + ref.sku;
+  const withdrawn = new Set(WITHDRAWN.map((url) => identity(parseProductLink(url))));
+  function add(url, item) {
+    const ref = parseProductLink(url);
+    if (!ref || withdrawn.has(identity(ref))) return;
+    if (item.sku != null) assert.equal(String(item.sku), ref.sku);
+    const prev = all.get(identity(ref));
+    const { name } = item;
+    let image = item.image || prev?.image || null;
+    if (image && (!image.startsWith('https://') || !host.test(new URL(image).hostname))) image = null;
+    const terms = productTerms([name, ref.sku, item.ean || prev?.ean].join(' '));
+    if (terms.includes('plytka') && isTileTitle(name)) terms.push('finishcandidate');
+    all.set(identity(ref), {
+      store: ref.store,
+      sku: ref.sku,
+      name,
+      url: ref.url,
+      image,
+      ean: item.ean || prev?.ean,
+      words: terms.map((t) => t.replaceAll('.', 'd')).join(' '),
+    });
+  }
+  for (const [url, item] of Object.entries(links)) add(url, item);
+  for (const item of [...RETAIL_TILES, ...SURFACE_FACTS, ...FIXTURES, ...PARTIAL_FIXTURES, ...MATCHED_CARDS])
+    add(item.sourceUrl, item);
+  const bundle = { created: new Date().toISOString(), rows: [...all.values()] };
+  writeFileSync(facts, gzipSync(JSON.stringify(bundle)), { flag: 'wx' });
+  console.log(all.size, 'distinct cards');
+} else if (command === 'merge' && original && target) {
+  const { created, rows } = JSON.parse(gunzipSync(readFileSync(facts)));
+  assert.ok(Array.isArray(rows) && rows.length > 0);
+  assert.equal(new Date(created).toISOString(), created);
+  copyFileSync(original, target, constants.COPYFILE_EXCL);
+  const db = new DatabaseSync(target);
+  try {
+    assert.equal(db.prepare('PRAGMA user_version').get().user_version, 1);
+    const manifests = new Map(
+      db
+        .prepare('SELECT * FROM sources')
+        .all()
+        .map((row) => [row.store, row])
+    );
+    const count = db.prepare('SELECT count(*) n FROM products WHERE store=?');
+    const insert = db.prepare('INSERT OR IGNORE INTO products(store,sku,name,url,image) VALUES(?,?,?,?,?)');
+    const photo = db.prepare(
+      'UPDATE products SET image=? WHERE store=? AND sku=? AND image IS NULL AND url=?'
+    );
+    const index = db.prepare('INSERT INTO idx(rowid,words) VALUES(?,?)');
+    const update = db.prepare('UPDATE sources SET products=?, created=? WHERE store=?');
+    db.exec('BEGIN IMMEDIATE');
+    let photos = 0;
+    for (const { store, sku, name, url, image, words } of rows) {
+      assert.ok(manifests.has(store) && /^[a-z0-9-]+$/.test(sku));
+      assert.ok(url.startsWith('https://www.' + store + '.pl/') && name.trim() && !/[\n\r<>]/.test(name));
+      assert.ok(!image || (image.startsWith('https://') && host.test(new URL(image).hostname)));
+      assert.ok(/^[a-z0-9 ]+$/.test(words));
+      const row = insert.run(store, sku, name, url, image);
+      if (row.changes) {
+        index.run(row.lastInsertRowid, 'shop' + store + ' ' + words);
+        manifests.get(store).added = (manifests.get(store).added ?? 0) + 1;
+      } else if (image) photos += photo.run(image, store, sku, url).changes;
+    }
+    for (const [store, { products, added = 0 }] of manifests) {
+      const current = count.get(store).n;
+      assert.equal(current, products + added);
+      if (added) update.run(current, created, store);
+      console.log(store, current, 'added', added);
+    }
+    console.log('Missing image URLs filled', photos);
+    db.exec('COMMIT');
+    assert.equal(db.prepare('PRAGMA quick_check').get().quick_check, 'ok');
+  } finally {
+    db.close();
+  }
+} else throw Error('Use pack <bundle> or merge <bundle> <original> <new>');

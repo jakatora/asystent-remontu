@@ -23,7 +23,8 @@ import { isTileTitle, productTerms } from '@/features/room-designer/search';
 import {
   asShopGood,
   barcode,
-  cheaperOffer,
+  roomComparison,
+  cheaperPurchase,
   isWithdrawn,
   measuredGood,
   supplementalHits,
@@ -41,7 +42,12 @@ import {
   parseCatalogRefreshIdentity,
   type CatalogRefreshOffer,
 } from '../../../../lib/pricing-service/src/catalog-refresh';
-import { canLookup, fetchProductFacts, fulfilment, type ProductFacts } from '@/features/room-designer/product-facts';
+import {
+  canLookup,
+  fetchProductFacts,
+  fulfilment,
+  type ProductFacts,
+} from '@/features/room-designer/product-facts';
 import { formatPln, formatPlDate } from '@/features/room-designer/room-cost';
 
 export const endpoint =
@@ -74,6 +80,7 @@ export function Action({
     <TouchableOpacity
       accessibilityRole="button"
       testID={id}
+      accessibilityState={{ selected: active }}
       onPress={press}
       style={{
         paddingHorizontal: 11,
@@ -407,9 +414,9 @@ interface Props {
   skipFixtures?: boolean;
   searchKind?: SurfaceKind;
   design: RoomDesign;
-  onGood: (good: RoomGood) => void;
+  onGood: (good: RoomGood, replaceId?: string) => void;
   onTile?: (tile: RoomTile) => void;
-  chooseModel?: (good: RoomGood, facts?:ProductFacts) => void;
+  chooseModel?: (good: RoomGood, facts?: ProductFacts) => void;
   target: 'floor' | 'wall';
 }
 function toolIdentity(good: RoomGood) {
@@ -448,6 +455,8 @@ export function GoodsCard({
   const [refresh, setRefresh] = useState('');
   const saved = design.goods?.find((g) => g.id === good.id);
   const number = saved?.quantity ?? 0;
+  const [amount, setAmount] = useState<string>();
+  const validAmount = amount && /^[1-9][0-9]{0,3}$/.test(amount) ? Number(amount) : undefined;
   const fromShop: RoomGood | undefined =
     details && (details.piecePLN || details.packagePLN)
       ? {
@@ -468,7 +477,9 @@ export function GoodsCard({
   const shown = saved ?? fromShop ?? good;
   const price = design.priceOverrides?.[good.id] ?? shown.price;
   const code = barcode(shown.url);
-  const less = design.priceOverrides?.[good.id] == null ? cheaperOffer(shown, price) : undefined;
+  const match = roomComparison(design, shown);
+  const alternative =
+    match && match.delta < 0 && !chooseModel && amount == null ? cheaperPurchase(design, shown) : undefined;
   const busy = refresh === 'Sprawdzam cenę…';
   const loadCard = async () => {
     if (busy || !good.url) return;
@@ -541,15 +552,38 @@ export function GoodsCard({
           {code && <Txt style={small}>EAN {code}</Txt>}
         </View>
       </View>
-      {less && (
-        <View style={{ backgroundColor: Colors.successBg, padding: 9, borderRadius: 9 }}>
+      {match && (
+        <View style={{ backgroundColor: Colors.successBg, padding: 9, borderRadius: 9, gap: 5 }}>
           <Txt w="semibold" style={{ fontSize: 13, lineHeight: 19, color: '#146039' }}>
-            {storeLabel(shown.url)} · taniej o {formatPln(less.delta)}
+            {match.delta === 0
+              ? 'Taka sama cena'
+              : (match.delta > 0 ? storeLabel(shown.url) : match.store) +
+                ' · taniej o ' +
+                formatPln(Math.abs(match.delta) * match.count) +
+                ' za ' +
+                match.count +
+                ' ' +
+                shown.unit}
           </Txt>
           <Txt style={small}>
-            {less.store} · {formatPln(less.amount)} / {shown.unit}
-            {'\n'}Ceny bez dostawy
+            {match.store} · {formatPln(match.amount)} / {shown.unit}
+            {'\n'}Ten sam EAN · ceny bez dostawy
           </Txt>
+          {alternative && (
+            <View style={row}>
+              <Action
+                id={'cheaper-' + good.id}
+                label={(number ? 'Zmień sklep · ' : 'Do zakupów · ') + match.store}
+                press={() => onGood(alternative, number ? good.id : undefined)}
+              />
+            </View>
+          )}
+          {!chooseModel &&
+            !alternative &&
+            match.delta < 0 &&
+            design.goods?.some((g) => g.url === match.url) && (
+              <Txt style={small}>Tańsza oferta jest już w zakupach.</Txt>
+            )}
         </View>
       )}
       {refresh && <Txt style={small}>{refresh}</Txt>}
@@ -566,7 +600,7 @@ export function GoodsCard({
       )}
       <View style={row}>
         {!busy && canLookup(good.url) && (
-          <Action id={'facts-'+good.id} label="Sprawdź dane" press={() => void loadCard()} />
+          <Action id={'facts-' + good.id} label="Sprawdź dane" press={() => void loadCard()} />
         )}
         {identity && !busy && <Action label="Sprawdź cenę" press={() => void check()} />}
         {fromShop &&
@@ -580,11 +614,17 @@ export function GoodsCard({
           <>
             <Action
               label={number === 1 ? 'Usuń' : '−'}
-              press={() => onGood({ ...shown, quantity: number - 1 })}
+              press={() => {
+                setAmount(undefined);
+                onGood({ ...shown, quantity: number - 1 });
+              }}
             />
-            <Txt style={small}>
-              {number} {shown.unit}
-            </Txt>
+            <Action
+              id={'edit-quantity-' + good.id}
+              label={'Ilość · ' + number + ' ' + shown.unit}
+              active={amount != null}
+              press={() => setAmount(amount == null ? String(number) : undefined)}
+            />
           </>
         )}
         {actions?.(shown, saved ? undefined : details)}
@@ -593,15 +633,18 @@ export function GoodsCard({
             id={'pick-online-' + good.id}
             active
             label="Wybierz model"
-            press={() => chooseModel(shown,details)}
+            press={() => chooseModel(shown, details)}
           />
         )}
-        {!chooseModel && !inUse && (
+        {!chooseModel && !inUse && number < 9999 && (
           <Action
             active
             id={'add-good-' + good.id}
             label={number ? '+' : 'Do zakupów'}
-            press={() => onGood({ ...shown, quantity: number + 1 })}
+            press={() => {
+              setAmount(undefined);
+              onGood({ ...shown, quantity: number + 1 });
+            }}
           />
         )}
         {inUse && (
@@ -617,6 +660,62 @@ export function GoodsCard({
         )}
         {shown.url && <Action label="Sklep ↗" press={() => void Linking.openURL(shown.url!)} />}
       </View>
+      {amount != null && number > 0 && !chooseModel && !inUse && (
+        <View style={{ gap: 8, backgroundColor: Colors.surfaceAlt, borderRadius: 10, padding: 10 }}>
+          <Txt w="semibold" style={{ fontSize: 14, color: Colors.text }}>
+            Ilość w tym pokoju ({shown.unit})
+          </Txt>
+          <TextInput
+            testID={'quantity-' + good.id}
+            value={amount}
+            onChangeText={setAmount}
+            keyboardType="number-pad"
+            accessibilityLabel="Ilość w tym pokoju"
+            selectTextOnFocus
+            style={{
+              minHeight: 44,
+              fontSize: 16,
+              paddingHorizontal: 10,
+              paddingVertical: 8,
+              borderRadius: 8,
+              borderColor: Colors.border,
+              borderWidth: 1,
+              color: Colors.text,
+              backgroundColor: Colors.surface,
+            }}
+          />
+          {validAmount ? (
+            <Txt style={small}>
+              {price == null
+                ? 'Brak ceny w katalogu'
+                : validAmount + ' × ' + formatPln(price) + ' = ' + formatPln(validAmount * price)}
+            </Txt>
+          ) : (
+            <Txt accessibilityLiveRegion="polite" style={{ ...small, color: '#991B1B', lineHeight: 19 }}>
+              Wpisz liczbę całkowitą od 1 do 9999.
+            </Txt>
+          )}
+          <View style={row}>
+            {validAmount && (
+              <Action
+                active
+                id={'save-quantity-' + good.id}
+                label="Zapisz ilość"
+                press={() => {
+                  onGood({ ...shown, quantity: validAmount });
+                  setAmount(undefined);
+                }}
+              />
+            )}
+            <Action label="Anuluj" press={() => setAmount(undefined)} />
+          </View>
+        </View>
+      )}
+      {amount == null && number > 0 && !chooseModel && price != null && (
+        <Txt w="semibold" style={small}>
+          W zakupach · {number} × {formatPln(price)} = {formatPln(number * price)}
+        </Txt>
+      )}
       {edit && canMeasure && onTile && !number && (
         <SurfaceFields
           previous={previous}
@@ -687,11 +786,17 @@ export function ShopSearch({ query, store, ...props }: Props & { query: string; 
       .filter((hit) => !props.chooseModel || !isTileTitle(hit.name))
       .filter((hit) => !tilesOnly || isTileTitle(hit.name))
       .filter((hit) => !props.onTile || !direct.has(hit.url))
-      .map((hit) => (props.actions ? browseHit(hit) : asShopGood(hit, props.toolSearch)));
+      .map((hit) => (props.actions || props.toolSearch ? browseHit(hit, props.toolSearch) : asShopGood(hit)))
+      .filter((g) => !props.toolSearch || g.kind === 'tool');
   const supplemental = relevant(supplementalHits(query, store));
-  const local = props.actions
-    ? Array.from(new Map([...searchLocalGoods(query, store), ...supplemental].map((g) => [g.id, g])).values())
-    : supplemental;
+  const local =
+    props.actions || props.toolSearch
+      ? Array.from(
+          new Map(
+            [...searchLocalGoods(query, store, props.toolSearch), ...supplemental].map((g) => [g.id, g])
+          ).values()
+        )
+      : supplemental;
   const items = pending ? [] : relevant(page.items);
   const shifted = local.slice(0, localLimit);
   // Keep the first local hits in place when a slow remote page arrives during a tap.

@@ -1249,7 +1249,7 @@ export default function DesignerEditorScreen() {
                   }}
                   extras={extras}
                   onPrice={(key, pricePLN) => dispatch({type:'setPriceOverride',key,pricePLN})}
-                  onGood={(good) => dispatch({ type: 'setGood', good })}
+                  onGood={(good, replaceId) => dispatch({ type: 'setGood', good, replaceId })}
                   onTile={(tile,surface) => {
                     if (surface) {
                       setExtras(false);
@@ -1476,7 +1476,7 @@ export default function DesignerEditorScreen() {
                     good={good}
                     design={design}
                     target="floor"
-                    onGood={(next) => dispatch({ type: 'setGood', good: next })}
+                    onGood={(next, replaceId) => dispatch({ type: 'setGood', good: next, replaceId })}
                   />
                 ))}
                 {design.projectId ? (

@@ -9,7 +9,9 @@ const pricesFile = new URL('../artifacts/mobile/data/designer-shop-prices.ts', i
 const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const cards = json(linksFile);
 const source = readFileSync(pricesFile, 'utf8').replace(/\r/g, '');
-const marker = 'export const SHOP_PRICES: readonly ShopPrice[] = [\n';
+const marker = source.includes('const batch0:')
+  ? 'const batch0: readonly ShopPrice[] = [\n'
+  : 'export const SHOP_PRICES: readonly ShopPrice[] = [\n';
 const [header, list] = source.split(marker);
 assert.ok(list?.trimEnd().endsWith('];'));
 const oldPrices = list
@@ -36,7 +38,7 @@ function validGtin(s) {
 for (const row of rows) {
   const { name, sourceUrl, category, image, ean, value, unit, fetchedAt } = row;
   assert.match(sourceUrl, /^https:\/\/www\.bricomarche\.pl\/[a-z0-9]+-[a-z0-9-]+$/);
-  assert.match(category, /^https:\/\/www\.bricomarche\.pl\/[a-z0-9-]+(?:\/[a-z0-9-]+)+$/);
+  assert.match(category, /^https:\/\/www\.bricomarche\.pl\/[a-z0-9-]+(?:\/[a-z0-9-]+(?:,-[a-z0-9-]+)*)+$/);
   assert.ok(typeof name === 'string' && name.trim() && !/[\n\r<>]/.test(name));
   const card = cards[sourceUrl] ?? { name, category };
   if (ean && validGtin(ean)) {
@@ -44,7 +46,10 @@ for (const row of rows) {
     card.ean = ean;
   }
   if (image && images[sourceUrl] === image) {
-    assert.match(image, /^https:\/\/api\.bricomarche\.pl\/api\/images\/[a-z0-9_/-]+\.(?:png|webp|jpg|jpeg)$/i);
+    assert.match(
+      image,
+      /^https:\/\/api\.bricomarche\.pl\/api\/images\/[a-z0-9_/-]+\.(?:png|webp|jpg|jpeg)$/i
+    );
     card.image = image;
   }
   cards[sourceUrl] = card;
@@ -71,10 +76,19 @@ for (const row of rows) {
 }
 const sorted = [...prices.keys()]
   .sort()
-  .map((url) => '  // source: ' + url + '\n  ' + JSON.stringify(prices.get(url)) + ',\n')
-  .join('');
+  .map((url) => '  // source: ' + url + '\n  ' + JSON.stringify(prices.get(url)) + ',\n');
+const batches = [];
+const names = [];
+for (let i = 0; i < sorted.length; i += 320) {
+  const name = 'batch' + names.length;
+  names.push('...' + name);
+  batches.push('const ' + name + ': readonly ShopPrice[] = [\n' + sorted.slice(i, i + 320).join('') + '];\n');
+}
 writeFileSync(linksFile, JSON.stringify(cards, null, 2) + '\n');
-writeFileSync(pricesFile, header + marker + sorted + '];\n');
+writeFileSync(
+  pricesFile,
+  header + batches.join('') + 'export const SHOP_PRICES: readonly ShopPrice[] = [' + names.join(', ') + '];\n'
+);
 const products = Object.values(cards);
 console.log({
   cards: products.length,

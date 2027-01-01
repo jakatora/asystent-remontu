@@ -1,5 +1,6 @@
 import { nowISO } from '@/shared/lib/date';
 import { generateId } from '@/shared/lib/id';
+import { cheaperPurchase } from './local-shop';
 import { getCatalogItem } from './catalog';
 import { placePurchasedModel, positionCopy, type FurnitureWall } from './fixture-placement';
 import { matchingCard, fixtureLabel, swatch } from './store-furniture';
@@ -85,7 +86,7 @@ export type EditorAction =
   | { type: 'setFloorMaterial'; materialId: string; checked?:RoomGood }
   | { type: 'toggleSample'; target: 'floor'|'wall'; materialId: string; replaceId?: string }
   | { type: 'setWallMaterial'; materialId: string; wall?: WallId; checked?:RoomGood }
-  | { type: 'setGood'; good: RoomGood }
+  | { type: 'setGood'; good: RoomGood; replaceId?: string }
   | { type: 'applyTile'; tile: RoomTile; target: 'floor' | 'wall'; wall?: WallId }
   | { type: 'setPriceOverride'; key: string; pricePLN: number }
   | { type: 'setIncludeLabor'; enabled: boolean }
@@ -423,9 +424,15 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       );
 
     case 'setGood': {
-      const { good } = action;
+      let { good } = action;
+      if (action.replaceId) {
+        const original = design.goods?.find((g) => g.id === action.replaceId);
+        const alternative = original && cheaperPurchase(design, original);
+        if (!alternative || alternative.id !== good.id || alternative.quantity !== good.quantity) return state;
+        good = alternative;
+      }
       if (!Number.isSafeInteger(good.quantity) || good.quantity < 0 || good.quantity > 9999) return state;
-      const goods = (design.goods ?? []).filter((g) => g.id !== good.id);
+      const goods = (design.goods ?? []).filter((g) => g.id !== good.id && g.id !== action.replaceId);
       if (good.quantity) goods.push(good);
       return commit(state, touch(design, { goods }));
     }

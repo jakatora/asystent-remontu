@@ -701,7 +701,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                         store={store}
                         design={design}
                         target="floor"
-                        onGood={chooseGood}
+                        onGood={(good) => chooseGood(good)}
                         chooseModel={chooseGood}
                       />
                     )}

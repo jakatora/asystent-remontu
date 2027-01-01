@@ -9,59 +9,19 @@ import { ceramicCandidate, matchesTerms, productTerms, isTileTitle } from './sea
 import type { Store } from './store-finishes';
 import type { PartialFixtureCard } from './fixture-products';
 
-export const departments = {
-  tiles: 'Płytki',
-  paint: 'Farby',
-  floors: 'Podłogi',
-  walls: 'Tapety i panele',
-  bath: 'Łazienka',
-  kitchen: 'Kuchnia',
-  furniture: 'Meble',
-  lighting: 'Oświetlenie',
-  tools: 'Narzędzia',
-  other: 'Pozostałe',
-} as const;
-export type Department = keyof typeof departments;
+import { sectionFor, type Department } from './shop-sections';
+export { departments, type Department } from './shop-sections';
+
 type Entry = {
   good: RoomGood;
   shop: Store;
   group: Department;
+  section: string;
   finish?: FinishProduct;
   model?: PartialFixtureCard;
   terms?: string[];
 };
 let catalog: Map<string, Entry> | undefined;
-function department(category: string, finish?: FinishProduct, model?: PartialFixtureCard): Department {
-  if (finish) {
-    switch (finish.category) {
-      case 'plytki-scienne':
-      case 'plytki-podlogowe':
-        return 'tiles';
-      case 'podlogi':
-        return 'floors';
-      case 'farby':
-        return 'paint';
-      default:
-        return 'walls';
-    }
-  }
-  if (model) {
-    if (/^(bathtub|shower|toilet|washbasin|washer|towel-radiator|mirror)$/.test(model.kind)) return 'bath';
-    if (model.cabinet || /^(stove|fridge|range-hood|sink|kitchen-counter)$/.test(model.kind))
-      return 'kitchen';
-    if (/lamp|light/.test(model.kind)) return 'lighting';
-    if (/radiator|partition|outlet|rug|plant|wall-tv/.test(model.kind)) return 'other';
-    return 'furniture';
-  }
-  if (/^(pedzle-|walki$|wkretarki|szlifierki|mlotki|maszynki-|narzedzia-)/.test(category)) return 'tools';
-  if (/^(plytki-|mozaika|gres-)/.test(category)) return 'tiles';
-  if (/^farby-/.test(category)) return 'paint';
-  if (/^(lampy-|plafoniery|oswietlenie-|reflektorki-|kinkiety)/.test(category)) return 'lighting';
-  if (/^(panele-podlogowe|podklady-podlogowe|listwy-przypodlogowe)/.test(category)) return 'floors';
-  if (/^(tapety|panele-scienne)/.test(category)) return 'walls';
-  if (/lazienkow|prysznic|umywalk|^wann|^baterie|^natryski/.test(category)) return 'bath';
-  return 'other';
-}
 function entries() {
   if (catalog) return catalog;
   const rows = new Map<string, Entry>();
@@ -74,9 +34,9 @@ function entries() {
     if (!hit || isWithdrawn(url)) return;
     const card = linkedCards[url];
     const category = card?.category ?? (card?.ean && byBarcode.get(card.ean)) ?? '';
-    const group = department(category.split('/').pop()!, finish, model);
+    const [group, section] = sectionFor(category, finish, model);
     const good = asShopGood({ ...hit, url }, group === 'tools');
-    if (!rows.has(good.id)) rows.set(good.id, { good, shop: hit.store, group, finish, model });
+    if (!rows.has(good.id)) rows.set(good.id, { good, shop: hit.store, group, section, finish, model });
   }
   // Prefer entries whose verified metadata allows applying them to the plan.
   for (const p of FINISH_CATALOG) add(p.sourceUrl, p);
@@ -95,8 +55,8 @@ export function localDepartment(shop?: Store, room?: DesignerRoomType, priced = 
       (!priced || r.good.price != null)
   );
 }
-export function browseHit(hit: Hit) {
-  return entries().get('store:' + hit.store + ':' + hit.sku)?.good ?? asShopGood(hit);
+export function browseHit(hit: Hit, tool = false) {
+  return entries().get('store:' + hit.store + ':' + hit.sku)?.good ?? asShopGood(hit, tool);
 }
 // Candidate titles are not verified dimensions, tile colours or intended uses.
 // Keep them separate from the measured finishes. Build once when this section is opened.
@@ -109,7 +69,7 @@ export function additionalTiles(shop?: Store) {
       const good = toGood(hit);
       if (seen.has(good.id) || isWithdrawn(hit.url) || !ceramicCandidate(hit.name)) continue;
       seen.add(good.id);
-      additional.push({ good, group: 'tiles', shop: hit.store });
+      additional.push({ good, group: 'tiles', section: 'Sprawdź przeznaczenie', shop: hit.store });
     }
     additional.sort((a, b) => Number(!!b.good.image) - Number(!!a.good.image));
   }
@@ -122,6 +82,50 @@ export function productActions(good: RoomGood, room: DesignerRoomType) {
   if (room === 'lazienka' && item?.finish?.dryOnly) return;
   return item;
 }
+function matchCard(entry: Entry, tokens: string[]) {
+  const { good, finish, model } = entry;
+  entry.terms ??= productTerms(
+    [
+      good.name,
+      good.id.split(':').pop(),
+      finish?.searchKeywords,
+      finish?.formatLabel,
+      model?.series,
+      linkedCards[good.url!]?.ean,
+    ].join(' ')
+  );
+  return matchesTerms(entry.terms, tokens);
+}
+
+export function filterDepartment(
+  catalog: readonly Entry[],
+  group: Department | undefined,
+  query: string,
+  section: string,
+  priced: boolean,
+  order: boolean
+) {
+  const { tokens, store } = shopQuery(query);
+  const counts = new Map<string, number>();
+  const items: Entry[] = [];
+  for (const entry of catalog) {
+    if (
+      (group && entry.group !== group) ||
+      (store && entry.shop !== store) ||
+      (priced && entry.good.price == null)
+    )
+      continue;
+    if (tokens.length && !matchCard(entry, tokens)) continue;
+    counts.set(entry.section, (counts.get(entry.section) ?? 0) + 1);
+    if (!section || section === entry.section) items.push(entry);
+  }
+  // Sorting by the price on a piece and the price on a pack together would be misleading.
+  const units = new Set(items.filter((r) => r.good.price != null).map((r) => r.good.unit));
+  const unit = group && units.size === 1 ? [...units][0] : undefined;
+  if (order && unit) items.sort((a, b) => (a.good.price ?? Infinity) - (b.good.price ?? Infinity));
+  return { items, unit, counts };
+}
+
 export function searchLocalGoods(query: string, store?: Store, tools = false) {
   const parsed = shopQuery(query, store);
   if (!parsed.tokens.length) return [];
@@ -134,18 +138,7 @@ export function searchLocalGoods(query: string, store?: Store, tools = false) {
       (tiles && entry.group !== 'tiles')
     )
       continue;
-    const { good, finish, model } = entry;
-    entry.terms ??= productTerms(
-      [
-        good.name,
-        good.id.split(':').pop(),
-        finish?.searchKeywords,
-        finish?.formatLabel,
-        model?.series,
-        linkedCards[good.url!]?.ean,
-      ].join(' ')
-    );
-    if (matchesTerms(entry.terms, parsed.tokens)) results.push(good);
+    if (matchCard(entry, parsed.tokens)) results.push(entry.good);
   }
   return results;
 }

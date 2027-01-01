@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { TextInput, View } from 'react-native';
 import { Txt } from '@/components/ui/Txt';
 import { Colors } from '@/constants/colors';
 import { stores, type Store } from '@/features/room-designer/store-finishes';
@@ -7,6 +7,7 @@ import {
   additionalTiles,
   browseHit,
   departments,
+  filterDepartment,
   localDepartment,
   type Department,
 } from '@/features/room-designer/shop-browser';
@@ -119,24 +120,48 @@ function Categories({
   const [priced, setPriced] = useState(false);
   const [extended, setExtended] = useState(false);
   const [offset, setOffset] = useState(0);
-  const available = useMemo(
-    () => localDepartment(store, cards.design.roomType, priced),
-    [store, cards.design.roomType, priced]
-  );
+  const [section, setSection] = useState('');
+  const [search, setSearch] = useState('');
+  const [order, setOrder] = useState(false);
+  const available = useMemo(() => {
+    const saved = new Map(cards.design.goods?.map((g) => [g.id, g]));
+    const prices = cards.design.priceOverrides;
+    // Include saved prices in both the section counts and the displayed order.
+    return localDepartment(store, cards.design.roomType).map((row) => {
+      const good = saved.get(row.good.id) ?? row.good;
+      const price = prices?.[good.id] ?? good.price;
+      return price === row.good.price && good.unit === row.good.unit
+        ? row
+        : { ...row, good: { ...row.good, price, unit: good.unit } };
+    });
+  }, [store, cards.design.roomType, cards.design.goods, cards.design.priceOverrides]);
   const counts = useMemo(() => {
     const counts = new Map<Department, number>();
-    for (const entry of available) counts.set(entry.group, (counts.get(entry.group) ?? 0) + 1);
+    for (const entry of available) {
+      if (!priced || entry.good.price != null) counts.set(entry.group, (counts.get(entry.group) ?? 0) + 1);
+    }
     return counts;
-  }, [available]);
+  }, [available, priced]);
   const extra = useMemo(
     () => (group === 'tiles' && !priced ? additionalTiles(store) : []),
     [group, store, priced]
   );
-  const rows = extended ? extra : group ? available.filter((r) => r.group === group) : available;
-  const pick = (choice?: Department) => {
+  const {
+    items: rows,
+    counts: sections,
+    unit,
+  } = useMemo(
+    () => filterDepartment(extended ? extra : available, group, search, section, priced, order),
+    [available, extended, extra, group, search, section, priced, order]
+  );
+  const pick = (choice?: Department, nextSection = '', more = false) => {
     setGroup(choice);
     setOffset(0);
-    setExtended(false);
+    setSection(nextSection);
+    setExtended(more);
+    setSearch('');
+    setOrder(false);
+    toTop(y.current.list);
   };
   const page = (pos: number) => {
     setOffset(pos);
@@ -165,37 +190,101 @@ function Categories({
         y.current.list = e.nativeEvent.layout.y;
       }}
     >
-      {!tools && (
+      {group ? (
         <View style={row}>
-          <Action label={'Wszystkie · ' + available.length} active={!group} press={() => pick()} />
+          {!tools && <Action id="all-departments" label="‹ Działy" press={() => pick()} />}
+          <Txt w="semibold" style={label}>
+            {departments[group]}
+          </Txt>
+          {!!section && <Action id="clear-section" label={section + '  ×'} press={() => pick(group)} />}
+        </View>
+      ) : (
+        <View style={row}>
+          <Action label={'Wszystkie · ' + rows.length} active press={() => pick()} />
           {(Object.keys(departments) as Department[])
-            .filter((key) => counts.has(key) || group === key)
+            .filter((key) => counts.has(key))
             .map((key) => (
               <Action
                 key={key}
                 id={'department-' + key}
-                active={key === group}
-                label={departments[key] + ' · ' + (counts.get(key) ?? 0)}
+                label={departments[key] + ' · ' + counts.get(key)}
                 press={() => pick(key)}
               />
             ))}
         </View>
       )}
-      {!!extra.length && (
+      {group && !extended && !section && sections.size > 1 && (
+        <View style={row} testID="section-list">
+          {[...sections]
+            .sort((a, b) => b[1] - a[1])
+            .map(([title, count]) => (
+              <Action
+                key={title}
+                id={'section-' + title}
+                label={title + ' · ' + count}
+                press={() => pick(group, title)}
+              />
+            ))}
+        </View>
+      )}
+      {!!extra.length && !section && !search && (
         <View style={row}>
           <Action
             id="browse-more-tiles"
             label={extended ? 'Wróć do kategorii' : 'Więcej płytek · ' + extra.length}
             active={extended}
             press={() => {
-              setExtended(!extended);
-              setOffset(0);
+              pick(group, '', !extended);
             }}
           />
           {extended && (
             <Txt style={small}>
               Dodatkowe wyniki według nazwy. Sprawdź przeznaczenie, format i metraż paczki przed użyciem.
             </Txt>
+          )}
+        </View>
+      )}
+      {group && (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <TextInput
+            testID="section-search"
+            accessibilityLabel="Szukaj w dziale"
+            placeholder="W dziale · nazwa lub EAN"
+            placeholderTextColor={Colors.textSecondary}
+            value={search}
+            onChangeText={(value) => {
+              setSearch(value);
+              setOffset(0);
+              setOrder(false);
+            }}
+            maxLength={100}
+            autoCorrect={false}
+            autoCapitalize="none"
+            returnKeyType="search"
+            style={{
+              flex: 1,
+              minWidth: 0,
+              minHeight: 44,
+              borderWidth: 1,
+              borderColor: Colors.border,
+              borderRadius: 10,
+              backgroundColor: Colors.surface,
+              color: Colors.text,
+              fontSize: 15,
+              paddingHorizontal: 10,
+              paddingVertical: 8,
+            }}
+          />
+          {!!search && (
+            <Action
+              id="section-clear"
+              label="Wyczyść"
+              press={() => {
+                setSearch('');
+                setOffset(0);
+                setOrder(false);
+              }}
+            />
           )}
         </View>
       )}
@@ -212,6 +301,18 @@ function Categories({
             active={priced}
             press={() => {
               setPriced(!priced);
+              setOrder(false);
+              setOffset(0);
+            }}
+          />
+        )}
+        {unit && rows.length > 1 && (
+          <Action
+            active={order}
+            id="order-price"
+            label={'Cena / ' + unit + ' ↑'}
+            press={() => {
+              setOrder(!order);
               setOffset(0);
             }}
           />
@@ -220,7 +321,11 @@ function Categories({
       </View>
       {!rows.length && (
         <Txt style={small}>
-          {priced ? 'Brak zapisanych cen. Wyłącz filtr cen.' : 'Brak kart w tej kategorii.'}
+          {search
+            ? 'Brak wyników w tym dziale. Zmień nazwę lub wyczyść filtry.'
+            : priced
+              ? 'Brak zapisanych cen. Wyłącz filtr cen.'
+              : 'Brak kart w tej kategorii.'}
         </Txt>
       )}
       {rows.slice(offset, offset + size).map((r) => (

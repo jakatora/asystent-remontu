@@ -51,19 +51,26 @@ export function measuredGood(good: RoomGood, design: RoomDesign) {
   return (
     resolveFloorMaterial(design)?.sourceUrl === good.url ||
     WALL_IDS.some((w) => resolveWallMaterial(design, w)?.sourceUrl === good.url) ||
-    tiledSides(design, 'all').some(w=>zonePaint(design,zoneSettings(design,w).paintId)?.sourceUrl===good.url &&
-      zoneArea(design,w).paint>1e-8)
+    tiledSides(design, 'all').some(
+      (w) =>
+        zonePaint(design, zoneSettings(design, w).paintId)?.sourceUrl === good.url &&
+        zoneArea(design, w).paint > 1e-8
+    )
   );
 }
 type Links = Record<string, { name: string; image?: string; ean?: string; category?: string }>;
 const cards: Links = { ...require('../../data/designer-links.json') };
 export const linkedCards: Readonly<Links> = cards;
 const withdrawn = new Set<string>(WITHDRAWN);
-const withdrawnCodes = new Set(WITHDRAWN.map(url=>parseProductLink(url)).filter(Boolean).map(p=>p!.store+':'+p!.sku));
-export function isWithdrawn(url:string){
-  if(withdrawn.has(url))return true;
+const withdrawnCodes = new Set(
+  WITHDRAWN.map((url) => parseProductLink(url))
+    .filter(Boolean)
+    .map((p) => p!.store + ':' + p!.sku)
+);
+export function isWithdrawn(url: string) {
+  if (withdrawn.has(url)) return true;
   const ref = parseProductLink(url);
-  return !!ref && withdrawnCodes.has(ref.store+':'+ref.sku);
+  return !!ref && withdrawnCodes.has(ref.store + ':' + ref.sku);
 }
 for (const item of MATCHED_CARDS) {
   cards[item.sourceUrl] = { name: item.name, image: item.image, ean: item.sku };
@@ -82,23 +89,78 @@ export function barcode(url?: string) {
 }
 // Only compare the same verified GTIN, sale unit and observation date.
 // Never apply a discount to an edited or historical price from a saved room.
-export function cheaperOffer(good: RoomGood, price?: number) {
+export function comparableOffer(good: RoomGood, price?: number) {
   const code = barcode(good.url);
   const own = good.url && observations.get(good.url);
   if (!code || !own || price !== own.value || good.unit !== own.unit || isWithdrawn(good.url!)) return;
   const store = parseProductLink(good.url!)?.store;
+  if (!store || good.store !== stores[store] + ' · ' + own.fetchedAt.split('-').reverse().join('.')) return;
   const quotes = (pairs.get(code) ?? [])
     .flatMap((url) => {
       const other = parseProductLink(url)?.store;
       const offer = observations.get(url);
-      if (!other || other === store || !offer || offer.unit !== own.unit || offer.fetchedAt !== own.fetchedAt)
+      if (
+        !other ||
+        other === store ||
+        !offer ||
+        offer.unit !== own.unit ||
+        offer.fetchedAt !== own.fetchedAt ||
+        isWithdrawn(url)
+      )
         return [];
       return [
-        { store: stores[other], amount: offer.value, delta: Math.round((offer.value - own.value) * 100) / 100 },
+        {
+          url,
+          store: stores[other],
+          amount: offer.value,
+          delta: Math.round((offer.value - own.value) * 100) / 100,
+        },
       ];
     })
     .sort((a, b) => a.amount - b.amount);
-  return quotes[0]?.delta > 0 ? quotes[0] : undefined;
+  return quotes[0];
+}
+export function roomComparison(design: RoomDesign, good: RoomGood) {
+  if (design.priceOverrides?.[good.id] != null) return;
+  const quote = comparableOffer(good, good.price);
+  if (!quote) return;
+  const sibling = design.goods?.find((g) => g.url === quote.url);
+  if (
+    sibling &&
+    (design.priceOverrides?.[sibling.id] != null ||
+      sibling.price !== quote.amount ||
+      sibling.unit !== good.unit ||
+      !comparableOffer(sibling, sibling.price))
+  )
+    return;
+  const count = design.goods?.find((g) => g.id === good.id)?.quantity ?? sibling?.quantity ?? 1;
+  return { ...quote, count };
+}
+export function cheaperOffer(good: RoomGood, price?: number) {
+  const match = comparableOffer(good, price);
+  if (!match || match.delta <= 0) return;
+  return { store: match.store, amount: match.amount, delta: match.delta };
+}
+
+// Keep a store change atomic and reversible. Never replace measured lines,
+// manually priced items or an alternative already present on a shopping list.
+export function cheaperPurchase(design: RoomDesign, good: RoomGood) {
+  if (design.priceOverrides?.[good.id] != null || measuredGood(good, design)) return;
+  const other = comparableOffer(good, good.price);
+  if (!other || other.delta >= 0) return;
+  const ref = parseProductLink(other.url);
+  if (!ref) return;
+  const alt = asShopGood(ref, good.kind === 'tool');
+  if (
+    alt.price !== other.amount ||
+    alt.unit !== good.unit ||
+    alt.packM2 !== good.packM2 ||
+    design.priceOverrides?.[alt.id] != null ||
+    measuredGood(alt, design) ||
+    design.goods?.some((g) => g.id === alt.id)
+  )
+    return;
+  return { ...alt, quantity: good.quantity };
 }
 export function linkedHit(hit: Hit): Hit | undefined {
   const card = cards[hit.url];
@@ -129,7 +191,8 @@ export function supplementalHits(query: string, store?: Store) {
   if (!terms.length) return [];
   const tilesOnly = terms.includes('plytka') && isTileTitle(query);
   const found = new Map<string, Hit>();
-  const accept = (hit: Hit) => (!parsed.store || parsed.store === hit.store) && (!tilesOnly || isTileTitle(hit.name));
+  const accept = (hit: Hit) =>
+    (!parsed.store || parsed.store === hit.store) && (!tilesOnly || isTileTitle(hit.name));
   for (const { hit, terms: words } of cached) {
     if (!matchesTerms(words, terms) || found.has(hit.url)) continue;
     const code = barcode(hit.url);

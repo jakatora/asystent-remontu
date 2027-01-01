@@ -300,7 +300,7 @@ export function StoreFurniture({ design, query, onChoose, onQuery }: BrowseProps
           store={store}
           design={design}
           target="floor"
-          onGood={pick}
+          onGood={(good) => pick(good)}
           chooseModel={pick}
           skipFixtures
         />
