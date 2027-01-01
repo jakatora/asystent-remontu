@@ -1,4 +1,4 @@
-import { inStoreOnly, storeCondition } from './cartons';
+import { inStoreOnly, sellerFor, needsStockCheck, storeCondition, cartonContents } from './cartons';
 import type { ShoppingItem } from '@/types/domain';
 import type { RoomDesign } from '@/types/room-designer';
 import { estimateRoomCost, formatPln, unitFor, type CostLine } from './room-cost';
@@ -55,6 +55,7 @@ export interface OrderLine {
 }
 export interface ShopOrder {
   store?: Store;
+  seller?: string;
   label: string;
   lines: OrderLine[];
   subtotal: number;
@@ -264,7 +265,7 @@ export function buildOrders(
     groups.set(key, group);
   }
   const done = new Set(marked);
-  const storesMap = new Map<Store | undefined, ShopOrder>();
+  const storesMap = new Map<string, ShopOrder>();
   let total = 0,
     saving = 0,
     shipping = 0,
@@ -328,9 +329,13 @@ export function buildOrders(
       done: done.has(key),
     };
     lines.push(line);
-    const order: ShopOrder = storesMap.get(store) ?? {
-      store,
-      label: store ? stores[store] : 'Bez wybranego sklepu',
+    // The marketplace hosts multiple sellers. Their packages cannot be
+    // pooled into the chain's own shipment or assumed eligible for pickup.
+    const seller=sellerFor(line.url);
+    const groupKey=JSON.stringify([store,seller]);
+    const order: ShopOrder = storesMap.get(groupKey) ?? {
+      store,seller,
+      label: store ? stores[store]+(seller?' · '+seller:'') : 'Bez wybranego sklepu',
       lines: [],
       subtotal: 0,
       missing: 0,
@@ -351,7 +356,7 @@ export function buildOrders(
         saving += saved;
       }
     }
-    storesMap.set(store, order);
+    storesMap.set(groupKey, order);
   }
   for (const [pool, delta] of pooledSavings) {
     if (!lines.some((line) => line.pool === pool && line.done)) saving += delta;
@@ -362,16 +367,14 @@ export function buildOrders(
   );
   for (const order of orders) {
     if (!order.pending) continue;
-    order.delivery = !settings.pickup && order.lines.some(l=>!l.done && inStoreOnly(l.url))
-      ? {reason:'stationary'} : estimateDelivery(
-      order.store,
-      order.subtotal,
-      order.missing > 0,
-      settings.postcode,
-      settings.area,
-      settings.pickup,
-      now
-    );
+    const pending = order.lines.filter(l=>!l.done);
+    order.delivery = order.seller
+      ? {reason:'marketplace'}
+      : !settings.pickup && pending.some(l=>inStoreOnly(l.url))
+        ? {reason:'stationary'}
+        : !settings.pickup && pending.some(l=>needsStockCheck(l.url))
+          ? {reason:'stock'}
+          : estimateDelivery(order.store,order.subtotal,order.missing>0,settings.postcode,settings.area,settings.pickup,now);
     if (order.delivery.grosze == null) unknown++;
     else shipping += order.delivery.grosze;
   }
@@ -410,12 +413,15 @@ export function shoppingText(basket: RoomOrders, settings: OrderSettings) {
           ' · ' +
           (line.amount == null ? 'brak ceny' : asMoney(line.amount))
       );
+      const contents=line.unit==='opak.' && cartonContents(line.url,line.quantity);
+      if(contents) text.push(contents);
       if (line.entered) text.push('Cena wpisana do listy.');
       const condition = storeCondition(line.url);
       if (condition) text.push(condition+'.');
       if (line.url) text.push(line.url);
     }
-    if (!settings.pickup)
+    if(order.seller) text.push('Tylko online. Sprawdź koszt wysyłki u sprzedawcy.');
+    else if (!settings.pickup)
       text.push(
         order.delivery.reason === 'stationary' ? 'Ustal odbiór lub transport w sklepie.' : order.delivery.grosze == null
           ? 'Dostawa do potwierdzenia'
@@ -424,7 +430,7 @@ export function shoppingText(basket: RoomOrders, settings: OrderSettings) {
   }
   text.push('', (basket.missing ? 'Produkty z ceną · ' : 'Produkty · ') + asMoney(basket.total));
   if (basket.missing) text.push('Brak ceny dla ' + basket.missing + ' poz.');
-  if (settings.pickup) text.push('Odbiór własny. Bez kosztów dojazdu.');
+  if (settings.pickup) text.push(basket.unknown?'Odbiór własny z wyjątkiem ofert online. Wysyłka do potwierdzenia.':'Odbiór własny. Bez kosztów dojazdu.');
   else if (basket.final != null) text.push('Szacunek z dostawą · ' + asMoney(basket.final));
   else
     text.push(

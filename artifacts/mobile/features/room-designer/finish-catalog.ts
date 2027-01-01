@@ -3,7 +3,7 @@ import { productTerms, searchTerms, matchesTerms } from './search';
 import { tileRequest } from './tile-query';
 import type { FloorFinish, RoomDesign, WallFinish, WallId } from '@/types/room-designer';
 import type { ShopPrice } from '@/types/domain';
-import { withRetailTiles } from './retail-tiles';
+import { withRetailTiles, priorTileVersions } from './retail-tiles';
 import { retailSurfaces } from './retail-surfaces';
 import { EXTRA_FINISH_CATALOG } from './finish-catalog-extra';
 
@@ -614,7 +614,7 @@ const BUILT_IN = withRetailTiles([
 ]);
 export const FINISH_CATALOG: readonly FinishProduct[] = retailSurfaces(BUILT_IN);
 
-const BY_ID = new Map(FINISH_CATALOG.map((item) => [item.id, item]));
+const BY_ID = new Map([...priorTileVersions(), ...FINISH_CATALOG].map((item) => [item.id, item]));
 
 export function getFinishProduct(id: string | undefined): FinishProduct | undefined {
   return id ? BY_ID.get(id) : undefined;

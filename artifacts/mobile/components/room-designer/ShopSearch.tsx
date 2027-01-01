@@ -14,8 +14,8 @@ import {
 import { Feather } from '@expo/vector-icons';
 import { Txt } from '@/components/ui/Txt';
 import { Colors } from '@/constants/colors';
-import { tileHint, priceForArea } from '@/features/room-designer/tile-hints';
-import { cartonFor, cartonIssue, cartonNotice } from '@/features/room-designer/cartons';
+import { tileHint, coverageFromSize, priceForArea } from '@/features/room-designer/tile-hints';
+import { cartonFor, cartonIssue, cartonNotice, marketInfo } from '@/features/room-designer/cartons';
 import { purchaseSurface, type MeasureRequest } from '@/features/room-designer/plan-purchase';
 import type { RoomDesign, RoomGood, RoomTile } from '@/types/room-designer';
 import { packedResults, searchShops, type Page } from '@/features/room-designer/products';
@@ -49,6 +49,7 @@ import {
 } from '../../../../lib/pricing-service/src/catalog-refresh';
 import {
   canLookup,
+  comparablePrice,
   fetchProductFacts,
   fulfilment,
   type ProductFacts,
@@ -283,13 +284,17 @@ export function SurfaceFields({
     if(partial?.format) return [pl(partial.format[0]),pl(partial.format[1]),pl(initialPack ?? partial.pack)];
     return kind === 'wallpaper' ? ['', '', '', ''] : ['', '', pl(initialPack)];
   });
-  const [price, setPrice] = useState(pl(initialPrice ?? (facts?.tile ? facts.packagePLN : previous?.packagePricePLN ?? partial?.value)));
+  const fresh = facts && comparablePrice(facts, partial?.unit ?? good.unit,partial?.pack ?? good.packM2,partial?.unitsPerCarton);
+  const [price, setPrice] = useState(pl(initialPrice ?? fresh ?? (facts?.tile ? facts.packagePLN : previous?.packagePricePLN ?? partial?.value)));
   const [color, setColor] = useState(
     previous?.color ?? (productTerms(good.name).includes('czarn') ? '#202124' : '#BBB5AE')
   );
   const [error, setError] = useState('');
   const [basis, setBasis] = useState<'unit'|'area'>('unit');
   const byPiece = kind === 'tile' && !!(partial?.soldByPiece || previous?.soldByPiece);
+  const [derived,setDerived] = useState(false);
+  const approx = kind==='tile' && !partial?.conflicting && !partial?.irregular && !partial?.pack && partial?.format &&
+    (partial.soldByPiece || partial.unitsPerCarton) ? coverageFromSize(good.name,values,partial.unitsPerCarton) : undefined;
   const hint = kind === 'tile' && !facts?.tile && !previous && !partial?.format &&
       !values[0] && !values[1] ? tileHint(good.name) : undefined;
   const byArea = kind === 'tile' && basis === 'area';
@@ -367,7 +372,7 @@ export function SurfaceFields({
               accessibilityLabel={label}
               value={values[i]}
               keyboardType="decimal-pad"
-              maxLength={8}
+              maxLength={i===2 && kind==='tile'?12:8}
               style={{
                 minHeight: 42,
                 padding: 8,
@@ -378,12 +383,27 @@ export function SurfaceFields({
               }}
               onChangeText={(v) => {
                 setError('');
-                set(values.map((old, j) => (j === i ? v : old)));
+                set(values.map((old, j) => (j === i ? v : derived && i < 2 && j===2 ? '' : old)));
+                setDerived(false);
               }}
             />
           </View>
         ))}
       </View>
+      {approx!=null && (!values[2] || derived) && (
+        <View style={{gap:6,backgroundColor:'#F0F6FF',padding:10,borderRadius:10,alignItems:'flex-start'}}>
+          <Txt w="semibold" style={{fontSize:14,color:Colors.text}}>
+            {byPiece?'1 sztuka':partial?.unitsPerCarton+' szt. w paczce'} ≈ {pl(approx)} m²
+          </Txt>
+          <Txt style={small}>Szacunek dla prostokąta. Sprawdź powierzchnię krycia na etykiecie.</Txt>
+          <Action id="tile-coverage" label={derived?'Wpisz własny metraż':'Przyjmij z wymiarów'}
+            press={()=>{
+              set([values[0],values[1],derived?'':pl(approx)]);
+              setDerived(!derived);
+              setError('');
+            }} />
+        </View>
+      )}
       {kind === 'tile' && <View style={row}>
         {(['unit','area'] as const).map(b=><Action key={b} id={'tile-price-'+b}
           label={b==='area'?'Za m²':'Za '+unit} active={b===basis} press={()=>{
@@ -494,10 +514,12 @@ export function GoodsCard({
   onMeasureSaved,
 }: Props & { good: RoomGood }) {
   const [edit, setEdit] = useState(false);
+  const market = marketInfo(good.id);
   const identity = toolIdentity(good);
   const [details, setDetails] = useState<ProductFacts>();
   const previous = design.tiles?.find((t) => t.id === 'tile:' + good.id);
-  const restricted=cartonIssue(good.id,design.roomType,onTile?target:undefined);
+  const restricted=cartonIssue(good.id,design.roomType,onTile?target:undefined) ||
+    (details?.conflicting ? 'Rozbieżne dane w sklepie. Przed obmiarem potwierdź metraż paczki.' : undefined);
   const canMeasure = !restricted &&
     (!previous || fits(previous.kind ?? 'tile', target)) &&
     (!details?.tile || details.tile.appliesTo === 'both' || details.tile.appliesTo === target);
@@ -509,11 +531,11 @@ export function GoodsCard({
   const [purchaseKind,setPurchaseKind]=useState<RoomGood['kind']>();
   const validAmount = amount && /^[1-9][0-9]{0,3}$/.test(amount) ? Number(amount) : undefined;
   const fromShop: RoomGood | undefined =
-    details && (details.piecePLN || details.packagePLN)
+    details && !details.conflicting && (details.piecePLN || details.packagePLN)
       ? {
           ...good,
           price: details.piecePLN ?? details.packagePLN,
-          packM2: details.tile?.packM2,
+          packM2: details.tile?.packM2 ?? details.carton?.packM2 ?? (details.carton?.pieces ? good.packM2 : undefined),
           unit: details.packagePLN != null ? 'opak.' : 'szt.',
           store: 'Merkury Market · ' + formatPlDate(details.checkedAt.slice(0, 10)),
         }
@@ -537,20 +559,21 @@ export function GoodsCard({
     setRefresh('Sprawdzam cenę…');
     try {
       const result = await fetchProductFacts(endpoint, good.url);
-      setDetails(result);
-      const old = (saved ?? good).price;
+      const base = saved ?? good;
+      const old = base.price;
       const updated = result.piecePLN ?? result.packagePLN;
-      const diff =
-        old != null &&
-        updated != null &&
-        (saved ?? good).unit === (result.piecePLN ? 'szt.' : 'opak.') &&
-        ((saved ?? good).packM2 == null ||
-          (!!result.tile && Math.abs((saved ?? good).packM2! - result.tile.packM2) <= 0.0001))
-          ? Math.round((updated - old) * 100)
-          : 0;
+      const comparable = comparablePrice(result,base.unit,base.packM2,market?.unitsPerCarton);
+      if (updated!=null && comparable==null && (market || base.packM2!=null || saved)) {
+        setDetails(result.conflicting?result:undefined);
+        setRefresh(result.conflicting?'Sklep podaje sprzeczne dane o paczce.':'Zmieniła się jednostka lub zawartość paczki. Zachowano poprzednią cenę.');
+        return;
+      }
+      setDetails(result);
+      const diff = old!=null && comparable!=null ? Math.round((comparable-old)*100) : 0;
       const message =
         updated == null
           ? 'Nie udało się potwierdzić ceny za sztukę lub opakowanie.'
+          : comparable!=null && old!=null && !diff ? 'Cena bez zmian · '+formatPln(comparable)+' / '+base.unit
           : saved || diff
             ? 'Sklep podaje ' +
               formatPln(updated) +
@@ -603,6 +626,10 @@ export function GoodsCard({
           </Txt>
           {code && <Txt style={small}>EAN {code}</Txt>}
           {!!restricted && <Txt style={{...small,color:'#92400E'}} testID="carton-restriction">{restricted}</Txt>}
+          {market?.article && <Txt style={small}>Kod sklepu {market.article}</Txt>}
+          {!!market?.unitsPerCarton && !!market.perPiecePLN && <Txt testID="carton-pieces" w="semibold" style={{fontSize:13,lineHeight:19,color:Colors.text}}>
+            Tylko paczki · {market.unitsPerCarton} szt. × {formatPln(details?.carton?.priceEach ?? market.perPiecePLN)}
+          </Txt>}
           {cartonFor(good.id)?.pack!=null && <Txt style={small}>{pl(cartonFor(good.id)?.pack)} m² w kartonie</Txt>}
           {shown.kind==='tool' && <Txt style={small}>Narzędzie</Txt>}
         </View>

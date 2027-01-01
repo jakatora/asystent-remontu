@@ -22,6 +22,23 @@ export function tileHint(name: string) {
   return { width, height, pack: assumeCm ? undefined : pack, assumeCm };
 }
 
+// Bounding rectangles overstate coverage for interlocking sheets. These
+// hints are opt-in, and never written back as verified shop specifications.
+export function coverageFromSize(name: string, values: string[], pieces = 1) {
+  if (
+    /heks|hex|chevron|jodeł|arabesk|octag|oktag|trójkąt|triangle|okrąg|circle|rybia|łusk|romb|trapez|nieregular|stopnic|listwa/i.test(
+      name
+    )
+  )
+    return;
+  if (!Number.isInteger(pieces) || pieces < 1 || pieces > 1000) return;
+  const w = parseDecimal(values[0] ?? '', 1, 400);
+  const h = parseDecimal(values[1] ?? '', 1, 400);
+  if (!w || !h) return;
+  const result = Number(((w * h * pieces) / 10000).toFixed(8));
+  return result >= 0.001 && result <= 100 ? result : undefined;
+}
+
 export function priceForArea(rate: string, coverage: string) {
   if (!/^\d+(?:[,.]\d{1,2})?$/.test(rate.trim())) return;
   const amount = parseDecimal(rate, 0.01, 999999.99);

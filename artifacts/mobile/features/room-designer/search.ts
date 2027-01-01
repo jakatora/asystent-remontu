@@ -192,7 +192,7 @@ export function isTileTitle(value: string) {
         /^(spluk|perforowan|naprawcz|montazow|zawias|oczkow|kolczast|wzmacniaj|odgalezn|przycisk|wlacznik|wylacznik|lacznik|kotw|spink|zaczep|blokad)/.test(
           w
         ) ||
-        /^(mocujac|filtruj|drukowan|elektron|zaworow|sterujac|prowadzac|sciern|plaskownik|karabincz|szamot|grill|patelni|miseczk)/.test(
+        /^(mocujac|filtruj|drukowan|elektron|zaworow|sterujac|prowadzac|sciern|plaskownik|karabincz|szamot|grill|palenisk|patelni|miseczk)/.test(
           w
         ) ||
         /^(fototapet|tapet|naklej|wiert|dluto|szpachl|zacier|przycin|polerka|szczotk|bitow|wiesz|sznur|magnetycz|rolet|parasol|namiot)/.test(

@@ -98,7 +98,7 @@ describe('store specifications', () => {
       const piece = (tile.widthCm * tile.lengthCm) / 10000;
       const footprint = piece * (tile.count ?? Math.round(tile.pack / piece));
       if (tile.count == null) {
-        expect(['leroymerlin','castorama']).toContain(tile.store);
+        expect(['leroymerlin','castorama','merkurymarket']).toContain(tile.store);
         expect(tile.value).toBeGreaterThan(0);
         expect(Math.abs(tile.pack - footprint)).toBeLessThanOrEqual(Math.min(0.01, tile.pack * 0.005));
       } else {

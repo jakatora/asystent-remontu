@@ -4,6 +4,8 @@ import { createPlacedItem, createRoomDesign, duplicateAsVariant } from './factor
 import { createEditorState, currentDesign, reduceEditor } from './reducer';
 import { FIXTURES } from '@/data/designer-models';
 import { candidateForCard } from './store-furniture';
+import { searchLocalGoods } from './shop-browser';
+import { isTileTitle } from './search';
 import { filterFinishCatalog } from './finish-catalog';
 import { estimateRoomCost } from './room-cost';
 import { shoppingCommands } from './sync-shopping';
@@ -100,6 +102,31 @@ describe('Pooled orders from the interior designer', () => {
       amount: 94176,
       quantity: 6,
     });
+  });
+  it('does not apply the regional delivery tariff when online availability is unconfirmed', () => {
+    const [good]=searchLocalGoods('151807','merkurymarket');
+    expect(good.price).toBeGreaterThan(0);
+    const order=buildOrders([{...a,goods:[good]}],cfg,[],[],now).orders.find(o=>o.store==='merkurymarket')!;
+    expect(order.delivery.reason).toBe('stock');
+    expect(order.delivery.grosze).toBeUndefined();
+  });
+  it('separates sellers on one marketplace and never treats online shipping as free pickup', () => {
+    const goods = ['94993749','97094202','91904459','87975431'].map(sku=>searchLocalGoods(sku,'leroymerlin')[0]);
+    const room={...a,goods};
+    const settings={...cfg,pickup:true};
+    const basket=buildOrders([room],settings);
+    const orders=basket.orders.filter(o=>o.store==='leroymerlin');
+    expect(orders.filter(o=>o.seller).map(o=>o.seller).sort()).toEqual(['Lux Mosaic PL','MG VALENCIA PL','Mexen PL']);
+    expect(orders.find(o=>!o.seller)?.delivery).toMatchObject({reason:'pickup',grosze:0});
+    for(const order of orders.filter(o=>o.seller)){
+      expect(order.delivery.reason).toBe('marketplace');
+      expect(order.delivery.grosze).toBeUndefined();
+    }
+    expect(basket.final).toBeUndefined();
+    expect(shoppingText(basket,settings)).toContain('Wysyłka do potwierdzenia');
+    const marked=orders.filter(o=>o.seller).flatMap(o=>o.lines.map(l=>l.key));
+    expect(buildOrders([room],settings,[],marked).unknown).toBe(0);
+    expect(isTileTitle('vidaXL Palenisko z mozaiką, czarno-białe')).toBe(false);
   });
   it('offers opt-in sharing only for identical reusable tools', () => {
     const good = { id: 'tool:123', name: 'Pędzel', quantity: 1, unit: 'szt.', kind: 'tool' as const, price: 12 };

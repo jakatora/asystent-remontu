@@ -1,3 +1,4 @@
+import { cartonContents } from '@/features/room-designer/cartons';
 import React, { useState } from 'react';
 import { Linking, Switch, TextInput, TouchableOpacity, View } from 'react-native';
 import { Txt } from '@/components/ui/Txt';
@@ -131,6 +132,7 @@ export function RoomCostBreakdown({
             {open &&
               lines.map((line) => {
                 const expanded = openLine === line.id;
+                const contents = line.unit==='opak.' && !line.missing ? cartonContents(line.url,line.quantity) : undefined;
                 const owned = line.owned;
                 return (
                   <View key={line.id} style={{ paddingTop: 6, gap: 4 }}>
@@ -159,6 +161,9 @@ export function RoomCostBreakdown({
                           {unitFor(line.quantity,line.unit)} ·{' '}
                           {owned ? 'Mam już' : line.missing ? 'Brak ceny' : formatPln(line.totalPLN)}
                         </Txt>
+                        {!!contents && !owned && (
+                          <Txt style={{fontSize:13,lineHeight:19,color:Colors.textSecondary}}>{contents} · {formatPln(line.unitPricePLN)} / opak.</Txt>
+                        )}
                       </View>
                     </TouchableOpacity>
                     {expanded && (

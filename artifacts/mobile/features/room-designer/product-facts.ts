@@ -1,4 +1,4 @@
-import {minAxisCm} from './dimension-limits';
+import { minAxisCm } from './dimension-limits';
 import type { FixtureModel, FurnitureKind } from '@/types/room-designer';
 import { parseProductLink } from './product-link';
 
@@ -11,6 +11,13 @@ export interface ProductFacts {
   store: 'merkurymarket';
   piecePLN?: number;
   packagePLN?: number;
+  conflicting?: true;
+  carton?: {
+    packM2?: number;
+    priceM2?: number;
+    pieces?: number;
+    priceEach?: number;
+  };
   onOrder?: boolean;
   leadTime?: string;
   dimensions?: {
@@ -79,6 +86,38 @@ export function usableFacts(data: ProductFacts, url: string) {
   )
     return false;
   if (data.packagePLN != null && !positive(data.packagePLN)) return false;
+  if (data.conflicting != null && (data.conflicting !== true || data.tile || data.carton || !data.packagePLN))
+    return false;
+  if (data.carton != null) {
+    const { packM2, priceM2, pieces, priceEach } = data.carton;
+    if (!data.packagePLN || !positive(data.dimensions?.lengthCm) || !positive(data.dimensions?.widthCm))
+      return false;
+    const area =
+      packM2 != null &&
+      positive(packM2) &&
+      packM2 >= 0.001 &&
+      packM2 <= 100 &&
+      positive(priceM2) &&
+      pieces == null &&
+      priceEach == null;
+    const count =
+      pieces != null &&
+      Number.isInteger(pieces) &&
+      pieces >= 1 &&
+      pieces <= 1000 &&
+      positive(priceEach) &&
+      packM2 == null &&
+      priceM2 == null &&
+      !data.tile;
+    if (!area && !count) return false;
+    const rate = area ? priceM2! : priceEach!;
+    if (
+      Math.round(rate * 100) / 100 !== rate ||
+      Math.round(rate * (area ? packM2! : pieces!) * 100 + 1e-8) / 100 !== data.packagePLN
+    )
+      return false;
+    if (data.tile && (data.tile.packM2 !== packM2 || data.tile.priceM2 !== priceM2)) return false;
+  }
   if (
     data.tile &&
     (!positive(data.tile.packM2) ||
@@ -98,6 +137,19 @@ export function usableFacts(data: ProductFacts, url: string) {
   )
     return false;
   return !!(data.piecePLN || data.packagePLN || data.dimensions);
+}
+
+// Compare the same unit only. A package of sheets with a user-entered area
+// can be matched on sheet count, never by dividing two prices.
+export function comparablePrice(result: ProductFacts, unit: string, area?: number, expectedPieces?: number) {
+  if (result.conflicting) return;
+  if (unit === 'szt.') return result.piecePLN;
+  if (unit !== 'opak.' || !result.packagePLN) return;
+  if (expectedPieces != null || result.carton?.pieces != null)
+    return expectedPieces != null && expectedPieces === result.carton?.pieces ? result.packagePLN : undefined;
+  const observed = result.tile?.packM2 ?? result.carton?.packM2;
+  if (area != null && (observed == null || Math.abs(area - observed) > 0.00001)) return;
+  return result.packagePLN;
 }
 
 export async function fetchProductFacts(endpoint: string, url: string): Promise<ProductFacts> {
@@ -131,9 +183,19 @@ export function observedModelFields(kind: FurnitureKind, data: ProductFacts) {
   const shortSideOnly = (kind === 'coffee-table' || kind === 'dining-table') && !l && !d;
   const fields = shortSideOnly
     ? [null, w, h]
-    : [(along && l) || w, along && l ? w : (kind === 'bed' || ((kind === 'floor-lamp'||kind === 'ceiling-lamp') && !d)) && l ? l : d, h];
+    : [
+        (along && l) || w,
+        along && l
+          ? w
+          : (kind === 'bed' || ((kind === 'floor-lamp' || kind === 'ceiling-lamp') && !d)) && l
+            ? l
+            : d,
+        h,
+      ];
   if (kind === 'washbasin' && d && h && h > d) return;
-  return fields.map((n,i) => (n != null && positive(n) && n >= minAxisCm(kind,i) && n <= 600 ? n : undefined));
+  return fields.map((n, i) =>
+    n != null && positive(n) && n >= minAxisCm(kind, i) && n <= 600 ? n : undefined
+  );
 }
 export function modelFields(kind: FurnitureKind, data: ProductFacts) {
   const fields = observedModelFields(kind, data);

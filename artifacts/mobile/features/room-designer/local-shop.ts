@@ -2,7 +2,7 @@ import type { RoomDesign, RoomGood } from '@/types/room-designer';
 import { deviceAliases } from './electric-kind';
 import { openingTerms, openingProduct } from './opening-products';
 import { CAST_RETIRED } from '@/data/designer-cast-tiles';
-import { ALL_CARTONS, cartonFor, storeCondition } from './cartons';
+import { ALL_CARTONS, cartonFor, marketInfo, storeCondition } from './cartons';
 import { tapCards, kitchenTap, tapTerms } from './tap-products';
 import { SINKS } from '@/data/designer-sinks';
 import { sinkProduct, sinkTerms, sinkKey } from './sink-products';
@@ -32,7 +32,7 @@ export function asShopGood(hit: Hit, tool = false): RoomGood {
   const good = toGood(linkedHit(hit) ?? hit);
   const partial = cartonFor(good.id);
   const condition = storeCondition(hit.url);
-  const storeNote = condition ? ' · '+condition.toLowerCase() : '';
+  const storeNote = condition ? ' · '+condition[0].toLowerCase()+condition.slice(1) : '';
   if (partial && !product) {
     return {...good, name:partial.name, url:partial.sourceUrl, image:partial.image ?? good.image,
       price:partial.value, unit:partial.unit ?? (partial.pack?'opak.':good.unit), packM2:partial.pack,
@@ -228,7 +228,7 @@ export function supplementalHits(query: string, store?: Store) {
     const indexed = new Map<string, Hit>();
     function add(url: string, name: string, image?: string) {
       const ref = parseProductLink(url);
-      if (ref && (ref.store === 'bricomarche' || cards[url]) && !withdrawn.has(url))
+      if (ref && (ref.store === 'bricomarche' || cards[url] || marketInfo(url)) && !withdrawn.has(url))
         indexed.set(url, { ...ref, name, image: image ?? indexed.get(url)?.image });
     }
     for (const [url, c] of Object.entries(cards)) add(url, c.name, c.image);
@@ -238,7 +238,7 @@ export function supplementalHits(query: string, store?: Store) {
       const opening=openingProduct('store:'+hit.store+':'+hit.sku);
       return {
         hit,
-        terms: kitchenTap(sinkKey(hit)) ? tapTerms(kitchenTap(sinkKey(hit))!) : sinkProduct(sinkKey(hit)) ? sinkTerms(sinkProduct(sinkKey(hit))!) : opening?openingTerms(opening):productTerms([hit.name, hit.sku, cards[hit.url]?.ean, deviceAliases(hit.name)].join(' ')),
+        terms: kitchenTap(sinkKey(hit)) ? tapTerms(kitchenTap(sinkKey(hit))!) : sinkProduct(sinkKey(hit)) ? sinkTerms(sinkProduct(sinkKey(hit))!) : opening?openingTerms(opening):productTerms([hit.name, hit.sku, marketInfo(sinkKey(hit))?.article, cards[hit.url]?.ean, deviceAliases(hit.name)].join(' ')),
       };
     });
   }

@@ -1,3 +1,4 @@
+import { cartonFor } from './cartons';
 import type { RoomTile } from '@/types/room-designer';
 import type { FinishProduct } from './finish-catalog';
 
@@ -175,15 +176,17 @@ export const STORE_FINISHES: FinishProduct[] = [
 export function asFinish(tile?: RoomTile): FinishProduct | undefined {
   if (!tile) return undefined;
   const panel = tile.kind==='floor-panel' || tile.kind==='wall-panel';
-  const wallOnly = tile.kind==='wall-panel' || tile.kind==='paint' || tile.kind==='wallpaper';
+  const pack = panel || tile.kind==='paint' || tile.kind==='wallpaper' ? undefined : cartonFor(tile.url);
+  const wallOnly = pack?.usage==='wall' || tile.kind==='wall-panel' || tile.kind==='paint' || tile.kind==='wallpaper';
   const paint = tile.kind==='paint';
   const wallpaper = tile.kind==='wallpaper';
   const custom = paint || wallpaper || panel;
   return {
     ...base,
     category:paint?'farby':wallpaper?'tapety':panel?(wallOnly?'panele-scienne':'podlogi'):base.category,
-    appliesTo:wallOnly?'wall':panel?'floor':'both',
-    wallFinish:paint?'paint':wallpaper?'wallpaper':wallOnly?'panels':panel?undefined:'tiles',
+    appliesTo:wallOnly?'wall':panel||pack?.usage==='floor'?'floor':'both',
+    dryOnly:pack&&!pack.wet?true:undefined,
+    wallFinish:pack?.usage==='floor'?undefined:paint?'paint':wallpaper?'wallpaper':tile.kind==='wall-panel'?'panels':panel?undefined:'tiles',
     floorFinish:wallOnly?undefined:panel?'oak-panels':'tiles',
     look:panel?'drewno':!custom && /mozaik/i.test(tile.name)?'mozaika':'gladka',
     canLiters:paint ? tile.canLiters : undefined,
@@ -197,7 +200,7 @@ export function asFinish(tile?: RoomTile): FinishProduct | undefined {
     sourceUrl: tile.url,
     packageM2: tile.packageM2,
     soldByPiece: !custom && tile.soldByPiece === true || undefined,
-    piecesPerPack: !custom && tile.soldByPiece ? 1 : undefined,
+    piecesPerPack: !custom && tile.soldByPiece ? 1 : pack?.unitsPerCarton,
     formatLabel: paint ? tile.canLiters + ' l' : tile.widthCm + '×' + tile.heightCm,
     tileWM: paint ? 0 : tile.widthCm / 100,
     tileHM: paint ? 0 : tile.heightCm / 100,
@@ -206,6 +209,6 @@ export function asFinish(tile?: RoomTile): FinishProduct | undefined {
     fetchedAt: tile.checkedOn ?? '',
     priceKind: tile.packagePricePLN != null ? (tile.checkedOn && !custom?'zweryfikowana':'orientacyjna') : 'sprawdz',
     packagePricePLN: tile.packagePricePLN,
-    notesPl: (storeLabel(tile.url) ?? '') + (tile.checkedOn ? ' · Parametry z karty produktu.' : ' · Parametry podane przez użytkownika.'),
+    notesPl: (storeLabel(tile.url) ?? '') + (pack?.unitsPerCarton ? ' · '+pack.unitsPerCarton+' szt. w paczce' : '') + (tile.checkedOn ? ' · Parametry z karty produktu.' : ' · Parametry podane przez użytkownika.'),
   };
 }

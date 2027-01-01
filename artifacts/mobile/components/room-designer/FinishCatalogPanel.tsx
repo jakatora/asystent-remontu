@@ -2,7 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Linking, TextInput, TouchableOpacity, View } from 'react-native';
 import { Txt } from '@/components/ui/Txt';
 import { Colors } from '@/constants/colors';
-import { canLookup, fetchProductFacts, type ProductFacts } from '@/features/room-designer/product-facts';
+import { marketInfo, cartonContents } from '@/features/room-designer/cartons';
+import { canLookup, fetchProductFacts, comparablePrice, type ProductFacts } from '@/features/room-designer/product-facts';
 import { Action, GoodsCard, Picture, ShopSearch, SurfaceFields, endpoint } from './ShopSearch';
 import { ShopBrowser } from './ShopBrowser';
 import { CompareFinishes } from './CompareFinishes';
@@ -469,6 +470,11 @@ export function FinishCatalogPanel({
             {finishScope(measured)} · {formatPlNumber(qty.areaM2)} m² · {qty.packages} {saleUnit(selected)} ·{' '}
             {qty.totalPLN == null ? 'Brak ceny' : formatPln(qty.totalPLN)}
           </Txt>
+          {marketInfo(selected.sourceUrl)?.unitsPerCarton && (
+            <Txt testID="selected-carton" w="medium" style={{ fontSize: 13, color: Colors.text }}>
+              {cartonContents(selected.sourceUrl,qty.packages)}
+            </Txt>
+          )}
           {selected.formatNote && (
             <Txt style={{ fontSize: 12, color: '#92400E', lineHeight: 17 }}>{selected.formatNote}</Txt>
           )}
@@ -506,7 +512,7 @@ export function FinishCatalogPanel({
             extras
               ? tools
                 ? 'Pędzel, kod EAN lub link'
-                : 'Fuga, kod EAN lub link'
+                : 'Nazwa, kod lub link'
               : target === 'wall'
                 ? 'Farba, tapeta, płytki lub link'
                 : 'Czarna płytka, panele lub link'
@@ -1053,19 +1059,20 @@ function CheckPackage({
     setValue(undefined);
     try {
       const result = await fetchProductFacts(endpoint, product.sourceUrl);
-      if (!result.tile || !result.packagePLN || Math.abs(result.tile.packM2 - product.packageM2) > 0.0001) {
-        setMessage('Nie można potwierdzić ceny tej samej paczki.');
+      const fresh = comparablePrice(result, saleUnit(product),product.packageM2,marketInfo(product.sourceUrl)?.unitsPerCarton);
+      if (fresh == null) {
+        setMessage(result.conflicting ? 'Rozbieżne dane w sklepie. Zachowano cenę w projekcie.' :
+          product.soldByPiece?'Nie można potwierdzić ceny za sztukę.':'Nie można potwierdzić ceny tej samej paczki.');
         return;
       }
-      const fresh = result.packagePLN;
       const diff = current == null ? null : Math.round((fresh - current) * 100);
       setValue(fresh);
       setMessage(
         formatPlDate(result.checkedAt.slice(0, 10)) +
           ' · ' +
           formatPln(fresh) +
-          ' / opak.' +
-          (result.tile.calculated ? ' · wyliczono z ceny za m²' : '') +
+          ' / ' + saleUnit(product) +
+          (result.tile?.calculated ? ' · wyliczono z ceny za m²' : '') +
           (diff == null
             ? ''
             : diff === 0
@@ -1088,7 +1095,7 @@ function CheckPackage({
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
         <Action
           id="update-tile"
-          label={busy ? 'Sprawdzam…' : 'Sprawdź cenę paczki'}
+          label={busy ? 'Sprawdzam…' : product.soldByPiece ? 'Sprawdź cenę sztuki' : 'Sprawdź cenę paczki'}
           press={() => void check()}
         />
         {value != null && value !== current && (

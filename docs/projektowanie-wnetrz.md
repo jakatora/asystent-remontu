@@ -26,6 +26,16 @@ Dla [Sabaudii](https://www.castorama.pl/glazura-sabaudia-32-8-x-89-8-cm-black-1-
 
 Przy produktach bez kompletu danych wybierz **Ustaw parametry**. Dla płytki [Iznik Timur](https://www.leroymerlin.pl/produkty/cerames-plytki-iznik-20-20-cm-timur-opakowanie-12-szt-0-48-m2-plytki-ceramiczne-z-orientalnymi-motywami-94484245.html) przycisk **Wstaw z nazwy** wpisuje wymiary 20 × 20 cm i 0,48 m² za 12 płytek. Bez jednostki obok wymiarów użyj **Przyjmij w cm** tylko po sprawdzeniu etykiety. Przyciski **Za paczkę**, **Za sztukę** i **Za m²** zależą od formy sprzedaży. Zmiana podstawy ceny czyści pole. Kwotę za m² aplikacja przelicza na bieżąco i zaokrągla do grosza za całą jednostkę zakupu.
 
+## Opakowania Merkury Market i przesyłki z Leroy Merlin
+
+W **Materiałach → Produkty** wpisz nazwę, numer artykułu z etykiety, numer karty lub link. Na przykład w kuchni po wpisaniu **3513431** pojawi się [mozaika Diamand Black](https://www.merkurymarket.pl/produkt/mozaika-diamand-black-small-mms-1843-3030,163338.html). Pojedynczy arkusz kosztował 16,90 zł, a najmniejsza dostępna paczka 22 sztuk kosztowała 371,80 zł według karty z 2027-01-01.
+
+1. Wybierz **Ustaw parametry**. Jeśli sprzedawca podaje wymiary, ale pomija metraż, sprawdź krycie na etykiecie. Dla arkusza prostokątnego możesz wybrać **Przyjmij z wymiarów**. Zmiana wymiarów usuwa taki szacunek. Przy elementach nieregularnych wpisz powierzchnię krycia podaną przez producenta.
+2. Przy wymiarach 30 × 30 cm i 22 arkuszach szacunek wynosi 1,98 m² na paczkę. Do pokrycia 32,12 m² ścian z 10% zapasu potrzeba 18 paczek. W **Zakupach → Ściany** zobaczysz 396 sztuk i 6 692,40 zł za materiał. Fuga, klej i transport są osobnymi kosztami.
+3. **Sprawdź cenę paczki** lub **Sprawdź cenę sztuki** porównuje zgodne jednostki. Nową cenę można zapisać osobno. Jeśli sklep podaje różne metraże, projektant pokazuje wartości z tabeli i koszyka, a obmiar pozostaje zablokowany.
+
+W **Zakupach z pokoi** rozpoznane oferty partnerów Leroy Merlin mają oddzielne grupy. Jeśli przy karcie widzisz **Tylko online**, koszt przesyłki wymaga potwierdzenia u sprzedawcy również po wybraniu odbioru własnego. Przy brakującej stawce zobaczysz sumę częściową.
+
 ## Przeglądanie bez wpisywania nazwy
 
 W **Materiały → Produkty** pozostaw wyszukiwarkę pustą. Wybierz **Przeglądaj kategorie** lub stuknij nazwę sklepu. W czternastu działach dostępne są karty zapisane w aplikacji. Wybierz na przykład **Narzędzia → Pomiary** i wpisz w polu działu „poziomice 600 mm MAAN” lub kod 5907776919527. Użyj **Tylko z ceną**, aby pominąć pozycje bez wyceny. Rosnące sortowanie ceny dotyczy jednej jednostki sprzedaży, np. sztuki. Używa ceny widocznej w projekcie. Paczki mogą mieć różną zawartość. Do porównania kosztu pokrycia podłogi lub ścian służy obmiar. Tryb **Narzędzia → Narzędzia ze sklepów** zawiera rozpoznane narzędzia.
@@ -39,12 +49,12 @@ Zestawienie działów z 2027-01-01, po odjęciu powtórzeń w obrębie sklepu or
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
 | Castorama | 1 275 | 1 247 | 1 270 | 0 |
-| Leroy Merlin | 1 776 | 1 745 | 1 765 | 1 973 |
-| Merkury Market | 3 180 | 3 159 | 3 179 | 159 |
+| Leroy Merlin | 2 037 | 2 006 | 2 026 | 1 708 |
+| Merkury Market | 3 339 | 3 328 | 3 338 | 0 |
 | Bricomarché | 2 993 | 1 338 | 2 802 | 0 |
-| Łącznie | 9 224 | 7 489 | 9 016 | 2 132 |
+| Łącznie | 9 644 | 7 919 | 9 436 | 1 708 |
 
-W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 2 132 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
+W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 1 708 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
 - Dotknij miniatury z podpisem **Zdjęcie**, aby zobaczyć większy obraz i nazwę produktu bez zmiany projektu. Wybór materiału jest osobną czynnością. Podczas pobierania widać wskaźnik, a przy braku zdjęcia wzór poglądowy lub ikonę.
 - **Na podłogę** lub **Na wszystkie ściany** stosuje wybrany materiał do obmiaru. Żeby zmienić pojedynczą ścianę, najpierw zaznacz jej kierunek w **Ściany**. Przycisk na karcie pokaże nazwę tej ściany. Materiały oznaczone do suchych pomieszczeń nie mają tych akcji w łazience.
@@ -262,8 +272,8 @@ Każdy rekord dotyczy karty jednego sklepu. Różne sklepy mogą oferować ten s
 
 | Zestaw | Pozycje | Z ceną | Z adresem zdjęcia |
 | --- | ---: | ---: | ---: |
-| Wykończenia po połączeniu danych według karty | 3 481 | 3 271 | 3 464 |
-| Płytki z częściowymi danymi o jednostce zakupu | 196 | 193 | 196 |
+| Wykończenia po połączeniu danych według karty | 3 762 | 3 564 | 3 745 |
+| Płytki z częściowymi danymi o jednostce zakupu | 335 | 330 | 335 |
 | Wyposażenie z trzema wymiarami, 22 typy | 1 517 | 1 481 | 1 517 |
 | Wyposażenie wymagające uzupełnienia wymiarów | 313 | 286 | 313 |
 | W tym szafki z umywalką z obu grup wyposażenia | 179 | 173 | 179 |
@@ -290,7 +300,23 @@ Wśród wykończeń jest 106 farb, 391 produktów podłogowych poza kategorią p
 
 Na karcie [Gres Stoneline Outdoor Light Grey 30/60](https://www.merkurymarket.pl/produkt/gres-stoneline-outdoor-light-grey-3060,219528.html) sklep używał zastępczej grafiki. W aplikacji taki produkt ma podgląd wzoru. Przy imporcie ceny i parametrów bez nowego zdjęcia generatory zachowują poprzedni adres dla tej samej karty.
 
-Wśród wykończeń sprawdzono przeznaczenie, wymiary i pokrycie sztuki lub paczki dla 2 846 kart płytek. Cenę ma 2 662 z nich, a odnośnik do zdjęcia 2 840. Dla 13 kart cenę paczki obliczono ze stawki za m². Przykładowe wyszukiwanie „czarna płytka” dla łazienki zwraca 120 gotowych wykończeń podłogi i 110 ściany. Niektóre pasują do obu powierzchni. Osobne listy obejmują 260 materiałów i 284 narzędzia z bazy aplikacji. Indeks nie stanowi gwarancji kompletności, dostępności ani najniższej ceny. Brak ceny oznacza sumę częściową. Kosztorys pojedynczego wnętrza pomija transport. Wybrane stawki uwzględnia wspólna lista zakupów.
+Wśród wykończeń sprawdzono przeznaczenie, wymiary i pokrycie sztuki lub paczki dla 3 127 kart płytek. Cenę ma 2 955 z nich, a odnośnik do zdjęcia 3 121. Ceny zakupu pochodzą z kart produktów. Przykładowe wyszukiwanie „czarna płytka” dla łazienki zwraca 155 gotowych wykończeń podłogi i 129 ściany. Niektóre pasują do obu powierzchni. Osobne listy obejmują 260 materiałów i 284 narzędzia z bazy aplikacji. Indeks nie stanowi gwarancji kompletności, dostępności ani najniższej ceny. Brak ceny oznacza sumę częściową. Kosztorys pojedynczego wnętrza pomija transport. Wybrane stawki uwzględnia wspólna lista zakupów.
+
+### Weryfikacja Merkury Market i partnerów Leroy Merlin
+
+W dniu 2027-01-01 sprawdzono 791 kart płytek Merkury Market, w tym 159 wcześniej widocznych jedynie na podstawie tytułu. Dla 688 kart są dane do obmiaru, 103 ma częściowe dane. W tej grupie 37 kart ma sprzeczne informacje, w tym 6 z różnym metrażem paczki w tabeli i w formularzu zakupu. Na 70 kartach nie potwierdzono możliwości złożenia zamówienia online. W tych przypadkach projektant pomija automatyczne naliczenie kosztu dostawy. Dane do łazienki wymagają potwierdzenia kategorii łazienkowej.
+
+- [Carmina Nero](https://www.merkurymarket.pl/produkt/glazura-carmina-nero-3060,138237.html) ma 1,8 m² w kartonie według formularza zakupu. Cena za m² i suma za karton potwierdzają metraż. Brak liczby sztuk w tabeli pozostaje jawny.
+- [Piano Black](https://www.merkurymarket.pl/produkt/mozaika-piano-black-mat-2929-5,224440.html) ma cenę za sztukę. [Diamand Black](https://www.merkurymarket.pl/produkt/mozaika-diamand-black-small-mms-1843-3030,163338.html) można kupić po 22 sztuki. Zmienionej jednostki sprzedaży nie porównujemy z wcześniejszą ceną.
+- W Leroy Merlin uzupełniono 261 ofert, w tym 259 z osobną wysyłką sprzedawcy. 225 ma dane do automatycznego obmiaru. Przykładowe oferty pochodzą od [Mexen PL](https://www.leroymerlin.pl/produkty/mexen-blaze-nero-gres-szkliwiony-rekt-g1-plytka-podlogowo-scienna-120-x-60-cm-carving-tl420-120-060-01-97094202.html) i [Lux Mosaic PL](https://www.leroymerlin.pl/produkty/bauhome-czarna-20x20-cm-plytka-podlogowa-z-efektem-hydrauliki-w-nowoczesnym-stylu-94993749.html). Ceny dotyczą wybranej karty w dniu odczytu. Nie obejmują kosztów transportu.
+
+Do odtworzenia danych służą poniższe polecenia. Pliki z odczytami zawierają tylko pola produktów. Generator Merkury wykorzystuje ten sam moduł odczytu jednostki co serwer obsługujący sprawdzanie cen. Po imporcie trzeba powtórzyć testy i sprawdzić, czy wcześniejsze projekty nadal otwierają się z właściwym materiałem.
+
+```sh
+node scripts/designer-merkury.mjs obserwacje 999 index.sqlite --tiles-by-code numery-kart.json
+node scripts/designer-merkury-tiles.mjs obserwacje sciezka-do-przetargai/backend
+node scripts/designer-lm-offers.mjs lm22-verified.json
+```
 
 ### Weryfikacja Castoramy
 
@@ -298,7 +324,7 @@ Wśród wykończeń sprawdzono przeznaczenie, wymiary i pokrycie sztuki lub pacz
 
 19 produktów oznaczono jako dostępne tylko w sklepie stacjonarnym. Wspólna lista przypomina o ustaleniu transportu. Dla 12 kolejnych sklep podaje cenę, lecz sposób zakupu wymaga potwierdzenia. Zweryfikowano 291 odnośników do zdjęć z pasującym kodem produktu. Pięć pozostałych pominięto z powodu różnic w kodach. Ceny pochodzą z dnia odczytu. Stan magazynowy i koszt transportu zależą od sklepu.
 
-Dla 1 950 z 2 132 dodatkowych nazw w czterech sieciach można podpowiedzieć rozmiar. W 1 401 przypadkach użytkownik musi potwierdzić założenie o centymetrach. Dla 37 kart nazwa podaje też metraż opakowania i zgodną z nim liczbę sztuk. Nazwy bez przecinków, np. „29 8 x 89 8 cm”, nie stanowią podstawy do wypełnienia pól.
+Dla 1 558 z 1 708 dodatkowych nazw w Leroy Merlin można podpowiedzieć rozmiar. W 1 030 przypadkach użytkownik musi potwierdzić założenie o centymetrach. Dla 27 kart nazwa podaje też metraż opakowania i zgodną z nim liczbę sztuk. Nazwy bez przecinków, np. „29 8 x 89 8 cm”, nie stanowią podstawy do wypełnienia pól.
 
 Skrypt `node scripts/designer-cast-tiles.mjs <plik.json>` przyjmuje pełny zestaw sprawdzonych kart. Format danych i kontrole jednostek opisują testy `node --test scripts/designer-cast-tiles.test.mjs`. Generator sprawdza sklep, numer produktu w odnośniku i zdjęciu, jednostkę sprzedaży, metraż oraz spójność cen. Wynik trafia do `designer-cast-tiles.ts`. W indeksie v10 były już wszystkie te kody. Aplikacja dodaje zdjęcia, ceny i ograniczenia lokalnie.
 
@@ -538,6 +564,7 @@ Ustawienie `QA_FURNITURE=1` dla testu przeglądarkowego włącza scenariusz kuch
 - Scenariusz `QA_SINK=1` sprawdza wybór szafek pod zlew, głębokość blatu, podparcie ociekacza, zmianę sklepu, obie drogi wyboru modelu, ponowne otwarcie projektu i wydruk. Z `QA_SINK_SINGLE=1` sprawdza też brak podparcia obok pojedynczej szafki.
 - Scenariusz `QA_ROW=1` sprawdza zastąpienie przykładowej zabudowy, zmianę długości, zamianę za szerokiej szafki, przestawienie elementów, kolizję z oknem, widok 3D, ponowną edycję, wydruk, dodanie szafki Bricomarché bez ceny oraz zachowanie własnej ceny po ponownym zapisie.
 - Scenariusz `QA_TILE_SIZE=1` sprawdza zamianę jednostek i kolejności boków, wybór i usunięcie formatu, wymiar z karty, filtr dokładny, brak wyników oraz zapis wybranej płytki.
+- Scenariusz `QA_MK_TILES=1` sprawdza kod z etykiety, różne jednostki sprzedaży, konflikt metrażu, podpowiedź pola, odświeżanie ceny, ponowne otwarcie pokoju i koszyk z przesyłkami od dwóch sprzedawców.
 - Scenariusz `QA_MOSAIC=1` sprawdza mozaikę sprzedawaną na sztuki, niezgodne dane, dostępność stacjonarną i niepotwierdzoną, podpowiedzi z nazwy, przeliczenie z ceny za m², zużycie fugi z etykiety, odtworzenie pokoju, wydruk i oznaczenie zakupu w sklepie stacjonarnym.
 - Scenariusz `QA_ELECTRIC=1` sprawdza gniazdko i włącznik, wyszukiwanie po polsku, kolizję z drzwiami i drugim punktem, zmianę położenia, przełączanie punktów, widok 3D, koszt po ponownym otwarciu oraz wydruk.
 - Scenariusz `QA_BASIN=1` sprawdza ofertę każdego sklepu, brak wysokości, misę na blacie, szafkę wiszącą i stojącą, kolizję z wanną, przeniesienie przy ograniczonym dostępie do WC, edycję, zapis, ponowne otwarcie i wydruk kosztorysu.

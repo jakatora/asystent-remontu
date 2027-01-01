@@ -20,7 +20,7 @@ import { Colors as C } from '@/constants/colors';
 import { Txt } from '@/components/ui/Txt';
 import { Picture } from '@/components/room-designer/ShopSearch';
 import { shoppingRepo } from '@/db/repositories/shopping.repo';
-import { storeCondition } from '@/features/room-designer/cartons';
+import { storeCondition, cartonContents } from '@/features/room-designer/cartons';
 import { DELIVERY_POSTCODE_KEY, parseSharedPostcode } from '@/features/pricing/deliveryPostcode';
 import {
   asMoney,
@@ -130,6 +130,8 @@ function Link({ url, label }: { url: string; label: string }) {
 function feeText(order: ShopOrder) {
   const d = order.delivery;
   if (!order.pending) return 'Wszystko odhaczone';
+  if (d.reason === 'stock') return 'Potwierdź dostępność i koszt dostawy w sklepie';
+  if (d.reason === 'marketplace') return 'Tylko online · sprawdź koszt wysyłki u sprzedawcy';
   if (d.reason === 'stationary') return 'Ustal odbiór lub transport w sklepie';
   if (d.reason === 'pickup') return 'Odbiór własny';
   if (!order.store) return 'Wybierz sklep przed wyceną transportu';
@@ -228,6 +230,7 @@ function Product({ line, mark, save }: { line: OrderLine; mark: () => void; save
             {line.name}
           </Txt>
           <Txt style={s.small}>{labels.join(' · ')}</Txt>
+          {line.unit==='opak.' && !!cartonContents(line.url,line.quantity) && <Txt style={s.small}>{cartonContents(line.url,line.quantity)}</Txt>}
           {!!storeCondition(line.url) && <Txt style={s.small}>{storeCondition(line.url)}.</Txt>}
           <Txt w="medium" style={s.label}>
             {quantityText(line.quantity)} {unitFor(line.quantity, line.unit)}
@@ -321,7 +324,7 @@ function Order({
                 {d.threshold ? ' · bez opłaty powyżej ' + asMoney(d.threshold) : ''}
               </Txt>
             )}
-            {order.pending > 0 && order.store && d.reason !== 'pickup' && (
+            {order.pending > 0 && order.store && !order.seller && d.reason !== 'pickup' && (
               <Link label="Warunki dostawy" url={deliveryInfo[order.store]} />
             )}
           </View>
@@ -592,7 +595,7 @@ export default function Orders() {
         />
       </View>
       {prefs.pickup ? (
-        <Txt style={s.small}>Bez dojazdu. Dostępność odbioru sprawdź w sklepie.</Txt>
+        <Txt style={s.small}>{result.unknown ? 'Oferty tylko online wymagają osobnej wysyłki. Sprawdź koszt u sprzedawcy.' : 'Bez dojazdu. Dostępność odbioru sprawdź w sklepie.'}</Txt>
       ) : (
         <>
           <View style={s.row}>

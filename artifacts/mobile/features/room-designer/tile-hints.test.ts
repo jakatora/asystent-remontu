@@ -3,6 +3,7 @@ import { labelRate } from './grout';
 import { readTileGrid, INITIAL_GRID } from './tile-layout';
 import { estimateRoomCost } from './room-cost';
 import { describe, it, expect } from 'vitest';
+import { LM_TILES, LM_PARTIAL } from '@/data/designer-lm-offers';
 import { CAST_IN_STORE, CAST_PARTIAL, CAST_RETIRED, CAST_TILES } from '@/data/designer-cast-tiles';
 import { additionalTiles, searchLocalGoods } from './shop-browser';
 import { isWithdrawn, asShopGood } from './local-shop';
@@ -32,9 +33,10 @@ describe('Tile hints from a shop title', () => {
       height: 119.8,
       assumeCm: true,
     });
-    const hints = additionalTiles()
-      .map((row) => tileHint(row.good.name))
-      .filter(Boolean);
+    // Keep the same population when a title-only entry gains verified data.
+    const titles = new Map(additionalTiles().map(({good})=>[good.url,good.name]));
+    for(const c of [...LM_TILES,...LM_PARTIAL]) titles.set(c.sourceUrl,c.name);
+    const hints = [...titles.values()].map(tileHint).filter(Boolean);
     expect(hints.length).toBeGreaterThan(1800);
     expect(hints.filter((h) => h?.pack).length).toBeGreaterThan(30);
   });

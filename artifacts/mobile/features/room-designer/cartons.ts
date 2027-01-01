@@ -1,3 +1,5 @@
+import { LM_TILES, LM_PARTIAL } from '@/data/designer-lm-offers';
+import { MK_TILES, MK_PARTIAL, MK_CHECK } from '@/data/designer-merkury-tiles';
 import { CAST_CHECK, CAST_IN_STORE, CAST_PARTIAL } from '@/data/designer-cast-tiles';
 import { CARTONS } from '@/data/designer-cartons';
 import { parseProductLink } from './product-link';
@@ -8,6 +10,13 @@ export type Carton = {
   sourceUrl: string;
   store: Store;
   sku: string;
+  article?: string;
+  onlineSeller?: string;
+  irregular?: true;
+  tablePack?: number;
+  orderPack?: number;
+  unitsPerCarton?: number;
+  perPiecePLN?: number;
   name: string;
   image?: string;
   fetchedAt: string;
@@ -22,18 +31,48 @@ export type Carton = {
   conflicting?: true;
   format?: readonly [number, number];
 };
-export const ALL_CARTONS = [...CARTONS, ...CAST_PARTIAL];
+export const ALL_CARTONS = [...CARTONS, ...CAST_PARTIAL, ...MK_PARTIAL, ...LM_PARTIAL];
+const sellers = new Map([...LM_TILES, ...LM_PARTIAL].map((c) => [c.sku, c.onlineSeller]));
+export function sellerFor(url?: string) {
+  const ref = url && parseProductLink(url);
+  return ref && ref.store === 'leroymerlin' ? sellers.get(ref.sku) : undefined;
+}
+const market = new Map<string, { article?: string; unitsPerCarton?: number; perPiecePLN?: number }>(
+  [...MK_TILES, ...MK_PARTIAL].map((c) => ['store:merkurymarket:' + c.sku, c])
+);
+const toConfirm = new Set(MK_CHECK.map((url) => parseProductLink(url)!.sku));
+export function marketInfo(key?: string) {
+  if (!key) return;
+  if (key.startsWith('store:')) return market.get(key);
+  const ref = parseProductLink(key);
+  if (ref?.store === 'merkurymarket') return market.get('store:merkurymarket:' + ref.sku);
+}
 const stationary = new Set(CAST_IN_STORE.map((url) => parseProductLink(url)!.sku));
+export function cartonContents(url: string | undefined, qty: number) {
+  const size = marketInfo(url)?.unitsPerCarton;
+  if (!size || !Number.isInteger(qty) || qty < 1) return;
+  return qty + ' opak. × ' + size + ' szt. = ' + qty * size + ' szt.';
+}
+
 export function inStoreOnly(url?: string) {
   const ref = url && parseProductLink(url);
   return !!ref && ref.store === 'castorama' && stationary.has(ref.sku);
 }
 const byKey = new Map(ALL_CARTONS.map((c) => ['store:' + c.store + ':' + c.sku, c]));
 const uncertain = new Set(CAST_CHECK.map((url) => parseProductLink(url)!.sku));
-export function storeCondition(url?: string) {
-  if (inStoreOnly(url)) return 'Tylko w sklepie stacjonarnym';
+export function needsStockCheck(url?: string) {
   const ref = url && parseProductLink(url);
-  return ref && ref.store === 'castorama' && uncertain.has(ref.sku) ? 'Potwierdź dostępność w sklepie' : '';
+  return (
+    !!ref &&
+    ((ref.store === 'merkurymarket' && toConfirm.has(ref.sku)) ||
+      (ref.store === 'castorama' && uncertain.has(ref.sku)))
+  );
+}
+export function storeCondition(url?: string) {
+  const seller = sellerFor(url);
+  if (seller) return 'Tylko online · ' + seller;
+  if (inStoreOnly(url)) return 'Tylko w sklepie stacjonarnym';
+  return needsStockCheck(url) ? 'Potwierdź dostępność w sklepie' : '';
 }
 export function cartonFor(key?: string) {
   if (!key) return;
@@ -45,6 +84,14 @@ export function cartonIssue(key: string, room: DesignerRoomType, target?: 'floor
   const c = cartonFor(key);
   if (!c) return;
   if (c.usage === 'external') return 'Sklep podaje wyłącznie zastosowanie zewnętrzne.';
+  if (c.tablePack && c.orderPack)
+    return (
+      'Różny metraż paczki. Tabela podaje ' +
+      String(c.tablePack).replace('.', ',') +
+      ' m², a koszyk sklepu ' +
+      String(c.orderPack).replace('.', ',') +
+      ' m². Przed obmiarem potwierdź metraż w sklepie.'
+    );
   if (c.conflicting)
     return 'Niespójne dane o wymiarach, metrażu lub cenie. Sprawdź je w sklepie przed zakupem.';
   if (room === 'lazienka' && !c.wet) return 'Brak potwierdzenia do pomieszczeń wilgotnych.';

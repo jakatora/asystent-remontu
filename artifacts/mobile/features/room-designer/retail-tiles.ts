@@ -3,15 +3,27 @@ import { stores, type Store } from './store-finishes';
 import { parseProductLink } from './product-link';
 import { storeCondition } from './cartons';
 import { CAST_TILES } from '@/data/designer-cast-tiles';
+import { LM_TILES } from '@/data/designer-lm-offers';
+import { MK_TILES, MK_PARTIAL } from '@/data/designer-merkury-tiles';
 import { RETAIL_TILES } from '@/data/designer-finishes';
 
-export const ALL_TILES = [...RETAIL_TILES, ...CAST_TILES];
+const refreshed = new Set([...MK_TILES, ...MK_PARTIAL].map((t) => t.sourceUrl));
+export const ALL_TILES = [
+  ...RETAIL_TILES.filter((t) => !refreshed.has(t.sourceUrl)),
+  ...CAST_TILES,
+  ...MK_TILES,
+  ...LM_TILES,
+];
 
 export type TileFact = {
   sourceUrl: string;
   fetchedAt: string;
   store: Store;
   sku: string;
+  article?: string;
+  onlineSeller?: string;
+  unitsPerCarton?: number;
+  perPiecePLN?: number;
   name: string;
   ean?: string;
   image?: string;
@@ -104,7 +116,13 @@ function asTile(fact: TileFact, previous?: FinishProduct): FinishProduct {
   const label = [
     localOnly,
     stores[fact.store],
-    fact.ean ? 'EAN ' + fact.ean : fact.store === 'bricomarche' ? '' : fact.sku,
+    fact.article
+      ? 'Kod ' + fact.article
+      : fact.ean
+        ? 'EAN ' + fact.ean
+        : fact.store === 'bricomarche'
+          ? ''
+          : fact.sku,
     fact.soldByPiece
       ? 'Sprzedaż na sztuki'
       : fact.count == null
@@ -148,7 +166,9 @@ function asTile(fact: TileFact, previous?: FinishProduct): FinishProduct {
     image: fact.image ?? previous?.image,
     notesPl: label,
     dryOnly: fact.dryOnly,
-    searchKeywords: [fact.sku, fact.colour, fact.look, fact.finish, fact.ean].filter(Boolean).join(' '),
+    searchKeywords: [fact.sku, fact.article, fact.colour, fact.look, fact.finish, fact.ean]
+      .filter(Boolean)
+      .join(' '),
     shops: previous?.shops ?? [],
   };
 }
@@ -156,6 +176,16 @@ function asTile(fact: TileFact, previous?: FinishProduct): FinishProduct {
 function identity(url: string) {
   const ref = parseProductLink(url);
   return ref ? ref.store + ':' + ref.sku : url;
+}
+
+// Opening a saved design must not silently replace its material when a new
+// observation contradicts the old pack. Keep only the original geometry.
+export function priorTileVersions() {
+  const review = new Set(MK_PARTIAL.map((t) => t.sourceUrl));
+  return RETAIL_TILES.filter((t) => review.has(t.sourceUrl)).map((t) => {
+    const item = asTile({ ...t, value: null, priceM2: null });
+    return { ...item, formatNote: 'Poprzedni metraż paczki. Sprawdź dane w sklepie przed zakupem.' };
+  });
 }
 
 // Keep hand-curated identifiers so existing rooms, price overrides and saved shopping rows still resolve.
