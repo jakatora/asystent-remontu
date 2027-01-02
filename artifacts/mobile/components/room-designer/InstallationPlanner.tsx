@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useRoomDesigner } from '@/context/RoomDesignerContext';
 import {
   KeyboardAvoidingView,
   Linking,
@@ -57,7 +58,11 @@ export function InstallationPlanner({ design, lines, dispatch, tab, initialLine,
     return [{ f, line, saving: extra || line.owned ? 0 : Math.max(0, active.cost - choices[0].cost) }];
   });
   const best = [...available].sort((a, b) => b.saving - a.saving)[0];
-  const compare = changeGroups(design, lines).length > 0;
+  const { designs } = useRoomDesigner();
+  const otherRoom = designs.some(
+    (d) => (d.variantGroupId || d.id) !== (design.variantGroupId || design.id) && d.id !== design.id
+  );
+  const compare = otherRoom || changeGroups(design, lines).length > 0;
   const current = available.find((o) => o.f === tab);
   const close = () => choose();
   return (
@@ -89,7 +94,9 @@ export function InstallationPlanner({ design, lines, dispatch, tab, initialLine,
             <Txt w="semibold" style={s.name}>
               Porównaj koszyki
             </Txt>
-            <Txt style={s.small}>Ceny produktów i dostawa dla tego pokoju</Txt>
+            <Txt style={s.small}>
+              {otherRoom ? 'Porównaj ceny i dostawę dla kilku pokoi' : 'Ceny produktów i dostawa dla tego pokoju'}
+            </Txt>
           </View>
           <Feather name="chevron-right" size={18} color={C.textSecondary} />
         </TouchableOpacity>

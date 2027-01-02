@@ -2,17 +2,20 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Linking, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Txt } from '@/components/ui/Txt';
+import { stores } from '@/features/room-designer/store-finishes';
 import { Colors as C } from '@/constants/colors';
 import { shoppingRepo } from '@/db/repositories/shopping.repo';
 import type { RoomDesign } from '@/types/room-designer';
 import {
-  compareBaskets,
+  compareRoomOrders,
   type BasketHistory,
   type BasketQuote,
 } from '@/features/room-designer/basket-comparison';
 import type { EditorAction } from '@/features/room-designer/reducer';
 import { asMoney, quantityText, unitFor, type ShopOrder } from '@/features/room-designer/room-orders';
-import { DeliveryOptions, useDestination } from './DeliveryDestination';
+import { DeliveryOptions, useDestination, type DestinationForm } from './DeliveryDestination';
+import { stagedIndex, prepareIndexes } from '@/features/room-designer/staged-index';
+import { BasketScope, useBasketScope, ShareChoice } from './BasketScope';
 
 const withUnits = (s: string) =>
   s
@@ -23,76 +26,140 @@ const delta = (n: number) => money(Math.abs(n)) + (n < 0 ? ' więcej' : ' mniej'
 
 type Props = { design: RoomDesign; dispatch: (a: EditorAction) => void; close: () => void };
 
-export function useBasketHistory(project: RoomDesign['projectId']) {
-  const [history, set] = useState<BasketHistory | null>();
+export function useBasketHistory(project: RoomDesign['projectId'], others: readonly RoomDesign[] = []) {
+  const scope = JSON.stringify(
+    [...new Set([project, ...others.map((d) => d.projectId)].filter(Boolean))].sort()
+  );
+  const [record, set] = useState<{ scope: string; history: BasketHistory | null }>();
   const [retry, again] = useState(0);
   useEffect(() => {
     let active = true;
     set(undefined);
+    const ids = JSON.parse(scope) as string[];
     Promise.all([
       AsyncStorage.getItem('designer-orders-v1'),
-      project ? shoppingRepo.findByProject(project) : Promise.resolve([]),
+      Promise.all(ids.map((id) => shoppingRepo.findByProject(id))),
     ])
       .then(([raw, items]) => {
         if (!active) return;
         const saved = raw ? JSON.parse(raw) : { checked: [] };
         if (!Array.isArray(saved?.checked) || !saved.checked.every((s: unknown) => typeof s === 'string'))
           throw Error('preferences');
-        set({ items, checked: saved.checked, prices: saved.prices ?? {} });
+        set({ scope, history: { items: items.flat(), checked: saved.checked, prices: saved.prices ?? {} } });
       })
       .catch(() => {
-        if (active) set(null);
+        if (active) set({ scope, history: null });
       });
     return () => {
       active = false;
     };
-  }, [project, retry]);
-  return {history, retry: () => again(retry + 1)};
+  }, [scope, retry]);
+  return { history: record?.scope === scope ? record.history : undefined, retry: () => again(retry + 1) };
 }
 
 export function BasketComparison(props: Props) {
-  const {history, retry} = useBasketHistory(props.design.projectId);
-  if (history === undefined) return <ActivityIndicator color={C.primary} style={{ padding: 30 }} />;
-  if (history === null)
-    return (
-      <View style={s.body}>
-        <Txt style={s.name}>Nie udało się sprawdzić zapisanych zakupów.</Txt>
-        <TouchableOpacity accessibilityRole="button" onPress={retry} style={s.apply}>
-          <Txt w="semibold" style={s.white}>
-            Spróbuj ponownie
-          </Txt>
-        </TouchableOpacity>
-      </View>
-    );
-  return <Results {...props} history={history} />;
+  const scope = useBasketScope(props.design);
+  const { history, retry } = useBasketHistory(props.design.projectId, scope.others);
+  const form = useDestination();
+  return (
+    <ScrollView style={s.scroll} contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">
+      <BasketScope scope={scope} />
+      {history === undefined ? (
+        <ActivityIndicator color={C.primary} style={{ padding: 30 }} />
+      ) : history === null ? (
+        <View style={s.body}>
+          <Txt style={s.name}>Nie udało się sprawdzić zapisanych zakupów.</Txt>
+          <TouchableOpacity accessibilityRole="button" onPress={retry} style={s.apply}>
+            <Txt w="semibold" style={s.white}>
+              Spróbuj ponownie
+            </Txt>
+          </TouchableOpacity>
+        </View>
+      ) : (
+        <Results
+          {...props}
+          history={history}
+          form={form}
+          others={scope.others}
+          shareTools={scope.shared && scope.others.length > 0}
+        />
+      )}
+    </ScrollView>
+  );
 }
 
-function Results({ design, dispatch, close, history }: Props & { history: BasketHistory }) {
-  const form = useDestination();
+function Results({
+  design,
+  dispatch,
+  close,
+  history,
+  form,
+  others,
+  shareTools,
+}: Props & {
+  history: BasketHistory;
+  form: DestinationForm;
+  others: RoomDesign[];
+  shareTools: boolean;
+}) {
   const address = form.destination;
-  const result = useMemo(
-    () =>
-      compareBaskets(
-        design,
-        {
-          pickup: !address,
-          postcode: address?.postcode ?? '',
-          area: address?.area,
-          shareTools: false,
-          prices: history.prices,
-        },
-        address?.now ?? Date.now(),
-        history
-      ),
-    [design, address, history]
+  const settings = useMemo(
+    () => ({
+      pickup: !address,
+      postcode: address?.postcode ?? '',
+      area: address?.area,
+      shareTools,
+      prices: history.prices,
+    }),
+    [address, shareTools, history]
   );
-  const { base, products, shops, delivered, known, count } = result;
+  const stage = useMemo(
+    () => stagedIndex(() => compareRoomOrders(design, others, settings, address?.now ?? Date.now(), history)),
+    [design, others, settings, address, history]
+  );
+  const [last, show] = useState<{ stage: typeof stage; result: ReturnType<typeof stage.read> }>();
+  const multi = others.length > 0;
+  useEffect(() => {
+    if (!multi) return;
+    return prepareIndexes([stage], () => show({ stage, result: stage.read() }));
+  }, [stage, multi]);
+  const [detailKeys, expand] = useState<string[]>([]);
+  function details(offer: BasketQuote, id: string) {
+    return (
+      <OrderDetails
+        offer={offer}
+        shipping={!!address}
+        id={id}
+        open={detailKeys.includes(offer.key)}
+        toggle={(open) =>
+          expand((keys) => (open ? [...keys, offer.key] : keys.filter((k) => k !== offer.key)))
+        }
+      />
+    );
+  }
+  const result = !multi ? stage.read() : last?.stage === stage ? last.result : undefined;
+  const delivery = <DeliveryOptions form={form} prefix="basket" />;
+  if (!result)
+    return (
+      <>
+        {delivery}
+        <View style={s.card}>
+          <Txt style={s.name} accessibilityLiveRegion="polite">
+            Porównuję produkty i dostawy…
+          </Txt>
+          <ActivityIndicator color={C.primary} />
+        </View>
+      </>
+    );
+  const { base, products, shops, delivered, known, count, limited } = result;
   const current = base.cart;
   if (!current.remaining)
     return (
       <View style={s.body} testID="basket-complete">
         <Txt w="semibold" style={s.name}>
-          Wszystkie zakupy w tym pokoju są odhaczone lub już je masz.
+          {multi
+            ? 'Wszystkie zakupy z wybranych pokoi są odhaczone lub już je masz.'
+            : 'Wszystkie zakupy w tym pokoju są odhaczone lub już je masz.'}
         </Txt>
         <Txt style={s.small}>
           Aby zmienić status produktu, otwórz „Zakupy z pokoi i dostawa” lub zakupy remontu.
@@ -115,17 +182,41 @@ function Results({ design, dispatch, close, history }: Props & { history: Basket
   const unresolved = !!address && known < count;
   const retired = current.orders.some((o) => o.withdrawn);
   return (
-    <ScrollView style={s.scroll} contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">
-      <DeliveryOptions form={form} prefix="basket" />
+    <>
+      {delivery}
       <View testID="basket-baseline" style={s.card}>
         <Txt w="semibold" style={s.name}>
           {current.missing ? 'Suma częściowa' : 'Twój koszyk'} · {money(current.total)}
         </Txt>
         <Txt style={s.small}>
-          Produkty do kupienia w tym pomieszczeniu, bez robocizny. Porównane warianty · {count}
+          {multi ? 'Produkty ze wszystkich wybranych pokoi' : 'Produkty do kupienia w tym pomieszczeniu'}, bez
+          robocizny. Porównane warianty · {count}
         </Txt>
+        {limited && (
+          <Txt style={s.warn} testID="basket-limited">
+            Porównano część możliwych kombinacji. Inny podział zakupów może kosztować mniej.
+          </Txt>
+        )}
+        {multi && current.saving > 0 && (
+          <Txt style={s.name} testID="basket-pooling">
+            Wspólny zakup · {money(current.saving)} mniej niż osobno
+          </Txt>
+        )}
+        {multi && (
+          <Txt style={s.small}>Odhaczenia i własne ceny z listy dotyczą wybranych pokoi i ilości.</Txt>
+        )}
+        {multi && current.completed > 0 && (
+          <Txt style={s.small}>Już odhaczone · {current.completed} poz. poza sumą</Txt>
+        )}
         {!!current.missing && <Txt style={s.warn}>Bez ceny · {current.missing} poz. poza sumą</Txt>}
         {retired && <Txt style={s.warn}>Wybierz zamiennik wycofanego produktu w projekcie.</Txt>}
+        {!!address && delivered === base && count > 1 && (
+          <Txt style={s.name} w="semibold">
+            {known === 1
+              ? 'Jedyny wariant z wycenioną dostawą'
+              : 'Najniższa suma wśród koszyków z wycenioną dostawą'}
+          </Txt>
+        )}
         {!!address && current.final != null && (
           <Txt w="semibold" style={s.name}>
             Z dostawą · {money(current.final)}
@@ -146,7 +237,8 @@ function Results({ design, dispatch, close, history }: Props & { history: Basket
               : 'Brakuje pełnej wyceny z dostawą. Porównujemy ceny produktów.'}
           </Txt>
         )}
-        <OrderDetails offer={base} shipping={!!address} id="base" />
+        {details(base, 'base')}
+        {multi && !retired && <ShareChoice cart={current} settings={settings} id="base" />}
       </View>
       {unresolved &&
         (shops.cart.final == null || products.cart.final == null) &&
@@ -187,21 +279,12 @@ function Results({ design, dispatch, close, history }: Props & { history: Basket
                   : 'Z dostawą · ' + money(offer.cart.final)}
               </Txt>
             )}
-            {offer.changes.map((change) => (
-              <View key={change.code ?? change.before + change.name} style={s.line}>
-                <Txt w="semibold" style={s.name}>
-                  {withUnits(change.name)}
-                </Txt>
-                {change.code && <Txt style={s.small}>EAN {change.code}</Txt>}
-                <Txt style={s.small}>Teraz · {withUnits(change.before)}</Txt>
-                <Txt style={s.name}>Po zmianie · {withUnits(change.after)}</Txt>
-                <Txt w="semibold" style={s.name}>
-                  {money(change.current)} → {money(change.proposed)}
-                </Txt>
-              </View>
-            ))}
-            <OrderDetails offer={offer} shipping={!!address} id={String(i)} />
-            {!retired && (
+            <BasketChanges offer={offer} id={i} multi={multi} />
+            {details(offer, String(i))}
+            {multi && !retired && (
+              <ShareChoice cart={offer.cart} settings={settings} id={String(i)} emphasize />
+            )}
+            {!multi && !retired && (
               <TouchableOpacity
                 accessibilityRole="button"
                 testID={'basket-apply-' + i}
@@ -222,9 +305,11 @@ function Results({ design, dispatch, close, history }: Props & { history: Basket
       })}
       {!candidates.length && !retired && (
         <Txt testID="basket-kept" style={s.hint} w="semibold">
-          {count === 1
-            ? 'Brak innych wariantów bez zmiany zapisanych zakupów.'
-            : 'Twój koszyk ma najniższą cenę produktów w tym porównaniu.'}
+          {limited
+            ? 'W sprawdzonych wariantach nie znaleźliśmy korzystniejszej opcji.'
+            : count === 1
+              ? 'Brak innych wariantów bez zmiany zapisanych zakupów.'
+              : 'Twój koszyk ma najniższą cenę produktów w tym porównaniu.'}
         </Txt>
       )}
       <Txt style={s.small}>
@@ -233,10 +318,68 @@ function Results({ design, dispatch, close, history }: Props & { history: Basket
         dostępność.
       </Txt>
       <Txt style={s.small}>
-        Zmianę możesz cofnąć jednym krokiem. Wspólne zakupy kilku pokoi mogą dać inną sumę.
+        {multi
+          ? 'Możesz zabrać listę do sklepu. Wybór pomieszczeń i porównanie nie zmieniają zapisanych projektów.'
+          : 'Zmianę możesz cofnąć jednym krokiem. Wspólne zakupy kilku pokoi mogą dać inną sumę.'}
       </Txt>
-      {!!design.projectId && <Txt style={s.small}>Po zmianie zaktualizuj zakupy remontu w kosztorysie.</Txt>}
-    </ScrollView>
+      {!multi && !!design.projectId && (
+        <Txt style={s.small}>Po zmianie zaktualizuj zakupy remontu w kosztorysie.</Txt>
+      )}
+    </>
+  );
+}
+
+function BasketChanges({ offer, id, multi }: { offer: BasketQuote; id: number; multi: boolean }) {
+  const [expanded, show] = useState(false);
+  return (
+    <>
+      {multi && (
+        <>
+          <Txt style={s.small}>
+            {offer.cart.orders
+              .filter((o) => o.pending && o.store)
+              .map((o) => o.seller || stores[o.store!])
+              .join(' · ')}
+          </Txt>
+          <TouchableOpacity
+            style={s.button}
+            accessibilityRole="button"
+            testID={'basket-changes-' + id}
+            accessibilityState={{ expanded }}
+            onPress={() => show(!expanded)}
+          >
+            <Txt w="semibold" style={s.link}>
+              {expanded ? 'Ukryj zmiany' : 'Zmiany w pokojach'} · {offer.changes.length}
+            </Txt>
+          </TouchableOpacity>
+          {expanded && (
+            <Txt style={s.small}>
+              Kwoty i ilości w pokojach przed połączeniem. W podziale na sklepy znajdziesz ostateczne ilości
+              do kupienia.
+            </Txt>
+          )}
+        </>
+      )}
+      {(!multi || expanded) &&
+        offer.changes.map((change, n) => (
+          <View key={n} style={s.line}>
+            {change.room && (n === 0 || change.room !== offer.changes[n - 1].room) && (
+              <Txt w="semibold" style={s.link}>
+                {change.room}
+              </Txt>
+            )}
+            <Txt w="semibold" style={s.name}>
+              {withUnits(change.name)}
+            </Txt>
+            {change.code && <Txt style={s.small}>EAN {change.code}</Txt>}
+            <Txt style={s.small}>Teraz · {withUnits(change.before)}</Txt>
+            <Txt style={s.name}>Po zmianie · {withUnits(change.after)}</Txt>
+            <Txt w="semibold" style={s.name}>
+              {money(change.current)} → {money(change.proposed)}
+            </Txt>
+          </View>
+        ))}
+    </>
   );
 }
 
@@ -276,8 +419,19 @@ function SmallerBags({ bags, id }: { bags: NonNullable<BasketQuote['bags']>; id:
   );
 }
 
-function OrderDetails({ offer, shipping, id }: { offer: BasketQuote; shipping: boolean; id: string }) {
-  const [open, toggle] = useState(false);
+function OrderDetails({
+  offer,
+  shipping,
+  id,
+  open,
+  toggle,
+}: {
+  offer: BasketQuote;
+  shipping: boolean;
+  id: string;
+  open: boolean;
+  toggle: (next: boolean) => void;
+}) {
   return (
     <View style={{ gap: 6 }}>
       <TouchableOpacity
@@ -313,7 +467,7 @@ function OrderDetails({ offer, shipping, id }: { offer: BasketQuote; shipping: b
                       : 'Dostawa · ' + money(o.delivery.grosze)}
                   </Txt>
                 )}
-                <PriceRows order={o} id={id + '-' + i} />
+                <PriceRows order={o} id={id + '-' + i} multi={offer.cart.rooms.length > 1} />
               </View>
             ))}
         </View>
@@ -322,7 +476,7 @@ function OrderDetails({ offer, shipping, id }: { offer: BasketQuote; shipping: b
   );
 }
 
-function PriceRows({ order, id }: { order: ShopOrder; id: string }) {
+function PriceRows({ order, id, multi }: { order: ShopOrder; id: string; multi: boolean }) {
   const [open, toggle] = useState(false);
   return (
     <View style={{ gap: 5 }}>
@@ -352,6 +506,12 @@ function PriceRows({ order, id }: { order: ShopOrder; id: string }) {
                   {line.quantity !== 1 && line.price != null ? ' × ' + money(line.price) : ''}
                   {line.amount == null ? ' · brak ceny' : ' · ' + money(line.amount)}
                 </Txt>
+                {multi && (
+                  <Txt style={s.small}>
+                    {line.sharedTool ? 'Wspólne narzędzie · ' : ''}
+                    {[...new Set(line.parts.map((p) => p.roomName))].join(' · ')}
+                  </Txt>
+                )}
                 {(line.entered || line.parts.some((p) => p.projectEdit)) && (
                   <Txt style={s.small}>Uwzględniono wpis z zakupów</Txt>
                 )}

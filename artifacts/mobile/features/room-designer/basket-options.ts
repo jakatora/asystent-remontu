@@ -11,6 +11,7 @@ import { previousPurchase } from './surface-measure';
 import { isWithdrawn } from './withdrawn-products';
 
 type Change = {
+  room?: string;
   code?: string;
   name: string;
   before: string;
@@ -203,12 +204,14 @@ function looseGoods(d: RoomDesign, lines: readonly CostLine[], eligible?: Readon
     const from = storeFor(g.url);
     const to = storeFor(other.url);
     if (!from || !to || ![from, to].every((s) => s === 'bricomarche' || s === 'castorama')) return [];
-    const amount = g.quantity + ' ' + g.unit;
+    const offer = comparableOffer(g, g.price);
+    if (!offer || offer.url !== other.url) return [];
+    const amount = (unit: string) => g.quantity + ' ' + unit + (offer.content ? ' po ' + offer.content : '');
     const change: Change = {
       name: g.name,
       code,
-      before: stores[from] + ' · ' + amount,
-      after: stores[to] + ' · ' + amount,
+      before: stores[from] + ' · ' + amount(g.unit),
+      after: stores[to] + ' · ' + amount(other.unit),
       current: Math.round(g.price * 100) * g.quantity,
       proposed: Math.round(other.price * 100) * g.quantity,
     };

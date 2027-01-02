@@ -667,7 +667,7 @@ export function GoodsCard({
           </Txt>
           <Txt style={small}>
             {shown.store ?? (good.kind === 'tool' ? 'Narzędzie' : 'Materiał')} ·{' '}
-            {price != null ? formatPln(price) + ' / ' + shown.unit
+            {price != null ? formatPln(price).replace(' ', '\u00a0') + '\u00a0/\u00a0' + shown.unit
               : tapRef ? 'Brak ceny za sztukę' : 'Brak ceny'}
           </Txt>
           {roomPrice != null && roomPrice !== price && (
@@ -703,7 +703,10 @@ export function GoodsCard({
         </View>
       </View>
       {match && (
-        <View style={{ backgroundColor: Colors.successBg, padding: 9, borderRadius: 9, gap: 5 }}>
+        <View
+          testID={'same-offer-' + good.id}
+          style={{ backgroundColor: Colors.successBg, padding: 9, borderRadius: 9, gap: 5 }}
+        >
           <Txt w="semibold" style={{ fontSize: 13, lineHeight: 19, color: '#146039' }}>
             {match.delta === 0
               ? 'Taka sama cena'
@@ -716,7 +719,8 @@ export function GoodsCard({
                 shown.unit}
           </Txt>
           <Txt style={small}>
-            {match.store} · {formatPln(match.amount)} / {shown.unit}
+            {match.store} · {formatPln(match.amount).replace(' ', '\u00a0') + '\u00a0/\u00a0' + match.unit}
+            {match.content && '\nW obu sklepach po ' + match.content + ' w opakowaniu.'}
             {'\n'}Ten sam EAN · ceny bez dostawy
           </Txt>
           {alternative && (

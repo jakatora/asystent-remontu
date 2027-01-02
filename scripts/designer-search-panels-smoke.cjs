@@ -68,6 +68,21 @@ module.exports = async function searchPanels(page, shot) {
       await tap('Ściany');
       await tap('Wschód');
       assert.match(await see('selected-surface-quantity', 'own-reloaded'), /19 szt.*1377,50/);
+      if (process.env.QA_PANEL_PAIR === '1') {
+        assert.match(await see('other-pack', 'alternative'), /Ten sam EAN.*Castorama.*19 szt.*1519,62/);
+        await click('other-pack');
+        assert.match(await see('pack-details', 'comparison'), /1 panel.*5905952304563/);
+        assert.match(await see('pack-difference', 'difference'), /142,12.*więcej/);
+        await click('use-other-pack');
+        await see('panel-check', 'confirm-store');
+        await click('panel-cancel');
+        assert.match(await see('selected-surface-quantity', 'cancel-store'), /1377,50/);
+        await click('use-other-pack');
+        await click('panel-confirm');
+        assert.match(await see('selected-surface-quantity', 'other-store'), /19 szt.*1519,62/);
+        await page.keyboard.press('Control+z');
+        assert.match(await see('selected-surface-quantity', 'first-store'), /19 szt.*1377,50/);
+      }
       await tap('Produkty');
       await input.fill('5905952304563');
       assert.match(await see('room-price-' + brico, 'project-rate'), /W projekcie.*72,50/);

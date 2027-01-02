@@ -688,7 +688,7 @@ export function FinishCatalogPanel({
               delivery={delivery}
               target={target}
               wall={accentWall}
-              onPick={(item) => { onPick(item); toTop(); }}
+              onPick={(item) => chooseProduct(item, true)}
             />
           )}
           {tileSizeOf(selected) && (qty.totalPLN == null || isWithdrawn(selected.sourceUrl)) && (

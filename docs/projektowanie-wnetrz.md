@@ -452,6 +452,8 @@ Katalog obejmuje 89 ofert paneli lamelowych ze zdjęciem. Dla 82 z nich dostępn
 3. Dla 7 ofert Bricomarché, np. [S-Line Black](https://www.bricomarche.pl/panel-lamelowy-linerio-s-line-2650-x-122-x-12-mm-black-vox) i [M-Line White](https://www.bricomarche.pl/panel-lamelowy-linerio-m-line-2650-x-122-x-12-mm-white-vox), możesz przepisać cenę za sztukę z etykiety. Przy pustym polu aplikacja zachowa ilość i oznaczenie **Brak ceny**. Taka pozycja wymaga uzupełnienia przed porównaniem pełnych kosztów.
 4. Sprawdź, czy ściana jest poza zasięgiem wody. Po potwierdzeniu wybierz **Zastosuj na ścianie**. Po otwarciu zapisanego projektu karta produktu pokaże Twoją stawkę w wierszu **W projekcie**. Cena sklepowa pozostanie osobną informacją.
 
+W trzech parach lameli VOX Linerio aplikacja rozpoznaje ten sam panel po EAN, wymiarach i kolorze. Przykładem jest S-Line Black, EAN 5905952304563, w [Bricomarché](https://www.bricomarche.pl/panel-lamelowy-linerio-s-line-2650-x-122-x-12-mm-black-vox) i [Castoramie](https://www.castorama.pl/panel-lamelowy-scienny-vox-linerio-s-line-kompozyt-265-x-12-2-cm-czarny/5905952304563_CAPL.prd). Po wskazaniu jednej ściany rozwiń **Ten sam EAN**. Gdy znasz cenę w obu sklepach, zobaczysz różnicę za potrzebną liczbę paneli. Jeśli brakuje ceny drugiej oferty, uzupełnij ją na jej karcie. W łazience ponownie potwierdź położenie poza strefą mokrą.
+
 Wyszukiwarka przygotowuje lokalne dane partiami, dzięki czemu w trakcie odczytu można poprawić zapytanie. Dla 82 zapytań sprawdzono trzy listy wyników przed zmianą i po niej. W żadnej z nich nie ubyło produktów. „Czarna płytka” nadal zwraca 269 pozycji w lokalnym katalogu produktów.
 
 #### Lamele na ścianie w łazience
@@ -553,14 +555,14 @@ Zestawienie obejmuje lokalny katalog wykończeń. W Bricomarché 163 produkty z 
 
 W katalogu `artifacts/mobile` polecenie `pnpm exec tsx --tsconfig tsconfig.json scripts/check-designer-estimate.ts` porównuje ilości, ceny i karty produktów przed zapisem i po otwarciu projektu. Test objął 10 039 kombinacji produktu, powierzchni i rodzaju pomieszczenia. Osobno sprawdzono 1 335 wariantów obmiaru lameli i kwot w koszyku dla pięciu wysokości i trzech kształtów pomieszczeń. Dodatkowe 63 warianty sprawdzają płytki gipsowe, materiały do montażu i osobne zamówienie u sprzedawcy. Kolejne 372 warianty obejmują 31 płytek klinkierowych, trzy kształty pomieszczeń i cztery ustawienia spoiny. Test niezależnie porównuje koszt kombinacji opakowań po ponownym otwarciu projektu. Dodatkowo audyt sprawdza 314 wycen wysyłki lameli, w tym siedem tańszych po podziale, oraz 174 wyceny wynikające z wymiarów ścian pokoju. Dla łazienek weryfikuje 360 wariantów po zapisie i odczycie, w tym 153 z dostawą Merkury Market. Test działa na zapisanych danych. Bieżące stany magazynowe, działanie linków do zdjęć i pełny asortyment sklepów wymagają oddzielnej weryfikacji.
 
-## Porównanie koszyków w jednym pomieszczeniu
+## Porównanie koszyków w jednym lub kilku pomieszczeniach
 
-Wybierz **Zakupy → Porównaj koszyki**. Przycisk pojawi się, gdy dla pozycji w pokoju dostępny jest inny sklep lub zestaw opakowań. Aplikacja porównuje koszyk pokoju bez robocizny. Pozostałe produkty zachowują swoje ceny i ilości.
+Wybierz **Zakupy → Porównaj koszyki**. Przycisk pojawi się, gdy dla pozycji w pokoju dostępny jest inny sklep lub zestaw opakowań albo można dołączyć inne pomieszczenie. Aplikacja porównuje koszyk pokoju bez robocizny. Pozostałe produkty zachowują swoje ceny i ilości.
 
 1. Wybierz **Z dostawą** i podaj kod pocztowy. Jeśli kod obejmuje kilka miejscowości, wybierz właściwą. W trybie **Bez dostawy** porównasz same produkty.
 2. Otwórz **Pokaż podział** i **Produkty i ceny**. Zobaczysz ilości, ceny i podział na sprzedawców. Pozycje bez wskazanego sklepu mają osobną grupę. Suma częściowa pomija produkty bez ceny.
 3. Porównaj propozycje. Aplikacja sprawdza aktualny wybór oraz najtańsze opakowania kleju Atlas Plus, folii CL 51 i białego silikonu Soudal w poszczególnych sklepach. Dla wybranych farb i paneli sprawdza także oferty z tym samym kodem EAN i zgodnym opakowaniem.
-4. **Zastosuj w pokoju** zmienia wyłącznie pokazane pozycje. Jedno cofnięcie przywraca wcześniejszy wybór. W połączonym projekcie po zmianie wybierz **Aktualizuj zakupy remontu**. Do połączenia kilku pomieszczeń służy **Zakupy z pokoi i dostawa**.
+4. **Zastosuj w pokoju** zmienia wyłącznie pokazane pozycje. Jedno cofnięcie przywraca wcześniejszy wybór. W połączonym projekcie po zmianie wybierz **Aktualizuj zakupy remontu**. Do odhaczania wspólnych zakupów służy **Zakupy z pokoi i dostawa**.
 
 **Przykład.** Dwie puszki Beckers Light Grey kosztują w Bricomarché o 34 zł mniej niż w Castoramie według odczytów z 2027-01-02. Jeśli pozostałe produkty zamawiasz w Castoramie, podział na dwa sklepy opłaci się, gdy łączna dostawa podrożeje o mniej niż 34 zł. Przy równej różnicy oba warianty kosztują tyle samo.
 
@@ -568,9 +570,25 @@ Porównanie uwzględnia wyłącznie sprawdzone odpowiedniki. Pomija zamiany zmie
 
 Scenariusz `QA_BASKET=1` obejmuje porównanie opakowań, ceny w podziale na sklepy, dostawę do Krakowa, cofanie zmiany, ponowne otwarcie pokoju i zakup części materiałów. Scenariusz `QA_PACK_LABELS=1` sprawdza też próg opłacalności drugiego sklepu.
 
+### Wspólny koszyk kilku pomieszczeń
+
+1. Otwórz **Zakupy → Porównaj koszyki → Dodaj inne pomieszczenia**. Zaznacz pokoje lub wybierz **Wszystkie**. Bieżący projekt pozostaje w porównaniu. Dla każdego pokoju wybierasz jeden wariant.
+2. Jeśli użyjesz tej samej wiertarki w kilku pokojach, zaznacz **Użyję tych samych narzędzi w kilku pokojach**. Dla identycznego narzędzia wystarczy największa liczba sztuk potrzebnych w jednym pokoju. Materiały liczymy według łącznego zapotrzebowania wszędzie tam, gdzie można dzielić opakowania.
+3. Wybierz **Z dostawą** i wpisz kod pocztowy. Sprawdź, ile wariantów ma pełną wycenę. Przy dużej liczbie kombinacji aplikacja oznaczy ograniczone porównanie. Ceny z transportem można porównywać tylko dla w pełni wycenionych wariantów.
+4. Rozwiń **Zmiany w pokojach**, żeby zobaczyć oddzielne obmiary. W **Pokaż podział → Produkty i ceny** znajdziesz ostateczne ilości dla każdego sklepu. Odhaczenia i własne ceny z listy dotyczą konkretnego zestawu pokoi i ilości.
+5. Użyj **Kopiuj listę zakupów** w przeglądarce lub **Udostępnij listę zakupów** na telefonie. Lista zawiera sklepy, ilości i dostępne linki do produktów. Pomija kod pocztowy i odhaczone zakupy. Porównanie kilku pokoi zachowuje wszystkie zapisane projekty.
+
+**Przykład z 2027-01-02.** W dwóch łazienkach po odhaczeniu pozostałych zakupów wystarczyły dwa worki kleju Atlas Plus po 20 kg i jeden 5 kg. W [koszyku Merkury Market](https://www.merkurymarket.pl/koszyk/) materiały kosztowały 162,97 zł. Z [dostawą](https://www.merkurymarket.pl/koszty-dostawy/) dla kodu 30-001 wyszło 207,97 zł, a dla 00-002 było to 281,97 zł. Tylko jeden z dziewięciu wariantów miał pełną wycenę. Pozostałe wymagają potwierdzenia kosztu dostawy.
+
+Scenariusz `QA_EAN_DELIVERY=1` sprawdza te kwoty po zmianie kodu i treść listy. Z dodatkową flagą `QA_EAN_LIMIT=1` sprawdza trzy pomieszczenia i przerwanie obliczeń po zmianie wyboru.
+
 ### Narzędzia i dodatkowe materiały
 
-Po dodaniu produktów w **Materiały → Produkty** otwórz **Zakupy → Porównaj koszyki**. Na dzień 2027-01-02 sprawdziliśmy 40 par ofert Bricomarché i Castoramy dostępnych dla osobno dodanych pozycji. Porównanie wymaga zgodności EAN, jednostki sprzedaży, opakowania i daty odczytu ceny. Aplikacja zachowuje liczbę sztuk. Pomija pozycje zamontowane na planie, odhaczone, oznaczone jako posiadane i te z własną ceną.
+Po dodaniu produktów w **Materiały → Produkty** otwórz **Zakupy → Porównaj koszyki**. Na dzień 2027-01-02 sprawdziliśmy 74 pary ofert Bricomarché i Castoramy dostępnych dla osobno dodanych pozycji. Porównanie wymaga zgodności EAN, zawartości opakowania i daty odczytu ceny. Aplikacja zachowuje liczbę sztuk. Pomija pozycje zamontowane na planie, odhaczone, oznaczone jako posiadane i te z własną ceną.
+
+W 35 sprawdzonych parach oznaczenia „opak.” i „szt.” dotyczą jednego pojemnika tej samej wielkości. Zobaczysz jednostkę sklepu i zawartość, np. 2 opakowania po 15 kg. Dla innej gramatury lub wielopaku aplikacja pomija taką zamianę.
+
+W każdym z dwóch testowych pokoi dodaliśmy dwa opakowania folii Atlas 15 kg z [Bricomarché](https://www.bricomarche.pl/folia-w-plynie-szybkoschnaca-15-kg-atlas) oraz dwa silikony Atlas 022 po 280 ml z [Castoramy](https://www.castorama.pl/silikon-atlas-022-orzechowy-280-ml/5905400277180_CAPL.prd). Po wybraniu [folii w Castoramie](https://www.castorama.pl/folia-w-plynie-atlas-szybkoschnaca-15-kg/5905400514506_CAPL.prd) i [silikonu w Bricomarché](https://www.bricomarche.pl/silikon-sanitarny-silton-s-022-orzechowy-280-ml-atlas) różnica wynosi 171,96 zł za produkty, według odczytów z 2027-01-01. Dostawa wymaga osobnego potwierdzenia. Scenariusz `QA_EAN_ROOMS=1` sprawdza te wyliczenia. Dodanie `QA_EAN_SHARED=1` uruchamia test wspólnej młotowiertarki.
 
 Oprócz obecnej listy program sprawdza najniższe ceny jednostkowe oraz przeniesienie pasujących produktów do jednego z dwóch sklepów. Pozwala to porównać koszt ograniczenia liczby sklepów także przy długiej liście. Inne produkty mogą nadal wymagać osobnego zamówienia.
 
@@ -664,7 +682,11 @@ Zestawy częściowo się pokrywają. Dodatkowe karty pochodzą z publicznych kat
 
 Wśród lokalnych kart Bricomarché 2 618 zawiera sprawdzony numer EAN. Można wyszukać go w polu produktów. Listy lokalne otwierają się w czasie oczekiwania na odpowiedź serwera. Nowe kategorie obejmują m.in. narzędzia glazurnicze, oświetlenie, armaturę i meble łazienkowe. Karty z niepełnymi wymiarami nie tworzą automatycznie wymiarowego modelu.
 
-Dla 121 produktów z kodem EAN w obu sklepach aplikacja ma szczegółowe karty z obu sieci. Dla 41 par jednostka sprzedaży i data odczytu cen są zgodne. Przykład to słupek Claso z kodem 5902115748943 w [Bricomarché](https://www.bricomarche.pl/slupek-claso-bialy-dsm) i [Castoramie](https://www.castorama.pl/slupek-lazienkowy-wysoki-cersanit-claso-bialy/5902115748943_CAPL.prd). Przy dwóch sztukach obie karty pokazują 46 zł różnicy bez transportu. Przycisk **Zmień sklep** zamienia całą pozycję ręcznie dodaną do zakupów, zachowując ilość. Jedno cofnięcie przywraca poprzedni wybór. Jeśli tańsza karta już jest w zakupach, przycisk nie tworzy duplikatu. Pozostałe pary nie mają dwóch porównywalnych cen. Nie wyliczamy różnicy między różnymi jednostkami, przy ręcznej korekcie ani dla towaru oznaczonego jako wycofany. Po wklejeniu znanego adresu wycofanej karty aplikacja szuka w innym sklepie produktu z potwierdzonym kodem EAN. Dołączenie go do listy zawsze wymaga decyzji użytkownika. Weryfikacja obejmuje wybrane karty. Nie ma gwarancji stanu magazynowego. Daty w danych oznaczają dzień odczytu, także z kopii publicznej karty.
+W lokalnym katalogu 132 kody EAN występują w więcej niż jednej sieci. Dla 80 dostępne są co najmniej dwie ceny. Dla 79 par w Bricomarché i Castoramie potwierdziliśmy zgodność opakowania i daty odczytu. W tej grupie 74 pary można zamieniać w porównaniu dodatkowych zakupów. Pozostałe pięć par aplikacja uwzględnia przy doborze materiałów montażowych.
+
+Przykładem produktu z dwóch sklepów jest słupek Claso z kodem 5902115748943 w [Bricomarché](https://www.bricomarche.pl/slupek-claso-bialy-dsm) i [Castoramie](https://www.castorama.pl/slupek-lazienkowy-wysoki-cersanit-claso-bialy/5902115748943_CAPL.prd). Przy dwóch sztukach obie karty pokazują 46 zł różnicy bez transportu. Przycisk **Zmień sklep** zamienia całą pozycję ręcznie dodaną do zakupów, zachowując ilość. Jedno cofnięcie przywraca poprzedni wybór. Jeśli tańsza karta już jest w zakupach, przycisk nie tworzy duplikatu. Różnicy nie wyliczamy, jeśli brakuje potwierdzenia równoważności opakowań, użytkownik skorygował cenę albo produkt został wycofany.
+
+Po wklejeniu znanego adresu wycofanej karty aplikacja szuka w innym sklepie produktu z potwierdzonym kodem EAN. Dołączenie go do listy zawsze wymaga decyzji użytkownika. Weryfikacja obejmuje wybrane karty. Nie ma gwarancji stanu magazynowego. Daty w danych oznaczają dzień odczytu, także z kopii publicznej karty.
 
 Import lokalnych kart Brico uruchom poleceniem `node scripts/designer-brico-cards.mjs obserwacje.json zdjecia.json`. Pierwszy plik zawiera tablicę obserwacji z polami `name`, `sourceUrl`, `category`, opcjonalnie `image`, `ean` oraz `value`, `unit` i `fetchedAt` dla cen w PLN. Drugi plik przypisuje adresy produktów do sprawdzonych adresów obrazów. Import zachowuje wcześniejsze karty i odrzuca sprzeczne ceny z tego samego dnia. Odrębny plik `data/designer-compared.ts` zawiera karty z drugiej sieci oraz wyłączenia. Testy kontrolują zgodność identyfikatorów i różnice w groszach.
 

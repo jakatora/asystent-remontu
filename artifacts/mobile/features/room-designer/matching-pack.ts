@@ -1,5 +1,22 @@
 import type { FinishProduct } from './finish-catalog';
 import { storeFor } from './store-finishes';
+import { isLinerioPanel } from './linerio-placement';
+import { SLAT_CARDS } from '@/data/designer-slat-panels';
+
+const slatByUrl = new Map(SLAT_CARDS.map((card) => [card.sourceUrl, card]));
+function exactPanel(p: FinishProduct) {
+  const card = slatByUrl.get(p.sourceUrl);
+  return (
+    isLinerioPanel(p) &&
+    p.category === 'panele-scienne' &&
+    p.appliesTo === 'wall' &&
+    p.soldByPiece === true &&
+    p.piecesPerPack === 1 &&
+    !!card &&
+    card.ean === p.packEan &&
+    (card.widthMm * card.lengthMm) / 1e6 === p.packageM2
+  );
+}
 
 export function matchingPack(a: FinishProduct, b: FinishProduct) {
   if (
@@ -12,8 +29,6 @@ export function matchingPack(a: FinishProduct, b: FinishProduct) {
     !storeFor(a.sourceUrl) ||
     !storeFor(b.sourceUrl) ||
     storeFor(a.sourceUrl) === storeFor(b.sourceUrl) ||
-    a.soldByPiece ||
-    b.soldByPiece ||
     a.roll ||
     b.roll ||
     a.packageM2 <= 0 ||
@@ -21,6 +36,7 @@ export function matchingPack(a: FinishProduct, b: FinishProduct) {
     a.wasteRatio !== b.wasteRatio
   )
     return false;
+  if (a.soldByPiece || b.soldByPiece) return exactPanel(a) && exactPanel(b) && a.color === b.color;
   if (a.category === 'farby') {
     return (
       !!a.canLiters &&

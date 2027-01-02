@@ -57,7 +57,7 @@ function verticalPanel(f: SlatCard): FinishProduct {
     colorFamily,
     color,
     shops: [],
-    searchKeywords: ['panel lamelowy lamel lamela lamele lameli lamelki ścienne', f.tone, f.sku, f.ean, f.article]
+    searchKeywords: ['panel lamelowy lamel lamela lamele lameli lamelki ścienne', f.tone, /natural black/i.test(f.name) ? 'czarny' : '', f.sku, f.ean, f.article]
       .filter(Boolean)
       .join(' '),
     notesPl: stores[f.store] + ' · Sprawdź szerokość krycia przed zakupem.',

@@ -1,5 +1,7 @@
 import { cabinetLabels, bricoLabel, storeArticle } from './catalog-references';
 import { validGtin } from './product-barcode';
+import { matchingPack } from './matching-pack';
+import { sameContainer } from './same-container';
 import { stagedIndex } from './staged-index';
 import { isWithdrawn, isWithdrawnCard } from './withdrawn-products';
 export { isWithdrawn } from './withdrawn-products';
@@ -188,33 +190,81 @@ export function barcode(url?: string) {
   const code = finish?.tileEan ?? cards[url]?.ean ?? bricoLabel(url) ?? cabinet[0];
   return validGtin(code) ? code : undefined;
 }
-// Only compare the same verified GTIN, sale unit and observation date.
-// Never apply a discount to an edited or historical price from a saved room.
+// Keep coverage-based finishes separate from retail observations. Only a
+// verified price for a whole can or sealed box can be compared from this view.
+function comparisonPrice(url: string) {
+  const product = finishes.get(url);
+  if (!product) return observations.get(url);
+  if (
+    !product.packEan ||
+    product.otherEan ||
+    product.priceKind !== 'zweryfikowana' ||
+    !product.packagePricePLN ||
+    !Number.isFinite(product.packagePricePLN)
+  )
+    return;
+  return { value: product.packagePricePLN, unit: saleUnit(product), fetchedAt: product.fetchedAt };
+}
+
+// Compare one retail item at a time, never loose litres, kg or different dates.
+// Only an individually reviewed pair may use different retail unit labels.
 export function comparableOffer(good: RoomGood, price?: number) {
-  const code = barcode(good.url);
-  const own = good.url && observations.get(good.url);
-  if (!code || !own || price !== own.value || good.unit !== own.unit || isWithdrawn(good.url!)) return;
-  const store = parseProductLink(good.url!)?.store;
-  if (!store || good.store !== stores[store] + ' · ' + own.fetchedAt.split('-').reverse().join('.')) return;
+  const ownUrl = good.url;
+  if (!ownUrl) return;
+  const code = barcode(ownUrl);
+  const own = comparisonPrice(ownUrl);
+  if (!code || !own || price !== own.value || good.unit !== own.unit || isWithdrawn(ownUrl)) return;
+  const ref = parseProductLink(ownUrl);
+  if (
+    !ref ||
+    good.id !== 'store:' + ref.store + ':' + ref.sku ||
+    good.store !== stores[ref.store] + ' · ' + own.fetchedAt.split('-').reverse().join('.')
+  )
+    return;
+  const finish = finishes.get(ownUrl);
   const quotes = (pairs.get(code) ?? [])
     .flatMap((url) => {
       const other = parseProductLink(url)?.store;
-      const offer = observations.get(url);
+      const offer = comparisonPrice(url);
       if (
         !other ||
-        other === store ||
+        other === ref.store ||
         !offer ||
-        offer.unit !== own.unit ||
         offer.fetchedAt !== own.fetchedAt ||
-        isWithdrawn(url)
+        isWithdrawn(url) ||
+        barcode(url) !== code
       )
         return [];
+      const twin = finishes.get(url);
+      if (finish || twin) {
+        if (
+          !finish ||
+          !twin ||
+          !matchingPack(finish, twin) ||
+          good.kind !== 'material' ||
+          good.packM2 !== (own.unit === 'opak.' ? finish.packageM2 : undefined)
+        )
+          return [];
+      }
+      const content =
+        own.unit !== offer.unit &&
+        good.name === cards[ownUrl]?.name &&
+        good.packM2 == null &&
+        good.kind === 'material'
+          ? sameContainer(
+              { url: ownUrl, name: good.name, unit: good.unit, ean: code },
+              { url, name: cards[url].name, unit: offer.unit, ean: code }
+            )
+          : undefined;
+      if (own.unit !== offer.unit && !content) return [];
       return [
         {
           url,
           store: stores[other],
+          unit: offer.unit,
+          content,
           amount: offer.value,
-          delta: Math.round((offer.value - own.value) * 100) / 100,
+          delta: (Math.round(offer.value * 100) - Math.round(own.value * 100)) / 100,
         },
       ];
     })
@@ -222,19 +272,22 @@ export function comparableOffer(good: RoomGood, price?: number) {
   return quotes[0];
 }
 export function roomComparison(design: RoomDesign, good: RoomGood) {
-  if (design.priceOverrides?.[good.id] != null) return;
+  if (design.priceOverrides?.[good.id] != null || measuredGood(good, design)) return;
   const quote = comparableOffer(good, good.price);
   if (!quote) return;
+  const original = design.goods?.find((g) => g.id === good.id);
   const sibling = design.goods?.find((g) => g.url === quote.url);
   if (
-    sibling &&
-    (design.priceOverrides?.[sibling.id] != null ||
-      sibling.price !== quote.amount ||
-      sibling.unit !== good.unit ||
-      !comparableOffer(sibling, sibling.price))
+    (original && sibling) ||
+    (original && !comparableOffer(original, original.price)) ||
+    (sibling &&
+      (design.priceOverrides?.[sibling.id] != null ||
+        sibling.price !== quote.amount ||
+        sibling.unit !== quote.unit ||
+        !comparableOffer(sibling, sibling.price)))
   )
     return;
-  const count = design.goods?.find((g) => g.id === good.id)?.quantity ?? sibling?.quantity ?? 1;
+  const count = original?.quantity ?? sibling?.quantity ?? 1;
   return { ...quote, count };
 }
 export function cheaperOffer(good: RoomGood, price?: number) {
@@ -247,10 +300,17 @@ export function cheaperOffer(good: RoomGood, price?: number) {
 // manually priced items or an alternative already present on a shopping list.
 export function cheaperPurchase(design: RoomDesign, good: RoomGood) {
   const alternate = alternativePurchase(design, good);
-  return alternate?.price != null && good.price != null && alternate.price < good.price ? alternate : undefined;
+  return alternate?.price != null && good.price != null && alternate.price < good.price
+    ? alternate
+    : undefined;
 }
 export function alternativePurchase(design: RoomDesign, good: RoomGood) {
-  if (design.priceOverrides?.[good.id] != null || measuredGood(good, design)) return;
+  if (
+    design.priceOverrides?.[good.id] != null ||
+    measuredGood(good, design) ||
+    design.ownedItemIds?.includes(good.id)
+  )
+    return;
   const other = comparableOffer(good, good.price);
   if (!other) return;
   const ref = parseProductLink(other.url);
@@ -258,7 +318,8 @@ export function alternativePurchase(design: RoomDesign, good: RoomGood) {
   const alt = asShopGood(ref, good.kind === 'tool');
   if (
     alt.price !== other.amount ||
-    alt.unit !== good.unit ||
+    alt.unit !== other.unit ||
+    design.ownedItemIds?.includes(alt.id) ||
     alt.packM2 !== good.packM2 ||
     design.priceOverrides?.[alt.id] != null ||
     measuredGood(alt, design) ||

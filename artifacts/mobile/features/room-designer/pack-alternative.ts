@@ -13,6 +13,7 @@ import { buildOrders } from './room-orders';
 import { matchingPack } from './matching-pack';
 export { matchingPack } from './matching-pack';
 import { previousPurchase } from './surface-measure';
+import { allowsLinerio, isLinerioPanel } from './linerio-placement';
 import { isWithdrawn } from './withdrawn-products';
 
 const packs = FINISH_CATALOG.filter((p) => p.packEan && !p.otherEan);
@@ -34,7 +35,10 @@ export function packAlternative(
   const other = packs.find((p) => matchingPack(original, p));
   if (
     !other ||
-    (design.roomType === 'lazienka' && other.dryOnly) ||
+    (design.roomType === 'lazienka' && other.dryOnly && !allowsLinerio(design, wall, other)) ||
+    (isLinerioPanel(original) &&
+      wall === 'all' &&
+      Object.keys(design.wallMaterialOverrides ?? {}).length > 0) ||
     isWithdrawn(other.sourceUrl) ||
     inStoreOnly(other.sourceUrl) ||
     needsStockCheck(other.sourceUrl) ||
@@ -45,6 +49,7 @@ export function packAlternative(
   // Run the real reducer. The new shop can already be supplying the ceiling
   // or a different wall, so a simple difference of sticker prices is unsafe.
   const [option] = previewFinishes(design, target, wall, [other]);
+  if (!option) return;
   const { line } = option;
   if (!option.priced || !line || line.unitPricePLN <= 0 || !Number.isFinite(line.totalPLN)) return;
   const order = destination ? compareSampleOrders([option], destination)[0] : undefined;

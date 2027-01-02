@@ -176,13 +176,21 @@ function combinePacks(entries: Candidate[], blocked: Set<string>) {
   return [...entries.filter((e) => !replaced.has(e)), ...combined];
 }
 
-function prepare(rooms: readonly RoomDesign[], projectRows: readonly ShoppingItem[]) {
+function prepare(
+  rooms: readonly RoomDesign[],
+  projectRows: readonly ShoppingItem[],
+  estimates?: WeakMap<RoomDesign, readonly CostLine[]>
+) {
   const entries: Candidate[] = [];
   const blocked = new Set<string>();
   let covered = 0;
   let changed = 0;
   for (const room of rooms) {
-    const costLines = estimateRoomCost(room).lines;
+    let costLines = estimates?.get(room);
+    if (!costLines) {
+      costLines = estimateRoomCost(room).lines;
+      estimates?.set(room, costLines);
+    }
     const credits = room.projectId
       ? pieceCredits(costLines.filter(l => !l.owned && l.category !== 'robocizna' && l.quantity > 0)
           .map(l => ({...purchaseKey(l), unit:l.unit, quantity:l.quantity})),
@@ -263,13 +271,16 @@ export function buildOrders(
   settings: OrderSettings,
   projectRows: readonly ShoppingItem[] = [],
   marked: readonly string[] = [],
-  now = Date.now()
+  now = Date.now(),
+  // Only for the lifetime of one comparison of immutable room snapshots.
+  // Never reuse prices entered in checkout, check marks or shipping quotes.
+  estimates?: WeakMap<RoomDesign, readonly CostLine[]>
 ) {
   const rooms = pickRooms(
     input,
     input.map((room) => room.id)
   );
-  const { entries, covered, changed } = prepare(rooms, projectRows);
+  const { entries, covered, changed } = prepare(rooms, projectRows, estimates);
   const groups = new Map<string, Candidate[]>();
   const prices = new Map<string, Set<number | undefined>>();
   for (const entry of entries) {

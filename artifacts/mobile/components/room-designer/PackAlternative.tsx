@@ -79,12 +79,17 @@ export function PackAlternative({ design, delivery, product, target, wall, onPic
             </Txt>
           </View>
           <Txt style={text}>
-            {item.canLiters
-              ? item.formatLabel + ' w puszce'
-              : item.piecesPerPack + ' szt. · ' + String(item.packageM2).replace('.', ',') + ' m² w paczce'}
+            {item.wallFinish === 'slats'
+              ? '1 panel · ' + item.formatLabel + ' · EAN ' + item.packEan
+              : item.canLiters
+                ? item.formatLabel + ' w puszce'
+                : item.piecesPerPack + ' szt. · ' + String(item.packageM2).replace('.', ',') + ' m² w paczce'}
           </Txt>
           <Txt style={small}>
-            {scope} · Zmienisz tylko sklep. Liczymy łącznie wszystkie opakowania tej oferty w pokoju.
+            {scope} · Zmienisz tylko sklep.{' '}
+            {item.wallFinish === 'slats'
+              ? 'Liczymy wszystkie panele tej oferty w pokoju. Klej jest rozliczany osobno.'
+              : 'Liczymy łącznie wszystkie opakowania tej oferty w pokoju.'}
           </Txt>
           <DeliveryOptions form={delivery} prefix="pack" />
           {order?.shipment && <FinishShippingLine fee={order.shipment} id="pack-shipment" separate />}
