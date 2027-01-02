@@ -35,6 +35,7 @@ import { isClinkerSupply, isSteguSupply } from '@/features/room-designer/wall-su
 import { isDecorativeTile, saleUnit } from '@/features/room-designer/finish-catalog';
 import { sortFinishDelivery } from '@/features/room-designer/finish-delivery';
 import { storeLabel, stores, type Store } from '@/features/room-designer/store-finishes';
+import { panelCondition } from '@/features/room-designer/panel-availability';
 import { productCondition } from '@/features/room-designer/cartons';
 import { isWithdrawn } from '@/features/room-designer/withdrawn-products';
 import { Action, Picture } from './ShopSearch';
@@ -287,7 +288,7 @@ export function EstimateGaps({ design, initialLine, dispatch, close }: Props) {
                 {cash(line.totalPLN)}
               </Txt>
               {product?.wallFinish === 'slats' && <Txt style={s.small}>{line.note}</Txt>}
-              {!!productCondition(line.url) && <Txt style={s.warning}>{productCondition(line.url)}</Txt>}
+              {!!(productCondition(line.url) || panelCondition(line.url)) && <Txt style={s.warning}>{productCondition(line.url) || panelCondition(line.url)}</Txt>}
             </View>
           ))}
           {glue && (
@@ -603,7 +604,7 @@ function Catalog({
           </Txt>
           {list.slice(0, limit).map(({ product: p, qty, manual, shared, additionalPLN }, i) => {
             const fee = shipping?.fees.get(p.id);
-            const note = productCondition(p.sourceUrl);
+            const note = productCondition(p.sourceUrl) || panelCondition(p.sourceUrl);
             const mount = mountingPreview(design, surface, p);
             const kit = gypsumPreview(design, surface, p);
             const ready = clinkerPreview(design, surface, p);

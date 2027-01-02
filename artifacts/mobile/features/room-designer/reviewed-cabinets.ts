@@ -24,7 +24,7 @@ export type CabinetOffer = Evidence & {
 };
 export type RetailBasket = Evidence & {
   products: readonly { sku: string; quantity: number; unitPLN: number }[];
-  mode: 'courier' | 'bulky';
+  mode: 'courier' | 'bulky' | 'panel';
   totalPLN: number;
 };
 export type CabinetBasket = RetailBasket;

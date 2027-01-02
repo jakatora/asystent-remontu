@@ -96,6 +96,27 @@ module.exports = async function estimate(page, shot, room) {
     if (bath) assert.equal(await el('estimate-wall-slats').count(), 0);
     if (bath) assert.equal(await el('estimate-wall-gypsum').count(), 0);
     await click('estimate-no-ship');
+    if (!bath && process.env.QA_PANEL === '1') {
+      const input = el('estimate-search');
+      await input.fill('Modern Line');
+      await frame('estimate-wall-slats', 'find-panel');
+      await input.fill('170305');
+      await frame('estimate-row-0', 'panel');
+      assert.match(await read('estimate-row-0'), /121 szt\..*do 5 dni roboczych/);
+      await click('estimate-ship');
+      await el('estimate-zip').fill('00002');
+      await frame('estimate-shipping-0-panel', 'whole');
+      assert.match(await read('estimate-shipping-0'), /8463,95.*Dostawa bez opłaty.*121 szt\./);
+      await input.fill('91044206');
+      await frame('estimate-shipping-0', 'teaser');
+      assert.match(await read('estimate-shipping-0'), /Dostawa od 99,00/);
+      await input.fill('170305');
+      await click('estimate-pick-0');
+      await frame('estimate-summary', 'applied');
+      await frame('estimate-change-' + paint, 'choice');
+      assert.match(await read('estimate-change-' + paint), /do 5 dni roboczych/);
+      return;
+    }
     if (clinker) {
       await el('estimate-search').fill('płytka klinkierowa');
       await frame('estimate-wall-brick', 'clinker-search');

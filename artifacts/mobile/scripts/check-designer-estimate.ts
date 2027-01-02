@@ -8,6 +8,8 @@ import { CLINKER_PACKS, CLINKER_THICKNESS_MM } from '@/data/designer-clinker';
 import { STEGU_SUPPLIES, STEGU_WALLS } from '@/data/designer-stegu';
 import { LINERIO_GLUE } from '@/data/designer-linerio';
 import { SLAT_CARDS } from '@/data/designer-slat-panels';
+import { PANEL_BASKETS } from '@/data/designer-panel-delivery';
+import { quoteFinishShipment } from '@/features/room-designer/finish-delivery';
 import { buildOrders } from '@/features/room-designer/room-orders';
 import { wallSegments } from '@/features/room-designer/room-shape';
 import { quoteSelection } from '@/features/room-designer/surface-measure';
@@ -253,3 +255,57 @@ for (const sku of CLINKER_THICKNESS_MM.keys()) {
   }
 }
 console.log('Warianty klinkieru, zużycia i kosztu spoin', clinker);
+
+// Enumerate all observed gross prices independently. A split is legitimate
+// only if both complete orders for this SKU were individually observed.
+const panelDest = { postcode: '00-002', now: Date.parse('2027-01-02T10:00:00Z') };
+let cheaper = 0,
+  measured = 0;
+for (const c of SLAT_CARDS.filter((c) => c.store === 'merkurymarket' && c.maxOrder)) {
+  const p = getFinishProduct('finish:store:merkurymarket:' + c.sku)!;
+  const entries = PANEL_BASKETS.filter((r) => r.products.length === 1 && r.products[0].sku === c.sku);
+  assert.ok(entries.length, c.sku);
+  for (const entry of entries) {
+    const { quantity, unitPLN } = entry.products[0];
+    assert.equal(unitPLN, c.value);
+    const full = Math.round(entry.totalPLN * 100);
+    let min = full;
+    for (const a of entries)
+      for (const b of entries) {
+        if (a.products[0].quantity + b.products[0].quantity === quantity)
+          min = Math.min(min, Math.round(a.totalPLN * 100) + Math.round(b.totalPLN * 100));
+      }
+    const delivery = quoteFinishShipment(p, quantity, unitPLN * quantity, panelDest);
+    assert.equal(delivery.total, min, c.sku + ' × ' + quantity);
+    if (min < full) {
+      cheaper++;
+      assert.equal(delivery.delivery.panelOrders?.length, 2);
+      assert.equal(delivery.delivery.comparedCheckout, Math.round(entry.value * 100));
+    }
+  }
+  for (const heightM of [2.6, 2.7]) {
+    const d = createRoomDesign({
+      roomType: 'pokoj',
+      lengthM: 3.8,
+      widthM: 3.2,
+      heightM,
+      withStarterLayout: true,
+    });
+    for (const side of ['north', 'east', 'all'] as const) {
+      const q = quoteSelection(d, 'wall', side, [p], false)[0].qty;
+      const order = quoteFinishShipment(p, q.packages, q.totalPLN, panelDest);
+      const exact = entries.find((r) => r.products[0].quantity === q.packages);
+      assert.ok(exact, c.sku + ' × ' + q.packages + ' ' + side);
+      assert.equal(order.total, Math.round(exact.totalPLN * 100), c.sku);
+      measured++;
+    }
+  }
+}
+console.log(
+  'Koszyki lameli',
+  PANEL_BASKETS.length,
+  'tańsze w dwóch zamówieniach',
+  cheaper,
+  'wyceny z obmiaru',
+  measured
+);

@@ -19,6 +19,9 @@ const validDay = (s) => /^20\d\d-\d\d-\d\d$/.test(s) && new Date(s).toISOString(
 const quantity = (n) => Number.isSafeInteger(n) && n > 0;
 const national =
   /^(Transport kurierem|Kurier wielkogabarytowy) \(dostawa na terenie Polski\) - (\d+(?:[.,]\d\d)?) zł$/;
+// source: https://www.merkurymarket.pl/koszty-dostawy/
+const panelCourier =
+  /^(Kurier) \(listew przypodłogowych, wykończeniowych i paneli\) - (\d+(?:[.,]\d\d)?) zł$/;
 const cartUrl = 'https://www.merkurymarket.pl/koszyk/';
 
 export function cabinetObservation(c, r, old = c) {
@@ -93,7 +96,7 @@ export function checkedCabinetBasket(observation, byCode) {
   return checkedRetailBasket(observation, byCode);
 }
 
-export function checkedRetailBasket(observation, byCode) {
+export function checkedRetailBasket(observation, byCode, { panels = false } = {}) {
   const { store, sourceUrl, fetchedAt, currency, items, chosen, lines } = observation;
   assert(store === 'merkurymarket' && sourceUrl === cartUrl && currency === 'PLN' && validDay(fetchedAt));
   assert(items.length > 0 && items.length <= 24 && new Set(items.map(([sku]) => sku)).size === items.length);
@@ -121,9 +124,26 @@ export function checkedRetailBasket(observation, byCode) {
   assert(lines.indexOf('Sposób transportu') > lines.indexOf('Sposób płatności'));
   assert(lines.indexOf(chosen) > lines.indexOf('Sposób transportu'));
   assert(lines.findIndex((s) => s.startsWith('Razem do zapłaty')) > lines.indexOf(chosen));
-  const fee = chosen.replace(/ Do darmowego transportu brakuje \d+,\d\d zł$/, '').match(national);
-  assert(fee && decimal(fee[2]) > 0);
+  const label = chosen.replace(/ Do darmowego transportu brakuje \d+,\d\d zł$/, '');
+  const fee = label.match(national) ?? (panels && label.match(panelCourier));
+  // A zero fee requires both a selected courier with a matching gross total
+  // and a basket above the advertised threshold. Never infer free shipping.
+  assert(fee && (decimal(fee[2]) > 0 || (panels && total > 650000 && label === chosen)));
   const value = decimal(fee[2]);
+  if (panels) {
+    // National carriers can switch places by only a few grosze. The chosen
+    // service must be the cheapest one seen for this exact public basket.
+    const options = lines.slice(
+      lines.indexOf('Sposób transportu') + 1,
+      lines.findIndex((s) => s.startsWith('Razem do zapłaty'))
+    );
+    const amounts = options
+      .map((s) => s.match(national) ?? s.match(panelCourier))
+      .filter(Boolean)
+      .map((m) => decimal(m[2]));
+    assert.equal(value, Math.min(...amounts), 'Sprawdź tańszą dostawę kurierską');
+    if (value === 0) assert(!options.some((s) => s.includes('Do darmowego transportu brakuje')));
+  }
   const totals = lines.filter((s) => s.startsWith('Razem do zapłaty'));
   const all = total + Math.round(value * 100);
   assert.deepEqual(totals, ['Razem do zapłaty (z VAT): ' + (all / 100).toFixed(2).replace('.', ',') + 'zł']);
@@ -135,7 +155,7 @@ export function checkedRetailBasket(observation, byCode) {
     products: products.sort((a, b) => a.sku.localeCompare(b.sku)),
     value,
     totalPLN: all / 100,
-    mode: fee[1] === 'Transport kurierem' ? 'courier' : 'bulky',
+    mode: fee[1] === 'Kurier' ? 'panel' : fee[1] === 'Transport kurierem' ? 'courier' : 'bulky',
   };
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

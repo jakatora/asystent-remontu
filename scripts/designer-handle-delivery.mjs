@@ -53,6 +53,29 @@ export function checkedAdhesiveBasket(observation, byCode) {
   return checkedRetailBasket(observation, snapshot);
 }
 
+// A confirmed panel shipment is for this exact list of profiles, quantities
+// and prices. Neither the delivery teaser on a single card nor pickup qualifies.
+export function checkedPanelBasket(observation, byCode) {
+  assert.equal(observation.items.length, 1);
+  const snapshot = new Map();
+  for (const [sku, n] of observation.items) {
+    const card = byCode.get(sku);
+    assert(card && card.sku === sku && card.store === 'merkurymarket' && card.currency === 'PLN');
+    assert(
+      /^\d+$/.test(sku) && /^Panel lamelowy /i.test(card.name) && card.lengthMm >= 2600 && card.widthMm > 0
+    );
+    assert(
+      card.fetchedAt <= observation.fetchedAt && Number.isSafeInteger(card.maxOrder) && n <= card.maxOrder
+    );
+    assert(
+      card.sourceUrl.startsWith('https://www.merkurymarket.pl/produkt/') &&
+        card.sourceUrl.endsWith(',' + sku + '.html')
+    );
+    snapshot.set(sku, { ...card, unit: 'szt.', fetchedAt: observation.fetchedAt });
+  }
+  return checkedRetailBasket(observation, snapshot, { panels: true });
+}
+
 export function reviewHandleBaskets(observations, byCode, previous = [], check = checkedHandleBasket) {
   const next = observations.map((ob, i) => {
     try {
@@ -64,10 +87,14 @@ export function reviewHandleBaskets(observations, byCode, previous = [], check =
       );
     }
   });
-  const byKey = new Map(next.map((o) => [key(o), o]));
+  // Keep the cheapest carrier for a panel model and count. The carrier may
+  // change between reviews. Other catalogues retain separate rows per mode.
+  const identity =
+    check === checkedPanelBasket ? (o) => JSON.stringify([o.products[0].sku, o.products[0].quantity]) : key;
+  const byKey = new Map(next.map((o) => [identity(o), o]));
   assert(next.length && byKey.size === next.length, 'Pusta lub powtórzona wycena');
   for (const entry of previous) {
-    const row = byKey.get(key(entry));
+    const row = byKey.get(identity(entry));
     assert(row && row.fetchedAt >= entry.fetchedAt, 'Brak lub starsza obserwacja ' + key(entry));
   }
   return next.sort(
@@ -78,8 +105,16 @@ export function reviewHandleBaskets(observations, byCode, previous = [], check =
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const tops = process.argv[2] === '--worktops';
   const adhesives = process.argv[2] === '--adhesives';
+  const panels = process.argv[2] === '--panels';
   const products = new Map();
-  if (adhesives) {
+  if (panels) {
+    for (const card of cards('slat-panels')) {
+      if (card.store !== 'merkurymarket') continue;
+      assert(!products.has(card.sku));
+      products.set(card.sku, card);
+    }
+    assert(products.size > 0);
+  } else if (adhesives) {
     for (const card of cards('supplies')) {
       if (card.store !== 'merkurymarket' || !['59114', '59115'].includes(card.sku)) continue;
       assert(!products.has(card.sku));
@@ -108,13 +143,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       }
     }
   }
-  const category = adhesives ? 'adhesive' : tops ? 'worktop' : 'handle';
+  const category = panels ? 'panel' : adhesives ? 'adhesive' : tops ? 'worktop' : 'handle';
   const id = category + '-delivery';
   const baskets = reviewHandleBaskets(
-    process.argv.slice(tops || adhesives ? 3 : 2).flatMap((f) => JSON.parse(read(f))),
+    process.argv.slice(tops || adhesives || panels ? 3 : 2).flatMap((f) => JSON.parse(read(f))),
     products,
     existsSync(data(id)) ? cards(id) : [],
-    adhesives ? checkedAdhesiveBasket : checkedHandleBasket
+    panels ? checkedPanelBasket : adhesives ? checkedAdhesiveBasket : checkedHandleBasket
   );
   const file = [
     '// Generated from public basket totals by scripts/designer-handle-delivery.mjs.',
@@ -133,7 +168,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     mixed: baskets.filter((o) => o.products.length > 1).length,
     sku: new Set(
       baskets.flatMap((b) =>
-        b.products.filter((p) => adhesives || products.get(p.sku).hardware).map((p) => p.sku)
+        b.products.filter((p) => panels || adhesives || products.get(p.sku).hardware).map((p) => p.sku)
       )
     ).size,
   });

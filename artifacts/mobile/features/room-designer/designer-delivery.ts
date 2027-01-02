@@ -1,3 +1,5 @@
+import { PANEL_BASKETS } from '@/data/designer-panel-delivery';
+import { marketPanel } from './panel-availability';
 import { ADHESIVE_BASKETS } from '@/data/designer-adhesive-delivery';
 import { worktopById } from './worktop-index';
 import { WORKTOP_BASKETS } from '@/data/designer-worktop-delivery';
@@ -55,7 +57,9 @@ export type DeliveryEstimate = {
   split?: { sink: number; rest: number };
   orders?: number;
   checkoutAt?: string;
-  checkoutMode?: 'courier' | 'bulky';
+  checkoutMode?: 'courier' | 'bulky' | 'panel';
+  panelQuantity?: number;
+  panelOrders?: { sku: string; quantity: number; grosze: number }[];
   comparedCheckout?: number;
   mixerFee?: number;
   handleFee?: number;
@@ -161,6 +165,95 @@ for (const quote of HANDLE_BASKETS) {
   }
 }
 
+// A courier price for one model and quantity is not a tariff for another
+// pack. Pool identical codes, including lines shared by several rooms.
+const panelQuotes = new Map<string, RetailBasket[]>();
+for (const quote of PANEL_BASKETS) {
+  if (quote.products.length !== 1) continue;
+  const product = quote.products[0];
+  const card = marketPanel(product.sku);
+  if (!card || card.value !== product.unitPLN) continue;
+  const entries = panelQuotes.get(product.sku) ?? [];
+  entries.push(quote);
+  panelQuotes.set(product.sku, entries);
+}
+
+function panelDelivery(
+  local: DeliveryEstimate,
+  lines: readonly Parcel[],
+  subtotal: number,
+  now: number
+): DeliveryEstimate {
+  const groups = new Map<string, { quantity: number; amount: number }>();
+  let total = 0;
+  for (const p of lines) {
+    const c = marketPanel(p.sku);
+    if (
+      !c ||
+      p.unit !== 'szt.' ||
+      !Number.isSafeInteger(p.quantity) ||
+      p.quantity < 1 ||
+      p.amount !== Math.round(c.value * 100) * p.quantity
+    )
+      return local;
+    const group = groups.get(c.sku) ?? { quantity: 0, amount: 0 };
+    group.quantity += p.quantity;
+    group.amount += p.amount;
+    groups.set(c.sku, group);
+    total += p.amount;
+  }
+  if (total !== subtotal || groups.size > 2) return local;
+  const panelOrders: NonNullable<DeliveryEstimate['panelOrders']> = [];
+  for (const [sku, group] of groups) {
+    const { quantity, amount } = group;
+    const fee = checkedCheckout(
+      [{ sku, quantity, unit: 'szt.', amount }],
+      amount,
+      now,
+      panelQuotes.get(sku) ?? []
+    );
+    if (groups.size === 1) {
+      let best = preferShipping(local, fee);
+      // Only offer a split when the full order was quoted and two separately
+      // confirmed checkouts for exactly this model beat the best single rate.
+      if (fee?.grosze && best.grosze) {
+        const rates = panelQuotes.get(sku)!;
+        const unit = amount / quantity;
+        const part = (n: number) =>
+          checkedCheckout([{ sku, quantity: n, unit: 'szt.', amount: unit * n }], unit * n, now, rates)
+            ?.grosze;
+        for (const row of rates) {
+          const a = row.products[0].quantity,
+            b = quantity - a;
+          if (a > b) continue;
+          const first = part(a),
+            second = part(b);
+          if (first == null || second == null || first + second >= best.grosze!) continue;
+          best = {
+            reason: 'courier',
+            orders: 2,
+            grosze: first + second,
+            comparedCheckout: best.comparedCheckout ?? best.grosze,
+            panelOrders: [
+              { sku, quantity: a, grosze: first },
+              { sku, quantity: b, grosze: second },
+            ],
+          };
+        }
+      }
+      return best.grosze == null ? best : { ...best, panelQuantity: quantity };
+    }
+    if (fee?.grosze == null) return local;
+    panelOrders.push({ sku, quantity, grosze: fee.grosze });
+  }
+  return preferShipping(local, {
+    reason: 'courier',
+    orders: 2,
+    grosze: panelOrders.reduce((sum, o) => sum + o.grosze, 0),
+    panelOrders,
+  });
+}
+
 const marketTop = (p: Parcel) => worktopById('store:merkurymarket:' + p.sku);
 export function groupDelivery(
   store: Store | undefined,
@@ -178,12 +271,16 @@ export function groupDelivery(
     settings.pickup ||
     missing ||
     best.reason === 'expired' ||
+    best.reason === 'stock' ||
     !tariffValid(now) ||
     !localZone(settings.postcode, settings.area) ||
     !Number.isSafeInteger(subtotal) ||
     subtotal <= 0
   )
     return best;
+
+  if (pending.length && pending.every((p) => marketPanel(p.sku)))
+    return panelDelivery(best, pending, subtotal, now);
 
   // The installation plan calls an Atlas bag "worek" while the retailer
   // sells it as one piece. This conversion is specific to these two SKUs.
@@ -284,6 +381,20 @@ function quoteGroup(
   }
   let local = estimateDelivery(store, subtotal, missing, postcode, area, pickup, now);
   if (pickup || store !== 'merkurymarket' || !zone || !pending.length) return local;
+  const quantities = new Map<string, number>();
+  for (const p of pending) {
+    const c = marketPanel(p.sku);
+    if (!c) continue;
+    if (!tariffValid(now) || !cabinetCurrent(c, now)) return { reason: 'expired' };
+    if (missing || !Number.isSafeInteger(subtotal) || subtotal <= 0) return { reason: 'missing' };
+    if (p.unit !== 'szt.' || !Number.isSafeInteger(p.quantity) || p.quantity < 1)
+      return { reason: 'unknown' };
+    const n = (quantities.get(c.sku) ?? 0) + p.quantity;
+    if (n > c.maxOrder!) return { reason: 'stock' };
+    quantities.set(c.sku, n);
+    // The panel cards list 19 cities. The general tariff also lists Zamość.
+    if (!servedCities.has(zone) && !regions.has(zone)) local = { reason: 'unknown' };
+  }
   const tops = pending.filter(marketTop);
   if (tops.length) {
     if (!tariffValid(now) || tops.some((p) => !cabinetCurrent(marketTop(p)!, now)))

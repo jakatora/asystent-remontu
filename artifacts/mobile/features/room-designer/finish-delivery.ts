@@ -56,7 +56,7 @@ export function quoteFinishShipment(
     subtotal,
     false,
     destination,
-    [{ sku, quantity, unit: saleUnit(product) }],
+    [{ sku, quantity, unit: saleUnit(product), amount: subtotal }],
     destination.now,
     seller
   );

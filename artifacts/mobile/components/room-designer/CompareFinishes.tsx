@@ -18,6 +18,7 @@ import { DeliveryOptions, type DestinationForm } from './DeliveryDestination';
 import { FinishShippingLine, SampleBudget } from './FinishShipment';
 import { SAMPLE_LIMIT, type SampleTarget } from '@/features/room-designer/samples';
 import { formatPlDate, formatPln, formatPlNumber } from '@/features/room-designer/room-cost';
+import { panelCondition } from '@/features/room-designer/panel-availability';
 import { storeLabel } from '@/features/room-designer/store-finishes';
 import { resolveWallSurface, WALL_IDS, WALL_LABELS_PL } from '@/features/room-designer/walls';
 import { zoneSettings } from '@/features/room-designer/wall-zones';
@@ -341,6 +342,7 @@ export function CompareFinishes({
         </View>
       </View>
       {qty.slats && <Txt style={small}>{usageLabel(qty)}</Txt>}
+      {!!panelCondition(product.sourceUrl) && <Txt style={small}>{panelCondition(product.sourceUrl)}</Txt>}
       {glue && (
         <Txt testID="sample-glue" w="semibold" style={small}>
           Klej VOX na pokój · {glue.quantity} opak. · {glue.owned ? 'Mam już' : formatPln(glue.totalPLN).replace(' ', '\u00a0')}

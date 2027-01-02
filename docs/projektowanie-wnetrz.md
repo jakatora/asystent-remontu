@@ -445,6 +445,25 @@ W katalogu są 82 panele lamelowe z ceną za sztukę i zdjęciem. Wśród nich z
 - **Cegiełki** obejmują 35 płytek dekoracyjnych, w tym cztery gipsowe i [Loft Brick Chili](https://www.merkurymarket.pl/produkt/plytka-ceglopodobna-loft-brick-chili-245658,9963.html). Wybór przypisuje płytkę i przelicza całe opakowania. Nie ma tu cegły do murowania.
 - Dla 49 paneli bez sprawdzonego sposobu montażu aplikacja prosi o koszt mocowania w zł/m² ściany po odjęciu otworów. Wpisz 0, jeśli masz już komplet. Robociznę dla okładzin dekoracyjnych wyceń osobno.
 
+#### Ile kosztuje dostawa lameli?
+
+W **Materiałach** wybierz ścianę, wpisz „Modern Line” lub kod produktu, a potem wybierz **Z dostawą** i podaj kod pocztowy. Jeśli kod obejmuje kilka stref, wybierz miejscowość. Zobaczysz koszt paneli z dostawą, a przy ofertach Merkury Market także termin realizacji zamówienia. Termin realizacji nie określa dnia przyjazdu kuriera.
+
+Przykłady dla [Modern Line Slim Natural, kod 5600817](https://www.merkurymarket.pl/produkt/panel-lamelowy-modern-line-slim-natural-12x122x2650mm,170305.html) według [koszyka Merkury Market](https://www.merkurymarket.pl/koszyk/) i [cennika transportu](https://www.merkurymarket.pl/koszty-dostawy/) z 2027-01-02. Cena jednego panelu wynosiła 69,95 zł. Wyceny dotyczą przelewu tradycyjnego, bez wniesienia i montażu.
+
+| Ściana o wysokości 270 cm | Kod pocztowy | Sztuki z docinkami | Dostawa | Razem z dostawą |
+|---|---|---:|---:|---:|
+| 380 cm | 00-002 | 33 | 99,99 zł | 2 408,34 zł |
+| 380 cm | 30-001 | 33 | 0 zł lokalnie | 2 308,35 zł |
+| 700 cm | 00-002 | 60 | 199,98 zł za dwie wysyłki | 4 396,98 zł |
+
+**Przy 60 sztukach można zaoszczędzić 49,02 zł.** Za jeden transport sklep policzył 249 zł. Osobne zamówienia na 27 i 33 sztuki kosztowały po 99,99 zł za dostawę. Aby uzyskać tę kwotę, trzeba złożyć dwa zamówienia. Przed zakupem sprawdź obie kwoty w sklepie i możliwość otrzymania paneli z tej samej partii.
+
+- Dla 29 modeli Merkury Market zapisano 212 wycen, w tym 53 bez opłaty. Aplikacja sprawdza model, cenę i liczbę sztuk. Porównuje kuriera z dostępnym transportem lokalnym. Zmiana liczby sztuk może zmienić stawkę. Brak wyceny konkretnego koszyka nie oznacza bezpłatnej dostawy.
+- **Zakupy** sumują ten sam produkt z kilku pomieszczeń i pomijają rzeczy już kupione. Dla dwóch różnych modeli można zobaczyć koszt dwóch odrębnych zamówień, jeśli oba mają wycenę. Przy jednym modelu aplikacja proponuje podział, gdy zna także cenę jednej wysyłki i podział jest tańszy.
+- Dla 17 modeli Leroy Merlin widać stawkę początkową, np. [od 99 zł za dostawę Linerio Natural Black](https://www.leroymerlin.pl/produkty/panele-scienne-3d-lamel-pcv-linerio-m-line-natural-black-3-lamele-vox-91044206.html) lub [od 229 zł za dostawę białego Linerio](https://www.leroymerlin.pl/produkty/panele-lamele-scienne-winylowe-pcv-wodoodporne-do-lazienki-linerio-m-line-bialy-vox-85233536.html). Kwoty „od” nie wchodzą do sumy ani do rankingu z dostawą.
+- Projektant wylicza dostawę lameli na urządzeniu, bez przesyłania kodu pocztowego do sklepu. Wyceny kuriera wymagają ważnego cennika oraz danych nie starszych niż 30 dni. Nietypowe ilości, dostawa powyżej 180 sztuk jednego modelu i zamówienia łączone z innym asortymentem mogą wymagać potwierdzenia.
+
 #### Ile kleju potrzeba do lameli Linerio?
 
 Dla 33 modeli VOX o wymiarach 12,2 × 265 cm z serii S-Line, M-Line i L-Line zobaczysz koszt paneli oraz kleju przed wyborem. Lista ofert porównuje same panele. W **Porównaj w pokoju** zobaczysz też koszt kleju do wszystkich takich ścian. Opłaty za transport sprawdź w podsumowaniu. Dopóki brakuje wyceny dostawy któregoś sklepu, aplikacja pokazuje sumę częściową.
@@ -511,7 +530,7 @@ Do wyboru są cztery kolory. Koszyk dobiera najtańszą kombinację [2 kg](https
 
 Zestawienie obejmuje lokalny katalog wykończeń. W Bricomarché 156 produktów z obmiarem nadal wymaga potwierdzenia ceny. Podczas kontroli 2027-01-02 na 154 dostępnych kartach nie było widocznej ceny produktu, a dwóch kart nie udało się odczytać. Darmowy odbiór nie określa ceny towaru. Do łazienki nadal brakuje m.in. sprawdzonych lameli i tapet. Jeśli brakuje odpowiedniej oferty, można podać własną stawkę.
 
-W katalogu `artifacts/mobile` polecenie `pnpm exec tsx --tsconfig tsconfig.json scripts/check-designer-estimate.ts` porównuje ilości, ceny i karty produktów przed zapisem i po otwarciu projektu. Test objął 10 039 kombinacji produktu, powierzchni i rodzaju pomieszczenia. Osobno sprawdzono 1 230 wariantów obmiaru lameli i kwot w koszyku dla pięciu wysokości i trzech kształtów pomieszczeń. Dodatkowe 63 warianty sprawdzają płytki gipsowe, materiały do montażu i osobne zamówienie u sprzedawcy. Kolejne 372 warianty obejmują 31 płytek klinkierowych, trzy kształty pomieszczeń i cztery ustawienia spoiny. Test niezależnie porównuje koszt kombinacji opakowań po ponownym otwarciu projektu. Test działa na zapisanych danych. Bieżące stany magazynowe, działanie linków do zdjęć i pełny asortyment sklepów wymagają oddzielnej weryfikacji.
+W katalogu `artifacts/mobile` polecenie `pnpm exec tsx --tsconfig tsconfig.json scripts/check-designer-estimate.ts` porównuje ilości, ceny i karty produktów przed zapisem i po otwarciu projektu. Test objął 10 039 kombinacji produktu, powierzchni i rodzaju pomieszczenia. Osobno sprawdzono 1 230 wariantów obmiaru lameli i kwot w koszyku dla pięciu wysokości i trzech kształtów pomieszczeń. Dodatkowe 63 warianty sprawdzają płytki gipsowe, materiały do montażu i osobne zamówienie u sprzedawcy. Kolejne 372 warianty obejmują 31 płytek klinkierowych, trzy kształty pomieszczeń i cztery ustawienia spoiny. Test niezależnie porównuje koszt kombinacji opakowań po ponownym otwarciu projektu. Dodatkowo audyt sprawdza 212 wycen wysyłki lameli, w tym siedem tańszych po podziale, oraz 174 wyceny wynikające z wymiarów ścian. Test działa na zapisanych danych. Bieżące stany magazynowe, działanie linków do zdjęć i pełny asortyment sklepów wymagają oddzielnej weryfikacji.
 
 ## Porównanie koszyków w jednym pomieszczeniu
 

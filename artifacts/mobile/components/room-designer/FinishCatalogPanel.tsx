@@ -37,6 +37,7 @@ import { purchaseSurface, type MeasureRequest } from '@/features/room-designer/p
 import { fits, kindFor } from '@/features/room-designer/surface-input';
 import { measuredGood } from '@/features/room-designer/local-shop';
 import { WALL_LABELS_PL } from '@/features/room-designer/walls';
+import { panelCondition } from '@/features/room-designer/panel-availability';
 import { stores, storeLabel, storeFor, type Store } from '@/features/room-designer/store-finishes';
 import { looksLikeLink, parseProductLink } from '@/features/room-designer/product-link';
 import {
@@ -595,6 +596,11 @@ export function FinishCatalogPanel({
                 ? (selected.priceKind === 'orientacyjna' ? ' · Szacunek · ' : ' · ') + formatPlDate(selected.fetchedAt)
                 : ''}
           </Txt>
+          {!!panelCondition(selected.sourceUrl) && (
+            <Txt testID="selected-panel-lead" style={{ fontSize: 13, lineHeight: 18, color: Colors.text }}>
+              {panelCondition(selected.sourceUrl)}
+            </Txt>
+          )}
           {design.priceOverrides?.[selected.id] == null && (
             <TilePriceChange url={selected.sourceUrl} price={qty.unitPricePLN} unit={saleUnit(selected)} packages={qty.packages} />
           )}
@@ -982,7 +988,7 @@ export function FinishCatalogPanel({
                   ? listing.length ? 'Od największej oszczędności na płytkach w pokoju. Uwzględniamy wspólne paczki i zapas. Bez dostawy i montażu.'
                     : 'Brak tańszych płytek przy tych filtrach. Wybierz inny sposób sortowania.'
                   : (target === 'floor' ? 'Na podłogę' : accentWall === 'all' ? 'Na wszystkie ściany' : 'Na wybraną ścianę') +
-                    (ranked ? ' z zapasem. Każdy materiał liczymy jako osobne zamówienie.' : ' z zapasem, bez dostawy')}
+                    (ranked ? ' z zapasem. Dostawę każdego materiału liczymy osobno.' : ' z zapasem, bez dostawy')}
               </Txt>
               {ranked && <Txt testID="surface-delivery-count" style={{color:Colors.textSecondary,fontSize:13,lineHeight:18}}>
                 {ranked.complete === 0
@@ -1117,6 +1123,11 @@ export function FinishCatalogPanel({
                         style={{ fontSize: 13, lineHeight: 18, color: offer.slats.insertMm || offer.slats.fullRows > 1 ? '#92400E' : Colors.textSecondary }}>
                         {usageLabel(offer)}
                         {linerioEligible(design, item) ? ' W kosztorysie osobno obliczamy klej VOX.' : ''}
+                      </Txt>
+                    )}
+                    {offer.slats && !!panelCondition(item.sourceUrl) && (
+                      <Txt testID={'lead-'+item.id} style={{ fontSize: 13, lineHeight: 18, color: Colors.textSecondary }}>
+                        {panelCondition(item.sourceUrl)}
                       </Txt>
                     )}
                     {(offer.strips != null || offer.liters != null) && (

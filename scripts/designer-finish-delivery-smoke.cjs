@@ -20,6 +20,57 @@ module.exports = async function run(page, shot) {
     await page.waitForTimeout(300);
     await tap('Pomiń');
     await click('designer-banner');
+    if (process.env.QA_PANEL === '1') {
+      await click('start-pokoj');
+      const split = process.env.QA_PANEL_SPLIT === '1';
+      if (split) await page.locator('input[value="3.8"]').first().fill('7');
+      await click('designer-create-submit');
+      await tap('Materiały');
+      await tap('Ściany');
+      await tap('Północ');
+      const code = 'finish:store:merkurymarket:170305';
+      const other = 'finish:store:merkurymarket:106004';
+      await input.fill('170305');
+      await click('surface-ship');
+      const zip = el('surface-zip');
+      await zip.fill('00002');
+      await check('north', 'surface-fee-' + code + '-panel');
+      if (split) {
+        assert.match(
+          await read('surface-fee-' + code),
+          /4396,98[\s\S]+199,98[\s\S]+27 szt. \+ 33 szt.[\s\S]+49,02/
+        );
+        await click('compare-' + code);
+        await click('sample-parcels');
+        await check('split', 'sample-sellers');
+        assert.match(await read('sample-sellers'), /2 osobne zamówienia[\s\S]+27 szt.[\s\S]+33 szt./);
+        return;
+      }
+      assert.match(await read('surface-fee-' + code), /2408,34[\s\S]+99,99[\s\S]+33 szt\./);
+      assert.match(await read('lead-' + code), /do 5 dni roboczych/);
+      await zip.fill('30001');
+      await check('local', 'surface-fee-' + code + '-panel');
+      assert.match(await read('surface-fee-' + code), /2308,35[\s\S]+bez opłaty[\s\S]+Kraków/);
+      await zip.fill('00002');
+      await click('compare-' + code);
+      await check('one', 'sample-fee-0');
+      assert.match(await read('sample-fee-0'), /99,99/);
+      await click('compare-more');
+      await input.fill('106004');
+      await check('linerio', 'slats-' + other);
+      assert.match(await read('lead-' + other), /Na zamówienie · do 10 dni/);
+      await click('compare-' + other);
+      await check('both', 'sample-fee-1');
+      assert.match(await read('sample-fee-1'), /3217,35[\s\S]+249,00/);
+      await click('sample-parcels');
+      await check('summary', 'sample-sellers');
+      assert.match(await read('sample-sellers'), /Wycena koszyka z/);
+      await click('compare-apply');
+      await check('applied-panel', 'selected-panel-lead');
+      assert.match(await read('selected-surface-quantity'), /Północ[\s\S]+33 szt\./);
+      assert.match(await read('selected-panel-lead'), /Na zamówienie · do 10 dni/);
+      return;
+    }
     await click('start-lazienka');
     await click('designer-create-submit');
     await tap('Materiały');
@@ -46,10 +97,10 @@ module.exports = async function run(page, shot) {
       await check('north', 'surface-fee-' + first);
       assert.match(await read('surface-fee-' + first), /W tym dostawa 45,00/);
       await click('compare-' + first);
-      await check('sample-north','sample-fee-0');
+      await check('sample-north', 'sample-fee-0');
       assert.match(await read('sample-fee-0'), /W tym dostawa 45,00/);
       await click('sample-parcels');
-      await check('sample-north-parcels','sample-sellers');
+      await check('sample-north-parcels', 'sample-sellers');
       await click('compare-apply');
       await check('applied', 'selected-surface-quantity');
       assert.match(await read('selected-surface-quantity'), /Północ/);

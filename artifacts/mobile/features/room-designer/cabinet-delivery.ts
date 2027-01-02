@@ -122,7 +122,11 @@ export function deliveryLabel(fee: DeliveryEstimate) {
   }
   if (fee.checkoutAt)
     return (
-      (fee.checkoutMode === 'bulky' ? 'Kurier wielkogabarytowy · ' : '') +
+      (fee.checkoutMode === 'bulky'
+        ? 'Kurier wielkogabarytowy · '
+        : fee.checkoutMode === 'panel'
+          ? 'Kurier do paneli · '
+          : '') +
       'Wycena koszyka z ' +
       fee.checkoutAt.split('-').reverse().join('.')
     );

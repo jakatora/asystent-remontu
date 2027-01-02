@@ -1,3 +1,4 @@
+import { marketPanel } from './panel-availability';
 import { clinkerMix } from './clinker';
 import { isWithdrawn } from './withdrawn-products';
 import { inStoreOnly, needsStockCheck, storeCondition } from './cartons';
@@ -404,6 +405,21 @@ export function buildOrders(
     if (order.delivery.combined) order.label += ' · 1 paczka (szacunek)';
     const deliveryNote=deliveryLabel(order.delivery);
     if(deliveryNote) order.label+=' · '+deliveryNote;
+    if (order.delivery.panelOrders) {
+      const parts = order.delivery.panelOrders;
+      const oneModel = parts.every((p) => p.sku === parts[0].sku);
+      const code = (sku: string) => {
+        const article = marketPanel(sku)?.article;
+        return article ? 'kod ' + article : 'nr ' + sku;
+      };
+      order.label += '\nPrzelew tradycyjny' + (oneModel ? ' · ' + code(parts[0].sku) : '');
+      for (const p of parts) {
+        const item = oneModel ? p.quantity + ' szt.' : code(p.sku) + ' (' + p.quantity + ' szt.)';
+        order.label += '\n' + item + ' · dostawa ' + asMoney(p.grosze);
+      }
+    } else if (order.delivery.panelQuantity && order.delivery.checkoutAt) {
+      order.label += ' · płatność przelewem tradycyjnym';
+    }
     const { handleFee, worktopFee, grosze } = order.delivery;
     if(worktopFee!=null && grosze!=null) order.label+=' · wysyłka blatów '+asMoney(worktopFee)+', pozostałych zakupów '+asMoney(grosze-worktopFee);
     if (handleFee != null && grosze != null) {

@@ -30,7 +30,7 @@ function switchable(finish: string | undefined): finish is WallOption {
 // Preserve the current tab for ambiguous names and partial codes. A complete
 // store number or EAN can refer to a different finish than the starter room.
 export function wallOptionForQuery(query: string, store?: Store): WallOption | undefined {
-  if (/lamel|linerio|\blinea\b/i.test(query)) return 'slats';
+  if (/lamel|linerio|\blinea\b|\bmodern\s+line\b/i.test(query)) return 'slats';
   if (/kamie[ńn]|hampton|savona|\bcity\b|gips|stegu/i.test(query)) return 'gypsum';
   if (/klinkier|ceg[łli]|brick|panama|parma|villa verde/i.test(query)) return 'brick';
   if (/farb/i.test(query)) return 'paint';

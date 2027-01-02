@@ -31,6 +31,29 @@ export function FinishShippingLine({
           <Txt style={small}>
             {delivery.grosze === 0 ? 'Dostawa bez opłaty' : 'W tym dostawa ' + money(delivery.grosze! / 100)}
           </Txt>
+          {delivery.panelOrders ? (
+            <Txt style={small} testID={id + '-panel'}>
+              Dwa zamówienia · {delivery.panelOrders.map((p) => p.quantity + ' szt.').join(' + ')}
+              {delivery.comparedCheckout != null
+                ? ' · o ' + money((delivery.comparedCheckout - delivery.grosze!) / 100) + ' taniej niż razem'
+                : ''}
+            </Txt>
+          ) : (
+            delivery.panelQuantity != null && (
+              <Txt style={small} testID={id + '-panel'}>
+                {delivery.checkoutAt
+                  ? (delivery.checkoutMode === 'panel' ? 'Kurier do paneli' : 'Kurier wielkogabarytowy') +
+                    ' · ' +
+                    delivery.panelQuantity +
+                    ' szt. · ' +
+                    formatPlDate(delivery.checkoutAt)
+                  : 'Transport lokalny · ' + delivery.area}
+              </Txt>
+            )
+          )}
+          {delivery.panelQuantity != null && (delivery.panelOrders || delivery.checkoutAt) && (
+            <Txt style={small}>Przy płatności przelewem tradycyjnym</Txt>
+          )}
         </>
       ) : from ? (
         <>
@@ -130,7 +153,7 @@ export function SampleBudget({
       )}
       {(!prefix || expanded) && (
         <Txt style={small}>
-          Łączymy zakupy u tego samego sprzedawcy w tym pokoju. Bez robocizny i wniesienia.
+          Sprawdzamy wspólną dostawę u każdego sprzedawcy. Bez robocizny i wniesienia.
         </Txt>
       )}
     </View>
