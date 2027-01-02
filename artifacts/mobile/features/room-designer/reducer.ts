@@ -13,6 +13,7 @@ import { chooseWorktop } from './worktops';
 import { fitSink, type FittedSink } from './sink-layout';
 import { installRow } from './kitchen-rows';
 import type { KitchenDraft } from './kitchen-modules';
+import { fillEstimate, type GapChoice } from './estimate-gaps';
 import { basketByKey } from './basket-options';
 import {families,readSupplyPlans,supplyOffer} from './supply-range';
 import type {SupplyFamily,SupplyPlan} from '@/types/room-designer';
@@ -123,6 +124,7 @@ export type EditorAction =
   | { type: 'setFloorMaterial'; materialId: string; checked?:RoomGood }
   | { type: 'toggleSample'; target: 'floor'|'wall'; materialId: string; replaceId?: string }
   | { type: 'setWallMaterial'; materialId: string; wall?: WallId; checked?:RoomGood }
+  | { type: 'fillEstimate'; base: RoomDesign; choices: readonly GapChoice[] }
   | { type: 'chooseBasket'; base: RoomDesign; key: string }
   | { type: 'chooseSupply'; family:SupplyFamily; plan:SupplyPlan; replaceManual?:boolean }
   | { type:'selectWorktop'; id:string; replaceId?:string }
@@ -589,6 +591,11 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
         })
       );
 
+    case 'fillEstimate': {
+      if (action.base !== design || !action.choices.length) return state;
+      const preview = fillEstimate(design, action.choices);
+      return preview ? commit(state, touch(design, preview.design)) : state;
+    }
     case 'chooseBasket': {
       // Rebuild from the current immutable design and commit as one undo step.
       if (action.base !== design || !action.key) return state;

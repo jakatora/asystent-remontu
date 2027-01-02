@@ -58,7 +58,7 @@ export function SampleBudget({
   order,
   prefix,
 }: {
-  order: ReturnType<typeof compareSampleOrders>[number];
+  order: Pick<ReturnType<typeof compareSampleOrders>[number], 'cart'>;
   prefix?: string;
 }) {
   const { cart } = order;

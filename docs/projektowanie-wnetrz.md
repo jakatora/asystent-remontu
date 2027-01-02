@@ -421,6 +421,33 @@ Dla porównywalnych odczytów ceny tej samej paczki różnica dotyczy ilości do
 
 Test `QA_PURCHASE_REPORT=1` obejmuje eksport, odhaczanie w kopii, zablokowane okno i kopiowanie koszyka po zakupie. `QA_WITHDRAWN=1` sprawdza ofertę wycofaną w kosztorysie, na wydruku i we wspólnych zakupach.
 
+## Uzupełnianie wyceny
+
+W **Zakupach** otwórz **Uzupełnij wycenę**. Przycisk pojawia się, gdy w kosztorysie brakuje ceny. W nowym pokoju zwykle trzeba wybrać podłogę i wykończenie ścian. Możesz też rozwinąć taką pozycję w kosztorysie i nacisnąć **Dobierz produkt z katalogu**.
+
+1. Wskaż powierzchnię. Wpisz np. „czarna płytka” i opcjonalnie wybierz sklep. Zobaczysz produkty z ceną i danymi do obmiaru. Wyniki uwzględniają zapas, całe opakowania i wspólne zakupy tego samego produktu w pokoju. **Kolor 3D** oznacza przybliżony odcień z projektu, gdy brakuje zdjęcia.
+2. Przy **Z dostawą** wpisz kod pocztowy. Na liście produktów porównujesz oddzielną przesyłkę danego produktu. W podsumowaniu możesz sprawdzić pozostałe zakupy dla pokoju. Rozwiń **Szczegóły koszyka**, żeby sprawdzić dostawy poszczególnych sprzedawców. Jeśli którejś kwoty brakuje, suma jest częściowa.
+3. Jeśli masz własną ofertę, wybierz **Wpisz własną cenę**. Sprawdź jednostkę. Dla powierzchni bez przypisanego produktu wpisujesz cenę za m², a aplikacja dolicza 10% zapasu. Na przykład 13,38 m² z zapasem przy stawce 12,34 zł/m² daje 165,11 zł. Zero oznacza świadome wpisanie bezpłatnej pozycji.
+4. Sprawdź koszt przed i po zmianach, w tym dodatkowe materiały, np. grunt. **Cofnij wybór** usuwa ostatnią propozycję. **Zastosuj w pokoju** nanosi wszystkie decyzje na projekt. Możesz je potem cofnąć jednym ruchem. Zamknięcie okna przed zastosowaniem odrzuca propozycje.
+
+Wybór produktu zmienia wygląd powierzchni. Własna cena zachowuje projekt. Przy różnych kolorach ścian wybierz produkty osobno w **Materiałach**. Dostępność i aktualną cenę potwierdź w sklepie. Kosztorys ma charakter orientacyjny. Wspólne zamówienie do kilku pomieszczeń sprawdzisz w **Zakupach z pokoi**.
+
+Scenariusze `QA_ESTIMATE=lazienka` i `QA_ESTIMATE=pokoj` sprawdzają oba sposoby wyceny, dostawę, anulowanie, zastosowanie, cofnięcie, ponowienie i zgodność kwot po ponownym otwarciu projektu.
+
+### Pokrycie wyceny powierzchni na 2027-01-02
+
+| Sklep | Produkty z obmiarem | Wycenione i sprawdzone w projekcie | Z adresem zdjęcia wśród wycenionych |
+|---|---:|---:|---:|
+| Castorama | 739 | 728 | 723 |
+| Leroy Merlin | 3 104 | 3 103 | 3 092 |
+| Merkury Market | 1 231 | 1 230 | 1 229 |
+| Bricomarché | 161 | 5 | 5 |
+| **Razem** | **5 235** | **5 066** | **5 049** |
+
+Zestawienie obejmuje lokalny katalog wykończeń. W Bricomarché 156 produktów z obmiarem nadal wymaga potwierdzenia ceny. W katalogu brakuje wycen dla lameli i cegły. Dla łazienki osobno sprawdzamy przeznaczenie produktu. Jeśli brakuje odpowiedniej oferty, można podać własną stawkę.
+
+W katalogu `artifacts/mobile` polecenie `pnpm exec tsx --tsconfig tsconfig.json scripts/check-designer-estimate.ts` porównuje ilości, ceny i karty produktów przed zapisem i po otwarciu projektu. Test objął 9 915 kombinacji produktu, powierzchni i rodzaju pomieszczenia. Działa na zapisanych danych. Bieżące stany magazynowe, działanie linków do zdjęć i pełny asortyment sklepów wymagają oddzielnej weryfikacji.
+
 ## Porównanie koszyków w jednym pomieszczeniu
 
 Wybierz **Zakupy → Porównaj koszyki**. Przycisk pojawi się, gdy dla pozycji w pokoju dostępny jest inny sklep lub zestaw opakowań. Aplikacja porównuje koszyk pokoju bez robocizny. Pozostałe produkty zachowują swoje ceny i ilości.

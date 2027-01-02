@@ -272,20 +272,22 @@ function itemCostLine(item: PlacedItem, design: RoomDesign, overrides: Readonly<
 
 function legacyFinishLine(category: CostCategory, finish: string, areaM2: number, override?: number): CostLine {
   const unit = override ?? 0;
+  // Match the displayed quantity and the room order, which uses unit prices in grosze.
+  const quantity = round2(areaM2 * 1.1);
   return {
     missing: override == null,
     id: `legacy-${category}-${finish}`,
     category,
     name: `Wykończenie: ${finishLabel(finish)}`,
-    quantity: round2(areaM2 * 1.1),
+    quantity,
     unit: 'm²',
     priceUnit: 'zł/m²',
     unitPricePLN: unit,
-    totalPLN: round2(areaM2 * 1.1 * unit),
+    totalPLN: Math.round(quantity * Math.round(unit * 100)) / 100,
     priceKind: 'orientacyjna',
     editableKey: `legacy-${category}-${finish}`,
     note:
-      unit > 0
+      override != null
         ? 'Cena orientacyjna wpisana ręcznie'
         : 'Wybierz produkt z katalogu, aby policzyć koszt. Możesz też wpisać cenę orientacyjną.',
   };

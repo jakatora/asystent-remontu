@@ -68,7 +68,7 @@ export function quoteFinishShipment(
   return { seller, delivery };
 }
 
-export function sortFinishDelivery(quotes: readonly FinishQuote[], destination: Destination) {
+export function sortFinishDelivery<T extends FinishQuote>(quotes: readonly T[], destination: Destination) {
   const fees = new Map<string, FinishShipment>();
   let complete = 0;
   const ranked = quotes.map((quote) => {

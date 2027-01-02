@@ -24,12 +24,18 @@ import { families, supplySets, supplyOffer, type PackSet } from '@/features/room
 import { parseDecimal } from '@/features/room-designer/products';
 import { toolKit } from '@/features/room-designer/tool-kit';
 import { Picture, Action } from './ShopSearch';
+import { EstimateGaps } from './EstimateGaps';
 import { BasketComparison } from './BasketComparison';
 import { changeGroups } from '@/features/room-designer/basket-options';
 
-export type PlannerTab = SupplyFamily | 'tools' | 'basket';
+export type PlannerTab = SupplyFamily | 'tools' | 'basket' | 'estimate';
 type Common = { design: RoomDesign; dispatch: (a: EditorAction) => void };
-type Props = Common & { lines: readonly CostLine[]; tab?: PlannerTab; choose: (tab?: PlannerTab) => void };
+type Props = Common & {
+  lines: readonly CostLine[];
+  tab?: PlannerTab;
+  initialLine?: string;
+  choose: (tab?: PlannerTab) => void;
+};
 const labels = { adhesive: 'Klej', waterproofing: 'Folia', silicone: 'Silikon' };
 const cash = (n: number) => formatPln(n / 100);
 const green = '#166534';
@@ -41,7 +47,7 @@ const title = (p: PackSet) =>
     )
     .join(' + ');
 
-export function InstallationPlanner({ design, lines, dispatch, tab, choose }: Props) {
+export function InstallationPlanner({ design, lines, dispatch, tab, initialLine, choose }: Props) {
   const insets = useSafeAreaInsets();
   const available = families.flatMap((f) => {
     const line = lines.find((l) => l.supply?.family === f)?.supply;
@@ -56,6 +62,21 @@ export function InstallationPlanner({ design, lines, dispatch, tab, choose }: Pr
   const close = () => choose();
   return (
     <>
+      {lines.some((line) => line.missing) && (
+        <TouchableOpacity
+          testID="plan-estimate"
+          accessibilityRole="button"
+          onPress={() => choose('estimate')}
+          style={[s.launch, { backgroundColor: '#FFF7ED', borderColor: '#FED7AA' }]}
+        >
+          <Feather name="tag" size={20} color="#9A3412" />
+          <View style={s.flex}>
+            <Txt w="semibold" style={s.name}>Uzupełnij wycenę</Txt>
+            <Txt style={s.small}>Dobierz produkty lub wpisz własne ceny</Txt>
+          </View>
+          <Feather name="chevron-right" size={18} color={C.textSecondary} />
+        </TouchableOpacity>
+      )}
       {compare && (
         <TouchableOpacity
           testID="plan-basket"
@@ -106,7 +127,7 @@ export function InstallationPlanner({ design, lines, dispatch, tab, choose }: Pr
         </Txt>
         <Feather name="chevron-right" size={18} color={C.textSecondary} />
       </TouchableOpacity>
-      {(current || tab === 'tools' || tab === 'basket') && (
+      {(current || tab === 'tools' || tab === 'basket' || tab === 'estimate') && (
         <Modal visible transparent animationType="fade" onRequestClose={close}>
           <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.overlay}>
             <View
@@ -115,7 +136,7 @@ export function InstallationPlanner({ design, lines, dispatch, tab, choose }: Pr
             >
               <View style={[s.row, { paddingHorizontal: 14 }]}>
                 <Txt w="bold" accessibilityRole="header" style={[s.heading, s.flex]}>
-                  {current ? 'Dobór opakowań' : tab === 'basket' ? 'Porównaj koszyki' : 'Narzędzia do pracy'}
+                  {tab === 'estimate' ? 'Uzupełnij wycenę' : current ? 'Dobór opakowań' : tab === 'basket' ? 'Porównaj koszyki' : 'Narzędzia do pracy'}
                 </Txt>
                 <TouchableOpacity
                   accessibilityLabel="Zamknij"
@@ -149,6 +170,8 @@ export function InstallationPlanner({ design, lines, dispatch, tab, choose }: Pr
                     close={close}
                   />
                 </>
+              ) : tab === 'estimate' ? (
+                <EstimateGaps design={design} initialLine={initialLine} dispatch={dispatch} close={close} />
               ) : tab === 'basket' ? (
                 <BasketComparison design={design} dispatch={dispatch} close={close} />
               ) : (

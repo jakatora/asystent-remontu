@@ -1,3 +1,6 @@
+import { FinishPhoto } from './FinishPhoto';
+import { getFinishProduct } from '@/features/room-designer/finish-catalog';
+import { gapSurface, parseGapPrice } from '@/features/room-designer/estimate-gaps';
 import { cartonContents } from '@/features/room-designer/cartons';
 import React, { useState } from 'react';
 import { Linking, Switch, TextInput, TouchableOpacity, View } from 'react-native';
@@ -20,6 +23,8 @@ import type { EditorAction } from '@/features/room-designer/reducer';
 import { Picture } from './ShopSearch';
 
 const ORDER: CostCategory[] = ['podloga', 'sciany', 'wykonczenie', 'wyposazenie', 'instalacje', 'robocizna'];
+
+const money = (n: number) => formatPln(n).replace(' ', '\u00a0');
 
 export function RoomCostSummary({
   design,
@@ -49,14 +54,14 @@ export function RoomCostSummary({
       }}
     >
       <Txt w="semibold" style={{ fontSize: 13, color: Colors.text }}>
-        {cost.missingCount ? 'Suma częściowa' : 'Koszt pomieszczenia'} · {formatPln(cost.totalPLN)}
+        {cost.missingCount ? 'Suma częściowa' : 'Koszt pomieszczenia'} · {money(cost.totalPLN)}
         {cost.missingCount ? ' · Bez ceny ' + cost.missingCount : ''}
       </Txt>
       {compact ? null : (
-        <Txt style={{ fontSize: 11, color: Colors.textMuted }}>
-          Cena orientacyjna · materiały wykończeniowe {formatPln(finishes)} · wyposażenie{' '}
-          {formatPln(cost.byCategory.wyposazenie)} · instalacje {formatPln(cost.byCategory.instalacje)}
-          {cost.includeLabor ? ` · robocizna ${formatPln(cost.laborTotalPLN)}` : ''}
+        <Txt style={{ fontSize: 12, lineHeight: 16, color: Colors.textSecondary }}>
+          Orientacyjnie · wykończenie{'\u00a0'}{money(finishes)} · wyposażenie{'\u00a0'}{money(cost.byCategory.wyposazenie)}
+          {cost.byCategory.instalacje ? ' · instalacje\u00a0' + money(cost.byCategory.instalacje) : ''}
+          {cost.includeLabor ? ' · robocizna\u00a0' + money(cost.laborTotalPLN) : ''}
         </Txt>
       )}
     </TouchableOpacity>
@@ -77,7 +82,9 @@ export function RoomCostBreakdown({
   onToggleOwned?: (itemId: string) => void;
 }) {
   const cost = estimateRoomCost(design);
-  const [planner, showPlanner] = useState<PlannerTab>();
+  const [planner, setPlanner] = useState<{ tab: PlannerTab; initialLine?: string }>();
+  const showPlanner = (tab?: PlannerTab, initialLine?: string) =>
+    setPlanner(tab ? { tab, initialLine } : undefined);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [openCategory, setOpenCategory] = useState<CostCategory | null>('wykonczenie');
   const [openLine, setOpenLine] = useState<string | null>(null);
@@ -98,10 +105,19 @@ export function RoomCostBreakdown({
       </Txt>
       <Txt style={{ fontSize: 12, color: Colors.textSecondary }}>
         {cost.missingCount ? 'Suma częściowa' : 'Suma'} {formatPln(cost.totalPLN)} · ceny orientacyjne
-        {cost.missingCount ? ' · Brak ceny dla ' + cost.missingCount + ' poz. Wybierz pozycję, aby wpisać cenę.' : ''}
+        {cost.missingCount ? ' · Brak ceny dla ' + cost.missingCount + ' poz.' : ''}
       </Txt>
       <PrintRoomList name={design.name} cost={cost} />
-      {dispatch && <InstallationPlanner design={design} lines={cost.lines} dispatch={dispatch} tab={planner} choose={showPlanner}/>}
+      {dispatch && (
+        <InstallationPlanner
+          design={design}
+          lines={cost.lines}
+          dispatch={dispatch}
+          tab={planner?.tab}
+          initialLine={planner?.initialLine}
+          choose={showPlanner}
+        />
+      )}
       <View
         style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 4 }}
       >
@@ -138,7 +154,11 @@ export function RoomCostBreakdown({
                 const expanded = openLine === line.id;
                 const contents = line.unit==='opak.' && !line.missing ? cartonContents(line.url,line.quantity) : undefined;
                 const owned = line.owned;
+                const finish = line.packDemand ? getFinishProduct(line.editableKey) : undefined;
                 const facts = expanded ? estimateFacts(line) : undefined;
+                const surface = expanded && dispatch ? gapSurface(design, line) : undefined;
+                const draft = drafts[line.editableKey]?.trim();
+                const invalidPrice = !!draft && parseGapPrice(draft) == null;
                 return (
                   <View key={line.id} style={{ paddingTop: 6, gap: 4 }}>
                     <TouchableOpacity
@@ -148,7 +168,9 @@ export function RoomCostBreakdown({
                       style={{ flexDirection: 'row', gap: 10, alignItems: 'center', minHeight: 44 }}
                       onPress={() => setOpenLine(expanded ? null : line.id)}
                     >
-                      {line.image && <Picture uri={line.image} fallback={<></>} />}
+                      {finish && finish.sourceUrl === line.url ? (
+                        <FinishPhoto product={finish} preview={false} />
+                      ) : line.image ? <Picture uri={line.image} fallback={<></>} /> : null}
                       <View style={{ flex: 1, gap: 2 }}>
                         <Txt style={{ fontSize: 14, color: Colors.text }}>
                           {owned ? line.name.replace(/ · mam już$/i, '') : line.name}
@@ -178,7 +200,18 @@ export function RoomCostBreakdown({
                     </TouchableOpacity>
                     {expanded && (
                       <View style={{ gap: 4 }}>
-                        {!!line.note && !(owned && line.note === 'Mam już') && (
+                        {surface && !surface.blocked ? (
+                          <TouchableOpacity
+                            testID={'price-catalog-' + line.id}
+                            accessibilityRole="button"
+                            onPress={() => showPlanner('estimate', line.id)}
+                            style={{ minHeight: 44, padding: 10, borderRadius: 10, backgroundColor: Colors.primaryBg, justifyContent: 'center' }}
+                          >
+                            <Txt w="semibold" style={{ fontSize: 14, color: Colors.primaryDark }}>Dobierz produkt z katalogu</Txt>
+                          </TouchableOpacity>
+                        ) : surface?.blocked ? (
+                          <Txt style={{ fontSize: 13, color: Colors.textSecondary }}>{surface.blocked}</Txt>
+                        ) : !!line.note && !(owned && line.note === 'Mam już') && (
                           <Txt style={{ fontSize: 13, color: Colors.textSecondary }}>{withoutRepeatedCode(line.note, facts?.code)}</Txt>
                         )}
                         {dispatch && line.supply?.family && <TouchableOpacity style={{paddingVertical:10}} accessibilityRole="button"
@@ -213,9 +246,9 @@ export function RoomCostBreakdown({
                               setDrafts((current) => ({ ...current, [line.editableKey]: value }))
                             }
                             onBlur={() => {
-                              const value = drafts[line.editableKey]?.trim().replace(',', '.');
-                              if (value && /^\d+(?:\.\d{1,2})?$/.test(value) && Number(value) < 1e8)
-                                onEditPrice(line.editableKey, Number(value));
+                              if (invalidPrice) return;
+                              const value = parseGapPrice(draft ?? '');
+                              if (value != null) onEditPrice(line.editableKey, value);
                               setDrafts((current) => {
                                 const next = { ...current };
                                 delete next[line.editableKey];
@@ -232,10 +265,16 @@ export function RoomCostBreakdown({
                               paddingHorizontal: 8,
                               paddingVertical: 6,
                               color: Colors.text,
-                              fontSize: 12,
+                              fontSize: 16,
+                              minHeight: 44,
                               backgroundColor: Colors.surface,
                             }}
                           />
+                        )}
+                        {invalidPrice && (
+                          <Txt testID={'price-error-'+line.editableKey} style={{fontSize: 13, lineHeight: 18, color: '#92400E'}}>
+                            Cena nie została zapisana. Wpisz kwotę np. 12,50 lub wyczyść pole.
+                          </Txt>
                         )}
                         {onToggleOwned && ((line.supply && !line.supply.family) || design.goods?.some(g=>g.id===line.id && g.kind==='tool') || line.category === 'wyposazenie' || line.category === 'instalacje') && (
                           <TouchableOpacity onPress={() => onToggleOwned(line.id)}>

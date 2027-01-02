@@ -23,10 +23,9 @@ const delta = (n: number) => money(Math.abs(n)) + (n < 0 ? ' więcej' : ' mniej'
 
 type Props = { design: RoomDesign; dispatch: (a: EditorAction) => void; close: () => void };
 
-export function BasketComparison(props: Props) {
+export function useBasketHistory(project: RoomDesign['projectId']) {
   const [history, set] = useState<BasketHistory | null>();
   const [retry, again] = useState(0);
-  const project = props.design.projectId;
   useEffect(() => {
     let active = true;
     set(undefined);
@@ -48,12 +47,17 @@ export function BasketComparison(props: Props) {
       active = false;
     };
   }, [project, retry]);
+  return {history, retry: () => again(retry + 1)};
+}
+
+export function BasketComparison(props: Props) {
+  const {history, retry} = useBasketHistory(props.design.projectId);
   if (history === undefined) return <ActivityIndicator color={C.primary} style={{ padding: 30 }} />;
   if (history === null)
     return (
       <View style={s.body}>
         <Txt style={s.name}>Nie udało się sprawdzić zapisanych zakupów.</Txt>
-        <TouchableOpacity accessibilityRole="button" onPress={() => again(retry + 1)} style={s.apply}>
+        <TouchableOpacity accessibilityRole="button" onPress={retry} style={s.apply}>
           <Txt w="semibold" style={s.white}>
             Spróbuj ponownie
           </Txt>
