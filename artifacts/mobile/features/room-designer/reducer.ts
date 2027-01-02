@@ -13,6 +13,7 @@ import { chooseWorktop } from './worktops';
 import { fitSink, type FittedSink } from './sink-layout';
 import { installRow } from './kitchen-rows';
 import type { KitchenDraft } from './kitchen-modules';
+import { canApplyTilePair } from './tile-kit-selection';
 import { fillEstimate, type GapChoice } from './estimate-gaps';
 import { basketByKey } from './basket-options';
 import {families,readSupplyPlans,supplyOffer} from './supply-range';
@@ -125,6 +126,7 @@ export type EditorAction =
   | { type: 'setFloorMaterial'; materialId: string; checked?:RoomGood }
   | { type: 'toggleSample'; target: 'floor'|'wall'; materialId: string; replaceId?: string }
   | { type: 'setWallMaterial'; materialId: string; wall?: WallId; checked?:RoomGood }
+  | { type: 'applyTilePair'; base: RoomDesign; floorId: string; wallId: string }
   | { type: 'fillEstimate'; base: RoomDesign; choices: readonly GapChoice[] }
   | { type: 'chooseBasket'; base: RoomDesign; key: string }
   | { type: 'chooseSupply'; family:SupplyFamily; plan:SupplyPlan; replaceManual?:boolean }
@@ -592,6 +594,23 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
         })
       );
 
+    case 'applyTilePair': {
+      const { floorId, wallId } = action;
+      if (action.base !== design || !canApplyTilePair(design, floorId, wallId)) return state;
+      // Use the ordinary finish commands so wall zones, material rules and
+      // existing glue consumption match the preview. Commit just once.
+      const floor = reduceEditor(state, { type: 'setFloorMaterial', materialId: floorId });
+      if (floor === state) return state;
+      const walls = reduceEditor(floor, { type: 'setWallMaterial', materialId: wallId });
+      if (walls === floor) return state;
+      const kit = reduceEditor(walls, {
+        type: 'chooseSupply',
+        family: 'adhesive',
+        plan: { shop: 'merkurymarket', kgPerM2: design.supplyPlans?.adhesive?.kgPerM2 },
+      });
+      if (kit === walls) return state;
+      return commit(state, currentDesign(kit));
+    }
     case 'fillEstimate': {
       if (action.base !== design || !action.choices.length) return state;
       const preview = fillEstimate(design, action.choices);

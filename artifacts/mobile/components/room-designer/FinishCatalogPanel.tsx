@@ -21,6 +21,8 @@ import { ShopBrowser } from './ShopBrowser';
 import { CompareFinishes } from './CompareFinishes';
 import { DeliveryOptions, useDestination } from './DeliveryDestination';
 import { FinishShippingLine } from './FinishShipment';
+import { TileSetAmount } from './TileSetAmount';
+import { kitCandidates, rankTileKits } from '@/features/room-designer/tile-kit-ranking';
 import { sortFinishDelivery } from '@/features/room-designer/finish-delivery';
 import { PackAlternative } from './PackAlternative';
 import { TileSubstitutes } from './TileSubstitutes';
@@ -245,6 +247,7 @@ export function FinishCatalogPanel({
   const [moreFormats, setMoreFormats] = useState(false);
   const delivery = useDestination();
   const [cheapestFirst, setCheapestFirst] = useState(false);
+  const [withGlue, setWithGlue] = useState(false);
   const [onlyCheaper, setOnlyCheaper] = useState(false);
   const selected = extras
     ? undefined
@@ -268,6 +271,7 @@ export function FinishCatalogPanel({
     look,
     maxPrice,
     cheapestFirst,
+    withGlue,
     onlyCheaper,
     accentWall,
   ]);
@@ -383,8 +387,13 @@ export function FinishCatalogPanel({
   }, [design, target, accentWall, items, cheapestFirst, filterSavings, priceChange]);
   const ship = !extras && !linkMode && cheapestFirst && !filterSavings && delivery.active;
   const destination = ship ? delivery.destination : undefined;
-  const ranked = useMemo(() => destination ? sortFinishDelivery(standard, destination) : undefined, [standard, destination]);
-  const listing = ranked?.listing ?? standard;
+  const canBundle = useMemo(() => !extras && !linkMode && !filterSavings &&
+    kitCandidates(design, standard).length > 0, [design, standard, extras, linkMode, filterSavings]);
+  const bundles = useMemo(() => ship && withGlue && canBundle
+    ? rankTileKits(design, target, accentWall, standard, destination)
+    : undefined, [ship, withGlue, canBundle, design, target, accentWall, standard, destination]);
+  const ranked = useMemo(() => destination && !bundles ? sortFinishDelivery(standard, destination) : undefined, [standard, destination, bundles]);
+  const listing = bundles?.listing ?? ranked?.listing ?? standard;
   const visibleItems = listing.slice(0, limit || previewCount);
   const measured = selected && finishAreas(design).find((g) => g.product?.id === selected.id);
   const qty =
@@ -421,6 +430,7 @@ export function FinishCatalogPanel({
   };
   const quickCategories = !extras && !linkMode && !showFilters && !query && !store;
   const clearFilters = () => {
+    setWithGlue(false);
     setOnlyCheaper(false);
     setCheapestFirst(false);
     setQuery('');
@@ -1063,24 +1073,48 @@ export function FinishCatalogPanel({
             <View style={{ gap: 6 }}>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                 <Chip label="Domyślnie" active={!filterSavings && !cheapestFirst}
-                  onPress={() => {setOnlyCheaper(false);setCheapestFirst(false);}} />
+                  onPress={() => {setWithGlue(false);setOnlyCheaper(false);setCheapestFirst(false);}} />
                 <Chip label="Najniższy koszt" active={!filterSavings && cheapestFirst && !ship}
-                  onPress={() => {setOnlyCheaper(false);setCheapestFirst(true);delivery.enable(false);}} />
-                <Chip label="Z dostawą" id="surface-ship" active={ship}
-                  onPress={() => {setOnlyCheaper(false);setCheapestFirst(true);delivery.enable(true);}} />
+                  onPress={() => {setWithGlue(false);setOnlyCheaper(false);setCheapestFirst(true);delivery.enable(false);}} />
+                <Chip label="Z dostawą" id="surface-ship" active={ship && !bundles}
+                  onPress={() => {setWithGlue(false);setOnlyCheaper(false);setCheapestFirst(true);delivery.enable(true);}} />
+                {canBundle && (
+                  <Chip label="Płytki z klejem" id="surface-kits" active={!!bundles}
+                    onPress={() => {setWithGlue(!bundles);setOnlyCheaper(false);setCheapestFirst(true);delivery.enable(true);}} />
+                )}
                 {(filterSavings || hasCheaper) && (
                   <Chip label="Tylko tańsze" id="cheaper-tiles" active={filterSavings}
                     onPress={()=>setOnlyCheaper(!filterSavings)} />
                 )}
               </View>
               {ship && <DeliveryOptions form={delivery} prefix="surface" hideMode/>}
-              <Txt style={{ color: Colors.textSecondary, fontSize: 12, lineHeight:17 }}>
+              {bundles ? (
+                <View style={{gap:4}} testID="surface-kits-count" accessibilityLiveRegion="polite">
+                  <Txt w="semibold" style={{color:Colors.text,fontSize:14,lineHeight:20}}>
+                    {destination
+                      ? 'Zestawy z dostawą · '+bundles.complete+' z '+listing.length
+                      : 'Zestawy bez dostawy · '+listing.length}
+                  </Txt>
+                  <Txt style={{color:Colors.textSecondary,fontSize:13,lineHeight:18}}>
+                    Płytki z Merkury Market i klej do całego pokoju. Wybierz płytki, żeby sprawdzić zestaw.
+                  </Txt>
+                  {(!listing.length || (destination && bundles.complete < listing.length)) && (
+                    <Txt style={{color:'#854D0E',fontSize:13,lineHeight:18}}>
+                      {!listing.length
+                        ? 'Nie udało się wydzielić zestawu. Sprawdź pozostałe zakupy i własne ceny w tym sklepie.'
+                        : !bundles.complete
+                          ? 'Brak wyceny dostawy. Sortujemy według kosztu produktów.'
+                          : 'Zestawy bez wyceny dostawy są na końcu.'}
+                    </Txt>
+                  )}
+                </View>
+              ) : <Txt style={{ color: Colors.textSecondary, fontSize: 12, lineHeight:17 }}>
                 {filterSavings
                   ? listing.length ? 'Od największej oszczędności na płytkach w pokoju. Uwzględniamy wspólne paczki i zapas. Bez dostawy i montażu.'
                     : 'Brak tańszych płytek przy tych filtrach. Wybierz inny sposób sortowania.'
                   : (target === 'floor' ? 'Na podłogę' : accentWall === 'all' ? 'Na wszystkie ściany' : 'Na wybraną ścianę') +
                     (ranked ? ' z zapasem. Dostawę każdego materiału liczymy osobno.' : ' z zapasem, bez dostawy')}
-              </Txt>
+              </Txt>}
               {ranked && <Txt testID="surface-delivery-count" style={{color:Colors.textSecondary,fontSize:13,lineHeight:18}}>
                 {ranked.complete === 0
                   ? 'Brak pełnych wycen. Kolejność według ceny materiału bez dostawy.'
@@ -1092,6 +1126,8 @@ export function FinishCatalogPanel({
           {visibleItems.map(({ product: item, qty: offer, manual }) => {
             const active = selected?.id === item.id;
             const fee = ranked?.fees.get(item.id);
+            const kit = bundles?.offers.get(item.id);
+            const pickKit = () => active ? toTop() : chooseProduct(item,true);
             const change = changes.get(item.id);
             const pack = offer.unitPricePLN;
             const tileNote = offer.tileCharge && tileCondition(item.sourceUrl);
@@ -1111,6 +1147,38 @@ export function FinishCatalogPanel({
                   gap: 6,
                 }}
               >
+                {kit ? (
+                  <>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                      <Picture uri={item.image} title={item.namePl} id={item.id} />
+                      <TouchableOpacity testID={'finish-'+item.id} style={{flex:1,gap:3}}
+                        accessibilityRole="button" accessibilityState={{selected:active}} onPress={pickKit}>
+                        <Txt w="semibold" style={{fontSize:14,color:Colors.text}}>{item.namePl}</Txt>
+                        <Txt style={{fontSize:13,lineHeight:18,color:Colors.textSecondary}}>
+                          {formatPlNumber(offer.areaM2)} m² · {formatPln(kit.cartonsForProduct.charge.priceM2)}/m²
+                        </Txt>
+                        {kit.packs!==offer.packages && (
+                          <Txt style={{fontSize:13,lineHeight:18,color:Colors.text}}>
+                            W pokoju · {kit.cartonsForProduct.quantity} opak. tego wzoru
+                          </Txt>
+                        )}
+                      </TouchableOpacity>
+                    </View>
+                    <TouchableOpacity testID={'kit-pick-'+item.id} accessibilityRole="button" onPress={pickKit}
+                      style={{gap:5,padding:10,borderRadius:10,backgroundColor:Colors.primaryBg}}>
+                      <TileSetAmount kit={kit} id={'kit-price-'+item.id}
+                        hasAddress={!!destination} lowest={bundles && bundles.complete > 1 ? bundles.lowest : undefined}/>
+                      <Txt w="semibold" style={{color:Colors.primaryDark,fontSize:13,lineHeight:18}}>
+                        {active ? 'Zobacz zestaw' : kit.selected ? 'Wybierz płytki' : 'Wybierz płytki i sprawdź klej'}
+                      </Txt>
+                    </TouchableOpacity>
+                    <Txt style={{fontSize:13,lineHeight:18,color:Colors.textSecondary}}>
+                      {billedArea(kit.cartonsForProduct.charge)}{tileNote ? ' · '+tileNote : ''}
+                    </Txt>
+                    <TilePriceChange url={item.sourceUrl} price={pack} unit={saleUnit(item)}
+                      packages={kit.cartonsForProduct.quantity}/>
+                  </>
+                ) : (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                   <Picture
                     uri={item.image}
@@ -1262,6 +1330,7 @@ export function FinishCatalogPanel({
                     </Txt>
                   </TouchableOpacity>
                 </View>
+                )}
                 {canPriceTilePack(item) && (
                   <Action id={'edit-pack-' + item.id} label={pack == null ? 'Wpisz cenę paczki' : 'Zmień cenę paczki'}
                     hint={'Cena paczki · ' + item.namePl}

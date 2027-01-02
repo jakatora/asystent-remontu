@@ -23,6 +23,7 @@ import {
   type CutSurface,
 } from '@/features/room-designer/tile-cuts';
 import { Action } from './ShopSearch';
+import { SelectedTileSet } from './SelectedTileSet';
 
 type Props = {
   design: RoomDesign;
@@ -101,12 +102,15 @@ export function TileCutPlanner(props: Props) {
       ? ['floor']
       : []
     : WALL_IDS.filter((w) => resolveWallMaterial(design, w)?.wallFinish === 'tiles');
-  if (!sides.length || (!floor && wall !== 'all' && !sides.includes(wall))) return null;
+  if (!sides.length || (!floor && wall !== 'all' && !sides.includes(wall))) {
+    return <SelectedTileSet design={design} dispatch={props.dispatch} />;
+  }
   const initial = !floor && wall !== 'all' ? wall : sides[0];
   const product = initial === 'floor' ? resolveFloorMaterial(design) : resolveWallMaterial(design, initial);
   const mosaic = product?.look === 'mozaika';
   return (
     <>
+      {product && <SelectedTileSet product={product} design={design} dispatch={props.dispatch} />}
       <TouchableOpacity
         testID="open-cut-plan"
         accessibilityRole="button"

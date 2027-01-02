@@ -55,6 +55,14 @@ export function previewTileKit(room: RoomDesign, pack: PackSet, kgPerM2?: number
     return;
   const fee = order.delivery;
   return {
+    cartons: tiles.map((line) => ({
+      sku: line.tileCharge!.sku,
+      quantity: line.quantity,
+      charge: line.tileCharge!,
+      measured: line.parts.every(
+        (part) => part.lineId.startsWith('floor-') || part.lineId.startsWith('wall-')
+      ),
+    })),
     packs: tiles.reduce((sum, l) => sum + l.quantity, 0),
     tiles: order.subtotal - pack.cost,
     subtotal: order.subtotal,

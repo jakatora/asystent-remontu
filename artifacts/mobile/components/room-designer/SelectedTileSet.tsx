@@ -1,0 +1,107 @@
+import React, { useMemo } from 'react';
+import { StyleSheet, View } from 'react-native';
+import type { RoomDesign } from '@/types/room-designer';
+import { Txt } from '@/components/ui/Txt';
+import { Colors as C } from '@/constants/colors';
+import { formatPln } from '@/features/room-designer/room-cost';
+import type { FinishProduct } from '@/features/room-designer/finish-catalog';
+import { decimal } from '@/features/room-designer/adhesive';
+import { stores } from '@/features/room-designer/store-finishes';
+import type { EditorAction } from '@/features/room-designer/reducer';
+import { canSelectKit } from '@/features/room-designer/tile-kit-selection';
+import { surfaceArea } from '@/features/room-designer/surface-measure';
+import { roomTileKit } from '@/features/room-designer/tile-kit-ranking';
+import { finishTileCharge } from '@/features/room-designer/tile-delivery';
+import { TilePairPanel } from './TilePairPanel';
+import { TileSetAmount } from './TileSetAmount';
+import { Action } from './ShopSearch';
+import { useDestination } from './DeliveryDestination';
+
+const money = (n: number) => formatPln(n / 100).replace(' ', '\u00a0');
+type AppliedProps = { design: RoomDesign; product?: FinishProduct; dispatch: (a: EditorAction) => void };
+
+// The user may want just the tile. The store for glue changes only after
+// a second, explicit choice and stays independently undoable.
+export function SelectedTileSet(props: AppliedProps) {
+  if (!props.product || !finishTileCharge(props.product, 1)) {
+    return props.design.roomType === 'lazienka' &&
+      canSelectKit(props.design) &&
+      surfaceArea(props.design, 'all', true) > 0 ? (
+      <CurrentSet {...props} product={undefined} />
+    ) : null;
+  }
+  return <CurrentSet {...props} />;
+}
+function CurrentSet({ design, product, dispatch }: AppliedProps) {
+  const form = useDestination();
+  const { destination } = form;
+  const [pairs, show] = React.useState(false);
+  const kit = useMemo(
+    () => (product ? roomTileKit(design, product, destination) : undefined),
+    [design, product, destination]
+  );
+  if (!product)
+    return (
+      <View style={{ gap: 4 }}>
+        <Action id="pair-start" label="Porównaj płytki z klejem" press={() => show(true)} />
+        <Txt style={s.hint}>Podłoga i ściany łazienki · czarne płytki z Merkury Market</Txt>
+        {pairs && <TilePairPanel form={form} design={design} dispatch={dispatch} close={() => show(false)} />}
+      </View>
+    );
+  if (!kit) return null;
+  const delta = kit.pack.cost - kit.current.cost;
+  return (
+    <View style={s.panel} testID="room-tile-set">
+      <Txt w="semibold" style={s.head}>
+        Merkury Market{destination ? ' · ' + destination.postcode : ''}
+      </Txt>
+      <TileSetAmount kit={kit} id="room-tile-set-amount" hasAddress={!!destination} />
+      {kit.selected ? (
+        <Txt testID="room-set-applied" style={s.best} w="semibold">
+          Wybrano płytki i klej z tego zestawu
+        </Txt>
+      ) : (
+        <>
+          <Txt style={s.hint} testID="room-set-current">
+            Teraz klej · {stores[kit.current.store]} · {money(kit.current.cost)}
+          </Txt>
+          <Action
+            id="room-set-apply"
+            label="Wybierz też klej z zestawu"
+            active
+            press={() => dispatch(kit.action)}
+          />
+          {delta !== 0 && (
+            <Txt style={s.hint}>
+              {'Po zmianie ' +
+                money(Math.abs(delta)) +
+                (delta < 0 ? ' mniej' : ' więcej') +
+                ' za klej bez dostawy.'}
+            </Txt>
+          )}
+        </>
+      )}
+      <Txt style={s.hint}>
+        Klej na cały pokój · ok. {decimal(kit.kg)} kg z zapasem. Pozostałe zakupy sprawdzisz w koszyku.
+      </Txt>
+      {design.roomType === 'lazienka' && (
+        <Action id="pair-open" label="Porównaj podłogę i ściany" press={() => show(true)} />
+      )}
+      {pairs && <TilePairPanel form={form} design={design} dispatch={dispatch} close={() => show(false)} />}
+    </View>
+  );
+}
+const copy = { fontSize: 13, lineHeight: 18, color: C.text };
+const s = StyleSheet.create({
+  panel: {
+    padding: 12,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: C.border,
+    gap: 5,
+    backgroundColor: C.surface,
+  },
+  head: { ...copy, fontSize: 14, lineHeight: 20 },
+  hint: { ...copy, color: C.textSecondary },
+  best: { ...copy, color: '#166534' },
+});

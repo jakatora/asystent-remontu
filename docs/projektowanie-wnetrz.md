@@ -643,9 +643,30 @@ Stawki krajowe dotyczą dokładnego składu zamówienia, ilości i cen. Dodatkow
 
 **Przykład z Castoramą.** Dla kodu 00-002 płytki Vertigo z dostawą kosztują 597,14 zł. Po doliczeniu 63,98 zł za [worek 25 kg](https://www.castorama.pl/klej-wysokoelastyczny-atlas-plus-odksztalcalny-25-kg/5905400658866_CAPL.prd) według ceny z 2027-01-01 suma wynosi 661,12 zł przed dostawą kleju. Zakup w dwóch sklepach będzie tańszy, jeśli za transport kleju zapłacisz mniej niż 35 zł. Przy 35 zł koszty się zrównają.
 
-**Zakres danych.** Dnia 2027-01-02 w [koszyku Merkury Market](https://www.merkurymarket.pl/koszyk/) sprawdzono 122 zestawy obejmujące 34 modele płytek i worki Atlas Plus przy przelewie tradycyjnym. Aplikacja porównuje koszt przesyłki krajowej z [transportem lokalnym](https://www.merkurymarket.pl/koszty-dostawy/) i osobnymi dostawami. Odczyty obowiązują maksymalnie 30 dni. Dostawa krajowa wymaga zgodności produktów, liczby opakowań i cen. Gdy znamy wyłącznie koszt dwóch przesyłek, zobaczysz **Dwa zamówienia**. Własne ceny i ręcznie dodane worki mogą wyłączyć podpowiedź. Brak wyceny oznacza konieczność potwierdzenia kwoty w sklepie.
+**Zakres danych.** Dnia 2027-01-02 w [koszyku Merkury Market](https://www.merkurymarket.pl/koszyk/) sprawdzono 161 zestawów obejmujących 34 modele płytek i worki Atlas Plus przy przelewie tradycyjnym. Aplikacja porównuje koszt przesyłki krajowej z [transportem lokalnym](https://www.merkurymarket.pl/koszty-dostawy/) i osobnymi dostawami. Odczyty obowiązują maksymalnie 30 dni. Dostawa krajowa wymaga zgodności produktów, liczby opakowań i cen. Gdy znamy wyłącznie koszt dwóch przesyłek, zobaczysz **Dwa zamówienia**. Własne ceny i ręcznie dodane worki mogą wyłączyć podpowiedź. Brak wyceny oznacza konieczność potwierdzenia kwoty w sklepie.
 
 Dane można sprawdzić poleceniem `node scripts/designer-tile-delivery.mjs --with-adhesive obserwacje.json --preview`. Import wymaga aktualnych kart płytek z tej samej daty i potwierdzonych cen obu rozmiarów kleju. Testy interfejsu korzystają z `QA_FINISH_DELIVERY=1` i zmiennej `QA_TILE_KIT` z wartością `floor`, `patch`, `walls`, `other`, `split` lub `free`.
+
+#### Jak porównać płytki na podłogę i ściany?
+
+1. Otwórz łazienkę i wejdź w **Materiały → Porównaj płytki z klejem**. Jeśli masz już wybrane płytki z tego porównania, użyj **Porównaj podłogę i ściany**. Możesz obejrzeć propozycje bez zmiany projektu.
+2. Włącz **Z dostawą**. Wpisz kod pocztowy. Jeżeli kod obejmuje kilka miejscowości, wybierz właściwą. Do czasu wskazania strefy zobaczysz tylko cenę produktów.
+3. Porównaj **Wszystkie** albo wybierz **Jeden wzór**. Użyj opcji **Zachowaj podłogę** lub **Zachowaj ściany**, jeżeli wybrany wzór ma pozostać. Ta druga opcja wymaga jednego wzoru na ścianach.
+4. Szukaj po nazwie, formacie lub numerze sklepu. Wpisz np. „Vertigo Carmen”, „60 × 60” albo „69448 12586”. Jeśli zestaw z nieznanym kosztem przewozu może być tańszy, użyj **Porównaj bez wyceny dostawy**.
+5. Naciśnij **Wybierz ten zestaw**, sprawdź liczbę opakowań i potwierdź przez **Zastosuj w łazience**. Jeden krok **Cofnij** przywraca poprzednią podłogę, osobne wykończenia ścian i klej. Po ponownym otwarciu projektu sprawdź **Zakupy**.
+
+**Przykład z 2027-01-02** dla łazienki 2,2 × 2,6 m o wysokości 2,6 m z domyślnymi otworami. Na ściany przypada 21,44 m². Oba warianty obejmują 6 worków [Atlas Plus po 20 kg](https://www.merkurymarket.pl/produkt/klej-do-plytek-atlas-plus-s1-20kg,59114.html) za 383,94 zł.
+
+| Podłoga i ściany | Płytki | Razem z klejem | Z dostawą 00-002 | Z dostawą 30-001 |
+| --- | ---: | ---: | ---: | ---: |
+| 5 opak. [Vertigo](https://www.merkurymarket.pl/produkt/gres-patchwork-vertigo-black-29-829-8,69448.html) i 15 opak. [Carmen](https://www.merkurymarket.pl/produkt/glazura-carmen-nero-2550,12586.html) | 2055,21 zł | 2439,15 zł | 2558,15 zł | 2439,15 zł |
+| 20 opak. [Terakota Carmen](https://www.merkurymarket.pl/produkt/terakota-carmen-nero-29-529-5,12590.html) | 2097,00 zł | 2480,94 zł | 2599,94 zł | 2480,94 zł |
+
+Różnica wynosi **41,79 zł**. Tyle samo co Vertigo kosztuje tu [Naomi](https://www.merkurymarket.pl/produkt/gres-patchwork-naomi-black-29-829-8,69449.html). Dla kodu 00-002 mamy pełne kwoty dla 79 z 816 kombinacji. Najtańszy z pozostałych 737 zestawów kosztuje 2629,48 zł jeszcze przed doliczeniem dostawy. Dla 30-001 [taryfa lokalna](https://www.merkurymarket.pl/koszty-dostawy/) pozwala porównać wszystkie 816. Po zmianie wymiarów, otworów, zużycia kleju lub zasięgu płytek liczba wycen może się zmienić.
+
+Porównanie obejmuje 24 wzory podłogowe i 34 ścienne spośród czarnych płytek w Merkury Market. Nie obejmuje innych sklepów, fug, robocizny ani pozostałego wyposażenia. Jeśli kupujesz płytki na jedną powierzchnię, wpisz „czarna płytka” w katalogu i wybierz **Płytki z klejem**. Zmianę sklepu dla kleju potwierdzisz osobno. Własne ceny, posiadany klej lub produkty już dodane do zakupów mogą ograniczyć wybór.
+
+Testy w przeglądarce uruchamia się z `QA_FINISH_DELIVERY=1` i zmienną `QA_KIT_RANK` o wartości `direct`, `pair`, `same`, `keep`, `floor`, `walls`, `shared` albo `accent`.
 
 ### Gotowe układy
 
