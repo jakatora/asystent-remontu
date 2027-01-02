@@ -1,11 +1,12 @@
-import { fridgeShippingNote } from '@/features/room-designer/fridge-delivery';
+import { applianceShippingNote } from '@/features/room-designer/appliance-delivery';
+import { applianceSpec } from '@/features/room-designer/appliance-catalog';
 import { storeCondition } from '@/features/room-designer/cartons';
 import { applianceOffer, applianceChange } from '@/features/room-designer/appliance-budget';
-import { FridgeInfo } from './FridgeInfo';
+import { ApplianceInfo } from './ApplianceInfo';
 import { applianceDescription, applianceFitsHere, washerLoads, fridgeOptions, matchesFridge, type FridgeFilter } from '@/features/room-designer/appliance-products';
 import {heatDescription, heatSizeValid, radiatorFor} from '@/features/room-designer/radiators';
-import {DeliverySummary,PriceChange} from './DeliveryDestination';
-import { quoteModel } from '@/features/room-designer/fixture-delivery';
+import {DeliveryOptions, DeliverySummary, PriceChange, useDestination, type DestinationForm} from './DeliveryDestination';
+import { quoteModel, rankModels, type ModelQuote } from '@/features/room-designer/fixture-delivery';
 import {bedDescription,bedFor,priceSet,sleepDimensions,partKey,bedPartPrice} from '@/features/room-designer/bed-products';
 import React, { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Linking, Modal, Platform, ScrollView, TextInput, View } from 'react-native';
@@ -80,7 +81,19 @@ function modelFor(card: PartialFixtureCard): FixtureModel {
   };
 }
 
-export function FixturePicker({ item, design, onClose, dispatch, draft, changeKind }: Props) {
+export function FixturePicker(props: Props) {
+  if (!props.draft && (props.item.kind === 'washer' || props.item.kind === 'fridge'))
+    return <AppliancePicker {...props} />;
+  return <Picker {...props} />;
+}
+
+function AppliancePicker(props: Props) {
+  const form = useDestination();
+  return <Picker {...props} form={form} />;
+}
+
+function Picker({ item, design, onClose, dispatch, draft, changeKind, form }: Props & { form?: DestinationForm }) {
+  const destination = form?.destination ?? draft?.destination;
   const [query, setQuery] = useState('');
   const [store, setStore] = useState<Store>();
   const [selection, select] = useState<FixtureModel | undefined>(draft?.model);
@@ -222,15 +235,27 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
       [card, applianceOffer(design, item, card)] as const
     ));
   }, [appliance, selection, query, store, design, item]);
-  const ready = React.useMemo(() => {
+  const filtered = React.useMemo(() => {
     if (selection) return [];
     if (!offers) return furnitureMatches(item.kind, query, store);
     return [...offers.keys()].filter((card) =>
       (!washing || !loadKg || card.washer?.kg === loadKg) &&
       (!cooling || matchesFridge(card, fridgeFilters)) &&
       (!inPlace || applianceFitsHere(design, item, card))
-    ).sort((a, b) => (offers.get(a)?.price ?? Infinity) - (offers.get(b)?.price ?? Infinity));
+    );
   }, [selection, offers, query, store, washing, cooling, fridgeFilters, loadKg, inPlace, design, item]);
+  const ranked = React.useMemo(() => {
+    if (!offers) return;
+    const quotes = new Map<string, ModelQuote>();
+    for (const card of filtered) {
+      const offer = offers.get(card);
+      if (offer?.price == null) continue;
+      quotes.set(card.sourceUrl, quoteModel(card, offer.price, destination, offer.owned, offer.manual));
+    }
+    return rankModels(filtered, quotes);
+  }, [filtered, offers, destination]);
+  const ready = ranked?.sorted ?? filtered;
+  const modelIds = React.useMemo(() => new Set(ready.map(f=>'store:'+f.store+':'+f.sku)),[ready]);
   const linkMode = looksLikeLink(query);
   const parsed = linkMode ? parseProductLink(query) : undefined;
   const link = parsed && (linkedHit(parsed) ?? parsed);
@@ -313,10 +338,11 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
   const barePrice=fields[3]?.trim()?parseDecimal(fields[3],0,99999999):undefined;
   const change = appliance && cardInfo && fit.state === 'placed'
     ? applianceChange(design, item, cardInfo, barePrice, replaceId) : undefined;
-  const modelQuote = draft?.destination && cardInfo &&
-    (cardInfo.sourceUrl === draft.model.url || (cooling && cardInfo.fridge)) && barePrice != null
-    ? quoteModel(cardInfo, barePrice, { ...draft.destination, now: Date.now() },
-        !!(change?.owned || (transferring && design.ownedItemIds?.includes(transferring.id))))
+  const manualPrice = appliance && cardInfo && applianceOffer(design,item,cardInfo).manual;
+  const modelQuote = destination && cardInfo &&
+    (cardInfo.sourceUrl === draft?.model.url || (appliance && applianceSpec(cardInfo))) && barePrice != null
+    ? quoteModel(cardInfo, barePrice, { ...destination, now: Date.now() },
+        !!(change?.owned || (transferring && design.ownedItemIds?.includes(transferring.id))), manualPrice)
     : undefined;
   const quotedBed=quote&&bedFor(selection?.url);
   const updated=quotedBed&&barePrice!=null&&quote?.destination?priceSet(design,quotedBed,barePrice,!!(transferring&&design.ownedItemIds?.includes(transferring.id)),quote.choice,{...quote.destination,now:Date.now()}):undefined;
@@ -365,7 +391,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
       widthM: width / 100,
       depthM: depth / 100,
       heightM: height / 100,
-      model: { ...selection, price, fetchedAt: price === selection.price ? selection.fetchedAt : undefined },
+      model: { ...selection, price, fetchedAt: !manualPrice && price === selection.price ? selection.fetchedAt : undefined },
     });
     onClose();
   }
@@ -412,12 +438,12 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                       {selection.name}
                     </Txt>
                     <Txt style={small}>
-                      {storeLabel(selection.url)}{cardInfo?.fridge?.seller ? ' · ' + cardInfo.fridge.seller : ''}
+                      {[storeLabel(selection.url),applianceSpec(cardInfo)?.seller].filter(Boolean).join(' · ')}
                       {selection.fetchedAt ? ' · ' + formatPlDate(selection.fetchedAt) : ''}
                     </Txt>
-                    {cooling && cardInfo?.fridge && !change?.owned && barePrice != null && (
-                      <Txt testID="fridge-price" w="semibold" style={{ fontSize: 15, color: Colors.text }}>
-                        {barePrice === cardInfo.value ? '' : 'Twoja cena · '}{formatPln(barePrice)}
+                    {appliance && applianceSpec(cardInfo) && !change?.owned && barePrice != null && (
+                      <Txt testID={item.kind + '-price'} w="semibold" style={{ fontSize: 15, color: Colors.text }}>
+                        {!manualPrice && barePrice === cardInfo?.value ? '' : 'Twoja cena · '}{formatPln(barePrice)}
                       </Txt>
                     )}
                   </View>
@@ -428,18 +454,9 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                       {applianceDescription(cardInfo.sourceUrl)}{washing ? ' · załadunek od przodu' : ''}
                     </Txt>
                     {!checked && !applied && !change?.owned && !modelQuote?.owned && modelQuote?.shipping == null &&
-                      <Txt style={small}>{fridgeShippingNote(cardInfo, barePrice) || storeCondition(cardInfo.sourceUrl) || 'Koszt dostawy do potwierdzenia w sklepie.'}</Txt>}
-                    {washing ? (
-                      <>
-                        {fullDepth != null && (
-                          <Txt style={small}>Głębokość z wystającymi elementami według producenta to {pl(fullDepth)} cm.</Txt>
-                        )}
-                        <Txt style={small}>Sprawdź, ile miejsca potrzebujesz na węże i otwarcie drzwiczek.</Txt>
-                      </>
-                    ) : (
-                      <FridgeInfo card={cardInfo} room={design} item={item} price={change?.owned ? undefined : barePrice}
-                        canSwitch={!busy && !applied && !edited.current.size} onChoose={(other) => choose(modelFor(other))} />
-                    )}
+                      <Txt style={small}>{applianceShippingNote(cardInfo, manualPrice ? null : barePrice) || storeCondition(cardInfo.sourceUrl) || 'Koszt dostawy do potwierdzenia w sklepie.'}</Txt>}
+                    <ApplianceInfo card={cardInfo} room={design} item={item} price={change?.owned ? undefined : barePrice}
+                      current={modelQuote} canSwitch={!busy && !applied && !edited.current.size} onChoose={(other) => choose(modelFor(other))} />
                   </View>
                 )}
                 {cardInfo?.bath?.walkIn && <Txt style={small}>To sama ścianka. W polu głębokości wpisz planowaną głębokość strefy natrysku. Sprawdź sposób montażu i odpływ.</Txt>}
@@ -906,9 +923,15 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                           : 'Sprawdzamy obrys lodówki w obecnym miejscu. Uwzględnij też wentylację i otwarcie drzwi.'}</Txt>}
                       </View>
                     )}
+                    {form && <DeliveryOptions form={form} prefix="appliance" />}
                     <Txt testID="fixture-results" style={small}>
                       {ready.length
-                        ? (appliance ? 'Od najtańszej bez dostawy · ' : 'Z wymiarami · ') + ready.length
+                        ? destination && ranked
+                          ? ranked.complete
+                            ? 'Z wyceną dostawy 1 szt. · ' + ranked.complete + ' z ' + ready.length +
+                              (ranked.complete < ready.length ? '. Pozostałe na końcu.' : '')
+                            : 'Dostawa do potwierdzenia. Ceny produktów · ' + ready.length
+                          : (appliance ? 'Od najtańszej bez dostawy · ' : 'Z wymiarami · ') + ready.length
                         : cooling ? 'Brak pasujących lodówek. Zmień filtry, sklep lub wpisaną nazwę.'
                         : washing ? 'Brak pasujących pralek. Zmień filtry, sklep lub wpisaną nazwę.'
                         : 'Wpisz nazwę produktu lub wklej link do karty sklepu.'}
@@ -916,6 +939,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                     {ready.slice(0, shownCount).map((f) => {
                       const offer = offers?.get(f);
                       const amount = offer ? offer.price : f.value;
+                      const priced = ranked?.quotes.get(f.sourceUrl);
                       return (
                         <View
                           key={f.sourceUrl}
@@ -934,7 +958,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                                 {f.name}
                               </Txt>
                               <Txt style={small}>
-                                {stores[f.store]}{f.fridge?.seller ? ' · ' + f.fridge.seller : ''}{offer?.saved ? ' · wybrany model' : ' · ' + formatPlDate(f.fetchedAt)}
+                                {[stores[f.store],applianceSpec(f)?.seller].filter(Boolean).join(' · ')}{offer?.saved ? ' · wybrany model' : ' · ' + formatPlDate(f.fetchedAt)}
                               </Txt>
                               <Txt style={small}>
                                 {offer?.saved ? 'Na planie · ' + [item.widthM, item.depthM, item.heightM].map(n => pl(n * 100)).join(' × ')
@@ -944,8 +968,16 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                               {(f.washer || f.fridge) && <Txt style={small}>{applianceDescription(f.sourceUrl)}</Txt>}
                               <Txt w="semibold" style={{ color: Colors.text }}>
                                 {offer?.owned ? 'Masz już ten model' : amount == null ? 'Brak ceny'
-                                  : (offer?.manual ? 'Twoja cena · ' : '') + formatPln(amount)}
+                                  : priced?.deliveredTotal != null ? 'Z dostawą · ' + formatPln(priced.deliveredTotal)
+                                  : (offer?.manual ? 'Twoja cena · ' : destination ? 'Bez dostawy · ' : '') + formatPln(amount)}
                               </Txt>
+                              {!!destination && priced && !priced.owned && (
+                                <Txt testID={'appliance-shipping-' + f.sku} style={small}>
+                                  {priced.shipping != null ? 'Dostawa · ' + formatPln(priced.shipping)
+                                    : storeCondition(f.sourceUrl, destination.now)?.includes('Wysyłka od')
+                                      ? storeCondition(f.sourceUrl, destination.now) : 'Koszt dostawy do potwierdzenia'}
+                                </Txt>
+                              )}
                             </View>
                           </View>
                           <Action
@@ -969,6 +1001,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                         target="floor"
                         onGood={(good) => chooseGood(good)}
                         chooseModel={chooseGood}
+                        modelIds={modelIds}
                       />
                     )}
                   </>

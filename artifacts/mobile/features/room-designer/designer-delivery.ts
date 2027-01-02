@@ -1,4 +1,4 @@
-import { fridgePartner, fridgeShippingDate } from './fridge-delivery';
+import { applianceSeller, applianceShippingDate } from './appliance-delivery';
 import { dragon, estimateCastTiles, freeDragon, castTariffUrl, type CastEstimate } from './cast-delivery';
 import { kitDelivery, marketBag, type TileKit } from './tile-adhesive';
 import { tileRate, tileDelivery, type TileCharge, type TileShipment } from './tile-delivery';
@@ -62,6 +62,7 @@ export type DeliveryEstimate = {
   combined?: TapParcel;
   cast?: CastEstimate;
   freeOfferAt?: string;
+  freeSingleOnly?: boolean;
   split?: { sink: number; rest: number };
   orders?: number;
   checkoutAt?: string;
@@ -124,7 +125,7 @@ export function estimateDelivery(
 }
 
 export type Destination = { postcode: string; area?: string; now: number };
-type Parcel = { sku?: string; url?: string; conflict?: boolean; entered?: boolean; quantity: number; unit: string; amount?: number; tileCharge?: TileCharge; catalogBag?: boolean };
+type Parcel = { outsideOffer?: boolean; sku?: string; url?: string; conflict?: boolean; entered?: boolean; quantity: number; unit: string; amount?: number; tileCharge?: TileCharge; catalogBag?: boolean };
 const rates = new Map<
   string,
   {
@@ -390,13 +391,17 @@ function quoteGroup(
     pending.length > 0 &&
     pending.every((p) => Number.isSafeInteger(p.quantity) && p.quantity > 0 && p.unit === 'szt.');
   if (seller) {
-    if (store === 'castorama' && pending.length === 1 && complete && !pickup && !missing && zone) {
-      const p = pending[0];
-      if (p.quantity === 1 && p.amount === subtotal && !p.entered && !p.conflict &&
-          fridgePartner(store, p.sku)?.fridge.seller === seller) {
-        const freeOfferAt = fridgeShippingDate(p.url, p.sku, subtotal, now);
-        // A dated seller listing uses its own observation, like the Dragon offer below.
-        if (freeOfferAt) return { reason: 'courier', grosze: 0, freeOfferAt };
+    if (store === 'castorama' && complete && !pickup && !missing && zone &&
+        pending.reduce((sum,p)=>sum+(p.amount??NaN),0)===subtotal) {
+      // A promotion on a single unit cannot price a combined order, even
+      // when the seller advertises each device separately with free shipping.
+      const dates = pending.map(p=>!p.entered && !p.conflict && !p.outsideOffer &&
+        applianceSeller(store,p.sku)===seller && p.amount!=null &&
+        applianceShippingDate(p.url,p.sku,p.amount/p.quantity,now));
+      const first=dates[0];
+      if(first && dates.every(Boolean)) {
+        if(pending.length===1 && pending[0].quantity===1) return {reason:'courier',grosze:0,freeOfferAt:first};
+        return {reason:'marketplace',freeSingleOnly:true};
       }
     }
     if (store === dragon.store && seller === dragon.seller && !pickup && !missing && zone &&

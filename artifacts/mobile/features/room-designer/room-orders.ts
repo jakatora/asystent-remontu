@@ -1,3 +1,4 @@
+import { applianceByUrl } from './appliance-catalog';
 import { kitNote, marketBag } from './tile-adhesive';
 import { billedArea, tileCharge, tileShippingNote, type TileCharge } from './tile-delivery';
 import { marketPanel } from './panel-availability';
@@ -35,6 +36,7 @@ export function changeRooms(rooms: readonly RoomDesign[], selected: readonly str
 }
 
 interface Part {
+  outsideOffer?: boolean;
   roomId: string;
   roomName: string;
   lineId: string;
@@ -45,6 +47,7 @@ interface Part {
   adjusted?: boolean;
 }
 export interface OrderLine {
+  outsideOffer?: boolean;
   tileCharge?: TileCharge;
   catalogBag?: boolean;
   pool?: string;
@@ -246,6 +249,9 @@ function prepare(
       const product = line.url ? parseProductLink(line.url) : undefined;
       const good = room.goods?.find((g) => g.id === line.id);
       const tool = good?.kind === 'tool';
+      const device = applianceByUrl(line.url);
+      const outsideOffer = device && (edit || consumed > 0 || room.priceOverrides?.[line.id] != null ||
+        line.name !== device.name || (good ? good.id !== 'store:'+device.store+':'+device.sku : !verifiedPrice(line)));
       const identity = product
         ? [product.store, product.sku]
         : line.id.startsWith('supply-')
@@ -264,6 +270,7 @@ function prepare(
         fixedTotal: total != null ? cents(total) : undefined,
         part: { roomId: room.id, roomName: room.name, lineId: line.id, quantity, raw, projectEdit: edit,
           ...(line.placementReview ? { placementReview: line.placementReview.text } : {}),
+          ...(outsideOffer ? {outsideOffer:true} : {}),
           adjusted: edit || consumed > 0 },
       });
     }
@@ -367,6 +374,7 @@ export function buildOrders(
         (byArea ? ' · ' + billedArea(charge) : ''),
       ...(charge ? { tileCharge: charge } : {}),
       ...(catalogBag ? {catalogBag:true} : {}),
+      ...(parts.some(p=>p.outsideOffer) ? {outsideOffer:true} : {}),
       url: store ? source.url : undefined,
       image: source.image,
       price: byArea ? undefined : effective,
@@ -443,6 +451,7 @@ export function buildOrders(
     if (order.delivery.combined) order.label += ' · 1 paczka (szacunek)';
     const deliveryNote=deliveryLabel(order.delivery);
     if(deliveryNote) order.label+=' · '+deliveryNote;
+    if (order.delivery.freeSingleOnly) order.label += '\nDarmowa wysyłka dotyczy 1 szt. osobno. Sprawdź koszt wspólnej dostawy.';
     if (order.delivery.freeOfferAt) order.label += '\nDarmowa wysyłka wg oferty z ' + order.delivery.freeOfferAt.split('-').reverse().join('.');
     const cast = order.delivery.cast;
     if (cast?.rate) {

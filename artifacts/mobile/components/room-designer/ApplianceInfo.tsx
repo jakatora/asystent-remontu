@@ -5,20 +5,22 @@ import { Colors } from '@/constants/colors';
 import type { PlacedItem, RoomDesign } from '@/types/room-designer';
 import type { FixtureCard, PartialFixtureCard } from '@/features/room-designer/fixture-products';
 import { applianceOffer } from '@/features/room-designer/appliance-budget';
-import { fridgeShippingNote } from '@/features/room-designer/fridge-delivery';
+import { applianceShippingNote } from '@/features/room-designer/appliance-delivery';
 import { storeCondition } from '@/features/room-designer/cartons';
-import { otherFridge } from '@/features/room-designer/appliance-products';
+import { applianceSpec, otherAppliance } from '@/features/room-designer/appliance-catalog';
+import { quoteModel, type ModelQuote } from '@/features/room-designer/fixture-delivery';
 import { formatPlDate, formatPln } from '@/features/room-designer/room-cost';
 import { stores } from '@/features/room-designer/store-finishes';
 import { Action } from './ShopSearch';
 
 const small = { fontSize: 13, lineHeight: 18, color: Colors.textSecondary };
 
-export function FridgeInfo({
+export function ApplianceInfo({
   card,
   room,
   item,
   price,
+  current,
   canSwitch,
   onChoose,
 }: {
@@ -26,36 +28,59 @@ export function FridgeInfo({
   room: RoomDesign;
   item: PlacedItem;
   price?: number | null;
+  current?: ModelQuote;
   canSwitch: boolean;
   onChoose: (other: FixtureCard) => void;
 }) {
-  const spec = card.fridge;
+  const spec = applianceSpec(card);
   if (!spec) return null;
-  const other = otherFridge(card);
+  const other = otherAppliance(card);
   const offer = other && applianceOffer(room, item, other);
+  const alternate =
+    other && current?.destination && offer?.price != null && !offer.owned && !offer.manual
+      ? quoteModel(other, offer.price, current.destination)
+      : undefined;
   const difference =
     offer?.price != null && price != null
       ? (Math.round(offer.price * 100) - Math.round(price * 100)) / 100
       : undefined;
   return (
     <>
-      {spec.reversible === true && <Txt style={small}>Można zmienić stronę otwierania drzwi.</Txt>}
-      {spec.reversible === false && (
+      {card.fridge?.reversible === true && <Txt style={small}>Można zmienić stronę otwierania drzwi.</Txt>}
+      {card.fridge?.reversible === false && (
         <Txt style={small}>Według sklepu nie można zmienić strony otwierania drzwi.</Txt>
       )}
-      <Txt style={small}>
-        Sprawdź w instrukcji odstępy na wentylację. Zostaw miejsce na otwarcie drzwi i wysunięcie szuflad.
-      </Txt>
+      {card.fridge ? (
+        <Txt style={small}>
+          Sprawdź w instrukcji odstępy na wentylację. Zostaw miejsce na otwarcie drzwi i wysunięcie szuflad.
+        </Txt>
+      ) : (
+        <>
+          {card.washer?.fullDepth && card.depthCm != null && (
+            <Txt style={small}>
+              Głębokość z wystającymi elementami według producenta to {String(card.depthCm).replace('.', ',')}{' '}
+              cm.
+            </Txt>
+          )}
+          {card.washer?.openDepthCm && (
+            <Txt style={small}>
+              Z otwartymi drzwiczkami zaplanuj {String(card.washer.openDepthCm).replace('.', ',')} cm od tyłu
+              pralki.
+            </Txt>
+          )}
+          <Txt style={small}>Sprawdź, ile miejsca potrzebujesz na węże i otwarcie drzwiczek.</Txt>
+        </>
+      )}
       {other && offer && offer.price != null && (
         <View
-          testID="fridge-alternative"
+          testID={card.kind + '-alternative'}
           style={{ padding: 10, gap: 5, borderRadius: 10, backgroundColor: Colors.surface }}
         >
           <Txt w="semibold" style={{ ...small, color: Colors.text }}>
             Ten sam model · {spec.sameModel}
           </Txt>
           <Txt style={small}>
-            {[stores[other.store], other.fridge.seller].filter(Boolean).join(' · ')} ·{' '}
+            {[stores[other.store], applianceSpec(other)?.seller].filter(Boolean).join(' · ')} ·{' '}
             {offer.owned ? 'Masz już ten model' : formatPln(offer.price)}
             {!offer.owned && !offer.manual && !offer.saved ? ' · ' + formatPlDate(other.fetchedAt) : ''}
           </Txt>
@@ -68,16 +93,22 @@ export function FridgeInfo({
               przed doliczeniem dostawy.
             </Txt>
           )}
-          {!offer.owned && (
-            <Txt style={small}>
-              {fridgeShippingNote(other, offer.manual ? null : offer.price) ||
-                storeCondition(other.sourceUrl) ||
-                'Koszt dostawy do potwierdzenia w sklepie.'}
+          {alternate?.deliveredTotal != null ? (
+            <Txt w="semibold" style={{ ...small, color: Colors.text }}>
+              Z dostawą · {formatPln(alternate.deliveredTotal)} za 1 szt.
             </Txt>
+          ) : (
+            !offer.owned && (
+              <Txt style={small}>
+                {applianceShippingNote(other, offer.manual ? null : offer.price) ||
+                  storeCondition(other.sourceUrl) ||
+                  'Koszt dostawy do potwierdzenia w sklepie.'}
+              </Txt>
+            )
           )}
           {canSwitch && (
             <Action
-              id="fridge-switch"
+              id={card.kind + '-switch'}
               label={'Wybierz · ' + stores[other.store]}
               press={() => onChoose(other)}
             />

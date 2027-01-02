@@ -1,3 +1,4 @@
+import { applianceSpec } from '@/features/room-designer/appliance-catalog';
 import { applianceDescription } from '@/features/room-designer/appliance-products';
 import {heatDescription} from '@/features/room-designer/radiators';
 import { priceModels } from '@/features/room-designer/fixture-delivery';
@@ -306,7 +307,7 @@ export function StoreFurniture({ form, design, query, onChoose, onQuery }: Brows
               {card.name}
             </Txt>
             <Txt style={{ ...small, fontSize: 12 }}>
-              {[stores[card.store], card.fridge?.seller, formatPlDate(card.fetchedAt)].filter(Boolean).join(' · ')}
+              {[stores[card.store], applianceSpec(card)?.seller, formatPlDate(card.fetchedAt)].filter(Boolean).join(' · ')}
             </Txt>
             <Txt style={small}>
               {card.kind==='bed'?'Rama · ':''}

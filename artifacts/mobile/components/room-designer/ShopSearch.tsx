@@ -927,7 +927,9 @@ export function GoodsCard({
   );
 }
 
-export function ShopSearch({ query, store, ...props }: Props & { query: string; store?: Store }) {
+export function ShopSearch({ query, store, modelIds, ...props }: Props & {
+  query: string; store?: Store; modelIds?: ReadonlySet<string>;
+}) {
   const [page, setPage] = useState<Page>();
   const [after, setAfter] = useState(0);
   const [status, setStatus] = useState<'load' | 'ok'>('load');
@@ -996,6 +998,8 @@ export function ShopSearch({ query, store, ...props }: Props & { query: string; 
       .filter((hit) => !isWithdrawn(hit.url))
       .filter((hit) => !props.searchKind || (props.onMural&&props.searchKind==='wallpaper'&&isMuralName(hit.name)) || kindFor(hit.name, props.target) === props.searchKind)
       .filter((hit) => !props.skipFixtures || !matchingCard(hit.url))
+      // A fixture with dimensions is already selectable above these results.
+      .filter((hit) => !modelIds?.has('store:' + hit.store + ':' + hit.sku))
       .filter((hit) => !props.chooseModel || !isTileTitle(hit.name))
       .filter((hit) => !tilesOnly || isTileTitle(hit.name))
       .filter((hit) => !props.onTile || !direct.has(hit.url))
@@ -1020,6 +1024,7 @@ export function ShopSearch({ query, store, ...props }: Props & { query: string; 
       )
     ).values()
   );
+  if (modelIds?.size && !shown.length && !pending && !page?.after && !offline) return null;
   if (pending && !shown.length) return <Txt style={small}>Szukam w katalogach sklepów…</Txt>;
   return (
     <View style={{ gap: 10 }}>
@@ -1046,8 +1051,10 @@ export function ShopSearch({ query, store, ...props }: Props & { query: string; 
           )}
         </View>
       )}
-      <Txt style={small}>Wyniki według nazwy lub kodu. Sprawdź dostępność i parametry w sklepie.</Txt>
-      {!pending && !shown.length && !page?.after && (
+      {(!modelIds?.size || shown.length > 0) && (
+        <Txt style={small}>Wyniki według nazwy lub kodu. Sprawdź dostępność i parametry w sklepie.</Txt>
+      )}
+      {!modelIds?.size && !pending && !shown.length && !page?.after && (
         <Txt style={small}>Brak kolejnych wyników. Spróbuj krótszej nazwy.</Txt>
       )}
       {shown.map((good) => (

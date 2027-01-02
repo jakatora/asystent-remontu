@@ -1,10 +1,10 @@
-import { FRIDGES, type FridgeSpec } from '@/data/designer-fridges';
+import type { FridgeSpec } from '@/data/designer-fridges';
 import { WASHERS } from '@/data/designer-washers';
 import type { PlacedItem, RoomDesign } from '@/types/room-designer';
 import { fitsAtPosition } from './fixture-placement';
 import type { FixtureCard, PartialFixtureCard } from './fixture-products';
+import { applianceByUrl } from './appliance-catalog';
 
-const byUrl = new Map<string, FixtureCard>([...WASHERS, ...FRIDGES].map((card) => [card.sourceUrl, card]));
 export const washerLoads = [...new Set(WASHERS.map((card) => card.washer.kg))].sort((a, b) => a - b);
 
 export function fridgeSummary(spec: FridgeSpec) {
@@ -24,7 +24,7 @@ export function fridgeSummary(spec: FridgeSpec) {
 }
 
 export function applianceDescription(url: string) {
-  const c = byUrl.get(url);
+  const c = applianceByUrl(url);
   if (c?.fridge) return fridgeSummary(c.fridge);
   const spec = c?.washer;
   if (spec) return spec.kg + ' kg · ' + spec.rpm + ' obr./min';
@@ -45,6 +45,7 @@ export function applianceTerms(card?: PartialFixtureCard) {
       spec.freezer === 0 ? 'bez zamrażarki' : '',
       spec.reversible ? 'odwracalne drzwi przekładane' : '',
       spec.seller,
+      spec.ean,
       spec.code,
       code,
       spec.litres + ' l',
@@ -55,9 +56,10 @@ export function applianceTerms(card?: PartialFixtureCard) {
     ].join(' ');
   }
   if (!card?.washer) return '';
-  const { kg, rpm } = card.washer;
+  const { kg, rpm, ean, seller, sameModel } = card.washer;
+  const code = sameModel?.split(' ')[1]?.replace(/-/g, '');
   // Include both spellings of the load. Only expose "slim" when the seller uses it.
-  return `pralka pralki pralkę wolnostojąca automatyczna ładowana od przodu frontu front ${kg} kg ${kg}kg ${rpm} obr min`;
+  return `pralka pralki pralkę wolnostojąca automatyczna ładowana od przodu frontu front ${kg} kg ${kg}kg ${rpm} obr min ${ean ?? ''} ${seller ?? ''} ${code ?? ''}`;
 }
 
 export const fridgeOptions = [
@@ -83,21 +85,6 @@ export function matchesFridge(card: FixtureCard, selected: readonly FridgeFilter
         return spec.reversible === true;
     }
   });
-}
-
-export function otherFridge(card: PartialFixtureCard) {
-  const code = card.fridge?.sameModel;
-  if (!code || card.kind !== 'fridge') return;
-  return FRIDGES.find(
-    (c) =>
-      c.fridge.sameModel === code &&
-      c.fridge.code === card.fridge?.code &&
-      card.store !== c.store &&
-      c.widthCm === card.widthCm &&
-      c.heightCm === card.heightCm &&
-      c.depthCm === card.depthCm &&
-      c.fridge.litres === card.fridge?.litres
-  );
 }
 
 export function applianceFitsHere(design: RoomDesign, item: PlacedItem, card: FixtureCard) {

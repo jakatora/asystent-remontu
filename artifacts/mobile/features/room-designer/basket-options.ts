@@ -1,4 +1,5 @@
 import type { RoomDesign } from '@/types/room-designer';
+import { applianceChoices } from './appliance-basket';
 import { inStoreOnly, needsStockCheck } from './cartons';
 import { FINISH_CATALOG, getFinishProduct, saleUnit, type FinishProduct } from './finish-catalog';
 import { alternativePurchase, barcode, comparableOffer } from './local-shop';
@@ -19,8 +20,13 @@ type Change = {
   current: number;
   proposed: number;
 };
-type Option = { key: string; changes: Change[]; apply: (d: RoomDesign) => RoomDesign };
-export type BasketOption = { key: string; changes: Change[]; design: RoomDesign };
+export type Option = {
+  sampled?: boolean;
+  key: string;
+  changes: Change[];
+  apply: (d: RoomDesign) => RoomDesign;
+};
+export type BasketOption = { sampled?: boolean; key: string; changes: Change[]; design: RoomDesign };
 
 const packKey = (p: PackSet) =>
   p.choices
@@ -234,10 +240,18 @@ function looseGoods(d: RoomDesign, lines: readonly CostLine[], eligible?: Readon
   return [...result.values()];
 }
 
-export function changeGroups(d: RoomDesign, lines: readonly CostLine[], eligible?: ReadonlySet<string>) {
-  return [...installation(d, lines), ...surfaces(d, lines), looseGoods(d, lines, eligible)].filter(
-    (g) => g.length > 0
-  );
+export function changeGroups(
+  d: RoomDesign,
+  lines: readonly CostLine[],
+  eligible?: ReadonlySet<string>,
+  now = Date.now()
+) {
+  return [
+    ...installation(d, lines),
+    ...surfaces(d, lines),
+    looseGoods(d, lines, eligible),
+    applianceChoices(d, lines, eligible, now, canOrder),
+  ].filter((g) => g.length > 0);
 }
 
 // A group is one decision. Retain the current packs too, even if they are
@@ -245,10 +259,11 @@ export function changeGroups(d: RoomDesign, lines: readonly CostLine[], eligible
 export function basketOptions(
   d: RoomDesign,
   lines = estimateRoomCost(d).lines,
-  eligible?: ReadonlySet<string>
+  eligible?: ReadonlySet<string>,
+  now = Date.now()
 ): BasketOption[] {
   let options: BasketOption[] = [{ key: '', changes: [], design: d }];
-  for (const group of changeGroups(d, lines, eligible)) {
+  for (const group of changeGroups(d, lines, eligible, now)) {
     const next = [...options];
     for (const opt of options)
       for (const item of group) {
@@ -256,6 +271,7 @@ export function basketOptions(
           key: opt.key + '|' + item.key,
           changes: [...opt.changes, ...item.changes],
           design: item.apply(opt.design),
+          ...(opt.sampled || item.sampled ? { sampled: true } : {}),
         });
       }
     options = next;
@@ -266,7 +282,11 @@ export function basketOptions(
 // Only reconstruct substitutions the user saw. The checkout can exclude
 // already purchased items, which the immutable design alone cannot identify.
 export function basketByKey(d: RoomDesign, key: string) {
-  const goods = key.split('|').find((part) => part.startsWith('goods:'));
-  const codes = new Set(goods?.slice(6).split(',') ?? []);
+  const codes = new Set(
+    key
+      .split('|')
+      .filter((p) => p.startsWith('goods:') || p.startsWith('agd:'))
+      .flatMap((p) => p.slice(p.indexOf(':') + 1).split(','))
+  );
   return basketOptions(d, undefined, codes).find((o) => o.key === key);
 }

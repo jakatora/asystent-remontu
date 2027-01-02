@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { otherAppliance } from './appliance-catalog';
 import { FRIDGES } from '@/data/designer-fridges';
 import { groupDelivery } from './designer-delivery';
-import { fridgeShippingNote } from './fridge-delivery';
+import { applianceShippingNote } from './appliance-delivery';
 import { homeDeliveryFrom, sellerFor, storeCondition } from './cartons';
 import { createRoomDesign } from './factory';
 import { quoteModel } from './fixture-delivery';
@@ -14,7 +15,7 @@ import { parseDesign, serializeDesign } from './serialize';
 import { localDepartment, searchLocalGoods } from './shop-browser';
 import { candidateForCard } from './store-furniture';
 import { applianceChange, applianceOffer } from './appliance-budget';
-import { applianceFitsHere, matchesFridge, otherFridge, fridgeSummary } from './appliance-products';
+import { applianceFitsHere, matchesFridge, fridgeSummary } from './appliance-products';
 
 const room = createRoomDesign({
   roomType: 'kuchnia',
@@ -114,17 +115,17 @@ describe('lodówki z kart sklepów', () => {
 
   it('wiąże ten sam model tylko po sprawdzeniu obu kart, parametrów i oznaczenia producenta', () => {
     expect(furnitureMatches('fridge', 'B3XRCNA364HXB')).toEqual([cast, lm]);
-    expect(otherFridge(lm)).toBe(cast);
-    expect(otherFridge(cast)).toBe(lm);
-    expect(otherFridge({ ...lm, depthCm: lm.depthCm - 1 })).toBeUndefined();
-    expect(otherFridge({ ...lm, fridge: { ...lm.fridge, code: 'B3XRCNA364H' } })).toBeUndefined();
-    expect(otherFridge({ ...lm, fridge: { ...lm.fridge, sameModel: undefined } })).toBeUndefined();
-    expect(otherFridge(samsung)).toBe(partner);
-    expect(otherFridge(partner)).toBe(samsung);
+    expect(otherAppliance(lm)).toBe(cast);
+    expect(otherAppliance(cast)).toBe(lm);
+    expect(otherAppliance({ ...lm, depthCm: lm.depthCm - 1 })).toBeUndefined();
+    expect(otherAppliance({ ...lm, fridge: { ...lm.fridge, code: 'B3XRCNA364H' } })).toBeUndefined();
+    expect(otherAppliance({ ...lm, fridge: { ...lm.fridge, sameModel: undefined } })).toBeUndefined();
+    expect(otherAppliance(samsung)).toBe(partner);
+    expect(otherAppliance(partner)).toBe(samsung);
     for (const c of FRIDGES.filter((c) => c.fridge.sameModel)) {
-      expect(otherFridge(otherFridge(c)!)).toBe(c);
+      expect(otherAppliance(otherAppliance(c)!)).toBe(c);
     }
-    expect(otherFridge(small)).toBeUndefined();
+    expect(otherAppliance(small)).toBeUndefined();
     expect(lm.value - cast.value).toBe(1);
   });
 
@@ -198,8 +199,8 @@ describe('lodówki z kart sklepów', () => {
       expect(quoteModel(c, c.value + 1, destination).shipping).toBeUndefined();
       expect(quoteModel(c, c.value, destination, true).shipping).toBeUndefined();
       expect(quoteModel(c, c.value, { ...destination, postcode: '30-020' }).shipping).toBeUndefined();
-      expect(fridgeShippingNote(c, c.value + 1, now)).toContain('do potwierdzenia');
-      expect(fridgeShippingNote(c, c.value, Date.parse('2027-02-02'))).toContain('do potwierdzenia');
+      expect(applianceShippingNote(c, c.value + 1, now)).toContain('do potwierdzenia');
+      expect(applianceShippingNote(c, c.value, Date.parse('2027-02-02'))).toContain('do potwierdzenia');
     }
     const goods = [partner, cast, bySku('4242005291984')].map(
       (c) => searchLocalGoods(c.sku).find((g) => g.url === c.sourceUrl)!

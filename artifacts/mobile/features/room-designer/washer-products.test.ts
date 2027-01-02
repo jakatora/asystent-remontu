@@ -69,7 +69,11 @@ describe('pralki wolnostojące', () => {
       ).toEqual(skus.map((s) => bySku(s).sourceUrl).sort());
     }
     expect(furnitureMatches('washer', 'pralka czarna 8 kg')).toEqual([bySku('98729130')]);
-    expect(furnitureMatches('washer', 'pralka 8kg', 'castorama')).toEqual([bySku('8806095210384')]);
+    expect(
+      furnitureMatches('washer', 'pralka 8kg', 'castorama')
+        .map((c) => c.sku)
+        .sort()
+    ).toEqual(['4242005531820', '8059019093895', '8059019097367', '8059019117805', '8806095210384']);
     expect(furnitureMatches('washer', 'pralka Bosch 6 kg')).toEqual([]);
     expect(furnitureMatches('washer', 'pralka ładowana od góry')).toEqual([]);
   });
@@ -79,7 +83,14 @@ describe('pralki wolnostojące', () => {
       const c = bySku(sku);
       expect(c.depthCm).toBe(49.6);
       expect(c.washer.fullDepth).toBe(true);
-      const old = { ...item, rotationDeg: 0, x: 1, y: 0.235, model: candidateForCard(c).model, depthM: 0.468 };
+      const old = {
+        ...item,
+        rotationDeg: 0,
+        x: 1,
+        y: 0.235,
+        model: candidateForCard(c).model,
+        depthM: 0.468,
+      };
       const design = { ...room, items: [old] };
       expect(applianceFitsHere(design, old, c)).toBe(false);
       expect(applianceFitsHere(design, { ...old, y: 0.25 }, c)).toBe(true);
@@ -220,7 +231,9 @@ describe('pralki wolnostojące', () => {
 
   it('stawka minimalna wygasa i pozostaje poza sumą z dostawą', () => {
     for (const card of WASHERS) {
-      expect(quoteModel(card, card.value, destination).deliveredTotal).toBeUndefined();
+      expect(quoteModel(card, card.value, destination).deliveredTotal).toBe(
+        card.washer.freeShipping ? card.value : undefined
+      );
       const from = homeDeliveryFrom(card.sourceUrl, undefined, now);
       if (card.store === 'leroymerlin') {
         expect(from?.value).toBe(99);

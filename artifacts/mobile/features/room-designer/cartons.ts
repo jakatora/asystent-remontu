@@ -12,7 +12,7 @@ import { isWithdrawn, isWithdrawnCard } from './withdrawn-products';
 import { currentSinkOffer, sinkOffers, sinkOffer } from './reviewed-sinks';
 import { cabinetCurrent, cabinetOffers } from './reviewed-cabinets';
 import { checkTapIds, shopOnlyTapIds, tapOffers, currentTapOffer } from './reviewed-bath-taps';
-import { fridgePartner } from './fridge-delivery';
+import { applianceSeller } from './appliance-delivery';
 import { FRIDGES } from '@/data/designer-fridges';
 import { WASHERS } from '@/data/designer-washers';
 import { LM_HOME_DELIVERY } from '@/data/designer-lm-delivery';
@@ -99,7 +99,7 @@ function sellerOf(url: string | undefined, ref: Link) {
   if (sinkSeller) return sinkSeller;
   if (!ref) return;
   if (ref.store === dragon.store && ref.sku === dragon.sku) return dragon.seller;
-  return fridgePartner(ref.store, ref.sku)?.fridge.seller
+  return applianceSeller(ref.store, ref.sku)
     ?? bedSellerByKey('store:' + ref.store + ':' + ref.sku)
     ?? radiatorBySku(ref)?.seller
     ?? retailBySku(ref.store, ref.sku)?.seller

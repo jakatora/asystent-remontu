@@ -12,7 +12,7 @@ export type FixtureCard = {
   kind: FurnitureKind;
   colour?: string;
   fridge?: import('@/data/designer-fridges').FridgeSpec;
-  washer?: { kg: number; rpm: number; fromPLN?: number; fullDepth?: true };
+  washer?: import('@/data/designer-washers').WasherSpec;
   heat?: import('./radiators').HeatSpec;
   rug?: import('./rug-size').RugInfo;
   bath?: import('./shower-trays').BathSpec;

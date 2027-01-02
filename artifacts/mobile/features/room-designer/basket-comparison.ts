@@ -141,7 +141,7 @@ export function* compareRoomOrders(
     const available = locked.size
       ? lines?.filter((l) => !l.supply?.family || !locked.has(l.supply.family))
       : lines;
-    groups.push(basketOptions(d, available, eligible));
+    groups.push(basketOptions(d, available, eligible, now));
     yield;
   }
   const fingerprint = fixed(base.cart);
@@ -172,7 +172,8 @@ export function* compareRoomOrders(
       if (!delivered || byDelivery(result, delivered) < 0) delivered = result;
     }
   }
-  return { base, products, shops, delivered, known, count, limited };
+  const sampled = groups.some((group) => group.some((option) => option.sampled));
+  return { base, products, shops, delivered, known, count, limited: limited || sampled };
 }
 
 export function compareBaskets(

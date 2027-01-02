@@ -90,11 +90,11 @@ Zestawienie działów z 2027-01-02, po odjęciu powtórzeń w obrębie sklepu or
 
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
-| Castorama | 2 665 | 2 402 | 2 530 | 0 |
+| Castorama | 2 675 | 2 412 | 2 540 | 0 |
 | Leroy Merlin | 5 246 | 4 950 | 5 235 | 313 |
 | Merkury Market | 13 746 | 13 711 | 13 742 | 0 |
 | Bricomarché | 3 016 | 1 385 | 2 831 | 0 |
-| Łącznie | 24 673 | 22 448 | 24 338 | 313 |
+| Łącznie | 24 683 | 22 458 | 24 348 | 313 |
 
 W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 313 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
@@ -268,15 +268,28 @@ Daty dotyczą odczytu kart, częściowo z pamięci podręcznej. Sprawdź dostęp
 ## Dobór pralki do łazienki
 
 1. Na planie **2D** dotknij pralki i wybierz **Wybierz model**. Jeśli masz już przypisany produkt, użyj **Zmień model**. Możesz też zacząć od **Meble → Modele ze sklepów**.
-2. Wpisz „pralka slim 7 kg” albo „czarna pralka 8kg”. Przy wymianie możesz wybrać załadunek od 6 do 9 kg i włączyć **Tylko bez przesuwania**. Lista pokazuje ceny za sztukę bez transportu, od najniższej.
+2. Wpisz „pralka slim 7 kg” albo „czarna pralka 8kg”. Przy wymianie możesz wybrać załadunek od 6 do 9 kg i włączyć **Tylko bez przesuwania**. W trybie **Bez dostawy** lista pokazuje ceny za sztukę od najniższej.
 3. Filtr sprawdza obrys w obecnym miejscu i zachowuje obrót. Porównaj wymiary z miejscem na węże i otwieranie drzwiczek. Przy wymianie zobaczysz, o ile zmieni się koszt pokoju bez dostawy. Własną cenę możesz wpisać przed zatwierdzeniem.
 4. Wybierz **Zastosuj na planie**. Jeśli wybrany model jest już na liście zakupów, jedna sztuka przechodzi z listy na plan. Oznaczenie **Mam już** dotyczy tej sztuki. Zmiana modelu na inny, którego nie masz, uwzględni jego zakup.
 
-W dniu 2027-01-02 sprawdzono 22 modele z Leroy Merlin i 2 z Castoramy. Są to pralki wolnostojące ładowane od przodu. Przykładami są [Kernau 8 kg](https://www.leroymerlin.pl/produkty/pralka-wolnostojaca-kfwm-8423-1-ir-d-steam-kernau-98729130.html) oraz [Beko Slim 7 kg](https://www.castorama.pl/pralka-beko-slim-bm1wfu37225ww-7-kg/8690842670428_CAPL.prd). Ceny i zdjęcia pochodzą z kart sklepów. Data oznacza odczyt, część kart Leroy Merlin pochodziła z pamięci podręcznej. Sprawdź bieżącą cenę i dostępność przed zakupem.
+W dniu 2027-01-02 sprawdzono 34 oferty, w tym 22 z Leroy Merlin i 12 z Castoramy. Są to pralki wolnostojące ładowane od przodu. Przykładami są [Kernau 8 kg](https://www.leroymerlin.pl/produkty/pralka-wolnostojaca-kfwm-8423-1-ir-d-steam-kernau-98729130.html) oraz [Beko Slim 7 kg](https://www.castorama.pl/pralka-beko-slim-bm1wfu37225ww-7-kg/8690842670428_CAPL.prd). Ceny i zdjęcia pochodzą z kart sklepów. Data oznacza odczyt, część kart Leroy Merlin pochodziła z pamięci podręcznej. Sprawdź bieżącą cenę i dostępność przed zakupem.
 
-W czterech pralkach Beko o ładowności 7 kg przyjmujemy głębokość 49,6 cm z wystającymi elementami. [Producent wyjaśnia różnicę między głębokością blatu a urządzenia](https://www.beko.com/pl-pl/Blog/Pranie/pralki-slim-od-beko-jak-wybrac-model-do-malej-lazienki-lub-kuchni). Jeśli masz zapisany płytszy obrys, otwórz ten sam model i wybierz **Ustaw 49,6 cm**. Sprawdź położenie przed zatwierdzeniem. Węże wymagają dodatkowego miejsca.
+W czterech modelach pralek Beko o ładowności 7 kg przyjmujemy głębokość 49,6 cm z wystającymi elementami. [Producent wyjaśnia różnicę między głębokością blatu a urządzenia](https://www.beko.com/pl-pl/Blog/Pranie/pralki-slim-od-beko-jak-wybrac-model-do-malej-lazienki-lub-kuchni). Jeśli masz zapisany płytszy obrys, otwórz ten sam model i wybierz **Ustaw 49,6 cm**. Sprawdź położenie przed zatwierdzeniem. Węże wymagają dodatkowego miejsca.
 
-Leroy Merlin podawał dla tych pralek dostawę od 99 zł. To stawka początkowa. Aplikacja wyświetla ją przez 30 dni od odczytu i pomija przy podliczaniu dostawy do konkretnego kodu. Dla obu pralek Castoramy koszt wymaga potwierdzenia. W tej grupie brakuje zweryfikowanych modeli Bricomarché i Merkury Market.
+Leroy Merlin podawał dla tych pralek dostawę od 99 zł. To stawka początkowa. Aplikacja wyświetla ją przez 30 dni od odczytu i pomija przy podliczaniu dostawy do konkretnego kodu. Dla dwóch bezpośrednich ofert Castoramy transport wymaga potwierdzenia. W pozostałych 10 ofertach ELEKTROHOME oznaczył wysyłkę jednej sztuki jako bezpłatną. W tej grupie brakuje zweryfikowanych modeli Bricomarché i Merkury Market.
+
+Dla sześciu modeli Candy sprawdzono wymiary w kartach producenta, np. [EY26SB7-S](https://www.candy-home.com/pl_PL/pralki-ladowane-od-frontu/31020944/ey-26sb7-s/). Dla pralek Bosch [WAN2823GPL](https://media3.bsh-group.com/Documents/specsheet/pl-PL/WAN2823GPL.pdf) i [WAN2405GPL](https://media3.bosch-home.com/Documents/specsheet/pl-PL/WAN2405GPL.pdf) przyjęto większe wymiary z rysunków montażowych. Zamknięta pralka zajmuje 63,3 cm głębokości. Na otwarcie drzwiczek potrzeba łącznie 106,3 cm od tyłu urządzenia.
+
+## Ten sam sprzęt w dwóch sklepach
+
+1. W wyborze modelu na planie **2D** wpisz nazwę albo kod EAN. Dla 10 pralek i 9 lodówek można przełączać oferty Leroy Merlin i Castoramy. Sprawdzamy kod producenta, EAN, wymiary i parametry urządzenia.
+2. Włącz **Z dostawą** i wpisz kod pocztowy. Jeśli pojawi się kilka miejscowości, wybierz właściwą. Najpierw zobaczysz oferty z wycenioną wysyłką jednej sztuki. Stawki „od” pozostają poza sumą.
+3. W **Zakupy → Porównaj koszyki** sprawdź, czy zmiana sklepu obniży koszt. Aplikacja przelicza wspólne zamówienie u każdego sprzedawcy. Jeśli kilka urządzeń ma darmową wysyłkę tylko przy zakupie jednej sztuki, koszt całej przesyłki wymaga potwierdzenia.
+4. Przejrzyj zmiany przed wyborem **Zastosuj w pokoju**. Zmiana sklepu zachowa położenie, obrót i wymiary urządzenia. Możesz ją cofnąć. Porównanie kilku pokoi służy do sprawdzania cen.
+
+Pralka Beko BM3WFSU37215WBDC, EAN 8690842651458, kosztowała 2027-01-02 [2 149 zł w Leroy Merlin](https://www.leroymerlin.pl/produkty/pralka-wolnostojaca-bm3wfsu37215wbdc-beko-93554189.html) i [1 474 zł u ELEKTROHOME w Castoramie](https://www.castorama.pl/departments/pralka-beko-bm3wfsu37215wbdc-7kg-energyspin-steamcure-1szt-/8690842651458_CAPL.prd). Różnica wyniosła 675 zł przed doliczeniem transportu. Przy [Candy EY26SB7-S za 1 019 zł](https://www.leroymerlin.pl/produkty/pralka-wolnostojaca-ey26sb7-s-6kg-candy-76593303.html) sklep podawał wysyłkę od 99 zł. [Oferta za 1 029 zł](https://www.castorama.pl/departments/pralka-candy-ey26sb7-s-prowash-100-1szt-/8059019115603_CAPL.prd) obejmowała już dostawę jednej sztuki.
+
+Porównanie koszyków pomija m.in. urządzenia już kupione, własne ceny i powtórzone pozycje tego samego modelu w pokoju. Dla AGD uwzględnia pary ofert sprawdzone tego samego dnia przez 30 dni od odczytu. Gdy w pokoju są ponad trzy urządzenia do porównania, sprawdza tańsze produkty i warianty skupiające zakupy w jednym sklepie. Takie porównanie jest oznaczone jako częściowe.
 
 ## Wanna i wolne miejsce w łazience
 

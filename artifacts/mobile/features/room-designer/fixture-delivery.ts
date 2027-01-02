@@ -23,9 +23,10 @@ export function quoteModel(
   card: QuotedProduct,
   price: number,
   destination?: Destination,
-  owned = false
+  owned = false,
+  manual = false
 ): ModelQuote {
-  const quote: ModelQuote = { price, ownPrice: price !== card.value, owned, destination };
+  const quote: ModelQuote = { price, ownPrice: manual || price !== card.value, owned, destination };
   const subtotal = Math.round(price * 100);
   if (
     !destination ||
@@ -66,7 +67,6 @@ export function priceModels<T extends QuotedProduct>(
   const listed = new Map(room.goods?.map((g) => [g.id, g]));
   const owned = new Set(room.ownedItemIds);
   const quotes = new Map<string, ModelQuote>();
-  let complete = 0;
   for (const card of cards) {
     const id = 'store:' + card.store + ':' + card.sku;
     const good = listed.get(id);
@@ -75,13 +75,24 @@ export function priceModels<T extends QuotedProduct>(
     const useSaved = !!good || priceScope === 'sku';
     const price = useSaved ? (room.priceOverrides?.[id] ?? good?.price ?? card.value) : card.value;
     if (price == null) continue;
-    const q = quoteModel(card, price, destination, useSaved && owned.has(id));
-    if (q.deliveredTotal != null) complete++;
+    const q = quoteModel(
+      card,
+      price,
+      destination,
+      useSaved && owned.has(id),
+      useSaved && room.priceOverrides?.[id] != null
+    );
     quotes.set(card.sourceUrl, q);
   }
+  return rankModels(cards, quotes);
+}
+
+export function rankModels<T extends QuotedProduct>(cards: readonly T[], quotes: Map<string, ModelQuote>) {
+  let complete = 0;
   const sorted = cards
     .map((card) => {
       const q = quotes.get(card.sourceUrl);
+      if (q?.deliveredTotal != null) complete++;
       return {
         card,
         priority: q?.owned ? 2 : q?.deliveredTotal != null ? 0 : 1,

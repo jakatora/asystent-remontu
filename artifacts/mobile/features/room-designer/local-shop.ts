@@ -1,4 +1,5 @@
 import { cabinetLabels, bricoLabel, storeArticle } from './catalog-references';
+import { applianceSpec, appliances } from './appliance-catalog';
 import { validGtin } from './product-barcode';
 import { matchingPack } from './matching-pack';
 import { sameContainer } from './same-container';
@@ -162,6 +163,11 @@ export const installationCards = new Map(accessories.map(p => [p.sourceUrl, p]))
 for (const p of accessories) {
   cards[p.sourceUrl] = {...cards[p.sourceUrl], name:p.name, image:p.image, ean:'ean' in p ? p.ean : undefined};
   if(p.value != null) observations.set(p.sourceUrl, {value:p.value, unit:p.unit, fetchedAt:p.fetchedAt});
+}
+// Keep the verified EAN on both listings. Store SKUs remain distinct for checkout.
+for (const c of appliances) {
+  const ean = applianceSpec(c)?.ean;
+  if (validGtin(ean)) cards[c.sourceUrl] = { ...cards[c.sourceUrl], name:c.name, image:c.image, ean };
 }
 const pairs = new Map<string, string[]>();
 for (const m of muralCards.values()) cards[m.sourceUrl]={...cards[m.sourceUrl],name:m.name,image:m.image};
