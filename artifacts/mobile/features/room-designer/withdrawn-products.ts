@@ -27,6 +27,9 @@ const withdrawnCodes = new Set(
     .filter(Boolean)
     .map((p) => p!.store + ':' + p!.sku)
 );
+export function isWithdrawnCard(card: { sourceUrl: string; store: string; sku: string }) {
+  return withdrawn.has(card.sourceUrl) || withdrawnCodes.has(card.store + ':' + card.sku);
+}
 export function isWithdrawn(url?: string) {
   if (!url) return false;
   if (withdrawn.has(url)) return true;

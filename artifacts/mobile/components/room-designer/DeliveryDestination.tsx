@@ -176,13 +176,13 @@ export function DeliveryOptions({ form }: { form: DestinationForm }) {
     </View>
   );
 }
-export {PriceChange} from './ShopSearch';
+export { PriceChange } from './ShopSearch';
 export function DeliverySummary({
   quote,
   details = false,
   linesOnly = false,
 }: {
-  quote?: BedQuote;
+  quote?: Pick<BedQuote, 'destination' | 'parcels' | 'shipping' | 'deliveredTotal'>;
   details?: boolean;
   linesOnly?: boolean;
 }) {
@@ -197,11 +197,13 @@ export function DeliverySummary({
               ? 'dostawa do potwierdzenia'
               : (fee.reason === 'bulky'
                   ? 'kurier wielkogabarytowy'
-                  : fee.reason === 'free'
-                    ? 'dostawa wg oferty'
-                    : 'transport sklepu') +
+                  : fee.reason === 'courier'
+                    ? 'kurier'
+                    : fee.reason === 'free'
+                      ? 'dostawa wg oferty'
+                      : 'transport sklepu') +
                 ' ' +
-                formatPln(fee.grosze / 100)}
+                formatPln(fee.grosze / 100).replace(' ', '\u00a0')}
           </Txt>
         ))}
       {!linesOnly && (

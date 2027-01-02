@@ -1,4 +1,5 @@
 import {heatDescription} from '@/features/room-designer/radiators';
+import { priceModels } from '@/features/room-designer/fixture-delivery';
 import {DeliverySummary,DeliveryOptions,PriceChange,type DestinationForm} from './DeliveryDestination';
 import {bedDescription,bedFor,bedQuotes,compareQuotes} from '@/features/room-designer/bed-products';
 import React, { useMemo, useState } from 'react';
@@ -61,8 +62,12 @@ export function StoreFurniture({ form, design, query, onChoose, onQuery }: Brows
   const showSets=cards.some(c=>c.kind==='bed')&&(!!query.trim()||design.roomType==='sypialnia');
   const sets=sortSets&&showSets;
   const quotes=useMemo(()=>sets?bedQuotes(design,cards.filter(c=>c.kind==='bed'),form.destination):undefined,[sets,cards,design,form.destination]);
+  const models = useMemo(
+    () => priced && !sets ? priceModels(design, cards, form.destination) : undefined,
+    [priced, sets, design, cards, form.destination]
+  );
   const list=useMemo(()=>quotes?cards.filter(c=>quotes.has(c.sourceUrl)).sort((a,b)=>
-    compareQuotes(quotes.get(a.sourceUrl)!,quotes.get(b.sourceUrl)!)):cards,[cards,quotes]);
+    compareQuotes(quotes.get(a.sourceUrl)!,quotes.get(b.sourceUrl)!)):models?.sorted ?? cards,[cards,quotes,models]);
   const pick = (g: RoomGood, facts?: ProductFacts) => {
     const next = candidateForGood(g);
     if (next) onChoose({ ...next, facts });
@@ -136,7 +141,7 @@ export function StoreFurniture({ form, design, query, onChoose, onQuery }: Brows
         <Action
           id="model-price-sort"
           active={priced}
-          label="Od najtańszych"
+          label="Ceny i dostawa"
           press={() => {
             setLimit(8);
             setSortSets(false);
@@ -252,23 +257,34 @@ export function StoreFurniture({ form, design, query, onChoose, onQuery }: Brows
         </View>
       )}
       <Txt style={small}>
-        {sets?'Łóżko, materac i stelaż':priced ? 'Z ceną za sztukę' : 'Katalog modeli'} · {list.length}
-        {priced ? ' · bez dostawy' : ''}
+        {sets?'Łóżko, materac i stelaż':priced ? 'Od najtańszych' : 'Katalog modeli'} · {list.length}
+        {priced && !form.destination ? ' · bez dostawy' : ''}
       </Txt>
+      {(priced || sets) && <DeliveryOptions form={form}/>}
+      {models && form.destination && list.length > 0 && (
+        <Txt style={small} testID="model-delivery-count">
+          {models.complete === 0
+            ? 'Brak wyceny dostawy. Pokazujemy ceny samych produktów.'
+            : models.complete === list.length
+              ? 'Wycena obejmuje dostawę jednej sztuki.'
+              : 'Dostawa dla jednej sztuki · ' + models.complete + ' z ' + list.length + ' modeli. Pozostałe są na końcu.'}
+        </Txt>
+      )}
       {sets&&<>
-        <DeliveryOptions form={form}/>
         {list.length>1&&<Txt style={small}>{form.destination?
           'Z wyceną dostawy · '+[...quotes!.values()].filter(q=>q.deliveredTotal!=null).length+' z '+list.length+'. Zestawy bez stawki są na końcu.':
           'Od najniższej sumy bez dostawy.'} Filtr sklepu dotyczy łóżka. Części mogą pochodzić od innych sprzedawców.</Txt>}
       </>}
       {list.slice(0, limit).map((card) => {
         const quote=quotes?.get(card.sourceUrl);
+        const model = models?.quotes.get(card.sourceUrl);
+        const price = model?.price ?? card.value;
         return (
         <TouchableOpacity
           accessibilityRole="button"
           testID={'plan-model-' + card.store + '-' + card.sku}
           key={card.sourceUrl}
-          onPress={() => onChoose({...candidateForCard(card),bedQuote:quote})}
+          onPress={() => onChoose({...candidateForCard(card),bedQuote:quote,destination:model?.destination})}
           style={{
             flexDirection: 'row',
             alignItems: 'center',
@@ -303,9 +319,15 @@ export function StoreFurniture({ form, design, query, onChoose, onQuery }: Brows
             {card.heat&&!!heatDescription(card.heat)&&<Txt style={small}>{heatDescription(card.heat)}</Txt>}
             {!!lightLabel(card.light)&&<Txt style={small}>{lightLabel(card.light)}</Txt>}
             {card.table && <Txt style={small}>Po rozłożeniu · {cm(card.table.openCm)} cm</Txt>}
-            <Txt w="semibold" style={{ color: Colors.text, fontSize: 14 }}>
-              {quote?.deliveredTotal!=null?'Z dostawą · '+formatPln(quote.deliveredTotal):quote?(form.destination?'Bez dostawy · ':'Zestaw · ')+formatPln(quote.total):card.value != null ? formatPln(card.value) : 'Brak ceny'}
+            <Txt w="semibold" style={{ color: Colors.text, fontSize: 14 }} testID={'model-total-'+card.sku}>
+              {model?.owned ? 'Już masz ten produkt' :
+                model?.deliveredTotal != null ? 'Z dostawą · '+formatPln(model.deliveredTotal) :
+                quote?.deliveredTotal!=null?'Z dostawą · '+formatPln(quote.deliveredTotal):quote?(form.destination?'Bez dostawy · ':'Zestaw · ')+formatPln(quote.total):price != null ? (model?.destination ? 'Bez dostawy · ' : model?.ownPrice ? 'Twoja cena · ' : '')+formatPln(price) : 'Brak ceny'}
             </Txt>
+            {model?.destination && !model.owned && (
+              model.shipping == null ? <DeliverySummary quote={model}/> :
+              <Txt style={small}>{model.ownPrice?'Twoja cena':'Produkt'} {formatPln(model.price).replace(' ', '\u00a0')} + dostawa {formatPln(model.shipping).replace(' ', '\u00a0')}</Txt>
+            )}
             {card.kind==='bed'&&<PriceChange bed={bedFor(card.sourceUrl)}/>}
             <DeliverySummary quote={quote}/>
             {quote&&<Txt testID={'kit-'+card.sku} style={small}>{quote.parts.length?

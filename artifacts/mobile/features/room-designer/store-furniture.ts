@@ -17,6 +17,7 @@ import type { DesignerRoomType, FixtureModel, FurnitureKind, RoomGood } from '@/
 export type Candidate = {
   mount?: import('./wall-mount').MountDraft;
   bedQuote?: import('./bed-products').BedQuote;
+  destination?: import('./designer-delivery').Destination;
   model: FixtureModel;
   kind?: FurnitureKind;
   card?: PartialFixtureCard;

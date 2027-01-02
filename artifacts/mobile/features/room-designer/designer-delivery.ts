@@ -1,4 +1,5 @@
 import { HEAT_CARDS } from '@/data/designer-radiators';
+import { FIXTURE_DELIVERY } from '@/data/designer-fixture-delivery';
 import { BED_MANUAL, BED_MODELS, BED_PARTS } from '@/data/designer-bedroom';
 import type { Store } from './store-finishes';
 
@@ -42,6 +43,7 @@ export type DeliveryEstimate = {
   reason:
     | 'free'
     | 'bulky'
+    | 'courier'
     | 'area'
     | 'unknown'
     | 'choose'
@@ -88,8 +90,20 @@ export type Destination = { postcode: string; area?: string; now: number };
 type Parcel = { sku?: string; quantity: number; unit: string };
 const rates = new Map<
   string,
-  { fetchedAt: string; seller?: string; regional?: boolean; freeShipping?: boolean; bulkyPLN?: number }
->([...BED_MODELS, ...BED_PARTS, ...BED_MANUAL, ...HEAT_CARDS].map((p) => [p.store + ':' + p.sku, p] as const));
+  {
+    fetchedAt: string;
+    seller?: string;
+    regional?: boolean;
+    freeShipping?: boolean;
+    bulkyPLN?: number;
+    singlePLN?: number;
+    zamosc?: true;
+  }
+>(
+  [...FIXTURE_DELIVERY, ...BED_MODELS, ...BED_PARTS, ...BED_MANUAL, ...HEAT_CARDS].map(
+    (p) => [p.store + ':' + p.sku, p] as const
+  )
+);
 const servedCities = new Set([
   'Bielsko-Biała',
   'Chrzanów',
@@ -147,10 +161,19 @@ export function groupDelivery(
   if (!tariffValid(now)) return { reason: 'expired' };
   if (
     local.reason === 'area' &&
-    (servedCities.has(zone) || regions.has(zone)) &&
+    (servedCities.has(zone) || regions.has(zone) || (zone === 'Zamość' && cards.every((c) => c?.zamosc))) &&
     cards.every((c) => !c || (c.regional && c.fetchedAt === tariffChecked))
   )
     return local;
+  const single = cards[0];
+  if (
+    complete &&
+    pending.length === 1 &&
+    pending[0].quantity === 1 &&
+    single?.singlePLN &&
+    single.fetchedAt === tariffChecked
+  )
+    return { reason: 'courier', grosze: single.singlePLN * 100 };
   if (complete && cards.every((c) => c?.bulkyPLN && c.fetchedAt === tariffChecked)) {
     const grosze = pending.reduce((sum, p, i) => sum + cards[i]!.bulkyPLN! * p.quantity * 100, 0);
     if (Number.isSafeInteger(grosze)) return { reason: 'bulky', grosze };

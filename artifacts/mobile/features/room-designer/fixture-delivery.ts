@@ -1,0 +1,82 @@
+import type { RoomDesign } from '@/types/room-designer';
+import { inStoreOnly, needsCardStockCheck, sellerFor } from './cartons';
+import { groupDelivery, type DeliveryEstimate, type Destination } from './designer-delivery';
+import type { PartialFixtureCard } from './fixture-products';
+import { stores } from './store-finishes';
+import { isWithdrawnCard } from './withdrawn-products';
+
+export interface ModelQuote {
+  price: number;
+  ownPrice: boolean;
+  owned: boolean;
+  destination?: Destination;
+  shipping?: number;
+  deliveredTotal?: number;
+  parcels?: { label: string; fee: DeliveryEstimate }[];
+}
+
+// This is the price of one model ordered on its own. Never store this fee on the
+// model. The actual checkout combines pending items by shop and seller, once.
+export function quoteModel(
+  card: PartialFixtureCard,
+  price: number,
+  destination?: Destination,
+  owned = false
+): ModelQuote {
+  const quote: ModelQuote = { price, ownPrice: price !== card.value, owned, destination };
+  const subtotal = Math.round(price * 100);
+  if (
+    !destination ||
+    owned ||
+    !Number.isSafeInteger(subtotal) ||
+    subtotal <= 0 ||
+    isWithdrawnCard(card) ||
+    needsCardStockCheck(card) ||
+    (card.store === 'castorama' && inStoreOnly(card.sourceUrl))
+  )
+    return quote;
+  // Merkury Market is the direct seller. The local index already contains
+  // validated store and SKU pairs, so don't reparse thousands of product URLs.
+  const seller = card.store === 'merkurymarket' ? undefined : sellerFor(card.sourceUrl);
+  const parcel = { sku: card.sku, quantity: 1, unit: card.kitUnit ? 'kpl.' : 'szt.' };
+  const fee = groupDelivery(card.store, subtotal, false, destination, [parcel], destination.now, seller);
+  if (fee.grosze != null) {
+    quote.parcels = [{ label: stores[card.store] + (seller ? ' · ' + seller : ''), fee }];
+    quote.shipping = fee.grosze / 100;
+    quote.deliveredTotal = (subtotal + fee.grosze) / 100;
+  }
+  return quote;
+}
+
+export function priceModels(
+  room: RoomDesign,
+  cards: readonly PartialFixtureCard[],
+  destination?: Destination
+) {
+  const listed = new Map(room.goods?.map((g) => [g.id, g]));
+  const owned = new Set(room.ownedItemIds);
+  const quotes = new Map<string, ModelQuote>();
+  let complete = 0;
+  for (const card of cards) {
+    const id = 'store:' + card.store + ':' + card.sku;
+    const good = listed.get(id);
+    const price = good ? (room.priceOverrides?.[id] ?? good.price ?? card.value) : card.value;
+    if (price == null) continue;
+    const q = quoteModel(card, price, destination, !!good && owned.has(id));
+    if (q.deliveredTotal != null) complete++;
+    quotes.set(card.sourceUrl, q);
+  }
+  const sorted = cards
+    .map((card) => {
+      const q = quotes.get(card.sourceUrl);
+      return {
+        card,
+        priority: q?.owned ? 2 : q?.deliveredTotal != null ? 0 : 1,
+        amount: q?.deliveredTotal ?? q?.price ?? Infinity,
+        price: q?.price ?? Infinity,
+      };
+    })
+    .sort((a, b) => a.priority - b.priority || a.amount - b.amount || a.price - b.price)
+    .map((entry) => entry.card);
+  return { sorted, quotes, complete };
+}
