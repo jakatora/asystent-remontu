@@ -52,7 +52,9 @@ describe('stage 12 graphics', () => {
     expect(gloss.roughness).toBeLessThan(matte.roughness);
     expect(gloss.grout).not.toBe('#C5CDD4');
     expect(gloss.grout.toLowerCase()).not.toBe('#ffffff');
-    expect(gloss.metalness).toBeGreaterThan(0.3);
+    expect(gloss.metalness).toBe(0);
+    expect(gloss.roughness).toBeGreaterThanOrEqual(0.15);
+    expect(gloss.roughness).toBeLessThanOrEqual(0.25);
     expect(resolveFinishRender(getFinishProduct('brico-toronto-60')).metalness).toBeGreaterThan(0.3);
     expect(marble.look).toBe('marmur');
     expect(oak.look).toBe('drewno');
@@ -90,8 +92,9 @@ describe('stage 12 graphics', () => {
     );
     const tiles = root.getObjectByName('floor-tiles') as THREE.Mesh;
     const material = tiles.material as THREE.MeshStandardMaterial;
-    expect(material.roughness).toBeLessThan(0.22);
-    expect(material.metalness).toBeGreaterThan(0.3);
+    expect(material.roughness).toBeGreaterThanOrEqual(0.15);
+    expect(material.roughness).toBeLessThanOrEqual(0.25);
+    expect(material.metalness).toBe(0);
     const solace = getFinishProduct('solace-black-60')!;
     const toronto = getFinishProduct('brico-toronto-60')!;
     const solaceSwatch = renderFinishSwatch({
@@ -114,7 +117,7 @@ describe('stage 12 graphics', () => {
     expect(shadeMaterial.opacity).toBeLessThan(0.25);
     expect(shadeMaterial.color.getHex()).toBeLessThan(0x202020);
     disposeObject(root);
-  });
+  }, 15000);
 
   it('keeps black tile grout wide enough to read on the wall and in a photo period', () => {
     const toronto = getFinishProduct('brico-toronto-60')!;

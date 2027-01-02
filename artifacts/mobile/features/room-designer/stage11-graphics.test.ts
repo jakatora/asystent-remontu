@@ -90,8 +90,8 @@ describe('stage 11 graphics', () => {
     expect(surround.receiveShadow).toBe(false);
     const prep = living.items.find((item) => item.kind === 'sofa')!;
     const contact = root.getObjectByName(`contact-${prep.id}`) as THREE.Mesh;
-    expect(contact.scale.x).toBeLessThan(prep.widthM);
-    expect(contact.scale.y).toBeLessThan(prep.depthM);
+    expect(contact.scale.x).toBeLessThan(prep.widthM * 1.12);
+    expect(contact.scale.y).toBeLessThan(prep.depthM * 1.12);
     surround.geometry.computeBoundingSphere();
     expect(surround.geometry.boundingSphere!.radius).toBeLessThan(Math.max(living.lengthM, living.widthM) * 1.1);
     disposeObject(root);

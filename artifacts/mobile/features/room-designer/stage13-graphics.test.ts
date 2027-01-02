@@ -132,7 +132,9 @@ describe('stage 13 graphics', () => {
     const root = buildThreeRoom(finished, 'interior');
     const tiles = root.getObjectByName('floor-tiles') as THREE.Mesh | undefined;
     const material = (tiles?.material ?? (root.getObjectByName('floor') as THREE.Mesh).material) as THREE.MeshPhysicalMaterial;
-    expect(material.clearcoat).toBeGreaterThan(0.3);
+    expect(material.clearcoat).toBeGreaterThan(0.12);
+    expect(material.clearcoat).toBeLessThan(0.35);
+    expect(material.metalness).toBe(0);
     disposeObject(root);
   });
 });

@@ -204,7 +204,16 @@ Fuga ciemnej płytki jest szara i ma 2,5 mm przy domyślnym układzie. Przy praw
 
 Otwarcie panelu materiałów zmienia proporcje płótna. Kamera nie wraca wtedy do pozycji startowej, więc wybór wykończenia nie przesuwa widoku.
 
+## 2027-01-02 — Grok, etap 14 (grafika 3D)
+
+Gałąź potomna od `grok/wnetrza-grafika-3d` po scaleniu PR #7. Katalogu, cen i szablonów nie zmieniano.
+
+Marmur wraca do kamienia. Calacata ma ciepłą, prawie białą bazę i kilka cienkich, długich żył szaro-złotych w jednym kierunku. Lomero zostaje matem z drobnymi miękkimi żyłami. Solace Black ma czarną bazę i cienkie białoszare żyły. Szerokie chmury z etapu 13 wyglądały jak dym albo chrom. Kamień ma metalness 0. Połysk dostaje roughness około 0,2 i słaby clear-coat. Mat ma roughness około 0,7 i bez połysku.
+
+Pod sofą, łóżkiem, szafką i WC leży miękki cień kontaktowy z tekstury bloba, w izometrii i we wnętrzu. Twardy dysk albo sam cień kierunkowy zostawiał meble jakby uniesione nad podłogą.
+
 ## Zasady na kolejne etapy
+
 
 - Grok scala bazę Codexa przez merge, bez rebase i bez pushowania na gałąź Codexa.
 - Konflikty w logice zostają po stronie Codexa.
