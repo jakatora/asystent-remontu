@@ -1,6 +1,6 @@
 import type { RoomDesign } from '@/types/room-designer';
 import { LINERIO_GLUE as glue } from '@/data/designer-linerio';
-import { SLAT_CARDS } from '@/data/designer-slat-panels';
+import { isLinerioPanel } from './linerio-placement';
 import type { FinishProduct } from './finish-catalog';
 import { slatQuantity } from './slat-panels';
 import type { SupplyLine } from './supplies';
@@ -8,31 +8,8 @@ import type { finishAreas } from './surface-measure';
 import { acceptsPack, linerioGlueId } from './wall-supplies';
 export { linerioGlueId };
 
-// source: https://media2.castorama.pl/is/content/CastoramaPL/5905952290439_SDS_PL_CPpdf
-// Only the confirmed profiles, not lookalike panels. XS uses a different pattern.
-const profiles = new Map(
-  SLAT_CARDS.filter(
-    (c) =>
-      /\bVOX\b/i.test(c.name) &&
-      /\bLinerio [SML]-Line\b/i.test(c.name) &&
-      c.widthMm === 122 &&
-      c.lengthMm === 2650
-  ).map((c) => ['finish:store:' + c.store + ':' + c.sku, c.sourceUrl])
-);
-
 export function linerioEligible(d: RoomDesign, p?: FinishProduct) {
-  if (
-    !p ||
-    p.wallFinish !== 'slats' ||
-    !p.sourceUrl ||
-    profiles.get(p.id) !== p.sourceUrl ||
-    p.tileWM !== 0.122 ||
-    p.tileHM !== 2.65 ||
-    d.priceOverrides?.['wall-mount-' + p.id] != null ||
-    !acceptsPack(d, glue)
-  )
-    return false;
-  return true;
+  return isLinerioPanel(p) && d.priceOverrides?.['wall-mount-' + p.id] == null && acceptsPack(d, glue);
 }
 
 // source: https://api-bw.vox.pl/file/product/category/instruction/VOX-Instrukcja-monta%C5%BCu-Linerio-52024.pdf#page=6

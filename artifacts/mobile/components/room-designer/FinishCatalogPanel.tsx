@@ -1,3 +1,5 @@
+import { BathroomPanelGuide, ConfirmBathroomPanel } from './BathroomPanels';
+import { allowsLinerio, isLinerioPanel, linerioLimit, linerioQuery, linerioWall } from '@/features/room-designer/linerio-placement';
 import { partByKey } from '@/features/room-designer/bed-products';
 import {tileSource} from '@/features/room-designer/tile-photo';
 import type { PatternRequest } from './TilePatternPicker';
@@ -68,6 +70,7 @@ import {
 import {
   FINISH_CATALOG,
   filterFinishCatalog,
+  getFinishProduct,
   resolveFloorMaterial,
   resolveWallMaterial,
   interleaveByColor,
@@ -158,6 +161,23 @@ export function FinishCatalogPanel({
   const [topicFilters, setTopicFilters] = useState(false);
   const [dialog,setDialog]=useState<{id:string;full:boolean}>();
   const samples=sampleIds(design,target);
+  const bath = !extras && target === 'wall' && design.roomType === 'lazienka';
+  const bathroomWall = useMemo(() => bath ? {design,wall:accentWall} : undefined,[bath,design,accentWall]);
+  const [checkPanel, setCheckPanel] = useState<{product:FinishProduct;wall:WallId}>();
+  const chooseProduct = (product:FinishProduct, scroll=false) => {
+    if (bath && isLinerioPanel(product)) {
+      if (accentWall !== 'all' && allowsLinerio(design,accentWall,product))
+        setCheckPanel({product,wall:accentWall});
+      return;
+    }
+    onPick(product);
+    if(scroll)toTop();
+  };
+  const skipped = bath ? samples.filter(id=>{
+    const p=getFinishProduct(id);
+    return p?.dryOnly && !allowsLinerio(design,accentWall,p);
+  }):[];
+  const available = samples.filter(id=>!skipped.includes(id));
   const compare=(id:string)=>{
     const pinned=samples.includes(id);
     const full=!pinned&&samples.length>=SAMPLE_LIMIT;
@@ -266,7 +286,8 @@ export function FinishCatalogPanel({
       const source = product.sourceUrl && parseProductLink(product.sourceUrl);
       return source && source.sku === link.sku && source.store === link.store;
     });
-  const excluded = direct?.dryOnly && design.roomType === 'lazienka';
+  const excluded = direct?.dryOnly && design.roomType === 'lazienka' &&
+    !(bath && allowsLinerio(design,accentWall,direct));
   const ready =
     direct && !excluded && !extras && (direct.appliesTo === 'both' || direct.appliesTo === target);
   const words = searchTerms(linkMode ? '' : query);
@@ -278,12 +299,12 @@ export function FinishCatalogPanel({
 
   const formats = useMemo(() => {
     const freq = new Map<string, number>();
-    for (const p of filterFinishCatalog({ appliesTo: target, roomType: design.roomType, category, store })) {
+    for (const p of filterFinishCatalog({ appliesTo: target, roomType: design.roomType, category, store, bathroomWall })) {
       freq.set(p.formatLabel, (freq.get(p.formatLabel) ?? 0) + 1);
     }
     const names = [...freq.keys()].sort((a, b) => freq.get(b)! - freq.get(a)!);
     return ['wszystkie', ...names];
-  }, [target, store, category, design.roomType]);
+  }, [target, store, category, design.roomType, bathroomWall]);
   const candidates = useMemo(
     () => ready && direct
       ? [direct]
@@ -297,8 +318,9 @@ export function FinishCatalogPanel({
             format,
             appliesTo: target,
             roomType: design.roomType,
+            bathroomWall,
           }),
-    [ready, direct, extras, linkMode, query, store, category, colorFamily, format, target, design.roomType]
+    [ready, direct, extras, linkMode, query, store, category, colorFamily, format, target, design.roomType, bathroomWall]
   );
   const withinPrice = useMemo(() => {
     if (maxPrice == null || linkMode) return candidates;
@@ -364,6 +386,9 @@ export function FinishCatalogPanel({
     (look !== 'wszystkie' ? 1 : 0) +
     (format !== 'wszystkie' ? 1 : 0) +
     (maxPrice != null ? 1 : 0);
+  const panelSearch = bath && (linerioQuery(query) || isLinerioPanel(direct || undefined) || category === 'panele-scienne');
+  const panelBlocked = panelSearch && !!linerioWall(design,accentWall).block;
+  const wetSearch = panelSearch && !linkMode && !items.length && /prysznic|kabin|wann[ayąęie]|natrysk/i.test(query);
   const searchKind =
     category === 'podlogi'
       ? 'floor-panel'
@@ -545,9 +570,34 @@ export function FinishCatalogPanel({
         <TilePackPrice {...editingPack} resettable={design.priceOverrides?.[editingPack.product.id] != null}
           onPrice={onPrice} close={() => setEditingPack(undefined)} />
       )}
-      {!extras && samples.length>0 && (
+      {bath && checkPanel && checkPanel.wall === accentWall && (
+        <ConfirmBathroomPanel design={design} wall={checkPanel.wall} product={checkPanel.product}
+          close={()=>setCheckPanel(undefined)}
+          accept={()=>{
+            setCheckPanel(undefined);
+            if(allowsLinerio(design,accentWall,checkPanel.product)){
+              onPick(checkPanel.product);
+              toTop();
+            }
+          }}/>
+      )}
+      {!!skipped.length && (
+        <View style={{gap:4}}>
+          <Txt testID="panel-samples-paused" style={{fontSize:13,lineHeight:18,color:Colors.textSecondary}}>
+            Pominięte próbki lameli · {skipped.length}. Wybierz pojedynczą ścianę poza zasięgiem wody, aby je zobaczyć.
+          </Txt>
+          {skipped.map(id=><Action key={id} id={'remove-panel-'+id} label={'Usuń z porównania · '+getFinishProduct(id)?.namePl} press={()=>onSample(id)}/>)}
+        </View>
+      )}
+      {!extras && (available.length>0 || dialog?.full) && (
         <View style={{gap:6}}>
-          <Action id="open-samples" label={'Porównaj w pokoju · '+samples.length+'/'+SAMPLE_LIMIT} press={()=>compare(samples[0])}/>
+          {available.length > 0 && (
+            <Action
+              id="open-samples"
+              label={'Porównaj w pokoju · ' + available.length + (skipped.length ? '' : '/' + SAMPLE_LIMIT)}
+              press={() => compare(available[0])}
+            />
+          )}
           {!!dialog && (
             <CompareFinishes design={design} target={target} wall={accentWall} delivery={delivery}
               initialId={dialog.id} pending={dialog.full ? FINISH_CATALOG.find(p=>p.id===dialog.id):undefined}
@@ -557,7 +607,7 @@ export function FinishCatalogPanel({
               }}
               close={()=>setDialog(undefined)}
               remove={onSample}
-              apply={product=>{onPick(product);toTop()}}/>
+              apply={product=>chooseProduct(product,true)}/>
           )}
         </View>
       )}
@@ -596,6 +646,11 @@ export function FinishCatalogPanel({
                 ? (selected.priceKind === 'orientacyjna' ? ' · Szacunek · ' : ' · ') + formatPlDate(selected.fetchedAt)
                 : ''}
           </Txt>
+          {bath && isLinerioPanel(selected) && (
+            <Txt testID="selected-panel-rule" style={{fontSize:13,lineHeight:18,color:'#854D0E'}}>
+              {linerioWall(design,accentWall).block ?? linerioLimit}
+            </Txt>
+          )}
           {!!panelCondition(selected.sourceUrl) && (
             <Txt testID="selected-panel-lead" style={{ fontSize: 13, lineHeight: 18, color: Colors.text }}>
               {panelCondition(selected.sourceUrl)}
@@ -716,6 +771,9 @@ export function FinishCatalogPanel({
           </TouchableOpacity>
         )}
       </View>
+      {panelSearch && (
+        <BathroomPanelGuide design={design} wall={accentWall} chooseWall={()=>toTop()}/>
+      )}
       {!extras && !linkMode && !showFilters && (surface !== 'wszystkie' || look !== 'wszystkie') && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           {look !== 'wszystkie' && (
@@ -886,7 +944,9 @@ export function FinishCatalogPanel({
           <>
             <Txt style={{ color: Colors.textSecondary, fontSize: 13 }}>
               {excluded
-                ? 'Nie potwierdziliśmy przydatności tego produktu do łazienki. Możesz go dodać do zakupów.'
+                ? isLinerioPanel(direct || undefined)
+                  ? panelBlocked ? 'Możesz też dodać sam produkt do zakupów.' : 'W łazience wybierz pojedynczą ścianę poza strefą wody.'
+                  : 'Nie potwierdziliśmy przydatności tego produktu do łazienki. Możesz go dodać do zakupów.'
                 : direct && !extras
                   ? 'Ten produkt ma inne przeznaczenie. Możesz go dodać do zakupów.'
                   : known || direct
@@ -949,16 +1009,26 @@ export function FinishCatalogPanel({
         </>
       ) : (
         <>
-          <Txt testID="ready-product-count" style={{ fontSize: 13, color: Colors.textSecondary }}>
+          {(!panelBlocked || items.length > 0) && <Txt testID="ready-product-count" style={{ fontSize: 13, color: Colors.textSecondary }}>
             {filterSavings ? 'Tańsze płytki · '+listing.length : items.length
               ? 'Gotowe do użycia · ' +
                 items.length +
                 (category !== 'wszystkie' && !quickCategories
                   ? ' · ' + CATEGORIES.find((entry) => entry.id === category)?.label
                   : '')
-              : 'Brak gotowych materiałów. Zmień filtr lub wyszukaj produkt.'}
-          </Txt>
-          {!items.length &&
+              : wetSearch
+                ? 'Lamele Linerio nie nadają się na ścianę bezpośrednio polewaną wodą.'
+                : 'Brak gotowych materiałów. Zmień filtr lub wyszukaj produkt.'}
+          </Txt>}
+          {wetSearch && (
+            <View style={{ alignItems: 'flex-start' }}>
+              <Action id="panel-wall-tiles" label="Pokaż płytki ścienne" press={() => {
+                clearFilters();
+                pickCategory('plytki-scienne');
+              }} />
+            </View>
+          )}
+          {!panelBlocked && !items.length &&
             design.roomType === 'lazienka' &&
             (category === 'podlogi' ||
               category === 'panele-scienne' ||
@@ -1035,7 +1105,7 @@ export function FinishCatalogPanel({
                     testID={'finish-' + item.id}
                     accessibilityRole="button"
                     accessibilityState={{ selected: active }}
-                    onPress={() => onPick(item)}
+                    onPress={() => chooseProduct(item)}
                     style={{ flex: 1, gap: 3 }}
                   >
                     <Txt w="semibold" style={{ fontSize: 14, color: Colors.text }}>
@@ -1152,7 +1222,9 @@ export function FinishCatalogPanel({
                       </Txt>
                     )}
                     <Txt w="semibold" style={{ color: Colors.primary, fontSize: 13 }}>
-                      {previous
+                      {bath && isLinerioPanel(item)
+                        ? 'Sprawdź i zastosuj na ścianie'
+                        : previous
                         ? 'Zastąp ilość obmiarem'
                         : active
                           ? '✓ Wybrano'

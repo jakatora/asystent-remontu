@@ -1,3 +1,4 @@
+import { allowsLinerio } from './linerio-placement';
 import { slatQuantity, slatLabel } from './slat-panels';
 import { muralLayout } from './mural-layout';
 import type { RoomDesign, RoomGood, WallId } from '@/types/room-designer';
@@ -305,7 +306,10 @@ export function quoteSelection(
   const tiled = target === 'wall' ? surfaceArea(design, wall, true) : 0;
   const full = target === 'wall' ? surfaceArea(design, wall, false) : 0;
   const paint = target==='wall' ? (wall==='all'?WALL_IDS:[wall]).reduce((sum,w)=>sum+paintArea(design,w),0) : 0;
-  const quotes = items.map((product) => {
+  const allowed = design.roomType === 'lazienka'
+    ? items.filter(p => p.wallFinish !== 'slats' || (target === 'wall' && allowsLinerio(design, wall, p)))
+    : items;
+  const quotes = allowed.map((product) => {
     const area = target === 'floor' ? floor : product.wallFinish === 'tiles' ? tiled : product.wallFinish==='paint' ? paint : full;
     const override = priceForFinish(design, product);
     return {

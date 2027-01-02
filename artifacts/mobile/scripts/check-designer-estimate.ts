@@ -13,7 +13,12 @@ import { quoteFinishShipment } from '@/features/room-designer/finish-delivery';
 import { buildOrders } from '@/features/room-designer/room-orders';
 import { wallSegments } from '@/features/room-designer/room-shape';
 import { quoteSelection } from '@/features/room-designer/surface-measure';
-import { FINISH_CATALOG, getFinishProduct } from '@/features/room-designer/finish-catalog';
+import { createEditorState, currentDesign, reduceEditor } from '@/features/room-designer/reducer';
+import {
+  FINISH_CATALOG,
+  getFinishProduct,
+  filterFinishCatalog,
+} from '@/features/room-designer/finish-catalog';
 import { estimateRoomCost } from '@/features/room-designer/room-cost';
 import { parseDesign, serializeDesign } from '@/features/room-designer/serialize';
 import { stores, storeFor } from '@/features/room-designer/store-finishes';
@@ -43,7 +48,14 @@ for (const roomType of ['lazienka', 'pokoj'] as const) {
     assert(surface, line.id);
     const offers = gapProducts(base, surface, '');
     const snapshot = serializeDesign(base);
-    if (!offers.length) console.log(roomType, finish, '— brak ofert z obmiarem i ceną');
+    if (!offers.length)
+      console.log(
+        roomType,
+        finish,
+        category === 'sciany'
+          ? '— brak ofert z obmiarem i ceną na wszystkie ściany'
+          : '— brak ofert z obmiarem i ceną'
+      );
     for (const { product, qty } of offers) {
       const key = roomType + ' / ' + finish + ' / ' + product.id;
       const proposal = fillEstimate(base, [{ lineId: line.id, materialId: product.id }]);
@@ -309,3 +321,64 @@ console.log(
   'wyceny z obmiaru',
   measured
 );
+
+// A wall finish is only usable on one explicitly selected wall in a bathroom.
+// Replay choosing one or two walls, saving, reopening and combining store lines.
+// Expected cuts are independent counts from the 122 mm profile and starter plans.
+let wallChoices = 0,
+  deliveredWalls = 0;
+for (const [shape, east, south] of [
+  ['rect', 19, 22],
+  ['l', 19, 23],
+  ['niche', 23, 22],
+] as const) {
+  const design = createRoomDesign({ roomType: 'lazienka', shape, withStarterLayout: true });
+  const options = filterFinishCatalog({
+    roomType: 'lazienka',
+    appliesTo: 'wall',
+    bathroomWall: { design, wall: 'east' },
+    query: 'lamele',
+  });
+  assert.equal(options.length, 33);
+  for (const product of options) {
+    const select = (room: RoomDesign, wall: 'east' | 'south') =>
+      currentDesign(
+        reduceEditor(createEditorState(room), { type: 'setWallMaterial', materialId: product.id, wall })
+      );
+    const first = select(design, 'east');
+    for (const [room, expected] of [
+      [first, east],
+      [select(design, 'south'), south],
+      [select(first, 'south'), east + south],
+    ] as const) {
+      const saved = parseDesign(serializeDesign(room))!;
+      const { lines } = estimateRoomCost(saved);
+      const panels = lines.find((l) => l.url === product.sourceUrl);
+      const adhesive = lines.find((l) => l.id === 'supply-vox-linerio-290');
+      assert.equal(panels?.quantity, expected, product.id + ' ' + shape);
+      assert.equal(panels.placementReview?.conflict, false);
+      assert.equal(adhesive?.quantity, Math.ceil((expected * 2.6) / 11));
+      wallChoices++;
+      if (!product.id.startsWith('finish:store:merkurymarket:')) continue;
+      const sku = product.id.split(':').at(-1);
+      const exact = PANEL_BASKETS.find(
+        (r) => r.products.length === 1 && r.products[0].sku === sku && r.products[0].quantity === expected
+      );
+      assert.ok(exact, product.id + ' × ' + expected);
+      const basket = buildOrders(
+        [saved],
+        { postcode: panelDest.postcode, pickup: false, shareTools: false },
+        [],
+        [],
+        panelDest.now
+      );
+      const order = basket.orders.find((o) => o.store === 'merkurymarket');
+      assert.ok(order);
+      assert.equal(order.delivery.grosze, Math.round(exact.value * 100));
+      assert.equal(order.subtotal + order.delivery.grosze, Math.round(exact.totalPLN * 100));
+      deliveredWalls++;
+    }
+  }
+}
+assert.equal(deliveredWalls, 17 * 9);
+console.log('Lamele w łazienkach', wallChoices, 'w tym z dostawą Merkury Market', deliveredWalls);

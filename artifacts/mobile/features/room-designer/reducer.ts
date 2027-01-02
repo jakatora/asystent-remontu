@@ -70,6 +70,7 @@ import type {
   WallTileZone,
   WallId,
 } from '@/types/room-designer';
+import { allowsLinerio } from './linerio-placement';
 import { applyWallSurfaceToAll, setAccentWall } from './walls';
 import { nudgeItem } from './clearance';
 
@@ -755,7 +756,8 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
 
     case 'setWallMaterial': {
       const product = getFinishProduct(action.materialId);
-      if (!product || (product.dryOnly && design.roomType === 'lazienka') || (product.appliesTo !== 'wall' && product.appliesTo !== 'both')) return state;
+      if (!product || (product.appliesTo !== 'wall' && product.appliesTo !== 'both')) return state;
+      if (product.dryOnly && design.roomType === 'lazienka' && !allowsLinerio(design, action.wall ?? 'all', product)) return state;
       if (action.wall) {
         return commit(
           state,

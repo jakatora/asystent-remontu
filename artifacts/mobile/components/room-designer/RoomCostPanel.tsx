@@ -57,6 +57,11 @@ export function RoomCostSummary({
         {cost.missingCount ? 'Suma częściowa' : 'Koszt pomieszczenia'} · {money(cost.totalPLN)}
         {cost.missingCount ? ' · Bez ceny ' + cost.missingCount : ''}
       </Txt>
+      {cost.lines.some(l=>l.placementReview?.conflict) && (
+        <Txt w="semibold" testID="panel-conflict" style={{fontSize:13,color:'#854D0E',lineHeight:17}}>
+          Sprawdź położenie lameli w kosztorysie
+        </Txt>
+      )}
       {compact ? null : (
         <Txt style={{ fontSize: 12, lineHeight: 16, color: Colors.textSecondary }}>
           Orientacyjnie · wykończenie{'\u00a0'}{money(finishes)} · wyposażenie{'\u00a0'}{money(cost.byCategory.wyposazenie)}
@@ -107,6 +112,12 @@ export function RoomCostBreakdown({
         {cost.missingCount ? 'Suma częściowa' : 'Suma'} {formatPln(cost.totalPLN)} · ceny orientacyjne
         {cost.missingCount ? ' · Brak ceny dla ' + cost.missingCount + ' poz.' : ''}
       </Txt>
+      {cost.lines.filter(l=>l.placementReview).map(l=>(
+        <Txt key={l.id} testID={'panel-review-'+l.id}
+          style={{fontSize:13,lineHeight:18,color:l.placementReview!.conflict?'#854D0E':Colors.textSecondary}}>
+          {l.placementReview!.text}
+        </Txt>
+      ))}
       <PrintRoomList name={design.name} cost={cost} />
       {dispatch && (
         <InstallationPlanner

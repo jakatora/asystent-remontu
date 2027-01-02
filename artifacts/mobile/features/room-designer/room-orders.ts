@@ -38,6 +38,7 @@ interface Part {
   quantity: number;
   raw: number;
   projectEdit: boolean;
+  placementReview?: string;
   adjusted?: boolean;
 }
 export interface OrderLine {
@@ -249,6 +250,7 @@ function prepare(rooms: readonly RoomDesign[], projectRows: readonly ShoppingIte
         price: line.missing || total != null ? undefined : cents(line.unitPricePLN),
         fixedTotal: total != null ? cents(total) : undefined,
         part: { roomId: room.id, roomName: room.name, lineId: line.id, quantity, raw, projectEdit: edit,
+          ...(line.placementReview ? { placementReview: line.placementReview.text } : {}),
           adjusted: edit || consumed > 0 },
       });
     }
@@ -387,10 +389,14 @@ export function buildOrders(
   for (const order of orders) {
     if (!order.pending) continue;
     const pending = order.lines.filter(l=>!l.done);
+    const reviews = new Set(pending.flatMap(l => l.parts.flatMap(p =>
+      p.placementReview ? [p.roomName + ' · ' + p.placementReview] : []
+    )));
     // Saved designs can outlive a store card. Keep their quantities and budget
     // but do not offer delivery or pickup for an item that can no longer be ordered.
     if (pending.some(line => isWithdrawn(line.url))) {
       order.withdrawn = true;
+      for (const review of reviews) order.label += '\n' + review;
       order.label += ' · wybierz zamiennik';
       order.delivery = { reason: settings.pickup ? 'pickup' : 'stock' };
       // A discontinued SKU blocks the purchase, not the pickup tariff.
@@ -425,6 +431,7 @@ export function buildOrders(
     if (handleFee != null && grosze != null) {
       order.label += ' · wysyłka uchwytów i gałek ' + asMoney(handleFee) + ', pozostałych zakupów ' + asMoney(grosze-handleFee);
     }
+    for (const review of reviews) order.label += '\n' + review;
     if (order.delivery.grosze == null) unknown++;
     else shipping += order.delivery.grosze;
   }

@@ -1,5 +1,6 @@
 import type { RoomDesign } from '@/types/room-designer';
 import { getFinishProduct } from './finish-catalog';
+import { isLinerioPanel } from './linerio-placement';
 import { isWithdrawn } from './withdrawn-products';
 
 export const SAMPLE_LIMIT = 3;
@@ -9,7 +10,7 @@ export function suitableSample(id: string, target: SampleTarget, room?: RoomDesi
   const product = getFinishProduct(id);
   return (
     !!product &&
-    (!product.dryOnly || room !== 'lazienka') &&
+    (!product.dryOnly || room !== 'lazienka' || (target === 'wall' && isLinerioPanel(product))) &&
     (product.appliesTo === 'both' || product.appliesTo === target)
   );
 }

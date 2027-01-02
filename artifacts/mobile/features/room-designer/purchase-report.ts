@@ -164,6 +164,7 @@ export function estimateFacts(line: CostLine) {
     ...facts,
     shop,
     store: card ? shop : '',
-    warning: line.owned || (seller && !facts.retired) ? '' : productCondition(line.url),
+    warning: [line.placementReview?.text, line.owned || (seller && !facts.retired) ? '' : productCondition(line.url)]
+      .filter(Boolean).join(' '),
   };
 }

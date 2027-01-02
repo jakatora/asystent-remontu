@@ -15,6 +15,7 @@ import { getLaborRate } from '@/data/prices/labor-rates';
 import { fixtureMissing } from './fixture-products';
 import { storeLabel } from './store-finishes';
 import { computeRoomAreas } from './geometry';
+import { linerioReview } from './linerio-placement';
 import { linerioEligible } from './linerio-glue';
 import { clinkerCard, clinkerEligible } from './clinker';
 import { fixedGoodId, steguEligible } from './wall-supplies';
@@ -41,6 +42,7 @@ export interface CostLine {
   readonly priceKind: 'zweryfikowana' | 'orientacyjna' | 'sprawdz';
   readonly editableKey: string;
   readonly note: string;
+  readonly placementReview?: { conflict: boolean; text: string };
   readonly supply?:SupplyLine;
   readonly missing?: boolean;
   readonly owned?: boolean;
@@ -83,6 +85,7 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
     const override = overrides[product.id];
     const qty = quantityOnSurfaces(design, product, floor + wall + ceiling, sides);
     const both = floor > 0 && wall > 0;
+    const placementReview = linerioReview(design, product, sides);
     lines.push({
       id: (floor ? 'floor-' : 'wall-') + product.id,
       category: both ? 'wykonczenie' : category,
@@ -102,7 +105,8 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
         basis: JSON.stringify([product.category, product.tileWM, product.tileHM, product.packageM2, product.canLiters,
           product.roll, qty.stripsPerRoll, product.roll ? design.heightM : undefined]),
       },
-      note: usageLabel(qty) + " · " + product.notesPl,
+      ...(placementReview ? { placementReview } : {}),
+      note: (placementReview ? placementReview.text + ' ' : '') + usageLabel(qty) + " · " + product.notesPl,
     });
     // Keep an explicit rate per net m² when the fastening system is
     // unconfirmed or the owner already supplied a rate for this SKU.

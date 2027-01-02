@@ -8,6 +8,7 @@ import { withRetailTiles, priorTileVersions } from './retail-tiles';
 import { BRICO_ARCHIVED } from '@/data/designer-brico-review';
 import { labelFinish, reviewFinish } from './pack-labels';
 import { retailSurfaces } from './retail-surfaces';
+import { allowsLinerio, isLinerioPanel } from './linerio-placement';
 import { SLAT_PANELS, type SlatPlan } from './slat-panels';
 import { clinkerCard } from './clinker';
 import { gypsumCard, GYPSUM_TILES } from './gypsum';
@@ -648,6 +649,7 @@ export function ceilingPaint(design: Pick<RoomDesign,'ceilingPaintId'|'roomType'
 }
 
 export interface FinishFilter {
+  readonly bathroomWall?: { design: RoomDesign; wall: WallId | 'all' };
   readonly store?: Store;
   readonly query?: string;
   readonly category?: FinishCategory | 'wszystkie';
@@ -684,10 +686,14 @@ const INDEXED_TERMS = new Map<FinishProduct, string[]>();
 
 export function filterFinishCatalog(filter: FinishFilter = {}): FinishProduct[] {
   const search = filter.query ?? '';
-  const query = searchTerms(tileRequest(search, filter.roomType === 'lazienka')?.query ?? search);
+  const bath = filter.roomType === 'lazienka' || filter.bathroomWall?.design.roomType === 'lazienka';
+  const query = searchTerms(tileRequest(search, bath)?.query ?? search);
   const match = finishQuery(query, search);
   return FINISH_CATALOG.filter((item) => {
-    if (item.dryOnly && filter.roomType === 'lazienka') return false;
+    if (item.dryOnly && bath) {
+      const context = filter.bathroomWall;
+      if (filter.appliesTo !== 'wall' || !context || !allowsLinerio(context.design, context.wall, item)) return false;
+    }
     if (filter.store && storeFor(item.sourceUrl) !== filter.store) return false;
     if (filter.appliesTo && item.appliesTo !== 'both' && item.appliesTo !== filter.appliesTo) return false;
     if (filter.category && filter.category !== 'wszystkie' && !matchesCategory(item, filter.category)) return false;
@@ -707,6 +713,7 @@ export function filterFinishCatalog(filter: FinishFilter = {}): FinishProduct[] 
       item.formatLabel,
       item.tileWM && item.tileHM ? [item.tileHM, item.tileWM].map(v => round2(100 * v)).join('x') : '',
       item.searchKeywords,
+      isLinerioPanel(item) ? 'łazienka łazienki łazience łazienkowe łazienkowa' : '',
       item.tileEan,
       item.tileArticle,
       item.look === 'gladka' ? '' : item.look,

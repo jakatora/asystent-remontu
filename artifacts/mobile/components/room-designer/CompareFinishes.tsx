@@ -11,12 +11,13 @@ import { TilePriceChange } from './TilePriceChange';
 import { Colors } from '@/constants/colors';
 import type { RoomDesign, WallId } from '@/types/room-designer';
 import { finishDescription } from '@/features/room-designer/finish-properties';
-import { saleUnit, type FinishProduct } from '@/features/room-designer/finish-catalog';
+import { isLinerioPanel, linerioLimit } from '@/features/room-designer/linerio-placement';
+import { getFinishProduct, saleUnit, type FinishProduct } from '@/features/room-designer/finish-catalog';
 import { compareFinishes } from '@/features/room-designer/compare-finishes';
 import { compareSampleOrders } from '@/features/room-designer/finish-delivery';
 import { DeliveryOptions, type DestinationForm } from './DeliveryDestination';
 import { FinishShippingLine, SampleBudget } from './FinishShipment';
-import { SAMPLE_LIMIT, type SampleTarget } from '@/features/room-designer/samples';
+import { SAMPLE_LIMIT, sampleIds, type SampleTarget } from '@/features/room-designer/samples';
 import { formatPlDate, formatPln, formatPlNumber } from '@/features/room-designer/room-cost';
 import { panelCondition } from '@/features/room-designer/panel-availability';
 import { storeLabel } from '@/features/room-designer/store-finishes';
@@ -55,6 +56,8 @@ export function CompareFinishes({
   replace: (id: string) => void;
 }) {
   const choices = useMemo(() => compareFinishes(design, target, wall), [design, target, wall]);
+  const stored = sampleIds(design, target);
+  const hidden = stored.length - choices.length;
   const orders = useMemo(
     () => (delivery.destination ? compareSampleOrders(choices, delivery.destination) : undefined),
     [choices, delivery.destination]
@@ -107,7 +110,7 @@ export function CompareFinishes({
               <Txt style={small}>
                 Wymiana dotyczy tylko porównania. Zachowasz dotychczasowe wykończenie pokoju.
               </Txt>
-              {choices.map(({ product: p }, i) => (
+              {stored.map((id) => getFinishProduct(id)!).map((p, i) => (
                 <Action
                   key={p.id}
                   id={'swap-sample-' + i}
@@ -211,6 +214,11 @@ export function CompareFinishes({
   );
   const picker = (
     <View style={{ gap: 9 }}>
+      {hidden > 0 && (
+        <Txt testID="compare-hidden" style={small}>
+          Pominięte próbki lameli · {hidden}. Zachowujemy je dla ścian poza zasięgiem wody.
+        </Txt>
+      )}
       <DeliveryOptions form={delivery} prefix="sample" />
       {choices.map((choice, i) => {
         const shipment = orders?.[i]?.shipment;
@@ -341,6 +349,9 @@ export function CompareFinishes({
           </Txt>
         </View>
       </View>
+      {design.roomType === 'lazienka' && isLinerioPanel(product) && (
+        <Txt style={{ ...small, color: '#854D0E' }}>{linerioLimit}</Txt>
+      )}
       {qty.slats && <Txt style={small}>{usageLabel(qty)}</Txt>}
       {!!panelCondition(product.sourceUrl) && <Txt style={small}>{panelCondition(product.sourceUrl)}</Txt>}
       {glue && (
@@ -439,7 +450,7 @@ export function CompareFinishes({
             }}
           >
             <Txt w="bold" style={{ ...title, fontSize: 17, flex: 1 }}>
-              Porównaj · {choices.length}/{SAMPLE_LIMIT}
+              Porównaj · {choices.length}{hidden ? '' : '/' + SAMPLE_LIMIT}
             </Txt>
             <Action id="compare-close" label="Zamknij" press={close} />
           </View>
@@ -485,7 +496,7 @@ export function CompareFinishes({
                   product.namePl}
             </Txt>
             <View style={{ ...row, flexWrap: 'wrap' }}>
-              {choices.length < SAMPLE_LIMIT && (
+              {stored.length < SAMPLE_LIMIT && (
                 <Action id="compare-more" label="+ Dodaj próbkę" press={close} />
               )}
               <TouchableOpacity
