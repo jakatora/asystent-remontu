@@ -5,6 +5,8 @@ import type { PartialFixtureCard } from './fixture-products';
 import { stores } from './store-finishes';
 import { isWithdrawnCard } from './withdrawn-products';
 
+type QuotedProduct = Pick<PartialFixtureCard, 'sourceUrl' | 'store' | 'sku' | 'value' | 'kitUnit'>;
+
 export interface ModelQuote {
   price: number;
   ownPrice: boolean;
@@ -18,7 +20,7 @@ export interface ModelQuote {
 // This is the price of one model ordered on its own. Never store this fee on the
 // model. The actual checkout combines pending items by shop and seller, once.
 export function quoteModel(
-  card: PartialFixtureCard,
+  card: QuotedProduct,
   price: number,
   destination?: Destination,
   owned = false
@@ -48,10 +50,11 @@ export function quoteModel(
   return quote;
 }
 
-export function priceModels(
+export function priceModels<T extends QuotedProduct>(
   room: RoomDesign,
-  cards: readonly PartialFixtureCard[],
-  destination?: Destination
+  cards: readonly T[],
+  destination?: Destination,
+  priceScope: 'listed' | 'sku' = 'listed'
 ) {
   const listed = new Map(room.goods?.map((g) => [g.id, g]));
   const owned = new Set(room.ownedItemIds);
@@ -60,9 +63,12 @@ export function priceModels(
   for (const card of cards) {
     const id = 'store:' + card.store + ':' + card.sku;
     const good = listed.get(id);
-    const price = good ? (room.priceOverrides?.[id] ?? good.price ?? card.value) : card.value;
+    // A mixer's price belongs to its SKU even after moving it from goods
+    // to the fixture or temporarily detaching it to compare another model.
+    const useSaved = !!good || priceScope === 'sku';
+    const price = useSaved ? (room.priceOverrides?.[id] ?? good?.price ?? card.value) : card.value;
     if (price == null) continue;
-    const q = quoteModel(card, price, destination, !!good && owned.has(id));
+    const q = quoteModel(card, price, destination, useSaved && owned.has(id));
     if (q.deliveredTotal != null) complete++;
     quotes.set(card.sourceUrl, q);
   }

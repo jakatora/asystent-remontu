@@ -1,0 +1,124 @@
+// Import only the primary offer for the exact mixer shown on the retailer's page.
+// node scripts/designer-tap-offers.mjs observations.json [--preview]
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+const data = (name) => new URL('../artifacts/mobile/data/' + name + '.ts', import.meta.url);
+const target = data('designer-tap-offers');
+const records = (file) =>
+  readFileSync(file, 'utf8')
+    .split(/\r?\n/)
+    .filter((l) => /^  \{".*\},$/.test(l))
+    .map((l) => JSON.parse(l.trim().slice(0, -1)));
+const catalog = new Map(records(data('designer-bath-taps')).map((t) => [t.sourceUrl, t]));
+const money = (s) => Number(s.replaceAll(' ', '').replace(',', '.'));
+const valid = (n) => Number.isFinite(n) && n > 0 && n < 100000;
+function readMarket(p, row, base) {
+  const { article, price, total, cart, status, time, shipping } = row;
+  if (!p.article || article !== 'Kod produktu: ' + p.article || !p.sourceUrl.endsWith(',' + p.sku + '.html'))
+    return;
+  const unit = price?.match(/^(\d+,\d\d) ZŁ \/ szt(?: Cena jednostkowa: (\d+,\d\d) zł \/ op\.)?$/);
+  if (!unit || !valid(money(unit[1]))) return;
+  const value = money(unit[1]);
+  if (status === 'Dostępność: chwilowo niedostępny') {
+    if (cart || total || time || shipping || unit[2]) return;
+    return { ...base, state: 'verify', value };
+  }
+  if (cart !== '[Button: do koszyka]' || total !== (unit[2] ?? unit[1]) + ' ZŁ') return;
+  const onRequest = status === 'Dostępność: Produkt na zamówienie';
+  const lead = time?.match(/^Czas realizacji: do ([1-9]\d?) dni roboczych$/);
+  if ((!onRequest && status !== 'Dostępność: Produkt dostępny') || !lead) return;
+  // A minimum carton in the checkout is not the price of one loose piece.
+  if (unit[2]) {
+    const pieces = Math.round(money(unit[2]) * 100) / Math.round(value * 100);
+    if (!valid(money(unit[2])) || !Number.isSafeInteger(pieces) || pieces <= 1) return;
+    return { ...base, state: 'package', pieces, referencePLN: money(unit[2]) };
+  }
+  const fee = shipping?.match(/^\* Transport kurierem \(dostawa na terenie Polski\) - (14\.99|0) zł$/);
+  if (!fee || (fee[1] === '0' && value <= 6500)) return;
+  return {
+    ...base,
+    state: 'cart',
+    value,
+    singlePLN: Number(fee[1]),
+    leadDays: Number(lead[1]),
+    ...(onRequest ? { onRequest: true } : {}),
+  };
+}
+function readLeroy(p, row, base) {
+  const { article, price, unit, cart, seller, shipping } = row;
+  if (article !== 'Numer artykułu: ' + p.sku + ' ' + p.sku || !p.sourceUrl.endsWith('-' + p.sku + '.html'))
+    return;
+  const primary = price?.match(/^## (\d{1,3}(?: \d{3})*(?:,\d\d)?) PLN$/);
+  if (!primary || !valid(money(primary[1]))) return;
+  const value = money(primary[1]);
+  const printed = primary[1].replace(',', ' ,');
+  const direct = seller === 'LEROY MERLIN';
+  const label = direct
+    ? printed + ' zł / szt. Sprzedany ' + primary[1] + ' zł za szt.'
+    : printed + ' zł Sprzedany ' + primary[1] + ' zł';
+  if (unit !== label) return;
+  if (cart === 'Sprawdź dostępność w sklepie' && direct && !shipping)
+    return { ...base, state: 'verify', value };
+  const from = shipping?.match(/^W \d+ dni robocz(?:e|ych) do domu od (\d+,\d\d) zł$/);
+  if (!from || cart !== 'Dodaj do koszyka' || !valid(money(from[1]))) return;
+  const fromPLN = money(from[1]);
+  // One marketplace listing has neither the unit of sale nor a price per piece.
+  if (!direct) {
+    if (p.sku !== '87897457' || seller !== 'Hydrotermo') return;
+    return { ...base, state: 'partner', seller, fromPLN, referencePLN: value };
+  }
+  return { ...base, state: 'cart', value, fromPLN };
+}
+export function readOffer(row) {
+  const { sourceUrl, sku, fetchedAt, title } = row ?? {};
+  const p = catalog.get(sourceUrl);
+  if (
+    !p ||
+    p.value != null ||
+    sku !== p.sku ||
+    title !== '# ' + p.name ||
+    row.redirected ||
+    !/^\d{4}-\d\d-\d\d$/.test(fetchedAt) ||
+    !Number.isFinite(Date.parse(fetchedAt)) ||
+    new Date(fetchedAt).toISOString().slice(0, 10) !== fetchedAt ||
+    fetchedAt < p.fetchedAt
+  )
+    return;
+  const base = { sourceUrl, store: p.store, sku, fetchedAt, currency: 'PLN', unit: 'szt.' };
+  if (p.store === 'merkurymarket') return readMarket(p, row, base);
+  if (p.store === 'leroymerlin') return readLeroy(p, row, base);
+}
+export function mergeRows(rows, previous = []) {
+  const seen = new Set(),
+    out = new Map(previous.map((r) => [r.sourceUrl, r]));
+  if (!Array.isArray(rows) || !rows.length) throw Error('Missing observations');
+  for (const entry of rows) {
+    const row = readOffer(entry);
+    if (!row || seen.has(row.sourceUrl) || out.get(row.sourceUrl)?.fetchedAt > row.fetchedAt)
+      throw Error('Invalid, duplicate or older observation ' + entry?.sku);
+    seen.add(row.sourceUrl);
+    out.set(row.sourceUrl, row);
+  }
+  return Array.from(out.values()).sort((a, b) => a.sourceUrl.localeCompare(b.sourceUrl, 'en'));
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const rows = mergeRows(
+    JSON.parse(readFileSync(process.argv[2], 'utf8')),
+    existsSync(target) ? records(target) : []
+  );
+  const lines = [
+    '// Generated by scripts/designer-tap-offers.mjs. Single-item courier and starting fees are separate.',
+    "import type { RetailTapOffer } from '@/features/room-designer/reviewed-bath-taps';",
+    'export const RETAIL_TAP_OFFERS: readonly RetailTapOffer[] = [',
+    ...rows.flatMap((r) => ['  // source: ' + r.sourceUrl, '  ' + JSON.stringify(r) + ',']),
+    '];',
+    '',
+  ];
+  if (!process.argv.includes('--preview')) writeFileSync(target, lines.join('\n'));
+  console.log({
+    rows: rows.length,
+    priced: rows.filter((r) => r.value != null).length,
+    from: rows.filter((r) => r.fromPLN != null).length,
+    courier: rows.filter((r) => r.singlePLN != null).length,
+  });
+}

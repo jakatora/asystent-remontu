@@ -1,5 +1,5 @@
 import { isWithdrawn } from './withdrawn-products';
-import { checkTapIds, shopOnlyTapIds } from './reviewed-bath-taps';
+import { checkTapIds, shopOnlyTapIds, tapOffers, currentTapOffer } from './reviewed-bath-taps';
 import { LM_HOME_DELIVERY } from '@/data/designer-lm-delivery';
 import { reviewedTiles, storeOnlyTiles } from './tile-offers';
 import {radiatorFor} from './radiators';
@@ -117,6 +117,22 @@ export function needsStockCheck(url?: string) {
 }
 // Keep time-sensitive starting rates out of saved product and search metadata.
 const homeRates = new Map(LM_HOME_DELIVERY.map((p) => [p.sourceUrl, p]));
+for (const offer of tapOffers.values()) {
+  if (offer.store === 'merkurymarket') {
+    if (offer.state !== 'cart') toConfirm.add(offer.sku);
+    continue;
+  }
+  if (offer.state === 'verify') {
+    unconfirmed.add(offer.sku);
+    continue;
+  }
+  if (offer.state === 'partner') sellers.set(offer.sku, offer.seller);
+  homeRates.set(offer.sourceUrl, {
+    sourceUrl: offer.sourceUrl, store: 'leroymerlin', sku: offer.sku, fetchedAt: offer.fetchedAt,
+    seller: offer.state === 'partner' ? offer.seller : 'LEROY MERLIN',
+    value: offer.fromPLN, currency: 'PLN', mode: 'from',
+  });
+}
 export function homeDeliveryFrom(url: string, seller: string | undefined, now: number) {
   const offer = homeRates.get(url);
   if (!offer || offer.seller !== (seller ?? 'LEROY MERLIN')) return;
@@ -125,6 +141,10 @@ export function homeDeliveryFrom(url: string, seller: string | undefined, now: n
 }
 export function storeCondition(url?: string, now = Date.now()) {
   const condition = productCondition(url);
+  const tap = url && tapOffers.get(url);
+  if (tap && tap.store === 'merkurymarket' && tap.state === 'cart' && currentTapOffer(tap, now) && !condition) {
+    return (tap.onRequest ? 'Na zamówienie' : 'Realizacja') + ' · do ' + tap.leadDays + ' dni roboczych';
+  }
   if (!url || !homeRates.has(url) || isWithdrawn(url) || inStoreOnly(url) || needsStockCheck(url)) return condition;
   const from = homeDeliveryFrom(url, sellerFor(url), now);
   if (!from) return condition;
@@ -135,6 +155,11 @@ export function storeCondition(url?: string, now = Date.now()) {
 }
 export function productCondition(url?: string) {
   if (isWithdrawn(url)) return 'Oferta wycofana. Wybierz zamiennik w projekcie';
+  const tap = url && tapOffers.get(url);
+  if (tap && tap.state === 'package') return 'Opakowanie ' + tap.pieces + ' szt. Sprawdź możliwość zakupu na sztuki';
+  if (tap && tap.store === 'merkurymarket' && tap.state === 'verify') {
+    return 'Chwilowo niedostępna wg karty z ' + tap.fetchedAt.split('-').reverse().join('.') + '. Sprawdź w sklepie';
+  }
   const seller = sellerFor(url);
   if (seller) return 'Tylko online · ' + seller;
   if (inStoreOnly(url)) return 'Tylko w sklepie stacjonarnym';
