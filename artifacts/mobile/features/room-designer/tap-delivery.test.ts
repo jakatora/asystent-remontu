@@ -53,7 +53,8 @@ describe('Bathroom mixer prices and single-product delivery', () => {
         expect(q.shipping).toBe(r.singlePLN);
         expect(order.delivery.grosze).toBe(Math.round(r.singlePLN * 100));
         expect(order.subtotal + order.delivery.grosze!).toBe(Math.round(q.deliveredTotal! * 100));
-        expect(storeCondition(t.sourceUrl, now)).toContain('do ' + r.leadDays + ' dni');
+        if (r.leadDays) expect(storeCondition(t.sourceUrl, now)).toContain('do ' + r.leadDays + ' dni');
+        else expect(storeCondition(t.sourceUrl, now)).not.toContain('dni');
       } else {
         expect(homeDeliveryFrom(r.sourceUrl, sellerFor(r.sourceUrl), now)?.value).toBe(r.fromPLN);
         expect(order.delivery.grosze).toBeUndefined();
@@ -69,13 +70,33 @@ describe('Bathroom mixer prices and single-product delivery', () => {
     expect(quoteModel(one, 129, { ...dest, postcode: '00000' }).shipping).toBeUndefined();
     expect(quoteModel(one, 129, dest, true).shipping).toBeUndefined();
     expect(quoteModel(bathTap('store:merkurymarket:80644')!, 450, dest).shipping).toBeUndefined();
-    expect(checkout(one, 2).delivery.grosze).toBeUndefined();
+    expect(checkout(one, 2).delivery.grosze).toBe(1499);
+    expect(checkout(one, 10).delivery.grosze).toBeUndefined();
     const fee = (lines: (typeof parcel)[], missing = false) =>
       groupDelivery(one.store, 12900, missing, dest, lines, now).grosze;
     expect(fee([parcel], true)).toBeUndefined();
-    expect(fee([parcel, { ...parcel, sku: '67962' }])).toBeUndefined();
+    expect(fee([parcel, { ...parcel, sku: 'not-a-mixer' }])).toBeUndefined();
     expect(fee([{ ...parcel, unit: 'opak.' }])).toBeUndefined();
     expect(groupDelivery(one.store, 12900, false, { ...dest, pickup: true }, [parcel], now).grosze).toBe(0);
+  });
+  it('distinguishes a new shelf price, missing transport table and a bulky-only home shipment', () => {
+    const updated = bathTap('store:merkurymarket:155673')!;
+    expect(tapOffers.get(updated.sourceUrl)).toMatchObject({
+      value: 127.9,
+      priorValue: 89,
+      priorAt: '2026-12-31',
+      fetchedAt: '2027-01-02',
+    });
+    expect(quoteModel(updated, updated.value!, dest).deliveredTotal).toBe(142.89);
+    const empty = bathTap('store:merkurymarket:60440')!;
+    expect(needsStockCheck(empty.sourceUrl)).toBe(true);
+    expect(storeCondition(empty.sourceUrl, now)).toContain('koszt dostawy');
+    expect(quoteModel(empty, empty.value!, city).shipping).toBeUndefined();
+    const bulky = bathTap('store:merkurymarket:172636')!;
+    expect(checkout(bulky).delivery).toMatchObject({ reason: 'bulky', grosze: 9900 });
+    expect(quoteModel(bulky, bulky.value!, city).shipping).toBe(45);
+    expect(checkout(bulky, 2).delivery.grosze).toBeUndefined();
+    expect(storeCondition(bathTap('store:merkurymarket:101759')!.sourceUrl, now)).not.toContain('dni');
   });
   it('keeps seller baskets separate and treats both starting fees as information', () => {
     const basket = buildOrders(

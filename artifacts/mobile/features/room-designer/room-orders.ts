@@ -389,6 +389,7 @@ export function buildOrders(
         : !settings.pickup && pending.some(l=>needsStockCheck(l.url))
           ? {reason:'stock'}
           : groupDelivery(order.store,order.subtotal,order.missing>0,settings,pending,now,order.seller);
+    if (order.delivery.combined) order.label += ' · 1 paczka (szacunek)';
     if (order.delivery.grosze == null) unknown++;
     else shipping += order.delivery.grosze;
   }
@@ -449,6 +450,13 @@ export function shoppingText(basket: RoomOrders, settings: OrderSettings) {
     if (order.withdrawn) {
       if (!settings.pickup) text.push('Koszt transportu będzie można ustalić po zmianie produktu.');
     } else if(order.verifySeller) text.push('Potwierdź sprzedawcę, możliwość odbioru i koszt wysyłki dla każdej oferty.');
+    else if (order.delivery.combined) {
+      const { pieces, grams } = order.delivery.combined;
+      text.push('Kurier · ' + pieces + ' szt. · ' + String(grams / 1000).replace('.', ',') +
+        ' kg · ' + asMoney(order.delivery.grosze!) + '. Potwierdź wspólną wysyłkę w sklepie.');
+      if (order.delivery.courierSaving) text.push('O ' + asMoney(order.delivery.courierSaving) +
+        ' mniej niż przy osobnej wysyłce każdej sztuki.');
+    }
     else if(order.delivery.reason==='free') text.push('Darmowa dostawa wg oferty · '+asMoney(0));
     else if(order.delivery.reason==='bulky') text.push('Kurier wielkogabarytowy · '+asMoney(order.delivery.grosze!));
     else if(order.seller) text.push('Tylko online. Sprawdź koszt wysyłki u sprzedawcy.');
