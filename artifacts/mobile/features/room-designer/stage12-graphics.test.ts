@@ -50,7 +50,8 @@ describe('stage 12 graphics', () => {
     const paint = resolveFinishRender(getFinishProduct('magnat-white-5l'));
     expect(gloss.surface).toBe('polysk');
     expect(gloss.roughness).toBeLessThan(matte.roughness);
-    expect(gloss.grout).toBe('#C5CDD4');
+    expect(gloss.grout).not.toBe('#C5CDD4');
+    expect(gloss.grout.toLowerCase()).not.toBe('#ffffff');
     expect(gloss.metalness).toBeGreaterThan(0.3);
     expect(resolveFinishRender(getFinishProduct('brico-toronto-60')).metalness).toBeGreaterThan(0.3);
     expect(marble.look).toBe('marmur');
@@ -123,11 +124,13 @@ describe('stage 12 graphics', () => {
       surfaceHM: 2.6,
     });
     const data = wall.image.data as Uint8Array;
-    let light = 0;
+    const groutHex = resolveFinishRender(toronto).grout.replace('#', '');
+    const groutR = parseInt(groutHex.slice(0, 2), 16);
+    let joints = 0;
     for (let i = 0; i < data.length; i += 4) {
-      if (data[i] > 160 && data[i + 1] > 160 && data[i + 2] > 160) light += 1;
+      if (Math.abs(data[i] - groutR) <= 2 && data[i] > 24 && data[i] < 180) joints += 1;
     }
-    expect(light).toBeGreaterThan(wall.image.width * 4);
+    expect(joints).toBeGreaterThan(wall.image.width * 2);
 
     const room = createRoomDesign({
       roomType: 'lazienka',
@@ -137,13 +140,17 @@ describe('stage 12 graphics', () => {
       withStarterLayout: false,
     });
     const surface = tileSurface({ ...room, floorMaterialId: toronto.id, floorFinish: 'tiles' }, toronto, 'floor', 2.6, 2.2);
-    expect(surface?.grout).toBe('#C5CDD4');
-    expect(surface!.dx - surface!.w).toBeGreaterThanOrEqual(0.008);
+    expect(surface?.grout).toBe(resolveFinishRender(toronto).grout);
+    expect(surface!.dx - surface!.w).toBeCloseTo(0.0025, 4);
     const pixels = { width: 8, height: 8, data: new Uint8Array(8 * 8 * 4).fill(18) };
     const period = tilePeriod(surface!, pixels);
+    const grout = surface!.grout.replace('#', '');
+    const gr = parseInt(grout.slice(0, 2), 16);
+    const gg = parseInt(grout.slice(2, 4), 16);
+    const gb = parseInt(grout.slice(4, 6), 16);
     let groutPixels = 0;
     for (let i = 0; i < period.data.length; i += 4) {
-      if (period.data[i] === 0xc5 && period.data[i + 1] === 0xcd && period.data[i + 2] === 0xd4) groutPixels += 1;
+      if (period.data[i] === gr && period.data[i + 1] === gg && period.data[i + 2] === gb) groutPixels += 1;
     }
     expect(groutPixels).toBeGreaterThan(period.width + period.height);
   });

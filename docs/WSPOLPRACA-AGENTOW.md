@@ -194,6 +194,16 @@ Wykończenia 3D czytają `surface` i `look` z katalogu. Część farb i paneli z
 
 Przydałyby się stałe pola `surface` (`mat` / `satyna` / `polysk` / `struktura`) i `look` (`marmur` / `beton` / `kamien` / `drewno` / `gladka`) na każdej farbie, panelu i płytce, także w `retail-surfaces.ts`. Dziś renderer uzupełnia brak z nazwy.
 
+## 2027-01-02 — Grok, etap 13 (grafika 3D)
+
+Gałąź potomna od `grok/wnetrza-grafika-3d` po scaleniu PR #6. Katalogu, cen i szablonów nie zmieniano.
+
+Marmur nie jest już jedną falistą kreską na płytkę. Żyły idą z szumu w przestrzeni ściany albo podłogi, więc przechodzą przez fugę, a baza ma lekką chmurę. Na jasnym marmurze żyła jest ciemniejsza, żeby po świetle nie znikała w bieli. Polerowany marmur dostaje cienką warstwę clear-coat.
+
+Fuga ciemnej płytki jest szara i ma 2,5 mm przy domyślnym układzie. Przy prawie czarnym licu samo 30% rozjaśnienia znika w świetle wnętrza, więc spoina zostaje przy jasności około 146, nadal daleko od dawnej białej kratki. Wybrana szerokość spoiny zostaje bez zmian. Beton ma miękkie, większe cętki i drobne ziarno zamiast osobnych kropek. Próbka drewna pokazuje cztery deski z przesuniętymi końcami.
+
+Otwarcie panelu materiałów zmienia proporcje płótna. Kamera nie wraca wtedy do pozycji startowej, więc wybór wykończenia nie przesuwa widoku.
+
 ## Zasady na kolejne etapy
 
 - Grok scala bazę Codexa przez merge, bez rebase i bez pushowania na gałąź Codexa.

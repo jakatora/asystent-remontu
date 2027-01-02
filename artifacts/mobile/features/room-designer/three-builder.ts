@@ -63,7 +63,7 @@ function addFloorTiles(group: THREE.Group, design: RoomDesign, product: FinishPr
   pieces.forEach((geometry) => geometry.dispose());
   if (!merged) return;
   const finishLook = resolveFinishRender(product);
-  const material = mat('#FFFFFF', { map, roughness: finishLook.roughness, metalness: finishLook.metalness, envMapIntensity: finishLook.envMapIntensity });
+  const material = finishMaterial('#FFFFFF', { map, roughness: finishLook.roughness, metalness: finishLook.metalness, envMapIntensity: finishLook.envMapIntensity }, product);
   if (surface) material.userData.tilePhoto = surface;
   const floorTiles = new THREE.Mesh(merged, material);
   floorTiles.name = 'floor-tiles';
@@ -100,6 +100,28 @@ function mat(color: string, extras?: THREE.MeshStandardMaterialParameters): THRE
     metalness: 0.04,
     ...extras,
   });
+}
+
+function finishMaterial(
+  color: string,
+  extras: THREE.MeshStandardMaterialParameters,
+  product?: FinishProduct
+): THREE.MeshStandardMaterial {
+  const look = product ? resolveFinishRender(product) : undefined;
+  if (look?.look === 'marmur' && look.surface === 'polysk') {
+    const physical = new THREE.MeshPhysicalMaterial({
+      color,
+      roughness: extras.roughness ?? 0.12,
+      metalness: extras.metalness ?? 0.04,
+      envMapIntensity: extras.envMapIntensity ?? 1,
+      clearcoat: 0.46,
+      clearcoatRoughness: 0.16,
+    });
+    if (extras.map) physical.map = extras.map;
+    if (extras.side) physical.side = extras.side;
+    return physical;
+  }
+  return mat(color, extras);
 }
 
 function rugFabric(): THREE.DataTexture {
@@ -957,12 +979,12 @@ function wallGroup(design:RoomDesign,segment:WallSegment,name:string){
     const visual=product?{...product,...orientedVisual(product,design.wallTileDirection),
       offset:design.wallTileOffset,grid:finish==='tiles'?design.wallTileGrid:undefined,surfaceWM:width,surfaceHM:height}:undefined;
     const finishLook = product ? resolveFinishRender(product) : undefined;
-    const material=mat('#FFFFFF',{
+    const material=finishMaterial('#FFFFFF',{
       roughness: finishLook?.roughness ?? (finish==='tiles'?.42:finish==='slats'?.55:finish==='paint'?.9:.82),
       metalness: finishLook?.metalness ?? 0.03,
       envMapIntensity: finishLook?.envMapIntensity ?? 0.28,
       side: THREE.DoubleSide,
-    });
+    }, product);
     material.map=createWallTexture(finish,color,visual);
     // Leave wall faces on the true corner. A depth offset opened a hairline that showed the evening background.
     if (design.lightingMood === 'evening') {
@@ -1233,11 +1255,11 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
     (() => {
       // The texture already contains the colour. A second tint would darken wood and wallpaper.
       const floorLook = floorProduct ? resolveFinishRender(floorProduct) : undefined;
-      const floorMat = mat('#FFFFFF', {
+      const floorMat = finishMaterial('#FFFFFF', {
         roughness: floorLook?.roughness ?? floorRoughness(design.floorFinish, floorProduct?.surface),
         metalness: floorLook?.metalness ?? 0.04,
         envMapIntensity: floorLook?.envMapIntensity ?? 0.4,
-      });
+      }, floorProduct);
       if (floorMap) floorMat.map = floorMap;
       if(floorProduct&&design.floorFinish==='tiles') floorMat.userData.tilePhoto=tileSurface(design,floorProduct,'floor',mapWidth,mapHeight);
       floorMat.side = THREE.DoubleSide;

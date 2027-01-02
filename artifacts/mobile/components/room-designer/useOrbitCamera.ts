@@ -35,15 +35,15 @@ export function useOrbitCamera(
   const [target, setTarget] = useState<[number, number, number]>([...pose.target]);
   const poseKey = [
     focused?.id,
-    ...pose.position,
-    ...pose.target,
     preset,
     design.lengthM,
     design.widthM,
     design.heightM,
+    design.shape,
     wall,
-    aspect.toFixed(3),
   ].join('/');
+  // Pose coordinates follow canvas aspect. Opening the materials panel changes that
+  // aspect, and a finish click must not snap the orbit back to the preset.
   const lastPreset = useRef(poseKey);
 
   if (lastPreset.current !== poseKey) {
