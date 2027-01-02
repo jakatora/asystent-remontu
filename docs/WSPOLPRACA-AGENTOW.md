@@ -260,7 +260,7 @@ Widok „Z góry 2D” dostaje łuki otwarcia drzwi i podwójną linię okna. Dr
 
 ## 2027-01-02 — Grok, etap 18 (grafika 3D)
 
-Gałąź potomna od `grok/wnetrza-grafika-3d` po scaleniu PR #11. `codex/remont-wnetrza-20270101` (`e491c72d`) był już w bazie. Katalogu, cen i szablonów nie zmieniano. PR #4 zostaje szkicem.
+Gałąź potomna od `grok/wnetrza-grafika-3d` po scaleniu PR #11. Po otwarciu PR #12 baza Codexa przesunęła się na `e6bde1d3` (wydruk listy zakupów). Scalono ją merge, bez konfliktu z plikami planu z góry. Katalogu, cen i szablonów nie zmieniano. PR #4 zostaje szkicem.
 
 Widok „Z góry 2D” używa kamery ortograficznej, patrzy prosto w dół i mieści pokój z małym marginesem. Ściany są ciemnym przekrojem na wysokości 1,2 m, z przerwą w miejscu drzwi i okna. Drzwi 3D są schowane: zostaje szczelina, cienkie skrzydło pod 90° i łuk otwarcia. Szafki wiszące i okap są przerywanym obrysem, żeby było widać blat, zlew i płytę. Lampy sufitowe zastępuje znak okręgu z krzyżem. Przy dwóch ścianach są wymiary długości i szerokości z danych pokoju. Przeciąganie, obrót i cofanie w tym widoku zostają. Na telefonie zmiana wysokości płótna nie przerywa już lotu kamery, więc plan dochodzi do pełnego kadru i etykieta szerokości zostaje w całości.
 
