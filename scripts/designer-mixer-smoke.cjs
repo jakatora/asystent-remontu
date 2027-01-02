@@ -16,6 +16,7 @@ module.exports = async function run(page, shot) {
   }
   const c = '3663602320203',
     k = 'store:castorama:' + c;
+  const grouped = process.env.QA_MIXER_BASKET === '1';
   try {
     await tap('Dalej');
     await wait(300);
@@ -26,9 +27,15 @@ module.exports = async function run(page, shot) {
     await el('designer-create-submit').waitFor({ state: 'hidden' });
     await tap('Materiały');
     await tap('Produkty');
-    await el('find-product').fill(c);
-    await check('product', 'add-good-' + k);
-    await click('add-good-' + k);
+    if (process.env.QA_MIXER_SHIP) {
+      await el('find-product').fill('Neptun Black');
+      await check('price-list', 'price-delta-155673');
+      assert.match(await el('price-delta-155673').innerText(), /Podrożało o 38,90 zł/);
+    }
+    const add = 'add-good-' + (grouped ? 'store:merkurymarket:3791' : k);
+    await el('find-product').fill(grouped ? 'Bateria wannowa ścienna Hapi' : c);
+    await check('product', add);
+    await click(add);
     await tap('Meble');
     await click('show-products');
     await el('find-furniture').fill('5901771099758');
@@ -38,6 +45,47 @@ module.exports = async function run(page, shot) {
     await wait(550);
     await tap('Dobierz baterię');
     await check('catalog', 'find-mixer');
+    if (grouped) {
+      await click('mixer-ship');
+      await el('mixer-zip').fill('00002');
+      await el('find-mixer').fill('1202001');
+      await check('one', 'mixer-delivery-3790');
+      assert.match(await el('mixer-delivery-3790').innerText(), /63,98 zł/);
+      await click('choose-mixer-3790');
+      const readOrder = async () => (await el('mixer-order').innerText()).replace(/\s+/g, ' ');
+      await check('pair', 'mixer-order');
+      assert.match(await el('mixer-courier-saving').innerText(), /O 14,99\szł mniej/);
+      assert.match(await readOrder(), /1 paczka .*133,98 zł.*14,99 zł.*148,97 zł.*0,99 kg/);
+      await click('mixer-inputs');
+      await el('mixer-own-price').fill('49');
+      await check('edited', 'mixer-order');
+      assert.match(await readOrder(), /148,98 zł/);
+      await click('mixer-apply');
+      await wait(750);
+      await page.reload();
+      await tap('Zakupy');
+      await click('room-orders');
+      await el('orders-zip').waitFor({ timeout: 8500 });
+      await check('order', 'mark-3790');
+      await page
+        .getByText('Merkury Market · 1 paczka (szacunek)', { exact: true })
+        .first()
+        .evaluate((node) => node.scrollIntoView({ block: 'center' }));
+      await check('shipping');
+      const body = async () => (await page.locator('body').innerText()).replace(/\s+/g, ' ');
+      assert.match(
+        await body(),
+        /Merkury Market · 1 paczka \(szacunek\).*133,99 zł.*Dostawa wg cennika · 14,99 zł/
+      );
+      await click('mark-3790');
+      await check('remaining', 'mark-3791');
+      assert.doesNotMatch(await body(), /1 paczka \(szacunek\)/);
+      assert.match(await body(), /Dostawa wg cennika · 14,99 zł/);
+      await click('mark-3791');
+      await wait(400);
+      assert.doesNotMatch(await body(), /Dostawa wg cennika · 14,99 zł/);
+      return;
+    }
     if (process.env.QA_MIXER_SHIP) {
       const code = '67963';
       const total = 'mixer-delivery-' + code;
@@ -55,12 +103,29 @@ module.exports = async function run(page, shot) {
       assert.match(await el(total).innerText(), /143,99 zł/);
       await el('mixer-zip').fill('00002');
       await search('');
-      await check('rank', total);
+      await check('rank', 'mixer-delivery-3790');
+      const first = page.locator('[data-testid^="choose-mixer-"]').first();
+      assert.equal(await first.getAttribute('data-testid'), 'choose-mixer-3790');
+      assert.match(await el('mixer-delivery-3790').innerText(), /63,98 zł/);
+      assert.match(await el('mixer-condition-3790').innerText(), /Realizacja · do 5 dni/);
+      await search('1203851');
+      await check('price-mixer', 'price-delta-155673');
+      assert.match(
+        await el('price-delta-155673').innerText(),
+        /Podrożało o 38,90 zł\s+Wcześniej 89,00 zł \(31.12.2026\)/
+      );
+      assert.match(await el('mixer-delivery-155673').innerText(), /142,89 zł/);
+      await search('172636');
+      await check('bulky', 'mixer-delivery-172636');
+      assert.match(await el('mixer-delivery-172636').innerText(), /Kurier wielkogabarytowy · 99,00 zł/);
+      await el('mixer-zip').fill('30001');
+      await wait(300);
+      assert.match(await el('mixer-delivery-172636').innerText(), /Dostawa · 45,00 zł/);
+      await el('mixer-zip').fill('00002');
+      await search('1204606');
       assert.match(await el(total).innerText(), /Kurier · 14,99 zł/);
       assert.match(await el(total).innerText(), /143,99 zł/);
       assert.match(await el('mixer-condition-' + code).innerText(), /Na zamówienie · do 10 dni/);
-      const first = page.locator('[data-testid^="choose-mixer-"]').first();
-      assert.equal(await first.getAttribute('data-testid'), 'choose-mixer-' + code);
       await search('82767549');
       await el('photo-mixer-photo-82767549')
         .getByLabel('Ładowanie zdjęcia')

@@ -142,7 +142,7 @@ export function homeDeliveryFrom(url: string, seller: string | undefined, now: n
 export function storeCondition(url?: string, now = Date.now()) {
   const condition = productCondition(url);
   const tap = url && tapOffers.get(url);
-  if (tap && tap.store === 'merkurymarket' && tap.state === 'cart' && currentTapOffer(tap, now) && !condition) {
+  if (tap && tap.store === 'merkurymarket' && tap.state === 'cart' && tap.leadDays && currentTapOffer(tap, now) && !condition) {
     return (tap.onRequest ? 'Na zamówienie' : 'Realizacja') + ' · do ' + tap.leadDays + ' dni roboczych';
   }
   if (!url || !homeRates.has(url) || isWithdrawn(url) || inStoreOnly(url) || needsStockCheck(url)) return condition;
@@ -158,6 +158,7 @@ export function productCondition(url?: string) {
   const tap = url && tapOffers.get(url);
   if (tap && tap.state === 'package') return 'Opakowanie ' + tap.pieces + ' szt. Sprawdź możliwość zakupu na sztuki';
   if (tap && tap.store === 'merkurymarket' && tap.state === 'verify') {
+    if (tap.noTransport) return 'Sprawdź możliwość i koszt dostawy w sklepie';
     return 'Chwilowo niedostępna wg karty z ' + tap.fetchedAt.split('-').reverse().join('.') + '. Sprawdź w sklepie';
   }
   const seller = sellerFor(url);

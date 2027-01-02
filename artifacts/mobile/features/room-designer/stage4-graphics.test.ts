@@ -8,7 +8,8 @@ describe('stage 4 graphics', () => {
     const living = createArrangement('modern-living');
     const evening = buildThreeRoom({ ...living, lightingMood: 'evening' }, 'interior');
     const hemi = evening.getObjectByName('hemi') as THREE.HemisphereLight;
-    expect(hemi.intensity).toBeLessThan(0.08);
+    expect(hemi.intensity).toBeGreaterThan(0.036);
+    expect(hemi.intensity).toBeLessThan(0.2);
     const window = living.openings.find((opening) => opening.kind === 'window')!;
     const glass = evening.getObjectByName(window.id)?.getObjectByName('glazing') as THREE.Mesh;
     expect((glass.material as THREE.MeshStandardMaterial).color.getHexString()).toBe('1e3a5f');

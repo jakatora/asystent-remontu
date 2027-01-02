@@ -235,16 +235,84 @@ function plantLeafGeometry(length: number): THREE.BufferGeometry {
     const y = position.getY(i);
     const t = (y + length / 2) / length;
     const bend = Math.sin(t * Math.PI) * length * 0.16;
+    // Droop the outer half so the tip hangs below the petiole.
+    const droop = t > 0.45 ? (t - 0.45) * (t - 0.45) * length * 0.55 : 0;
     position.setZ(i, bend);
+    position.setY(i, y - droop);
     position.setX(i, position.getX(i) * (0.35 + 0.65 * Math.sin(t * Math.PI)));
     const edge = Math.min(1, Math.abs(position.getX(i)) / (length * 0.16));
     colors[i * 3] = 0.72 + edge * 0.28;
     colors[i * 3 + 1] = 0.78 + edge * 0.18;
     colors[i * 3 + 2] = 0.55 + edge * 0.2;
   }
+  // Leaf base sits at the local origin so a petiole can meet it.
+  geometry.translate(0, length / 2, 0);
   geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   geometry.computeVertexNormals();
   return geometry;
+}
+
+function plantSegment(from: THREE.Vector3, to: THREE.Vector3, radius: number): THREE.BufferGeometry {
+  const direction = to.clone().sub(from);
+  const length = Math.max(0.012, direction.length());
+  const geometry = new THREE.CylinderGeometry(radius * 0.82, radius, length, 5);
+  const mid = from.clone().add(to).multiplyScalar(0.5);
+  const align = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
+  geometry.applyQuaternion(align);
+  geometry.translate(mid.x, mid.y, mid.z);
+  return geometry;
+}
+
+function addPlant(root: THREE.Group, height: number, color: string): void {
+  root.add(cyl(0.13, 0.1, 0.22, '#B45309', 0, 0.11, 0));
+  const soil = cyl(0.112, 0.112, 0.016, '#3F2A1D', 0, 0.214, 0, { roughness: 0.95 });
+  soil.name = 'plant-soil';
+  root.add(soil);
+
+  const stemParts: THREE.BufferGeometry[] = [];
+  const leafMesh = new THREE.InstancedMesh(
+    plantLeafGeometry(0.26),
+    mat(color, { roughness: 0.68, vertexColors: true, side: THREE.DoubleSide }),
+    20
+  );
+  leafMesh.name = 'plant-leaf';
+  leafMesh.castShadow = true;
+  leafMesh.userData.leafCount = 20;
+  const dummy = new THREE.Object3D();
+  let leafIndex = 0;
+  const stems = 5;
+  for (let stem = 0; stem < stems; stem++) {
+    const yaw = (stem / stems) * Math.PI * 2 + 0.35;
+    const reach = 0.11 + (stem % 2) * 0.03;
+    const base = new THREE.Vector3(Math.cos(yaw) * 0.025, 0.22, Math.sin(yaw) * 0.025);
+    const top = new THREE.Vector3(Math.cos(yaw) * reach, height * (0.58 + stem * 0.045), Math.sin(yaw) * reach);
+    stemParts.push(plantSegment(base, top, 0.007));
+    for (let slot = 0; slot < 4; slot++) {
+      const along = 0.58 + slot * 0.13;
+      const node = base.clone().lerp(top, along);
+      const leafYaw = yaw + (slot - 1.5) * 0.62;
+      const petioleLen = 0.042 + (slot % 2) * 0.014;
+      const tip = node.clone().add(new THREE.Vector3(Math.cos(leafYaw) * petioleLen, 0.008, Math.sin(leafYaw) * petioleLen));
+      stemParts.push(plantSegment(node, tip, 0.0032));
+      dummy.position.copy(tip);
+      // Pitch the leaf outward so the crown opens instead of stacking into a column.
+      dummy.rotation.set(0.95 + slot * 0.06, leafYaw, 0.16 * (slot % 2 === 0 ? 1 : -1));
+      dummy.scale.setScalar(0.92 + slot * 0.05);
+      dummy.updateMatrix();
+      leafMesh.setMatrixAt(leafIndex, dummy.matrix);
+      leafIndex += 1;
+    }
+  }
+  leafMesh.instanceMatrix.needsUpdate = true;
+  root.add(leafMesh);
+  const stemsMerged = mergeGeometries(stemParts, false);
+  stemParts.forEach((part) => part.dispose());
+  if (stemsMerged) {
+    const stemMesh = new THREE.Mesh(stemsMerged, mat('#3F6212', { roughness: 0.7 }));
+    stemMesh.name = 'plant-stem';
+    stemMesh.castShadow = true;
+    root.add(stemMesh);
+  }
 }
 
 function hideCoveredLightPoints(group: THREE.Group, design: RoomDesign): void {
@@ -645,30 +713,7 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
       break;
     }
     case 'plant': {
-      root.add(cyl(0.13, 0.1, 0.22, '#B45309', 0, 0.11, 0));
-      root.add(cyl(0.016, 0.02, h * 0.42, '#3F6212', 0, h * 0.4, 0));
-      const leaves: Array<[number, number, number, number, number, number]> = [
-        [0.02, 0.62, 0.0, 0.55, 0.4, 0.34],
-        [0.14, 0.7, 0.05, 0.85, 0.8, 0.3],
-        [-0.13, 0.68, -0.04, 0.95, -0.7, 0.32],
-        [0.06, 0.82, -0.1, 0.7, 1.4, 0.28],
-        [-0.05, 0.86, 0.08, 0.65, -1.2, 0.3],
-        [0.16, 0.58, -0.08, 1.05, 0.3, 0.26],
-        [-0.15, 0.56, 0.07, 1.0, 0.2, 0.27],
-        [0.0, 0.94, 0.02, 0.45, 0.1, 0.24],
-      ];
-      leaves.forEach(([x, y, z, tilt, yaw, length], index) => {
-        const stem = cyl(0.004, 0.005, length * 0.42, '#3F6212', x * 0.45, y * h - length * 0.12, z * 0.45);
-        stem.name = 'plant-stem';
-        stem.rotation.z = x >= 0 ? -0.7 : 0.7;
-        root.add(stem);
-        const leaf = new THREE.Mesh(plantLeafGeometry(length), mat(index % 2 ? '#4D7C0F' : c, { roughness: 0.68, vertexColors: true }));
-        leaf.position.set(x, y * h, z);
-        leaf.rotation.set(tilt, yaw, tilt * 0.35);
-        leaf.castShadow = true;
-        leaf.name = 'plant-leaf';
-        root.add(leaf);
-      });
+      addPlant(root, h, c);
       break;
     }
     case 'radiator': {
@@ -1510,7 +1555,9 @@ function windowDaylight(group: THREE.Group, design: RoomDesign, mood: RoomDesign
 function addLighting(group: THREE.Group, design: RoomDesign): void {
   const mood = design.lightingMood ?? 'studio';
   if (mood === 'evening') {
-    const hemi = new THREE.HemisphereLight('#6B4423', '#070B14', 0.028);
+    // Warm fill so floor planks and furniture stay readable outside the lamp pools.
+    // A 30% lift from 0.028 still left the floor nearly black, so the hemisphere sits higher.
+    const hemi = new THREE.HemisphereLight('#A56B3C', '#3A2A1C', 0.11);
     hemi.name = 'hemi';
     group.add(hemi);
     const sun = new THREE.DirectionalLight('#FDBA74', 0.012);

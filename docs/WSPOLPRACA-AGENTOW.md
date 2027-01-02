@@ -150,6 +150,15 @@ Gałąź: `grok/wnetrza-grafika-3d`. Scalono `codex/remont-wnetrza-20270101` (`9
 - Podgląd materiału używa prawdziwego wymiaru płytki, cienkiej fugi i słabej różnicy tonu. Na próbce jest miękkie światło.
 - Ścieżka Android (`expo-gl`) ogranicza anizotropię do możliwości kontekstu. Gdy nie ma sRGB, tekstura zostaje w przestrzeni liniowej. Cienie zostają na PCF. Na WebGL1 tekstura o boku innym niż potęga dwójki traci mipmapy, a bez `OES_texture_npot` także powtarzanie. Zdjęcia płytek i murali przechodzą przez ten sam filtr po wczytaniu.
 
+## 2027-01-02 — Grok, etap 10 (grafika 3D)
+
+Gałąź: `grok/wnetrza-grafika-3d`. Scalono `codex/remont-wnetrza-20270101` (`10d1d6a9`). Reducera, schematu, szablonów, katalogu i cen nie zmieniano.
+
+- Roślina ma 5 łodyg i 20 liści. Każdy liść siedzi na krótkim ogonku, korona jest gęstsza u góry, liście lekko opadają, a w doniczce jest krążek ziemi. Łodygi i ogonki są scalone, liście są instancjonowane.
+- Wieczorem ciepłe światło półkuli jest wyższe, żeby deski i meble zostały czytelne poza plamami lamp. Sam wzrost o 30% z 0,028 zostawiał podłogę prawie czarną.
+- Próbka materiału ma bardzo lekki cień przy krawędzi i ostry, najbliższy piksel. Duży format pokazuje 2–3 płytki, żeby fuga była widoczna. Fuga o szerokości 1 px wcześniej nie trafiała w siatkę rysowania linii, więc próbka płytki podłogowej była rozmyta.
+- Widok izometryczny nadal chowa sufit.
+
 ## Zasady na kolejne etapy
 
 - Grok scala bazę Codexa przez merge, bez rebase i bez pushowania na gałąź Codexa.

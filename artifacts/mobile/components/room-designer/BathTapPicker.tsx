@@ -14,10 +14,12 @@ import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors as C } from '@/constants/colors';
 import { Txt } from '@/components/ui/Txt';
-import { Action, Picture } from './ShopSearch';
+import { Action, Picture, PriceChange } from './ShopSearch';
 import { storeCondition, productCondition } from '@/features/room-designer/cartons';
 import { priceModels, quoteModel } from '@/features/room-designer/fixture-delivery';
 import { tapReference } from '@/features/room-designer/reviewed-bath-taps';
+import { previewTapOrder } from '@/features/room-designer/tap-order-preview';
+import { asMoney } from '@/features/room-designer/room-orders';
 import { DeliveryOptions, useDestination } from './DeliveryDestination';
 import type { RoomDesign, PlacedItem } from '@/types/room-designer';
 import type { EditorAction } from '@/features/room-designer/reducer';
@@ -159,6 +161,10 @@ export function BathTapPicker({ design, request, close, save }: Props) {
   const selectedPrice = tap && !priceError ? (ownPrice ?? price(tap)) : undefined;
   const selectedQuote =
     tap && selectedPrice != null && !owned(tap) ? quoteModel(tap, selectedPrice, destination) : undefined;
+  const order =
+    destination && item && choice && fit && !fit.problem && !priceError
+      ? previewTapOrder(design, item.id, choice, ownPrice, destination)
+      : undefined;
   const summary = (p: BathTap) => {
     const value = tap ? selectedPrice : price(p);
     const q = tap ? selectedQuote : quotes.get(p.sourceUrl);
@@ -203,17 +209,22 @@ export function BathTapPicker({ design, request, close, save }: Props) {
               {value === p.value ? 'Cena z ' + formatPlDate(p.fetchedAt) : 'Twoja cena'}
             </Txt>
           )}
+          {!owned(p) && value != null && value === p.value && <PriceChange tapUrl={p.sourceUrl} />}
           {destination && !owned(p) && value != null && (
             <View testID={'mixer-delivery-' + p.sku} style={{ gap: 3 }}>
               {q?.deliveredTotal != null ? (
                 <>
                   <Txt style={s.small}>
                     {tap ? destination.postcode + ' · ' : ''}
-                    {q.parcels?.[0]?.fee.reason === 'courier' ? 'Kurier' : 'Dostawa'} ·{' '}
-                    {formatPln(q.shipping!)}
+                    {q.parcels?.[0]?.fee.reason === 'courier'
+                      ? 'Kurier'
+                      : q.parcels?.[0]?.fee.reason === 'bulky'
+                        ? 'Kurier wielkogabarytowy'
+                        : 'Dostawa'}{' '}
+                    · {formatPln(q.shipping!)}
                   </Txt>
                   <Txt w="bold" style={[s.name, { color: C.primaryDark }]}>
-                    Z dostawą · {formatPln(q.deliveredTotal)}
+                    {order ? '1 szt. z dostawą' : 'Z dostawą'} · {formatPln(q.deliveredTotal)}
                   </Txt>
                 </>
               ) : (
@@ -471,7 +482,7 @@ export function BathTapPicker({ design, request, close, save }: Props) {
                                       ? 'Bateria · ' + formatPln(price(tap)!)
                                       : 'Koszt częściowy. Możesz wpisać własną cenę.'}
                               </Txt>
-                              {selectedQuote?.deliveredTotal != null && destination && (
+                              {!order && selectedQuote?.deliveredTotal != null && destination && (
                                 <Txt
                                   testID="mixer-summary-delivered"
                                   w="semibold"
@@ -486,6 +497,48 @@ export function BathTapPicker({ design, request, close, save }: Props) {
                               )}
                             </View>
                           )
+                        )}
+                        {order && (
+                          <View testID="mixer-order" style={[s.box, { backgroundColor: C.primaryBg }]}>
+                            <Txt style={s.name} w="semibold">
+                              Zakupy do pokoju w tym sklepie
+                            </Txt>
+                            <Txt style={s.small}>{order.shop}</Txt>
+                            <Txt style={s.small}>
+                              {order.missing ? 'Produkty z ceną' : 'Produkty'} · {asMoney(order.subtotal)}
+                              {order.shipping != null
+                                ? ' · dostawa ' + asMoney(order.shipping).replace(' ', '\u00a0')
+                                : ''}
+                            </Txt>
+                            {order.total != null ? (
+                              <Txt style={[s.name, { color: C.primaryDark }]} w="bold">
+                                Razem z dostawą · {asMoney(order.total).replace(' ', '\u00a0')}
+                              </Txt>
+                            ) : (
+                              <Txt style={s.small}>
+                                {order.missing
+                                  ? 'Uzupełnij brakujące ceny w zakupach.'
+                                  : 'Koszt dostawy całego zamówienia do potwierdzenia.'}
+                              </Txt>
+                            )}
+                            {!!order.saving && (
+                              <Txt
+                                style={[s.small, { color: '#13573B' }]}
+                                w="semibold"
+                                testID="mixer-courier-saving"
+                              >
+                                O {asMoney(order.saving).replace(' ', '\u00a0')} mniej niż przy osobnej
+                                wysyłce każdej sztuki.
+                              </Txt>
+                            )}
+                            {order.carton && (
+                              <Txt style={s.small}>
+                                {order.carton.pieces} szt. ·{' '}
+                                {String(order.carton.grams / 1000).replace('.', ',')} kg. Potwierdź wspólną
+                                wysyłkę w sklepie.
+                              </Txt>
+                            )}
+                          </View>
                         )}
                         {!!fit?.warnings.length && <Txt style={s.warning}>{fit.warnings.join(' ')}</Txt>}
                         <Txt style={s.small}>
