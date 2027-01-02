@@ -85,7 +85,7 @@ export type EditorAction =
   | {type:'setBedding';id:string;choice?:PlacedItem['bedding']}
   | { type:'fitBathTap';id:string;choice?:PlacedItem['bathTap'];price?:number }
   | { type: 'fitTray'; id: string; choice?: PlacedItem['showerBase'] }
-  | { type: 'fitSink'; id: string; spec?: FittedSink; create?: KitchenDraft; tapPrice?: number }
+  | { type: 'fitSink'; id: string; spec?: FittedSink; create?: KitchenDraft; tapPrice?: number; sinkPrice?: number }
   | { type: 'installRow'; draft: KitchenDraft }
   | { type: 'load'; design: RoomDesign }
   | { type: 'rename'; name: string }
@@ -287,7 +287,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
         room = { ...design, ...placed };
         id = room.items[room.items.length - action.create.parts.length + target].id;
       }
-      const changes = fitSink(room, id, action.spec, action.tapPrice);
+      const changes = fitSink(room, id, action.spec, action.tapPrice, action.sinkPrice);
       return changes ? commit(state, touch(room, changes)) : state;
     }
     case 'installRow': {

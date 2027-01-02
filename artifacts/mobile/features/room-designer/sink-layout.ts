@@ -3,6 +3,7 @@ import { tapClearance, tapSize, type TapSelection } from './tap-fit';
 import { kitchenTap, tapPurchase, tapDims } from './tap-products';
 export { sinkLocal } from './sink-drawing';
 import { roundedSink, sinkLocal } from './sink-drawing';
+import { sinkOffers } from './reviewed-sinks';
 import { itemBaseYM } from './placement';
 import {
   aabbOverlap,
@@ -28,7 +29,7 @@ export type FittedSink = NonNullable<PlacedItem['fittedSink']>;
 type Side = FittedSink['side'];
 const eps = 0.00001;
 
-export function restoreSink(raw: unknown) {
+export function restoreSink(raw: unknown, fromSavedDesign = false) {
   if (!raw || typeof raw !== 'object') return;
   const { shopKey, topDepthCm, side } = raw as Record<string, unknown>;
   if (
@@ -42,7 +43,11 @@ export function restoreSink(raw: unknown) {
   const {tapKey,tapHeightMm}=raw as Record<string,unknown>;
   const tap=typeof tapKey==='string'?kitchenTap(tapKey):undefined;
   const manual=typeof tapHeightMm==='number'?tapHeightMm:undefined;
-  const choice:TapSelection=tap && !sinkProduct(shopKey)?.tap && tapSize(tap,manual) ?
+  // Two older product cards omitted the mixer in their bundle. Retain the
+  // user's explicit prior choice with a conflict warning until they edit it.
+  const c=sinkProduct(shopKey)!;
+  const legacyTap=fromSavedDesign && sinkOffers.get(c.sourceUrl)?.includedTap;
+  const choice:TapSelection=tap && (!c.tap || legacyTap) && tapSize(tap,manual) ?
     {tapKey:sinkKey(tap),...(tap.heightMm==null?{tapHeightMm:manual}:{})} : {};
   const value: FittedSink = { shopKey, topDepthCm, side, ...choice };
   return value;
@@ -249,7 +254,7 @@ export function installedSink(room: RoomDesign, item: PlacedItem) {
   const problem=fit.problem??tap?.problem;
   return { spec, card, ...fit, tap, problem, valid:!problem };
 }
-export function fitSink(room: RoomDesign, id: string, choice?: FittedSink, tapPrice?: number): Partial<RoomDesign> | undefined {
+export function fitSink(room: RoomDesign, id: string, choice?: FittedSink, tapPrice?: number, sinkPrice?: number): Partial<RoomDesign> | undefined {
   const item = room.items.find((v) => v.id === id);
   if (!item || !isSinkBase(item)) return;
   const spec = restoreSink(choice),
@@ -262,8 +267,10 @@ export function fitSink(room: RoomDesign, id: string, choice?: FittedSink, tapPr
   if (choice?.tapKey != null && (!spec?.tapKey || spec.tapKey!==choice.tapKey || !card ||
       tapClearance(room,item,card,spec.topDepthCm,spec.side,spec)?.problem)) return;
   if (!spec && !item.fittedSink) return;
-  if (tapPrice != null && (!spec?.tapKey || room.ownedItemIds?.includes(spec.tapKey) ||
-      !Number.isFinite(tapPrice) || tapPrice <= 0 || tapPrice > 999999.99 || Number(tapPrice.toFixed(2)) !== tapPrice)) return;
+  for (const [key, price] of [[spec?.tapKey,tapPrice],[spec?.shopKey,sinkPrice]] as const) {
+    if (price != null && (!key || room.ownedItemIds?.includes(key) ||
+      !Number.isFinite(price) || price <= 0 || price > 999999.99 || Number(price.toFixed(2)) !== price)) return;
+  }
   let goods = room.goods;
   let priceOverrides = room.priceOverrides;
   function movePurchase(nextKey?:string,priorKey?:string,value?:number) {
@@ -280,6 +287,7 @@ export function fitSink(room: RoomDesign, id: string, choice?: FittedSink, tapPr
   movePurchase(spec?.shopKey,item.fittedSink?.shopKey,card?.value);
   movePurchase(spec?.tapKey,item.fittedSink?.tapKey,kitchenTap(spec?.tapKey)?.value);
   if (tapPrice != null && spec?.tapKey) priceOverrides = { ...priceOverrides, [spec.tapKey]: tapPrice };
+  if (sinkPrice != null && spec) priceOverrides = { ...priceOverrides, [spec.shopKey]: sinkPrice };
   return {
     items: room.items.map((v) => (v.id === item.id ? { ...v, fittedSink: spec } : v)),
     goods,

@@ -11,13 +11,21 @@ export function deliveryLines(html, text) {
 // The caller has already checked the canonical product URL. Capture just the
 // primary checkout, seller's dispatch estimate and single shipping box.
 export function marketTapObservation(html, product) {
+  return marketCheckout(html, product, 'szt');
+}
+export function marketSinkObservation(html, product) {
+  if (!/^Zlew(?:ozmywak)? /i.test(product.name)) return;
+  return marketCheckout(html, product, product.price?.endsWith(' / kpl') ? 'kpl' : 'szt');
+}
+function marketCheckout(html, product, saleUnit) {
   const { sku, url, name, article, price, observed, currentTotal, cart, disabled, delivery, offers } =
     product;
   if (
     !/^\d+$/.test(sku) ||
     !url?.endsWith(',' + sku + '.html') ||
     !article ||
-    !/^[0-9]+,\d\d ZŁ \/ szt$/.test(price) ||
+    !/^[0-9]+,\d\d ZŁ \/ (?:szt|kpl)$/.test(price) ||
+    !price.endsWith(' / ' + saleUnit) ||
     !Number.isFinite(Date.parse(observed))
   )
     return;
@@ -42,7 +50,7 @@ export function marketTapObservation(html, product) {
     disabled ||
     !Array.isArray(delivery) ||
     offers?.[0]?.[0] !== '1' ||
-    !/^(?:1 op\. = )?1 szt\.?$/.test(offers[0][1]) ||
+    !['1 ' + saleUnit, '1 op. = 1 ' + saleUnit].includes(offers[0][1]?.replace(/\.$/, '')) ||
     !/^\d+,\d\d$/.test(currentTotal) ||
     !html.includes('rel="dodajDoKoszyka,' + sku + ',')
   )
