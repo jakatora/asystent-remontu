@@ -189,6 +189,7 @@ function cardTerms(entry: Entry) {
           tileDetails(good.id)?.series,
           tileDetails(good.id)?.onlineSeller,
           finish?.searchKeywords,
+          finish?.tileEan,
           finish?.formatLabel,
           model?.series,
           rugTerms(model),

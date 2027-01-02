@@ -118,7 +118,7 @@ async function scenario(page, shot, destination) {
   await page.getByText(/Na planie 59,8×119,8 cm z nazwy/).first().waitFor({ timeout: 5000 });
   await shot('carton');
   await tap('Użyj na podłodze');
-  await page.getByText(/Podłoga · 7,04 m² · 6 opak.*1037,34 zł/).waitFor({ timeout: 5000 });
+  await page.getByTestId('selected-surface-quantity').filter({ hasText: /Podłoga · 7,04 m² · 6 opak.*1037,34\s+zł/ }).waitFor({ timeout: 5000 });
   await shot('cartonCost');
   await input.fill('https://www.leroymerlin.pl/produkty/gres-szkliwiony-hiszpanski-emigres-black-golden-lappato-59-6x119-5-gat-i-65964341.html');
   await page.getByText('Sklep podaje zastosowanie na ścianie.').first().waitFor({ timeout: 5000 });
@@ -275,7 +275,8 @@ async function scenario(page, shot, destination) {
     };
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 100000 });
     await page.getByText('Dalej', { exact: true }).first().waitFor({ timeout: 80000 });
-    if (process.env.QA_PURCHASE_REPORT === '1') await require('./designer-purchase-report-smoke.cjs')(page, shot);
+    if (process.env.QA_PACK_LABELS === '1') await require('./designer-pack-labels-smoke.cjs')(page, shot);
+    else if (process.env.QA_PURCHASE_REPORT === '1') await require('./designer-purchase-report-smoke.cjs')(page, shot);
     else if(process.env.QA_WITHDRAWN==='1') await require('./designer-withdrawn-smoke.cjs')(page,shot);
     else if(process.env.QA_DINING) await require('./designer-arrangement-smoke.cjs')(page,shot,process.env.QA_DINING);
     else if(process.env.QA_ITEM_GESTURE==='1') await require('./designer-item-gesture-smoke.cjs')(page,shot);

@@ -1,3 +1,4 @@
+import { validGtin } from './product-barcode';
 import { isWithdrawn } from './withdrawn-products';
 export { isWithdrawn } from './withdrawn-products';
 import { radiatorFor, heatTerms } from './radiators';
@@ -104,7 +105,12 @@ type Links = Record<string, { name: string; image?: string; ean?: string; catego
 const cards: Links = { ...require('../../data/designer-links.json') };
 export const linkedCards: Readonly<Links> = cards;
 for (const h of [...HANDLES,...WORKTOPS]) {
-  cards[h.sourceUrl] = { ...cards[h.sourceUrl], name:h.name, image:h.image };
+  // Both importers verify the label against Bricomarché's EAN field or
+  // Castorama's gtin13 and product spec. Merkury articles stay separate.
+  const prior = cards[h.sourceUrl];
+  const label = h.store === 'bricomarche' ? h.article : h.store === 'castorama' ? h.sku : undefined;
+  const ean = validGtin(label) ? label : prior?.ean;
+  cards[h.sourceUrl] = { ...prior, name:h.name, image:h.image, ean };
   observations.set(h.sourceUrl, { value:h.value, unit:h.unit, fetchedAt:h.fetchedAt });
 }
 for (const item of MATCHED_CARDS) {
@@ -150,14 +156,26 @@ for (const p of INSTALLATION_CARDS) {
 const pairs = new Map<string, string[]>();
 for (const m of muralCards.values()) cards[m.sourceUrl]={...cards[m.sourceUrl],name:m.name,image:m.image};
 for (const p of RUG_CARDS) cards[p.sourceUrl]={...cards[p.sourceUrl],name:p.name,image:p.image,ean:p.rug?.ean??cards[p.sourceUrl]?.ean};
+for (const p of FINISH_CATALOG) {
+  if (!p.packEan) continue;
+  const prior = cards[p.sourceUrl];
+  cards[p.sourceUrl] = {
+    ...prior, name: p.namePl, image: p.image ?? prior?.image,
+    ean: p.otherEan ? undefined : p.packEan,
+  };
+}
 for (const [url, card] of Object.entries(cards)) {
-  if (!card.ean || isWithdrawn(url)) continue;
+  if (!validGtin(card.ean) || isWithdrawn(url)) continue;
   const rows = pairs.get(card.ean) ?? [];
   rows.push(url);
   pairs.set(card.ean, rows);
 }
 export function barcode(url?: string) {
-  return url ? cards[url]?.ean : undefined;
+  if (!url) return;
+  const finish = finishes.get(url);
+  if (finish?.otherEan) return;
+  const code = finish?.tileEan ?? cards[url]?.ean;
+  return validGtin(code) ? code : undefined;
 }
 // Only compare the same verified GTIN, sale unit and observation date.
 // Never apply a discount to an edited or historical price from a saved room.
@@ -257,7 +275,7 @@ export function supplementalHits(query: string, store?: Store) {
       const opening=openingProduct('store:'+hit.store+':'+hit.sku);
       return {
         hit,
-        terms: kitchenTap(sinkKey(hit)) ? tapTerms(kitchenTap(sinkKey(hit))!) : sinkProduct(sinkKey(hit)) ? sinkTerms(sinkProduct(sinkKey(hit))!) : opening?openingTerms(opening):productTerms([hit.name,heatTerms(hit.url),models.get(hit.url)?.kind==='bed'||bedParts.has(sinkKey(hit))?bedTerms(hit.url):'',rugTerms(models.get(hit.url)),models.get(hit.url)?.colour, hit.sku, marketInfo(sinkKey(hit))?.article, cards[hit.url]?.ean, handleTerms(handleByUrl(hit.url)), worktopTerms(worktopByUrl(hit.url)), cabinetKeywords(hit.url), deviceAliases(hit.name)].join(' ')),
+        terms: kitchenTap(sinkKey(hit)) ? tapTerms(kitchenTap(sinkKey(hit))!) : sinkProduct(sinkKey(hit)) ? sinkTerms(sinkProduct(sinkKey(hit))!) : opening?openingTerms(opening):productTerms([hit.name,heatTerms(hit.url),models.get(hit.url)?.kind==='bed'||bedParts.has(sinkKey(hit))?bedTerms(hit.url):'',rugTerms(models.get(hit.url)),models.get(hit.url)?.colour, hit.sku, marketInfo(sinkKey(hit))?.article, barcode(hit.url), finishes.get(hit.url)?.packEan, finishes.get(hit.url)?.otherEan, handleTerms(handleByUrl(hit.url)), worktopTerms(worktopByUrl(hit.url)), cabinetKeywords(hit.url), deviceAliases(hit.name)].join(' ')),
       };
     });
   }

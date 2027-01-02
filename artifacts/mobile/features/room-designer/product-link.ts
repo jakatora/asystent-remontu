@@ -10,6 +10,9 @@ export const productPaths = {
 };
 
 export function looksLikeLink(input: string): boolean {
+  // A shopper can type "EAN:" before pasting the digits. Keep the search
+  // open while they type and still reject unrelated URL schemes.
+  if (/^(?:ean|gtin)(?:-?13)?:[\s\d]*$/i.test(input.trim())) return false;
   return /^(?:[a-z][a-z0-9+.-]*:|www\.|\/\/|\S+\.pl\/)/i.test(input.trim());
 }
 

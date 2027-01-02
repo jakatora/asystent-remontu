@@ -46,9 +46,14 @@ module.exports = async function purchaseReport(page, shot) {
     assert.match(await body(), /Lista do sklepu.*Castorama.*9 opak\. × 155,52 zł 1399,68 zł/);
     assert.match(await body(), /Bez wybranego sklepu · wyceniono .*Brak ceny/);
     assert.doesNotMatch(await body(), /Kosztorys pomieszczenia/);
-    assert.equal(await list.locator('.barcode').count(), 1);
+    assert.equal(await list.locator('.barcode').count(), 2);
+    assert.equal(
+      await list.locator('article').filter({ hasText: 'EAN 5411183157064' }).locator('.barcode').count(),
+      1
+    );
     const tile = list.locator('article').filter({ hasText: 'EAN ' + sku });
     assert.equal(await tile.count(), 1);
+    assert.equal(await tile.locator('.barcode').count(), 1);
     const link = await tile.getByRole('link').getAttribute('href');
     assert(link.endsWith('/' + sku + '_CAPL.prd'));
     await render('list');
@@ -76,7 +81,15 @@ module.exports = async function purchaseReport(page, shot) {
     const sheet = await opened;
     await sheet.getByRole('heading', { name: 'Lista do sklepu' }).waitFor({ timeout: 7000 });
     assert.equal(await sheet.locator('img,.cost-view').count(), 0);
-    assert.equal(await sheet.locator('.barcode').count(), 1);
+    assert.equal(await sheet.locator('.barcode').count(), 2);
+    assert.equal(
+      await sheet
+        .locator('article')
+        .filter({ hasText: 'EAN ' + sku })
+        .locator('.barcode')
+        .count(),
+      1
+    );
     await sheet.screenshot({ path: dst('direct.png') });
     await sheet.close();
     // Simulate a blocked window only in this isolated test page.
