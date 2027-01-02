@@ -111,6 +111,8 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
       ? (selection?.table ?? cardInfo?.table)
       : undefined;
   const [mw,md,mh]=dimensionFields(item.kind,fields);
+  const fullDepth = cardInfo?.washer?.fullDepth ? cardInfo.depthCm : undefined;
+  const reducedDepth = fullDepth != null && md != null && md > 0 && md < fullDepth;
   const previewItem=React.useMemo(()=>({...item,model:selection,
     mountM:item.kind==='washbasin'&&(selection?.url!==item.model?.url || selection?.basinType!==item.model?.basinType)?undefined:item.mountM,
   }),[item,selection]);
@@ -428,7 +430,12 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                     {!checked && !applied && !change?.owned && !modelQuote?.owned && modelQuote?.shipping == null &&
                       <Txt style={small}>{fridgeShippingNote(cardInfo, barePrice) || storeCondition(cardInfo.sourceUrl) || 'Koszt dostawy do potwierdzenia w sklepie.'}</Txt>}
                     {washing ? (
-                      <Txt style={small}>Sprawdź, ile miejsca potrzebujesz na węże i otwarcie drzwiczek. Plan uwzględnia wymiary urządzenia.</Txt>
+                      <>
+                        {fullDepth != null && (
+                          <Txt style={small}>Głębokość z wystającymi elementami według producenta to {pl(fullDepth)} cm.</Txt>
+                        )}
+                        <Txt style={small}>Sprawdź, ile miejsca potrzebujesz na węże i otwarcie drzwiczek.</Txt>
+                      </>
                     ) : (
                       <FridgeInfo card={cardInfo} room={design} item={item} price={change?.owned ? undefined : barePrice}
                         canSwitch={!busy && !applied && !edited.current.size} onChoose={(other) => choose(modelFor(other))} />
@@ -453,8 +460,8 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                     (fit.state === 'input'
                       ? cardInfo?.bath?.walkIn ? 'Uzupełnij brakujące wymiary w centymetrach.' : 'Sprawdź kartę produktu i uzupełnij trzy wymiary w centymetrach.'
                       : fromStore
-                        ? 'Wymiary z karty sklepu. Na planie zobaczysz uproszczony model.'
-                        : draft
+                        ? fullDepth ? 'Na planie zobaczysz uproszczony model.' : 'Wymiary z karty sklepu. Na planie zobaczysz uproszczony model.'
+                        : fullDepth ? 'Sprawdź wpisane wymiary przed ustawieniem na planie.' : draft
                           ? 'Sprawdź wpisane wymiary i typ mebla przed ustawieniem na planie.'
                           : 'Poniżej są wymiary z planu. Porównaj je z kartą produktu.')}
                 </Txt>}
@@ -680,6 +687,18 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                     </View>
                   ))}
                 </View>
+                {reducedDepth && (
+                  <View testID="washer-depth-warning" style={{ gap: 6 }}>
+                    <Txt w="semibold" style={{ ...small, color: Colors.text }}>
+                      Brakuje {pl(Math.round((fullDepth - md) * 100) / 100)} cm do pełnej głębokości pralki.
+                    </Txt>
+                    <Action id="washer-depth-restore" label={'Ustaw ' + pl(fullDepth) + ' cm'} press={() => {
+                      edited.current.add(1);
+                      setError('');
+                      setFields((prev) => prev.map((v, i) => i === 1 ? pl(fullDepth) : v));
+                    }} />
+                  </View>
+                )}
                 {options.length > 0 && (
                   <View style={{ gap: 6 }}>
                     <Txt w="semibold" style={{ fontSize: 14, color: Colors.text }}>
@@ -782,7 +801,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                     )}
                   </View>
                 )}
-                {(!mount||fit.state==='placed')&&(!error || fit.state === 'placed') && <ModelFitPreview design={design} fit={fit} />}
+                {(!mount||fit.state==='placed')&&(!error || fit.state === 'placed') && <ModelFitPreview design={design} fit={fit} reducedDepth={reducedDepth} />}
                 {transferring && (
                   <Txt style={small}>Jedna sztuka z listy zakupów zostanie przypisana do tego elementu.</Txt>
                 )}
@@ -976,7 +995,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
               )}
               <Action
                 active={fit.state === 'placed' && (!manualBasin || !!selection.basinType)}
-                label={quote?(replacement?'Zastąp zestawem':'Wstaw cały zestaw'):replacement ? 'Zastąp na planie' : 'Zastosuj na planie'}
+                label={reducedDepth ? 'Zastosuj mniejszy obrys' : quote?(replacement?'Zastąp zestawem':'Wstaw cały zestaw'):replacement ? 'Zastąp na planie' : 'Zastosuj na planie'}
                 id="fixture-apply"
                 press={confirm}
               />

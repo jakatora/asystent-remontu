@@ -274,6 +274,8 @@ Daty dotyczą odczytu kart, częściowo z pamięci podręcznej. Sprawdź dostęp
 
 W dniu 2027-01-02 sprawdzono 22 modele z Leroy Merlin i 2 z Castoramy. Są to pralki wolnostojące ładowane od przodu. Przykładami są [Kernau 8 kg](https://www.leroymerlin.pl/produkty/pralka-wolnostojaca-kfwm-8423-1-ir-d-steam-kernau-98729130.html) oraz [Beko Slim 7 kg](https://www.castorama.pl/pralka-beko-slim-bm1wfu37225ww-7-kg/8690842670428_CAPL.prd). Ceny i zdjęcia pochodzą z kart sklepów. Data oznacza odczyt, część kart Leroy Merlin pochodziła z pamięci podręcznej. Sprawdź bieżącą cenę i dostępność przed zakupem.
 
+W czterech pralkach Beko o ładowności 7 kg przyjmujemy głębokość 49,6 cm z wystającymi elementami. [Producent wyjaśnia różnicę między głębokością blatu a urządzenia](https://www.beko.com/pl-pl/Blog/Pranie/pralki-slim-od-beko-jak-wybrac-model-do-malej-lazienki-lub-kuchni). Jeśli masz zapisany płytszy obrys, otwórz ten sam model i wybierz **Ustaw 49,6 cm**. Sprawdź położenie przed zatwierdzeniem. Węże wymagają dodatkowego miejsca.
+
 Leroy Merlin podawał dla tych pralek dostawę od 99 zł. To stawka początkowa. Aplikacja wyświetla ją przez 30 dni od odczytu i pomija przy podliczaniu dostawy do konkretnego kodu. Dla obu pralek Castoramy koszt wymaga potwierdzenia. W tej grupie brakuje zweryfikowanych modeli Bricomarché i Merkury Market.
 
 ## Wanna i wolne miejsce w łazience

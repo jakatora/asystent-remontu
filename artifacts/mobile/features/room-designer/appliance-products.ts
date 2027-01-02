@@ -112,5 +112,9 @@ export function applianceFitsHere(design: RoomDesign, item: PlacedItem, card: Fi
           depthM: card.depthCm / 100,
           heightM: card.heightCm / 100,
         };
+  // A shallower outline in a saved room must not certify that the full unit fits.
+  if (card.washer?.fullDepth && unit.depthM < card.depthCm / 100) {
+    return fitsAtPosition(design, { ...unit, depthM: card.depthCm / 100 });
+  }
   return fitsAtPosition(design, unit);
 }

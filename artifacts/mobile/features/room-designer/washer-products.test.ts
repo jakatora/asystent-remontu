@@ -74,6 +74,19 @@ describe('pralki wolnostojące', () => {
     expect(furnitureMatches('washer', 'pralka ładowana od góry')).toEqual([]);
   });
 
+  it('dla pralek Beko uwzględnia pełną głębokość z drzwiczkami i zachowuje starszy obrys', () => {
+    for (const sku of ['93554188', '93554189', '93554190', '8690842670428']) {
+      const c = bySku(sku);
+      expect(c.depthCm).toBe(49.6);
+      expect(c.washer.fullDepth).toBe(true);
+      const old = { ...item, rotationDeg: 0, x: 1, y: 0.235, model: candidateForCard(c).model, depthM: 0.468 };
+      const design = { ...room, items: [old] };
+      expect(applianceFitsHere(design, old, c)).toBe(false);
+      expect(applianceFitsHere(design, { ...old, y: 0.25 }, c)).toBe(true);
+      expect(old.depthM).toBe(0.468);
+    }
+  });
+
   it('sprawdza obrys bez przesuwania, obrotu i zmiany wymiarów', () => {
     const deep = bySku('70759167');
     const slim = bySku('8690842670428');

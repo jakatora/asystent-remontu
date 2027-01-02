@@ -11,7 +11,15 @@ import type { RoomDesign } from '@/types/room-designer';
 const small = { fontSize: 13, lineHeight: 18, color: Colors.textSecondary };
 const green = '#166534',
   brown = '#934400';
-export function ModelFitPreview({ design, fit }: { design: RoomDesign; fit: ModelFit }) {
+export function ModelFitPreview({
+  design,
+  fit,
+  reducedDepth,
+}: {
+  design: RoomDesign;
+  fit: ModelFit;
+  reducedDepth?: boolean;
+}) {
   if (fit.state === 'input') return null;
   if (fit.state !== 'placed')
     return (
@@ -30,7 +38,7 @@ export function ModelFitPreview({ design, fit }: { design: RoomDesign; fit: Mode
   const w = Math.max(bounds.maxX, outline?.maxX ?? -Infinity) - x + 0.08;
   const h = Math.max(bounds.maxY, outline?.maxY ?? -Infinity) - y + 0.08;
   const blocked = warnings.some((v) => v.reason === 'bounds' || v.reason === 'overlap' || v.reason === 'wall');
-  const caution = warnings.length > 0 || unfolds === false;
+  const caution = reducedDepth || warnings.length > 0 || unfolds === false;
   return (
     <View testID="fit-preview" style={{ gap: 6, padding: 10, borderRadius: 12, backgroundColor: '#F3F6F9' }}>
       <Txt w="semibold" style={{ fontSize: 14, color: caution ? brown : green }}>
@@ -38,7 +46,9 @@ export function ModelFitPreview({ design, fit }: { design: RoomDesign; fit: Mode
           ? 'Sprawdź położenie na planie'
           : warnings.length
             ? 'Ograniczony dostęp do wyposażenia'
-            : 'Znaleziono miejsce na planie'}
+            : reducedDepth
+              ? 'Sprawdzono tylko mniejszy obrys'
+              : 'Znaleziono miejsce na planie'}
       </Txt>
       <Svg
         height={146}
