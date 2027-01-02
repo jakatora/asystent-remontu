@@ -63,6 +63,10 @@ module.exports = async function appearance(page, shot) {
     await click('clear-finish-surface');
     assert.match(await read('ready-product-count'), /Gotowe do użycia · [1-9]/);
     await focus('appearance-finish:store:merkurymarket:187213', 'panels');
+    await field.fill('matowe panele dębowe Artemida');
+    const artemida = 'appearance-finish:store:merkurymarket:225754';
+    assert.equal(await read(artemida), 'efekt drewna · mat');
+    await focus(artemida, 'oak');
     await field.fill('');
     await tap('Ściany');
     const mosaic = 'tile:store:bricomarche:mozaika-scienna-floral-stone-gold-29-1-x-26-5-cm-gat-1-arte';

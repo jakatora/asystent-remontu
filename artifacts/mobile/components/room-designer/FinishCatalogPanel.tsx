@@ -1052,7 +1052,7 @@ export function FinishCatalogPanel({
                       <Txt w="semibold" style={{ fontSize: 13, color: Colors.text }}>
                         {item.ceiling && design.ceilingPaintId===item.id ? (accentWall==='all'?'Ściany · ':'Ta ściana · ') : ''}
                         {formatPlNumber(offer.areaM2)} m² · {offer.packages} {saleUnit(item)}
-                        {offer.totalPLN != null ? ' · ' + formatPln(offer.totalPLN) : ''}
+                        {offer.totalPLN != null ? ' · ' + formatPln(offer.totalPLN).replace(' ', '\u00a0') : ''}
                       </Txt>
                     )}
                     {fee && offer.packages>0 && offer.totalPLN!=null && (

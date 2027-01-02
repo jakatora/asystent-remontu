@@ -928,7 +928,7 @@ Stan z 2027-01-02. W katalogu 5 233 wykończeń z obmiarem są też 74 tapety. P
 | Grupa | Dane do wyboru | Luki |
 | --- | --- | --- |
 | 940 farb | 939 matowych i 1 półmatowa | Kolor może zawierać nazwę materiału. Farba zachowuje jednolite tło. |
-| 457 paneli | 453 ze sklasyfikowanym wzorem, w tym 38 betonowych i 3 kamienne | Dla 442 brakuje potwierdzenia wykończenia. Sam wzór drewna nie przesądza o połysku. |
+| 457 paneli | 453 ze sklasyfikowanym wzorem, w tym 38 betonowych i 3 kamienne | Dla 438 brakuje potwierdzenia wykończenia. Sam wzór drewna nie przesądza o połysku. |
 | 3 762 płytki | 3 709 w głównych grupach wykończenia, 27 z matem i połyskiem, 8 z innym opisem sklepu | 18 bez rozpoznanego wykończenia. Dla 1 050 brak jednego z sześciu wzorów, m.in. dla patchworku i lastryka. |
 
 Uzupełnienie obejmuje 56 kart z osobnymi źródłami w `designer-finish-evidence.ts`. W tym 31 z Castoramy, po 11 z Leroy Merlin i Bricomarché oraz 3 z Merkury Market. Przykładowe karty to [półmat Jeger](https://www.leroymerlin.pl/produkty/farba-jeger-extra-white-paint-bialy-10-l-82164716.html), [mat Dulux](https://www.bricomarche.pl/farba-dulux-idealny-sufit-9-l), [Camilia z efektem marmuru](https://www.castorama.pl/glazura-camilia-arte-30-8-x-60-8-cm-white-1-12-m2/5900199163058_CAPL.prd) i [panel Bradford](https://www.merkurymarket.pl/produkt/panel-podlogowy-fornirowany-dab-bradford-8-5mm-veneer-parquet-aqua-o273,107661.html). Dla zidentyfikowanej serii [Śnieżka Barwy Natury](https://www.sniezka.pl/produkt/sniezka-barwy-natury/160-gorska-sciezka) wykorzystujemy dane producenta. W pozostałych przypadkach korzystamy z opisów w katalogu, w tym określenia „Głęboki Mat” w nazwach Q-Cover.
