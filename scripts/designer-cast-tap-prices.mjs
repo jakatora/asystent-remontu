@@ -40,11 +40,12 @@ const day = (s) =>
   Number.isFinite(Date.parse(s)) &&
   new Date(s).toISOString().slice(0, 10) === s;
 
-export function readTapOffer(row) {
+export function readTapOffer(row, product = catalog.get(row?.sku)) {
   const { sku, sourceUrl, lines, fetchedAt, image } = row ?? {};
-  const product = catalog.get(sku);
   if (
     !product ||
+    product.sku !== sku ||
+    product.store !== 'castorama' ||
     product.sourceUrl !== sourceUrl ||
     !sourceUrl.endsWith('/' + sku + '_CAPL.prd') ||
     (image != null &&

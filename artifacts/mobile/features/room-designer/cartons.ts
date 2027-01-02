@@ -119,17 +119,17 @@ export function needsStockCheck(url?: string) {
 const homeRates = new Map(LM_HOME_DELIVERY.map((p) => [p.sourceUrl, p]));
 for (const offer of tapOffers.values()) {
   if (offer.store === 'merkurymarket') {
-    if (offer.state !== 'cart') toConfirm.add(offer.sku);
+    if (offer.state !== 'cart' && offer.state !== 'regional') toConfirm.add(offer.sku);
     continue;
   }
   if (offer.state === 'verify') {
     unconfirmed.add(offer.sku);
     continue;
   }
-  if (offer.state === 'partner') sellers.set(offer.sku, offer.seller);
+  if (offer.seller) sellers.set(offer.sku, offer.seller);
   homeRates.set(offer.sourceUrl, {
     sourceUrl: offer.sourceUrl, store: 'leroymerlin', sku: offer.sku, fetchedAt: offer.fetchedAt,
-    seller: offer.state === 'partner' ? offer.seller : 'LEROY MERLIN',
+    seller: offer.seller ?? 'LEROY MERLIN',
     value: offer.fromPLN, currency: 'PLN', mode: 'from',
   });
 }

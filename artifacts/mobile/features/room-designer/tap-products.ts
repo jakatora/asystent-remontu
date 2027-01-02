@@ -1,5 +1,5 @@
 import type { RoomGood } from '@/types/room-designer';
-import { KITCHEN_TAPS } from '@/data/designer-taps';
+import { reviewedKitchenTaps } from './reviewed-bath-taps';
 import type { Store } from './store-finishes';
 import { parseProductLink } from './product-link';
 import { matchesTerms, productTerms } from './search';
@@ -20,9 +20,10 @@ export type TapCard = {
   spout?: string;
   value?: number;
   ean?: string;
+  article?: string;
   singleHole?: true;
 };
-export const tapCards = new Map(KITCHEN_TAPS.map((p) => [sinkKey(p), p]));
+export const tapCards = new Map(reviewedKitchenTaps.map((p) => [sinkKey(p), p]));
 export const kitchenTap = (key?: string) => (key ? tapCards.get(key) : undefined);
 export const tapHeight = (p: TapCard, manual?: number) => {
   const h = p.heightMm ?? manual;
@@ -40,11 +41,12 @@ export function tapTerms(p: TapCard) {
     [
       p.name,
       p.sku,
+      p.article,
       p.ean,
       p.colour,
       p.spout,
       tapHeight(p),
-      'bateria kuchenna zlewozmywakowa kran kuchenny do zlewu',
+      'bateria baterie kuchenna kuchenne zlewozmywakowa zlewozmywakowe kran kuchenny do zlewu zlewozmywaka',
       p.singleHole ? 'jednootworowa' : '',
     ].join(' ')
   );
@@ -57,7 +59,7 @@ export function searchTaps(query: string, store?: Store) {
     return p && (!store || p.store === store) ? [p] : [];
   }
   const filter = shopQuery(query, store);
-  index ??= KITCHEN_TAPS.map((card) => ({ card, words: tapTerms(card) }));
+  index ??= reviewedKitchenTaps.map((card) => ({ card, words: tapTerms(card) }));
   return index
     .filter(
       ({ card, words }) =>
@@ -66,7 +68,7 @@ export function searchTaps(query: string, store?: Store) {
     .map((v) => v.card);
 }
 export function tapFinish(p?: TapCard) {
-  const label = (p?.colour ?? p?.name ?? '').toLowerCase();
+  const label = (p?.colour?.toLowerCase() === 'chrom' ? p.name : (p?.colour ?? p?.name ?? '')).toLowerCase();
   if (/czarn|black|karbon|onyx/.test(label)) return '#292C33';
   if (/antracyt|grafit|gunmetal|stal ciemna/.test(label)) return '#53595E';
   if (/bia[lł]|white/.test(label)) return '#EBEFF1';
