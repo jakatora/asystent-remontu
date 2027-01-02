@@ -2,6 +2,10 @@ import * as THREE from 'three';
 
 export const ROOM_STILL_SCALE = 2;
 export const ROOM_STILL_SHADOW_MAP = 4096;
+/** Still-only grade. Live view keeps the interactive exposure and shadow radius. */
+export const ROOM_STILL_EXPOSURE = 1.05;
+export const ROOM_STILL_VIGNETTE = 0.22;
+export const ROOM_STILL_SHADOW_RADIUS = 4;
 
 export interface RoomStillRequest {
   readonly renderer: THREE.WebGLRenderer;
@@ -26,33 +30,93 @@ function hideStillUi(root: THREE.Object3D): () => void {
 }
 
 function boostShadowMaps(root: THREE.Object3D, size: number): () => void {
-  const previous: Array<{ shadow: THREE.LightShadow; size: number }> = [];
+  const previous: Array<{ shadow: THREE.LightShadow; size: number; radius: number }> = [];
   root.traverse((node) => {
     const light = node as THREE.Light;
     if (!light.castShadow || !light.shadow) return;
-    previous.push({ shadow: light.shadow, size: light.shadow.mapSize.x });
+    previous.push({ shadow: light.shadow, size: light.shadow.mapSize.x, radius: light.shadow.radius });
     light.shadow.mapSize.set(size, size);
+    // Wider PCF kernel. A full PCSS blocker search is too costly for the phone still path.
+    light.shadow.radius = ROOM_STILL_SHADOW_RADIUS;
     light.shadow.map?.dispose();
     light.shadow.map = null;
   });
   return () => {
     for (const entry of previous) {
       entry.shadow.mapSize.set(entry.size, entry.size);
+      entry.shadow.radius = entry.radius;
       entry.shadow.map?.dispose();
       entry.shadow.map = null;
     }
   };
 }
 
+function biasWoodMips(root: THREE.Object3D): () => void {
+  const previous: Array<{ texture: THREE.Texture; anisotropy: number }> = [];
+  root.traverse((node) => {
+    const mesh = node as THREE.Mesh;
+    const material = mesh.material;
+    const list = Array.isArray(material) ? material : material ? [material] : [];
+    for (const entry of list) {
+      const map = (entry as THREE.MeshStandardMaterial).map;
+      if (!map?.userData.woodFloor) continue;
+      previous.push({ texture: map, anisotropy: map.anisotropy });
+      map.anisotropy = 2;
+      map.needsUpdate = true;
+    }
+  });
+  return () => {
+    for (const entry of previous) {
+      entry.texture.anisotropy = entry.anisotropy;
+      entry.texture.needsUpdate = true;
+    }
+  };
+}
+
+/** Slight exposure lift and a soft corner falloff, applied only to the still pixels. */
+export function applyStillGrade(width: number, height: number, rgba: Uint8Array | Uint8ClampedArray): void {
+  const cx = (width - 1) / 2;
+  const cy = (height - 1) / 2;
+  const maxR = Math.hypot(cx, cy) || 1;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 4;
+      const r = Math.hypot(x - cx, y - cy) / maxR;
+      const vignette = 1 - ROOM_STILL_VIGNETTE * r * r;
+      const gain = ROOM_STILL_EXPOSURE * vignette;
+      rgba[i] = Math.max(0, Math.min(255, Math.round(rgba[i] * gain)));
+      rgba[i + 1] = Math.max(0, Math.min(255, Math.round(rgba[i + 1] * gain)));
+      rgba[i + 2] = Math.max(0, Math.min(255, Math.round(rgba[i + 2] * gain)));
+    }
+  }
+}
+
+function gradeWebCanvas(source: HTMLCanvasElement): string {
+  const canvas = document.createElement('canvas');
+  canvas.width = source.width;
+  canvas.height = source.height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return source.toDataURL('image/png');
+  ctx.drawImage(source, 0, 0);
+  const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  applyStillGrade(canvas.width, canvas.height, image.data);
+  ctx.putImageData(image, 0, 0);
+  return canvas.toDataURL('image/png');
+}
+
 /**
  * High-quality still of the current view.
  * Web draws a 2× antialiased offscreen frame. Android renders the same 2× frame
  * into a target, then the caller can fall back to a live GL snapshot.
+ * The realism preset stays in this helper: higher shadow maps, softer PCF, mip
+ * bias on wood, then a light exposure and vignette. Live frames are unchanged.
  */
 export function prepareRoomStill(root: THREE.Object3D): () => void {
   const restoreUi = hideStillUi(root);
   const restoreShadows = boostShadowMaps(root, ROOM_STILL_SHADOW_MAP);
+  const restoreWood = biasWoodMips(root);
   return () => {
+    restoreWood();
     restoreShadows();
     restoreUi();
   };
@@ -86,7 +150,7 @@ export function renderWebRoomStill(request: RoomStillRequest): string {
     const clear = request.renderer.getClearColor(new THREE.Color());
     renderer.setClearColor(clear, 1);
     renderer.render(request.scene, request.camera);
-    return canvas.toDataURL('image/png');
+    return gradeWebCanvas(canvas);
   } finally {
     renderer.dispose();
     restore();
@@ -212,6 +276,7 @@ export function renderOffscreenRoomStill(request: RoomStillRequest): string {
       const src = (size.height - 1 - y) * stride;
       flipped.set(pixels.subarray(src, src + stride), y * stride);
     }
+    applyStillGrade(size.width, size.height, flipped);
     return rgbaToPngDataUri(size.width, size.height, flipped);
   } finally {
     request.renderer.setRenderTarget(previous);
