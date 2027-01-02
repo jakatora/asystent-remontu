@@ -272,7 +272,14 @@ function addPlant(root: THREE.Group, height: number, color: string): void {
   const stemParts: THREE.BufferGeometry[] = [];
   const leafMesh = new THREE.InstancedMesh(
     plantLeafGeometry(0.26),
-    mat(color, { roughness: 0.68, vertexColors: true, side: THREE.DoubleSide }),
+    // Lit standard material. A small green emissive keeps the blades readable when evening fill is low.
+    mat(color, {
+      roughness: 0.62,
+      vertexColors: true,
+      side: THREE.DoubleSide,
+      emissive: '#166534',
+      emissiveIntensity: 0.28,
+    }),
     20
   );
   leafMesh.name = 'plant-leaf';
@@ -922,13 +929,11 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
   if (mixer) root.add(mixer);
   if (!isCeilingKind(kind) && kind !== 'rug' && !canAdjustMount(item) && !isInstallationKind(kind)) {
     const shadow = new THREE.Mesh(
-      new THREE.CircleGeometry(Math.max(w, d) * 0.48, 24),
+      new THREE.CircleGeometry(0.5, 24),
       new THREE.MeshBasicMaterial({ color: '#0F172A', transparent: true, opacity: 0.18, depthWrite: false })
     );
-    if (kind==='bathtub' || kind==='shower') {
-      const length=Math.max(w,d);
-      shadow.scale.set(w/length,d/length,1);
-    }
+    // Keep the contact ellipse inside the footprint so a long counter does not paint a disc past the cutaway floor.
+    shadow.scale.set(w * 0.92, d * 0.92, 1);
     shadow.rotation.x = -Math.PI / 2;
     shadow.position.y = 0.012;
     shadow.name = `contact-${item.id}`;
@@ -1254,13 +1259,14 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
   }
 
   const surround = new THREE.Mesh(
-    new THREE.CircleGeometry(Math.max(design.lengthM, design.widthM) * 1.8, 48),
-    mat('#CBD5E1', { roughness: 1 })
+    new THREE.CircleGeometry(Math.max(design.lengthM, design.widthM) * 0.78, 48),
+    mat('#D6DEE8', { roughness: 1, transparent: true, opacity: 0.035, depthWrite: false })
   );
   surround.rotation.x = -Math.PI / 2;
   surround.position.set(design.lengthM / 2, -0.05, design.widthM / 2);
   surround.visible = design.lightingMood !== 'evening';
-  surround.receiveShadow = true;
+  // Furniture shadows stay on the floor. A shadow on the ground disc reads as a grey plate under the room.
+  surround.receiveShadow = false;
   surround.name = 'surround';
   group.add(surround);
 
@@ -1556,8 +1562,8 @@ function addLighting(group: THREE.Group, design: RoomDesign): void {
   const mood = design.lightingMood ?? 'studio';
   if (mood === 'evening') {
     // Warm fill so floor planks and furniture stay readable outside the lamp pools.
-    // A 30% lift from 0.028 still left the floor nearly black, so the hemisphere sits higher.
-    const hemi = new THREE.HemisphereLight('#A56B3C', '#3A2A1C', 0.11);
+    // Hemisphere ground stays warm and lighter than the planks, otherwise the near floor crushes to black.
+    const hemi = new THREE.HemisphereLight('#C4844A', '#7A5640', 0.18);
     hemi.name = 'hemi';
     group.add(hemi);
     const sun = new THREE.DirectionalLight('#FDBA74', 0.012);

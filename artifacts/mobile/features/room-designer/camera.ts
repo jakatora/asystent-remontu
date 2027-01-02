@@ -69,7 +69,8 @@ export function roomFov(
           tangent = Math.max(tangent, vy / depth, hx / (aspect * depth));
         }
     // Phone canvases are closer to square, so a tighter margin lets the room fill about 90% of the width.
-    const margin = aspect < 1.7 ? 1.05 : 1.08;
+    // Desktop iso keeps a small margin so the cutaway fills about 85% of the canvas height.
+    const margin = aspect < 1.7 ? 1.05 : 1.055;
     return Math.min(140, (Math.atan(tangent * margin) * 360) / Math.PI);
   }
   const min = preset === 'top' ? 42 : 57;

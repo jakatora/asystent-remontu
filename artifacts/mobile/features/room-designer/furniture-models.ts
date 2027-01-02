@@ -316,6 +316,19 @@ export function buildFurnitureModel(item: PlacedItem, variant: 'cook' | 'prep' |
   if (item.kind === 'washer') {
     root.add(rounded(w, h * 0.94, d, '#F8FAFC', 0, h * 0.5, 0, 0.035, { roughness: 0.26, metalness: 0.12, envMapIntensity: 0.8 }));
     root.add(rounded(w * 0.98, 0.04, d * 0.98, '#E2E8F0', 0, h - 0.01, 0, 0.01));
+    // Top panel stays readable from the isometric camera, where the front door is foreshortened.
+    const controls = rounded(w * 0.88, 0.012, d * 0.16, '#1E293B', 0, h + 0.012, -d * 0.3, 0.004, { roughness: 0.32, metalness: 0.18 });
+    controls.name = 'washer-top-controls';
+    root.add(controls);
+    const topDial = mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.014, 16), '#94A3B8', w * 0.28, h + 0.02, -d * 0.3, { metalness: 0.5, roughness: 0.24 });
+    topDial.name = 'washer-top-dial';
+    root.add(topDial);
+    root.add(mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.01, 10), '#64748B', w * 0.08, h + 0.018, -d * 0.3));
+    root.add(mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.01, 10), '#64748B', w * 0.16, h + 0.018, -d * 0.3));
+    const topDrawer = rounded(w * 0.3, 0.01, d * 0.28, '#CBD5E1', -w * 0.26, h + 0.012, d * 0.16, 0.004, { roughness: 0.34 });
+    topDrawer.name = 'washer-top-drawer';
+    root.add(topDrawer);
+    root.add(rounded(w * 0.22, 0.006, 0.012, '#64748B', -w * 0.26, h + 0.018, d * 0.28, 0.002));
     root.add(rounded(w * 0.9, h * 0.16, 0.02, '#F1F5F9', 0, h * 0.86, d / 2 + 0.008, 0.006));
     const door = mesh(new THREE.CylinderGeometry(0.175, 0.175, 0.03, 32), '#0F172A', 0, h * 0.44, d / 2 + 0.012, { roughness: 0.16, metalness: 0.4, envMapIntensity: 1 });
     door.rotation.x = Math.PI / 2;
@@ -398,9 +411,17 @@ export function buildFurnitureModel(item: PlacedItem, variant: 'cook' | 'prep' |
   if (item.kind === 'kitchen-counter' || item.kind === 'sink') {
     root.add(rounded(w * 0.96, 0.1, d * 0.92, '#44403C', 0, 0.05, -0.01, 0.01));
     root.add(rounded(w, h * 0.72, d * 0.96, tone.body, 0, h * 0.44, 0, 0.012));
-    const top = rounded(w + 0.05, 0.045, d + 0.05, tone.top, 0, h * 0.86, 0.01, 0.01, { roughness: 0.22, metalness: 0.06, envMapIntensity: 0.9 });
+    const top = rounded(w + 0.05, 0.045, d + 0.08, tone.top, 0, h * 0.86, 0.02, 0.01, { roughness: 0.22, metalness: 0.06, envMapIntensity: 0.9 });
     top.name = 'counter-top';
     root.add(top);
+    // The isometric cutaway often sees the back of a wall run. A rear panel and a proud lip keep that face from reading as a blank block.
+    const back = rounded(w * 0.98, h * 0.68, 0.018, shade(tone.body, -22), 0, h * 0.42, -d / 2 - 0.006, 0.004);
+    back.name = 'counter-back';
+    root.add(back);
+    const lip = rounded(w + 0.06, 0.016, 0.028, shade(tone.top, -28), 0, h * 0.828, -d / 2 - 0.028, 0.003, { roughness: 0.3 });
+    lip.name = 'counter-overhang';
+    root.add(lip);
+    root.add(rounded(w * 0.96, 0.08, 0.02, '#44403C', 0, 0.05, -d / 2 - 0.004, 0.004));
     const cook = variant === 'cook' && item.kind === 'kitchen-counter';
     const fronts = variant === 'prep' ? 3 : 2;
     for (let i = 0; i < fronts; i++) {
