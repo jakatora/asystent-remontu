@@ -7,6 +7,7 @@ import { visualTopThickness, sinkOutline } from './sink-tops';
 import { sinkFinish, sinkProduct, type SinkCard } from './sink-products';
 import { sinkLocal } from './sink-layout';
 import { createFloorTexture } from './textures';
+import { upholsteryTexture } from './fabric-textures';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import type { PlacedItem } from '@/types/room-designer';
@@ -513,13 +514,14 @@ export function buildFurnitureModel(item: PlacedItem, variant: 'cook' | 'prep' |
   }
 
   if (item.kind === 'sofa' || item.kind === 'armchair') {
+    const cloth = { map: upholsteryTexture(), roughness: 0.94, metalness: 0 };
     root.add(rounded(w * 0.92, 0.08, d * 0.86, '#44403C', 0, 0.06, 0, 0.02));
-    root.add(rounded(w, 0.2, d, tone.accent, 0, 0.2, 0, 0.06));
-    root.add(rounded(w * 0.9, 0.16, d * 0.62, tone.body, 0, 0.4, 0.08, 0.07));
-    root.add(rounded(w * 0.9, h * 0.46, 0.18, tone.body, 0, 0.6, -d * 0.34, 0.06));
-    root.add(rounded(0.16, 0.42, d * 0.9, tone.accent, -w * 0.44, 0.42, 0.02, 0.06));
-    root.add(rounded(0.16, 0.42, d * 0.9, tone.accent, w * 0.44, 0.42, 0.02, 0.06));
-    const cushion = rounded(w * (item.kind === 'sofa' ? 0.38 : 0.68), 0.15, d * 0.52, tone.body, item.kind === 'sofa' ? -w * 0.2 : 0, 0.53, 0.06, 0.07);
+    root.add(rounded(w, 0.2, d, tone.accent, 0, 0.2, 0, 0.06, cloth));
+    root.add(rounded(w * 0.9, 0.16, d * 0.62, tone.body, 0, 0.4, 0.08, 0.07, cloth));
+    root.add(rounded(w * 0.9, h * 0.46, 0.18, tone.body, 0, 0.6, -d * 0.34, 0.06, cloth));
+    root.add(rounded(0.16, 0.42, d * 0.9, tone.accent, -w * 0.44, 0.42, 0.02, 0.06, cloth));
+    root.add(rounded(0.16, 0.42, d * 0.9, tone.accent, w * 0.44, 0.42, 0.02, 0.06, cloth));
+    const cushion = rounded(w * (item.kind === 'sofa' ? 0.38 : 0.68), 0.15, d * 0.52, tone.body, item.kind === 'sofa' ? -w * 0.2 : 0, 0.53, 0.06, 0.07, cloth);
     cushion.name = 'cushion';
     root.add(cushion);
     const seam = (x: number, y: number, z: number, sw: number, sd: number) => {
@@ -529,11 +531,11 @@ export function buildFurnitureModel(item: PlacedItem, variant: 'cook' | 'prep' |
     };
     seam(item.kind === 'sofa' ? -w * 0.2 : 0, 0.605, 0.06, w * (item.kind === 'sofa' ? 0.34 : 0.6), 0.012);
     if (item.kind === 'sofa') {
-      root.add(rounded(w * 0.38, 0.15, d * 0.52, tone.body, w * 0.2, 0.53, 0.06, 0.07));
+      root.add(rounded(w * 0.38, 0.15, d * 0.52, tone.body, w * 0.2, 0.53, 0.06, 0.07, cloth));
       seam(w * 0.2, 0.605, 0.06, w * 0.34, 0.012);
       seam(0, 0.53, 0.06, 0.012, d * 0.42);
-      root.add(rounded(0.28, 0.22, 0.12, shade(tone.body, 18), -w * 0.2, 0.66, -d * 0.18, 0.055));
-      root.add(rounded(0.28, 0.22, 0.12, shade(tone.body, 10), w * 0.2, 0.66, -d * 0.18, 0.055));
+      root.add(rounded(0.28, 0.22, 0.12, shade(tone.body, 18), -w * 0.2, 0.66, -d * 0.18, 0.055, cloth));
+      root.add(rounded(0.28, 0.22, 0.12, shade(tone.body, 10), w * 0.2, 0.66, -d * 0.18, 0.055, cloth));
     }
     return root;
   }
@@ -596,10 +598,18 @@ export function buildFurnitureModel(item: PlacedItem, variant: 'cook' | 'prep' |
   }
 
   if (item.kind === 'chair' || item.kind === 'office-chair') {
-    root.add(rounded(w * 0.88, 0.07, d * 0.88, tone.body, 0, 0.46, 0.02, 0.025));
-    root.add(rounded(w * 0.84, h * 0.38, 0.06, tone.accent, 0, 0.72, -d * 0.34, 0.02));
+    const seat = rounded(w * 0.9, 0.032, d * 0.82, tone.body, 0, 0.455, 0.03, 0.014);
+    seat.name = 'chair-seat';
+    root.add(seat);
+    const back = rounded(w * 0.78, h * 0.34, 0.036, tone.accent, 0, 0.74, -d * 0.32, 0.07);
+    back.name = 'chair-back';
+    root.add(back);
+    root.add(mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.26, 8), tone.accent, -w * 0.3, 0.58, -d * 0.3));
+    root.add(mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.26, 8), tone.accent, w * 0.3, 0.58, -d * 0.3));
     [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {
-      root.add(mesh(new THREE.CylinderGeometry(0.016, 0.02, 0.44, 10), '#334155', sx * w * 0.32, 0.22, sz * d * 0.32));
+      const leg = mesh(new THREE.CylinderGeometry(0.01, 0.012, 0.44, 8), '#334155', sx * w * 0.34, 0.22, sz * d * 0.3);
+      leg.name = 'chair-leg';
+      root.add(leg);
     });
     return root;
   }

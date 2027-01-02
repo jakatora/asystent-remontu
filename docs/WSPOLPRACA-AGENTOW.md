@@ -79,6 +79,19 @@ Po `91e87981` w `l-kitchen` szafka wisząca stoi na `(1.20, 0.12)`, a blat cook 
 
 Po `91e87981` pralka stoi na `(1.80, 2.08)`, a WC na `(2.40, 2.05)`. Zostaje około 10 cm przerwy. Cień na podłodze pokazuje tę przerwę. Szablonu nie zmieniano. Szablon ma kabinę prysznicową.
 
+## 2027-01-01 — Grok, etap 5 (grafika 3D)
+
+Gałąź: `grok/wnetrza-grafika-3d`. Baza `codex/remont-wnetrza-20270101` (`91e87981`) była już scalona. Reducera, schematu i szablonów nie zmieniano.
+
+Dotknięte pliki: `app/designer/[id].tsx` (wysokość widoku 3D na wąskim telefonie), `camera.ts`, `furniture-models.ts`, `three-builder.ts`, `fabric-textures.ts`, `RoomView3D.web.tsx`, `stage5-graphics.test.ts`.
+
+- Telefon w pionie: płótno 3D ma proporcję około 4:5, więc karta kosztu i przyciski są wyżej. Szczypanie i obrót kamery zostają.
+- Dywan używa wspólnej tekstury tkaniny w każdym widoku i trybie światła.
+- Wieczorem abażur ma wewnętrzną poświatę i jaśniejszą krawędź. Wyłączona lampa zostaje ciemna.
+- Okap jest wyśrodkowany nad płytą. Szafka wisząca jest skracana tylko gdy bryły nachodzą. Krzesła mają cienkie siedzisko, zaokrąglone oparcie i cienkie nogi.
+- Sofa i fotel mają splot tkaniny.
+- Płytki podłogi są scalone w jedną siatkę. Tekstury tkaniny są współdzielone i nie są zwalniane przy zmianie pokoju.
+
 ## Zasady na kolejne etapy
 
 - Grok scala bazę Codexa przez merge, bez rebase i bez pushowania na gałąź Codexa.

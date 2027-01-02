@@ -183,7 +183,8 @@ describe('Dywany • konkretne warianty i ułożenie', () => {
     const scene = buildThreeRoom({ ...room, items: [oval] });
     try {
       const mesh = scene.getObjectByName('item-' + item.id)!.children[0];
-      expect(mesh.children).toHaveLength(10);
+      expect(mesh.children).toHaveLength(14);
+      expect(mesh.getObjectByName('rug-border')).toBeTruthy();
       const top = mesh.children[0] as import('three').Mesh<
         import('three').BufferGeometry,
         import('three').MeshStandardMaterial

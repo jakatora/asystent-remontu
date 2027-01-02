@@ -17,6 +17,8 @@ import { GROUT, layoutTiles, orientedTileSize } from './tile-layout';
 import { wallFaces } from './wall-zones';
 import { mainSegment, outlineBounds, type WallSegment } from './room-shape';
 import { buildFurnitureModel } from './furniture-models';
+import { rugFabricTexture, sharedLightPoolTexture } from './fabric-textures';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { openingStart, pointInPolygon, roomOutline, roomShapeOf, wallSegments } from './room-shape';
 import type { FinishProduct } from './finish-catalog';
 import type { TileDirection } from '@/types/room-designer';
@@ -37,26 +39,35 @@ function addFloorTiles(group: THREE.Group, design: RoomDesign, product: FinishPr
   const size = orientedTileSize(product, design.floorTileDirection);
   const surface=tileSurface(design,product,'floor',design.lengthM,design.widthM);
   const grout = design.floorTileGrid?.jointMm ? Math.max(0.003, design.floorTileGrid.jointMm / 1000) : 0.003;
+  const pieces: THREE.BufferGeometry[] = [];
   for (const tile of layoutTiles(design.lengthM, design.widthM, size.w, size.h, design.floorTileOffset,design.floorTileGrid)) {
-    const plank = box(
+    const geometry = new THREE.BoxGeometry(
       Math.max(0.0001, tile.w - grout),
       TILE_BODY,
-      Math.max(0.0001, tile.h - grout),
-      '#FFFFFF',
-      tile.x + tile.w / 2,
-      TILE_TOP - TILE_BODY / 2,
-      tile.y + tile.h / 2,
-      {map,roughness:floorRoughness('tiles',product.surface)}
+      Math.max(0.0001, tile.h - grout)
     );
-    const positions=plank.geometry.getAttribute('position');
-    const uv=plank.geometry.getAttribute('uv');
+    const px = tile.x + tile.w / 2;
+    const py = TILE_TOP - TILE_BODY / 2;
+    const pz = tile.y + tile.h / 2;
+    geometry.translate(px, py, pz);
+    const positions=geometry.getAttribute('position');
+    const uv=geometry.getAttribute('uv');
     for(let i=0;i<positions.count;i++){
-      uv.setXY(i,(positions.getX(i)+plank.position.x)/design.lengthM,1-(positions.getZ(i)+plank.position.z)/design.widthM);
+      uv.setXY(i, positions.getX(i) / design.lengthM, 1 - positions.getZ(i) / design.widthM);
     }
-    if(surface) (plank.material as THREE.MeshStandardMaterial).userData.tilePhoto=surface;
-    plank.castShadow = false;
-    group.add(plank);
+    pieces.push(geometry);
   }
+  if (!pieces.length) return;
+  const merged = mergeGeometries(pieces, false);
+  pieces.forEach((geometry) => geometry.dispose());
+  if (!merged) return;
+  const material = mat('#FFFFFF', { map, roughness: floorRoughness('tiles', product.surface) });
+  if (surface) material.userData.tilePhoto = surface;
+  const floorTiles = new THREE.Mesh(merged, material);
+  floorTiles.name = 'floor-tiles';
+  floorTiles.castShadow = false;
+  floorTiles.receiveShadow = true;
+  group.add(floorTiles);
 }
 
 function orientedVisual(product: FinishProduct, direction: TileDirection | undefined): { tileWM: number; tileHM: number } {
@@ -90,49 +101,7 @@ function mat(color: string, extras?: THREE.MeshStandardMaterialParameters): THRE
 }
 
 function rugFabric(): THREE.DataTexture {
-  const size = 64;
-  const data = new Uint8Array(size * size * 4);
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const noise = ((x * 17 + y * 29) % 11) - 5;
-      const tone = Math.max(0, Math.min(255, 246 + noise));
-      const i = (y * size + x) * 4;
-      data[i] = tone;
-      data[i + 1] = tone;
-      data[i + 2] = tone;
-      data[i + 3] = 255;
-    }
-  }
-  const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
-  texture.wrapS = THREE.RepeatWrapping;
-  texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(6, 4);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.needsUpdate = true;
-  texture.magFilter = THREE.LinearFilter;
-  texture.minFilter = THREE.LinearFilter;
-  return texture;
-}
-
-function lightPoolTexture(): THREE.DataTexture {
-  const size = 64;
-  const data = new Uint8Array(size * size * 4);
-  const mid = (size - 1) / 2;
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const falloff = Math.max(0, 1 - Math.hypot(x - mid, y - mid) / mid);
-      const i = (y * size + x) * 4;
-      data[i] = 255;
-      data[i + 1] = 214;
-      data[i + 2] = 150;
-      data[i + 3] = Math.round(falloff * falloff * 210);
-    }
-  }
-  const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
-  texture.needsUpdate = true;
-  texture.magFilter = THREE.LinearFilter;
-  texture.minFilter = THREE.LinearFilter;
-  return texture;
+  return rugFabricTexture();
 }
 
 function box(
@@ -195,6 +164,115 @@ function torus(
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   return mesh;
+}
+
+function addLampShade(
+  root: THREE.Group,
+  spec: {
+    radiusTop: number;
+    radiusBottom: number;
+    height: number;
+    y: number;
+    color: string;
+    lightOff: boolean;
+    evening: boolean;
+    dayColor: string;
+    dayIntensity: number;
+    eveningIntensity: number;
+  }
+): void {
+  const lit = !spec.lightOff && spec.evening;
+  const shade = cyl(spec.radiusTop, spec.radiusBottom, spec.height, spec.lightOff ? '#78716C' : spec.color, 0, spec.y, 0, {
+    emissive: spec.lightOff ? '#000000' : spec.evening ? '#FFD7A1' : spec.dayColor,
+    emissiveIntensity: spec.lightOff ? 0 : spec.evening ? spec.eveningIntensity : spec.dayIntensity,
+    transparent: lit,
+    opacity: lit ? 0.74 : 1,
+    side: lit ? THREE.DoubleSide : THREE.FrontSide,
+    depthWrite: !lit,
+    roughness: 0.62,
+  });
+  shade.name = 'lamp-shade';
+  root.add(shade);
+  if (!lit) return;
+  const glow = cyl(
+    spec.radiusTop * 0.72,
+    spec.radiusBottom * 0.72,
+    spec.height * 0.78,
+    '#FFE8C4',
+    0,
+    spec.y,
+    0,
+    { emissive: '#FFD7A1', emissiveIntensity: 3.4, roughness: 0.28 }
+  );
+  glow.name = 'lamp-shade-glow';
+  glow.castShadow = false;
+  root.add(glow);
+  const rimRadius = Math.max(spec.radiusTop, spec.radiusBottom) * 0.98;
+  const rim = new THREE.Mesh(
+    new THREE.TorusGeometry(rimRadius, 0.011, 8, 28),
+    mat('#FFF6E4', { emissive: '#FFE2B0', emissiveIntensity: 3.8, roughness: 0.22 })
+  );
+  rim.rotation.x = Math.PI / 2;
+  rim.position.y = spec.y - spec.height * 0.42;
+  rim.name = 'lamp-shade-rim';
+  rim.castShadow = false;
+  root.add(rim);
+}
+
+function fitHoodOverHobAndClearCabinets(group: THREE.Group, design: RoomDesign): void {
+  const hoods = design.items.filter((item) => item.kind === 'range-hood');
+  const cabinets = design.items.filter((item) => item.kind === 'wall-cabinet');
+  const cooks = design.items.filter((item) => item.kind === 'kitchen-counter' || item.kind === 'stove');
+  for (const hood of hoods) {
+    const hoodRoot = group.getObjectByName(`item-${hood.id}`);
+    if (!hoodRoot) continue;
+    let hob: THREE.Object3D | undefined;
+    for (const cook of cooks) {
+      hob = group.getObjectByName(`item-${cook.id}`)?.getObjectByName('counter-hob') ?? hob;
+    }
+    if (hob) {
+      const hobWorld = new THREE.Vector3();
+      hob.getWorldPosition(hobWorld);
+      const local = hoodRoot.worldToLocal(hobWorld.clone());
+      if (Math.hypot(local.x, local.z) < 0.45) {
+        hoodRoot.children.forEach((child) => {
+          child.position.x += local.x;
+          child.position.z += local.z;
+        });
+      }
+    }
+    hoodRoot.updateMatrixWorld(true);
+    const hoodBox = new THREE.Box3().setFromObject(hoodRoot);
+    for (const cabinet of cabinets) {
+      const cabinetRoot = group.getObjectByName(`item-${cabinet.id}`);
+      if (!cabinetRoot) continue;
+      cabinetRoot.updateMatrixWorld(true);
+      const cabinetBox = new THREE.Box3().setFromObject(cabinetRoot);
+      if (!hoodBox.intersectsBox(cabinetBox)) continue;
+      const hoodCenter = hoodBox.getCenter(new THREE.Vector3());
+      const localHood = cabinetRoot.worldToLocal(hoodCenter.clone());
+      const overlapX = Math.min(cabinetBox.max.x, hoodBox.max.x) - Math.max(cabinetBox.min.x, hoodBox.min.x);
+      const overlapZ = Math.min(cabinetBox.max.z, hoodBox.max.z) - Math.max(cabinetBox.min.z, hoodBox.min.z);
+      const useX = overlapX >= overlapZ;
+      const overlap = Math.max(0, useX ? overlapX : overlapZ);
+      if (overlap < 0.004) continue;
+      const sign = (useX ? localHood.x : localHood.z) >= 0 ? 1 : -1;
+      const span = Math.max(0.2, useX ? cabinet.widthM : cabinet.depthM);
+      const keep = Math.max(0.42, 1 - (overlap + 0.03) / span);
+      cabinetRoot.traverse((obj) => {
+        const mesh = obj as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        if (useX) {
+          mesh.scale.x *= keep;
+          mesh.position.x -= sign * (overlap + 0.03) * 0.5;
+        } else {
+          mesh.scale.z *= keep;
+          mesh.position.z -= sign * (overlap + 0.03) * 0.5;
+        }
+      });
+      cabinetRoot.userData.clippedForHood = true;
+    }
+  }
 }
 
 function addLegs(root: THREE.Group, w: number, d: number, legH: number, color: string): void {
@@ -457,17 +535,23 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
       const evening = design.lightingMood === 'evening';
       root.add(cyl(0.13, 0.15, 0.03, '#44403C', 0, 0.015, 0));
       root.add(cyl(0.018, 0.018, h * 0.72, '#78716C', 0, h * 0.38, 0));
-      const shade = cyl(0.18, 0.22, 0.24, item.lightOff ? '#78716C' : c, 0, h * 0.86, 0, {
-        emissive: item.lightOff ? '#000000' : evening ? '#FFD7A1' : beam.color,
-        emissiveIntensity: item.lightOff ? 0 : evening ? 1.35 : 0.25,
+      addLampShade(root, {
+        radiusTop: 0.18,
+        radiusBottom: 0.22,
+        height: 0.24,
+        y: h * 0.86,
+        color: item.lightOff ? '#78716C' : c,
+        lightOff: Boolean(item.lightOff),
+        evening,
+        dayColor: beam.color,
+        dayIntensity: 0.25,
+        eveningIntensity: 1.35,
       });
-      shade.name = 'lamp-shade';
-      root.add(shade);
       break;
     }
     case 'ceiling-lamp': {
       const beam=lightPreview(item, design);
-      const glow={ emissive: item.lightOff ? '#000000' : design.lightingMood==='evening' ? '#FFD7A1' : beam.color, emissiveIntensity: item.lightOff ? 0 : design.lightingMood==='evening' ? 1.45 : .2 };
+      const evening = design.lightingMood === 'evening';
       const drop = Math.min(0.72, Math.max(0.42, roomHeight * 0.22));
       root.add(cyl(0.07, 0.07, 0.02, '#E7E5E4', 0, -0.01, 0));
       const cord = cyl(0.006, 0.006, drop, '#78716C', 0, -drop / 2, 0);
@@ -477,9 +561,31 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
         const ring=cyl(.22,.22,.08,c,0,-drop-0.04,0);
         ring.name='ceiling-housing';
         root.add(ring);
-        root.add(cyl(.2,.18,.05,'#F1F5F9',0,-drop-0.1,0,glow));
+        addLampShade(root, {
+          radiusTop: 0.2,
+          radiusBottom: 0.18,
+          height: 0.05,
+          y: -drop - 0.1,
+          color: '#F1F5F9',
+          lightOff: Boolean(item.lightOff),
+          evening,
+          dayColor: beam.color,
+          dayIntensity: 0.2,
+          eveningIntensity: 1.45,
+        });
       }else{
-        root.add(cyl(0.16, 0.22, 0.12, c, 0, -drop - 0.06, 0, glow));
+        addLampShade(root, {
+          radiusTop: 0.16,
+          radiusBottom: 0.22,
+          height: 0.12,
+          y: -drop - 0.06,
+          color: c,
+          lightOff: Boolean(item.lightOff),
+          evening,
+          dayColor: beam.color,
+          dayIntensity: 0.2,
+          eveningIntensity: 1.45,
+        });
       }
       break;
     }
@@ -523,16 +629,50 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
       const geometry=curved?new THREE.CylinderGeometry(.5,.5,h,64).scale(w,1,d):new THREE.BoxGeometry(w,h,d);
       const {body,accent,bands}=rugSurface(item);
       const fabric = rugFabric();
-      const rug = new THREE.Mesh(geometry, mat(body, { map: fabric, roughness: 0.96, metalness: 0 }));
+      const rug = new THREE.Mesh(
+        geometry,
+        mat(body, {
+          map: fabric,
+          roughness: 0.98,
+          metalness: 0,
+          polygonOffset: true,
+          polygonOffsetFactor: -2,
+          polygonOffsetUnits: -2,
+        })
+      );
       rug.position.y = h / 2;
       rug.receiveShadow = true;
+      rug.renderOrder = 2;
       rug.name = 'rug-fabric';
       root.add(rug);
+      const edge = darken(body);
+      const borderMat = mat(edge, { map: fabric, roughness: 0.98, metalness: 0 });
+      const borderH = Math.min(h, Math.max(0.004, h * 0.85));
+      const strips: Array<[number, number, number, number]> = [
+        [w, borderH, 0.035, 0],
+        [w, borderH, -0.035, 0],
+        [0.035, borderH, d, 1],
+        [-0.035, borderH, d, 1],
+      ];
+      for (const [sx, sy, sz, along] of strips) {
+        const strip = new THREE.Mesh(
+          new THREE.BoxGeometry(along ? 0.04 : w, sy, along ? d : 0.04),
+          borderMat
+        );
+        strip.position.set(along ? (sx > 0 ? w / 2 - 0.02 : -w / 2 + 0.02) : 0, borderH / 2, along ? 0 : (sz > 0 ? d / 2 - 0.02 : -d / 2 + 0.02));
+        strip.name = 'rug-border';
+        strip.receiveShadow = true;
+        root.add(strip);
+      }
       for(const b of bands){
-        const stripe=new THREE.Mesh(new THREE.PlaneGeometry(b.width*.98,b.depth),mat(accent,{roughness:.95,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
+        const stripe=new THREE.Mesh(
+          new THREE.PlaneGeometry(b.width*.98,b.depth),
+          mat(accent,{ map: fabric, roughness:.95, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1 })
+        );
         stripe.rotation.x=-Math.PI/2;
         stripe.position.set(0,h+.0002,b.offset);
         stripe.receiveShadow=true;
+        stripe.name = 'rug-band';
         root.add(stripe);
       }
       break;
@@ -932,6 +1072,8 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
   }
   design.openings.forEach((opening) => addOpening(group, design, opening, hidden));
   visiblePlanItems(design).forEach((item) => addFurniture(group, item, design.heightM, design, floorTop));
+  group.updateMatrixWorld(true);
+  fitHoodOverHobAndClearCabinets(group, design);
   addFixtureGapShadow(group, design);
   addBacksplashes(group, design, hidden);
   for(const counter of buildSinkTops(design))group.add(counter);
@@ -1110,7 +1252,7 @@ function addLighting(group: THREE.Group, design: RoomDesign): void {
     sun.name = 'sun';
     sun.position.set(design.lengthM * 0.4, design.heightM * 1.6, design.widthM * 0.2);
     group.add(sun);
-    const poolMap = lightPoolTexture();
+    const poolMap = sharedLightPoolTexture();
     let shadows = 0;
     visiblePlanItems(design)
       .filter(
@@ -1136,7 +1278,7 @@ function addLighting(group: THREE.Group, design: RoomDesign): void {
           new THREE.MeshBasicMaterial({ map: poolMap, transparent: true, opacity: 0.88, depthWrite: false })
         );
         pool.rotation.x = -Math.PI / 2;
-        pool.position.set(item.x, 0.02, item.y);
+        pool.position.set(item.x, 0.034, item.y);
         pool.name = `lamp-pool-${item.id}`;
         group.add(pool);
         const wall = nearestWall(design, item.x, item.y);
@@ -1477,10 +1619,12 @@ export function disposeObject(root: THREE.Object3D): void {
     const material = mesh.material;
     if (Array.isArray(material)) material.forEach((entry) => entry.dispose());
     else if (material) {
-      const std = material as THREE.MeshStandardMaterial;
-      if (std.map && std.map.userData?.shared !== true && !recycled.has(std.map)) {
-        recycled.add(std.map);
-        std.map.dispose();
+      const mapped = material as THREE.MeshStandardMaterial;
+      for (const texture of [mapped.map, mapped.emissiveMap, mapped.alphaMap, mapped.normalMap, mapped.roughnessMap]) {
+        if (texture && texture.userData?.shared !== true && !recycled.has(texture)) {
+          recycled.add(texture);
+          texture.dispose();
+        }
       }
       material.dispose();
     }

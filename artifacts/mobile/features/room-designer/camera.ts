@@ -50,7 +50,7 @@ export function roomFov(
           tangent = Math.max(tangent, vy / depth, hx / (aspect * depth));
         }
     // Small margin so the cutaway stays inside the viewport on desktop and phone.
-    return Math.min(140, (Math.atan(tangent * 1.08) * 360) / Math.PI);
+    return Math.min(140, (Math.atan(tangent * (aspect < 1 ? 1.05 : 1.08)) * 360) / Math.PI);
   }
   const min = preset === 'top' ? 42 : 57;
   return Math.min(

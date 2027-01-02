@@ -229,7 +229,13 @@ export function RoomView3D({
       const bg = lightingBackground(current.lightingMood);
       renderer.setClearColor(bg, 1);
       scene.background = new THREE.Color(bg);
+      const frameStarted = performance.now();
       renderer.render(scene, camera);
+      canvas.dataset.frameMs = (performance.now() - frameStarted).toFixed(2);
+      canvas.dataset.drawCalls = String(renderer.info.render.calls);
+      canvas.dataset.triangles = String(renderer.info.render.triangles);
+      canvas.dataset.textures = String(renderer.info.memory.textures);
+      canvas.dataset.geometries = String(renderer.info.memory.geometries);
       const selectedItem = current.items.find((item) => item.id === selectedRef.current);
       canvas.dataset.selectedId = selectedRef.current ?? '';
       canvas.dataset.selectedX = selectedItem ? selectedItem.x.toFixed(3) : '';

@@ -280,6 +280,7 @@ export default function DesignerEditorScreen() {
     compact && (panel !== 'none' || sceneOptions) ? null : (design.items.find((item) => item.id === editor.selectedItemId) ?? null);
   const stacked=selected?stackedWith(design.items,selected):[];
   const phonePanel = compact && panel !== 'none';
+  const phonePortrait = compact && height > width && !phonePanel;
   const detail = !!detailId && detailId===editor.selectedItemId && panel==='none' && design.items.some(i=>i.id===detailId);
   const showPlan = !detail && (editor.viewMode === 'plan' || (editor.viewMode === 'split' && !phonePanel));
   const problems = issues.filter((issue, i) => issues.findIndex(other => other.itemId === issue.itemId) === i);
@@ -544,6 +545,9 @@ export default function DesignerEditorScreen() {
           <View
             style={{
               flex: phonePanel ? 0 : 1,
+              flexGrow: phonePortrait && show3d && !showPlan ? 0 : undefined,
+              flexShrink: phonePortrait && show3d && !showPlan ? 0 : undefined,
+              flexBasis: phonePortrait && show3d && !showPlan ? 'auto' : undefined,
               minHeight: phonePanel ? 180 : 0,
               height: phonePanel ? 180 : undefined,
               overflow: 'hidden',
@@ -575,7 +579,17 @@ export default function DesignerEditorScreen() {
               </View>
             )}
             {show3d && (
-              <View style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
+              <View
+                style={{
+                  flex: phonePortrait && !showPlan ? undefined : 1,
+                  flexGrow: phonePortrait && !showPlan ? 0 : undefined,
+                  flexShrink: 0,
+                  minHeight: 0,
+                  overflow: 'hidden',
+                  width: '100%',
+                  height: phonePortrait && !showPlan ? Math.round((width - 20) * 1.25) : undefined,
+                }}
+              >
                 <View style={{ flex: 1, minHeight: 0 }}>
                   <RoomView3D
                     focusWall={focusWall&&design.murals?.[focusWall]?focusWall:undefined}
