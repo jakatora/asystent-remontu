@@ -315,6 +315,7 @@ async function scenario(page, shot, destination) {
     else if (process.env.QA_ZONES === '1') await require('./designer-zones-smoke.cjs')(page, shot);
     else if (process.env.QA_ORDERS === '1') await require('./designer-orders-smoke.cjs')(page, shot);
     else if (process.env.QA_FURNITURE === '1') await require('./designer-furniture-smoke.cjs')(page, shot);
+    else if (process.env.QA_FINISH_PROPERTIES === '1') await require('./designer-finish-properties-smoke.cjs')(page, shot);
     else if (process.env.QA_SURFACES === '1') await require('./designer-surfaces-smoke.cjs')(page, shot);
     else await scenario(page, shot, destination);
     assert.deepEqual(errors, []);

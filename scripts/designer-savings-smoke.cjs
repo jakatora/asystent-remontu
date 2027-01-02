@@ -76,7 +76,7 @@ module.exports = async function tileSavings(page, shot) {
     await check('wall', 'finish-tile:' + prefix + '94484245');
     await click('finish-tile:' + prefix + '94484245');
     await check('wall-qty', 'selected-surface-quantity');
-    assert.match(await el('selected-surface-quantity').innerText(), /16 opak\. · 4080,00 zł/);
+    assert.match(await el('selected-surface-quantity').innerText(), /16 opak\. · 4080,00\szł/);
     await tap('Podłoga');
     await input.fill('78157343');
     await check('real', 'finish-tile:' + prefix + '78157343');
@@ -92,7 +92,7 @@ module.exports = async function tileSavings(page, shot) {
     assert.ok(diff);
     await click('finish-tile:' + prefix + '78157343');
     await check('used', 'selected-surface-quantity');
-    assert.match(await el('selected-surface-quantity').innerText(), /8 opak\. · 769,52 zł/);
+    assert.match(await el('selected-surface-quantity').innerText(), /8 opak\. · 769,52\szł/);
     assert.equal(previous - (await cents()), Number(diff[1].replace(/\D/g, '')));
     await tap('Produkty');
     await input.fill('76963217');

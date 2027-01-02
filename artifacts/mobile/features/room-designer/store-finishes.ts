@@ -1,3 +1,4 @@
+import { finishProperties } from './finish-properties';
 import { cartonFor } from './cartons';
 import type { RoomTile } from '@/types/room-designer';
 import type { FinishProduct } from './finish-catalog';
@@ -188,7 +189,7 @@ export function asFinish(tile?: RoomTile): FinishProduct | undefined {
     dryOnly:pack&&!pack.wet?true:undefined,
     wallFinish:pack?.usage==='floor'?undefined:paint?'paint':wallpaper?'wallpaper':tile.kind==='wall-panel'?'panels':panel?undefined:'tiles',
     floorFinish:wallOnly?undefined:panel?'oak-panels':'tiles',
-    look:panel?'drewno':!custom && /mozaik/i.test(tile.name)?'mozaika':'gladka',
+    ...finishProperties({ kind: tile.kind ?? 'tile', name: tile.name }),
     canLiters:paint ? tile.canLiters : undefined,
     coverageM2PerLiter:paint ? tile.coverageM2PerLiter : undefined,
     coats:paint ? tile.coats : undefined,
@@ -205,7 +206,6 @@ export function asFinish(tile?: RoomTile): FinishProduct | undefined {
     tileWM: paint ? 0 : tile.widthCm / 100,
     tileHM: paint ? 0 : tile.heightCm / 100,
     color: tile.color,
-    surface: 'mat',
     fetchedAt: tile.checkedOn ?? '',
     priceKind: tile.packagePricePLN != null ? (tile.checkedOn && !custom?'zweryfikowana':'orientacyjna') : 'sprawdz',
     packagePricePLN: tile.packagePricePLN,

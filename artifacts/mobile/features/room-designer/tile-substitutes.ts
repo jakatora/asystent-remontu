@@ -1,4 +1,5 @@
 import type { RoomDesign, WallId } from '@/types/room-designer';
+import { similarFinish } from './finish-properties';
 import { cartonIssue, inStoreOnly, needsStockCheck } from './cartons';
 import { FINISH_CATALOG, quantityForFinish, type FinishProduct } from './finish-catalog';
 import { computeRoomAreas } from './geometry';
@@ -122,10 +123,7 @@ export function tileSubstitutes(
       product,
       size: candidateSize,
       similarName: !otherSizes && originalName === nameKey(product),
-      sameSurface:
-        original.surface !== 'inna' &&
-        product.surface === original.surface &&
-        (original.look === 'drewno') === (product.look === 'drewno'),
+      sameSurface: similarFinish(original, product),
       manual: manual != null,
       packages: qty.packages,
       unitPrice: qty.unitPricePLN,

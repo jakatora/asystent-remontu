@@ -1,3 +1,4 @@
+import { finishDescription } from '@/features/room-designer/finish-properties';
 import React, { useMemo, useState } from 'react';
 import {
   View,
@@ -45,6 +46,7 @@ function Offer({ offer, choose, selected }: { offer: CeilingOption; choose: () =
         <View style={s.copy}>
           <Txt w="semibold" style={[s.small, { color: C.primary }]}>
             {storeLabel(p.sourceUrl)}
+            {finishDescription(p) ? ' · ' + finishDescription(p) : ''}
             {selected ? ' · Wybrano' : ''}
           </Txt>
           <Txt w="semibold" style={s.name}>
@@ -98,6 +100,7 @@ function Details({
           </Txt>
           <Txt style={s.small}>
             {storeLabel(p.sourceUrl)}
+            {finishDescription(p) ? ' · ' + finishDescription(p) : ''}
             {seller ? ' · ' + seller : checkPaintSeller(ref?.store, ref?.sku) ? ' · sprawdź sprzedawcę' : ''}
           </Txt>
           {!!ref && /^\d+$/.test(ref.sku) && <Txt style={s.small}>Nr {ref.sku}</Txt>}
