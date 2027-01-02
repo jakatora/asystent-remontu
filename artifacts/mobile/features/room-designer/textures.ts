@@ -114,26 +114,117 @@ function smoothstep(edge0: number, edge1: number, value: number): number {
   return t * t * (3 - 2 * t);
 }
 
-function ridged(x: number, y: number): number {
-  return 1 - Math.abs(fbm(x, y) * 2 - 1);
+type MarbleKind = 'calacata' | 'lomero' | 'solace';
+
+function marbleKind(name: string, dark: boolean): MarbleKind {
+  const text = name.toLocaleLowerCase('pl-PL');
+  if (/solace/.test(text) || dark) return 'solace';
+  if (/lomero/.test(text)) return 'lomero';
+  return 'calacata';
 }
 
-/** World-space marble: cloudy base plus a few soft branching ridges, not a stroke per tile. */
-function marbleField(wx: number, wy: number): { cloud: number; vein: number } {
-  const cloud = fbm(wx * 0.72, wy * 0.72) * 0.58 + fbm(wx * 1.9 + 3.4, wy * 1.9 - 1.8) * 0.42;
-  const warpX = (fbm(wx * 0.42 + 1.6, wy * 0.42 - 2.4) - 0.5) * 2.8;
-  const warpY = (fbm(wx * 0.42 - 3.2, wy * 0.42 + 1.1) - 0.5) * 2.8;
-  const x = wx * 0.92 + warpX;
-  const y = wy * 0.92 + warpY;
-  const primary = ridged(x, y);
-  const branch = ridged(x * 1.85 + 5.4, y * 1.85 - 2.8);
-  const hair = ridged(x * 3.4 - 2.1, y * 3.4 + 4.6);
-  const width = 0.58 + fbm(wx * 1.45, wy * 1.45) * 0.16;
-  const vein =
-    smoothstep(width, width + 0.22, primary) * 0.92 +
-    smoothstep(0.74, 0.93, branch) * 0.42 +
-    smoothstep(0.84, 0.97, hair) * 0.18;
-  return { cloud, vein: Math.min(1, vein) };
+/** Distance to a wandering line, in metres. Width stays within a few millimetres. */
+function lineVein(
+  wx: number,
+  wy: number,
+  angle: number,
+  offset: number,
+  widthM: number,
+  warpM: number,
+  seed: number,
+  halo = 1
+): number {
+  const c = Math.cos(angle);
+  const s = Math.sin(angle);
+  const along = wx * c + wy * s;
+  const across = -wx * s + wy * c;
+  // Most of a stone face sits far from any vein. Skip the noise when the pixel cannot reach the stroke.
+  const reach = warpM * 0.96 + widthM * 1.52 * (halo + 2.4) + 0.008;
+  if (Math.abs(across - offset) > reach) return 0;
+  // A slow meander plus a shorter kink. The old warp was too small, so the mark read as a ruled pen line.
+  const bend =
+    (fbm(along * 0.62 + seed, seed * 1.4) - 0.5) * warpM +
+    (fbm(along * 1.85 + seed * 2.2, seed - 0.6) - 0.5) * warpM * 0.62 +
+    (valueNoise(along * 4.6 + seed, seed) - 0.5) * warpM * 0.22 +
+    (valueNoise(along * 11.4 + seed * 0.8, seed + 2.7) - 0.5) * warpM * 0.07 +
+    // Millimetre-scale jag. A perfectly smooth S-curve still reads as a drawn stroke.
+    (valueNoise(along * 28 + seed * 1.3, seed - 1.8) - 0.5) * 0.0034 +
+    (valueNoise(along * 54 + seed, seed + 4.1) - 0.5) * 0.0016;
+  const width = widthM * (0.34 + fbm(along * 3.6 + seed, seed + 2.4) * 1.18);
+  const dist = Math.abs(across - offset - bend);
+  // Long veins still thin and fade. A constant hairline from edge to edge looks drawn, not quarried.
+  const presence = 0.22 + 0.78 * smoothstep(0.14, 0.56, fbm(along * 0.48 + seed * 0.4, seed + 1.7));
+  const core = 1 - smoothstep(width * 0.04, width * halo, dist);
+  // A faint mineral feather, only a few millimetres wider than the vein, not a smoke band.
+  const feather = (1 - smoothstep(width * 0.7, width * (halo + 2.4), dist)) * 0.22;
+  return Math.min(1, core * presence + feather * presence);
+}
+
+/** A short fork that leaves the parent vein and dies out, still in world space. */
+function branchVein(
+  wx: number,
+  wy: number,
+  angle: number,
+  offset: number,
+  startAlong: number,
+  lengthM: number,
+  widthM: number,
+  warpM: number,
+  seed: number
+): number {
+  const along = wx * Math.cos(angle) + wy * Math.sin(angle);
+  const local = along - startAlong;
+  if (local < -0.03 || local > lengthM + 0.03) return 0;
+  const fadeIn = smoothstep(-0.02, 0.07, local);
+  const fadeOut = 1 - smoothstep(lengthM - 0.09, lengthM, local);
+  return lineVein(wx, wy, angle, offset + local * 0.2, widthM, warpM, seed) * fadeIn * fadeOut;
+}
+
+/** World-space stone veins: thin wandering lines that continue across tile joints. */
+function marbleVeins(wx: number, wy: number, kind: MarbleKind): number {
+  if (kind === 'lomero') {
+    const angle = 0.64;
+    const core =
+      lineVein(wx, wy, angle, 0.12, 0.0026, 0.16, 1.1) * 0.78 +
+      lineVein(wx, wy, angle + 0.16, 0.4, 0.002, 0.13, 3.3) * 0.58 +
+      lineVein(wx, wy, angle - 0.22, 0.68, 0.0016, 0.11, 5.2) * 0.46 +
+      branchVein(wx, wy, angle + 0.34, 0.22, 0.35, 0.42, 0.0014, 0.07, 7.4) * 0.38;
+    const halo = lineVein(wx, wy, angle, 0.12, 0.0024, 0.16, 1.1, 2.8) * 0.16;
+    return Math.min(1, core + halo);
+  }
+  if (kind === 'solace') {
+    const angle = 0.46;
+    const core =
+      lineVein(wx, wy, angle, 0.16, 0.0028, 0.22, 2.1) * 0.94 +
+      lineVein(wx, wy, angle - 0.14, 0.5, 0.0018, 0.18, 6.4) * 0.56 +
+      lineVein(wx, wy, angle + 0.11, 0.8, 0.0022, 0.19, 8.2) * 0.66 +
+      branchVein(wx, wy, angle + 0.38, 0.28, 0.22, 0.42, 0.0014, 0.08, 4.7) * 0.4;
+    const halo = lineVein(wx, wy, angle, 0.16, 0.0026, 0.2, 2.1, 2.6) * 0.14;
+    return Math.min(1, core + halo);
+  }
+  // Calacata: a few long grey-gold veins, mostly one diagonal, with a short branch.
+  const angle = 0.58;
+  const core =
+    lineVein(wx, wy, angle, 0.16, 0.0034, 0.24, 0.6) * 1 +
+    lineVein(wx, wy, angle + 0.11, 0.48, 0.0024, 0.2, 2.8) * 0.82 +
+    lineVein(wx, wy, angle - 0.09, 0.78, 0.002, 0.17, 6.9) * 0.66 +
+    branchVein(wx, wy, angle + 0.36, 0.22, 0.18, 0.5, 0.0015, 0.08, 4.5) * 0.5 +
+    branchVein(wx, wy, angle - 0.28, 0.5, 0.62, 0.34, 0.0013, 0.06, 8.6) * 0.36 +
+    lineVein(wx, wy, angle + 0.04, 0.32, 0.0011, 0.12, 9.1) * 0.26;
+  const halo = lineVein(wx, wy, angle, 0.16, 0.0032, 0.24, 0.6, 3.1) * 0.18;
+  return Math.min(1, core + halo);
+}
+
+function marbleVeinColor(kind: MarbleKind, wx = 0, wy = 0): { r: number; g: number; b: number } {
+  if (kind === 'solace') return { r: 214, g: 210, b: 204 };
+  if (kind === 'lomero') return { r: 118, g: 114, b: 108 };
+  // Grey along most of the vein, with warmer gold where the mineral shifts.
+  const gold = 0.18 + 0.62 * fbm(wx * 1.15 + 0.4, wy * 1.15 - 0.2);
+  return {
+    r: Math.round(104 + (158 - 104) * gold),
+    g: Math.round(100 + (128 - 100) * gold),
+    b: Math.round(94 + (82 - 94) * gold),
+  };
 }
 
 function paintFace(
@@ -148,19 +239,34 @@ function paintFace(
   surfaceHM: number,
   color: string,
   tone: number,
-  look: string
+  look: string,
+  name = ''
 ): void {
-  const base = shadeRgb(color, tone);
   const dark = isDark(color);
+  const kind = look === 'marmur' ? marbleKind(name, dark) : 'calacata';
+  // Calacata stays a warm near-white. Catalog colour is already in that range.
+  const base = look === 'marmur' && kind === 'calacata' ? shadeRgb('#F3F0EA', tone) : shadeRgb(color, tone);
   for (let py = Math.max(0, startY); py < Math.min(canvasH, endY); py++) {
     const wy = ((py + 0.5) / canvasH) * surfaceHM;
     for (let px = Math.max(0, left); px < Math.min(canvasW, endX); px++) {
       const wx = ((px + 0.5) / canvasW) * surfaceWM;
       let delta = 0;
       if (look === 'marmur') {
-        const field = marbleField(wx, wy);
-        // Light marble needs a darker vein or the wall reads as a plain white tile after lighting.
-        delta = (field.cloud - 0.5) * (dark ? 28 : 38) + field.vein * (dark ? 58 : -84);
+        // Low-frequency cloud stays faint so the face reads as stone, not smoke.
+        const cloud = (fbm(wx * 0.32, wy * 0.32) - 0.5) * (kind === 'lomero' ? 6 : 4);
+        const grain = (valueNoise(wx * 38, wy * 38) - 0.5) * 3.2;
+        const vein = marbleVeins(wx, wy, kind);
+        const mix = Math.min(1, vein);
+        const veinRgb = mix > 0.01 ? marbleVeinColor(kind, wx, wy) : base;
+        const lift = Math.round(cloud + grain);
+        canvas.setPixel(
+          px,
+          py,
+          Math.max(0, Math.min(255, Math.round(base.r + lift + (veinRgb.r - base.r) * mix))),
+          Math.max(0, Math.min(255, Math.round(base.g + lift + (veinRgb.g - base.g) * mix))),
+          Math.max(0, Math.min(255, Math.round(base.b + lift + (veinRgb.b - base.b) * mix)))
+        );
+        continue;
       } else if (look === 'beton' || look === 'kamien') {
         // Large soft mottling, then fine grain. Per-pixel hash speckles read as stars.
         const mottle = fbm(wx * 0.68, wy * 0.68) * 0.52 + fbm(wx * 2.15, wy * 2.15) * 0.32 + fbm(wx * 5.4, wy * 5.4) * 0.16;
@@ -648,7 +754,21 @@ function drawSurfaceTiles(
       const endX = gap ? Math.round(x+shift+pxW+gapX)-Math.max(1,Math.round(gapX)) : Math.round(x + shift + pxW) - groutPx;
       const endY = gap ? Math.round(plankY+pxH+gapY)-Math.max(1,Math.round(gapY)) : Math.round(Math.min(plankY+pxH, canvasH)) - groutPx;
       if (render.look === 'marmur' || render.look === 'beton' || render.look === 'kamien') {
-        paintFace(canvas, left, startY, endX, endY, canvasW, canvasH, surfaceWM, surfaceHM, color, tone, render.look);
+        paintFace(
+          canvas,
+          left,
+          startY,
+          endX,
+          endY,
+          canvasW,
+          canvasH,
+          surfaceWM,
+          surfaceHM,
+          color,
+          tone,
+          render.look,
+          visual.namePl ?? visual.searchKeywords ?? ''
+        );
       } else {
         canvas.fillRect(
           left, startY, Math.max(0,endX-left), Math.max(0,endY-startY),

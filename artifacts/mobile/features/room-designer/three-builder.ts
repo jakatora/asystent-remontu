@@ -114,14 +114,60 @@ function finishMaterial(
       roughness: extras.roughness ?? 0.12,
       metalness: extras.metalness ?? 0.04,
       envMapIntensity: extras.envMapIntensity ?? 1,
-      clearcoat: 0.46,
-      clearcoatRoughness: 0.16,
+      clearcoat: 0.22,
+      clearcoatRoughness: 0.2,
     });
     if (extras.map) physical.map = extras.map;
     if (extras.side) physical.side = extras.side;
     return physical;
   }
   return mat(color, extras);
+}
+
+let contactShadowMap: THREE.DataTexture | undefined;
+
+/** Soft radial blob. A hard disc reads as a plate; this fade sits the object on the floor. */
+function contactShadowTexture(): THREE.DataTexture {
+  if (contactShadowMap) return contactShadowMap;
+  const size = 64;
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const u = ((x + 0.5) / size) * 2 - 1;
+      const v = ((y + 0.5) / size) * 2 - 1;
+      const radius = Math.sqrt(u * u + v * v);
+      const fade = Math.max(0, 1 - radius);
+      const alpha = fade * fade * (3 - 2 * fade);
+      const i = (y * size + x) * 4;
+      data[i] = 15;
+      data[i + 1] = 23;
+      data[i + 2] = 42;
+      data[i + 3] = Math.round(alpha * 236);
+    }
+  }
+  const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  texture.needsUpdate = true;
+  texture.userData.shared = true;
+  contactShadowMap = texture;
+  return texture;
+}
+
+function contactShadowMesh(widthM: number, depthM: number): THREE.Mesh {
+  const shadow = new THREE.Mesh(
+    new THREE.PlaneGeometry(1, 1),
+    new THREE.MeshBasicMaterial({
+      map: contactShadowTexture(),
+      transparent: true,
+      depthWrite: false,
+      opacity: 1,
+    })
+  );
+  // A small halo past the feet reads as contact. A long counter still stays near the cutaway floor.
+  shadow.scale.set(widthM * 1.06, depthM * 1.06, 1);
+  shadow.rotation.x = -Math.PI / 2;
+  // Floor tiles sit at 17 mm. A blob at 12 mm disappears under the grout plane.
+  shadow.position.y = 0.022;
+  return shadow;
 }
 
 function rugFabric(): THREE.DataTexture {
@@ -953,14 +999,7 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
   const mixer = bathMixerMesh(item);
   if (mixer) root.add(mixer);
   if (!isCeilingKind(kind) && kind !== 'rug' && !canAdjustMount(item) && !isInstallationKind(kind)) {
-    const shadow = new THREE.Mesh(
-      new THREE.CircleGeometry(0.5, 24),
-      new THREE.MeshBasicMaterial({ color: '#0F172A', transparent: true, opacity: 0.18, depthWrite: false })
-    );
-    // Keep the contact ellipse inside the footprint so a long counter does not paint a disc past the cutaway floor.
-    shadow.scale.set(w * 0.92, d * 0.92, 1);
-    shadow.rotation.x = -Math.PI / 2;
-    shadow.position.y = 0.012;
+    const shadow = contactShadowMesh(w, d);
     shadow.name = `contact-${item.id}`;
     root.add(shadow);
   }

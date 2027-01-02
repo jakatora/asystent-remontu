@@ -178,6 +178,18 @@ export function resolveFinishRender(input: FinishLookInput | FinishProduct | und
     }
   }
 
+  // Stone is dielectric. Metalness and a strong studio reflection read as chrome.
+  if (look === 'marmur') {
+    metalness = 0;
+    if (surface === 'polysk') {
+      roughness = 0.2;
+      envMapIntensity = 0.38;
+    } else {
+      roughness = 0.7;
+      envMapIntensity = 0.2;
+    }
+  }
+
   return {
     look,
     surface,
