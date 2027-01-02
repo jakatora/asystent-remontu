@@ -11,6 +11,8 @@ import { applianceSpec, otherAppliance } from '@/features/room-designer/applianc
 import { quoteModel, type ModelQuote } from '@/features/room-designer/fixture-delivery';
 import { formatPlDate, formatPln } from '@/features/room-designer/room-cost';
 import { stores } from '@/features/room-designer/store-finishes';
+import { singleApplianceChange } from '@/features/room-designer/changed-orders';
+import { DeliveryDifference } from './DeliveryDifference';
 import { Action } from './ShopSearch';
 
 const small = { fontSize: 13, lineHeight: 18, color: Colors.textSecondary };
@@ -40,6 +42,7 @@ export function ApplianceInfo({
     other && current?.destination && offer?.price != null && !offer.owned && !offer.manual
       ? quoteModel(other, offer.price, current.destination)
       : undefined;
+  const shipping = canSwitch && alternate ? singleApplianceChange(card, current, alternate) : undefined;
   const difference =
     offer?.price != null && price != null
       ? (Math.round(offer.price * 100) - Math.round(price * 100)) / 100
@@ -115,6 +118,7 @@ export function ApplianceInfo({
               </Txt>
             )
           )}
+          {shipping && <DeliveryDifference id={card.kind + '-compare-delivery'} change={shipping} single />}
           {canSwitch && (
             <Action
               id={card.kind + '-switch'}

@@ -2,6 +2,7 @@ import type { StoveSpec } from '@/data/designer-stoves';
 import type { FridgeSpec } from '@/data/designer-fridges';
 import { WASHERS } from '@/data/designer-washers';
 import type { PlacedItem, RoomDesign } from '@/types/room-designer';
+import { getCatalogItem } from './catalog';
 import { fitsAtPosition } from './fixture-placement';
 import type { FixtureCard, PartialFixtureCard } from './fixture-products';
 import { applianceByUrl, isApplianceKind } from './appliance-catalog';
@@ -160,4 +161,33 @@ export function applianceFitsHere(design: RoomDesign, item: PlacedItem, card: Fi
     heightM: card.heightCm / 100,
   };
   return (!saved || fitsAtPosition(design, item)) && fitsAtPosition(design, actual);
+}
+
+// Offer the empty placeholder only when there is a single, untouched object
+// of that kind and the actual model fits there. The picker still requires
+// confirmation and offers an explicit second unit.
+export function appliancePlaceholder(room: RoomDesign, kind: PlacedItem['kind'], url?: string) {
+  if (!isApplianceKind(kind) || room.fixtureTiers?.[kind]) return;
+  const card = applianceByUrl(url);
+  if (!card || card.kind !== kind) return;
+  const candidates = room.items.filter((i) => i.kind === kind);
+  if (candidates.length !== 1) return;
+  const item = candidates[0];
+  const standard = getCatalogItem(kind);
+  if (
+    item.model ||
+    item.kitchenRow ||
+    item.variant ||
+    item.materials ||
+    item.fittedSink ||
+    item.widthM !== standard.widthM ||
+    item.depthM !== standard.depthM ||
+    item.heightM !== standard.heightM ||
+    item.name !== standard.namePl ||
+    item.color !== standard.color ||
+    room.ownedItemIds?.includes(item.id) ||
+    room.priceOverrides?.[item.id] != null
+  )
+    return;
+  return applianceFitsHere(room, item, card) ? item.id : undefined;
 }

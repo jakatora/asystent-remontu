@@ -70,6 +70,17 @@ module.exports = async function orders(page, shot) {
     await wait(/Dostawa wg cennika · 45,00/);
     assert.equal(await test('orders-total').innerText(), total);
     await click('order-pickup');
+    // The primer is now sold by DRAGON online. Pickup cannot turn a separate
+    // marketplace shipment into a free trip to the store.
+    await wait(/Oferty tylko online wymagają osobnej wysyłki/);
+    assert.match(await body(), /Grupy bez wyceny dostawy · 1/);
+    assert.match(await body(), /Castorama · DRAGON/);
+    const primer = 'mark-5903649007612';
+    await scroll(primer);
+    await check('online-seller');
+    await click(primer);
+    await wait(/Odhaczone · 1/);
+    await wait(/Dostępność odbioru sprawdź w sklepie/);
     assert.ok(!(await body()).includes('Grupy bez wyceny dostawy'));
     await scroll('orders-total');
     await check('pickup');

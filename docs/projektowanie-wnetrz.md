@@ -297,9 +297,25 @@ Przykładowo [Gorenje GEIT6C60XPG](https://pl.gorenje.com/produkty/gotowanie-i-p
 3. W **Zakupy → Porównaj koszyki** sprawdź, czy zmiana sklepu obniży koszt. Aplikacja przelicza wspólne zamówienie u każdego sprzedawcy. Jeśli kilka urządzeń ma darmową wysyłkę tylko przy zakupie jednej sztuki, koszt całej przesyłki wymaga potwierdzenia.
 4. Przejrzyj zmiany przed wyborem **Zastosuj w pokoju**. Zmiana sklepu zachowa położenie, obrót i wymiary urządzenia. Możesz ją cofnąć. Porównanie kilku pokoi służy do sprawdzania cen.
 
+W zakładce **Meble → Modele ze sklepów** aplikacja proponuje **Zastąp**, gdy w pokoju jest jedno standardowe urządzenie tego rodzaju bez przypisanego modelu i wybrany sprzęt mieści się na jego miejscu. Sprawdź różnicę w kosztach i potwierdź **Zastąp na planie**. Jeśli potrzebujesz dwóch urządzeń, wybierz **Dodaj drugą**. Przed wstawieniem sprawdź, czy zostanie miejsce na dostęp do pozostałego wyposażenia.
+
 Pralka Beko BM3WFSU37215WBDC, EAN 8690842651458, kosztowała 2027-01-02 [2 149 zł w Leroy Merlin](https://www.leroymerlin.pl/produkty/pralka-wolnostojaca-bm3wfsu37215wbdc-beko-93554189.html) i [1 474 zł u ELEKTROHOME w Castoramie](https://www.castorama.pl/departments/pralka-beko-bm3wfsu37215wbdc-7kg-energyspin-steamcure-1szt-/8690842651458_CAPL.prd). Różnica wyniosła 675 zł przed doliczeniem transportu. Przy [Candy EY26SB7-S za 1 019 zł](https://www.leroymerlin.pl/produkty/pralka-wolnostojaca-ey26sb7-s-6kg-candy-76593303.html) sklep podawał wysyłkę od 99 zł. [Oferta za 1 029 zł](https://www.castorama.pl/departments/pralka-candy-ey26sb7-s-prowash-100-1szt-/8059019115603_CAPL.prd) obejmowała już dostawę jednej sztuki.
 
 Porównanie koszyków pomija m.in. urządzenia już kupione, własne ceny i powtórzone pozycje tego samego modelu w pokoju. Dla AGD uwzględnia pary ofert sprawdzone tego samego dnia przez 30 dni od odczytu. Gdy w pokoju są ponad trzy urządzenia do porównania, sprawdza tańsze produkty i warianty skupiające zakupy w jednym sklepie. Takie porównanie jest oznaczone jako częściowe.
+
+### Czy warto dopłacić za produkt z dostawą?
+
+W przykładzie z pralką Candy różnica w cenie urządzenia wynosi 10 zł. Gdy wysyłka z Leroy Merlin kosztuje dokładnie 10 zł, obie oferty wychodzą po 1 029 zł. Powyżej tej kwoty korzystniejszy jest zakup jednej sztuki w Castoramie. Przy wysyłce za 99 zł zapłacilibyśmy w Leroy Merlin 1 118 zł, czyli o 89 zł więcej.
+
+W sekcji **Jak to liczymy?** sprawdzisz ceny i opłaty przed zmianą i po niej. Szczegóły dla każdego sprzedawcy znajdziesz w **Pokaż podział**. Aplikacja przelicza całe zmienione zamówienia. Jeśli brakuje ceny płytek w innym, identycznym w obu wariantach zamówieniu, nadal możesz porównać pralki. Suma całego koszyka pozostanie częściowa. Stawka „od 99 zł” służy wyłącznie do przykładu dla pojedynczej oferty. Sprawdź ostateczny koszt u sprzedawcy.
+
+### Budżet na pozostałe zakupy
+
+1. W **Zakupach** otwórz **Porównaj koszyki** lub **Sprawdź koszt zakupów**. Wybierz pokoje, włącz dostawę, jeśli jej potrzebujesz, i naciśnij **Sprawdź budżet na zakupy**. Limit dotyczy bieżącego porównania i wybranych pokoi. Pomija robociznę oraz odhaczone zakupy.
+2. Przy niepełnej wycenie w sekcji **Co trzeba sprawdzić?** zobaczysz brakujące pozycje z ilościami i listę dostaw do potwierdzenia. W trybie **Z dostawą** wycenione przesyłki pomniejszają dostępną kwotę.
+3. Dla jednego pokoju wybierz **Uzupełnij brakujące ceny**. Dobierz produkt lub wpisz cenę. Zatwierdź wycenę albo wybierz **Wróć bez zmian**. Zachowasz wpisany limit i miejsce dostawy.
+
+Przy limicie 3 000 zł i sumie częściowej 2 842,91 zł na brakujące zakupy zostaje 157,09 zł. Jeśli po uzupełnieniu cen podłogi i ścian produkty kosztują 3 274,23 zł, już przed transportem brakuje 274,23 zł.
 
 ## Wanna i wolne miejsce w łazience
 

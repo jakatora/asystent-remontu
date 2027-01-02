@@ -3,7 +3,7 @@ import { applianceSpec, isApplianceKind } from '@/features/room-designer/applian
 import { storeCondition } from '@/features/room-designer/cartons';
 import { applianceOffer, applianceChange } from '@/features/room-designer/appliance-budget';
 import { ApplianceInfo } from './ApplianceInfo';
-import { applianceDescription, applianceFitsHere, stoveOptions, matchesStove, type StoveFilter, washerLoads, fridgeOptions, matchesFridge, type FridgeFilter } from '@/features/room-designer/appliance-products';
+import { applianceDescription, applianceFitsHere, appliancePlaceholder, stoveOptions, matchesStove, type StoveFilter, washerLoads, fridgeOptions, matchesFridge, type FridgeFilter } from '@/features/room-designer/appliance-products';
 import {heatDescription, heatSizeValid, radiatorFor} from '@/features/room-designer/radiators';
 import {DeliveryOptions, DeliverySummary, PriceChange, useDestination, type DestinationForm} from './DeliveryDestination';
 import { quoteModel, rankModels, type ModelQuote } from '@/features/room-designer/fixture-delivery';
@@ -105,8 +105,9 @@ function Picker({ item, design, onClose, dispatch, draft, changeKind, form }: Pr
   const vanity = !!cardInfo?.vanity || (manualBasin && (selection?.basinType === 'standing' || selection?.basinType === 'hanging'));
   const heightChoice = cardInfo?.minHeight && completeCard(cardInfo) ? cardInfo : undefined;
   const [mount,setMount]=useState<MountDraft | undefined>(draft?.mount);
-  const [wall, setWall] = useState<FurnitureWall | undefined>(draft && wantsWall(item) ? 'auto' : undefined);
-  const [replaceId, setReplaceId] = useState<string>();
+  const [replaceId, setReplaceId] = useState<string | undefined>(() =>
+    draft ? appliancePlaceholder(design, item.kind, draft.model.url) : undefined);
+  const [wall, setWall] = useState<FurnitureWall | undefined>(draft && !replaceId && wantsWall(item) ? 'auto' : undefined);
   const options = draft ? design.items.filter((old) => canReplace(old, item)) : [];
   const replacement = options.find((old) => old.id === replaceId);
   const [shownCount, setShownCount] = useState(12);
@@ -242,6 +243,9 @@ function Picker({ item, design, onClose, dispatch, draft, changeKind, form }: Pr
   const cooling = item.kind === 'fridge';
   const cooking = item.kind === 'stove';
   const appliance = isApplianceKind(item.kind);
+  const oneDevice = appliance && options.length === 1 ? options[0] : undefined;
+  const frontIssue = oneDevice && fit.state === 'placed' ? fit.warnings.find(w => w.reason === 'front') : undefined;
+  const affected = frontIssue && (frontIssue.itemId === item.id ? item : design.items.find(i => i.id === frontIssue.itemId));
   const [stoveType, setStoveType] = useState<StoveFilter>();
   const [stoveWidth, setStoveWidth] = useState<number>();
   const [fridgeFilters, setFridgeFilters] = useState<FridgeFilter[]>([]);
@@ -748,7 +752,8 @@ function Picker({ item, design, onClose, dispatch, draft, changeKind, form }: Pr
                     }} />
                   </View>
                 )}
-                {options.length > 0 && (
+                {oneDevice?.model && replacement && <Txt style={small}>Zastąpisz na planie i w kosztorysie model {oneDevice.model.name}. Zmianę możesz cofnąć.</Txt>}
+                {options.length > 0 && !oneDevice && (
                   <View style={{ gap: 6 }}>
                     <Txt w="semibold" style={{ fontSize: 14, color: Colors.text }}>
                       Na planie
@@ -807,7 +812,7 @@ function Picker({ item, design, onClose, dispatch, draft, changeKind, form }: Pr
                       Ustawienie przy ścianie
                     </Txt>
                     <View style={{ ...row, flexWrap: 'wrap' }}>
-                      {!draft && (
+                      {(!draft || (oneDevice && replacement)) && (
                         <Action
                           label="Blisko obecnego miejsca"
                           active={!wall}
@@ -1056,6 +1061,29 @@ function Picker({ item, design, onClose, dispatch, draft, changeKind, form }: Pr
           </ScrollView>
           {selection && (
             <View style={{ borderTopWidth: 1, borderColor: Colors.border, padding: 12, gap: 8 }}>
+              {oneDevice && (
+                <View style={{gap: 5}} testID="appliance-count">
+                  <Txt style={{...small, color:Colors.text}}>
+                    {item.kind === 'washer' ? 'Na planie jest już pralka' : item.kind === 'fridge'
+                      ? 'Na planie jest już lodówka' : 'Na planie jest już kuchenka'}
+                    {oneDevice.model ? '' : ' bez wybranego modelu'}.
+                  </Txt>
+                  <View style={{...row, flexWrap:'wrap'}}>
+                    <Action label="Zastąp" id={'replace-' + item.kind + '-0'} active={!!replacement}
+                      press={() => {
+                        if (!replacement && wall === 'auto' && cardInfo && completeCard(cardInfo) && applianceFitsHere(design, oneDevice, cardInfo))
+                          setWall(undefined);
+                        setReplaceId(oneDevice.id);
+                        setError('');
+                      }} />
+                    <Action label="Dodaj drugą" id="appliance-second" active={!replacement}
+                      press={()=>{setReplaceId(undefined);if (!wall && wantsWall(item)) setWall('auto');setError('')}}/>
+                  </View>
+                  {affected && <Txt testID="appliance-access" accessibilityLiveRegion="polite" style={{...small, color:'#854D0E'}}>
+                    {affected.name} · brakuje miejsca z przodu.
+                  </Txt>}
+                </View>
+              )}
               {space && (
                 <View style={{gap: 5}}>
                   <Txt style={{...small, color: Colors.text}} accessibilityLiveRegion="polite" testID="stove-access">
@@ -1086,7 +1114,7 @@ function Picker({ item, design, onClose, dispatch, draft, changeKind, form }: Pr
               )}
               <Action
                 active={fit.state === 'placed' && (!manualBasin || !!selection.basinType)}
-                label={moveCounter ? 'Zastosuj obie zmiany' : smaller ? 'Zastosuj mniejszy obrys' : quote?(replacement?'Zastąp zestawem':'Wstaw cały zestaw'):replacement ? 'Zastąp na planie' : 'Zastosuj na planie'}
+                label={moveCounter ? 'Zastosuj obie zmiany' : smaller ? 'Zastosuj mniejszy obrys' : quote?(replacement?'Zastąp zestawem':'Wstaw cały zestaw'):replacement ? 'Zastąp na planie' : oneDevice ? 'Wstaw drugie urządzenie' : 'Zastosuj na planie'}
                 id="fixture-apply"
                 press={confirm}
               />

@@ -1,6 +1,7 @@
 import type { ShoppingItem } from '@/types/domain';
 import type { RoomDesign } from '@/types/room-designer';
 import { basketOptions, type BasketOption } from './basket-options';
+import { changedOrders, type DeliveryChange } from './changed-orders';
 import { smallerBagQuote } from './smaller-bags';
 import { barcode } from './local-shop';
 import { supplyOffer } from './supply-range';
@@ -12,6 +13,7 @@ export type BasketQuote = BasketOption & {
   cart: RoomOrders;
   count: number;
   bags?: ReturnType<typeof smallerBagQuote>;
+  deliveryChange?: DeliveryChange;
 };
 export type BasketHistory = { items: ShoppingItem[]; checked: string[]; prices: Record<string, number> };
 
@@ -120,7 +122,16 @@ export function* compareRoomOrders(
   }
   const base = quote(rooms.map((d) => ({ key: '', changes: [], design: d })));
   if (!base.cart.remaining)
-    return { base, products: base, shops: base, delivered: undefined, known: 0, count: 1, limited: false };
+    return {
+      base,
+      products: base,
+      shops: base,
+      delivered: undefined,
+      partial: undefined,
+      known: 0,
+      count: 1,
+      limited: false,
+    };
   const groups: BasketOption[][] = [];
   for (const d of rooms) {
     const eligible = new Set<string>();
@@ -152,6 +163,9 @@ export function* compareRoomOrders(
     count = 1,
     tried = 1;
   let delivered: BasketQuote | undefined = !settings.pickup && base.cart.final != null ? base : undefined;
+  const changes = changedOrders(base.cart, settings, now);
+  let exact: BasketQuote | undefined;
+  let conditional: BasketQuote | undefined;
   let known = delivered ? 1 : 0;
   for (const candidate of combinations(groups, limited)) {
     if (tried++ >= limit) break;
@@ -164,6 +178,21 @@ export function* compareRoomOrders(
     const expected = changeTotal(result) + base.cart.saving - result.cart.saving;
     if (result.cart.total - base.cart.total !== expected) continue;
     count++;
+    const change = changes?.(result.cart);
+    if (change) {
+      result.deliveryChange = change;
+      // Preserve the actual delivered ranking. When a different order prevents
+      // any complete quote, also keep a useful switch the product sort can miss.
+      if (!change.after.pending.length) {
+        if (!change.before.pending.length) {
+          if (change.difference > 0 && (!exact || change.difference > exact.deliveryChange!.difference))
+            exact = result;
+        } else if (change.difference > 0 || (change.example?.difference ?? 0) > 0) {
+          if (!conditional || change.difference > conditional.deliveryChange!.difference)
+            conditional = result;
+        }
+      }
+    }
     if (byItems(result, products) < 0) products = result;
     if (result.count < shops.count || (result.count === shops.count && byItems(result, shops) < 0))
       shops = result;
@@ -173,7 +202,8 @@ export function* compareRoomOrders(
     }
   }
   const sampled = groups.some((group) => group.some((option) => option.sampled));
-  return { base, products, shops, delivered, known, count, limited: limited || sampled };
+  const partial = delivered ? undefined : (exact ?? conditional);
+  return { base, products, shops, delivered, partial, known, count, limited: limited || sampled };
 }
 
 export function compareBaskets(

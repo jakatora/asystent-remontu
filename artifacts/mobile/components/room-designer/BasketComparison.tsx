@@ -15,6 +15,9 @@ import type { EditorAction } from '@/features/room-designer/reducer';
 import { asMoney, quantityText, unitFor, type ShopOrder } from '@/features/room-designer/room-orders';
 import { DeliveryOptions, useDestination, type DestinationForm } from './DeliveryDestination';
 import { stagedIndex, prepareIndexes } from '@/features/room-designer/staged-index';
+import { BudgetBalance, LimitField } from './BasketBudget';
+import { spendingLimit } from '@/features/room-designer/basket-budget';
+import { DeliveryDifference } from './DeliveryDifference';
 import { BasketScope, useBasketScope, ShareChoice } from './BasketScope';
 
 const withUnits = (s: string) =>
@@ -57,10 +60,34 @@ export function useBasketHistory(project: RoomDesign['projectId'], others: reado
   return { history: record?.scope === scope ? record.history : undefined, retry: () => again(retry + 1) };
 }
 
-export function BasketComparison(props: Props) {
+export function BasketComparison({
+  renderPrices,
+  ...props
+}: Props & { renderPrices?: (back: () => void) => React.ReactNode }) {
   const scope = useBasketScope(props.design);
   const { history, retry } = useBasketHistory(props.design.projectId, scope.others);
   const form = useDestination();
+  const [editing, edit] = useState(false);
+  const scopeKey = JSON.stringify([props.design.id, ...scope.others.map((d) => d.id).sort()]);
+  const [budget, setBudget] = useState<{ key: string; text?: string }>();
+  if (editing && renderPrices) {
+    const back = () => edit(false);
+    return (
+      <>
+        <TouchableOpacity
+          testID="basket-return"
+          accessibilityRole="button"
+          style={[s.button, { paddingHorizontal: 14 }]}
+          onPress={back}
+        >
+          <Txt w="semibold" style={s.link}>
+            Wróć bez zmian
+          </Txt>
+        </TouchableOpacity>
+        {renderPrices(back)}
+      </>
+    );
+  }
   return (
     <ScrollView style={s.scroll} contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">
       <BasketScope scope={scope} />
@@ -78,6 +105,9 @@ export function BasketComparison(props: Props) {
       ) : (
         <Results
           {...props}
+          editPrices={renderPrices ? () => edit(true) : undefined}
+          budget={budget?.key === scopeKey ? budget.text : undefined}
+          setBudget={(text) => setBudget({ key: scopeKey, text })}
           history={history}
           form={form}
           others={scope.others}
@@ -96,7 +126,13 @@ function Results({
   form,
   others,
   shareTools,
+  budget,
+  setBudget,
+  editPrices,
 }: Props & {
+  editPrices?: () => void;
+  budget?: string;
+  setBudget: (text?: string) => void;
   history: BasketHistory;
   form: DestinationForm;
   others: RoomDesign[];
@@ -151,8 +187,18 @@ function Results({
         </View>
       </>
     );
-  const { base, products, shops, delivered, known, count, limited } = result;
+  const { base, products, shops, delivered, partial, known, count, limited } = result;
   const current = base.cart;
+  const cap = spendingLimit(budget);
+  const balance = (offer: BasketQuote, id: string) =>
+    cap ? (
+      <BudgetBalance
+        id={id}
+        cart={offer.cart}
+        mode={address ? 'delivery' : form.active ? 'destination' : 'products'}
+        limit={cap}
+      />
+    ) : null;
   if (!current.remaining)
     return (
       <View style={s.body} testID="basket-complete">
@@ -176,14 +222,44 @@ function Results({
       known === 1 ? 'Jedyny wariant z wycenioną dostawą' : 'Najniższa suma z wycenioną dostawą',
       delivered
     );
+  if (partial && partial.key !== products.key) {
+    suggest(
+      partial.deliveryChange?.before.pending.length
+        ? 'Sprawdź, czy warto zmienić sklep'
+        : 'Taniej po doliczeniu dostawy',
+      partial
+    );
+  }
   suggest('Najmniej za produkty', products);
   if (shops.count < products.count) suggest('Mniej sklepów', shops);
   const limit = shops.cart.total - products.cart.total;
   const unresolved = !!address && known < count;
   const retired = current.orders.some((o) => o.withdrawn);
+  // When the two hints describe the same switch at the same threshold,
+  // keep one explanation beside the affected products and calculation.
+  const change = products.deliveryChange;
+  const inlineSplit =
+    shops === base &&
+    change?.difference === limit &&
+    !!change.before.pending.length &&
+    !!change.after.pending.length;
+  const splitHint =
+    unresolved &&
+    (shops.cart.final == null || products.cart.final == null) &&
+    shops.count < products.count &&
+    limit > 0 &&
+    !retired ? (
+      <Txt style={inlineSplit ? s.name : s.hint} testID="basket-limit">
+        {inlineSplit
+          ? 'Podział na więcej sklepów opłaca się, jeśli '
+          : 'Podział na więcej sklepów obniża cenę produktów o ' + money(limit) + '. Opłaca się, jeśli '}
+        łączny koszt wszystkich dostaw wzrośnie o mniej niż {money(limit)}.
+      </Txt>
+    ) : null;
   return (
     <>
       {delivery}
+      {!retired && <LimitField text={budget} set={setBudget} multi={multi} />}
       <View testID="basket-baseline" style={s.card}>
         <Txt w="semibold" style={s.name}>
           {current.missing ? 'Suma częściowa' : 'Twój koszyk'} · {money(current.total)}
@@ -234,22 +310,26 @@ function Results({
           <Txt style={s.warn} testID="basket-partial">
             {known
               ? 'Nie można jeszcze porównać wszystkich kwot z dostawą.'
-              : 'Brakuje pełnej wyceny z dostawą. Porównujemy ceny produktów.'}
+              : 'Brakuje pełnej wyceny z dostawą. Kwoty za produkty pokazujemy osobno.'}
           </Txt>
+        )}
+        {balance(base, 'base')}
+        {!!current.missing && !multi && editPrices && (
+          <TouchableOpacity
+            accessibilityRole="button"
+            testID="basket-fill"
+            style={s.button}
+            onPress={editPrices}
+          >
+            <Txt w="semibold" style={s.link}>
+              Uzupełnij brakujące ceny
+            </Txt>
+          </TouchableOpacity>
         )}
         {details(base, 'base')}
         {multi && !retired && <ShareChoice cart={current} settings={settings} id="base" />}
       </View>
-      {unresolved &&
-        (shops.cart.final == null || products.cart.final == null) &&
-        shops.count < products.count &&
-        limit > 0 &&
-        !retired && (
-          <Txt style={s.hint} testID="basket-limit">
-            Więcej sklepów to {money(limit)} mniej za produkty. Ten wariant opłaca się, jeśli dodatkowa
-            dostawa kosztuje mniej niż {money(limit)}.
-          </Txt>
-        )}
+      {!inlineSplit && splitHint}
       {candidates.map(({ label, offer }, i) => {
         const full = offer.cart.final != null && current.final != null && !!address;
         const saving = full ? current.final! - offer.cart.final! : current.total - offer.cart.total;
@@ -260,7 +340,13 @@ function Results({
             </Txt>
             <Txt
               w="bold"
-              style={[s.saving, saving > 0 && { color: '#166534' }]}
+              style={[
+                s.saving,
+                saving > 0 &&
+                  !(
+                    offer.deliveryChange?.after.pending.length || (offer.deliveryChange?.difference ?? 0) < 0
+                  ) && { color: '#166534' },
+              ]}
               testID={'basket-saving-' + i}
             >
               {saving === 0
@@ -279,7 +365,15 @@ function Results({
                   : 'Z dostawą · ' + money(offer.cart.final)}
               </Txt>
             )}
+            {balance(offer, String(i))}
             <BasketChanges offer={offer} id={i} multi={multi} />
+            {offer.deliveryChange && (
+              <DeliveryDifference
+                change={offer.deliveryChange}
+                id={'basket-delivery-change-' + i}
+                headline={inlineSplit && offer.key === products.key ? splitHint : undefined}
+              />
+            )}
             {details(offer, String(i))}
             {multi && !retired && (
               <ShareChoice cart={offer.cart} settings={settings} id={String(i)} emphasize />
@@ -309,7 +403,9 @@ function Results({
             ? 'W sprawdzonych wariantach nie znaleźliśmy korzystniejszej opcji.'
             : count === 1
               ? 'Brak innych wariantów bez zmiany zapisanych zakupów.'
-              : 'Twój koszyk ma najniższą cenę produktów w tym porównaniu.'}
+              : current.missing
+                ? 'Wśród znanych cen produktów ten koszyk ma najniższą sumę.'
+                : 'Twój koszyk ma najniższą cenę produktów w tym porównaniu.'}
         </Txt>
       )}
       <Txt style={s.small}>

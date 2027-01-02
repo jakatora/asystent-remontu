@@ -85,7 +85,7 @@ export function InstallationPlanner({ design, lines, dispatch, tab, initialLine,
           <Feather name="chevron-right" size={18} color={C.textSecondary} />
         </TouchableOpacity>
       )}
-      {compare && (
+      {(compare || lines.some((l) => !l.owned && l.category !== 'robocizna' && l.quantity > 0)) && (
         <TouchableOpacity
           testID="plan-basket"
           accessibilityRole="button"
@@ -95,12 +95,12 @@ export function InstallationPlanner({ design, lines, dispatch, tab, initialLine,
           <Feather name="shopping-cart" size={20} color={C.primary} />
           <View style={s.flex}>
             <Txt w="semibold" style={s.name}>
-              Porównaj koszyki
+              {compare ? 'Porównaj koszyki' : 'Sprawdź koszt zakupów'}
             </Txt>
             <Txt style={s.small}>
               {otherRoom
                 ? 'Porównaj ceny i dostawę dla kilku pokoi'
-                : 'Ceny produktów i dostawa dla tego pokoju'}
+                : 'Ceny, dostawa i budżet na ten pokój'}
             </Txt>
           </View>
           <Feather name="chevron-right" size={18} color={C.textSecondary} />
@@ -191,7 +191,14 @@ export function InstallationPlanner({ design, lines, dispatch, tab, initialLine,
               ) : tab === 'estimate' ? (
                 <EstimateGaps design={design} initialLine={initialLine} dispatch={dispatch} close={close} />
               ) : tab === 'basket' ? (
-                <BasketComparison design={design} dispatch={dispatch} close={close} />
+                <BasketComparison
+                  design={design}
+                  dispatch={dispatch}
+                  close={close}
+                  renderPrices={lines.some((l) => l.missing)
+                    ? (back) => <EstimateGaps design={design} dispatch={dispatch} close={back} />
+                    : undefined}
+                />
               ) : (
                 <Tools design={design} dispatch={dispatch} />
               )}

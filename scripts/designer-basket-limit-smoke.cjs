@@ -1,0 +1,101 @@
+// QA_BASKET_LIMIT=1. Local spending limit and filling in missing prices from within comparison.
+const assert = require('node:assert/strict');
+module.exports = async function basket(page, shot) {
+  const tap = (t) =>
+    page.getByText(t, { exact: true }).filter({ visible: true }).first().click({ timeout: 8000 });
+  const el = (id) => page.getByTestId(id).first();
+  const click = (id) => el(id).click({ timeout: 8000 });
+  const read = async (id) => (await el(id).innerText({ timeout: 8000 })).replace(/\s+/g, ' ');
+  async function frame(id, name) {
+    await el(id).waitFor({ timeout: 8000 });
+    await el(id).evaluate((node) => node.scrollIntoView({ block: 'center' }));
+    await shot(name);
+    assert(await page.evaluate(() => document.body.scrollWidth <= window.innerWidth + 1), name);
+    assert(await el(id).evaluate((n) => n.scrollWidth <= n.clientWidth + 1), name);
+  }
+  try {
+    await tap('Dalej');
+    await page.waitForTimeout(300);
+    await tap('Pomiń');
+    await click('designer-banner');
+    await click('start-lazienka');
+    await click('designer-create-submit');
+    await tap('Zakupy');
+    await frame('plan-basket', 'start');
+    await click('plan-basket');
+    const balance = 'basket-balance-base';
+    const value = el('basket-budget');
+    await click('basket-budget-open');
+    await value.fill('5000,420');
+    await frame('basket-budget-error', 'invalid');
+    assert.equal(await el(balance).count(), 0);
+    await value.fill('3 000,00');
+    assert.match(await read(balance), /pozycje bez ceny zostaje 157,09 zł/);
+    await click(balance + '-toggle');
+    assert.match(await read(balance + '-gaps'), /Podłoga/);
+    assert.match(await read(balance + '-gaps'), /Ściany/);
+    await frame(balance, 'gaps');
+    await click('basket-ship');
+    assert.match(await read(balance), /Uzupełnij miejsce dostawy/);
+    await el('basket-zip').fill('30001');
+    assert.match(await read(balance), /brakujące ceny i dostawy/);
+    assert.match(await read(balance + '-gaps'), /Castorama/);
+    await frame(balance, 'pending');
+    await click('basket-fill');
+    await frame('estimate-summary', 'fill');
+    const gap = page.locator('[data-testid^="gap-legacy-"]').first();
+    const price = async (text) => {
+      await gap.click({ timeout: 8000 });
+      if (await el('estimate-mode').count()) await click('estimate-mode');
+      await el('estimate-price').fill(text);
+      await click('estimate-add-price');
+    };
+    await price('12,34');
+    await click('basket-return');
+    assert.match(await read('basket-baseline'), /Bez ceny · 2/);
+    assert.equal(await value.inputValue(), '3 000,00');
+    await click('basket-fill');
+    await price('12,34');
+    await price('15');
+    await frame('estimate-apply', 'review');
+    await click('estimate-apply');
+    await el('basket-baseline').waitFor({ timeout: 10000 });
+    assert.equal(await el('basket-fill').count(), 0);
+    assert.equal(await value.inputValue(), '3 000,00');
+    assert.match(await read(balance), /Już brakuje/);
+    await frame(balance, 'above');
+    await value.fill('5000');
+    assert.match(await read(balance), /Na dostawę zostaje/);
+    await click('basket-no-ship');
+    assert.match(await read(balance), /W budżecie/);
+    await frame(balance, 'fits');
+    const exact = (await read('basket-baseline')).match(/Twój koszyk · ([0-9]+,[0-9]{2}) zł/)[1];
+    await value.fill(exact);
+    assert.match(await read(balance), /Dokładnie w budżecie/);
+    await frame(balance, 'exact');
+    await click('basket-budget-clear');
+    assert.equal(await el(balance).count(), 0);
+    await click('close-planner');
+    await page.waitForTimeout(1000);
+    await page.getByLabel('Wróć do pomieszczeń').first().click({ timeout: 8000 });
+    await tap('Duplikuj');
+    await tap('Zakupy');
+    await click('plan-basket');
+    await click('basket-budget-open');
+    await value.fill('4300');
+    await click('basket-scope');
+    await page.locator('[data-testid^="basket-room-"]').first().click({ timeout: 8500 });
+    await click('basket-budget-open');
+    await value.fill('5000');
+    await frame(balance, 'combined');
+    assert.match(await read(balance), /brakuje|Ponad budżet/);
+    assert.match(await read('basket-limit'), /koszt wszystkich dostaw wzrośnie o mniej niż/);
+    assert.equal(await el('basket-delivery-change-0').getByTestId('basket-limit').count(), 1);
+    assert.doesNotMatch(await read('basket-delivery-change-0'), /suma niewycenionych dostaw/);
+    await frame('basket-limit', 'all-fees');
+    assert.match(await read('basket-baseline'), /ze wszystkich wybranych/);
+  } catch (error) {
+    await shot('error');
+    throw error;
+  }
+};
