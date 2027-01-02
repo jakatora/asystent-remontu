@@ -314,6 +314,18 @@ module.exports = async function withdrawn(page, shot) {
     }
     assert.match(await body(), /Produkt wycofany/);
     await tap('Zakupy');
+    await click('cost-group-podloga');
+    await click('cost-line-floor-tile:store:castorama:5063022022509');
+    await show(page.getByText(/Oferta wycofana/).first(), 'retired-cost');
+    assert.equal(await page.getByText('Karta produktu ↗', { exact: true }).filter({visible:true}).count(), 0);
+    const opened=page.waitForEvent('popup', { timeout:9000 });
+    await click('room-list-print');
+    const sheet=await opened;
+    const warning=sheet.getByText(/Oferta wycofana/).first();
+    await warning.evaluate(el=>el.scrollIntoView({block:'center'}),undefined,{timeout:8000});
+    assert.equal(await sheet.locator('article').filter({hasText:'Oferta wycofana'}).getByRole('link').count(),0);
+    await sheet.screenshot({path:require('node:path').join(process.argv[3],'retired-sheet.png')});
+    await sheet.close();
     await click('room-orders');
     const line = el('mark-5063022022509');
     await show(page.getByText(/Oferta wycofana/).first(), 'retired');

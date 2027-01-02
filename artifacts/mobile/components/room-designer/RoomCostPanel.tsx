@@ -2,6 +2,8 @@ import { cartonContents } from '@/features/room-designer/cartons';
 import React, { useState } from 'react';
 import { Linking, Switch, TextInput, TouchableOpacity, View } from 'react-native';
 import { Txt } from '@/components/ui/Txt';
+import { PrintRoomList } from './PrintRoomList';
+import { estimateFacts, withoutRepeatedCode } from '@/features/room-designer/purchase-report';
 import { TilePriceChange } from './TilePriceChange';
 import { Colors } from '@/constants/colors';
 import {
@@ -98,6 +100,7 @@ export function RoomCostBreakdown({
         {cost.missingCount ? 'Suma częściowa' : 'Suma'} {formatPln(cost.totalPLN)} · ceny orientacyjne
         {cost.missingCount ? ' · Brak ceny dla ' + cost.missingCount + ' poz. Wybierz pozycję, aby wpisać cenę.' : ''}
       </Txt>
+      <PrintRoomList name={design.name} cost={cost} />
       {dispatch && <InstallationPlanner design={design} lines={cost.lines} dispatch={dispatch} tab={planner} choose={showPlanner}/>}
       <View
         style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 4 }}
@@ -135,6 +138,7 @@ export function RoomCostBreakdown({
                 const expanded = openLine === line.id;
                 const contents = line.unit==='opak.' && !line.missing ? cartonContents(line.url,line.quantity) : undefined;
                 const owned = line.owned;
+                const facts = expanded ? estimateFacts(line) : undefined;
                 return (
                   <View key={line.id} style={{ paddingTop: 6, gap: 4 }}>
                     <TouchableOpacity
@@ -175,14 +179,22 @@ export function RoomCostBreakdown({
                     {expanded && (
                       <View style={{ gap: 4 }}>
                         {!!line.note && !(owned && line.note === 'Mam już') && (
-                          <Txt style={{ fontSize: 13, color: Colors.textSecondary }}>{line.note}</Txt>
+                          <Txt style={{ fontSize: 13, color: Colors.textSecondary }}>{withoutRepeatedCode(line.note, facts?.code)}</Txt>
                         )}
                         {dispatch && line.supply?.family && <TouchableOpacity style={{paddingVertical:10}} accessibilityRole="button"
                            onPress={()=>showPlanner(line.supply?.family)}>
                            <Txt w="semibold" style={{fontSize:14,color:Colors.primary}}>Porównaj opakowania</Txt>
                         </TouchableOpacity>}
-                        {line.url?.startsWith('https://') && (
-                          <TouchableOpacity onPress={() => void Linking.openURL(line.url!)}>
+                        {!!facts?.code && (
+                          <Txt selectable style={{ fontSize: 13, lineHeight: 18, color: Colors.text }}>
+                            {facts.code}
+                          </Txt>
+                        )}
+                        {facts?.retired && !owned && !line.note.includes(facts.warning) && (
+                          <Txt style={{ fontSize: 13, lineHeight: 18, color: Colors.text }}>{facts.warning}.</Txt>
+                        )}
+                        {!!facts?.link && (
+                          <TouchableOpacity onPress={() => void Linking.openURL(facts.link!)}>
                             <Txt w="semibold" style={{ fontSize: 13, color: Colors.primary }}>
                               Karta produktu ↗
                             </Txt>

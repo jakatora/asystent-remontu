@@ -160,6 +160,7 @@ function asTile(fact: TileFact, previous?: FinishProduct): FinishProduct {
     packageM2: fact.pack,
     piecesPerPack: fact.count ?? undefined,
     tileEan: tileEan(fact),
+    tileArticle: fact.article,
     packagePricePLN: fact.value ?? undefined,
     pricePerM2: fact.listedPriceM2 ?? fact.priceM2 ?? undefined,
     priceKind: fact.value == null ? 'sprawdz' : fact.calculated ? 'orientacyjna' : 'zweryfikowana',
