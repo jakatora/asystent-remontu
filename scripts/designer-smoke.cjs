@@ -281,6 +281,7 @@ async function scenario(page, shot, destination) {
     else if (process.env.QA_EAN_ROOMS === '1') await require('./designer-ean-rooms-smoke.cjs')(page, shot);
     else if (process.env.QA_BASKET_GOODS === '1') await require('./designer-basket-goods-smoke.cjs')(page, shot);
     else if (process.env.QA_BASKET_LIMIT === '1') await require('./designer-basket-limit-smoke.cjs')(page, shot);
+    else if (process.env.QA_PAINT_KIT === '1') await require('./designer-paint-kit-smoke.cjs')(page, shot);
     else if (process.env.QA_FREIGHT_CHANGE === '1') await require('./designer-freight-change-smoke.cjs')(page, shot);
     else if (process.env.QA_BASKET === '1') await require('./designer-basket-smoke.cjs')(page, shot);
     else if (process.env.QA_PACK_LABELS === '1') await require('./designer-pack-labels-smoke.cjs')(page, shot);

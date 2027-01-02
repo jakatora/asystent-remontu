@@ -26,6 +26,8 @@ import { parseDecimal } from '@/features/room-designer/products';
 import { toolKit } from '@/features/room-designer/tool-kit';
 import { Picture, Action } from './ShopSearch';
 import { EstimateGaps } from './EstimateGaps';
+import { PaintKitView } from './PaintKitView';
+import { isPaintItem, wholeRoom } from '@/features/room-designer/paint-kit';
 import { BasketComparison } from './BasketComparison';
 import { TileKitQuote } from './TileKitQuote';
 import { changeGroups } from '@/features/room-designer/basket-options';
@@ -478,14 +480,17 @@ function Packs({
 function Tools({ design, dispatch }: Common) {
   const groups = toolKit(design);
   const [open, show] = useState<string | undefined>(groups[0]?.id);
-  const selected = groups
-    .flatMap((g) => g.products)
-    .filter((p) => design.goods?.some((g) => g.id === p.id) && !design.ownedItemIds?.includes(p.id));
+  const [painting,setPainting]=useState(false);
+  const [added,showAdded]=useState<string>();
+  const [scope,setScope]=useState(wholeRoom);
+  if(painting) return <PaintKitView design={design} dispatch={dispatch} scope={scope} setScope={setScope}
+    back={(label)=>{setPainting(false);showAdded(label)}} />;
+  const suggested = new Set(groups.flatMap(g=>g.products.map(p=>p.id)));
+  const selected = (design.goods??[]).filter(p=>(suggested.has(p.id)||isPaintItem(p.id))&&!design.ownedItemIds?.includes(p.id));
   const cost = selected.reduce(
     (sum, p) =>
       sum +
-      (design.priceOverrides?.[p.id] ?? design.goods?.find((g) => g.id === p.id)?.price ?? p.price!) *
-        (design.goods?.find((g) => g.id === p.id)?.quantity ?? 1),
+      (design.priceOverrides?.[p.id] ?? p.price ?? 0) * p.quantity,
     0
   );
   return (
@@ -493,12 +498,23 @@ function Tools({ design, dispatch }: Common) {
       <View style={[s.row, { paddingHorizontal: 14, paddingBottom: 8 }]}>
         <Txt w="semibold" style={[s.name, { color: green }]} testID="kit-total">
           Wybrano {selected.length} · {formatPln(cost)}
+          {selected.some(p=>p.price==null&&design.priceOverrides?.[p.id]==null)?' · suma częściowa':''}
         </Txt>
       </View>
       <ScrollView style={s.body} contentContainerStyle={s.list}>
         <Txt style={s.small}>
           Wybierz, co przyda się w tym pomieszczeniu. Zmiany od razu trafiają do kosztorysu.
         </Txt>
+        {added && <Txt testID="painting-added" accessibilityLiveRegion="polite" style={[s.small,{color:green}]}>{added}</Txt>}
+        <TouchableOpacity testID="painting-open" style={[s.box,s.row]} accessibilityRole="button"
+          onPress={()=>setPainting(true)}>
+          <Feather name="droplet" size={20} color={C.primary} />
+          <View style={s.flex}>
+            <Txt w="semibold" style={s.name}>Zestaw do malowania</Txt>
+            <Txt style={s.small}>Policz taśmę i folię, porównaj 4 sklepy</Txt>
+          </View>
+          <Feather name="chevron-right" size={18} color={C.primary} />
+        </TouchableOpacity>
         {groups.map((g) => (
           <View key={g.id} style={s.box}>
             <TouchableOpacity

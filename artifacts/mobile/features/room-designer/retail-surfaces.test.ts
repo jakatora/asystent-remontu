@@ -68,7 +68,9 @@ describe('Non-ceramic products from shop cards', () => {
     expect(brush.name).toBe('Pędzel płaski 1" GO/ON!');
     expect(linkedHit(parseProductLink(brush.url)!)).toMatchObject(brush);
     expect(asShopGood(brush, true)).toMatchObject({ kind: 'tool', quantity: 1, unit: 'szt.' });
-    expect(supplementalHits('pędzel Castorama')).toEqual([]);
+    const castBrushes = supplementalHits('pędzel Castorama');
+    expect(castBrushes.some(p=>p.sku==='5903479135011')).toBe(true);
+    expect(castBrushes.every(p=>p.store==='castorama' && p.url!==brush.url)).toBe(true);
   });
   it('searches by barcode and Polish plurals, keeping tile tools out of the tile list', () => {
     const [wedges] = supplementalHits('5901878209944');

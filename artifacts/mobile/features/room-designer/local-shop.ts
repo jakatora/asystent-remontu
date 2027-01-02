@@ -1,3 +1,4 @@
+import { PAINT_CARDS } from '@/data/designer-paint-tools';
 import { cabinetLabels, bricoLabel, storeArticle } from './catalog-references';
 import { applianceTerms, stoveMeasures } from './appliance-products';
 import { applianceSpec, appliances } from './appliance-catalog';
@@ -52,6 +53,8 @@ const observations = new Map<string, { value: number; fetchedAt: string; unit: '
 export const observedPrice = (url: string) => observations.get(url);
 const models = new Map([...FIXTURES, ...incompleteFixtures, ...RUG_CARDS].map((p) => [p.sourceUrl, p]));
 export function asShopGood(hit: Hit, tool = false): RoomGood {
+  const paint = painting.get(hit.url);
+  if (paint) tool = paint.group === 'tools';
   const product = finishes.get(hit.url);
   const model = sinkProduct(sinkKey(hit)) ? undefined : models.get(hit.url);
   const good = toGood(linkedHit(hit) ?? hit);
@@ -159,7 +162,8 @@ for (const p of OPENING_MODELS) {
   cards[p.sourceUrl]={...prior,name:p.name,image:p.image??prior?.image,ean:p.ean??prior?.ean};
   if(p.value!=null)observations.set(p.sourceUrl,{value:p.value,unit:'szt.',fetchedAt:p.fetchedAt});
 }
-const accessories = [...INSTALLATION_CARDS, LINERIO_GLUE, ...linerioTrims, ...STEGU_SUPPLIES, ...GYPSUM_SAWS, ...CLINKER_PACKS];
+const painting = new Map(PAINT_CARDS.map(p => [p.sourceUrl, p]));
+const accessories = [...INSTALLATION_CARDS, ...PAINT_CARDS, LINERIO_GLUE, ...linerioTrims, ...STEGU_SUPPLIES, ...GYPSUM_SAWS, ...CLINKER_PACKS];
 export const installationCards = new Map(accessories.map(p => [p.sourceUrl, p]));
 for (const p of accessories) {
   cards[p.sourceUrl] = {...cards[p.sourceUrl], name:p.name, image:p.image, ean:'ean' in p ? p.ean : undefined};
@@ -354,6 +358,14 @@ export function matchesProduct(terms: string[], query: string[], url?: string) {
   return !!aliases && query.some(t => t.startsWith('klej') || t.startsWith('zapraw')) &&
     matchesTerms([...terms, ...aliases], query);
 }
+export function paintTerms(url?: string) {
+  const p = url && painting.get(url);
+  if (!p) return '';
+  return [p.roller && 'zestaw malarski wałek malarski z rączką kuweta malarska',
+    p.primer && 'pędzel malarski do gruntowania gruntu podkład gruntujący',
+    p.brush && 'pędzel malarski', p.sheets && 'folia malarska 4 5 m',
+    p.tape && 'taśma malarska ' + p.tape + ' m'].filter(Boolean).join(' ');
+}
 // Preserve the final title and photograph when several feeds list one URL.
 export const supplementalIndex = stagedIndex(function* buildSupplemental() {
   const indexed = new Map<string, Hit>();
@@ -385,7 +397,7 @@ export const supplementalIndex = stagedIndex(function* buildSupplemental() {
   for(const hit of indexed.values()) {
     const finish = finishes.get(hit.url);
     const opening=openingProduct('store:'+hit.store+':'+hit.sku);
-    const terms = kitchenTap(sinkKey(hit)) ? tapTerms(kitchenTap(sinkKey(hit))!) : sinkProduct(sinkKey(hit)) ? sinkTerms(sinkProduct(sinkKey(hit))!) : opening?openingTerms(opening):productTerms([hit.name,brickKeywords(finish),linerioTerms(hit.url),steguTerms(hit.url),heatTerms(hit.url),models.get(hit.url)?.kind==='bed'||bedParts.has(sinkKey(hit))?bedTerms(hit.url):'',rugTerms(models.get(hit.url)),applianceTerms(models.get(hit.url)),models.get(hit.url)?.colour, hit.sku, marketInfo(sinkKey(hit))?.article, barcode(hit.url), finish?.packEan, finish?.otherEan, finish && (finish.wallFinish === 'slats' || gypsumCard(finish)) ? finish.searchKeywords : '', handleTerms(handleByUrl(hit.url)), worktopTerms(worktopByUrl(hit.url)), cabinetKeywords(hit.url), deviceAliases(hit.name)].join(' '));
+    const terms = kitchenTap(sinkKey(hit)) ? tapTerms(kitchenTap(sinkKey(hit))!) : sinkProduct(sinkKey(hit)) ? sinkTerms(sinkProduct(sinkKey(hit))!) : opening?openingTerms(opening):productTerms([hit.name,paintTerms(hit.url),brickKeywords(finish),linerioTerms(hit.url),steguTerms(hit.url),heatTerms(hit.url),models.get(hit.url)?.kind==='bed'||bedParts.has(sinkKey(hit))?bedTerms(hit.url):'',rugTerms(models.get(hit.url)),applianceTerms(models.get(hit.url)),models.get(hit.url)?.colour, hit.sku, marketInfo(sinkKey(hit))?.article, barcode(hit.url), finish?.packEan, finish?.otherEan, finish && (finish.wallFinish === 'slats' || gypsumCard(finish)) ? finish.searchKeywords : '', handleTerms(handleByUrl(hit.url)), worktopTerms(worktopByUrl(hit.url)), cabinetKeywords(hit.url), deviceAliases(hit.name)].join(' '));
     const article = storeArticle(hit.url);
     if (article && !terms.includes(article)) terms.push(article);
     rows.push({hit,terms});

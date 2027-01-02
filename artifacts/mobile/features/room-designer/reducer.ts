@@ -15,6 +15,7 @@ import { installRow } from './kitchen-rows';
 import type { KitchenDraft } from './kitchen-modules';
 import { canApplyTilePair, patternShop, type PatternFloor } from './tile-kit-selection';
 import { fillEstimate, type GapChoice } from './estimate-gaps';
+import { addPaintKit, type PaintSelection } from './paint-kit';
 import { basketByKey } from './basket-options';
 import {families,readSupplyPlans,supplyOffer} from './supply-range';
 import type {SupplyFamily,SupplyPlan} from '@/types/room-designer';
@@ -132,6 +133,7 @@ export type EditorAction =
   | { type: 'applyTilePair'; base: RoomDesign; floorId: string; wallId: string }
   | { type: 'fillEstimate'; base: RoomDesign; choices: readonly GapChoice[] }
   | { type: 'chooseBasket'; base: RoomDesign; key: string }
+  | { type: 'addPaintKit'; base: RoomDesign; pick: PaintSelection }
   | { type: 'chooseSupply'; family:SupplyFamily; plan:SupplyPlan; replaceManual?:boolean }
   | { type:'selectWorktop'; id:string; replaceId?:string }
   | { type: 'setGood'; good: RoomGood; replaceId?: string }
@@ -639,6 +641,11 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       if (action.base !== design || !action.choices.length) return state;
       const preview = fillEstimate(design, action.choices);
       return preview ? commit(state, touch(design, preview.design)) : state;
+    }
+    case 'addPaintKit': {
+      if (action.base !== design) return state;
+      const change = addPaintKit(design, action.pick);
+      return change ? commit(state, touch(design, change)) : state;
     }
     case 'chooseBasket': {
       // Rebuild from the current immutable design and commit as one undo step.

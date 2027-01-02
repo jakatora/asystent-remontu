@@ -1,3 +1,4 @@
+import { PAINT_CARDS } from '@/data/designer-paint-tools';
 import type { RoomDesign, RoomGood } from '@/types/room-designer';
 import { asShopGood, linkedCards, installationCards, isWithdrawn } from './local-shop';
 import { parseProductLink } from './product-link';
@@ -120,6 +121,8 @@ export function toolKit(design: RoomDesign) {
       '3663602820000',
       '3663602494331'
     );
+  if (paint || waterproof || tiling || gypsum || clinker)
+    group('primer','Pędzel do gruntowania','Porównaj ławkowce. Wybierz jeden zgodnie z zaleceniami producenta gruntu.',...PAINT_CARDS.filter(c=>c.primer).map(c=>c.sku));
   if (paint || waterproof || gypsum || clinker)
     group(
       'roll',

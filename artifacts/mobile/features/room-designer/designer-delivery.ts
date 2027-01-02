@@ -17,6 +17,8 @@ import { HEAT_CARDS } from '@/data/designer-radiators';
 import { currentTapOffer, marketTap } from './reviewed-bath-taps';
 import { currentSinkOffer, sinkOffer } from './reviewed-sinks';
 import { marketCabinet, cabinetCurrent } from './reviewed-cabinets';
+import { PAINT_BASKETS } from '@/data/designer-paint-delivery';
+import { PAINT_CARDS } from '@/data/designer-paint-tools';
 import { checkedCheckout, nationalCabinets, preferShipping, separateMixer } from './cabinet-delivery';
 import { sharedTapCourier, type TapParcel } from './tap-parcel';
 import { FIXTURE_DELIVERY } from '@/data/designer-fixture-delivery';
@@ -71,6 +73,7 @@ export type DeliveryEstimate = {
   tileKit?: TileKit;
   panelQuantity?: number;
   trimBasket?: boolean;
+  paintBasket?: boolean;
   panelOrders?: { sku: string; quantity: number; grosze: number }[];
   comparedCheckout?: number;
   mixerFee?: number;
@@ -266,6 +269,7 @@ function panelDelivery(
   });
 }
 
+const marketPaint = new Map(PAINT_CARDS.filter(c => c.store === 'merkurymarket').map(c => [c.sku,c]));
 const marketTop = (p: Parcel) => worktopById('store:merkurymarket:' + p.sku);
 export function groupDelivery(
   store: Store | undefined,
@@ -291,6 +295,19 @@ export function groupDelivery(
   )
     return best;
 
+  // Match a whole, observed paint order. The checkout sells the roller set
+  // as one kpl. and tape/film by the piece. Don't extend it to other goods.
+  if (pending.length && pending.every(p => p.sku && marketPaint.has(p.sku))) {
+    const units: Parcel[] = [];
+    for (const p of pending) {
+      const card = marketPaint.get(p.sku!)!;
+      if (card.unit !== p.unit || card.sourceUrl !== p.url || p.entered || p.conflict || p.outsideOffer)
+        return best;
+      units.push({ ...p, unit: 'szt.' });
+    }
+    const fee = checkedCheckout(units, subtotal, now, PAINT_BASKETS);
+    return fee ? preferShipping(best, { ...fee, paintBasket: true }) : best;
+  }
   if (pending.length && pending.every((p) => tileRate(p.sku)))
     return tileDelivery(best, pending, subtotal, now);
 

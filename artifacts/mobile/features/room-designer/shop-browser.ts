@@ -25,7 +25,7 @@ import { applianceTerms, stoveMeasures } from './appliance-products';
 import { basinTerms } from './basin';
 import { FINISH_CATALOG, brickKeywords, type FinishProduct } from './finish-catalog';
 import { deviceAliases } from './electric-kind';
-import { asShopGood, isWithdrawn, linkedCards, installationCards } from './local-shop';
+import { asShopGood, isWithdrawn, linkedCards, installationCards, paintTerms } from './local-shop';
 import { parseProductLink } from './product-link';
 import { isWithdrawnCard } from './withdrawn-products';
 import { isLinerioPanel } from './linerio-placement';
@@ -76,6 +76,9 @@ const departmentIndex = stagedIndex(function* buildDepartments() {
       : kitchenTap(key) ? ['kitchen','Baterie kuchenne'] as const
       : cartonFor(key) ? ['tiles','Sprawdź parametry'] as const
       : sinkProduct(key) ? ['kitchen','Zlewy'] as const
+      // A roller kit is searchable under tools. asShopGood still marks kits
+      // with film or tape as consumables to avoid sharing them across rooms.
+      : accessory && 'roller' in accessory && accessory.roller ? ['tools',accessory.section] as const
       : accessory ? [accessory.group,accessory.section] as const
       : opening ? ['joinery' as const, opening.kind === 'door' ? 'Drzwi' : 'Okna']
       : sectionFor(category, finish, model);
@@ -243,6 +246,7 @@ function cardTerms(entry: Entry) {
           steguTerms(good.url),
           heatTerms(good.url),model?.kind==='bed'||partByKey(good.id)?bedTerms(good.url):'',
           deviceAliases(good.name),
+          paintTerms(good.url),
           good.id.split(':').pop(),
           marketInfo(good.id)?.article,
           handleTerms(handleByUrl(good.url)),worktopTerms(worktopByUrl(good.url)),

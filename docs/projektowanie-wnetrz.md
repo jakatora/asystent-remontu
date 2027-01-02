@@ -90,11 +90,11 @@ Zestawienie działów z 2027-01-02, po odjęciu powtórzeń w obrębie sklepu or
 
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
-| Castorama | 2 706 | 2 443 | 2 571 | 0 |
-| Leroy Merlin | 5 277 | 4 981 | 5 266 | 313 |
-| Merkury Market | 13 746 | 13 711 | 13 742 | 0 |
+| Castorama | 2 721 | 2 458 | 2 586 | 0 |
+| Leroy Merlin | 5 283 | 4 987 | 5 272 | 313 |
+| Merkury Market | 13 768 | 13 733 | 13 764 | 0 |
 | Bricomarché | 3 016 | 1 385 | 2 831 | 0 |
-| Łącznie | 24 745 | 22 520 | 24 410 | 313 |
+| Łącznie | 24 788 | 22 563 | 24 453 | 313 |
 
 W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 313 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
@@ -839,6 +839,28 @@ W **Zakupy → Dobierz opakowania** wybierz materiał. Porównanie obejmuje 16 o
 - **Biały silikon sanitarny Soudal**. Szacujemy liczbę kartuszy 280 ml według obwodu z 10% zapasu. Założenie 12 m na kartusz zależy od przekroju spoiny.
 
 W **Zakupy → Narzędzia do pracy** dobierzesz m.in. miarę, pacę do kleju i wyciskacz. Przyciski **Dodaj** i **Mam już** zmieniają kosztorys od razu. Przy nakładających się pozycjach ręcznych i obmiarze tego samego opakowania przyjmujemy większą ilość. Przed zastąpieniem ręcznie dodanych opakowań aplikacja wymienia je i prosi o potwierdzenie. Edycję można cofnąć.
+
+### Zestaw do malowania
+
+W **Zakupy → Narzędzia do pracy → Zestaw do malowania** wybierz **Cały pokój** lub **Tylko sufit**. Zaznacz, czy potrzebujesz wałka z kuwetą i pędzla, folii, taśmy i osobnego pędzla do gruntowania. Farbę wybierasz na powierzchniach pokoju. W **Pędzel do gruntowania** możesz też porównać 10 ławkowców ze zdjęciami i cenami. Znajdziesz je również po wpisaniu „pędzelek do gruntowania”.
+
+**Jak liczymy ilości**
+
+- Na sufit przyjmujemy jeden obwód. Przy malowaniu całego pokoju doliczamy krawędź podłogi z progami oraz ramy okien i drzwi bez ponownego liczenia progów. Dodajemy 10% zapasu taśmy. W przykładowym salonie wychodzi (2 × 18,4 m + 10,2 m) × 1,1 = 51,7 m. Na sam sufit wystarczy 20,24 m.
+- Dla folii sprawdzamy dwa kierunki układania całych arkuszy 4 × 5 m z zakładką 10 cm. Osłaniamy prostokąt obejmujący cały obrys, także wnęki. Meble zabezpiecz osobno.
+- Uwzględniamy rozpoznane akcesoria z listy pokoju, oznaczenie **Mam już** i skład kompletu. W salonie 5,2 × 4 m potrzebne są dwa arkusze. [Girpaint 25 cm](https://www.merkurymarket.pl/produkt/zestaw-malarski-zolty-25-cm-girpaint,215102.html) ma już jeden, więc do kompletu dochodzi tylko [jeden arkusz](https://www.merkurymarket.pl/produkt/folia-malarska-cienka-standard,43539.html) i [dwie rolki po 40 m](https://www.merkurymarket.pl/produkt/painter-tasma-malarska-zolta-25mm-x-40m,80252.html). [Dexter](https://www.leroymerlin.pl/produkty/zestaw-malarski-do-scian-i-sufitow-7-szt-z-kuweta-dexter-82800777.html) zawiera też 25 m taśmy. Do niego wystarczy dokupić jedną rolkę 50 m i jeden arkusz.
+- Dodanie zestawu można cofnąć jednym krokiem. Zapisujemy w pokoju konkretne ilości i podane ceny. Po zmianie wymiarów otwórz zestaw ponownie, żeby sprawdzić braki. Opcje obliczeń są tymczasowe. Kompletów z folią lub taśmą nie dzielimy pomiędzy pokojami jako narzędzi wielokrotnego użytku.
+
+**Porównanie dla salonu z 2 stycznia 2027 r.** Przy kodzie 00-002 i pełnym zakresie bez osobnego ławkowca aplikacja pokazuje następujące warianty.
+
+| Sklep | Produkty | Dostawa i porównanie |
+| --- | ---: | --- |
+| Merkury Market | 45,46 zł | Kurier 14,99 zł, razem 60,45 zł |
+| Castorama | 52,92 zł | Taniej od powyższej oferty przy dostawie poniżej 7,53 zł |
+| Leroy Merlin | 58,27 zł | Taniej przy dostawie poniżej 2,18 zł |
+| Bricomarché | Do uzupełnienia | Potwierdź cztery ceny w swoim sklepie i sprawdź dostawę |
+
+Porównanie obejmuje 47 kart ze zdjęciami, w tym 43 z ceną. Skład i szerokość narzędzi mogą się różnić. Sprawdź zgodność z farbą i podłożem. Wysyłkę sprawdzono w [koszyku Merkury Market](https://www.merkurymarket.pl/koszyk/) dla 38 konkretnych kombinacji przy przelewie tradycyjnym. Wycena wymaga zgodności produktów, liczby sztuk, cen i jednostek, rozpoznania miejsca dostawy oraz ważności danych. Cennik z 1 stycznia 2027 r. obowiązuje w aplikacji przez 30 dni. Po dołączeniu innych zakupów aplikacja przelicza wysyłkę całego zamówienia. Brak wyceny wymaga potwierdzenia kosztu w sklepie.
 
 ## Z zakupów na plan
 
