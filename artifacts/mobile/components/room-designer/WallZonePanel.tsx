@@ -1,3 +1,4 @@
+import { finishDescription } from '@/features/room-designer/finish-properties';
 import React, { useState } from 'react';
 import { View, StyleSheet, TextInput, TouchableOpacity } from 'react-native';
 import Svg, { Rect, Path } from 'react-native-svg';
@@ -221,6 +222,7 @@ function PaintPicker({
             </Txt>
             <Txt style={s.small}>
               {storeLabel(p.sourceUrl) ?? 'Własna farba'}
+              {finishDescription(p) ? ' · ' + finishDescription(p) : ''}
               {design.priceOverrides?.[p.id] != null
                 ? ' · Twoja cena'
                 : p.fetchedAt

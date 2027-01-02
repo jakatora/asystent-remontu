@@ -1,3 +1,4 @@
+import { finishQuery } from './finish-properties';
 import { heatTerms } from './radiators';
 import {manualBedroom,partByKey,bedTerms} from './bed-products';
 import {muralCards} from './mural-catalog';
@@ -167,13 +168,13 @@ export function productActions(good: RoomGood, room: DesignerRoomType) {
   if (room === 'lazienka' && item?.finish?.dryOnly) return;
   return item;
 }
-function matchCard(entry: Entry, tokens: string[]) {
+function cardTerms(entry: Entry) {
   const { good, finish, model } = entry;
   const opening = openingProduct(good.id);
   const sink = sinkProduct(good.id);
   const tap = kitchenTap(good.id);
   const mixer=bathTap(good.id);
-  entry.terms ??= mixer ? bathTapTerms(mixer) : tap ? tapTerms(tap) : sink ? sinkTerms(sink) : opening
+  return mixer ? bathTapTerms(mixer) : tap ? tapTerms(tap) : sink ? sinkTerms(sink) : opening
     ? openingTerms(opening)
     : productTerms(
         [
@@ -199,7 +200,13 @@ function matchCard(entry: Entry, tokens: string[]) {
           linkedCards[good.url!]?.ean,
         ].join(' ')
       );
-  return matchesTerms(entry.terms, tokens);
+}
+
+// Compile terms once. Looking up taps, openings and sinks for every card on
+// every keystroke is expensive, especially on repeated SKU / barcode searches.
+function matchCard(entry: Entry, tokens: string[], matchesFinish: ReturnType<typeof finishQuery>) {
+  const terms = (entry.terms ??= cardTerms(entry));
+  return entry.finish ? matchesFinish(entry.finish, terms) : matchesTerms(terms, tokens);
 }
 
 export function filterDepartment(
@@ -211,6 +218,7 @@ export function filterDepartment(
   order: boolean
 ) {
   const { tokens, store } = shopQuery(query);
+  const matchesFinish = finishQuery(tokens, query);
   const counts = new Map<string, number>();
   const items: Entry[] = [];
   for (const entry of catalog) {
@@ -220,7 +228,7 @@ export function filterDepartment(
       (priced && entry.good.price == null)
     )
       continue;
-    if (tokens.length && !matchCard(entry, tokens)) continue;
+    if (tokens.length && !matchCard(entry, tokens, matchesFinish)) continue;
     counts.set(entry.section, (counts.get(entry.section) ?? 0) + 1);
     if (!section || section === entry.section) items.push(entry);
   }
@@ -233,6 +241,7 @@ export function filterDepartment(
 
 export function searchLocalGoods(query: string, store?: Store, tools = false) {
   const parsed = shopQuery(query, store);
+  const matchesFinish = finishQuery(parsed.tokens, query);
   if (!parsed.tokens.length) return [];
   const tiles = parsed.tokens.includes('plytka') && isTileTitle(query);
   const results: RoomGood[] = [];
@@ -243,7 +252,7 @@ export function searchLocalGoods(query: string, store?: Store, tools = false) {
       (tiles && entry.group !== 'tiles')
     )
       continue;
-    if (matchCard(entry, parsed.tokens)) results.push(entry.good);
+    if (matchCard(entry, parsed.tokens, matchesFinish)) results.push(entry.good);
   }
   return results;
 }

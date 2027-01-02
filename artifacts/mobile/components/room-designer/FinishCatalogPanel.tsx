@@ -70,8 +70,10 @@ import {
   type FinishCategory,
   type FinishProduct,
   type FinishQuantity,
-  type FinishSurface,
 } from '@/features/room-designer/finish-catalog';
+import {
+  finishChoices, finishDescription, PATTERN_NAMES, SURFACE_NAMES, type PatternFilter, type SheenFilter,
+} from '@/features/room-designer/finish-properties';
 import { layoutTiles } from '@/features/room-designer/tile-layout';
 import { formatPlDate, formatPln, formatPlNumber } from '@/features/room-designer/room-cost';
 import type { RoomDesign, RoomGood, RoomTile, WallId } from '@/types/room-designer';
@@ -97,14 +99,6 @@ const COLORS: Array<{ id: ColorFamily | 'wszystkie'; label: string }> = [
   { id: 'szary', label: 'Szary' },
   { id: 'ciemny', label: 'Ciemny' },
   { id: 'kolor', label: 'Kolorowy' },
-];
-
-const SURFACES: Array<{ id: FinishSurface | 'wszystkie'; label: string }> = [
-  { id: 'wszystkie', label: 'Każda powierzchnia' },
-  { id: 'mat', label: 'Mat' },
-  { id: 'polysk', label: 'Połysk' },
-  { id: 'struktura', label: 'Struktura' },
-  { id: 'satyna', label: 'Satyna i półpoler' },
 ];
 
 export function FinishCatalogPanel({
@@ -203,7 +197,8 @@ export function FinishCatalogPanel({
   }
   const [category, setCategory] = useState<FinishCategory | 'wszystkie'>('wszystkie');
   const [colorFamily, setColorFamily] = useState<ColorFamily | 'wszystkie'>('wszystkie');
-  const [surface, setSurface] = useState<FinishSurface | 'wszystkie'>('wszystkie');
+  const [surface, setSurface] = useState<SheenFilter>('wszystkie');
+  const [look, setLook] = useState<PatternFilter>('wszystkie');
   const [format, setFormat] = useState('wszystkie');
   const [maxPrice, setMaxPrice] = useState<number | undefined>(undefined);
   const [editingPack, setEditingPack] = useState<{ product: FinishProduct; quantity: FinishQuantity; inRoom: boolean }>();
@@ -232,6 +227,7 @@ export function FinishCatalogPanel({
     colorFamily,
     format,
     surface,
+    look,
     maxPrice,
     cheapestFirst,
     onlyCheaper,
@@ -239,6 +235,8 @@ export function FinishCatalogPanel({
   ]);
   useEffect(() => {
     setCategory('wszystkie');
+    setSurface('wszystkie');
+    setLook('wszystkie');
     setShortcut('');
     setOnlyExact(false);
     setFormat('wszystkie');
@@ -290,14 +288,13 @@ export function FinishCatalogPanel({
             store,
             category,
             colorFamily,
-            surface,
             format,
             appliesTo: target,
             roomType: design.roomType,
           }),
-    [ready, direct, extras, linkMode, query, store, category, colorFamily, surface, format, target, design.roomType]
+    [ready, direct, extras, linkMode, query, store, category, colorFamily, format, target, design.roomType]
   );
-  const matches = useMemo(() => {
+  const withinPrice = useMemo(() => {
     if (maxPrice == null || linkMode) return candidates;
     return candidates.filter(item => {
       const rate = surfaceRate(item, priceForFinish(design, item));
@@ -305,17 +302,28 @@ export function FinishCatalogPanel({
     });
   }, [candidates, maxPrice, linkMode, design]);
   const tile = !extras && !linkMode ? tileRequest(query, design.roomType === 'lazienka') : undefined;
-  const exact = useMemo(() => tile?.size ? matches.filter(p => tileSizeOf(p) === tile.size) : [], [matches, tile?.size]);
   const strict = !!tile?.size && onlyExact;
-  const popular = tile && !tile.size && format === 'wszystkie' ? popularTileSizes(matches) : [];
-  const items = useMemo(() => strict ? exact : words.length ? matches : interleaveByColor(matches), [strict, exact, words.length, matches]);
-  const previewCount = compact ? 4 : 6;
   const priceChange = useMemo(
     () => extras || linkMode ? undefined : compareTileChange(design, target, accentWall),
     [design, target, accentWall, extras, linkMode]
   );
   useEffect(() => setOnlyCheaper(false), [priceChange]);
   const filterSavings = onlyCheaper && !!priceChange;
+  const { matches, finishes, patterns } = useMemo(
+    () => finishChoices(
+      withinPrice,
+      linkMode ? 'wszystkie' : surface,
+      linkMode ? 'wszystkie' : look,
+      filtersOpen && (strict || filterSavings)
+        ? p => (!strict || tileSizeOf(p) === tile?.size) && (!filterSavings || (priceChange?.(p)?.deltaPLN ?? 0) < 0)
+        : undefined
+    ),
+    [withinPrice, linkMode, surface, look, filtersOpen, strict, tile?.size, filterSavings, priceChange]
+  );
+  const exact = useMemo(() => tile?.size ? matches.filter(p => tileSizeOf(p) === tile.size) : [], [matches, tile?.size]);
+  const popular = tile && !tile.size && format === 'wszystkie' ? popularTileSizes(matches) : [];
+  const items = useMemo(() => strict ? exact : words.length ? matches : interleaveByColor(matches), [strict, exact, words.length, matches]);
+  const previewCount = compact ? 4 : 6;
   const { listing: standard, changes, hasCheaper } = useMemo(() => {
     const quotes = quoteSelection(design, target, accentWall, items, cheapestFirst && !filterSavings);
     const changes = new Map<string, TileChange>();
@@ -347,6 +355,7 @@ export function FinishCatalogPanel({
     (category !== 'wszystkie' ? 1 : 0) +
     (colorFamily !== 'wszystkie' ? 1 : 0) +
     (surface !== 'wszystkie' ? 1 : 0) +
+    (look !== 'wszystkie' ? 1 : 0) +
     (format !== 'wszystkie' ? 1 : 0) +
     (maxPrice != null ? 1 : 0);
   const searchKind =
@@ -364,6 +373,7 @@ export function FinishCatalogPanel({
     setCategory(id);
     setFormat('wszystkie');
     setSurface('wszystkie');
+    setLook('wszystkie');
     setMoreFormats(false);
   };
   const quickCategories = !extras && !linkMode && !showFilters && !query && !store;
@@ -375,6 +385,7 @@ export function FinishCatalogPanel({
     setCategory('wszystkie');
     setColorFamily('wszystkie');
     setSurface('wszystkie');
+    setLook('wszystkie');
     setFormat('wszystkie');
     setMaxPrice(undefined);
   };
@@ -549,9 +560,14 @@ export function FinishCatalogPanel({
           <Txt w="semibold" style={{ color: Colors.primaryDark, fontSize: 13 }}>
             {selected.namePl}
           </Txt>
+          {!!finishDescription(selected) && (
+            <Txt testID="selected-finish-description" style={{ color: Colors.text, fontSize: 13, lineHeight: 18 }}>
+              {finishDescription(selected)}
+            </Txt>
+          )}
           <Txt testID="selected-surface-quantity" style={{ color: Colors.text, fontSize: 13, lineHeight: 18 }}>
             {finishScope(measured)} · {formatPlNumber(qty.areaM2)} m² · {qty.packages} {saleUnit(selected)} ·{' '}
-            {qty.totalPLN == null ? 'Brak ceny' : formatPln(qty.totalPLN)}
+            {qty.totalPLN == null ? 'Brak ceny' : formatPln(qty.totalPLN).replace(' ', '\u00a0')}
           </Txt>
           {marketInfo(selected.sourceUrl)?.unitsPerCarton && (
             <Txt testID="selected-carton" w="medium" style={{ fontSize: 13, color: Colors.text }}>
@@ -632,6 +648,9 @@ export function FinishCatalogPanel({
         {!!query && <Action label="×" press={() => setQuery('')} />}
         {!extras && !linkMode && (
           <TouchableOpacity
+            testID="finish-filters"
+            accessibilityRole="button"
+            accessibilityState={{ expanded: filtersOpen }}
             onPress={() => setFiltersOpen((value) => !value)}
             style={{
               flexDirection: 'row',
@@ -668,6 +687,16 @@ export function FinishCatalogPanel({
           </TouchableOpacity>
         )}
       </View>
+      {!extras && !linkMode && !showFilters && (surface !== 'wszystkie' || look !== 'wszystkie') && (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+          {look !== 'wszystkie' && (
+            <Chip id="clear-finish-look" label={PATTERN_NAMES[look] + '  ×'} active onPress={() => setLook('wszystkie')} />
+          )}
+          {surface !== 'wszystkie' && (
+            <Chip id="clear-finish-surface" label={SURFACE_NAMES[surface] + '  ×'} active onPress={() => setSurface('wszystkie')} />
+          )}
+        </View>
+      )}
       {tile && (tile.size || popular.length > 0) && (
         <View testID="tile-sizes" style={{ gap: 7 }}>
           {tile.size ? (
@@ -759,16 +788,24 @@ export function FinishCatalogPanel({
               />
             ))}
           </FilterGroup>
-          <FilterGroup label="Powierzchnia">
-            {SURFACES.map((entry) => (
-              <Chip
-                key={entry.id}
-                label={entry.label}
-                active={surface === entry.id}
-                onPress={() => setSurface(entry.id)}
-              />
-            ))}
-          </FilterGroup>
+          {!!patterns.length && (
+            <FilterGroup label="Wzór">
+              <Chip id="finish-look-all" label="Każdy wzór" active={look === 'wszystkie'} onPress={() => setLook('wszystkie')} />
+              {patterns.map(({ id, label, count }) => (
+                <Chip key={id} id={'finish-look-' + id} label={label + ' · ' + count} active={look === id}
+                  onPress={() => setLook(look === id ? 'wszystkie' : id)} />
+              ))}
+            </FilterGroup>
+          )}
+          {!!finishes.length && (
+            <FilterGroup label="Wykończenie">
+              <Chip id="finish-surface-all" label="Dowolne" active={surface === 'wszystkie'} onPress={() => setSurface('wszystkie')} />
+              {finishes.map(({ id, label, count }) => (
+                <Chip key={id} id={'finish-surface-' + id} label={label + ' · ' + count} active={surface === id}
+                  onPress={() => setSurface(surface === id ? 'wszystkie' : id)} />
+              ))}
+            </FilterGroup>
+          )}
           <FilterGroup label="Format">
             {formats
               .filter((entry, i) => moreFormats || i < 9 || entry === format)
@@ -985,8 +1022,12 @@ export function FinishCatalogPanel({
                             String(item.coverageM2PerLiter).replace('.', ',') +
                             ' m²/l'
                           : String(item.packageM2).replace('.', ',') + ' m² / ' + saleUnit(item)}
-                      {item.surface !== 'inna' ? ' · ' + surfaceLabel(item.surface) : ''}
                     </Txt>
+                    {!!finishDescription(item) && (
+                      <Txt testID={'appearance-' + item.id} style={{ fontSize: 13, lineHeight: 18, color: Colors.text }}>
+                        {finishDescription(item)}
+                      </Txt>
+                    )}
                     <Txt style={{ fontSize: 13, color: Colors.text }}>
                       {pack != null ? formatPln(pack) + ' / ' + saleUnit(item)
                         : reference ? 'Potwierdź cenę paczki' : canPriceTilePack(item) ? 'Brak ceny paczki' : 'Brak ceny'}
@@ -1080,7 +1121,7 @@ export function FinishCatalogPanel({
                     <Txt style={{ fontSize: 12, color: Colors.textSecondary }}>
                       {item.canLiters || item.roll
                         ? ''
-                        : item.formatLabel + ' · ' + lookLabel(item.look) + ' · '}
+                        : item.formatLabel + ' · '}
                       {item.notesPl}
                     </Txt>
                     {!!item.sourceUrl && (
@@ -1323,24 +1364,6 @@ function PatternThumb({ product }: { product: FinishProduct }) {
       ))}
     </View>
   );
-}
-
-function lookLabel(look: FinishProduct['look']): string {
-  if (look === 'marmur') return 'efekt marmuru';
-  if (look === 'beton') return 'efekt betonu';
-  if (look === 'kamien') return 'efekt kamienia';
-  if (look === 'drewno') return 'efekt drewna';
-  if (look === 'cegielka') return 'cegiełka';
-  if (look === 'mozaika') return 'mozaika';
-  return 'gładka';
-}
-
-function surfaceLabel(surface: FinishProduct['surface']): string {
-  if (surface === 'polysk') return 'połysk';
-  if (surface === 'inna') return 'inne wykończenie';
-  if (surface === 'satyna') return 'satyna / półpoler';
-  if (surface === 'struktura') return 'struktura';
-  return 'mat';
 }
 
 function Chip({ label, active, onPress, id }: { label: string; active: boolean; onPress: () => void; id?: string }) {

@@ -1,5 +1,6 @@
 import { reviewedTiles, withdrawnTiles } from './tile-offers';
-import type { ColorFamily, FinishLook, FinishProduct, FinishSurface } from './finish-catalog';
+import type { ColorFamily, FinishProduct } from './finish-catalog';
+import { finishFacts, finishProperties } from './finish-properties';
 import { stores, type Store } from './store-finishes';
 import { parseProductLink } from './product-link';
 import { productCondition } from './cartons';
@@ -75,31 +76,17 @@ function appearance(fact: TileFact) {
   const described =
     fact.colour?.toLowerCase() || title.match(/\b(white|black|beige|grey|ivory|green|wood)\b/)?.[0] || '';
   const match = colours.find(([test]) => test.test(described));
-  const pattern = /mozaik/.test(title) ? 'mozaika' : fact.look?.toLowerCase() || title;
-  const texture = fact.finish?.toLowerCase() || title;
-  const look: FinishLook = /marmur|marble/.test(pattern)
-    ? 'marmur'
-    : /beton/.test(pattern)
-      ? 'beton'
-      : /kamie/.test(pattern)
-        ? 'kamien'
-        : /drew|\bwood\b/.test(pattern)
-          ? 'drewno'
-          : /metro|ceg/.test(pattern)
-            ? 'cegielka'
-            : /mozaik/.test(pattern)
-              ? 'mozaika'
-              : 'gladka';
-  const surface: FinishSurface = /lappato|półpoler|półmat|satyn/.test(texture)
-    ? 'satyna'
-    : /poler|połysk|błysz/.test(texture)
-      ? 'polysk'
-      : /strukt|relief/.test(texture)
-        ? 'struktura'
-        : /mat/.test(texture)
-          ? 'mat'
-          : 'inna';
-  return { colorFamily: match?.[1] ?? 'kolor', color: match?.[2] ?? '#B6B2AC', look, surface };
+  const reviewed = finishFacts(fact);
+  return {
+    colorFamily: match?.[1] ?? 'kolor',
+    color: match?.[2] ?? '#B6B2AC',
+    ...finishProperties({
+      kind: 'tile',
+      name: fact.name,
+      pattern: fact.look ?? reviewed?.look,
+      finish: fact.finish ?? reviewed?.finish,
+    }),
+  };
 }
 function asTile(fact: TileFact, previous?: FinishProduct): FinishProduct {
   const w = Math.min(fact.widthCm, fact.lengthCm);

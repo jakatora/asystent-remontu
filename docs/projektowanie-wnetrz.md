@@ -28,6 +28,14 @@ Historia obowiązuje w otwartym edytorze. Po ponownym otwarciu projektu zobaczys
 
 Powielamy jedną próbkę. Użylenie, rozkład dekorów i odcień partii mogą być różne. Przy braku zdjęcia pozostaje schemat docinek i kolor poglądowy w 3D. W przeglądarce zdjęcia Merkury Market widać w przymiarce, a w 3D zastępuje je przybliżony wzór. Do użycia zdjęć na tej powierzchni WebGL potrzebowałby zgody serwera na odczyt przez przeglądarkę.
 
+## Wzór i wykończenie materiału
+
+W **Materiałach** wybierz **Podłoga** lub **Ściany**. Po wpisaniu „czarna płytka” otwórz **Filtry** i wybierz **Marmur** oraz **Połysk**. Liczba obok opcji pokazuje, ile materiałów zostanie po jej wybraniu z uwzględnieniem pozostałych kryteriów. Po zamknięciu filtrów dotknij wybranego wzoru lub wykończenia, żeby usunąć tylko to ograniczenie.
+
+Możesz też wpisać „panele z efektem kamienia”, „czarna płytka matowa”, „gres z połyskiem” lub „farba półmatowa”. Opis widać na liście, w porównaniu próbek, przy wyborze zamiennika i po ponownym otwarciu projektu. Półmat, satyna i półpoler mają oddzielne filtry. Wyszukiwanie „mat i połysk” dotyczy płytek łączących oba wykończenia.
+
+**Zakres filtrów** obejmuje materiały z obmiarem. Jeśli sklep nie podaje połysku panelu, panel nadal można znaleźć po wzorze lub nazwie. Brak etykiety oznacza, że w klasyfikacji brakuje danych albo pasującego określenia. Dodatkowe oferty online są wyszukiwane po nazwach sklepów i produktów. Przed zakupem sprawdź próbkę w świetle swojego pomieszczenia.
+
 ## Wyszukiwanie płytek po wymiarze
 
 W łazience wejdź w **Materiały → Podłoga**, wpisz „czarne płytki do łazienki” i wybierz jeden z popularnych formatów. Wyszukiwarka przyjmuje również „czarna płytka 60 na 120 cm”, „120×60”, „60/120”, „600x1200 mm” i „0,6 × 1,2 m” jako różne zapisy wymiaru przy nazwie płytki. Kolejność boków nie zmienia listy dopasowań. Kierunek układania ustawiasz osobno. Zamiana boków nie dotyczy mebli, okien ani drzwi.
@@ -913,6 +921,22 @@ Polecenie `node scripts/designer-merkury.mjs karty-umywalek 109 index.sqlite --v
 
 W 28 kartach Leroy Merlin pola szerokości i głębokości dotyczą misy. Znacznik `basinDimensions` wymusza wprowadzenie wysokości zestawu. W [Venus 50](https://www.bricomarche.pl/szafka-z-umywalka-venus-50-cm) szerokość misy i szafki się różnią. Karta ma zdjęcie i cenę, ale wymaga ręcznego ustalenia wymiarów. Nie wliczono jej do 179 modeli.
 
+### Źródła wzorów i wykończeń
+
+Stan z 2027-01-02. W katalogu 5 233 wykończeń z obmiarem są też 74 tapety. Poniższe liczby dotyczą trzech pozostałych grup.
+
+| Grupa | Dane do wyboru | Luki |
+| --- | --- | --- |
+| 940 farb | 939 matowych i 1 półmatowa | Kolor może zawierać nazwę materiału. Farba zachowuje jednolite tło. |
+| 457 paneli | 453 ze sklasyfikowanym wzorem, w tym 38 betonowych i 3 kamienne | Dla 442 brakuje potwierdzenia wykończenia. Sam wzór drewna nie przesądza o połysku. |
+| 3 762 płytki | 3 709 w głównych grupach wykończenia, 27 z matem i połyskiem, 8 z innym opisem sklepu | 18 bez rozpoznanego wykończenia. Dla 1 050 brak jednego z sześciu wzorów, m.in. dla patchworku i lastryka. |
+
+Uzupełnienie obejmuje 56 kart z osobnymi źródłami w `designer-finish-evidence.ts`. W tym 31 z Castoramy, po 11 z Leroy Merlin i Bricomarché oraz 3 z Merkury Market. Przykładowe karty to [półmat Jeger](https://www.leroymerlin.pl/produkty/farba-jeger-extra-white-paint-bialy-10-l-82164716.html), [mat Dulux](https://www.bricomarche.pl/farba-dulux-idealny-sufit-9-l), [Camilia z efektem marmuru](https://www.castorama.pl/glazura-camilia-arte-30-8-x-60-8-cm-white-1-12-m2/5900199163058_CAPL.prd) i [panel Bradford](https://www.merkurymarket.pl/produkt/panel-podlogowy-fornirowany-dab-bradford-8-5mm-veneer-parquet-aqua-o273,107661.html). Dla zidentyfikowanej serii [Śnieżka Barwy Natury](https://www.sniezka.pl/produkt/sniezka-barwy-natury/160-gorska-sciezka) wykorzystujemy dane producenta. W pozostałych przypadkach korzystamy z opisów w katalogu, w tym określenia „Głęboki Mat” w nazwach Q-Cover.
+
+Po sprawdzeniu karty uruchom `node scripts/designer-finish-evidence.mjs obserwacje.json`. Każdy element tablicy musi zawierać `sourceUrl`, `sku`, `store`, `fetchedAt` (data ISO) oraz `finish` lub `look`. Import sprawdza adres, kod i datę. Przy zmianie nazwy, wariantu lub formatu zweryfikuj kartę ponownie. Uzupełnienie pomijamy, gdy źródłowa karta jest nowsza. Cena, opakowanie i dopuszczenie do łazienki pochodzą z dotychczasowych danych.
+
+W `FinishProduct` pola `look` i `surface` zachowują dotychczasowe wartości dla renderera. `gladka` i `inna` są wartościami zastępczymi. `surfaceDetail` rozróżnia m.in. półmat i lappato w grupie `satyna`. Mozaika zachowuje zasady obliczeń dla arkuszy. Schemat zapisu projektu się nie zmienił.
+
 ### Ceny płytek i dostępność
 
 Gdy wybrana płytka nie ma ceny lub sklep wycofał ją ze sprzedaży, otwórz **Materiały** i wybierz **Znajdź zamiennik z ceną**. Najpierw zobaczysz płytki o tych samych wymiarach. Przycisk **Inne wymiary** pozwala zmienić format. Sprawdź wtedy układ i docinki. Dopiero **Zastosuj** zmienia wybraną powierzchnię. Możesz cofnąć zmianę.
@@ -1134,6 +1158,7 @@ Ustawienie `QA_FURNITURE=1` dla testu przeglądarkowego włącza scenariusz kuch
 - Scenariusz `QA_ROW=1` z `QA_ROW_HANDLES=1` obejmuje dobór uchwytów do dziewięciu frontów, wielopaki, zmianę sklepu, kod produktu, nieprawidłowy rozstaw i ponowne otwarcie.
 - Scenariusz `QA_ROW=1` z `QA_ROW_DELIVERY=1` porównuje zamówienia Langen i Valorous, zmienia kod, wyszukuje zamiennik po kodzie 7327940 i po ponownym otwarciu sprawdza cenę rzędu i zapamiętany kod.
 - Scenariusz `QA_ROW=1` sprawdza zastąpienie przykładowej zabudowy, zmianę długości, zamianę za szerokiej szafki, przestawienie elementów, kolizję z oknem, widok 3D, ponowną edycję, wydruk, dodanie szafki Bricomarché bez ceny oraz zachowanie własnej ceny po ponownym zapisie.
+- Scenariusz `QA_FINISH_PROPERTIES=1` sprawdza filtrowanie czarnej płytki, liczniki, porównanie próbek, powrót z pustej listy, dobór paneli, mat i półmat oraz ponowne otwarcie projektu.
 - Scenariusz `QA_TILE_SIZE=1` sprawdza zamianę jednostek i kolejności boków, wybór i usunięcie formatu, wymiar z karty, filtr dokładny, brak wyników oraz zapis wybranej płytki.
 - Scenariusz `QA_TILE_SAVINGS=1` sprawdza tańsze wykończenia, współdzielone opakowania, brak tańszych propozycji po zawężeniu wyników, kwotę po zmianie, przywrócenie danych oraz kartę bez ceny. Uruchom też `node --test scripts/designer-lm-review.test.mjs`.
 - Scenariusz `QA_MK_TILES=1` sprawdza kod z etykiety, różne jednostki sprzedaży, konflikt metrażu, podpowiedź pola, odświeżanie ceny, ponowne otwarcie pokoju i koszyk z przesyłkami od dwóch sprzedawców.

@@ -1,3 +1,4 @@
+import { finishFacts, finishProperties } from './finish-properties';
 import {CEILING_PAINTS} from '@/data/designer-ceiling-paints';
 import {PAPER_ROLLS} from '@/data/designer-murals';
 import type { ColorFamily, FinishProduct } from './finish-catalog';
@@ -54,6 +55,10 @@ const palette: [RegExp, ColorFamily, string][] = [
 const pl = (x: number) => String(Math.round(x * 1000) / 1000).replace('.', ',');
 function toSurface(f: SurfaceFact, original?: FinishProduct): FinishProduct {
   const match = palette.find(([test]) => test.test([f.colour, f.name].join(' ').toLocaleLowerCase('pl-PL')));
+  // Use the manufacturer's finish only for the already identified Barwy Natury family.
+  // source: https://www.sniezka.pl/produkt/sniezka-barwy-natury/160-gorska-sciezka
+  const nature = f.kind === 'paint' && f.familySpec && f.detail === 'ŚNIEŻKA' &&
+    /^farba barwy natury (?!plus)/i.test(f.name);
   const common = {
     id: original?.id ?? 'finish:store:' + f.store + ':' + f.sku,
     namePl: f.name,
@@ -70,8 +75,13 @@ function toSurface(f: SurfaceFact, original?: FinishProduct): FinishProduct {
     shops: original?.shops ?? [],
     color: match?.[2] ?? original?.color ?? '#C7BCAD',
     colorFamily: match?.[1] ?? original?.colorFamily ?? 'kolor',
-    surface: 'inna' as const,
-    look: 'gladka' as const,
+    ...finishProperties({
+      kind: f.kind,
+      name: f.name,
+      colour: f.colour,
+      pattern: f.kind === 'wall-panel' ? f.detail : undefined,
+      finish: finishFacts(f)?.finish ?? (nature ? 'mat' : undefined),
+    }),
     dryOnly: true,
     searchKeywords: [f.sku, f.colour, f.detail].filter(Boolean).join(' '),
   };
@@ -140,13 +150,6 @@ function toSurface(f: SurfaceFact, original?: FinishProduct): FinishProduct {
     appliesTo: floor ? 'floor' : 'wall',
     floorFinish: floor ? 'oak-panels' : undefined,
     wallFinish: floor ? undefined : 'panels',
-    look: /marmur|statuario/.test(pattern)
-      ? 'marmur'
-      : /beton/.test(pattern)
-        ? 'beton'
-        : floor || /drewno|dąb/.test(pattern)
-          ? 'drewno'
-          : 'gladka',
     formatLabel: pl(f.widthMm / 10) + '×' + pl(f.lengthMm / 10),
     tileWM: f.widthMm / 1000,
     tileHM: f.lengthMm / 1000,
