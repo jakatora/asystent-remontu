@@ -2,11 +2,13 @@ import { cartonFor } from '@/features/room-designer/cartons';
 import React, { useState } from 'react';
 import {
   KeyboardAvoidingView,
+  Linking,
   Modal,
   Platform,
   ScrollView,
   StyleSheet,
   TouchableOpacity,
+  useWindowDimensions,
   TextInput,
   View,
 } from 'react-native';
@@ -19,12 +21,14 @@ import { formatPln, formatPlNumber } from '@/features/room-designer/room-cost';
 import { usageLabel } from '@/features/room-designer/surface-measure';
 import {
   missingCartonPrice,
+  missingPanelPrice,
   type PriceBasis,
   previewPurchase,
   purchaseSurface,
   type MeasureRequest,
   type SurfaceSide,
 } from '@/features/room-designer/plan-purchase';
+import { isLinerioPanel, linerioInstructions, linerioWall } from '@/features/room-designer/linerio-placement';
 import { WALL_IDS, WALL_LABELS_PL } from '@/features/room-designer/walls';
 import type { EditorAction } from '@/features/room-designer/reducer';
 import { Action, Picture, SurfaceFields } from './ShopSearch';
@@ -40,19 +44,42 @@ export function PurchaseMeasure({ design, request, close, save }: Props) {
   const [picked, choose] = useState(request.target);
   const [wall, chooseWall] = useState<WallId | 'all'>(request.wall ?? 'all');
   const [allowNoPrice, acknowledge] = useState(false);
+  const [dry, confirmDry] = useState(false);
   const [basis, setBasis] = useState<PriceBasis>('pack');
   const [rate, setRate] = useState('');
   const safe = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   if (!selection) return null;
-  const { good, ready, previous, targets, price, facts } = selection;
+  const { good, ready, previous, targets, price, facts, fromCatalog } = selection;
+  const panel = design.roomType === 'lazienka' && isLinerioPanel(ready);
+  const compact = panel && height - safe.top - safe.bottom < 780;
+  const instructions = panel && (
+    <TouchableOpacity
+      accessibilityRole="link"
+      onPress={() => void Linking.openURL(linerioInstructions)}
+      style={{ minHeight: 40, justifyContent: 'center' }}
+    >
+      <Txt w="semibold" style={[s.detail, { color: C.primaryDark }]}>
+        Instrukcja VOX · PDF ↗
+      </Txt>
+    </TouchableOpacity>
+  );
+  const basin = panel ? linerioWall(design, wall).basin : undefined;
   const target = picked && targets.includes(picked) ? picked : targets[0];
   const kind = selection.types[target];
   const canQuote = missingCartonPrice(design, selection);
+  const canQuotePanel = missingPanelPrice(design, selection);
   const rateTitle = basis === 'm2' ? 'Twoja cena za m² (zł)' : 'Twoja cena za karton (zł)';
   const piece = kind === 'tile' && (cartonFor(good.id)?.soldByPiece || previous?.soldByPiece);
   const oldUnit = piece ? 'szt.' : kind === 'paint' ? 'pusz.' : kind === 'wallpaper' ? 'rol.' : 'opak.';
   const prefillPrice = good.unit === oldUnit ? price : undefined;
-  const unitName = piece ? 'sztukę' : kind === 'wallpaper' ? 'rolkę' : kind === 'paint' ? 'puszkę' : 'opakowanie';
+  const unitName = piece
+    ? 'sztukę'
+    : kind === 'wallpaper'
+      ? 'rolkę'
+      : kind === 'paint'
+        ? 'puszkę'
+        : 'opakowanie';
   const original =
     good.quantity + ' ' + good.unit + (price != null ? ' × ' + formatPln(price) : ' · brak ceny');
   function layout(fields?: React.ReactNode, tile?: RoomTile, validation?: string) {
@@ -62,12 +89,12 @@ export function PurchaseMeasure({ design, request, close, save }: Props) {
       target,
       wall,
       tile,
-      canQuote ? { basis, value: rate } : undefined
+      canQuotePanel ? { basis: 'piece', value: rate } : canQuote ? { basis, value: rate } : undefined
     );
     const value = preview?.action ? preview : undefined;
     const qty = value?.qty;
     const noPrice = qty?.totalPLN == null && price != null;
-    const confirm = !!value && (!noPrice || allowNoPrice);
+    const confirm = !!value && (!noPrice || allowNoPrice) && (!panel || dry);
     const showWarning = validation || preview?.error;
     const combined =
       value &&
@@ -81,7 +108,7 @@ export function PurchaseMeasure({ design, request, close, save }: Props) {
         <View style={s.sheet}>
           <View style={[s.row, s.header]}>
             <Txt w="semibold" style={[s.title, { flex: 1 }]}>
-              Obmiar z zakupów
+              {panel ? 'Lamele w łazience' : 'Obmiar z zakupów'}
             </Txt>
             <TouchableOpacity
               testID="measure-close"
@@ -93,7 +120,10 @@ export function PurchaseMeasure({ design, request, close, save }: Props) {
               <Feather name="x" size={20} color={C.text} />
             </TouchableOpacity>
           </View>
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.body}>
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={[s.body, compact && { gap: 9, paddingVertical: 10 }]}
+          >
             <View style={s.row}>
               {!!good.image && <Picture uri={good.image} title={good.name} id={'measure-image-' + good.id} />}
               <View style={{ flex: 1, gap: 4 }}>
@@ -102,7 +132,16 @@ export function PurchaseMeasure({ design, request, close, save }: Props) {
                 </Txt>
                 <Txt style={s.detail}>{good.store}</Txt>
                 <Txt style={s.detail} testID="measure-original">
-                  Na liście · {original}
+                  {fromCatalog
+                    ? price != null
+                      ? (ready && design.priceOverrides?.[ready.id] != null ? 'W projekcie · ' : '') +
+                        formatPln(price) +
+                        ' / ' +
+                        good.unit
+                      : canQuotePanel
+                        ? 'Brak ceny w katalogu'
+                        : 'Brak ceny'
+                    : 'Na liście · ' + original}
                 </Txt>
               </View>
             </View>
@@ -113,7 +152,7 @@ export function PurchaseMeasure({ design, request, close, save }: Props) {
                 </Txt>
               ) : (
                 <Txt w="semibold" style={s.name} testID={'measure-only-' + target}>
-                  {target === 'wall' ? 'Wybierz ściany' : 'Na podłogę'}
+                  {panel ? 'Wybierz jedną ścianę' : target === 'wall' ? 'Wybierz ściany' : 'Na podłogę'}
                 </Txt>
               )}
               {targets.length > 1 && (
@@ -134,19 +173,33 @@ export function PurchaseMeasure({ design, request, close, save }: Props) {
               )}
               {target === 'wall' && (
                 <View style={s.row}>
-                  {(['all', ...WALL_IDS] as const).map((id) => (
-                    <Action
-                      key={id}
-                      id={'measure-side-' + id}
-                      label={id === 'all' ? 'Wszystkie' : WALL_LABELS_PL[id]}
-                      active={wall === id}
-                      press={() => chooseWall(id)}
-                    />
-                  ))}
+                  {(['all', ...WALL_IDS] as const)
+                    .filter((id) => !panel || id !== 'all')
+                    .map((id) => (
+                      <Action
+                        key={id}
+                        id={'measure-side-' + id}
+                        label={id === 'all' ? 'Wszystkie' : WALL_LABELS_PL[id]}
+                        active={wall === id}
+                        press={() => {
+                          if (id !== wall) confirmDry(false);
+                          chooseWall(id);
+                        }}
+                      />
+                    ))}
                 </View>
               )}
             </View>
-            {ready && (
+            {panel && (
+              <View style={{ gap: 5 }}>
+                <Txt style={s.notice} testID="measure-panel-rule">
+                  Woda nie może padać bezpośrednio na lamele.
+                  {basin ? ' W pobliżu jest ' + basin + '. Sprawdź zasięg zachlapań.' : ''}
+                </Txt>
+                {!compact && instructions}
+              </View>
+            )}
+            {ready && !panel && (
               <View style={s.info}>
                 <Txt style={s.detail}>{ready.notesPl}</Txt>
               </View>
@@ -158,6 +211,37 @@ export function PurchaseMeasure({ design, request, close, save }: Props) {
                   : 'Na liście jest inna jednostka (' + good.unit + ').'}{' '}
                 Wpisz cenę za {unitName}.
               </Txt>
+            )}
+            {canQuotePanel && (
+              <View style={s.info}>
+                <Txt w="semibold" style={s.name}>
+                  Cena z etykiety za 1 panel (zł)
+                </Txt>
+                <TextInput
+                  testID="panel-quote"
+                  accessibilityLabel="Cena za jeden panel w złotych"
+                  placeholder="Opcjonalnie"
+                  placeholderTextColor={C.textSecondary}
+                  keyboardType="decimal-pad"
+                  autoCorrect={false}
+                  selectTextOnFocus
+                  value={rate}
+                  onChangeText={setRate}
+                  style={{
+                    padding: 10,
+                    fontSize: 16,
+                    minHeight: 44,
+                    color: C.text,
+                    borderColor: C.border,
+                    borderRadius: 10,
+                    borderWidth: 1,
+                    backgroundColor: C.surface,
+                  }}
+                />
+                <Txt style={s.detail}>
+                  {rate.trim() ? 'Twoja cena dotyczy tylko tego pokoju.' : 'Bez ceny obliczymy samą ilość.'}
+                </Txt>
+              </View>
             )}
             {canQuote && ready && (
               <View style={{ gap: 8 }}>
@@ -220,11 +304,26 @@ export function PurchaseMeasure({ design, request, close, save }: Props) {
                 </Txt>
               </View>
             )}
-            <Txt style={s.detail}>
-              Obmiar zastąpi wpisaną ilość i dotychczasowe wykończenie wybranej powierzchni. Możesz cofnąć
-              całą zmianę.
-            </Txt>
-            {target === 'wall' &&
+            {panel && value && (
+              <Txt style={s.detail} testID="measure-glue">
+                {value.glue
+                  ? 'Klej VOX na cały pokój · ' +
+                    value.glue.quantity +
+                    ' opak. · ' +
+                    (value.glue.owned ? 'mam już' : formatPln(value.glue.totalPLN))
+                  : 'Mocowanie rozliczane osobno.'}
+              </Txt>
+            )}
+            {compact && instructions}
+            {(!panel || value) && (
+              <Txt style={s.detail}>
+                {fromCatalog
+                  ? 'Zmianę wykończenia można cofnąć.'
+                  : 'Obmiar zastąpi wpisaną ilość i dotychczasowe wykończenie wybranej powierzchni. Możesz cofnąć całą zmianę.'}
+              </Txt>
+            )}
+            {!panel &&
+              target === 'wall' &&
               wall === 'all' &&
               Object.keys(design.wallMaterialOverrides ?? {}).length > 0 && (
                 <Txt style={s.notice}>Zmiana obejmie też ściany wykończone osobno.</Txt>
@@ -234,6 +333,7 @@ export function PurchaseMeasure({ design, request, close, save }: Props) {
             <View accessibilityLiveRegion="polite" testID="measure-result">
               {qty ? (
                 <Txt w="semibold" style={s.name}>
+                  {panel ? 'Panele · ' : ''}
                   {formatPlNumber(qty.areaM2)} m² · {qty.packages} {value!.unit} ·{' '}
                   {qty.totalPLN == null ? 'Brak ceny' : formatPln(qty.totalPLN)}
                 </Txt>
@@ -241,6 +341,20 @@ export function PurchaseMeasure({ design, request, close, save }: Props) {
                 <Txt style={s.detail}>{showWarning ?? 'Podaj dane z opakowania.'}</Txt>
               )}
             </View>
+            {panel && value && (
+              <TouchableOpacity
+                testID="measure-dry"
+                style={[s.row, { minHeight: 44 }]}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: dry }}
+                onPress={() => confirmDry(!dry)}
+              >
+                <Feather name={dry ? 'check-square' : 'square'} size={21} color={C.primaryDark} />
+                <Txt style={[s.name, { flex: 1 }]}>
+                  {wall !== 'all' && WALL_LABELS_PL[wall] + ' · '}Potwierdzam, że ściana pozostaje sucha
+                </Txt>
+              </TouchableOpacity>
+            )}
             {value && noPrice && (
               <TouchableOpacity
                 testID="measure-no-price"
@@ -264,7 +378,7 @@ export function PurchaseMeasure({ design, request, close, save }: Props) {
               }}
             >
               <Txt w="semibold" style={{ color: '#FFFFFF', fontSize: 15 }}>
-                Zastąp ilość obmiarem
+                {fromCatalog ? 'Zastosuj na ścianie' : 'Zastąp ilość obmiarem'}
               </Txt>
             </TouchableOpacity>
           </View>

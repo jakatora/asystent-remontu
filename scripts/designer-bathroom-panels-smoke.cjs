@@ -118,7 +118,7 @@ module.exports = async function bathroomPanels(page, shot) {
     await click('panel-cancel');
     await input.fill('czarne lamele do łazienki');
     await see('ready-product-count', 'black');
-    assert.match(await read('ready-product-count'), /Gotowe do użycia · 7/);
+    assert.match(await read('ready-product-count'), /Gotowe do użycia · 9/);
     await input.fill('lamele pod prysznic');
     await see('ready-product-count', 'wet-search');
     assert.equal(await page.locator('[data-testid^="slats-"]').count(), 0);

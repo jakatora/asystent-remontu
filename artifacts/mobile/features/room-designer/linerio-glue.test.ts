@@ -46,9 +46,10 @@ describe('Klej montażowy do Linerio', () => {
   it('ogranicza automatyczny dobór do potwierdzonych kart, wymiarów i profili', () => {
     const d = room();
     const eligible = FINISH_CATALOG.filter((p) => linerioEligible(d, p));
-    expect(eligible).toHaveLength(33);
+    expect(eligible).toHaveLength(40);
+    expect(eligible.filter(p => p.packagePricePLN != null)).toHaveLength(33);
     expect(new Set(eligible.map((p) => p.id.split(':')[2]))).toEqual(
-      new Set(['merkurymarket', 'leroymerlin', 'castorama'])
+      new Set(['merkurymarket', 'leroymerlin', 'castorama', 'bricomarche'])
     );
     expect(linerioEligible(d, { ...panel, sourceUrl: second.sourceUrl })).toBe(false);
     expect(linerioEligible(d, { ...panel, tileWM: 0.307 })).toBe(false);

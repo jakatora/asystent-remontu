@@ -8,7 +8,7 @@ import { withRetailTiles, priorTileVersions } from './retail-tiles';
 import { BRICO_ARCHIVED } from '@/data/designer-brico-review';
 import { labelFinish, reviewFinish } from './pack-labels';
 import { retailSurfaces } from './retail-surfaces';
-import { allowsLinerio, isLinerioPanel } from './linerio-placement';
+import { allowsLinerio } from './linerio-placement';
 import { SLAT_PANELS, type SlatPlan } from './slat-panels';
 import { clinkerCard } from './clinker';
 import { gypsumCard, GYPSUM_TILES } from './gypsum';
@@ -713,7 +713,6 @@ export function filterFinishCatalog(filter: FinishFilter = {}): FinishProduct[] 
       item.formatLabel,
       item.tileWM && item.tileHM ? [item.tileHM, item.tileWM].map(v => round2(100 * v)).join('x') : '',
       item.searchKeywords,
-      isLinerioPanel(item) ? 'łazienka łazienki łazience łazienkowe łazienkowa' : '',
       item.tileEan,
       item.tileArticle,
       item.look === 'gladka' ? '' : item.look,

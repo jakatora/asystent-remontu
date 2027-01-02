@@ -28,12 +28,15 @@ export const partialRadiators = HEAT_CARDS.filter((p) => p.depthCm === null);
 const byUrl = new Map(HEAT_CARDS.map((p) => [p.sourceUrl, p]));
 const byId = new Map(HEAT_CARDS.map((p) => [p.store + ':' + p.sku, p]));
 
+export function radiatorBySku(ref: Pick<RadiatorCard, 'store' | 'sku'>) {
+  return byId.get(ref.store + ':' + ref.sku);
+}
 export function radiatorFor(url?: string) {
   if (!url) return;
   const direct = byUrl.get(url);
   if (direct) return direct;
   const ref = parseProductLink(url);
-  return ref ? byId.get(ref.store + ':' + ref.sku) : undefined;
+  return ref ? radiatorBySku(ref) : undefined;
 }
 export function heatSizeValid(p: RadiatorCard, kind: string, w: number, d: number, h: number) {
   return (

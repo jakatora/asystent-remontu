@@ -59,11 +59,12 @@ export function bedFor(url?: string) {
   const ref = url && parseProductLink(url);
   return ref ? bedModels.get(partKey(ref)) : undefined;
 }
+export function bedSellerByKey(key: string) {
+  return (bedModels.get(key) ?? bedParts.get(key) ?? manualBedroom.get(key))?.seller;
+}
 export function bedSeller(url?: string) {
   const ref = url && parseProductLink(url);
-  if (!ref) return;
-  return (bedModels.get(partKey(ref)) ?? bedParts.get(partKey(ref)) ?? manualBedroom.get(partKey(ref)))
-    ?.seller;
+  return ref ? bedSellerByKey(partKey(ref)) : undefined;
 }
 export const extraKey = (item: PlacedItem, bed: BedModel, side: BedSide) =>
   'bed-' + item.id + '-' + side + '-' + bed.sku;

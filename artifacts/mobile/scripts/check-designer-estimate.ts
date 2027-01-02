@@ -126,7 +126,10 @@ for (const c of SLAT_CARDS) {
       const line = cost.lines.find((l) => l.url === p.sourceUrl)!;
       assert.equal(q.packages, pieces, p.id);
       assert.equal(line.quantity, pieces, p.id);
-      assert.equal(line.totalPLN, (Math.round(c.value * 100) * pieces) / 100, p.id);
+      const expectedCents = c.value == null ? undefined : Math.round(c.value * 100) * pieces;
+      assert.equal(line.missing, c.value == null, p.id);
+      assert.equal(line.totalPLN, (expectedCents ?? 0) / 100, p.id);
+      assert.equal(q.totalPLN, expectedCents == null ? null : expectedCents / 100, p.id);
       if (c.widthMm === 122 && /Linerio/i.test(c.name)) {
         const glue = cost.lines.find((l) => l.id === 'supply-vox-linerio-290');
         assert.equal(glue?.quantity, Math.ceil((columns * Math.round(d.heightM * 1000)) / 11000), p.id);
@@ -145,7 +148,7 @@ for (const c of SLAT_CARDS) {
       assert.equal(cart.lines.filter((l) => l.url === p.sourceUrl).length, 1, p.id);
       assert.equal(
         cart.lines.find((l) => l.url === p.sourceUrl)?.amount,
-        Math.round(c.value * 100) * pieces,
+        expectedCents,
         p.id
       );
       count++;
@@ -339,7 +342,8 @@ for (const [shape, east, south] of [
     bathroomWall: { design, wall: 'east' },
     query: 'lamele',
   });
-  assert.equal(options.length, 33);
+  assert.equal(options.length, 40);
+  assert.equal(options.filter(p => p.packagePricePLN != null).length, 33);
   for (const product of options) {
     const select = (room: RoomDesign, wall: 'east' | 'south') =>
       currentDesign(

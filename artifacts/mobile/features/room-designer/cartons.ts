@@ -6,14 +6,14 @@ import { worktopByUrl, topSize } from './worktop-index';
 import { handleByUrl } from './handle-index';
 import { cabinetRetail, cabinetNote, retailBySku } from './retail-cabinets';
 import { BRICO_CHECK_STOCK } from '@/data/designer-brico-review';
-import { isWithdrawn } from './withdrawn-products';
+import { isWithdrawn, isWithdrawnCard } from './withdrawn-products';
 import { currentSinkOffer, sinkOffers, sinkOffer } from './reviewed-sinks';
 import { cabinetCurrent, cabinetOffers } from './reviewed-cabinets';
 import { checkTapIds, shopOnlyTapIds, tapOffers, currentTapOffer } from './reviewed-bath-taps';
 import { LM_HOME_DELIVERY } from '@/data/designer-lm-delivery';
 import { reviewedTiles, storeOnlyTiles } from './tile-offers';
-import {radiatorFor} from './radiators';
-import {bedSeller} from './bed-products';
+import { radiatorBySku } from './radiators';
+import { bedSellerByKey } from './bed-products';
 import {CEILING_PAINTS} from '@/data/designer-ceiling-paints';
 import {MURALS,PAPER_ROLLS} from '@/data/designer-murals';
 import { LM_REVIEWED, LM_REVIEW_PARTIAL } from '@/data/designer-lm-reviewed';
@@ -83,17 +83,24 @@ for(const c of CEILING_PAINTS){
 export function checkPaintSeller(store?:string,sku?:string){
   return store==='leroymerlin' && !!sku && unconfirmedPaintSellers.has(sku);
 }
-export function sellerFor(url?: string) {
+// Product pages and catalogue rows use the same seller precedence. Pass the
+// validated identity through the lookups, including alternate URL spellings.
+type Link = ReturnType<typeof parseProductLink>;
+function sellerOf(url: string | undefined, ref: Link) {
   const cabinetSeller = cabinetRetail(url)?.seller;
   if (cabinetSeller) return cabinetSeller;
   const sinkSeller = url && sinkOffers.get(url)?.seller;
   if (sinkSeller) return sinkSeller;
-  const bed=bedSeller(url);
-  if(bed)return bed;
-  const seller=radiatorFor(url)?.seller;
-  if(seller)return seller;
-  const ref = url && parseProductLink(url);
-  return ref ? retailBySku(ref.store,ref.sku)?.seller ?? sinkOffer(ref.store, ref.sku)?.seller ?? (ref.store === 'leroymerlin' ? sellers.get(ref.sku) : undefined) : undefined;
+  if (!ref) return;
+  return bedSellerByKey('store:' + ref.store + ':' + ref.sku)
+    ?? radiatorBySku(ref)?.seller
+    ?? retailBySku(ref.store, ref.sku)?.seller
+    ?? sinkOffer(ref.store, ref.sku)?.seller
+    ?? (ref.store === 'leroymerlin' ? sellers.get(ref.sku) : undefined);
+}
+
+export function sellerFor(url?: string) {
+  return sellerOf(url, url ? parseProductLink(url) : undefined);
 }
 const market = new Map<string, { article?: string; unitsPerCarton?: number; perPiecePLN?: number }>(
   [...MK_TILES, ...MK_PARTIAL].map((c) => ['store:merkurymarket:' + c.sku, c])
@@ -114,9 +121,11 @@ export function cartonContents(url: string | undefined, qty: number) {
   return qty + ' opak. × ' + size + ' szt. = ' + qty * size + ' szt.';
 }
 
+function stationaryOnly(ref: Link) {
+  return ref?.store === 'castorama' && stationary.has(ref.sku);
+}
 export function inStoreOnly(url?: string) {
-  const ref = url && parseProductLink(url);
-  return !!ref && ref.store === 'castorama' && stationary.has(ref.sku);
+  return stationaryOnly(url ? parseProductLink(url) : undefined);
 }
 const byKey = new Map(ALL_CARTONS.map((c) => ['store:' + c.store + ':' + c.sku, c]));
 const uncertain = new Set([...checkTapIds, ...CAST_CHECK.map((url) => parseProductLink(url)!.sku)]);
@@ -215,17 +224,20 @@ export function storeCondition(url?: string, now = Date.now()) {
   return (condition ? condition + '. ' : '') + note + days + ' wg karty z ' + from.fetchedAt.split('-').reverse().join('.');
 }
 export function productCondition(url?: string) {
-  if (isWithdrawn(url)) return 'Oferta wycofana. Wybierz zamiennik w projekcie';
+  if (!url) return '';
+  const ref = parseProductLink(url);
+  if (ref ? isWithdrawnCard({ sourceUrl: url, store: ref.store, sku: ref.sku }) : isWithdrawn(url))
+    return 'Oferta wycofana. Wybierz zamiennik w projekcie';
   const tap = url && tapOffers.get(url);
   if (tap && tap.state === 'package') return 'Opakowanie ' + tap.pieces + ' szt. Sprawdź możliwość zakupu na sztuki';
   if (tap && tap.store === 'merkurymarket' && tap.state === 'verify') {
     if (tap.noTransport) return 'Sprawdź możliwość i koszt dostawy w sklepie';
     return 'Chwilowo niedostępna wg karty z ' + tap.fetchedAt.split('-').reverse().join('.') + '. Sprawdź w sklepie';
   }
-  const seller = sellerFor(url);
+  const seller = sellerOf(url, ref);
   if (seller) return 'Tylko online · ' + seller;
-  if (inStoreOnly(url)) return 'Tylko w sklepie stacjonarnym';
-  return needsStockCheck(url) ? 'Potwierdź dostępność w sklepie' : '';
+  if (stationaryOnly(ref)) return 'Tylko w sklepie stacjonarnym';
+  return ref && needsCardStockCheck(ref) ? 'Potwierdź dostępność w sklepie' : '';
 }
 export function cartonFor(key?: string) {
   if (!key) return;

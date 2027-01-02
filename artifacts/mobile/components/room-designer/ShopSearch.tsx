@@ -28,7 +28,7 @@ import type { RoomDesign, RoomGood, RoomTile } from '@/types/room-designer';
 import { packedResults, searchShops, type Page } from '@/features/room-designer/products';
 import { estimateSupplies } from '@/features/room-designer/supplies';
 import { packPicture, supplyOffer } from '@/features/room-designer/supply-range';
-import { browseHit, searchLocalGoods, unclassified } from '@/features/room-designer/shop-browser';
+import { browseHit, searchLocalGoods, unclassified, localSearchReady, prepareLocalSearch } from '@/features/room-designer/shop-browser';
 import { refreshCatalogProduct, pricingApiBaseUrl } from '@/features/pricing/pricingApi';
 import { storeLabel, type Store } from '@/features/room-designer/store-finishes';
 import { isTileTitle, productTerms } from '@/features/room-designer/search';
@@ -49,7 +49,8 @@ import {
   type SurfaceKind,
 } from '@/features/room-designer/surface-input';
 import { matchingCard } from '@/features/room-designer/store-furniture';
-import { FINISH_CATALOG } from '@/features/room-designer/finish-catalog';
+import { FINISH_CATALOG, getFinishProduct } from '@/features/room-designer/finish-catalog';
+import { samePack } from '@/features/room-designer/surface-measure';
 import {
   parseCatalogRefreshIdentity,
   type CatalogRefreshOffer,
@@ -649,6 +650,8 @@ export function GoodsCard({
   };
   const inUse = measuredGood(good, design) || (!!good.url && !!(packPicture(good.url)||supplyOffer(good.url)) &&
     estimateSupplies(design).some(s=>s.sourceUrl===good.url));
+  const applied = inUse && design.priceOverrides ? getFinishProduct('finish:' + shown.id) : undefined;
+  const roomPrice = applied && samePack(shown, applied) ? design.priceOverrides?.[applied.id] : undefined;
   if (good.url && isWithdrawn(good.url))
     return <Txt style={small}>Sklep oznaczył ten produkt jako wycofany. Wybierz inną ofertę.</Txt>;
   return (
@@ -667,6 +670,11 @@ export function GoodsCard({
             {price != null ? formatPln(price) + ' / ' + shown.unit
               : tapRef ? 'Brak ceny za sztukę' : 'Brak ceny'}
           </Txt>
+          {roomPrice != null && roomPrice !== price && (
+            <Txt w="semibold" style={small} testID={'room-price-' + good.id}>
+              W projekcie · {formatPln(roomPrice)} / {shown.unit}
+            </Txt>
+          )}
           {tapRef && (
             <Txt style={small} testID={'shop-reference-' + tapRef.sku}>
               {tapRef.state === 'partner' ? 'Oferta · ' + tapRef.seller : 'Za opakowanie'} ·{' '}
@@ -913,6 +921,24 @@ export function ShopSearch({ query, store, ...props }: Props & { query: string; 
   const [offline, setOffline] = useState(!endpoint);
   const [loaded, setLoaded] = useState<RoomGood[]>([]);
   const [localLimit, setLocalLimit] = useState(12);
+  const products = !!props.actions || !!props.toolSearch;
+  const shouldPrepare = products || !!props.onTile || query.length >= 3;
+  const needsProducts = products || (!!props.onTile && query.length < 3);
+  const [productsReady, setProductsReady] = useState(() => localSearchReady(true));
+  const [supplementalReady, setSupplementalReady] = useState(() => localSearchReady(false));
+  useEffect(() => {
+    if (!shouldPrepare) return;
+    if (needsProducts && !productsReady) return prepareLocalSearch(true, () => setProductsReady(true));
+    if (!supplementalReady) return prepareLocalSearch(false, () => setSupplementalReady(true));
+  }, [needsProducts, productsReady, supplementalReady, shouldPrepare]);
+  const matches = React.useMemo(
+    () => productsReady && products && query.length >= 3 ? searchLocalGoods(query, store, props.toolSearch) : [],
+    [query, store, products, props.toolSearch, productsReady]
+  );
+  const additional = React.useMemo(
+    () => supplementalReady && query.length >= 3 ? supplementalHits(query, store) : [],
+    [query, store, supplementalReady]
+  );
   useEffect(() => {
     if (query.length < 3) return;
     if (offline) {
@@ -947,7 +973,9 @@ export function ShopSearch({ query, store, ...props }: Props & { query: string; 
     };
   }, [query, store, after, retry, offline]);
   if (query.length < 3) return null;
-  const pending = status === 'load' || !page;
+  if ((products && !productsReady) || (!supplementalReady && !matches.length))
+    return <Txt style={small} testID="preparing-search">Szukam w katalogach sklepów…</Txt>;
+  const pending = status === 'load' || !page || !supplementalReady;
   const tilesOnly = isTileTitle(query);
   const relevant = (rows: Page['items']) =>
     rows
@@ -959,12 +987,12 @@ export function ShopSearch({ query, store, ...props }: Props & { query: string; 
       .filter((hit) => !props.onTile || !direct.has(hit.url))
       .map((hit) => (props.actions || props.toolSearch ? browseHit(hit) : asShopGood(hit)))
       .filter((g) => !props.toolSearch || g.kind === 'tool');
-  const supplemental = relevant(supplementalHits(query, store));
+  const supplemental = relevant(additional);
   const local =
     props.actions || props.toolSearch
       ? Array.from(
           new Map(
-            [...searchLocalGoods(query, store, props.toolSearch), ...supplemental].map((g) => [g.id, g])
+            [...matches, ...supplemental].map((g) => [g.id, g])
           ).values()
         )
       : supplemental;

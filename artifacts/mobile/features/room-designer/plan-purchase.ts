@@ -4,6 +4,9 @@ import { parseProductLink } from './product-link';
 import { kindFor, fits, type SurfaceKind } from './surface-input';
 import { asFinish } from './store-finishes';
 import { saleUnit, type FinishProduct } from './finish-catalog';
+import { isLinerioPanel, linerioWall } from './linerio-placement';
+import { linerioEligible, linerioGlueId } from './linerio-glue';
+import { estimateRoomCost } from './room-cost';
 import { productActions } from './shop-browser';
 import { isWithdrawn } from './local-shop';
 import { finishAreas, samePack, quantityOnSurfaces } from './surface-measure';
@@ -16,9 +19,12 @@ export type MeasureRequest = {
   target?: SurfaceSide;
   wall?: WallId | 'all';
   facts?: ProductFacts;
+  // A local, verified product may be measured straight from search before adding it.
+  panel?: RoomGood;
 };
 export type PurchaseSurface = {
   good: RoomGood;
+  fromCatalog?: boolean;
   ready?: FinishProduct;
   previous?: RoomTile;
   types: Partial<Record<SurfaceSide, SurfaceKind>>;
@@ -28,7 +34,8 @@ export type PurchaseSurface = {
 };
 
 export function purchaseSurface(room: RoomDesign, request: MeasureRequest): PurchaseSurface | undefined {
-  const good = room.goods?.find((g) => g.id === request.id);
+  const saved = room.goods?.find((g) => g.id === request.id);
+  const good = saved ?? (request.panel?.id === request.id ? request.panel : undefined);
   if (
     !good?.url ||
     good.kind !== 'material' ||
@@ -42,7 +49,10 @@ export function purchaseSurface(room: RoomDesign, request: MeasureRequest): Purc
   const facts = details && details.sku === ref.sku && details.store === ref.store ? details : undefined;
   const card = productActions(good, 'inne');
   const ready = card?.finish;
-  if (card?.model || (ready?.dryOnly && room.roomType === 'lazienka')) return;
+  const singleWall = room.roomType === 'lazienka' && isLinerioPanel(ready);
+  if (card?.model || (ready?.dryOnly && room.roomType === 'lazienka' && !singleWall)) return;
+  if (!saved && !singleWall) return;
+  if (singleWall && (!samePack(good, ready) || facts?.conflicting)) return;
   const previous = room.tiles?.find((t) => t.id === 'tile:' + good.id);
   const types: PurchaseSurface['types'] = {};
   const targets = (['floor', 'wall'] as const).filter((side) => {
@@ -57,11 +67,15 @@ export function purchaseSurface(room: RoomDesign, request: MeasureRequest): Purc
   if (!targets.length) return;
   return {
     good,
+    ...(!saved && { fromCatalog: true }),
     ready,
     previous,
     types,
     targets,
-    price: room.priceOverrides?.[good.id] ?? good.price,
+    price:
+      (singleWall ? room.priceOverrides?.[ready.id] : undefined) ??
+      room.priceOverrides?.[good.id] ??
+      good.price,
     facts,
   };
 }
@@ -78,7 +92,18 @@ export function missingCartonPrice(room: RoomDesign, selection: PurchaseSurface)
   );
 }
 
-export type PriceBasis = 'pack' | 'm2';
+export function missingPanelPrice(room: RoomDesign, selection: PurchaseSurface) {
+  const panel = selection.ready;
+  return (
+    isLinerioPanel(panel) &&
+    panel.packagePricePLN == null &&
+    selection.price == null &&
+    room.priceOverrides?.[panel.id] == null &&
+    samePack(selection.good, panel)
+  );
+}
+
+export type PriceBasis = 'pack' | 'm2' | 'piece';
 
 export function previewPurchase(
   room: RoomDesign,
@@ -95,15 +120,27 @@ export function previewPurchase(
   if (!product) return;
   if (good.packM2 != null && !samePack(good, product))
     return { error: 'Metraż opakowania różni się od zapisanego w zakupach.' } as const;
-  let checked: RoomGood | undefined;
+  const singleWall = room.roomType === 'lazienka' && isLinerioPanel(ready);
+  if (singleWall) {
+    const { block } = linerioWall(room, wall);
+    if (block) return { error: block } as const;
+  }
+  let checked: RoomGood | undefined = selection.fromCatalog ? good : undefined;
   const raw = amount?.value.trim();
   if (raw) {
-    if (!missingCartonPrice(room, selection) || !/^\d{1,6}(?:[.,]\d{1,2})?$/.test(raw))
+    const quoteAllowed =
+      amount?.basis === 'piece' ? missingPanelPrice(room, selection) : missingCartonPrice(room, selection);
+    if (!quoteAllowed || !/^\d{1,6}(?:[.,]\d{1,2})?$/.test(raw))
       return { error: 'Wpisz cenę z najwyżej dwoma miejscami po przecinku.' } as const;
     const rate = Math.round(Number(raw.replace(',', '.')) * 100);
     const cents = amount?.basis === 'm2' ? Math.round(rate * product.packageM2 + 1e-8) : rate;
     if (!Number.isSafeInteger(cents) || cents < 1 || cents > 99999999)
-      return { error: 'Cena opakowania musi wynosić od 0,01 do 999 999,99 zł.' } as const;
+      return {
+        error:
+          amount?.basis === 'piece'
+            ? 'Wpisz dodatnią cenę za sztukę.'
+            : 'Cena opakowania musi wynosić od 0,01 do 999 999,99 zł.',
+      } as const;
     checked = { ...good, price: cents / 100 };
   }
   const action: EditorAction | undefined = ready
@@ -125,5 +162,9 @@ export function previewPurchase(
     return { error: 'Brak powierzchni do pokrycia. Zmień ścianę lub zasięg wykończenia.' } as const;
   const qty = quantityOnSurfaces(next, product, group.floor + group.wall + (group.ceiling ?? 0), group.sides);
   const unit = saleUnit(product);
-  return { action, qty, unit, group, product, unitChange: good.unit !== unit } as const;
+  const glue =
+    singleWall && linerioEligible(next, ready)
+      ? estimateRoomCost(next).lines.find((l) => l.id === linerioGlueId)
+      : undefined;
+  return { action, qty, unit, group, product, glue, unitChange: good.unit !== unit } as const;
 }

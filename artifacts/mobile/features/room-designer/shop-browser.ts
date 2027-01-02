@@ -1,3 +1,4 @@
+import { stagedIndex, prepareIndexes } from './staged-index';
 import { storeArticle, cabinetLabels } from './catalog-references';
 import { steguTerms } from '@/data/designer-stegu';
 import { linerioTerms } from '@/data/designer-linerio';
@@ -14,7 +15,7 @@ import { lightKeywords } from './search';
 import { onlineKinds } from './online-kinds';
 import { bathTap,bathTapTerms,tapSections } from './bath-tap-products';
 import { bathSearch, trayProduct } from './shower-trays';
-import { barcode, bathManual } from './local-shop';
+import { barcode, bathManual, supplementalIndex } from './local-shop';
 import { kitchenTap, tapTerms } from './tap-products';
 import { sinkProduct, sinkTerms, sinkKey } from './sink-products';
 import { openingProduct, openingTerms } from './opening-products';
@@ -25,6 +26,8 @@ import { FINISH_CATALOG, brickKeywords, type FinishProduct } from './finish-cata
 import { deviceAliases } from './electric-kind';
 import { asShopGood, isWithdrawn, linkedCards, installationCards } from './local-shop';
 import { parseProductLink } from './product-link';
+import { isWithdrawnCard } from './withdrawn-products';
+import { isLinerioPanel } from './linerio-placement';
 import { shopQuery, tileCandidates, toGood, type Hit } from './products';
 import { ceramicCandidate, matchesTerms, productTerms, isTileTitle } from './search';
 import type { Store } from './store-finishes';
@@ -42,45 +45,66 @@ type Entry = {
   model?: PartialFixtureCard;
   terms?: string[];
 };
-let catalog: Map<string, Entry> | undefined;
-function entries() {
-  if (catalog) return catalog;
+const departmentIndex = stagedIndex(function* buildDepartments() {
+  let n = 0;
   const rows = new Map<string, Entry>();
   const byBarcode = new Map<string, string>();
   for (const card of Object.values(linkedCards)) {
     if (card.ean && card.category) byBarcode.set(card.ean, card.category);
+    if (++n % 256 === 0) yield;
   }
   function add(url: string, finish?: FinishProduct, model?: PartialFixtureCard) {
     const hit = parseProductLink(url);
-    if (!hit || isWithdrawn(url)) return;
+    if (!hit) return;
+    const key = sinkKey(hit);
+    if (rows.has(key) || isWithdrawnCard({sourceUrl:url,store:hit.store,sku:hit.sku})) return;
     const card = linkedCards[url];
     const category = card?.category ?? (card?.ean && byBarcode.get(card.ean)) ?? '';
-    const opening = openingProduct('store:' + hit.store + ':' + hit.sku);
+    const opening = openingProduct(key);
     const accessory = installationCards.get(url);
-    const mixer=bathTap(sinkKey(hit));
-    const part=partByKey(sinkKey(hit));
-    const [group, section] =manualBedroom.has(sinkKey(hit))?['furniture','Sprawdź wymiary'] as const: part ? ['furniture',part.kind==='support'?'Stelaże łóżek':'Materace'] as const : muralCards.has(sinkKey(hit)) ? ['walls','Fototapety'] as const : bathManual.has(sinkKey(hit)) ? ['bath','Sprawdź wymiary'] as const :
-      mixer ? ['bath',tapSections[mixer.target]] as const : trayProduct(sinkKey(hit)) ? ['bath','Brodziki'] as const : worktopByUrl(url) ? ['kitchen','Blaty'] as const : handleByUrl(url) ? ['kitchen','Uchwyty i gałki'] as const : kitchenTap(sinkKey(hit)) ? ['kitchen','Baterie kuchenne'] as const : cartonFor(sinkKey(hit)) ? ['tiles','Sprawdź parametry'] as const : sinkProduct(sinkKey(hit)) ? ['kitchen','Zlewy'] as const : accessory ? [accessory.group,accessory.section] as const : opening
-      ? ['joinery' as const, opening.kind === 'door' ? 'Drzwi' : 'Okna']
+    const mixer = bathTap(key);
+    const part = partByKey(key);
+    const [group, section] = manualBedroom.has(key) ? ['furniture','Sprawdź wymiary'] as const
+      : part ? ['furniture',part.kind==='support'?'Stelaże łóżek':'Materace'] as const
+      : muralCards.has(key) ? ['walls','Fototapety'] as const
+      : bathManual.has(key) ? ['bath','Sprawdź wymiary'] as const
+      : mixer ? ['bath',tapSections[mixer.target]] as const
+      : trayProduct(key) ? ['bath','Brodziki'] as const
+      : worktopByUrl(url) ? ['kitchen','Blaty'] as const
+      : handleByUrl(url) ? ['kitchen','Uchwyty i gałki'] as const
+      : kitchenTap(key) ? ['kitchen','Baterie kuchenne'] as const
+      : cartonFor(key) ? ['tiles','Sprawdź parametry'] as const
+      : sinkProduct(key) ? ['kitchen','Zlewy'] as const
+      : accessory ? [accessory.group,accessory.section] as const
+      : opening ? ['joinery' as const, opening.kind === 'door' ? 'Drzwi' : 'Okna']
       : sectionFor(category, finish, model);
     const good = asShopGood({ ...hit, url }, group === 'tools');
-    if (!rows.has(good.id)) rows.set(good.id, { good, shop: hit.store, group, section, finish, model });
+    rows.set(key, { good, shop: hit.store, group, section, finish, model });
   }
   // Prefer entries whose verified metadata allows applying them to the plan.
-  for (const p of FINISH_CATALOG) add(p.sourceUrl, p);
+  for (const p of FINISH_CATALOG) {
+    add(p.sourceUrl, p);
+    if (++n % 64 === 0) yield;
+  }
   for (const m of muralCards.values()) add(m.sourceUrl);
-  for (const m of [...FIXTURES, ...incompleteFixtures, ...RUG_CARDS]) add(m.sourceUrl, undefined, m);
-  for (const url of Object.keys(linkedCards)) add(url);
+  for (const m of [...FIXTURES, ...incompleteFixtures, ...RUG_CARDS]) {
+    add(m.sourceUrl, undefined, m);
+    if (++n % 64 === 0) yield;
+  }
+  for (const url of Object.keys(linkedCards)) {
+    add(url);
+    if (++n % 64 === 0) yield;
+  }
   const score = (r: Entry) =>
     Number(r.good.price != null) * 4 + Number(!!r.good.image) * 2 + Number(!!(r.finish || r.model));
-  catalog = new Map([...rows].sort((a, b) => score(b[1]) - score(a[1])));
-  return catalog;
-}
-export function localDepartment(shop?: Store, room?: DesignerRoomType, priced = false) {
+  return new Map([...rows].sort((a, b) => score(b[1]) - score(a[1])));
+});
+const entries = departmentIndex.read;
+export function localDepartment(shop?: Store, room?: DesignerRoomType, priced = false, includeWallPicker = false) {
   return [...entries().values()].filter(
     (r) =>
       (!shop || shop === r.shop) &&
-      !(room === 'lazienka' && r.finish?.dryOnly) &&
+      (room !== 'lazienka' || !r.finish?.dryOnly || (includeWallPicker && isLinerioPanel(r.finish))) &&
       !(room && cartonIssue(r.good.id,room)) &&
       (!priced || r.good.price != null)
   );
@@ -243,13 +267,36 @@ function cardTerms(entry: Entry) {
 
 // Compile terms once. Looking up taps, openings and sinks for every card on
 // every keystroke is expensive, especially on repeated SKU / barcode searches.
-function matchCard(entry: Entry, tokens: string[], matchesFinish: ReturnType<typeof finishQuery>) {
+function entryTerms(entry: Entry) {
   if (!entry.terms) {
     const article = storeArticle(entry.good.url);
     const words = cardTerms(entry);
     entry.terms = article && !words.includes(article) ? [...words, article] : words;
   }
-  const terms = entry.terms;
+  return entry.terms;
+}
+
+// The synchronous read paths can finish an already started index, e.g. when
+// entering a department while the text box is still empty.
+const wordIndex = stagedIndex(function* buildWords(){
+  let count=0;
+  for(const entry of entries().values()){
+    entryTerms(entry);
+    if(++count % 64 === 0) yield;
+  }
+});
+function searchIndexes(products: boolean) {
+  return products ? [departmentIndex, wordIndex] : [supplementalIndex];
+}
+export function localSearchReady(products: boolean) {
+  return searchIndexes(products).every(stage => stage.ready());
+}
+export function prepareLocalSearch(products: boolean, done: () => void) {
+  return prepareIndexes(searchIndexes(products),done);
+}
+
+function matchCard(entry: Entry, tokens: string[], matchesFinish: ReturnType<typeof finishQuery>) {
+  const terms = entryTerms(entry);
   return entry.finish ? matchesFinish(entry.finish, terms) : matchesTerms(terms, tokens);
 }
 

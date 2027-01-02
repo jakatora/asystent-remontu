@@ -35,5 +35,5 @@ export function parseProductLink(input: string): Hit | undefined {
   if (/[\x00-\x1f\\@<>"?#%]/.test(path) || path.split('/').some(s => s === '.' || s === '..')) return;
   const title = decodeURIComponent(match[1]).split('/').pop()!.replace(/[-_+]+/g, ' ').trim();
   if (!title) return;
-  return { store, url, sku: match[2] ?? match[1], name: title[0].toLocaleUpperCase('pl-PL') + title.slice(1) };
+  return { store, url, sku: match[2] ?? match[1], name: title[0].toUpperCase() + title.slice(1) };
 }

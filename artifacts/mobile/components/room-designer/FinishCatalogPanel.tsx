@@ -166,8 +166,18 @@ export function FinishCatalogPanel({
   const [checkPanel, setCheckPanel] = useState<{product:FinishProduct;wall:WallId}>();
   const chooseProduct = (product:FinishProduct, scroll=false) => {
     if (bath && isLinerioPanel(product)) {
-      if (accentWall !== 'all' && allowsLinerio(design,accentWall,product))
+      if (accentWall !== 'all' && allowsLinerio(design,accentWall,product)) {
+        const ref = product.packagePricePLN == null ? parseProductLink(product.sourceUrl) : undefined;
+        if (ref) {
+          const panel = browseHit(ref);
+          const request: MeasureRequest = {id:panel.id,panel,wall:accentWall,target:'wall'};
+          if (purchaseSurface(design,request)) {
+            onMeasureSaved(request);
+            return;
+          }
+        }
         setCheckPanel({product,wall:accentWall});
+      }
       return;
     }
     onPick(product);
@@ -437,6 +447,12 @@ export function FinishCatalogPanel({
           if(sinkProduct(good.id))return <Action id={'use-'+good.id} label="Dobierz do szafki" press={()=>onSink(good.id)}/>;
           const modelOpening=openingProduct(good.id);
           if(modelOpening)return <Action id={'use-'+good.id} label={modelOpening.kind==='door'?'Wybierz drzwi na planie':'Wybierz okno na planie'} press={()=>onOpening(good.id)}/>;
+          if (design.roomType === 'lazienka' && isLinerioPanel(getFinishProduct('finish:' + good.id))) {
+            const request: MeasureRequest = { id: good.id, panel: good, wall: accentWall, target: 'wall', facts: checked };
+            if (purchaseSurface(design, request)) {
+              return <Action id={'panel-plan-' + good.id} label="Wybierz ścianę i oblicz" press={() => onMeasureSaved(request)} />;
+            }
+          }
           const item = productActions(good, design.roomType);
           if (item?.model) {
             const card = item.model;

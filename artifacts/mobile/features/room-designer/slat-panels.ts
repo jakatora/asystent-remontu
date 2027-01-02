@@ -3,6 +3,7 @@ import { SLAT_CARDS, type SlatCard } from '@/data/designer-slat-panels';
 import type { FinishProduct, FinishQuantity, ColorFamily } from './finish-catalog';
 import { finishProperties } from './finish-properties';
 import { wallSegments } from './room-shape';
+import { isLinerioPanel } from './linerio-placement';
 import { stores } from './store-finishes';
 
 // Approximate front colours used only by the preview.
@@ -37,8 +38,8 @@ function verticalPanel(f: SlatCard): FinishProduct {
     image: f.image,
     fetchedAt: f.fetchedAt,
     packagePricePLN: f.value,
-    priceKind: 'zweryfikowana',
-    pricePerM2: f.value / packageM2,
+    priceKind: f.value == null ? 'sprawdz' : 'zweryfikowana',
+    pricePerM2: f.value == null ? undefined : f.value / packageM2,
     category: 'panele-scienne',
     wallFinish: 'slats',
     dryOnly: true,
@@ -62,7 +63,14 @@ function verticalPanel(f: SlatCard): FinishProduct {
     notesPl: stores[f.store] + ' · Sprawdź szerokość krycia przed zakupem.',
   };
 }
-export const SLAT_PANELS = SLAT_CARDS.map(verticalPanel);
+// Use the same verified aliases in Products, local shop suggestions and the
+// wall picker. Eligibility is checked separately against the selected wall.
+export const SLAT_PANELS = SLAT_CARDS.map((card) => {
+  const panel = verticalPanel(card);
+  return isLinerioPanel(panel)
+    ? { ...panel, searchKeywords: panel.searchKeywords + ' łazienka łazienki łazience łazienkowe łazienkowa' }
+    : panel;
+});
 
 export type SlatPlan = {
   columns: number;

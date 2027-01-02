@@ -1,8 +1,9 @@
 import { cabinetLabels, bricoLabel, storeArticle } from './catalog-references';
 import { validGtin } from './product-barcode';
-import { isWithdrawn } from './withdrawn-products';
+import { stagedIndex } from './staged-index';
+import { isWithdrawn, isWithdrawnCard } from './withdrawn-products';
 export { isWithdrawn } from './withdrawn-products';
-import { radiatorFor, heatTerms } from './radiators';
+import { radiatorBySku, heatTerms } from './radiators';
 import {manualBedroom,bedParts,bedTerms,bedModels,partKey} from './bed-products';
 import {muralCards} from './mural-catalog';
 import {muralsFor} from './mural-layout';
@@ -272,38 +273,54 @@ export function linkedHit(hit: Hit): Hit | undefined {
   const model = models.get(hit.url);
   if (model) return { ...hit, name: model.name, image: model.image };
 }
-let cached: { hit: Hit; terms: string[] }[] | undefined;
-export function supplementalHits(query: string, store?: Store) {
-  const parsed = shopQuery(query, store);
-  if (!cached) {
-    const indexed = new Map<string, Hit>();
-    function add(url: string, name: string, image?: string) {
-      const ref = parseProductLink(url);
-      if (ref && (ref.store === 'bricomarche' || radiatorFor(url) || bedModels.has(partKey(ref)) || cards[url] || marketInfo(url)) && !isWithdrawn(url))
-        indexed.set(url, { ...ref, name, image: image ?? indexed.get(url)?.image });
+// Preserve the final title and photograph when several feeds list one URL.
+export const supplementalIndex = stagedIndex(function* buildSupplemental() {
+  const indexed = new Map<string, Hit>();
+  function add(url: string, name: string, image?: string) {
+    const prior = indexed.get(url);
+    const ref = prior ?? parseProductLink(url);
+    if (!ref) return;
+    if (!prior) {
+      const key = sinkKey(ref);
+      if (!cards[url] && ref.store !== 'bricomarche' && !radiatorBySku(ref) && !bedModels.has(key) && !marketInfo(key)) return;
+      if (isWithdrawnCard({ sourceUrl: url, store: ref.store, sku: ref.sku })) return;
     }
-    for (const [url, c] of Object.entries(cards)) add(url, c.name, c.image);
-    for (const p of FINISH_CATALOG) add(p.sourceUrl, p.namePl, p.image);
-    for (const m of models.values()) add(m.sourceUrl, m.name, m.image);
-    cached = Array.from(indexed.values(), (hit) => {
-      const finish = finishes.get(hit.url);
-      const opening=openingProduct('store:'+hit.store+':'+hit.sku);
-      return {
-        hit,
-        terms: kitchenTap(sinkKey(hit)) ? tapTerms(kitchenTap(sinkKey(hit))!) : sinkProduct(sinkKey(hit)) ? sinkTerms(sinkProduct(sinkKey(hit))!) : opening?openingTerms(opening):productTerms([hit.name,brickKeywords(finish),linerioTerms(hit.url),steguTerms(hit.url),heatTerms(hit.url),models.get(hit.url)?.kind==='bed'||bedParts.has(sinkKey(hit))?bedTerms(hit.url):'',rugTerms(models.get(hit.url)),models.get(hit.url)?.colour, hit.sku, marketInfo(sinkKey(hit))?.article, barcode(hit.url), finish?.packEan, finish?.otherEan, finish && (finish.wallFinish === 'slats' || gypsumCard(finish)) ? finish.searchKeywords : '', handleTerms(handleByUrl(hit.url)), worktopTerms(worktopByUrl(hit.url)), cabinetKeywords(hit.url), deviceAliases(hit.name)].join(' ')),
-      };
-    });
-    for (const { hit, terms } of cached) {
-      const article = storeArticle(hit.url);
-      if (article && !terms.includes(article)) terms.push(article);
-    }
+    indexed.set(url, { ...ref, name, image: image ?? prior?.image });
   }
-  const terms = parsed.tokens;
+  let n = 0;
+  for (const [url, c] of Object.entries(cards)) {
+    add(url, c.name, c.image);
+    if (++n % 64 === 0) yield;
+  }
+  for (const p of FINISH_CATALOG) {
+    add(p.sourceUrl, p.namePl, p.image);
+    if (++n % 64 === 0) yield;
+  }
+  for (const m of models.values()) {
+    add(m.sourceUrl, m.name, m.image);
+    if (++n % 64 === 0) yield;
+  }
+  const rows: { hit: Hit; terms: string[] }[] = [];
+  for(const hit of indexed.values()) {
+    const finish = finishes.get(hit.url);
+    const opening=openingProduct('store:'+hit.store+':'+hit.sku);
+    const terms = kitchenTap(sinkKey(hit)) ? tapTerms(kitchenTap(sinkKey(hit))!) : sinkProduct(sinkKey(hit)) ? sinkTerms(sinkProduct(sinkKey(hit))!) : opening?openingTerms(opening):productTerms([hit.name,brickKeywords(finish),linerioTerms(hit.url),steguTerms(hit.url),heatTerms(hit.url),models.get(hit.url)?.kind==='bed'||bedParts.has(sinkKey(hit))?bedTerms(hit.url):'',rugTerms(models.get(hit.url)),models.get(hit.url)?.colour, hit.sku, marketInfo(sinkKey(hit))?.article, barcode(hit.url), finish?.packEan, finish?.otherEan, finish && (finish.wallFinish === 'slats' || gypsumCard(finish)) ? finish.searchKeywords : '', handleTerms(handleByUrl(hit.url)), worktopTerms(worktopByUrl(hit.url)), cabinetKeywords(hit.url), deviceAliases(hit.name)].join(' '));
+    const article = storeArticle(hit.url);
+    if (article && !terms.includes(article)) terms.push(article);
+    rows.push({hit,terms});
+    if (++n % 64 === 0) yield;
+  }
+  return rows;
+});
+
+export function supplementalHits(query: string, store?: Store) {
+  const {tokens:terms,store:shop} = shopQuery(query, store);
   if (!terms.length) return [];
+  const cached = supplementalIndex.read();
   const tilesOnly = terms.includes('plytka') && isTileTitle(query);
   const found = new Map<string, Hit>();
   const accept = (hit: Hit) =>
-    (!parsed.store || parsed.store === hit.store) &&
+    (!shop || shop === hit.store) &&
     (!tilesOnly || !!gypsumCard(finishes.get(hit.url)) || isTileTitle(hit.name));
   for (const { hit, terms: words } of cached) {
     if (found.has(hit.url)) continue;

@@ -1,7 +1,10 @@
-import { SLAT_CARDS } from '@/data/designer-slat-panels';
+import { SLAT_CARDS, type SlatCard } from '@/data/designer-slat-panels';
 import { cabinetCurrent } from './reviewed-cabinets';
 
-const offers = SLAT_CARDS.filter((c) => c.store === 'merkurymarket' && c.maxOrder && c.leadDays);
+const offers = SLAT_CARDS.filter(
+  (c): c is SlatCard & { value: number } =>
+    c.store === 'merkurymarket' && !!c.maxOrder && !!c.leadDays && c.value != null && c.value > 0
+);
 const byUrl = new Map(offers.map((c) => [c.sourceUrl, c]));
 const bySku = new Map(offers.map((c) => [c.sku, c]));
 

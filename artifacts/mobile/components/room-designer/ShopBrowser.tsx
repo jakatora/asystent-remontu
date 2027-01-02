@@ -124,18 +124,19 @@ function Categories({
   const [section, setSection] = useState('');
   const [search, setSearch] = useState('');
   const [order, setOrder] = useState(false);
+  const includeWallPicker = !!cards.actions;
   const available = useMemo(() => {
     const saved = new Map(cards.design.goods?.map((g) => [g.id, g]));
     const prices = cards.design.priceOverrides;
     // Include saved prices in both the section counts and the displayed order.
-    return localDepartment(store, cards.design.roomType).map((row) => {
+    return localDepartment(store, cards.design.roomType, false, includeWallPicker).map((row) => {
       const good = saved.get(row.good.id) ?? row.good;
       const price = prices?.[good.id] ?? good.price;
       return price === row.good.price && good.unit === row.good.unit
         ? row
         : { ...row, good: { ...row.good, price, unit: good.unit } };
     });
-  }, [store, cards.design.roomType, cards.design.goods, cards.design.priceOverrides]);
+  }, [store, cards.design.roomType, cards.design.goods, cards.design.priceOverrides, includeWallPicker]);
   const counts = useMemo(() => {
     const counts = new Map<Department, number>();
     for (const entry of available) {

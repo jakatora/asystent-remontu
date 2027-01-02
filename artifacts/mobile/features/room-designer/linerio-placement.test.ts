@@ -41,10 +41,10 @@ describe('Linerio na pojedynczej ścianie łazienki', () => {
     for (const q of ['Linerio', 'lamele do łazienki', 'panele łazienkowe', 'lamelki', 'lamela']) {
       expect(linerioQuery(q)).toBe(true);
       const cards = search(d, 'east', q);
-      expect(cards).toHaveLength(33);
+      expect(cards).toHaveLength(40);
       expect(cards.every(isLinerioPanel)).toBe(true);
     }
-    expect(search(d, 'east', 'czarne lamele do lazienki')).toHaveLength(7);
+    expect(search(d, 'east', 'czarne lamele do lazienki')).toHaveLength(9);
     expect(search(d, 'east', 'BIAŁE LAMELE DO ŁAZIENKI')).toContain(white);
     expect(search(d, 'east', '5600275')).toEqual([mocha]);
     expect(linerioQuery('5600275')).toBe(true);

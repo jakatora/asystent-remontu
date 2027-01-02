@@ -43,9 +43,10 @@ function gap(d: RoomDesign, line = paint) {
   return gapSurface(d, estimateRoomCost(d).lines.find((l) => l.id === line)!)!;
 }
 describe('Lamele i cegiełki', () => {
-  it('każda karta ma potwierdzoną jednostkę, cenę, zdjęcie i jeden adres w dziale oraz w wyszukiwarce', () => {
+  it('każda karta ma jednostkę i zdjęcie, a oferty bez ceny nie trafiają do wyników z ceną', () => {
     const results = new Set(supplementalHits('lamele').map((h) => h.url));
     const dept = filterDepartment(localDepartment(), undefined, 'lamele', '', true, false).items;
+    const all = filterDepartment(localDepartment(), undefined, 'lamele', '', false, false).items;
     const urls = new Set(SLAT_CARDS.map((c) => c.sourceUrl));
     expect(urls.size).toBe(SLAT_CARDS.length);
     expect(FINISH_CATALOG.filter((p) => urls.has(p.sourceUrl))).toHaveLength(SLAT_CARDS.length);
@@ -62,7 +63,8 @@ describe('Lamele i cegiełki', () => {
       if (card.ean) expect(barcode(ref.url)).toBe(card.ean);
       expect(asShopGood(ref)).toMatchObject({ image: card.image, price: card.value, unit: 'szt.' });
       expect(results.has(ref.url)).toBe(true);
-      expect(dept.filter((entry) => entry.good.url === ref.url)).toHaveLength(1);
+      expect(all.filter((entry) => entry.good.url === ref.url)).toHaveLength(1);
+      expect(dept.filter((entry) => entry.good.url === ref.url)).toHaveLength(card.value == null ? 0 : 1);
     }
   }, 15000);
   it('rozpoznaje rodzaj wykończenia po słowie, kodzie sklepu i kodzie EAN', () => {

@@ -438,18 +438,27 @@ Scenariusze `QA_ESTIMATE=lazienka` i `QA_ESTIMATE=pokoj` sprawdzają oba sposoby
 
 W pokoju z jednakowymi ścianami bez wybranego produktu naciśnij **Wszystkie ściany**. Możesz przejść między **Farbami**, **Lamelami**, **Cegiełkami** i zakładką **Gipsowe**. Wpisz „czarne lamele”, „lamele dębowe”, „Linerio”, „cegiełka” lub numer produktu, np. 98733932. Dla jednej ściany użyj **Materiały → Ściany** i wybierz kierunek. Szybka zmiana rodzaju wykończenia omija łazienki, osobne kolory ścian, fototapety i strefy płytek.
 
-W katalogu są 82 panele lamelowe z ceną za sztukę i zdjęciem. Wśród nich znajdziesz [dąb na filcu z Leroy Merlin](https://www.leroymerlin.pl/produkty/panele-scienne-3d-lamel-na-filcu-slim-270x30-cm-dab-6-lameli-98733932.html), [czarny panel z Castoramy](https://www.castorama.pl/panel-lamelowy-scienny-na-filcu-mdf-40-x-260-cm-czarny/5906295190073_CAPL.prd), [Stegu Linea Slim z Bricomarché](https://www.bricomarche.pl/lamele-scienne-stegu-linea-slim-265-x-15-cm-granatowo-czarny) i [czarny mat z Merkury Market](https://www.merkurymarket.pl/produkt/panel-lamelowy-3d-mdfhdf-czarny-mat-41x190x2750,150634.html). Źródła i daty odczytu zapisano w `designer-slat-panels.ts`. Ceny i dostępność mogą się zmienić.
+Katalog obejmuje 89 ofert paneli lamelowych ze zdjęciem. Dla 82 z nich dostępna jest cena za sztukę. Wśród nich znajdziesz [dąb na filcu z Leroy Merlin](https://www.leroymerlin.pl/produkty/panele-scienne-3d-lamel-na-filcu-slim-270x30-cm-dab-6-lameli-98733932.html), [czarny panel z Castoramy](https://www.castorama.pl/panel-lamelowy-scienny-na-filcu-mdf-40-x-260-cm-czarny/5906295190073_CAPL.prd), [Stegu Linea Slim z Bricomarché](https://www.bricomarche.pl/lamele-scienne-stegu-linea-slim-265-x-15-cm-granatowo-czarny) i [czarny mat z Merkury Market](https://www.merkurymarket.pl/produkt/panel-lamelowy-3d-mdfhdf-czarny-mat-41x190x2750,150634.html). Źródła i daty odczytu zapisano w `designer-slat-panels.ts`. Ceny i dostępność mogą się zmienić.
 
 - Do pokoju o wymiarach 380 × 320 cm i wysokości 270 cm potrzeba 48 paneli o wymiarach 30 × 270 cm (13 + 11 + 13 + 11). Obmiar zaokrągla każdy odcinek osobno, również przy wnękach. Nie odejmuje okien i drzwi ani nie dodaje kolejnych 10% zapasu.
 - Gdy panel jest za krótki, aplikacja pokazuje konieczność łączenia, długość docinek i liczbę dodatkowych paneli. Na cięcie przyjmuje 3 mm. Przed zakupem sprawdź szerokość krycia i dopuszczalność łączenia u producenta.
 - **Cegiełki** obejmują 35 płytek dekoracyjnych, w tym cztery gipsowe i [Loft Brick Chili](https://www.merkurymarket.pl/produkt/plytka-ceglopodobna-loft-brick-chili-245658,9963.html). Wybór przypisuje płytkę i przelicza całe opakowania. Nie ma tu cegły do murowania.
 - Dla 49 paneli bez sprawdzonego sposobu montażu aplikacja prosi o koszt mocowania w zł/m² ściany po odjęciu otworów. Wpisz 0, jeśli masz już komplet. Robociznę dla okładzin dekoracyjnych wyceń osobno.
 
+#### Jak od wyszukania lameli przejść do obmiaru?
+
+1. W projekcie łazienki otwórz **Materiały → Produkty**. Wpisz „lamele do łazienki”, „czarne lamele do lazienki” albo kod z etykiety, np. `5905952304563`. Lokalna wyszukiwarka rozpoznaje 40 ofert z czterech sklepów, w tym 9 z czernią w nazwie lub kolorze.
+2. Przy produkcie naciśnij **Wybierz ścianę i oblicz**. Wskaż stronę pomieszczenia. Zobaczysz ilość paneli na wszystkie ściany z tym samym modelem i osobno ilość kleju do pomieszczenia. Jeśli panel był już na liście, obmiar zastąpi wpisaną ręcznie liczbę sztuk.
+3. Dla 7 ofert Bricomarché, np. [S-Line Black](https://www.bricomarche.pl/panel-lamelowy-linerio-s-line-2650-x-122-x-12-mm-black-vox) i [M-Line White](https://www.bricomarche.pl/panel-lamelowy-linerio-m-line-2650-x-122-x-12-mm-white-vox), możesz przepisać cenę za sztukę z etykiety. Przy pustym polu aplikacja zachowa ilość i oznaczenie **Brak ceny**. Taka pozycja wymaga uzupełnienia przed porównaniem pełnych kosztów.
+4. Sprawdź, czy ściana jest poza zasięgiem wody. Po potwierdzeniu wybierz **Zastosuj na ścianie**. Po otwarciu zapisanego projektu karta produktu pokaże Twoją stawkę w wierszu **W projekcie**. Cena sklepowa pozostanie osobną informacją.
+
+Wyszukiwarka przygotowuje lokalne dane partiami, dzięki czemu w trakcie odczytu można poprawić zapytanie. Dla 82 zapytań sprawdzono trzy listy wyników przed zmianą i po niej. W żadnej z nich nie ubyło produktów. „Czarna płytka” nadal zwraca 269 pozycji w lokalnym katalogu produktów.
+
 #### Lamele na ścianie w łazience
 
 W **Materiałach** wybierz **Ściany** i jedną stronę pomieszczenia, np. **Wschód**. Wpisz „czarne lamele do łazienki”, „Linerio” lub numer produktu. Możesz porównać próbki i zobaczyć, ile paneli oraz kleju potrzeba. Zastosowanie lameli wymaga potwierdzenia, że ściana pozostaje sucha.
 
-[Instrukcja VOX, strona 2](https://api-bw.vox.pl/file/product/category/instruction/VOX-Instrukcja-monta%C5%BCu-Linerio-52024.pdf#page=2) dopuszcza Linerio w pomieszczeniach wilgotnych poza miejscami bezpośrednio narażonymi na wodę. W katalogu zweryfikowano 33 modele S-Line, M-Line i L-Line o wymiarach 12,2 × 265 cm z Leroy Merlin, Castoramy i Merkury Market.
+[Instrukcja VOX, strona 2](https://api-bw.vox.pl/file/product/category/instruction/VOX-Instrukcja-monta%C5%BCu-Linerio-52024.pdf#page=2) dopuszcza Linerio w pomieszczeniach wilgotnych poza miejscami bezpośrednio narażonymi na wodę. Zweryfikowano 40 ofert S-Line, M-Line i L-Line o wymiarach 12,2 × 265 cm z Leroy Merlin, Castoramy, Merkury Market i Bricomarché.
 
 - Aplikacja pomija ściany przy wannie, prysznicu i kuchence. Sprawdza też narożniki i wnęki. Próg 35 cm służy wyłącznie do wykrywania bliskości na planie. Nie określa bezpiecznej odległości od wody ani źródła ciepła.
 - Przy umywalce lub zlewie sprawdź, czy woda dosięga paneli. Jeśli tak, wybierz inne wykończenie. Wyszukując „lamele pod prysznic”, możesz przejść do płytek ściennych.
@@ -478,7 +487,7 @@ Przykłady dla [Modern Line Slim Natural, kod 5600817](https://www.merkurymarket
 
 #### Ile kleju potrzeba do lameli Linerio?
 
-Dla 33 modeli VOX o wymiarach 12,2 × 265 cm z serii S-Line, M-Line i L-Line zobaczysz koszt paneli oraz kleju przed wyborem. Lista ofert porównuje same panele. W **Porównaj w pokoju** zobaczysz też koszt kleju do wszystkich takich ścian. Opłaty za transport sprawdź w podsumowaniu. Dopóki brakuje wyceny dostawy któregoś sklepu, aplikacja pokazuje sumę częściową.
+Dla 40 ofert VOX o wymiarach 12,2 × 265 cm z serii S-Line, M-Line i L-Line obmiar uwzględnia klej. Dla 33 z nich dostępna jest także cena paneli. Lista ofert porównuje same panele. W **Porównaj w pokoju** zobaczysz też koszt kleju do wszystkich takich ścian. Opłaty za transport sprawdź w podsumowaniu. Dopóki brakuje wyceny dostawy któregoś sklepu, aplikacja pokazuje sumę częściową.
 
 Przykład z 2027-01-02 dla pokoju 380 × 320 × 270 cm
 
@@ -537,12 +546,12 @@ Do wyboru są cztery kolory. Koszyk dobiera najtańszą kombinację [2 kg](https
 | Castorama | 771 | 760 | 755 |
 | Leroy Merlin | 3 128 | 3 127 | 3 116 |
 | Merkury Market | 1 260 | 1 259 | 1 258 |
-| Bricomarché | 165 | 9 | 9 |
-| **Razem** | **5 324** | **5 155** | **5 138** |
+| Bricomarché | 172 | 9 | 9 |
+| **Razem** | **5 331** | **5 155** | **5 138** |
 
-Zestawienie obejmuje lokalny katalog wykończeń. W Bricomarché 156 produktów z obmiarem nadal wymaga potwierdzenia ceny. Podczas kontroli 2027-01-02 na 154 dostępnych kartach nie było widocznej ceny produktu, a dwóch kart nie udało się odczytać. Darmowy odbiór nie określa ceny towaru. W łazience można użyć 33 modeli Linerio na pojedynczej ścianie po sprawdzeniu warunków. Nadal brakuje m.in. zweryfikowanych tapet do łazienki. Jeśli brakuje odpowiedniej oferty, można podać własną stawkę.
+Zestawienie obejmuje lokalny katalog wykończeń. W Bricomarché 163 produkty z obmiarem nadal wymagają potwierdzenia ceny. Podczas kontroli 2027-01-02 na 161 dostępnych kartach, w tym na 7 kartach Linerio, nie było widocznej ceny produktu. Dwóch kart nie udało się odczytać. Darmowy odbiór nie określa ceny towaru. W łazience można użyć paneli z 40 ofert Linerio na pojedynczej ścianie po sprawdzeniu warunków. Nadal brakuje m.in. zweryfikowanych tapet do łazienki. Jeśli brakuje odpowiedniej oferty, można podać własną stawkę.
 
-W katalogu `artifacts/mobile` polecenie `pnpm exec tsx --tsconfig tsconfig.json scripts/check-designer-estimate.ts` porównuje ilości, ceny i karty produktów przed zapisem i po otwarciu projektu. Test objął 10 039 kombinacji produktu, powierzchni i rodzaju pomieszczenia. Osobno sprawdzono 1 230 wariantów obmiaru lameli i kwot w koszyku dla pięciu wysokości i trzech kształtów pomieszczeń. Dodatkowe 63 warianty sprawdzają płytki gipsowe, materiały do montażu i osobne zamówienie u sprzedawcy. Kolejne 372 warianty obejmują 31 płytek klinkierowych, trzy kształty pomieszczeń i cztery ustawienia spoiny. Test niezależnie porównuje koszt kombinacji opakowań po ponownym otwarciu projektu. Dodatkowo audyt sprawdza 314 wycen wysyłki lameli, w tym siedem tańszych po podziale, oraz 174 wyceny wynikające z wymiarów ścian pokoju. Dla łazienek weryfikuje 297 wariantów po zapisie i odczycie, w tym 153 z dostawą Merkury Market. Test działa na zapisanych danych. Bieżące stany magazynowe, działanie linków do zdjęć i pełny asortyment sklepów wymagają oddzielnej weryfikacji.
+W katalogu `artifacts/mobile` polecenie `pnpm exec tsx --tsconfig tsconfig.json scripts/check-designer-estimate.ts` porównuje ilości, ceny i karty produktów przed zapisem i po otwarciu projektu. Test objął 10 039 kombinacji produktu, powierzchni i rodzaju pomieszczenia. Osobno sprawdzono 1 335 wariantów obmiaru lameli i kwot w koszyku dla pięciu wysokości i trzech kształtów pomieszczeń. Dodatkowe 63 warianty sprawdzają płytki gipsowe, materiały do montażu i osobne zamówienie u sprzedawcy. Kolejne 372 warianty obejmują 31 płytek klinkierowych, trzy kształty pomieszczeń i cztery ustawienia spoiny. Test niezależnie porównuje koszt kombinacji opakowań po ponownym otwarciu projektu. Dodatkowo audyt sprawdza 314 wycen wysyłki lameli, w tym siedem tańszych po podziale, oraz 174 wyceny wynikające z wymiarów ścian pokoju. Dla łazienek weryfikuje 360 wariantów po zapisie i odczycie, w tym 153 z dostawą Merkury Market. Test działa na zapisanych danych. Bieżące stany magazynowe, działanie linków do zdjęć i pełny asortyment sklepów wymagają oddzielnej weryfikacji.
 
 ## Porównanie koszyków w jednym pomieszczeniu
 
@@ -631,7 +640,7 @@ Każdy rekord dotyczy karty jednego sklepu. Różne sklepy mogą oferować ten s
 
 | Zestaw | Pozycje | Z ceną | Z adresem zdjęcia |
 | --- | ---: | ---: | ---: |
-| Wykończenia po połączeniu danych według karty | 5 324 | 5 155 | 5 307 |
+| Wykończenia po połączeniu danych według karty | 5 331 | 5 155 | 5 314 |
 | Fototapety w kompletach | 181 | 180 | 181 |
 | Płytki z częściowymi danymi o jednostce zakupu | 1 055 | 800 | 1 055 |
 | Wyposażenie z trzema wymiarami, 24 typy | 3 161 | 3 019 | 3 129 |
@@ -1123,7 +1132,7 @@ W 28 kartach Leroy Merlin pola szerokości i głębokości dotyczą misy. Znaczn
 
 ### Źródła wzorów i wykończeń
 
-Stan z 2027-01-02. W katalogu 5 324 wykończeń z obmiarem są też 74 tapety, 82 panele lamelowe i 7 dekoracyjnych płytek gipsowych. Poniższe liczby dotyczą trzech pozostałych grup.
+Stan z 2027-01-02. W katalogu 5 331 wykończeń z obmiarem są też 74 tapety, 89 ofert paneli lamelowych i 7 dekoracyjnych płytek gipsowych. Poniższe liczby dotyczą trzech pozostałych grup.
 
 | Grupa | Dane do wyboru | Luki |
 | --- | --- | --- |
