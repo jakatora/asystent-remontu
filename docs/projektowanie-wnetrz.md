@@ -90,11 +90,11 @@ Zestawienie działów z 2027-01-02, po odjęciu powtórzeń w obrębie sklepu or
 
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
-| Castorama | 2 645 | 2 382 | 2 510 | 0 |
+| Castorama | 2 651 | 2 388 | 2 516 | 0 |
 | Leroy Merlin | 5 187 | 4 891 | 5 176 | 313 |
-| Merkury Market | 13 706 | 13 671 | 13 702 | 0 |
+| Merkury Market | 13 746 | 13 711 | 13 742 | 0 |
 | Bricomarché | 3 016 | 1 385 | 2 831 | 0 |
-| Łącznie | 24 554 | 22 329 | 24 219 | 313 |
+| Łącznie | 24 600 | 22 375 | 24 265 | 313 |
 
 W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 313 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
@@ -467,6 +467,28 @@ W **Materiałach** wybierz **Ściany** i jedną stronę pomieszczenia, np. **Wsc
 - Po przesunięciu wanny pod wykończoną ścianę zobaczysz ostrzeżenie w kosztorysie, koszyku i na wydruku. Wybrany materiał i obmiar zostają w projekcie. Próbki wracają do porównania po wskazaniu odpowiedniej ściany.
 
 **Przykład z 2027-01-02.** W domyślnej łazience na wschodnią ścianę 220 × 260 cm potrzeba 19 paneli i szacunkowo 5 kartuszy kleju. [Linerio S-Line Mocca, kod 5600275](https://www.merkurymarket.pl/produkt/panel-lamelowy-vox-linerio-s-line-mocca-12x122x2650mm,106004.html) kosztował 89,95 zł za sztukę. Same panele kosztowały 1 709,05 zł. Dla kodu 00-002 z [dostawą kurierską przy przelewie tradycyjnym](https://www.merkurymarket.pl/koszyk/) suma wynosiła 1 958,05 zł. Dla 30-001 z [transportem lokalnym](https://www.merkurymarket.pl/koszty-dostawy/) wynosiła 1 754,05 zł. Obie kwoty dotyczą tylko paneli z dostawą. Klej jest osobną pozycją.
+
+#### Jak dobrać listwy do lameli?
+
+1. Na ścianie z wybranym panelem rozwiń **Listwy do lameli**. Sprawdź serię i kolor. Wybierz odcinki i zaznacz tylko wolne krawędzie. Listwy lewe i prawe mają różne szerokości. Na górę i dół służy profil uniwersalny dobrany do grubości panelu.
+2. Przy wysokości większej niż 265 cm ustal sposób łączenia boków. Aplikacja pomija wtedy listwy pionowe. Każdy odcinek poziomy liczy osobno, zaokrąglając w górę do pełnych sztuk. Sprawdź wymiar po złożeniu zgodnie z [instrukcją VOX](https://api-bw.vox.pl/file/product/category/instruction/VOX-Instrukcja-monta%C5%BCu-Linerio-52024.pdf#page=3). Projektant zachowuje pełny obmiar paneli. Narożniki oraz obramowania drzwi i okien zmierz osobno.
+3. Porównaj sklepy. **Z dostawą** uwzględnia wszystkie panele wybranego modelu oraz listwy z zaznaczonych krawędzi. Wybierz sklep i dodaj potrzebne sztuki. W **Zakupach** sprawdź cały koszyk pokoju, w tym klej i zapasy.
+4. Projektant uwzględnia już dodane listwy tego samego rodzaju, serii i koloru także z innego sklepu. Pozostają na liście po zmianie projektu. Po zmianie wymiarów, krawędzi lub paneli skoryguj liczbę sztuk w **Materiałach → Produkty**. Listwę znajdziesz również po kodzie 5600284 lub po wpisaniu „lewa listwa do lameli mocca”.
+
+**Przykład z 2027-01-02.** Na ścianie 220 × 260 cm z 19 panelami S-Line Mocca oba boki są odsłonięte. W Castoramie [lewa listwa](https://www.castorama.pl/listwa-lewa-vox-linerio-s-line-mocca-2-65-m2/5905952270493_CAPL.prd) i [prawa listwa](https://www.castorama.pl/listwa-prawa-vox-linerio-s-line-mocca-2-65-m2/5905952270523_CAPL.prd) kosztowały razem 74,96 zł. W Merkury Market [lewa](https://www.merkurymarket.pl/produkt/listwa-wykonczeniowa-lewa-linerio-s-line-mocca-2-65m,106062.html) i [prawa](https://www.merkurymarket.pl/produkt/listwa-wykonczeniowa-prawa-linerio-s-line-mocca-2-65m,106063.html) kosztowały razem 79,90 zł. Różnica 4,94 zł dotyczy samych listew. Przy zakupie w dwóch sklepach aplikacja pokazuje dostawę paneli i listew osobno. Dopóki brakuje wyceny z Castoramy, nie można rozstrzygnąć, gdzie cały zestaw będzie tańszy.
+
+| Zakup paneli i obu listew w Merkury Market | Produkty | Dostawa | Razem bez kleju |
+| --- | ---: | ---: | ---: |
+| 00-002, [kurier przy przelewie tradycyjnym](https://www.merkurymarket.pl/koszyk/) | 1 788,95 zł | 249,00 zł | 2 037,95 zł |
+| 30-001, [transport lokalny](https://www.merkurymarket.pl/koszty-dostawy/) | 1 788,95 zł | 45,00 zł | 1 833,95 zł |
+
+**Zakres danych z 2027-01-02**
+
+- Do 31 ofert paneli z czterech sieci można dobrać co najmniej jeden rodzaj listwy. Z 55 kart ze zdjęciami 40 pochodzi z Merkury Market, 7 z Castoramy i 8 z Bricomarché. Ceny są dostępne dla 47 kart. W Bricomarché trzeba potwierdzić ją lokalnie, np. dla [prawej listwy S-Line Mocca](https://www.bricomarche.pl/listwa-linerio-s-line-prawa-2650-x-35-x-12-mm-mocca-vox). Nie kopiujemy ceny z innej sieci.
+- Brakuje potwierdzonych dopasowań dla Black i Natural Black oraz profili z Leroy Merlin o jednoznacznej serii. Pomijamy trzy listwy L-Line z Castoramy z rozbieżnością grubości 12 i 21 mm względem instrukcji VOX.
+- W Merkury Market sprawdzono 17 koszyków z parą listew oraz 119 z parą i panelami w liczbie 19, 22, 23, 27, 32, 41 lub 45 sztuk. Inne ilości, listwy poziome i dodatkowe zakupy mogą wymagać potwierdzenia kosztu dostawy. Kod pocztowy pozostaje na urządzeniu.
+
+Do sprawdzenia kolejnych wycen służy `node scripts/designer-handle-delivery.mjs --trims obserwacje.json`. Import wymaga zgodności serii, koloru, wymiarów, stron, kodów, liczby sztuk, cen i sumy brutto z wybranym kurierem. Uruchom `scripts/designer-smoke.cjs` z `QA_TRIMS=1`, aby sprawdzić wymiary, wybór krawędzi na dwóch ścianach i ponowne otwarcie projektu. Dodaj `QA_TRIMS_ONLINE=1` dla wyszukiwarki online albo `QA_TRIMS_TALL=1` dla ściany 310 × 270 cm.
 
 #### Ile kosztuje dostawa lameli?
 

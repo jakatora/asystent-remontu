@@ -28,7 +28,7 @@ import { OPENING_MODELS } from '@/data/designer-openings';
 import { CLINKER_PACKS } from '@/data/designer-clinker';
 import { GYPSUM_SAWS, STEGU_SUPPLIES, steguTerms } from '@/data/designer-stegu';
 import { gypsumCard, matchesGypsumJoint } from './gypsum';
-import { LINERIO_GLUE, linerioTerms } from '@/data/designer-linerio';
+import { LINERIO_GLUE, linerioTerms, linerioTrims } from '@/data/designer-linerio';
 import { INSTALLATION_CARDS } from '@/data/designer-supplies';
 import { SHOP_PRICES } from '@/data/designer-shop-prices';
 import { MATCHED_CARDS } from '@/data/designer-compared';
@@ -156,11 +156,11 @@ for (const p of OPENING_MODELS) {
   cards[p.sourceUrl]={...prior,name:p.name,image:p.image??prior?.image,ean:p.ean??prior?.ean};
   if(p.value!=null)observations.set(p.sourceUrl,{value:p.value,unit:'szt.',fetchedAt:p.fetchedAt});
 }
-const accessories = [...INSTALLATION_CARDS, LINERIO_GLUE, ...STEGU_SUPPLIES, ...GYPSUM_SAWS, ...CLINKER_PACKS];
+const accessories = [...INSTALLATION_CARDS, LINERIO_GLUE, ...linerioTrims, ...STEGU_SUPPLIES, ...GYPSUM_SAWS, ...CLINKER_PACKS];
 export const installationCards = new Map(accessories.map(p => [p.sourceUrl, p]));
 for (const p of accessories) {
-  cards[p.sourceUrl] = {name:p.name, image:p.image, ean:'ean' in p ? p.ean : undefined};
-  observations.set(p.sourceUrl, {value:p.value, unit:p.unit, fetchedAt:p.fetchedAt});
+  cards[p.sourceUrl] = {...cards[p.sourceUrl], name:p.name, image:p.image, ean:'ean' in p ? p.ean : undefined};
+  if(p.value != null) observations.set(p.sourceUrl, {value:p.value, unit:p.unit, fetchedAt:p.fetchedAt});
 }
 const pairs = new Map<string, string[]>();
 for (const m of muralCards.values()) cards[m.sourceUrl]={...cards[m.sourceUrl],name:m.name,image:m.image};

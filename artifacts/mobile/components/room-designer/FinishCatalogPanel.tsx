@@ -9,6 +9,7 @@ import { Linking, TextInput, TouchableOpacity, View } from 'react-native';
 import { Txt } from '@/components/ui/Txt';
 import { clinkerCard, clinkerEligible } from '@/features/room-designer/clinker';
 import { steguEligible } from '@/features/room-designer/wall-supplies';
+import { LinerioTrims } from './LinerioTrims';
 import { linerioEligible } from '@/features/room-designer/linerio-glue';
 import { TilePriceChange } from './TilePriceChange';
 import { Colors } from '@/constants/colors';
@@ -679,6 +680,9 @@ export function FinishCatalogPanel({
             <Action id="enter-pack-price"
               label={qty.unitPricePLN == null ? 'Wpisz cenę paczki' : 'Zmień cenę · ' + formatPln(qty.unitPricePLN) + ' / opak.'}
               press={() => setEditingPack({ product: selected, quantity: qty, inRoom: true })}/>
+          )}
+          {target === 'wall' && isLinerioPanel(selected) && (
+            <LinerioTrims key={selected.id} design={design} product={selected} delivery={delivery} onGood={onGood} />
           )}
           {selected.packEan && !selected.otherEan && (
             <PackAlternative

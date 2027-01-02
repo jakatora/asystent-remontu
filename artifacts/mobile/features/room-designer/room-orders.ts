@@ -434,7 +434,7 @@ export function buildOrders(
         const item = oneModel ? p.quantity + ' szt.' : code(p.sku) + ' (' + p.quantity + ' szt.)';
         order.label += '\n' + item + ' · dostawa ' + asMoney(p.grosze);
       }
-    } else if (order.delivery.panelQuantity && order.delivery.checkoutAt) {
+    } else if ((order.delivery.panelQuantity || order.delivery.trimBasket) && order.delivery.checkoutAt) {
       order.label += ' · płatność przelewem tradycyjnym';
     }
     const { handleFee, worktopFee, grosze } = order.delivery;

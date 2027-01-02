@@ -76,6 +76,53 @@ export function checkedPanelBasket(observation, byCode) {
   return checkedRetailBasket(observation, snapshot, { panels: true });
 }
 
+// A pair of left and right trims, either on its own or with the matching
+// panel. A one-piece courier rate must never stand in for a cart observation.
+export function checkedTrimBasket(observation, byCode) {
+  const snapshot = new Map();
+  const ends = new Set();
+  let matching;
+  assert([2, 3].includes(observation.items.length));
+  for (const [sku, n] of observation.items) {
+    const card = byCode.get(sku);
+    assert(card && card.sku === sku && card.store === 'merkurymarket' && card.currency === 'PLN');
+    assert(/^\d+$/.test(sku) && card.lengthMm === 2650);
+    assert(
+      card.sourceUrl.startsWith('https://www.merkurymarket.pl/produkt/') &&
+        card.sourceUrl.endsWith(',' + sku + '.html')
+    );
+    assert(
+      card.fetchedAt <= observation.fetchedAt && Number.isSafeInteger(card.maxOrder) && n <= card.maxOrder
+    );
+    const name = card.name.match(/LINERIO ([SML])-LINE (Mocca|Natural|Chocolate|Szary|Antracyt|Biały) /i);
+    assert(name);
+    const code = name[0].toLowerCase();
+    if (matching) assert.equal(code, matching);
+    matching = code;
+    if (card.mode) {
+      assert(card.mode === 'left' || card.mode === 'right');
+      assert.equal(card.unit, 'szt.');
+      assert.equal(n, 1);
+      assert.equal(card.series, name[1].toUpperCase());
+      assert.equal(card.colour, name[2].toLowerCase());
+      // source: https://api-bw.vox.pl/file/product/category/instruction/VOX-Instrukcja-monta%C5%BCu-Linerio-52024.pdf#page=3
+      const dims = { S: [28, 35, 12], M: [42, 26, 12], L: [61, 32, 21] }[card.series];
+      assert.equal(card.widthMm, dims[card.mode === 'left' ? 0 : 1]);
+      assert.equal(card.depthMm, dims[2]);
+      assert(card.name.startsWith('Listwa wykończeniowa ' + (card.mode === 'left' ? 'lewa' : 'prawa') + ' '));
+      ends.add(card.mode);
+    } else {
+      assert(card.name.startsWith('Panel lamelowy VOX ') && card.widthMm === 122);
+      const depth = name[1].toUpperCase() === 'L' ? 21 : 12;
+      assert(card.name.endsWith(' ' + depth + 'x122x2650mm'));
+      ends.add('panel');
+    }
+    snapshot.set(sku, { ...card, unit: 'szt.', fetchedAt: observation.fetchedAt });
+  }
+  assert(ends.has('left') && ends.has('right') && ends.size === observation.items.length);
+  return checkedRetailBasket(observation, snapshot, { panels: true });
+}
+
 export function reviewHandleBaskets(observations, byCode, previous = [], check = checkedHandleBasket) {
   const next = observations.map((ob, i) => {
     try {
@@ -90,7 +137,9 @@ export function reviewHandleBaskets(observations, byCode, previous = [], check =
   // Keep the cheapest carrier for a panel model and count. The carrier may
   // change between reviews. Other catalogues retain separate rows per mode.
   const identity =
-    check === checkedPanelBasket ? (o) => JSON.stringify([o.products[0].sku, o.products[0].quantity]) : key;
+    check === checkedPanelBasket || check === checkedTrimBasket
+      ? (o) => JSON.stringify(o.products.map((p) => [p.sku, p.quantity]))
+      : key;
   const byKey = new Map(next.map((o) => [identity(o), o]));
   assert(next.length && byKey.size === next.length, 'Pusta lub powtórzona wycena');
   for (const entry of previous) {
@@ -106,9 +155,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const tops = process.argv[2] === '--worktops';
   const adhesives = process.argv[2] === '--adhesives';
   const panels = process.argv[2] === '--panels';
+  const trims = process.argv[2] === '--trims';
   const products = new Map();
-  if (panels) {
-    for (const card of cards('slat-panels')) {
+  if (panels || trims) {
+    for (const card of [...cards('slat-panels'), ...(trims ? cards('linerio-trims') : [])]) {
       if (card.store !== 'merkurymarket') continue;
       assert(!products.has(card.sku));
       products.set(card.sku, card);
@@ -143,13 +193,19 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       }
     }
   }
-  const category = panels ? 'panel' : adhesives ? 'adhesive' : tops ? 'worktop' : 'handle';
+  const category = trims ? 'trim' : panels ? 'panel' : adhesives ? 'adhesive' : tops ? 'worktop' : 'handle';
   const id = category + '-delivery';
   const baskets = reviewHandleBaskets(
-    process.argv.slice(tops || adhesives || panels ? 3 : 2).flatMap((f) => JSON.parse(read(f))),
+    process.argv.slice(tops || adhesives || panels || trims ? 3 : 2).flatMap((f) => JSON.parse(read(f))),
     products,
     existsSync(data(id)) ? cards(id) : [],
-    panels ? checkedPanelBasket : adhesives ? checkedAdhesiveBasket : checkedHandleBasket
+    trims
+      ? checkedTrimBasket
+      : panels
+        ? checkedPanelBasket
+        : adhesives
+          ? checkedAdhesiveBasket
+          : checkedHandleBasket
   );
   const file = [
     '// Generated from public basket totals by scripts/designer-handle-delivery.mjs.',
@@ -168,7 +224,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     mixed: baskets.filter((o) => o.products.length > 1).length,
     sku: new Set(
       baskets.flatMap((b) =>
-        b.products.filter((p) => panels || adhesives || products.get(p.sku).hardware).map((p) => p.sku)
+        b.products
+          .filter((p) => panels || trims || adhesives || products.get(p.sku).hardware)
+          .map((p) => p.sku)
       )
     ).size,
   });

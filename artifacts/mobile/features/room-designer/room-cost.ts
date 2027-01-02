@@ -15,6 +15,7 @@ import { getLaborRate } from '@/data/prices/labor-rates';
 import { fixtureMissing } from './fixture-products';
 import { storeLabel } from './store-finishes';
 import { computeRoomAreas } from './geometry';
+import { trimByUrl } from '@/data/designer-linerio';
 import { linerioReview } from './linerio-placement';
 import { linerioEligible } from './linerio-glue';
 import { clinkerCard, clinkerEligible } from './clinker';
@@ -179,7 +180,9 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
       owned, totalPLN: owned ? 0 : round2((price ?? 0) * good.quantity),
       missing: !owned && price == null,
       priceKind: price == null ? 'sprawdz' : 'orientacyjna',
-      note: [good.store ?? 'Dodano z katalogu',worktopById(good.id)&&tops.slice(tops.length>1?1:0).join(' · '),...pictures,part && (sleepDimensions(part)+(part.kind==='support'?' · sprawdź mocowanie':'') ),bathManual.has(good.id)?'Przed zakupem potwierdź wymiary, kształt i skład zestawu.':'',mixer&&bathTapInfo(mixer),mixer&&overrides[good.id]!=null?'Twoja cena':'',tapNotes.length?'Na planie '+tapNotes.length+' szt.':'',...tapNotes,tray&&trayInfo(tray),trayCount?'Pod kabiną '+trayCount+' szt.':'',installed.length?'Na planie '+installed.length+' szt.':'',fitIssue?.note, sinks.length?'W zabudowie '+sinks.length+' szt.':'',sink&&(overrides[good.id]!=null?'Twoja cena':price!=null?sink.fetchedAt.split('-').reverse().join('.'):''),placementIssue].filter(Boolean).join(' · '),
+      note: [good.store ?? 'Dodano z katalogu',
+        trimByUrl(good.url) ? 'Listwa Linerio · po zmianie lameli lub wymiarów sprawdź liczbę i rodzaj listew.' : '',
+        worktopById(good.id)&&tops.slice(tops.length>1?1:0).join(' · '),...pictures,part && (sleepDimensions(part)+(part.kind==='support'?' · sprawdź mocowanie':'') ),bathManual.has(good.id)?'Przed zakupem potwierdź wymiary, kształt i skład zestawu.':'',mixer&&bathTapInfo(mixer),mixer&&overrides[good.id]!=null?'Twoja cena':'',tapNotes.length?'Na planie '+tapNotes.length+' szt.':'',...tapNotes,tray&&trayInfo(tray),trayCount?'Pod kabiną '+trayCount+' szt.':'',installed.length?'Na planie '+installed.length+' szt.':'',fitIssue?.note, sinks.length?'W zabudowie '+sinks.length+' szt.':'',sink&&(overrides[good.id]!=null?'Twoja cena':price!=null?sink.fetchedAt.split('-').reverse().join('.'):''),placementIssue].filter(Boolean).join(' · '),
       url: good.url,
       image: good.image,
     });

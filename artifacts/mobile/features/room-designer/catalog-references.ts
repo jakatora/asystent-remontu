@@ -1,3 +1,5 @@
+import { PRICED_TRIMS } from '@/data/designer-linerio-trims';
+import { SLAT_CARDS } from '@/data/designer-slat-panels';
 import { OPENING_MODELS } from '@/data/designer-openings';
 import { RETAIL_CABINETS } from '@/data/designer-retail-cabinets';
 import { BATH_MANUAL } from '@/data/designer-bath-manual';
@@ -49,6 +51,8 @@ const reference = reviewedReferences([
   HANDLES,
   MK_PARTIAL,
   MK_TILES,
+  PRICED_TRIMS,
+  SLAT_CARDS,
   OPENING_MODELS.filter((o) => o.store === 'merkurymarket' && o.code).map((o) => ({ ...o, article: o.code })),
   HEAT_CARDS,
   SINK_OFFERS,

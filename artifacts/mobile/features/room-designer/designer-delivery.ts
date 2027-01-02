@@ -1,3 +1,5 @@
+import { TRIM_BASKETS } from '@/data/designer-trim-delivery';
+import { marketTrim } from '@/data/designer-linerio';
 import { PANEL_BASKETS } from '@/data/designer-panel-delivery';
 import { marketPanel } from './panel-availability';
 import { ADHESIVE_BASKETS } from '@/data/designer-adhesive-delivery';
@@ -59,6 +61,7 @@ export type DeliveryEstimate = {
   checkoutAt?: string;
   checkoutMode?: 'courier' | 'bulky' | 'panel';
   panelQuantity?: number;
+  trimBasket?: boolean;
   panelOrders?: { sku: string; quantity: number; grosze: number }[];
   comparedCheckout?: number;
   mixerFee?: number;
@@ -279,6 +282,22 @@ export function groupDelivery(
   )
     return best;
 
+  if (pending.some((p) => marketTrim(p.sku))) {
+    // A single end piece is sold with its own courier tariff. A pair, or
+    // trims shipped with panels, needs an exact whole-cart observation.
+    const single = pending.length === 1 ? marketTrim(pending[0].sku) : undefined;
+    if (
+      single?.singlePLN &&
+      pending[0].unit === single.unit &&
+      pending[0].quantity === 1 &&
+      pending[0].amount === subtotal &&
+      subtotal === Math.round(single.value * 100)
+    ) {
+      return preferShipping(best, { reason: 'courier', grosze: Math.round(single.singlePLN * 100) });
+    }
+    const fee = checkedCheckout(pending, subtotal, now, TRIM_BASKETS);
+    return fee ? preferShipping(best, { ...fee, trimBasket: true }) : best;
+  }
   if (pending.length && pending.every((p) => marketPanel(p.sku)))
     return panelDelivery(best, pending, subtotal, now);
 
@@ -383,7 +402,8 @@ function quoteGroup(
   if (pickup || store !== 'merkurymarket' || !zone || !pending.length) return local;
   const quantities = new Map<string, number>();
   for (const p of pending) {
-    const c = marketPanel(p.sku);
+    const trim = marketTrim(p.sku);
+    const c = trim ?? marketPanel(p.sku);
     if (!c) continue;
     if (!tariffValid(now) || !cabinetCurrent(c, now)) return { reason: 'expired' };
     if (missing || !Number.isSafeInteger(subtotal) || subtotal <= 0) return { reason: 'missing' };
@@ -393,7 +413,7 @@ function quoteGroup(
     if (n > c.maxOrder!) return { reason: 'stock' };
     quantities.set(c.sku, n);
     // The panel cards list 19 cities. The general tariff also lists Zamość.
-    if (!servedCities.has(zone) && !regions.has(zone)) local = { reason: 'unknown' };
+    if (!servedCities.has(zone) && !regions.has(zone) && !(trim && zone === 'Zamość')) local = { reason: 'unknown' };
   }
   const tops = pending.filter(marketTop);
   if (tops.length) {

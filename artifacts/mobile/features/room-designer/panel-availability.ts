@@ -1,3 +1,4 @@
+import { trimByUrl, trimDimension } from '@/data/designer-linerio';
 import { SLAT_CARDS, type SlatCard } from '@/data/designer-slat-panels';
 import { cabinetCurrent } from './reviewed-cabinets';
 
@@ -12,6 +13,12 @@ export function marketPanel(sku?: string) {
   if (sku) return bySku.get(sku);
 }
 export function panelCondition(url?: string, now = Date.now()) {
+  const trim = trimByUrl(url);
+  if (trim) {
+    if (!cabinetCurrent(trim, now)) return trimDimension(trim);
+    const lead = trim.leadDays ? ' · realizacja do ' + trim.leadDays + ' dni roboczych' : '';
+    return trimDimension(trim) + lead;
+  }
   const offer = url && byUrl.get(url);
   if (!offer) return;
   if (!cabinetCurrent(offer, now)) return 'Potwierdź termin realizacji w sklepie';

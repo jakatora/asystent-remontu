@@ -22,6 +22,7 @@ import { Txt } from '@/components/ui/Txt';
 import { TilePriceChange } from './TilePriceChange';
 import { Colors } from '@/constants/colors';
 import { tileHint, coverageFromSize, priceForArea } from '@/features/room-designer/tile-hints';
+import { panelCondition } from '@/features/room-designer/panel-availability';
 import { cartonFor, cartonIssue, cartonNotice, marketInfo, tileDetails } from '@/features/room-designer/cartons';
 import { purchaseSurface, type MeasureRequest } from '@/features/room-designer/plan-purchase';
 import type { RoomDesign, RoomGood, RoomTile } from '@/types/room-designer';
@@ -590,6 +591,7 @@ export function GoodsCard({
   const price = design.priceOverrides?.[good.id] ?? shown.price;
   const tapRef = price == null && shown.url ? tapReference(shown.url) : undefined;
   const sink = good.url ? sinkOffers.get(good.url) : undefined;
+  const panelNote = panelCondition(shown.url);
   const article = storeArticle(shown.url) ?? (shown.url === good.url ? market?.article ?? kitchenTap(good.id)?.article ?? sink?.article : undefined);
   const twoCodes = checkPackCodes(shown.url);
   const code = barcode(shown.url);
@@ -695,6 +697,7 @@ export function GoodsCard({
           {!!spec && <Txt testID="tile-spec" style={small}>{spec}</Txt>}
           {cartonFor(good.id)?.referenceOnly && <Txt style={{...small,color:'#92400E'}} testID="tile-reference">Parametry z wcześniejszej karty. Sprawdź etykietę i aktualną cenę.</Txt>}
           {article && <Txt selectable style={small}>Kod sklepu {article}</Txt>}
+          {!!panelNote && <Txt style={small} testID={'panel-info-' + good.id}>{panelNote}</Txt>}
           {!!market?.unitsPerCarton && !!market.perPiecePLN && <Txt testID="carton-pieces" w="semibold" style={{fontSize:13,lineHeight:19,color:Colors.text}}>
             Tylko paczki · {market.unitsPerCarton} szt. × {formatPln(details?.carton?.priceEach ?? market.perPiecePLN)}
           </Txt>}
