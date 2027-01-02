@@ -413,16 +413,27 @@ export function cameraFacingWall(preset:CameraPresetId,design:CameraDesign,wall?
   return {...pose,position:[wall==='east'?design.lengthM-x:x,y,wall==='south'?design.widthM-z:z]};
 }
 
+/** True when the lens is inside the floor rectangle, not merely looking at the room. */
+export function cameraInsideRoom(
+  camera: readonly [number, number, number],
+  design: Pick<RoomDesign, 'lengthM' | 'widthM'>
+): boolean {
+  return camera[0] > 0.04 && camera[0] < design.lengthM - 0.04 && camera[2] > 0.04 && camera[2] < design.widthM - 0.04;
+}
+
 /**
  * Hide walls whose outward normal faces the camera so the interior stays visible.
- * Interior preset keeps every wall.
+ * Interior preset keeps every wall once the camera is inside. During a preset
+ * flight the lens can still be outside, and showing every wall then fills the
+ * frame with the outside of a wall.
  */
 export function wallsHiddenForCamera(
   camera: readonly [number, number, number],
   design: Pick<RoomDesign, 'lengthM' | 'widthM'>,
   preset: CameraPresetId
 ): WallId[] {
-  if (preset === 'ceiling' || preset === 'interior' || preset === 'top') return [];
+  if (preset === 'ceiling' || preset === 'top') return [];
+  if (preset === 'interior' && cameraInsideRoom(camera, design)) return [];
 
   const cx = design.lengthM / 2;
   const cz = design.widthM / 2;

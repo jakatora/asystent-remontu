@@ -1,3 +1,6 @@
+import { worktopByUrl, topSize } from './worktop-index';
+import { handleByUrl } from './handle-index';
+import { cabinetRetail, cabinetNote, retailBySku } from './retail-cabinets';
 import { isWithdrawn } from './withdrawn-products';
 import { currentSinkOffer, sinkOffers, sinkOffer } from './reviewed-sinks';
 import { cabinetCurrent, cabinetOffers } from './reviewed-cabinets';
@@ -76,6 +79,8 @@ export function checkPaintSeller(store?:string,sku?:string){
   return store==='leroymerlin' && !!sku && unconfirmedPaintSellers.has(sku);
 }
 export function sellerFor(url?: string) {
+  const cabinetSeller = cabinetRetail(url)?.seller;
+  if (cabinetSeller) return cabinetSeller;
   const sinkSeller = url && sinkOffers.get(url)?.seller;
   if (sinkSeller) return sinkSeller;
   const bed=bedSeller(url);
@@ -83,7 +88,7 @@ export function sellerFor(url?: string) {
   const seller=radiatorFor(url)?.seller;
   if(seller)return seller;
   const ref = url && parseProductLink(url);
-  return ref ? sinkOffer(ref.store, ref.sku)?.seller ?? (ref.store === 'leroymerlin' ? sellers.get(ref.sku) : undefined) : undefined;
+  return ref ? retailBySku(ref.store,ref.sku)?.seller ?? sinkOffer(ref.store, ref.sku)?.seller ?? (ref.store === 'leroymerlin' ? sellers.get(ref.sku) : undefined) : undefined;
 }
 const market = new Map<string, { article?: string; unitsPerCarton?: number; perPiecePLN?: number }>(
   [...MK_TILES, ...MK_PARTIAL].map((c) => ['store:merkurymarket:' + c.sku, c])
@@ -98,7 +103,8 @@ export function marketInfo(key?: string) {
 }
 const stationary = new Set([...shopOnlyTapIds, ...[...CAST_IN_STORE, ...storeOnlyTiles].map((url) => parseProductLink(url)!.sku)]);
 export function cartonContents(url: string | undefined, qty: number) {
-  const size = marketInfo(url)?.unitsPerCarton;
+  const handle = handleByUrl(url);
+  const size = handle?.unit === 'opak.' ? handle.pieces : marketInfo(url)?.unitsPerCarton;
   if (!size || !Number.isInteger(qty) || qty < 1) return;
   return qty + ' opak. × ' + size + ' szt. = ' + qty * size + ' szt.';
 }
@@ -111,6 +117,7 @@ const byKey = new Map(ALL_CARTONS.map((c) => ['store:' + c.store + ':' + c.sku, 
 const uncertain = new Set([...checkTapIds, ...CAST_CHECK.map((url) => parseProductLink(url)!.sku)]);
 export function needsCardStockCheck(ref: { store: Store; sku: string }) {
   return (
+    !!retailBySku(ref.store,ref.sku)?.verifySeller ||
     !!sinkOffer(ref.store, ref.sku)?.verifyStock ||
     (ref.store === 'merkurymarket' && toConfirm.has(ref.sku)) ||
     (ref.store === 'leroymerlin' && unconfirmed.has(ref.sku)) ||
@@ -153,6 +160,12 @@ export function homeDeliveryFrom(url: string, seller: string | undefined, now: n
   return age >= 0 && age < 30 * 86400000 ? offer : undefined;
 }
 export function storeCondition(url?: string, now = Date.now()) {
+  const top=worktopByUrl(url);
+  if(top)return [topSize(top), 'grubość '+top.thickness+' mm',top.onRequest?'na zamówienie':'',top.leadDays?'do '+top.leadDays+' dni roboczych':''].filter(Boolean).join(' · ');
+  const handle = handleByUrl(url);
+  if (handle) return [handle.pieces > 1 ? handle.pieces + ' szt. w opakowaniu' : '', handle.spacing ? 'Rozstaw otworów ' + handle.spacing.join(' lub ') + ' mm' : '', handle.frontMm ? 'Grubość frontu ' + handle.frontMm.join('–') + ' mm' : ''].filter(Boolean).join(' · ') || undefined;
+  const retailNote = url && cabinetNote(url,now);
+  if(retailNote && !isWithdrawn(url))return retailNote;
   const condition = productCondition(url);
   const cabinet = url && cabinetOffers.get(url);
   if(cabinet && cabinetCurrent(cabinet,now) && !condition)

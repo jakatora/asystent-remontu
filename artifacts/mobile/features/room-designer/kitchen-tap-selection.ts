@@ -12,12 +12,7 @@ export function tapPrice(design: RoomDesign, p: TapCard) {
     : (design.priceOverrides?.[id] ?? design.goods?.find((g) => g.id === id)?.price ?? p.value);
 }
 
-export function parseTapPrice(input: string) {
-  const raw = input.trim();
-  if (!raw) return;
-  const price = /^\d{1,6}(?:[.,]\d{1,2})?$/.test(raw) ? Number(raw.replace(',', '.')) : NaN;
-  return price > 0 ? price : NaN;
-}
+export { parsePurchasePrice as parseTapPrice } from './products';
 
 type Filter = {
   query: string;

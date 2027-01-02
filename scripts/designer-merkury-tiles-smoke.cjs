@@ -73,7 +73,7 @@ module.exports = async function merkuryTiles(page, shot) {
     await check('accepted', 'tile-coverage');
     await tap('Zastosuj na ścianie');
     await check('result', 'selected-surface-quantity');
-    assert.match(await el('selected-surface-quantity').innerText(), /18 opak. · 6692,40 zł/);
+    assert.match(await el('selected-surface-quantity').innerText(), /18 opak\. · 6692,40\szł/);
     assert.match(await el('selected-carton').innerText(), /18 opak. × 22 szt. = 396 szt./);
     await wait(850);
     await page.reload();

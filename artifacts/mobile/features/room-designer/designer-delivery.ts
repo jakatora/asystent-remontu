@@ -1,8 +1,14 @@
+import { worktopById } from './worktop-index';
+import { WORKTOP_BASKETS } from '@/data/designer-worktop-delivery';
+import { handleById } from './handle-index';
+import { HANDLE_BASKETS } from '@/data/designer-handle-delivery';
+import type { RetailBasket } from './reviewed-cabinets';
+import { retailBySku, retailCurrent } from './retail-cabinets';
 import { HEAT_CARDS } from '@/data/designer-radiators';
 import { currentTapOffer, marketTap } from './reviewed-bath-taps';
 import { currentSinkOffer, sinkOffer } from './reviewed-sinks';
 import { marketCabinet, cabinetCurrent } from './reviewed-cabinets';
-import { nationalCabinets, preferShipping, separateMixer } from './cabinet-delivery';
+import { checkedCheckout, nationalCabinets, preferShipping, separateMixer } from './cabinet-delivery';
 import { sharedTapCourier, type TapParcel } from './tap-parcel';
 import { FIXTURE_DELIVERY } from '@/data/designer-fixture-delivery';
 import { BED_MANUAL, BED_MODELS, BED_PARTS } from '@/data/designer-bedroom';
@@ -48,8 +54,11 @@ export type DeliveryEstimate = {
   split?: { sink: number; rest: number };
   orders?: number;
   checkoutAt?: string;
+  checkoutMode?: 'courier' | 'bulky';
   comparedCheckout?: number;
   mixerFee?: number;
+  handleFee?: number;
+  worktopFee?: number;
   courierSaving?: number;
   area?: string;
   reason:
@@ -137,7 +146,89 @@ const servedCities = new Set([
   'Tarnów',
   'Żywiec',
 ]);
+// Some public cart quotes are for an exact quantity of handles or for handles
+// and fixtures together. A one-piece tariff alone says nothing about a pack.
+const marketHandle = (p: Pick<Parcel, 'sku'>) => handleById('store:merkurymarket:' + p.sku);
+const byHandle = new Map<string, RetailBasket[]>();
+for (const quote of HANDLE_BASKETS) {
+  for (const product of quote.products) {
+    const card = marketHandle(product);
+    if (!card || card.fetchedAt !== quote.fetchedAt || card.value !== product.unitPLN) continue;
+    const entries = byHandle.get(card.sku) ?? [];
+    entries.push(quote);
+    byHandle.set(card.sku, entries);
+  }
+}
+
+const marketTop = (p: Parcel) => worktopById('store:merkurymarket:' + p.sku);
 export function groupDelivery(
+  store: Store | undefined,
+  subtotal: number,
+  missing: boolean,
+  settings: { postcode: string; area?: string; pickup?: boolean },
+  pending: readonly Parcel[],
+  now: number,
+  seller?: string
+): DeliveryEstimate {
+  let best = quoteGroup(store, subtotal, missing, settings, pending, now, seller);
+  if (
+    store !== 'merkurymarket' ||
+    seller ||
+    settings.pickup ||
+    missing ||
+    best.reason === 'expired' ||
+    !tariffValid(now) ||
+    !localZone(settings.postcode, settings.area) ||
+    !Number.isSafeInteger(subtotal) ||
+    subtotal <= 0
+  )
+    return best;
+
+  for (const kind of ['handleFee', 'worktopFee'] as const) {
+    const find = kind === 'handleFee' ? marketHandle : marketTop;
+    const items = pending.filter(find);
+    if (
+      !items.length ||
+      items.some((p) => {
+        const c = find(p)!;
+        return (
+          !cabinetCurrent(c, now) ||
+          p.unit !== c.unit ||
+          !Number.isSafeInteger(p.quantity) ||
+          p.quantity < 1 ||
+          p.amount !== Math.round(c.value * 100) * p.quantity
+        );
+      })
+    )
+      continue;
+    const observations = kind === 'handleFee' ? byHandle.get(items[0].sku!) : WORKTOP_BASKETS;
+    if (observations) best = preferShipping(best, checkedCheckout(pending, subtotal, now, observations));
+    if (items.length === pending.length || best.grosze === 0) continue;
+    // Keep each side intact and strictly smaller. A threshold applies to its own
+    // order only. Show a split only if both complete orders have one known rate.
+    const rest = pending.filter((p) => !find(p));
+    const amount = items.reduce((sum, p) => sum + p.amount!, 0);
+    if (
+      amount >= subtotal ||
+      rest.some((l) => l.amount == null || !Number.isSafeInteger(l.amount) || l.amount <= 0) ||
+      rest.reduce((sum, p) => sum + p.amount!, 0) !== subtotal - amount
+    )
+      continue;
+    const first = groupDelivery(store, amount, false, settings, items, now);
+    if (first.grosze == null || (first.orders ?? 1) !== 1) continue;
+    const second = groupDelivery(store, subtotal - amount, false, settings, rest, now);
+    if (second.grosze == null || (second.orders ?? 1) !== 1) continue;
+    best = preferShipping(best, {
+      reason: 'courier',
+      orders: 2,
+      grosze: first.grosze + second.grosze,
+      [kind]: first.grosze,
+    });
+  }
+  return best;
+}
+
+function quoteGroup(
   store: Store | undefined,
   subtotal: number,
   missing: boolean,
@@ -157,6 +248,18 @@ export function groupDelivery(
       store === 'castorama' &&
       complete &&
       pending.every((p) => {
+        const cabinet = retailBySku(store, p.sku);
+        if (cabinet)
+          return (
+            !missing &&
+            Number.isSafeInteger(subtotal) &&
+            subtotal > 0 &&
+            cabinet.seller === seller &&
+            cabinet.freeShipping &&
+            retailCurrent(cabinet, now) &&
+            cabinet.value != null &&
+            p.amount === Math.round(cabinet.value * 100) * p.quantity
+          );
         const card = rates.get(store + ':' + p.sku);
         return card?.seller === seller && card.freeShipping && card.fetchedAt === tariffChecked;
       })
@@ -168,6 +271,54 @@ export function groupDelivery(
   }
   let local = estimateDelivery(store, subtotal, missing, postcode, area, pickup, now);
   if (pickup || store !== 'merkurymarket' || !zone || !pending.length) return local;
+  const tops = pending.filter(marketTop);
+  if (tops.length) {
+    if (!tariffValid(now) || tops.some((p) => !cabinetCurrent(marketTop(p)!, now)))
+      return { reason: 'expired' };
+    if (missing || !Number.isSafeInteger(subtotal) || subtotal <= 0) return { reason: 'missing' };
+    if (tops.some((p) => p.unit !== 'szt.' || !Number.isSafeInteger(p.quantity) || p.quantity < 1))
+      return { reason: 'unknown' };
+    if (
+      tops.some((p) => !marketTop(p)!.regional) ||
+      !(servedCities.has(zone) || regions.has(zone) || zone === 'Zamość')
+    )
+      local = { reason: 'unknown' };
+    const p = tops[0],
+      c = marketTop(p)!;
+    if (
+      pending.length === 1 &&
+      p.quantity === 1 &&
+      c.bulkyPLN &&
+      p.amount === subtotal &&
+      subtotal === Math.round(c.value * 100)
+    ) {
+      return preferShipping(local, { reason: 'bulky', grosze: Math.round(c.bulkyPLN * 100) });
+    }
+  }
+  const hardware = pending.flatMap((p) => {
+    const c = marketHandle(p);
+    return c ? [{ p, c }] : [];
+  });
+  if (hardware.length) {
+    if (!tariffValid(now) || hardware.some(({ c }) => !cabinetCurrent(c, now))) return { reason: 'expired' };
+    if (missing || !Number.isSafeInteger(subtotal) || subtotal <= 0) return { reason: 'missing' };
+    if (hardware.some(({ p, c }) => p.unit !== c.unit || !Number.isSafeInteger(p.quantity) || p.quantity < 1))
+      return { reason: 'unknown' };
+    if (
+      hardware.some(({ c }) => !c.regional) ||
+      !(servedCities.has(zone) || regions.has(zone) || zone === 'Zamość')
+    )
+      local = { reason: 'unknown' };
+    const { p, c } = hardware[0];
+    if (
+      pending.length === 1 &&
+      p.quantity === 1 &&
+      c.singlePLN &&
+      p.amount === subtotal &&
+      subtotal === Math.round(c.value * 100)
+    )
+      return preferShipping(local, { reason: 'courier', grosze: Math.round(c.singlePLN * 100) });
+  }
   const cabinets = pending.filter((l) => marketCabinet(l.sku));
   if (cabinets.length) {
     if (!tariffValid(now) || cabinets.some((l) => !cabinetCurrent(marketCabinet(l.sku)!, now)))

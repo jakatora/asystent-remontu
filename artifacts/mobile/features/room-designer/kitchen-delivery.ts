@@ -1,5 +1,6 @@
 import type { KitchenPreview } from './kitchen-rows';
 import { deliveryLabel } from './cabinet-delivery';
+import { cabinetRetail } from './retail-cabinets';
 import { marketCabinet } from './reviewed-cabinets';
 import { groupDelivery, type Destination } from './designer-delivery';
 import type { FixtureCard } from './fixture-products';
@@ -9,34 +10,57 @@ export function kitchenDelivery(units: readonly Purchase[], destination?: Destin
   if (!destination || !units.length) return;
   const paid = units.filter((u) => !u.owned);
   if (!paid.length) return;
-  if (
-    paid.some(
-      (u) =>
-        u.card.store !== 'merkurymarket' ||
-        !marketCabinet(u.card.sku) ||
-        u.price == null ||
-        !Number.isFinite(u.price) ||
-        u.price <= 0
-    )
-  )
-    return;
-  const parcels = paid.map((u) => ({
-    sku: u.card.sku,
-    unit: 'szt.',
-    quantity: 1,
-    amount: Math.round(u.price! * 100),
-  }));
-  const subtotal = parcels.reduce((sum, p) => sum + p.amount, 0);
-  const shipping = groupDelivery('merkurymarket', subtotal, false, destination, parcels, destination.now);
-  if (shipping.grosze == null) return;
+  type Group = { store: 'merkurymarket' | 'castorama'; seller?: string; items: Purchase[] };
+  const groups = new Map<string, Group>();
+  for (const u of paid) {
+    const { card, price } = u;
+    if (price == null || !Number.isFinite(price) || price <= 0 || card.kitUnit) return;
+    if (card.store === 'merkurymarket') {
+      if (marketCabinet(card.sku)?.sourceUrl !== card.sourceUrl) return;
+      const group = groups.get(card.store) ?? { store: card.store, items: [] as Purchase[] };
+      group.items.push(u);
+      groups.set(card.store, group);
+    } else if (card.store === 'castorama') {
+      const offer = cabinetRetail(card.sourceUrl);
+      if (!offer?.seller || offer.sku !== card.sku || !offer.freeShipping) return;
+      const key = card.store + ':' + offer.seller;
+      const group = groups.get(key) ?? { store: card.store, seller: offer.seller, items: [] as Purchase[] };
+      group.items.push(u);
+      groups.set(key, group);
+    } else return;
+  }
+  let subtotal = 0,
+    delivery = 0,
+    orders = 0;
+  let jointTotal: number | undefined;
+  const labels: string[] = [];
+  for (const g of groups.values()) {
+    const parcels = g.items.map((u) => ({
+      sku: u.card.sku,
+      unit: 'szt.',
+      quantity: 1,
+      amount: Math.round(u.price! * 100),
+    }));
+    const sum = parcels.reduce((s, p) => s + p.amount, 0);
+    const fee = groupDelivery(g.store, sum, false, destination, parcels, destination.now, g.seller);
+    if (fee.grosze == null) return;
+    const label = deliveryLabel(fee);
+    if (g.seller) labels.push(g.seller + ' · bezpłatna dostawa wg oferty');
+    else if (groups.size > 1) labels.push('Merkury Market' + (label ? ' · ' + label : ''));
+    else if (label) labels.push(label);
+    if (groups.size === 1 && fee.comparedCheckout != null) jointTotal = sum + fee.comparedCheckout;
+    subtotal += sum;
+    delivery += fee.grosze;
+    orders += fee.orders ?? 1;
+  }
   return {
     subtotal,
-    delivery: shipping.grosze,
-    total: subtotal + shipping.grosze,
-    jointTotal: shipping.comparedCheckout == null ? undefined : subtotal + shipping.comparedCheckout,
-    label: deliveryLabel(shipping),
+    delivery,
+    total: subtotal + delivery,
+    jointTotal,
+    label: labels.length ? labels.join(' / ') : undefined,
     postcode: destination.postcode,
-    orders: shipping.orders ?? 1,
+    orders,
   };
 }
 

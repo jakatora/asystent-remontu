@@ -1,5 +1,6 @@
 import { asFinish, STORE_FINISHES, storeLabel, storeFor, type Store } from './store-finishes';
-import { productTerms, searchTerms, matchesTerms } from './search';
+import { productTerms, searchTerms } from './search';
+import { finishQuery } from './finish-properties';
 import { tileRequest } from './tile-query';
 import type { FloorFinish, RoomDesign, WallFinish, WallId } from '@/types/room-designer';
 import type { ShopPrice } from '@/types/domain';
@@ -26,6 +27,7 @@ export interface FinishProduct {
   readonly tileWM: number;
   readonly tileHM: number;
   readonly surface: FinishSurface;
+  readonly surfaceDetail?: string;
   readonly look: FinishLook;
   readonly floorFinish?: FloorFinish;
   readonly wallFinish?: WallFinish;
@@ -641,6 +643,7 @@ export interface FinishFilter {
   readonly colorFamily?: ColorFamily | 'wszystkie';
   readonly format?: string | 'wszystkie';
   readonly surface?: FinishSurface | 'wszystkie';
+  readonly look?: Exclude<FinishLook, 'gladka'> | 'wszystkie';
   readonly maxPricePerM2?: number;
   readonly roomType?: RoomDesign['roomType'];
   readonly appliesTo?: 'floor' | 'wall';
@@ -658,6 +661,7 @@ const INDEXED_TERMS = new Map<FinishProduct, string[]>();
 export function filterFinishCatalog(filter: FinishFilter = {}): FinishProduct[] {
   const search = filter.query ?? '';
   const query = searchTerms(tileRequest(search, filter.roomType === 'lazienka')?.query ?? search);
+  const match = finishQuery(query, search);
   return FINISH_CATALOG.filter((item) => {
     if (item.dryOnly && filter.roomType === 'lazienka') return false;
     if (filter.store && storeFor(item.sourceUrl) !== filter.store) return false;
@@ -666,20 +670,21 @@ export function filterFinishCatalog(filter: FinishFilter = {}): FinishProduct[] 
     if (filter.colorFamily && filter.colorFamily !== 'wszystkie' && item.colorFamily !== filter.colorFamily)
       return false;
     if (filter.format && filter.format !== 'wszystkie' && item.formatLabel !== filter.format) return false;
+    if (filter.look && filter.look !== 'wszystkie' && item.look !== filter.look) return false;
     if (filter.surface && filter.surface !== 'wszystkie' && item.surface !== filter.surface) return false;
     if (filter.maxPricePerM2 != null && (item.pricePerM2 == null || item.pricePerM2 > filter.maxPricePerM2))
       return false;
     if (!query.length) return true;
     const cached = INDEXED_TERMS.get(item);
-    if (cached) return matchesTerms(cached, query);
+    if (cached) return match(item, cached);
     const tile = item.floorFinish === 'tiles' || item.wallFinish === 'tiles';
     const tags = [
       item.namePl,
       item.formatLabel,
       item.tileWM && item.tileHM ? [item.tileHM, item.tileWM].map(v => round2(100 * v)).join('x') : '',
       item.searchKeywords,
-      item.look,
-      item.surface,
+      item.look === 'gladka' ? '' : item.look,
+      item.surfaceDetail ?? (item.surface === 'inna' ? '' : item.surface),
       item.colorFamily,
       storeLabel(item.sourceUrl),
       tile ? 'płytka' : '',
@@ -690,7 +695,7 @@ export function filterFinishCatalog(filter: FinishFilter = {}): FinishProduct[] 
     ];
     const terms = productTerms(tags.join(' '));
     INDEXED_TERMS.set(item, terms);
-    return matchesTerms(terms, query);
+    return match(item, terms);
   });
 }
 

@@ -6,6 +6,7 @@ import { productCondition } from '@/features/room-designer/cartons';
 import { saleUnit, type FinishProduct } from '@/features/room-designer/finish-catalog';
 import { formatPlDate, formatPln, formatPlNumber } from '@/features/room-designer/room-cost';
 import { storeLabel } from '@/features/room-designer/store-finishes';
+import { finishDescription } from '@/features/room-designer/finish-properties';
 import { sizeLabel } from '@/features/room-designer/tile-query';
 import { tileSubstitutes, type TileSubstitute } from '@/features/room-designer/tile-substitutes';
 import { WALL_LABELS_PL } from '@/features/room-designer/walls';
@@ -133,9 +134,7 @@ function ChoiceCard({
     extraPackages,
     extraCost,
   } = choice;
-  const surface = { mat: 'mat', polysk: 'połysk', satyna: 'satyna', struktura: 'struktura', inna: '' }[
-    item.surface
-  ];
+  const surface = finishDescription(item);
   const seller = productCondition(item.sourceUrl);
   return (
     <View style={styles.card} testID={'substitute-' + i}>

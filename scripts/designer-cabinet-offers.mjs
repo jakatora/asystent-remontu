@@ -89,6 +89,11 @@ export function cabinetObservation(c, r, old = c) {
 // A basket observation covers the complete multiset of products, not a series
 // or a price range. Recompute the VAT-inclusive total after choosing shipping.
 export function checkedCabinetBasket(observation, byCode) {
+  assert(observation.items.some(([sku]) => byCode.get(sku)?.cabinet));
+  return checkedRetailBasket(observation, byCode);
+}
+
+export function checkedRetailBasket(observation, byCode) {
   const { store, sourceUrl, fetchedAt, currency, items, chosen, lines } = observation;
   assert(store === 'merkurymarket' && sourceUrl === cartUrl && currency === 'PLN' && validDay(fetchedAt));
   assert(items.length > 0 && items.length <= 24 && new Set(items.map(([sku]) => sku)).size === items.length);
@@ -112,9 +117,10 @@ export function checkedCabinetBasket(observation, byCode) {
     expected.push(c.name.toLocaleUpperCase('pl-PL'), money(cents), money(count * cents));
     return { sku, quantity: count, unitPLN: c.value };
   });
-  assert(items.some(([sku]) => byCode.get(sku).cabinet));
   assert.equal(goods, expected.join(' ').replace(/\s+/g, ' '));
-  assert(lines.includes('Sposób transportu') && lines.includes(chosen));
+  assert(lines.indexOf('Sposób transportu') > lines.indexOf('Sposób płatności'));
+  assert(lines.indexOf(chosen) > lines.indexOf('Sposób transportu'));
+  assert(lines.findIndex((s) => s.startsWith('Razem do zapłaty')) > lines.indexOf(chosen));
   const fee = chosen.replace(/ Do darmowego transportu brakuje \d+,\d\d zł$/, '').match(national);
   assert(fee && decimal(fee[2]) > 0);
   const value = decimal(fee[2]);

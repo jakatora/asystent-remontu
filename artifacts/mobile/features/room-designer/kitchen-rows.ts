@@ -6,7 +6,7 @@ import { moduleCard, type KitchenDraft, type RowLevel } from './kitchen-modules'
 import { fitsAtPosition } from './fixture-placement';
 import { aabbOverlap, clampOpening, findClearanceIssues, itemAabb, openingClearance } from './geometry';
 import { swingConflicts } from './opening-products';
-import { parseDecimal } from './products';
+import { parseDecimal, parsePurchasePrice } from './products';
 import { roomOutline } from './room-shape';
 import { installedSink } from './sink-layout';
 import { itemBaseYM } from './placement';
@@ -248,17 +248,22 @@ export function kitchenPreview(design: RoomDesign, draft: KitchenDraft) {
       extra.quantity--;
       if (extra.quantity === 0) consumed.add(extra.id);
     }
-    const manual = old
+    const savedPrice = old
       ? design.priceOverrides?.[old.id]
       : extra
         ? (design.priceOverrides?.[extra.id] ?? (extra.price !== card.value ? extra.price : undefined))
         : undefined;
-    const price = owned ? 0 : (manual ?? item.model?.price);
+    const typed = part.unitPrice !== undefined && !owned;
+    const value = typed ? parsePurchasePrice(part.unitPrice!) : savedPrice;
+    const invalidPrice = typed && Number.isNaN(value);
+    const manual = invalidPrice ? undefined : value;
+    const price = owned ? 0 : invalidPrice ? undefined : (manual ?? item.model?.price);
     if (price == null) missing++;
     else cost += Math.round(price * 100);
     const end = width + item.widthM;
-    const problem =
-      end > span + eps
+    const problem = invalidPrice
+      ? 'Wpisz cenę, np. 249,95 zł, albo wyczyść pole.'
+      : end > span + eps
         ? 'Poza odcinkiem o ' + cmText(end - span) + ' cm'
         : bottom + item.heightM > design.heightM + eps
           ? 'Ponad sufitem o ' + cmText(bottom + item.heightM - design.heightM) + ' cm'
@@ -349,8 +354,14 @@ export function applyKitchenPlan(design: RoomDesign, draft: KitchenDraft, plan: 
     spanM: plan.span,
     count: plan.units.length,
   };
-  const placed = plan.units.map((u) => {
-    if (plan.kept.has(u.item.id)) return { ...u.item, kitchenRow };
+  const placed = plan.units.map((u,index) => {
+    if (plan.kept.has(u.item.id)) {
+      if(!u.owned && draft.parts[index].unitPrice !== undefined){
+        if(u.manual==null)delete prices[u.item.id];
+        else prices[u.item.id]=u.manual;
+      }
+      return { ...u.item, kitchenRow };
+    }
     const id = preview ? u.item.id : generateId('itm');
     if (u.manual != null) prices[id] = u.manual;
     if (u.owned) owned.add(id);

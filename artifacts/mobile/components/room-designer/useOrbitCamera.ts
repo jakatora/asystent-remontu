@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AccessibilityInfo } from 'react-native';
 import { detailCamera } from '@/features/room-designer/detail-camera';
 import { wallForAttachedItem } from '@/features/room-designer/placement';
 import {
@@ -6,15 +7,49 @@ import {
   cameraFacingWall,
   sphericalToCartesian,
 } from '@/features/room-designer/camera';
+import {
+  CAMERA_TRANSITION_MS,
+  easeInOut,
+  lerp,
+  lerpVec3,
+} from '@/features/room-designer/camera-transition';
 import type { CameraPresetId, RoomDesign } from '@/types/room-designer';
+
+function usePrefersReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+      const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+      setReduced(media.matches);
+      const onChange = () => setReduced(media.matches);
+      media.addEventListener?.('change', onChange);
+      return () => media.removeEventListener?.('change', onChange);
+    }
+    AccessibilityInfo.isReduceMotionEnabled?.()
+      .then((value) => {
+        if (alive) setReduced(Boolean(value));
+      })
+      .catch(() => undefined);
+    const sub = AccessibilityInfo.addEventListener?.('reduceMotionChanged', (value) => {
+      if (alive) setReduced(Boolean(value));
+    });
+    return () => {
+      alive = false;
+      sub?.remove?.();
+    };
+  }, []);
+  return reduced;
+}
 
 export function useOrbitCamera(
   design: RoomDesign,
   preset: CameraPresetId,
   selected?: string | null,
   detail = false,
-  focusWall?:import('@/types/room-designer').WallId,
-  aspect = 1.45
+  focusWall?: import('@/types/room-designer').WallId,
+  aspect = 1.45,
+  draggingRef?: { current: boolean }
 ) {
   const item =
     (detail || preset === 'isometric') && selected ? design.items.find((i) => i.id === selected) : undefined;
@@ -33,6 +68,9 @@ export function useOrbitCamera(
   const [phi, setPhi] = useState(spherical.phi);
   const [radius, setRadius] = useState(spherical.radius);
   const [target, setTarget] = useState<[number, number, number]>([...pose.target]);
+  const [fov, setFov] = useState(pose.fov);
+  const [animating, setAnimating] = useState(false);
+  const reducedMotion = usePrefersReducedMotion();
   const poseKey = [
     focused?.id,
     preset,
@@ -45,29 +83,91 @@ export function useOrbitCamera(
   // Pose coordinates follow canvas aspect. Opening the materials panel changes that
   // aspect, and a finish click must not snap the orbit back to the preset.
   const lastPreset = useRef(poseKey);
+  const live = useRef({ theta, phi, radius, target, fov });
+  live.current = { theta, phi, radius, target, fov };
+  const frame = useRef(0);
 
-  if (lastPreset.current !== poseKey) {
-    lastPreset.current = poseKey;
+  const snapToPose = useCallback(() => {
     setTheta(spherical.theta);
     setPhi(spherical.phi);
     setRadius(spherical.radius);
     setTarget([...pose.target]);
-  }
+    setFov(pose.fov);
+    setAnimating(false);
+  }, [pose, spherical]);
 
-  const allowUp = preset === 'ceiling' && !detail;
-  const maxPhi = allowUp ? Math.PI - 0.08 : preset === 'interior' && !detail ? Math.PI / 2 + 0.32 : Math.PI / 2 - 0.08;
+  useEffect(() => {
+    if (lastPreset.current === poseKey) return;
+    lastPreset.current = poseKey;
+    if (frame.current) cancelAnimationFrame(frame.current);
+    const dragging = Boolean(draggingRef?.current);
+    if (reducedMotion || dragging) {
+      snapToPose();
+      return;
+    }
+    const from = { ...live.current, target: [...live.current.target] as [number, number, number] };
+    // Fly in a straight line. Lerping spherical angles around a moving target
+    // swings the lens through a wall when the preset changes from outside to inside.
+    const fromPosition = sphericalToCartesian(from.target, from.radius, from.theta, from.phi, true, Math.PI - 0.08);
+    const started = performance.now();
+    setAnimating(true);
+    const tick = (now: number) => {
+      if (draggingRef?.current) {
+        snapToPose();
+        frame.current = 0;
+        return;
+      }
+      const t = easeInOut((now - started) / CAMERA_TRANSITION_MS);
+      const nextTarget = lerpVec3(from.target, pose.target, t);
+      const nextPosition = lerpVec3(fromPosition, pose.position, t);
+      const next = cartesianToSpherical(nextPosition, nextTarget, 0.12);
+      setTheta(next.theta);
+      setPhi(next.phi);
+      setRadius(next.radius);
+      setTarget(nextTarget);
+      setFov(lerp(from.fov, pose.fov, t));
+      if (t < 1) frame.current = requestAnimationFrame(tick);
+      else {
+        frame.current = 0;
+        setAnimating(false);
+      }
+    };
+    frame.current = requestAnimationFrame(tick);
+    return () => {
+      if (frame.current) cancelAnimationFrame(frame.current);
+    };
+  }, [poseKey, pose, spherical, reducedMotion, draggingRef, snapToPose]);
+
+  const allowUp = animating || (preset === 'ceiling' && !detail);
+  const maxPhi = animating
+    ? Math.PI - 0.08
+    : allowUp
+      ? Math.PI - 0.08
+      : preset === 'interior' && !detail
+        ? Math.PI / 2 + 0.32
+        : Math.PI / 2 - 0.08;
   const position = useMemo(
     () => sphericalToCartesian(target, radius, theta, phi, allowUp, maxPhi),
     [target, radius, theta, phi, allowUp, maxPhi]
   );
 
+  const stopAnimation = () => {
+    if (frame.current) {
+      cancelAnimationFrame(frame.current);
+      frame.current = 0;
+    }
+    setAnimating(false);
+  };
+
   const orbit = useCallback((dx: number, dy: number) => {
+    stopAnimation();
     setTheta((value) => value - dx * 0.008);
     setPhi((value) => Math.min(maxPhi, Math.max(0.08, value + dy * 0.008)));
   }, [maxPhi]);
 
   const zoom = useCallback(
     (delta: number) => {
+      stopAnimation();
       setRadius((value) =>
         detail
           ? Math.max(0.12, Math.min(60, value * Math.exp(delta * 0.16)))
@@ -78,16 +178,19 @@ export function useOrbitCamera(
   );
 
   const pan = useCallback((dx: number, dy: number) => {
+    stopAnimation();
     setTarget((value) => [value[0] - dx * 0.01, value[1], value[2] - dy * 0.01]);
   }, []);
 
   const reset = useCallback(() => {
+    stopAnimation();
     const next = cartesianToSpherical(pose.position, pose.target, detail ? 0.12 : preset === 'interior' ? 0.35 : 0.8);
     setTheta(next.theta);
     setPhi(next.phi);
     setRadius(next.radius);
     setTarget([...pose.target]);
+    setFov(pose.fov);
   }, [pose, detail, preset]);
 
-  return { detail: !!focused, position, target, fov: pose.fov, orbit, zoom, pan, reset };
+  return { detail: !!focused, position, target, fov, orbit, zoom, pan, reset };
 }

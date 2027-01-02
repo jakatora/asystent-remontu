@@ -4,6 +4,7 @@ import { Feather } from '@expo/vector-icons';
 import { Txt } from '@/components/ui/Txt';
 import { Colors } from '@/constants/colors';
 import type { RoomDesign, WallId } from '@/types/room-designer';
+import { finishDescription } from '@/features/room-designer/finish-properties';
 import { saleUnit, type FinishProduct } from '@/features/room-designer/finish-catalog';
 import { compareFinishes } from '@/features/room-designer/compare-finishes';
 import { compareSampleOrders } from '@/features/room-designer/finish-delivery';
@@ -249,6 +250,11 @@ export function CompareFinishes({
               >
                 {p.namePl}
               </Txt>
+              {!!finishDescription(p) && (
+                <Txt testID={'sample-appearance-' + i} style={{ ...small, color: Colors.text }}>
+                  {finishDescription(p)}
+                </Txt>
+              )}
               <Txt style={small}>
                 {storeLabel(p.sourceUrl) ?? 'Wzór'} ·{' '}
                 {choice.covered

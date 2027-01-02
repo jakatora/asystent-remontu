@@ -212,6 +212,20 @@ Marmur wraca do kamienia. Calacata ma ciepłą, prawie białą bazę i kilka cie
 
 Pod sofą, łóżkiem, szafką i WC leży miękki cień kontaktowy z tekstury bloba, w izometrii i we wnętrzu. Twardy dysk albo sam cień kierunkowy zostawiał meble jakby uniesione nad podłogą.
 
+## 2027-01-02 — Grok, etap 15 (grafika 3D)
+
+Gałąź potomna od `grok/wnetrza-grafika-3d` po scaleniu PR #8. Najpierw scalono `codex/remont-wnetrza-20270101` (`4ac48e5d`). Katalogu, cen i szablonów nie zmieniano.
+
+Cień kontaktowy mnoży podłogę neutralną szarością. Wcześniejszy niebieskawy blob brał kolor z nieba. Krzesło dostaje cztery małe kropki pod nogami. We wnętrzu cień jest ciemniejszy, bo podłoga jest widziana pod ostrym kątem.
+
+Przełączenie Izometryczny 3D / Z góry 2D / Z narożnika / Z wnętrza trwa około 400 ms z ease-in-out i leci po prostej. Dopóki kamera jest jeszcze na zewnątrz, ściany od strony obiektywu zostają schowane, żeby kadr nie wypełniła zewnętrzna strona ściany. Przy `prefers-reduced-motion` i w trakcie przeciągania kamera skacze od razu.
+
+Zaznaczenie to cienka jasna obwódka po sylwetce modelu z ciemną poświatą, żeby było widać i na Toronto Super Black, i na Calacacie.
+
+### Punkt styku: zdjęcie pokoju
+
+Renderer ma helper `renderWebRoomStill` / `renderOffscreenRoomStill` / `prepareRoomStill` w `features/room-designer/room-still.ts`. Widok 3D wystawia go przez istniejące `captureRef`: PNG data URI bieżącego kadru, 2× na webie i na Androidzie, wyższa mapa cienia, bez obwódki zaznaczenia. Przycisk zapisu zdjęcia i eksport kosztorysu w `app/designer/[id].tsx` zostają po stronie Codexa. Jeśli Codex chce wyższej jakości, wystarczy dalej wołać `captureRef.current()`.
+
 ## Zasady na kolejne etapy
 
 

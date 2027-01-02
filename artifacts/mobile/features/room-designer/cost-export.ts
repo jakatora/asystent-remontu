@@ -1,3 +1,4 @@
+import { worktopNotes } from './worktops';
 import {muralLayout,muralNote} from './mural-layout';
 import { tubNotes } from './tub-profile';
 import {
@@ -178,6 +179,8 @@ export function buildRoomCostSummary(design: RoomDesign): string {
       'Zakres płytek na ścianach · powierzchnie netto',
       ...zones.flatMap((zone) => [zone.drawing.caption, ...zone.lines, ''])
     );
+  const tops=worktopNotes(design);
+  if(tops.length)lines.push('Blaty kuchenne',...tops,'');
   for (const row of kitchenNotes(design)) lines.push(row.title,row.hint,...row.lines,'');
   for(const {parts} of muralNotes(design))lines.push('Fototapeta',...parts,'');
   const tubs=tubNotes(design);
@@ -288,6 +291,7 @@ export function buildRoomCostHtml(design: RoomDesign, imageUri?: string | null):
     ${sinkNotes(design).map(l=>'<h2>Zlewozmywak w zabudowie</h2><p class="usage">'+escapeHtml(l)+'</p>').join('')}
     ${basinNotes(design).map(l=>'<h2>Umywalka w łazience</h2><p class="usage">'+escapeHtml(l)+'</p>').join('')}
     ${kitchenNotes(design).map(row=>'<h2>Zabudowa kuchenna · '+escapeHtml(row.title)+'</h2><p class="usage">'+escapeHtml(row.hint)+'</p>'+row.lines.map(l=>'<p class="usage">'+escapeHtml(l)+'</p>').join('')).join('')}
+    ${worktopNotes(design).length?'<section class="wall-zone"><div><h2>Blaty kuchenne</h2>'+worktopNotes(design).map(l=>'<p class="usage">'+escapeHtml(l)+'</p>').join('')+'</div></section>':''}
     ${printJoinery(design)}
     ${printMounts(design)}
     ${printLayouts(design)}

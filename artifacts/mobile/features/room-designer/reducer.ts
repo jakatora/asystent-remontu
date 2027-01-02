@@ -9,6 +9,7 @@ import { clearanceProposal } from './clearance-proposal';
 import { readTubProfile } from './tub-profile';
 import {fitBathTap} from './bath-tap-fit';
 import { cabinHeight, fitTray, sizeWithBase } from './shower-trays';
+import { chooseWorktop } from './worktops';
 import { fitSink, type FittedSink } from './sink-layout';
 import { installRow } from './kitchen-rows';
 import type { KitchenDraft } from './kitchen-modules';
@@ -122,6 +123,7 @@ export type EditorAction =
   | { type: 'toggleSample'; target: 'floor'|'wall'; materialId: string; replaceId?: string }
   | { type: 'setWallMaterial'; materialId: string; wall?: WallId; checked?:RoomGood }
   | { type: 'chooseSupply'; family:SupplyFamily; plan:SupplyPlan; replaceManual?:boolean }
+  | { type:'selectWorktop'; id:string; replaceId?:string }
   | { type: 'setGood'; good: RoomGood; replaceId?: string }
   | { type: 'applyTile'; tile: RoomTile; target: 'floor' | 'wall'; wall?: WallId; replaceId?: string }
   | { type: 'setPriceOverride'; key: string; pricePLN: number | null }
@@ -602,6 +604,10 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
         return false;
       });
       return commit(state,touch(design,{supplyPlans,goods,priceOverrides}));
+    }
+    case 'selectWorktop': {
+      const goods=chooseWorktop(design,action.id,action.replaceId);
+      return goods?commit(state,touch(design,{goods})):state;
     }
     case 'setGood': {
       let { good } = action;

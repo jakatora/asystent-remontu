@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { DatabaseSync } from 'node:sqlite';
-import { deliveryLines, marketTapObservation, marketSinkObservation, marketCabinetObservation } from './designer-merkury-transport.mjs';
+import { deliveryLines, marketTapObservation, marketSinkObservation, marketCabinetObservation, marketWorktopObservation } from './designer-merkury-transport.mjs';
 const out = process.argv[2];
 if (!out) throw Error('Specify a snapshot directory');
 mkdirSync(out, { recursive: true });
@@ -263,7 +263,7 @@ for (const [, sku, , url, image] of targets) {
     )) {
       const field = text(label).replace(/:+$/, '');
       // Delivery snapshots also need the exact dimensions and mounting parameters of bulky items.
-      if (keys.has(field) || (process.argv[5]==='--delivery' && /(?:wysokość|głębokość|szerokość|długość|odległość|wymiary|rodzaj|moc|zasilanie|montaż|przyłącz|podłącze|rozstaw|kolor|marka|orientac|profil|przeznaczenie|grzejnika|^typ|szafk|bateri|syfon|ociekac|kom[oó]r|kształt|średnic|zestawie)/iu.test(field))) {
+      if (keys.has(field) || (process.argv[5]==='--delivery' && /(?:wysokość|głębokość|szerokość|długość|odległość|wymiary|rodzaj|moc|zasilanie|montaż|przyłącz|podłącze|rozstaw|kolor|marka|orientac|profil|przeznaczenie|grzejnika|^typ|szafk|bateri|syfon|ociekac|kom[oó]r|kształt|średnic|zestawie|ilość|liczba|opakowan|wkręt|materiał|wykończenie|grubość|krawęd|blatu)/iu.test(field))) {
         const value=text(raw);
         if (Object.hasOwn(details,field) && details[field]!==value && process.argv[5]==='--delivery') details[field]=null;
         else details[field]=value;
@@ -298,8 +298,16 @@ for (const [, sku, , url, image] of targets) {
     if (process.argv[5] === '--delivery' && /^Zlew(?:ozmywak)? /i.test(name)) {
       data.sinkOffer = marketSinkObservation(s, data);
     }
+    if (process.argv[5] === '--delivery' && /^(?:Uchwyt|Gałka) meblow[ay] /i.test(name)) {
+      data.handleOffer = marketTapObservation(s, data);
+    }
     if (process.argv[5] === '--delivery' && /^Szafka /i.test(name)) {
       data.cabinetOffer = marketCabinetObservation(s, data);
+    }
+    if (process.argv[5] === '--delivery' && /^Blat /i.test(name)) {
+      if (/<a [^>]*href="\/blaty-kuchenne1\/"[^>]*>\s*(?:<span(?: itemprop="name")?>\s*)?Blaty kuchenne\s*(?:<\/span>\s*)?<\/a>/i.test(s))
+        data.categories.push('Blaty kuchenne');
+      data.topOffer=marketWorktopObservation(s,data);
     }
     writeFileSync(file, JSON.stringify(data), { flag: 'wx' });
     console.log(count, sku, Object.keys(details).length, price?.slice(0, 95));

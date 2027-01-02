@@ -1,4 +1,5 @@
 import type { PlacedItem, RoomDesign, RoomGood } from '@/types/room-designer';
+import { worktopById } from './worktop-index';
 import { tapClearance, tapSize, type TapSelection } from './tap-fit';
 import { kitchenTap, tapPurchase, tapDims } from './tap-products';
 export { sinkLocal } from './sink-drawing';
@@ -319,7 +320,7 @@ export function sinkNotes(room: RoomDesign) {
       [
         card.name + ' · ' + sinkDims(card),
         (item.model?.name ?? item.name) + ' · szer. ' + sinkNumber(item.widthM * 100) + ' cm',
-        'Blat nad rzędem ' + fit.top + ' przed wycięciem, bez naddatków i wyceny',
+        'Blat nad rzędem ' + fit.top + ' przed wycięciem, bez naddatków' + (room.goods?.some(g=>worktopById(g.id))?' · sprawdź obmiar w sekcji Blaty kuchenne':' i wyceny'),
         card.minCm ? 'Minimum szafki ' + sinkNumber(card.minCm) + ' cm' : '',
         fit.extra > eps
           ? 'Ociekacz ' +
