@@ -159,6 +159,27 @@ Gałąź: `grok/wnetrza-grafika-3d`. Scalono `codex/remont-wnetrza-20270101` (`1
 - Próbka materiału ma bardzo lekki cień przy krawędzi i ostry, najbliższy piksel. Duży format pokazuje 2–3 płytki, żeby fuga była widoczna. Fuga o szerokości 1 px wcześniej nie trafiała w siatkę rysowania linii, więc próbka płytki podłogowej była rozmyta.
 - Widok izometryczny nadal chowa sufit.
 
+## 2027-01-02 — Grok, etap 11 (grafika 3D)
+
+Gałąź: `grok/wnetrza-grafika-3d`. Baza `codex/remont-wnetrza-20270101` (`10d1d6a9`) była już scalona. Reducera, schematu, szablonów, katalogu i cen nie zmieniano.
+
+### Łazienka — orientacja modelu jest poprawna, układ zostaje w szablonie
+
+Widok izometryczny chowa ścianę południową i wschodnią. WC i pralka stoją przy ścianie południowej, więc spłuczka i tył pralki są od strony kamery, a bryły wyglądają jak ustawione na środku podłogi. To pozycja z szablonu po `91e87981`, nie odwrócony model.
+
+Oś modelu: front mebla to lokalne `+Z`, tył i spłuczka WC to lokalne `-Z`. Obrót `rotationDeg` idzie wokół Y. Pozycja w szablonie jest przed dociągnięciem `snapItemToWall`.
+
+| Element | Id przy tworzeniu układu | Szablon x, y, obrót | Po dociągnięciu x, y, obrót | Co jest przy ścianie |
+|---|---|---|---|---|
+| WC | nadawane przy `createArrangement` | `2.40, 2.05, 180` | `2.40, 2.07, 180` | spłuczka przy ścianie południowej, `z ≈ 2.30` |
+| Pralka | j.w. | `1.80, 2.08, 180` | `1.80, 2.10, 180` | tył przy ścianie południowej, drzwi w stronę pokoju |
+| Umywalka | j.w. | `0.32, 2.02, 90` | `0.23, 2.10, 90` | tył i bateria przy ścianie zachodniej |
+| Wanna | j.w. | `0.95, 0.46, 0` | `0.85, 0.50, 0` | bateria przy ścianie północnej |
+
+Sugerowane wartości: bez zmian. Obecny obrót już ustawia spłuczkę, tył pralki, umywalkę i baterię wanny do najbliższej ściany. Przesunięcie WC albo pralki na ścianę wschodnią albo północną byłoby zmianą układu po stronie Codexa, nie poprawką orientacji modelu. Id nie są stałe w pliku szablonu.
+
+Kuchnia `l-kitchen`: blat cook po dociągnięciu stoi na `(2.10, 0.30)` z obrotem `0`, front w stronę pokoju. Blat prep stoi na `(3.70, 2.00)` z obrotem `270`, front w stronę pokoju, tył przy schowanej ścianie wschodniej. Szablonu nie zmieniano. Model dostał tylną płytę i wysuniętą krawędź blatu, żeby ten tył nie wyglądał jak biały blok.
+
 ## Zasady na kolejne etapy
 
 - Grok scala bazę Codexa przez merge, bez rebase i bez pushowania na gałąź Codexa.
