@@ -13,7 +13,7 @@ import {
   pickItemFromScene,
   updateWallCutaway,
 } from '@/features/room-designer/three-builder';
-import { cameraForPreset, roomFov, topOrthoHalfExtents } from '@/features/room-designer/camera';
+import { cameraForPreset, roomFov, topOrthoHalfExtents, topPlanContentShift } from '@/features/room-designer/camera';
 import { topPlanClipPlane } from '@/features/room-designer/top-plan';
 import {
   clampMountBase,
@@ -152,9 +152,10 @@ export function RoomView3D({
       topCamera.right = halfW;
       topCamera.top = halfH;
       topCamera.bottom = -halfH;
-      topCamera.position.set(target[0], Math.max(position[1], 6), target[2]);
+      const shift = topPlanContentShift(designRef.current);
+      topCamera.position.set(target[0] + shift.x, Math.max(position[1], 6), target[2] + shift.z);
       topCamera.up.set(0, 0, -1);
-      topCamera.lookAt(target[0], 0, target[2]);
+      topCamera.lookAt(target[0] + shift.x, 0, target[2] + shift.z);
       topCamera.updateProjectionMatrix();
       renderer.clippingPlanes = preset === 'top' ? [topClip] : [];
     };
@@ -238,7 +239,6 @@ export function RoomView3D({
           current.wallTileHeightM,
           current.wallTileZones,
         ],
-        preset: presetRef.current,
       });
       if (nextKey !== builtKey) {
         scene.remove(root);

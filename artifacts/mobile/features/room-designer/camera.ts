@@ -468,10 +468,32 @@ export function sphericalToCartesian(
 
 /** Architectural cut height for the top plan. Furniture and walls above this stay out of the drawing. */
 export const TOP_PLAN_CUT_M = 1.2;
-/** Extra plan margin so dimension labels sit outside the walls. */
-export const TOP_PLAN_MARGIN_M = 1.28;
+/** South wall centre-line to the bottom of the length label. */
+export const TOP_PLAN_LABEL_SOUTH_M = 0.52;
+/** East wall centre-line to the right edge of the width label. */
+export const TOP_PLAN_LABEL_EAST_M = 0.92;
+/** Outer wall face beyond the room outline. */
+const TOP_PLAN_WALL_OUT_M = 0.05;
+/** Room plus dimension labels fill this fraction of the canvas on the tight axis. */
+export const TOP_PLAN_FILL = 0.92;
 
-/** Orthographic half-extents that fit the room plus a small margin, matching the canvas aspect. */
+/** Size of the room, wall thickness and dimension labels. The drawing is wider on the labelled sides. */
+export function topPlanContentHalf(design: Pick<RoomDesign, 'lengthM' | 'widthM'>): { halfW: number; halfH: number } {
+  return {
+    halfW: (design.lengthM + TOP_PLAN_WALL_OUT_M + TOP_PLAN_LABEL_EAST_M) / 2,
+    halfH: (design.widthM + TOP_PLAN_WALL_OUT_M + TOP_PLAN_LABEL_SOUTH_M) / 2,
+  };
+}
+
+/** Shift from the room centre to the centre of the room plus its dimension labels. */
+export function topPlanContentShift(design: Pick<RoomDesign, 'lengthM' | 'widthM'>): { x: number; z: number } {
+  return {
+    x: (TOP_PLAN_LABEL_EAST_M - TOP_PLAN_WALL_OUT_M) / 2,
+    z: (TOP_PLAN_LABEL_SOUTH_M - TOP_PLAN_WALL_OUT_M) / 2,
+  };
+}
+
+/** Orthographic half-extents that fit the room and its dimension labels to about 92% of the canvas. */
 export function topOrthoHalfExtents(
   design: Pick<RoomDesign, 'lengthM' | 'widthM'>,
   aspect: number,
@@ -479,8 +501,9 @@ export function topOrthoHalfExtents(
 ): { halfW: number; halfH: number } {
   const safeAspect = Math.max(0.2, aspect);
   const safeZoom = Math.max(0.35, zoom);
-  let halfW = (design.lengthM / 2 + TOP_PLAN_MARGIN_M) / safeZoom;
-  let halfH = (design.widthM / 2 + TOP_PLAN_MARGIN_M) / safeZoom;
+  const content = topPlanContentHalf(design);
+  let halfW = content.halfW / TOP_PLAN_FILL / safeZoom;
+  let halfH = content.halfH / TOP_PLAN_FILL / safeZoom;
   if (halfW / halfH > safeAspect) halfH = halfW / safeAspect;
   else halfW = halfH * safeAspect;
   return { halfW, halfH };

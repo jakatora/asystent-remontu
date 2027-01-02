@@ -192,6 +192,15 @@ function contactShadowTexture(interior: boolean): THREE.DataTexture {
   return texture;
 }
 
+function applyContactShadowPreset(root: THREE.Object3D, preset: CameraPresetId): void {
+  const map = contactShadowTexture(preset === 'interior');
+  root.traverse((obj) => {
+    const mesh = obj as THREE.Mesh;
+    const material = mesh.material as THREE.MeshBasicMaterial | undefined;
+    if (material && material.blending === THREE.MultiplyBlending && material.map?.userData?.shared) material.map = map;
+  });
+}
+
 function contactShadowMesh(widthM: number, depthM: number, interior: boolean): THREE.Mesh {
   const shadow = new THREE.Mesh(
     new THREE.PlaneGeometry(1, 1),
@@ -1502,13 +1511,7 @@ function addTopPlanMarks(group: THREE.Group, design: RoomDesign, cameraPreset: C
     const z1 = start.y + inward[1];
     const x2 = (start.along ? start.x + opening.widthM : start.x) + inward[0];
     const z2 = (start.along ? start.y : start.y + opening.widthM) + inward[1];
-    if (opening.kind === 'window') {
-      const gap =
-        opening.wall === 'north' ? [0, 0.035] : opening.wall === 'south' ? [0, -0.035] : opening.wall === 'west' ? [0.035, 0] : [-0.035, 0];
-      stroke(x1, z1, x2, z2, '#0284C7', 0.02);
-      stroke(x1 + gap[0], z1 + gap[1], x2 + gap[0], z2 + gap[1], '#7DD3FC', 0.016);
-      continue;
-    }
+    if (opening.kind === 'window') continue;
     // Template doors often omit swing and hinges. The top overlay still draws a default inward left swing.
     const swing =
       swingPlan(design, opening) ??
@@ -1975,6 +1978,7 @@ export function updateWallCutaway(
   applyCutawayVisibility(root, design, hidden);
   applyCutawayLights(root, design, hidden);
   applyCeilingVisibility(root, cameraPreset);
+  applyContactShadowPreset(root, cameraPreset);
   applyTopPlanMarks(root, cameraPreset);
   applyTopPlanDrawing(root, design, cameraPreset);
   if (detailId) {

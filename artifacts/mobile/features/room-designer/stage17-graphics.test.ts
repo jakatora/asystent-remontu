@@ -114,6 +114,7 @@ describe('stage 17 graphics', () => {
     const iso = buildThreeRoom(living, 'isometric');
     expect(top.getObjectByName('top-plan-marks')?.visible).toBe(true);
     expect(top.getObjectByName('top-plan-marks')!.children.length).toBeGreaterThan(12);
+    expect(top.getObjectByName('top-plan-window')).toBeTruthy();
     expect(iso.getObjectByName('top-plan-marks')?.visible).toBe(false);
     disposeObject(top);
     disposeObject(iso);
