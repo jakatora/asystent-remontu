@@ -114,7 +114,8 @@ describe('Castorama retail units', () => {
     const mosaic = createWallTexture('tiles', '#202020', visual);
     const plain = createWallTexture('tiles', '#202020', { ...visual, look: 'gladka' });
     expect(mosaic.generateMipmaps).toBe(true);
-    expect(plain.generateMipmaps).toBe(false);
+    expect(plain.generateMipmaps).toBe(true);
+    expect(plain.anisotropy).toBeGreaterThanOrEqual(4);
     const colors = (data: ArrayLike<number>) =>
       new Set(Array.from({ length: 40 }, (_, i) => data[4 * (i + 4 + 512 * 12)]));
     expect(colors(mosaic.image.data).size).toBeGreaterThan(colors(plain.image.data).size);

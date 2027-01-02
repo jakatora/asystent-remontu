@@ -75,10 +75,10 @@ Zestawienie działów z 2027-01-02, po odjęciu powtórzeń w obrębie sklepu or
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
 | Castorama | 2 465 | 2 200 | 2 330 | 0 |
-| Leroy Merlin | 5 101 | 4 759 | 5 090 | 313 |
-| Merkury Market | 13 037 | 12 750 | 13 033 | 0 |
+| Leroy Merlin | 5 101 | 4 801 | 5 090 | 313 |
+| Merkury Market | 13 037 | 12 996 | 13 033 | 0 |
 | Bricomarché | 2 993 | 1 355 | 2 808 | 0 |
-| Łącznie | 23 596 | 21 064 | 23 261 | 313 |
+| Łącznie | 23 596 | 21 352 | 23 261 | 313 |
 
 W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 313 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
@@ -400,7 +400,7 @@ Każdy rekord dotyczy karty jednego sklepu. Różne sklepy mogą oferować ten s
 | Dywany, w tym 6 324 z potwierdzonym rozmiarem | 6 803 | 6 662 | 6 746 |
 | Osobne brodziki, w tym 110 z wysokością do sprawdzenia | 523 | 458 | 493 |
 | Wyposażenie łazienki z Merkury Market tylko do zakupów | 47 | 47 | 47 |
-| Baterie łazienkowe | 1 523 | 1 196 | 1 519 |
+| Baterie łazienkowe | 1 523 | 1 484 | 1 519 |
 | W tym szafki z umywalką z obu grup wyposażenia | 179 | 173 | 179 |
 | Zlewozmywaki | 264 | 254 | 264 |
 | Baterie kuchenne | 198 | 70 | 198 |
@@ -517,14 +517,24 @@ Dla czterech sieci w katalogu pozostało 797 baterii umywalkowych, 426 wannowych
 
 | Sklep | Baterie | Z ceną | Z adresem zdjęcia |
 | --- | ---: | ---: | ---: |
-| Merkury Market | 1 143 | 896 | 1 140 |
+| Merkury Market | 1 143 | 1 142 | 1 140 |
 | Castorama | 248 | 248 | 248 |
 | Bricomarché | 49 | 12 | 48 |
-| Leroy Merlin | 83 | 40 | 83 |
+| Leroy Merlin | 83 | 82 | 83 |
 
 W odczycie 129 kart Castoramy z 2027-01-02 doszły 122 ceny i 61 zdjęć. Dla 112 ofert sklep pokazywał opcję dodania do koszyka. Przy dziesięciu, m.in. [Seaford](https://www.castorama.pl/bateria-umywalkowa-goodhome-seaford-chrom/3663602663652_CAPL.prd), trzeba potwierdzić dostępność. [Levanna chrom](https://www.castorama.pl/bateria-wannowa-termostatyczna-goodhome-levanna-chrom/5059340725277_CAPL.prd) za 178 zł jest oferowana wyłącznie stacjonarnie. Sześć wycofanych modeli, np. [Vilar chrom](https://www.castorama.pl/bateria-natryskowa-vilar-chrom/5905358211069_CAPL.prd), pozostaje widocznych w zapisanych projektach. Aby uzyskać pełną wycenę zakupów, zastąp taki model lub usuń go z zamówienia.
 
-Dane Leroy Merlin są częściowe. Przerwano odczyt po odmowach dostępu. Wykluczono ofertę partnera oraz dziesięć kart Merkury Market ze sprzecznym typem produktu. Nie potwierdzono 29 kolejnych kart Merkury Market i jednej karty Castoramy. Dostępność zdjęć i ceny mogą zmienić się po dacie sprawdzenia.
+### Porównanie baterii z dostawą
+
+W **Meble → Dobierz baterię → Z dostawą** wpisz kod pocztowy. Dla kodu przypisanego do kilku stref wybierz miejscowość. Pierwsze wyniki pokazują koszt jednej sztuki z dostawą, potem widać pozostałe oferty według ceny produktu. Wspólny koszyk po zapisaniu projektu przelicza wysyłkę od nowa. Koszt jednej paczki nie przenosi się automatycznie na kilka sztuk ani na przesyłkę z innymi produktami.
+
+W kontroli z 2027-01-02 dla kodu 00-002 i umywalki dostępnych było 105 wycen z dostawą na 797 modeli. Najniższa z tych wycen wyniosła 143,99 zł za [Sazava SA015.0](https://www.merkurymarket.pl/produkt/bateria-umywalkowa-stojaca-sazava-sa015-0,67963.html), w tym 14,99 zł za kuriera. Sklep podaje do 10 dni roboczych na realizację. Po wpisaniu własnej ceny 110,01 zł suma wynosi 125 zł. Odhaczenie zakupu usuwa koszt dostawy tej pozycji.
+
+- **Merkury Market**. Wśród 247 ponownie sprawdzonych kart potwierdzono 246 cen za sztukę. Dla 210 można oszacować koszt kuriera w Polsce. W tej grupie 184 produkty są na zamówienie, a dla 26 sklep pokazał dostępność. Przy 36 chwilowo niedostępnych nie wyceniamy dostawy. Wybór między kurierem i transportem regionalnym uwzględnia tańszą z pasujących stawek. [Warunki dostawy](https://www.merkurymarket.pl/koszty-dostawy/) obowiązują dla zamówienia bez wniesienia i pobrania.
+- **Leroy Merlin**. Potwierdzono 42 dodatkowe ceny za sztukę. Dla 41 ofert sieci i jednej oferty partnera widoczna jest stawka początkowa. Przykładowo [Avangarda Invena](https://www.leroymerlin.pl/produkty/bateria-umywalkowa-avangarda-invena-82767549.html) ma wysyłkę od 8,99 zł. Do pełnej sumy potrzebny jest koszt konkretnej przesyłki. Oferty partnerów mają osobne koszyki.
+- **39 brakujących cen za sztukę**. [Retro](https://www.merkurymarket.pl/produkt/bateria-natryskowa-scienna-retro-czarna,131161.html) ma w koszyku 12 sztuk za 2998,80 zł, a [Saga od Hydrotermo](https://www.leroymerlin.pl/produkty/bateria-umywalkowa-chrom-saga-3904f-oras-87897457.html) kosztuje 491,66 zł bez wskazanej jednostki. Obie kwoty są informacyjne. W Bricomarché 35 kart z pasującym kodem EAN nie pokazało ceny produktu, a dla dwóch nie udało się potwierdzić danych. Darmowy odbiór nie określa ceny towaru.
+
+Katalog obejmuje część asortymentu. W poprzednim imporcie pominięto m.in. dziesięć kart Merkury Market ze sprzecznym typem produktu. Nie potwierdzono 29 kolejnych kart Merkury Market i jednej karty Castoramy. Dostępność, zdjęcia i ceny mogą zmienić się po dacie sprawdzenia.
 
 ### Karty kabin, wanien i brodzików
 
@@ -894,6 +904,12 @@ Generatory zachowują poprzednie rekordy z plików `designer-finishes.ts`, `desi
 ### Uzupełnianie cen baterii w Castoramie
 
 Do sprawdzania cen baterii służy `node scripts/designer-cast-tap-prices.mjs obserwacje.json --preview`. Wymagane są SKU, dokładny adres, data oraz wiersze głównej oferty od nazwy do nagłówka szczegółów. Zdjęcie musi pochodzić z tej samej karty i zawierać kod produktu. Po weryfikacji pomiń opcję podglądu. Przykłady zawiera `scripts/designer-cast-tap-prices.test.mjs`.
+
+### Uzupełnianie cen i dostaw baterii z Merkury Market i Leroy Merlin
+
+Uruchom `node scripts/designer-tap-offers.mjs obserwacje.json --preview`. Wzory pól dla poszczególnych sklepów są w `scripts/designer-tap-offers.test.mjs`. Z głównej oferty odczytaj identyfikator, adres, tytuł, datę, jednostkę, cenę i dostępność. Dla Merkury Market porównaj cenę z sumą przy przycisku koszyka i odczytaj stawkę krajową dla jednej sztuki. W Leroy Merlin przed listą wariantów sprawdź cenę, a w sekcji zakupu potwierdź sprzedawcę i dostawę do domu. Po sprawdzeniu podglądu zapisz dane bez opcji `--preview`.
+
+Weryfikacja obejmuje `node --test scripts/designer-tap-offers.test.mjs`, testy mobilne i scenariusz `QA_MIXER=1 QA_MIXER_SHIP=1` w `scripts/designer-smoke.cjs`. Stawki z kart i terminy realizacji wygasają po 30 dniach. Wycena wymaga również aktualnego cennika transportu.
 
 ### Dostawy materiałów i porównanie próbek
 

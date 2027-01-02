@@ -564,8 +564,10 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
       const beam=lightPreview(item, design);
       const evening = design.lightingMood === 'evening';
       const drop = Math.min(0.72, Math.max(0.42, roomHeight * 0.22));
-      root.add(cyl(0.07, 0.07, 0.02, '#E7E5E4', 0, -0.01, 0));
-      const cord = cyl(0.006, 0.006, drop, '#78716C', 0, -drop / 2, 0);
+      const rose = cyl(0.07, 0.085, 0.022, '#FAFAF9', 0, -0.014, 0, { roughness: 0.38, metalness: 0.12, emissive: evening ? '#FDE68A' : '#000000', emissiveIntensity: evening ? 0.25 : 0 });
+      rose.name = 'ceiling-rose';
+      root.add(rose);
+      const cord = cyl(0.008, 0.008, drop, '#44403C', 0, -drop / 2, 0);
       cord.name = 'lamp-cord';
       root.add(cord);
       if(beam.light?.form==='flush'||beam.light?.form==='ceiling'){
@@ -575,7 +577,7 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
         addLampShade(root, {
           radiusTop: 0.2,
           radiusBottom: 0.18,
-          height: 0.05,
+          height: 0.08,
           y: -drop - 0.1,
           color: '#F1F5F9',
           lightOff: Boolean(item.lightOff),
@@ -586,10 +588,10 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
         });
       }else{
         addLampShade(root, {
-          radiusTop: 0.16,
+          radiusTop: 0.11,
           radiusBottom: 0.22,
-          height: 0.12,
-          y: -drop - 0.06,
+          height: 0.26,
+          y: -drop - 0.13,
           color: c,
           lightOff: Boolean(item.lightOff),
           evening,
@@ -871,7 +873,10 @@ function wallGroup(design:RoomDesign,segment:WallSegment,name:string){
     if (finish==='tiles' && product) {
       const positions=mesh.geometry.getAttribute('position');
       const uv=mesh.geometry.getAttribute('uv');
-      for (let i=0;i<positions.count;i++) uv.setX(i,positions.getX(i)/width+0.5);
+      for (let i=0;i<positions.count;i++) {
+        uv.setX(i, positions.getX(i) / span + 0.5);
+        uv.setY(i, positions.getY(i) / height + 0.5);
+      }
     }
     mesh.name=face.outside?'zone-paint':'zone-main';
     mesh.position.set(face.cx,face.cy,face.cz);
@@ -916,6 +921,87 @@ function addWall(group: THREE.Group, design: RoomDesign, wall: WallId, hidden: r
   crown.name = `crown-${wall}`;
   crown.visible = visible;
   group.add(crown);
+}
+
+function openingBox(design: RoomDesign, opening: RoomOpening): THREE.Box3 {
+  const start = openingStart(design, opening);
+  const along = opening.widthM;
+  const x0 = start.x;
+  const z0 = start.y;
+  const x1 = start.along ? start.x + along : start.x;
+  const z1 = start.along ? start.y : start.y + along;
+  // Include the room in front of the opening. A shower standing before the window
+  // crosses the view even when its frame stays clear of the wall plane.
+  const depth = 0.55;
+  const minX = Math.min(x0, x1) - (opening.wall === 'east' || opening.wall === 'west' ? depth : 0.04);
+  const maxX = Math.max(x0, x1) + (opening.wall === 'east' || opening.wall === 'west' ? depth : 0.04);
+  const minZ = Math.min(z0, z1) - (opening.wall === 'north' || opening.wall === 'south' ? depth : 0.16);
+  const maxZ = Math.max(z0, z1) + (opening.wall === 'north' || opening.wall === 'south' ? depth : 0.16);
+  return new THREE.Box3(
+    new THREE.Vector3(minX, opening.sillM - 0.02, minZ),
+    new THREE.Vector3(maxX, opening.sillM + opening.heightM + 0.02, maxZ)
+  );
+}
+
+function clearShowerFromWindows(group: THREE.Group, design: RoomDesign): void {
+  const windows = design.openings.filter((opening) => opening.kind === 'window').map((opening) => openingBox(design, opening));
+  if (!windows.length) return;
+  design.items
+    .filter((item) => item.kind === 'shower')
+    .forEach((item) => {
+      const root = group.getObjectByName(`item-${item.id}`);
+      if (!root) return;
+      root.updateMatrixWorld(true);
+      root.traverse((obj) => {
+        const mesh = obj as THREE.Mesh;
+        if (!mesh.isMesh || mesh.name.startsWith('shower-glass') || mesh.name === 'walk-in-panel') return;
+        const bounds = new THREE.Box3().setFromObject(mesh);
+        if (windows.some((window) => bounds.intersectsBox(window))) mesh.visible = false;
+      });
+    });
+}
+
+function keepRadiatorsInFrontOfWalls(group: THREE.Group, design: RoomDesign): void {
+  const windows = design.openings.filter((opening) => opening.kind === 'window');
+  design.items
+    .filter((item) => item.kind === 'towel-radiator' || item.kind === 'wall-radiator')
+    .forEach((item) => {
+      const root = group.getObjectByName(`item-${item.id}`);
+      if (!root) return;
+      root.updateMatrixWorld(true);
+      const bounds = new THREE.Box3().setFromObject(root);
+      const wall = nearestWall(design, item.x, item.y);
+      const inner =
+        wall === 'north' ? WALL_T / 2 : wall === 'south' ? design.widthM - WALL_T / 2 : wall === 'west' ? WALL_T / 2 : design.lengthM - WALL_T / 2;
+      const past =
+        wall === 'north' ? inner - bounds.min.z : wall === 'south' ? bounds.max.z - inner : wall === 'west' ? inner - bounds.min.x : bounds.max.x - inner;
+      if (past > 0) {
+        if (wall === 'north') root.position.z += past + 0.004;
+        if (wall === 'south') root.position.z -= past + 0.004;
+        if (wall === 'west') root.position.x += past + 0.004;
+        if (wall === 'east') root.position.x -= past + 0.004;
+      }
+      root.updateMatrixWorld(true);
+      const placed = new THREE.Box3().setFromObject(root);
+      windows
+        .filter((opening) => opening.wall === wall)
+        .forEach((opening) => {
+          const sill = openingBox(design, opening);
+          // The shower check looks into the room. The radiator only has to clear the sill itself.
+          if (opening.wall === 'east') sill.min.x = design.lengthM - 0.16;
+          if (opening.wall === 'west') sill.max.x = 0.16;
+          if (opening.wall === 'north') sill.max.z = 0.16;
+          if (opening.wall === 'south') sill.min.z = design.widthM - 0.16;
+          sill.min.y = opening.sillM - 0.04;
+          sill.max.y = opening.sillM + 0.06;
+          if (!placed.intersectsBox(sill)) return;
+          // Keep the bars in the room, in front of the sill rather than through it.
+          if (wall === 'north') root.position.z = Math.max(root.position.z, sill.max.z + item.depthM / 2 + 0.01);
+          if (wall === 'south') root.position.z = Math.min(root.position.z, sill.min.z - item.depthM / 2 - 0.01);
+          if (wall === 'west') root.position.x = Math.max(root.position.x, sill.max.x + item.depthM / 2 + 0.01);
+          if (wall === 'east') root.position.x = Math.min(root.position.x, sill.min.x - item.depthM / 2 - 0.01);
+        });
+    });
 }
 
 function segmentFacesCamera(
@@ -1093,6 +1179,8 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
   }
   design.openings.forEach((opening) => addOpening(group, design, opening, hidden));
   visiblePlanItems(design).forEach((item) => addFurniture(group, item, design.heightM, design, floorTop));
+  clearShowerFromWindows(group, design);
+  keepRadiatorsInFrontOfWalls(group, design);
   group.updateMatrixWorld(true);
   fitHoodOverHobAndClearCabinets(group, design);
   addFixtureGapShadow(group, design);
@@ -1408,6 +1496,16 @@ function addLighting(group: THREE.Group, design: RoomDesign): void {
         pool.position.set(item.x, 0.034, item.y);
         pool.name = `lamp-pool-${item.id}`;
         group.add(pool);
+        if (item.kind === 'ceiling-lamp' || item.kind === 'ceiling-light-point') {
+          const ceilingPool = new THREE.Mesh(
+            new THREE.CircleGeometry(1.15, 32),
+            new THREE.MeshBasicMaterial({ map: poolMap, transparent: true, opacity: 0.9, depthWrite: false })
+          );
+          ceilingPool.rotation.x = Math.PI / 2;
+          ceilingPool.position.set(item.x, design.heightM - 0.008, item.y);
+          ceilingPool.name = `lamp-ceiling-${item.id}`;
+          group.add(ceilingPool);
+        }
         const wall = nearestWall(design, item.x, item.y);
         const wash = new THREE.Mesh(
           new THREE.PlaneGeometry(1.35, 1.55),

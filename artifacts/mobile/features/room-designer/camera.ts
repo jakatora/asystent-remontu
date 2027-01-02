@@ -296,11 +296,46 @@ function interiorCamera(design: CameraDesign): CameraPose {
   if (best.score < 0) best = pick(0.55, 0.16);
   if (best.score < 0) best = { x: design.lengthM * 0.5, z: design.widthM * 0.72, score: 0, clear: 0 };
 
+  // A pendant behind the lens only shows the underside of the shade. Step aside
+  // when the centred stance cannot stand behind the lamp.
+  const lamps = (design.items ?? []).filter((item) => item.kind === 'ceiling-lamp');
+  const lampAhead = (x: number, z: number) =>
+    lamps.every((lamp) => {
+      if (wall === 'north') return lamp.y <= z - 0.42;
+      if (wall === 'south') return lamp.y >= z + 0.42;
+      if (wall === 'west') return lamp.x <= x - 0.42;
+      return lamp.x >= x + 0.42;
+    });
+  if (lamps.length && !lampAhead(best.x, best.z)) {
+    let aside = { x: best.x, z: best.z, score: -1 };
+    for (let x = 0.36; x <= design.lengthM - 0.36; x += step) {
+      for (let z = 0.36; z <= design.widthM - 0.36; z += step) {
+        const clear = floorClearance(design, x, z, boxes);
+        if (clear < 0.22) continue;
+        if (!lampAhead(x, z)) continue;
+        if (sightBlocked(design, x, z, focus, wall)) continue;
+        const ahead = wallDistance(design, wall, x, z);
+        if (ahead < 1.1) continue;
+        const lampGap = Math.min(...lamps.map((lamp) => Math.hypot(x - lamp.x, z - lamp.y)));
+        // Standing just behind the pendant puts the shade against the lens.
+        if (lampGap < 1.25) continue;
+        const lateral =
+          wall === 'north' || wall === 'south'
+            ? Math.abs(x - focus[0]) / Math.max(design.lengthM, 0.1)
+            : Math.abs(z - focus[2]) / Math.max(design.widthM, 0.1);
+        const score = clear * 2.4 + Math.min(ahead, 3.2) * 1.6 + Math.min(lampGap, 2.2) * 1.8 - lateral * 1.4;
+        if (score > aside.score) aside = { x, z, score };
+      }
+    }
+    if (aside.score >= 0) best = { ...best, x: aside.x, z: aside.z };
+  }
+
   // Look at the feature from the chosen stance, slightly below eye height.
   const table = (design.items ?? []).find((item) => item.kind === 'dining-table');
   const lookX = table && (wall === 'north' || wall === 'south') ? focus[0] * 0.42 + table.x * 0.58 : focus[0];
   const lookZ = table && (wall === 'east' || wall === 'west') ? focus[2] * 0.42 + table.y * 0.58 : focus[2];
-  const target: [number, number, number] = [lookX, Math.min(1.28, design.heightM * 0.46), lookZ];
+  // Look a little higher so the ceiling lamp, rose and cord stay in the interior frame.
+  const target: [number, number, number] = [lookX, Math.min(1.7, design.heightM * 0.63), lookZ];
   const compact = Math.min(design.lengthM, design.widthM) < 3.4;
   return {
     position: [best.x, eye, best.z],
