@@ -226,6 +226,24 @@ Zaznaczenie to cienka jasna obwódka po sylwetce modelu z ciemną poświatą, ż
 
 Renderer ma helper `renderWebRoomStill` / `renderOffscreenRoomStill` / `prepareRoomStill` w `features/room-designer/room-still.ts`. Widok 3D wystawia go przez istniejące `captureRef`: PNG data URI bieżącego kadru, 2× na webie i na Androidzie, wyższa mapa cienia, bez obwódki zaznaczenia. Przycisk zapisu zdjęcia i eksport kosztorysu w `app/designer/[id].tsx` zostają po stronie Codexa. Jeśli Codex chce wyższej jakości, wystarczy dalej wołać `captureRef.current()`.
 
+## 2027-01-02 — Grok, etap 16 (grafika 3D)
+
+Gałąź potomna od `grok/wnetrza-grafika-3d` po scaleniu PR #9. Najpierw sprawdzono `codex/remont-wnetrza-20270101` (`4ac48e5d`) — baza była już w gałęzi. Katalogu, cen i szablonów nie zmieniano. PR #4 zostaje szkicem.
+
+Sufit w świetle dziennym brał chłodny kolor ziemi półkuli (`#94A3B8`) i wychodził łupkowo-niebieski. Odbicie od podłogi jest ciepłe, a niepomalowany sufit ma cieplejszą emisję, więc czyta się jako złamana biel, trochę ciemniejsza od ścian.
+
+Deski Andante miały zbyt gęsty rysunek i znikały na styku. Ziarno jest rzadsze, spoiny szersze, a przy zdjęciu 2× anizotropia drewna spada, żeby mipmapa nie trzymała najostrzejszego poziomu.
+
+Szafka RTV zostaje ciemna, ale satynowa, z jaśniejszą krawędzią i uchwytami. Ekran TV dostaje słaby gradient odbicia.
+
+Nakładka AO na ścianie była wsunięta o 12 cm i miała jeden segment w poziomie, więc przy narożniku zostawał ciemniejszy pionowy pas. Nakładka idzie prawie na całą szerokość i miękko gaśnie przy krawędzi.
+
+Zdjęcie pokoju ma preset realizmu tylko w helperze still: mapa cienia 4096, szerszy miękki PCF, lekka ekspozycja i winieta. Widok na żywo zostaje bez tej korekty. Pełnego PCSS nie dokładano — na telefonie jest za drogi.
+
+### Punkt styku: zdjęcie pokoju
+
+Bez zmian API. Nadal `captureRef.current()`. Preset realizmu włącza się sam przy tym wywołaniu.
+
 ## Zasady na kolejne etapy
 
 

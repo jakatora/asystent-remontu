@@ -447,6 +447,7 @@ function textureFromPixels(canvas: PixelCanvas, repeatX: number, repeatY: number
   texture.minFilter = finePattern ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter;
   texture.generateMipmaps = finePattern;
   if (finePattern) texture.anisotropy = 16;
+  texture.userData.finePattern = finePattern;
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.needsUpdate = true;
   texture.userData.shared = true;
@@ -483,21 +484,27 @@ export function createFloorTexture(
 
   if (tiled && visual) {
     drawSurfaceTiles(canvas, canvasW, canvasH, color, visual, lengthM, widthM);
-    return textureFromPixels(canvas, 1, 1, key, true);
+    const texture = textureFromPixels(canvas, 1, 1, key, true);
+    if (visual.look === 'drewno') {
+      // High anisotropy kept the finest mip on a 2× still, so plank grain aliased into corduroy.
+      texture.anisotropy = 4;
+      texture.userData.woodFloor = true;
+    }
+    return texture;
   }
 
   if (finish === 'oak-panels') {
     const plankH = 64;
     for (let y = 0; y < 512; y += plankH) {
-      canvas.fillRect(0, y, 512, plankH - 2, shadeRgb(color, (y / plankH) % 2 === 0 ? 10 : -8));
-      canvas.strokeLine(0, y + plankH - 1, 512, y + plankH - 1, rgbCss(shadeRgb(color, -28)), 2);
+      canvas.fillRect(0, y, 512, plankH - 3, shadeRgb(color, (y / plankH) % 2 === 0 ? 10 : -8));
+      canvas.strokeLine(0, y + plankH - 2, 512, y + plankH - 2, rgbCss(shadeRgb(color, -36)), 3);
       const stagger = Math.round(((y / plankH) % 3) * (160 / 3));
       for (let x = stagger; x < 512; x += 160) {
-        canvas.strokeLine(x, y, x, y + plankH, rgbCss(shadeRgb(color, -28)), 2);
+        canvas.strokeLine(x, y, x, y + plankH, rgbCss(shadeRgb(color, -36)), 3);
       }
-      const grain = rgbCss(shadeRgb(color, 18));
-      for (let i = 0; i < 8; i++) {
-        canvas.strokeCubic(0, y + 8 + i * 7, 120, y + 10 + i * 7, 280, y + 4 + i * 7, 512, y + 9 + i * 7, grain, 1);
+      const grain = rgbCss(shadeRgb(color, 10));
+      for (let i = 0; i < 4; i++) {
+        canvas.strokeCubic(0, y + 12 + i * 14, 120, y + 13 + i * 14, 280, y + 10 + i * 14, 512, y + 12 + i * 14, grain, 1);
       }
     }
   } else if (finish === 'parquet') {
@@ -538,7 +545,18 @@ export function createFloorTexture(
     }
   }
 
-  return textureFromPixels(canvas, Math.max(1, lengthM / 1.6), Math.max(1, widthM / 1.6), key, finish === 'tiles');
+  const texture = textureFromPixels(
+    canvas,
+    Math.max(1, lengthM / 1.6),
+    Math.max(1, widthM / 1.6),
+    key,
+    finish === 'tiles' || finish === 'oak-panels' || finish === 'parquet'
+  );
+  if (finish === 'oak-panels' || finish === 'parquet') {
+    texture.anisotropy = 4;
+    texture.userData.woodFloor = true;
+  }
+  return texture;
 }
 
 /** Fine furniture grain, distinct from the wide floor-plank pattern. */
@@ -713,7 +731,7 @@ function drawSurfaceTiles(
   // Default joints stay at real scale: 2.5 mm on dark tile, 2 mm otherwise.
   const gap = wood ? 0 : requested > 0 ? requested : dark ? 0.0025 : 0;
   // Light tiles keep the previous hairline. Dark tiles use a 2.5 mm joint so the grid stays readable without turning white.
-  const groutPx = gap ? 0 : wood ? .65 : Math.max(2, Math.round(Math.min(canvasW, canvasH) / 220));
+  const groutPx = gap ? 0 : wood ? 1.8 : Math.max(2, Math.round(Math.min(canvasW, canvasH) / 220));
   const bandPx = visual.tileBandM != null ? Math.min(canvasH, (visual.tileBandM / surfaceHM) * canvasH) : canvasH;
   // A 2.5 mm joint can fall under one texel on a long wall. Keep at least two pixels so mipmaps do not erase it.
   const gapX = gap ? Math.max(gap * canvasW / surfaceWM, dark ? 2 : 1) : 0;
@@ -778,25 +796,27 @@ function drawSurfaceTiles(
       if (wood) {
         const horizontal=pxW>=pxH;
         const short=Math.min(pxW,pxH);
-        const density = render.wood === 'walnut' ? 2.2 : render.wood === 'ash' ? 2.8 : render.wood === 'pine' ? 3.2 : 2.3;
-        const contrast = render.wood === 'walnut' ? 36 : render.wood === 'ash' ? 26 : render.wood === 'pine' ? 22 : 32;
-        const count=Math.max(6, Math.min(22, Math.floor(short / density)));
+        // Wider spacing and weaker contrast so a 2× still does not turn the grain into corduroy.
+        const density = render.wood === 'walnut' ? 7.4 : render.wood === 'ash' ? 8.2 : render.wood === 'pine' ? 8.6 : 7.6;
+        const contrast = render.wood === 'walnut' ? 14 : render.wood === 'ash' ? 11 : render.wood === 'pine' ? 10 : 12;
+        const count=Math.max(3, Math.min(8, Math.floor(short / density)));
         if(x+shift<canvasW && x+shift+pxW>0 && plankY<canvasH && plankY+pxH>0 && Math.max(pxW,pxH)<canvasW*3){
           for(let k=1;k<=count;k++){
             const phase=k*13+row*27+col*41;
             const u=short*(k+.23*Math.sin(phase))/(count+1);
-            const bend=Math.sin(phase*1.7)*Math.min(4,short*.08);
+            const bend=Math.sin(phase*1.7)*Math.min(3,short*.05);
             const grain=rgbCss(shadeRgb(color,tone+(k%2===0?contrast:-contrast)));
-            if(horizontal) canvas.strokeQuad(x+shift+1,plankY+u,x+shift+pxW*.45,plankY+u+bend,x+shift+pxW-1,plankY+u-bend*.42,grain,2.2);
-            else canvas.strokeQuad(x+shift+u,plankY+1,x+shift+u+bend,plankY+pxH*.45,x+shift+u-bend*.42,plankY+pxH-1,grain,2.2);
+            if(horizontal) canvas.strokeQuad(x+shift+1,plankY+u,x+shift+pxW*.45,plankY+u+bend,x+shift+pxW-1,plankY+u-bend*.42,grain,1.15);
+            else canvas.strokeQuad(x+shift+u,plankY+1,x+shift+u+bend,plankY+pxH*.45,x+shift+u-bend*.42,plankY+pxH-1,grain,1.15);
           }
         }
-        // Seams stay darker than the grain so a downsampled swatch still shows separate boards.
-        const seam = shadeRgb(color, tone - 42);
-        canvas.fillRect(left, startY, Math.max(0, endX - left), 2, seam);
-        canvas.fillRect(left, Math.max(startY, endY - 2), Math.max(0, endX - left), 2, seam);
-        canvas.fillRect(left, startY, 2, Math.max(0, endY - startY), seam);
-        canvas.fillRect(Math.max(left, endX - 2), startY, 2, Math.max(0, endY - startY), seam);
+        // Seams stay darker and thicker than the grain so a 2× still still shows separate boards.
+        const seam = shadeRgb(color, tone - 54);
+        const seamPx = Math.max(3, Math.round(Math.min(canvasW, canvasH) / 280));
+        canvas.fillRect(left, startY, Math.max(0, endX - left), seamPx, seam);
+        canvas.fillRect(left, Math.max(startY, endY - seamPx), Math.max(0, endX - left), seamPx, seam);
+        canvas.fillRect(left, startY, seamPx, Math.max(0, endY - startY), seam);
+        canvas.fillRect(Math.max(left, endX - seamPx), startY, seamPx, Math.max(0, endY - startY), seam);
       }
       col += 1;
     }

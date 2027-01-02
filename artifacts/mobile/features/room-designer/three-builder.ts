@@ -102,6 +102,34 @@ function mat(color: string, extras?: THREE.MeshStandardMaterialParameters): THRE
   });
 }
 
+let tvSheenMap: THREE.DataTexture | null = null;
+
+/** Soft diagonal reflection so a day still does not read the panel as a black hole. */
+function tvScreenSheenTexture(): THREE.DataTexture {
+  if (tvSheenMap) return tvSheenMap;
+  const size = 64;
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const u = x / (size - 1);
+      const v = y / (size - 1);
+      const band = Math.max(0, 1 - Math.abs(u * 0.72 + (1 - v) * 0.55 - 0.62) / 0.28);
+      const lift = Math.round(28 + band * 92);
+      const i = (y * size + x) * 4;
+      data[i] = lift;
+      data[i + 1] = lift + 4;
+      data[i + 2] = lift + 10;
+      data[i + 3] = Math.round(18 + band * 110);
+    }
+  }
+  const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.needsUpdate = true;
+  texture.userData.shared = true;
+  tvSheenMap = texture;
+  return texture;
+}
+
 function finishMaterial(
   color: string,
   extras: THREE.MeshStandardMaterialParameters,
@@ -592,18 +620,21 @@ function addFurniture(
     }
     case 'tv-stand': {
       const evening = design.lightingMood === 'evening';
+      // Day stills crushed the carcass to a black silhouette. Keep the body under
+      // the stage-12 dark cap, and lift the satin with a warm fill plus a lighter lip.
       const satin = {
-        roughness: 0.38,
-        metalness: 0.16,
-        emissive: evening ? '#1C1917' : '#000000',
-        emissiveIntensity: evening ? 0.16 : 0,
+        roughness: 0.42,
+        metalness: 0.12,
+        emissive: evening ? '#3F3A36' : '#3A414C',
+        emissiveIntensity: evening ? 0.2 : 0.28,
       };
-      root.add(box(w, h * 0.7, d, '#2C3138', 0, h * 0.35, 0, satin));
-      root.add(box(w * 0.98, 0.018, d * 0.98, '#3F4650', 0, h * 0.7, 0, { roughness: 0.32, metalness: 0.18, emissive: evening ? '#292524' : '#000000', emissiveIntensity: evening ? 0.12 : 0 }));
-      root.add(box(w * 0.42, h * 0.42, 0.012, '#252A31', -w * 0.24, h * 0.36, d / 2 + 0.004, satin));
-      root.add(box(w * 0.42, h * 0.42, 0.012, '#252A31', w * 0.24, h * 0.36, d / 2 + 0.004, satin));
-      root.add(box(0.05, 0.012, 0.012, '#A8A29E', -w * 0.08, h * 0.36, d / 2 + 0.014, { roughness: 0.3, metalness: 0.35 }));
-      root.add(box(0.05, 0.012, 0.012, '#A8A29E', w * 0.4, h * 0.36, d / 2 + 0.014, { roughness: 0.3, metalness: 0.35 }));
+      root.add(box(w, h * 0.7, d, '#3A3F3F', 0, h * 0.35, 0, satin));
+      root.add(box(w * 0.98, 0.018, d * 0.98, '#5B6570', 0, h * 0.7, 0, { roughness: 0.34, metalness: 0.16, emissive: evening ? '#3F3A36' : '#4B5563', emissiveIntensity: evening ? 0.14 : 0.16 }));
+      root.add(box(w * 0.42, h * 0.42, 0.012, '#454C56', -w * 0.24, h * 0.36, d / 2 + 0.004, satin));
+      root.add(box(w * 0.42, h * 0.42, 0.012, '#454C56', w * 0.24, h * 0.36, d / 2 + 0.004, satin));
+      root.add(box(0.012, h * 0.5, 0.01, '#2A3038', 0, h * 0.36, d / 2 + 0.006, { roughness: 0.5, metalness: 0.08 }));
+      root.add(box(0.062, 0.014, 0.014, '#D6D3CD', -w * 0.08, h * 0.36, d / 2 + 0.016, { roughness: 0.28, metalness: 0.42 }));
+      root.add(box(0.062, 0.014, 0.014, '#D6D3CD', w * 0.4, h * 0.36, d / 2 + 0.016, { roughness: 0.28, metalness: 0.42 }));
       break;
     }
     case 'shelf': {
@@ -910,23 +941,37 @@ function addFurniture(
       const bezel = {
         roughness: 0.34,
         metalness: 0.22,
-        emissive: evening ? '#111827' : '#000000',
-        emissiveIntensity: evening ? 0.08 : 0,
+        emissive: evening ? '#1F2937' : '#1A222C',
+        emissiveIntensity: evening ? 0.1 : 0.12,
       };
-      root.add(box(w, h, d, '#111318', 0, h / 2, 0, bezel));
-      root.add(box(w * 0.98, 0.014, d * 0.7, '#1F2937', 0, h - 0.012, 0, { roughness: 0.28, metalness: 0.28 }));
-      root.add(box(0.014, h * 0.96, d * 0.7, '#1F2937', -w / 2 + 0.01, h / 2, 0, { roughness: 0.28, metalness: 0.28 }));
-      root.add(box(0.014, h * 0.96, d * 0.7, '#1F2937', w / 2 - 0.01, h / 2, 0, { roughness: 0.28, metalness: 0.28 }));
-      const screen = box(w * 0.88, h * 0.8, 0.012, '#05070A', 0, h / 2, d / 2 + 0.004, {
-        emissive: '#0B1220',
-        emissiveIntensity: evening ? 0.1 : 0.03,
-        roughness: 0.06,
-        metalness: 0.48,
-        envMapIntensity: 1.2,
+      root.add(box(w, h, d, '#1C2128', 0, h / 2, 0, bezel));
+      root.add(box(w * 0.98, 0.014, d * 0.7, '#3F4A57', 0, h - 0.012, 0, { roughness: 0.28, metalness: 0.28 }));
+      root.add(box(0.014, h * 0.96, d * 0.7, '#3F4A57', -w / 2 + 0.01, h / 2, 0, { roughness: 0.28, metalness: 0.28 }));
+      root.add(box(0.014, h * 0.96, d * 0.7, '#3F4A57', w / 2 - 0.01, h / 2, 0, { roughness: 0.28, metalness: 0.28 }));
+      const screen = box(w * 0.88, h * 0.8, 0.012, '#07090C', 0, h / 2, d / 2 + 0.004, {
+        emissive: '#101826',
+        emissiveIntensity: evening ? 0.12 : 0.06,
+        roughness: 0.08,
+        metalness: 0.42,
+        envMapIntensity: 1.35,
       });
       screen.name = 'tv-screen';
       root.add(screen);
-      root.add(box(0.18, 0.03, 0.04, '#1F2937', 0, 0.04, -d * 0.1, bezel));
+      const sheen = new THREE.Mesh(
+        new THREE.PlaneGeometry(w * 0.86, h * 0.78),
+        new THREE.MeshBasicMaterial({
+          map: tvScreenSheenTexture(),
+          transparent: true,
+          opacity: evening ? 0.22 : 0.34,
+          depthWrite: false,
+        })
+      );
+      sheen.position.set(0, h / 2, d / 2 + 0.012);
+      sheen.name = 'tv-screen-sheen';
+      sheen.castShadow = false;
+      sheen.receiveShadow = false;
+      root.add(sheen);
+      root.add(box(0.18, 0.03, 0.04, '#2A313A', 0, 0.04, -d * 0.1, bezel));
       break;
     }
     case 'mirror': {
@@ -1426,7 +1471,7 @@ function ceilingShown(preset: CameraPresetId): boolean {
 function addCeiling(group: THREE.Group, design: RoomDesign, cameraPreset: CameraPresetId): void {
   const painted = ceilingPaint(design);
   const evening = design.lightingMood === 'evening';
-  const color = painted?.color ?? (evening ? '#EDE6DC' : '#F7F5F2');
+  const color = painted?.color ?? (evening ? '#EDE6DC' : '#F4EFE8');
   // Back faces only. From above, preserve the open cutaway and access to furniture.
   // Rectangular ceilings reach into the wall thickness so they meet the inner wall faces.
   const pad = roomShapeOf(design) === 'rect' ? WALL_T / 2 : 0;
@@ -1439,10 +1484,12 @@ function addCeiling(group: THREE.Group, design: RoomDesign, cameraPreset: Camera
           new THREE.Vector2(-pad, -(design.widthM + pad)),
         ]
       : roomOutline(design).map((p) => new THREE.Vector2(p.x, -p.y));
+  // Downward faces take the hemisphere ground colour. A warm emissive keeps the
+  // unpainted ceiling off-white when that bounce used to read as slate.
   const paint = mat(color, {
     roughness: 0.96,
-    emissive: color,
-    emissiveIntensity: painted ? (evening ? 0.2 : 0.64) : evening ? 0.46 : 0.1,
+    emissive: evening ? '#EDE6DC' : '#F3EBE1',
+    emissiveIntensity: painted ? (evening ? 0.2 : 0.64) : evening ? 0.46 : 0.34,
   });
   paint.side = THREE.BackSide;
   const surface = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(outline)), paint);
@@ -1517,9 +1564,10 @@ function wallShade(design: RoomDesign, wall: WallId, visible: boolean): THREE.Me
   const alongX = wall === 'north' || wall === 'south';
   const product = resolveWallMaterial(design, wall);
   const dark = product ? resolveFinishRender(product).dark : false;
-  // Inset from the corners so two AO planes do not z-fight into a dashed seam.
-  const width = (alongX ? design.lengthM : design.widthM) - 0.12;
-  const geometry = new THREE.PlaneGeometry(width, design.heightM - 0.04, 1, 8);
+  // Full-width overlay with horizontal segments. The old 12 cm inset left an
+  // unwashed strip at the corner, and one width segment could not fade it.
+  const width = (alongX ? design.lengthM : design.widthM) - 0.02;
+  const geometry = new THREE.PlaneGeometry(width, design.heightM - 0.04, 24, 10);
   const colors = new Float32Array(geometry.attributes.position.count * 3);
   const position = geometry.attributes.position;
   for (let i = 0; i < position.count; i++) {
@@ -1527,13 +1575,12 @@ function wallShade(design: RoomDesign, wall: WallId, visible: boolean): THREE.Me
     const y = position.getY(i) + design.heightM / 2;
     const edge = Math.min(Math.abs(x + width / 2), Math.abs(width / 2 - x));
     const floor = Math.max(0, 1 - y / 0.55);
-    // Fade the overlay out at its own border so the inset plane cannot draw a vertical seam.
-    const border = Math.min(1, edge / 0.1);
-    const corner = Math.max(0, 1 - edge / 0.48) * border;
-    const shade = 1 - floor * 0.38 * border - corner * 0.22;
+    const cornerT = Math.min(1, edge / 0.62);
+    const corner = (1 - cornerT) * (1 - cornerT);
+    const shade = 1 - floor * 0.28 - corner * 0.1;
     colors[i * 3] = shade;
     colors[i * 3 + 1] = shade;
-    colors[i * 3 + 2] = shade * 0.98;
+    colors[i * 3 + 2] = shade;
   }
   geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   const mesh = new THREE.Mesh(
@@ -1543,7 +1590,7 @@ function wallShade(design: RoomDesign, wall: WallId, visible: boolean): THREE.Me
       color: dark ? '#111418' : '#FFFFFF',
       vertexColors: true,
       transparent: true,
-      opacity: dark ? 0.16 : 0.58,
+      opacity: dark ? 0.14 : 0.36,
       depthWrite: false,
       side: THREE.DoubleSide,
     })
@@ -1760,7 +1807,8 @@ function addLighting(group: THREE.Group, design: RoomDesign): void {
     return;
   }
 
-  const hemi = new THREE.HemisphereLight(mood === 'day' ? '#F8FAFC' : '#FFF7ED', '#94A3B8', mood === 'day' ? 0.82 : 0.68);
+  // Ground colour is the floor bounce. Cool slate here painted the ceiling blue-grey.
+  const hemi = new THREE.HemisphereLight(mood === 'day' ? '#FFF8F1' : '#FFF7ED', '#E2D0BA', mood === 'day' ? 0.82 : 0.68);
   hemi.name = 'hemi';
   group.add(hemi);
   const sun = new THREE.DirectionalLight(mood === 'day' ? '#FFFBEB' : '#FFF7ED', mood === 'day' ? 1.15 : 1.05);
@@ -1776,12 +1824,13 @@ function addLighting(group: THREE.Group, design: RoomDesign): void {
   sun.shadow.camera.bottom = -8;
   sun.shadow.bias = -0.0004;
   group.add(sun);
-  const fill = new THREE.PointLight(mood === 'day' ? '#E0F2FE' : '#FDE68A', mood === 'day' ? 0.28 : 0.38, 14);
+  const fill = new THREE.PointLight(mood === 'day' ? '#FFF4E8' : '#FDE68A', mood === 'day' ? 0.28 : 0.38, 14);
   // Keep the virtual studio fill away from the paint to avoid a false lamp hotspot.
   fill.position.set(design.lengthM / 2, design.heightM - (ceilingPaint(design) ? 1 : .15), design.widthM / 2);
   group.add(fill);
-  const bounce = new THREE.DirectionalLight('#E0F2FE', mood === 'studio' ? 0.22 : 0.32);
-  bounce.position.set(-design.lengthM * 0.4, design.heightM, design.widthM * 0.8);
+  const bounce = new THREE.DirectionalLight('#F0E2D2', mood === 'studio' ? 0.22 : 0.32);
+  bounce.position.set(-design.lengthM * 0.4, design.heightM * 0.35, design.widthM * 0.8);
+  bounce.name = 'floor-bounce';
   group.add(bounce);
   windowDaylight(group, design, mood);
 }
