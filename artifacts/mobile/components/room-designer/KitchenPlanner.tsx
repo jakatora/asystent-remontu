@@ -39,6 +39,8 @@ import { cmText, mountSegments } from '@/features/room-designer/wall-mount';
 import { formatPln } from '@/features/room-designer/room-cost';
 import { stores, type Store } from '@/features/room-designer/store-finishes';
 import { Action, Picture, PriceChange } from './ShopSearch';
+import { worktopNotes } from '@/features/room-designer/worktops';
+import { WorktopPicker } from './WorktopPicker';
 import { HandlePicker } from './HandlePicker';
 import { handleNeeds } from '@/features/room-designer/handle-products';
 import { DeliveryOptions, useDestination } from './DeliveryDestination';
@@ -202,13 +204,14 @@ function Field({
 export function KitchenPlanner({ design, dispatch, done }: Props) {
   const [open, show] = useState(false);
   const [draft, setDraft] = useState<KitchenDraft>();
-  const [handles, chooseHandles] = useState(false);
+  const [picker, choose] = useState<'handles' | 'tops'>();
   const [added, setAdded] = useState('');
+  const topNotes = useMemo(() => (open ? worktopNotes(design) : []), [open, design]);
   const needs = useMemo(() => (open ? handleNeeds(design) : undefined), [open, design]);
   const insets = useSafeAreaInsets();
   const close = () => {
     setDraft(undefined);
-    chooseHandles(false);
+    choose(undefined);
     setAdded('');
     show(false);
   };
@@ -235,7 +238,7 @@ export function KitchenPlanner({ design, dispatch, done }: Props) {
         <Modal
           transparent
           visible
-          onRequestClose={() => (handles ? chooseHandles(false) : draft ? setDraft(undefined) : close())}
+          onRequestClose={() => (picker ? choose(undefined) : draft ? setDraft(undefined) : close())}
           animationType="fade"
         >
           <KeyboardAvoidingView
@@ -244,30 +247,41 @@ export function KitchenPlanner({ design, dispatch, done }: Props) {
           >
             <View style={s.modal} accessibilityViewIsModal>
               <View style={[s.row, { paddingHorizontal: 6 }]}>
-                {(!!draft || handles) && (
+                {(!!draft || !!picker) && (
                   <Arrow
                     name="chevron-left"
                     id="row-back"
                     label="Wróć do rzędów"
-                    press={() => (handles ? chooseHandles(false) : setDraft(undefined))}
+                    press={() => (picker ? choose(undefined) : setDraft(undefined))}
                   />
                 )}
-                <Txt w="bold" style={[s.header, s.flex, { paddingLeft: draft || handles ? 0 : 10 }]}>
-                  {handles
-                    ? 'Uchwyty i gałki'
-                    : draft
-                      ? levelName(draft.level) + ' szafki'
-                      : 'Zabudowa kuchenna'}
+                <Txt w="bold" style={[s.header, s.flex, { paddingLeft: draft || picker ? 0 : 10 }]}>
+                  {picker === 'tops'
+                    ? 'Blaty kuchenne'
+                    : picker
+                      ? 'Uchwyty i gałki'
+                      : draft
+                        ? levelName(draft.level) + ' szafki'
+                        : 'Zabudowa kuchenna'}
                 </Txt>
                 <Arrow name="x" id="row-close" label="Zamknij kreator" press={close} />
               </View>
-              {handles ? (
+              {picker === 'tops' ? (
+                <WorktopPicker
+                  design={design}
+                  apply={({ good }, replaceId) => {
+                    dispatch({ type: 'selectWorktop', id: good.id, replaceId });
+                    setAdded(good.name + ' · na liście ' + good.quantity + ' ' + good.unit);
+                    choose(undefined);
+                  }}
+                />
+              ) : picker ? (
                 <HandlePicker
                   design={design}
                   add={(good) => {
                     dispatch({ type: 'setGood', good });
                     setAdded(good.name + ' · na liście ' + good.quantity + ' ' + good.unit);
-                    chooseHandles(false);
+                    choose(undefined);
                   }}
                 />
               ) : draft ? (
@@ -324,6 +338,16 @@ export function KitchenPlanner({ design, dispatch, done }: Props) {
                         {added}
                       </Txt>
                     )}
+                    {!!topNotes.length && (
+                      <Txt testID="top-summary" style={s.small}>
+                        {topNotes[1] ?? topNotes[0]}
+                      </Txt>
+                    )}
+                    <Action
+                      id="open-tops"
+                      label={topNotes.length ? 'Sprawdź lub zmień blat' : 'Dobierz blat do szafek'}
+                      press={() => choose('tops')}
+                    />
                     {!!needs?.fronts && (
                       <Txt style={s.small}>
                         Fronty Delinia iD bez uchwytów · {needs.fronts}. Na liście masz {needs.listed} szt.
@@ -332,7 +356,7 @@ export function KitchenPlanner({ design, dispatch, done }: Props) {
                     <Action
                       id="open-handles"
                       label="Dobierz uchwyty i gałki"
-                      press={() => chooseHandles(true)}
+                      press={() => choose('handles')}
                     />
                   </View>
                   <Txt w="semibold" style={s.name}>
@@ -364,7 +388,7 @@ export function KitchenPlanner({ design, dispatch, done }: Props) {
                     szafka trafi na plan i do kosztorysu.
                   </Txt>
                   <Txt style={s.small}>
-                    Blat, zlew, sprzęt i montaż sprawdź osobno. Zakres zestawu zależy od karty produktu.
+                    Sprawdź, co zawiera zestaw. Zlew, sprzęt i montaż mogą wymagać osobnej wyceny.
                   </Txt>
                 </ScrollView>
               )}

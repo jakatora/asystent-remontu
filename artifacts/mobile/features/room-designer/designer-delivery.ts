@@ -1,3 +1,5 @@
+import { worktopById } from './worktop-index';
+import { WORKTOP_BASKETS } from '@/data/designer-worktop-delivery';
 import { handleById } from './handle-index';
 import { HANDLE_BASKETS } from '@/data/designer-handle-delivery';
 import type { RetailBasket } from './reviewed-cabinets';
@@ -56,6 +58,7 @@ export type DeliveryEstimate = {
   comparedCheckout?: number;
   mixerFee?: number;
   handleFee?: number;
+  worktopFee?: number;
   courierSaving?: number;
   area?: string;
   reason:
@@ -157,6 +160,7 @@ for (const quote of HANDLE_BASKETS) {
   }
 }
 
+const marketTop = (p: Parcel) => worktopById('store:merkurymarket:' + p.sku);
 export function groupDelivery(
   store: Store | undefined,
   subtotal: number,
@@ -166,59 +170,62 @@ export function groupDelivery(
   now: number,
   seller?: string
 ): DeliveryEstimate {
-  const regular = quoteGroup(store, subtotal, missing, settings, pending, now, seller);
+  let best = quoteGroup(store, subtotal, missing, settings, pending, now, seller);
   if (
     store !== 'merkurymarket' ||
     seller ||
     settings.pickup ||
     missing ||
-    regular.reason === 'expired' ||
+    best.reason === 'expired' ||
     !tariffValid(now) ||
     !localZone(settings.postcode, settings.area) ||
     !Number.isSafeInteger(subtotal) ||
     subtotal <= 0
   )
-    return regular;
-  const handles = pending.filter(marketHandle);
-  if (
-    !handles.length ||
-    handles.some((p) => {
-      const c = marketHandle(p)!;
-      return (
-        !cabinetCurrent(c, now) ||
-        p.unit !== c.unit ||
-        !Number.isSafeInteger(p.quantity) ||
-        p.quantity < 1 ||
-        p.amount !== Math.round(c.value * 100) * p.quantity
-      );
-    })
-  )
-    return regular;
-  const observations = byHandle.get(handles[0].sku!);
-  const exact = observations && checkedCheckout(pending, subtotal, now, observations);
-  const joint = preferShipping(regular, exact);
-  if (handles.length === pending.length) return joint;
+    return best;
 
-  // Keep the remaining order intact. Never add two discounts, move the store's
-  // free-delivery threshold between baskets or price only part of the order.
-  const rest = pending.filter((p) => !marketHandle(p));
-  const amount = handles.reduce((sum, p) => sum + p.amount!, 0);
-  if (
-    amount >= subtotal ||
-    rest.some((l) => l.amount == null || !Number.isSafeInteger(l.amount) || l.amount <= 0) ||
-    rest.reduce((sum, p) => sum + p.amount!, 0) !== subtotal - amount
-  )
-    return joint;
-  const first = groupDelivery(store, amount, false, settings, handles, now);
-  if (first.grosze == null || (first.orders ?? 1) !== 1) return joint;
-  const second = groupDelivery(store, subtotal - amount, false, settings, rest, now);
-  if (second.grosze == null || (second.orders ?? 1) !== 1) return joint;
-  return preferShipping(joint, {
-    reason: 'courier',
-    orders: 2,
-    grosze: first.grosze + second.grosze,
-    handleFee: first.grosze,
-  });
+  for (const kind of ['handleFee', 'worktopFee'] as const) {
+    const find = kind === 'handleFee' ? marketHandle : marketTop;
+    const items = pending.filter(find);
+    if (
+      !items.length ||
+      items.some((p) => {
+        const c = find(p)!;
+        return (
+          !cabinetCurrent(c, now) ||
+          p.unit !== c.unit ||
+          !Number.isSafeInteger(p.quantity) ||
+          p.quantity < 1 ||
+          p.amount !== Math.round(c.value * 100) * p.quantity
+        );
+      })
+    )
+      continue;
+    const observations = kind === 'handleFee' ? byHandle.get(items[0].sku!) : WORKTOP_BASKETS;
+    if (observations) best = preferShipping(best, checkedCheckout(pending, subtotal, now, observations));
+    if (items.length === pending.length || best.grosze === 0) continue;
+    // Keep each side intact and strictly smaller. A threshold applies to its own
+    // order only. Show a split only if both complete orders have one known rate.
+    const rest = pending.filter((p) => !find(p));
+    const amount = items.reduce((sum, p) => sum + p.amount!, 0);
+    if (
+      amount >= subtotal ||
+      rest.some((l) => l.amount == null || !Number.isSafeInteger(l.amount) || l.amount <= 0) ||
+      rest.reduce((sum, p) => sum + p.amount!, 0) !== subtotal - amount
+    )
+      continue;
+    const first = groupDelivery(store, amount, false, settings, items, now);
+    if (first.grosze == null || (first.orders ?? 1) !== 1) continue;
+    const second = groupDelivery(store, subtotal - amount, false, settings, rest, now);
+    if (second.grosze == null || (second.orders ?? 1) !== 1) continue;
+    best = preferShipping(best, {
+      reason: 'courier',
+      orders: 2,
+      grosze: first.grosze + second.grosze,
+      [kind]: first.grosze,
+    });
+  }
+  return best;
 }
 
 function quoteGroup(
@@ -264,6 +271,30 @@ function quoteGroup(
   }
   let local = estimateDelivery(store, subtotal, missing, postcode, area, pickup, now);
   if (pickup || store !== 'merkurymarket' || !zone || !pending.length) return local;
+  const tops = pending.filter(marketTop);
+  if (tops.length) {
+    if (!tariffValid(now) || tops.some((p) => !cabinetCurrent(marketTop(p)!, now)))
+      return { reason: 'expired' };
+    if (missing || !Number.isSafeInteger(subtotal) || subtotal <= 0) return { reason: 'missing' };
+    if (tops.some((p) => p.unit !== 'szt.' || !Number.isSafeInteger(p.quantity) || p.quantity < 1))
+      return { reason: 'unknown' };
+    if (
+      tops.some((p) => !marketTop(p)!.regional) ||
+      !(servedCities.has(zone) || regions.has(zone) || zone === 'Zamość')
+    )
+      local = { reason: 'unknown' };
+    const p = tops[0],
+      c = marketTop(p)!;
+    if (
+      pending.length === 1 &&
+      p.quantity === 1 &&
+      c.bulkyPLN &&
+      p.amount === subtotal &&
+      subtotal === Math.round(c.value * 100)
+    ) {
+      return preferShipping(local, { reason: 'bulky', grosze: Math.round(c.bulkyPLN * 100) });
+    }
+  }
   const hardware = pending.flatMap((p) => {
     const c = marketHandle(p);
     return c ? [{ p, c }] : [];

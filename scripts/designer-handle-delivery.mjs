@@ -58,11 +58,18 @@ export function reviewHandleBaskets(observations, byCode, previous = []) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const tops = process.argv[2] === '--worktops';
   const products = new Map(
-    cards('handles')
+    cards(tops ? 'worktops' : 'handles')
       .filter((c) => c.store === 'merkurymarket')
       .map((c) => [c.sku, { ...c, hardware: true }])
   );
+  if (tops)
+    for (const card of cards('handles')) {
+      if (card.store !== 'merkurymarket') continue;
+      assert(!products.has(card.sku));
+      products.set(card.sku, card);
+    }
   for (const [source, offers] of [
     ['models', 'cabinet-offers'],
     ['sinks', 'sink-offers'],
@@ -74,16 +81,16 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       products.set(c.sku, { ...c, name: names.get(c.sourceUrl) });
     }
   }
-  const id = 'handle-delivery';
+  const id = tops ? 'worktop-delivery' : 'handle-delivery';
   const baskets = reviewHandleBaskets(
-    process.argv.slice(2).flatMap((f) => JSON.parse(read(f))),
+    process.argv.slice(tops ? 3 : 2).flatMap((f) => JSON.parse(read(f))),
     products,
     existsSync(data(id)) ? cards(id) : []
   );
   const file = [
     '// Generated from public basket totals by scripts/designer-handle-delivery.mjs.',
     "import type { RetailBasket } from '@/features/room-designer/reviewed-cabinets';",
-    'export const HANDLE_BASKETS: readonly RetailBasket[] = [',
+    'export const ' + (tops ? 'WORKTOP' : 'HANDLE') + '_BASKETS: readonly RetailBasket[] = [',
     ...baskets.flatMap((c) => [
       '  // source: ' + c.sourceUrl + ' ' + c.products.map((p) => products.get(p.sku).sourceUrl).join(' '),
       '  ' + JSON.stringify(c) + ',',

@@ -75,7 +75,7 @@ module.exports = async function row(page, shot) {
       assert.match(await el('handle-quote-' + br).innerText(), /107,90/);
       return;
     }
-    if (process.env.QA_ROW_HARDWARE === '1') {
+    if (process.env.QA_ROW_HARDWARE === '1' || process.env.QA_ROW_TOPS === '1') {
       const shown = async (id, re) => {
         await page.waitForFunction(
           ([key, part]) =>
@@ -103,6 +103,102 @@ module.exports = async function row(page, shot) {
       await click('row-save');
       await wait(970);
       await open();
+      if (process.env.QA_ROW_TOPS === '1') {
+        await click('open-tops');
+        await shown('top-measure', /240 × 60 cm/);
+        await focus('top-measure', 'tops');
+        const find = async (q) => el('top-search').fill(q);
+        await find('czarny blat');
+        await shown('top-card-237979', /249,95/);
+        await click('top-plan-237979');
+        await shown('top-cuts-237979', /63,7/);
+        await focus('top-cuts-237979', 'cuts');
+        await shown('top-quote-237979', /1115,95/);
+        await focus('top-quote-237979', 'quoted');
+        await click('top-details-237979');
+        await shown('top-lines-237979', /Valorous/);
+        await focus('top-lines-237979', 'included');
+        await click('top-alone');
+        await shown('top-quote-237979', /348,95/);
+        await focus('top-quote-237979', 'alone');
+        await el('top-zip').fill('30001');
+        await shown('top-quote-237979', /294,95/);
+        await focus('top-quote-237979', 'krakow');
+        await el('top-thick').fill('99');
+        await shown('top-results', /Brak pasujących/);
+        await focus('top-results', 'none');
+        await el('top-thick').fill('');
+        await click('top-shop-bricomarche');
+        await find('blat biały kamień');
+        const br = 'blat-bialy-kamien-3050-x-600-x-38-mm-u2r5-juan';
+        await shown('top-card-' + br, /349,00/);
+        await shown('top-quote-' + br, /do potwierdzenia/);
+        await focus('top-card-' + br, 'brico');
+        await click('top-shop-leroymerlin');
+        await find('83282281');
+        await shown('top-card-83282281', /375,00/);
+        await focus('top-card-83282281', 'leroy');
+        await click('top-shop-castorama');
+        await find('5903246290523');
+        await shown('top-card-5903246290523', /708,00/);
+        await focus('top-card-5903246290523', 'cast');
+        await click('top-shop-all');
+        await el('top-zip').fill('00002');
+        await click('top-room');
+        await find('5601782');
+        await shown('top-quote-237979', /1115,95/);
+        await click('top-add-237979');
+        await shown('handles-added', /K205/);
+        await shown('top-summary', /Obmiar dla obecnego układu/);
+        await focus('open-tops', 'added');
+        await click('row-close');
+        await wait(1000);
+        await page.reload();
+        await open();
+        await click('open-tops');
+        await shown('top-selected', /K205/);
+        await click('top-saved-plan');
+        await shown('top-saved-cuts', /63,7/);
+        await focus('top-selected', 'saved');
+        await find('237979');
+        await shown('top-card-237979', /Masz już ten blat/);
+        await shown('top-quote-237979', /1115,95/);
+        await find('237976');
+        await shown('top-delta-237976', /50,00 zł więcej/);
+        await click('top-add-237976');
+        await focus('top-confirm', 'confirm');
+        await click('top-cancel');
+        await click('top-add-237976');
+        await click('top-confirm');
+        await shown('handles-added', /CREMONA/);
+        await click('row-close');
+        await tap('Zakupy');
+        const popup = page.waitForEvent('popup', { timeout: 10000 });
+        await tap('Eksportuj kosztorys');
+        const print = await popup;
+        const head = print.getByRole('heading', { name: 'Blaty kuchenne', exact: true }).first();
+        await head.waitFor({ timeout: 8000 });
+        const text = await print.locator('body').innerText();
+        assert.match(text, /odc. 1 \(240 × 60 cm\)/);
+        assert.doesNotMatch(text, /K205 BETON/);
+        await print.setViewportSize({ width: 980, height: 700 });
+        await head.evaluate((n) => n.scrollIntoView({ block: 'center' }));
+        await print.screenshot({ path: path.join(process.argv[3], 'print.png') });
+        await print.close();
+        await click('room-orders');
+        await el('orders-zip').fill('00002');
+        await focus('mark-237976', 'group');
+        const body = await page.locator('body').innerText();
+        assert.match(body, /1066,95 zł/);
+        assert.match(body, /Dostawa wg cennika · 99,00 zł/);
+        await click('mark-237976');
+        await page
+          .getByText(/^767,00 zł$/)
+          .first()
+          .waitFor({ timeout: 5000 });
+        await focus('mark-238042', 'bought');
+        return;
+      }
       await click('open-handles');
       await el('handle-count').fill('9');
       await shown('handle-results', /8 z \d+/);
@@ -159,10 +255,16 @@ module.exports = async function row(page, shot) {
       const before = await total();
       const courier = /Dostawa wg cennika · 99,00/;
       await page.getByText(courier).first().waitFor({ timeout: 5000 });
-      await page.getByText(/^793,91 zł$/).first().waitFor({ timeout: 5000 });
+      await page
+        .getByText(/^793,91 zł$/)
+        .first()
+        .waitFor({ timeout: 5000 });
       await focus('mark-78328', 'group');
       await click('mark-78328');
-      await page.getByText(/^767,00 zł$/).first().waitFor({ timeout: 5000 });
+      await page
+        .getByText(/^767,00 zł$/)
+        .first()
+        .waitFor({ timeout: 5000 });
       await page.getByText(courier).first().waitFor({ timeout: 5000 });
       await focus('mark-238042', 'bought');
       assert.equal(before - (await total()), 2691);

@@ -1,3 +1,4 @@
+import { worktopByUrl, topSize } from './worktop-index';
 import { handleByUrl } from './handle-index';
 import { cabinetRetail, cabinetNote, retailBySku } from './retail-cabinets';
 import { isWithdrawn } from './withdrawn-products';
@@ -159,6 +160,8 @@ export function homeDeliveryFrom(url: string, seller: string | undefined, now: n
   return age >= 0 && age < 30 * 86400000 ? offer : undefined;
 }
 export function storeCondition(url?: string, now = Date.now()) {
+  const top=worktopByUrl(url);
+  if(top)return [topSize(top), 'grubość '+top.thickness+' mm',top.onRequest?'na zamówienie':'',top.leadDays?'do '+top.leadDays+' dni roboczych':''].filter(Boolean).join(' · ');
   const handle = handleByUrl(url);
   if (handle) return [handle.pieces > 1 ? handle.pieces + ' szt. w opakowaniu' : '', handle.spacing ? 'Rozstaw otworów ' + handle.spacing.join(' lub ') + ' mm' : '', handle.frontMm ? 'Grubość frontu ' + handle.frontMm.join('–') + ' mm' : ''].filter(Boolean).join(' · ') || undefined;
   const retailNote = url && cabinetNote(url,now);

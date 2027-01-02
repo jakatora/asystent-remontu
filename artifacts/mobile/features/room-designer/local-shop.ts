@@ -11,6 +11,8 @@ import { openingTerms, openingProduct } from './opening-products';
 import { SHOWER_TRAYS } from '@/data/designer-trays';
 import { BATH_MANUAL } from '@/data/designer-bath-manual';
 import { handleByUrl, handleTerms } from './handle-index';
+import { worktopByUrl,worktopTerms } from './worktop-index';
+import { WORKTOPS } from '@/data/designer-worktops';
 import { HANDLES } from '@/data/designer-handles';
 import { cabinetKeywords } from './retail-cabinets';
 import { ALL_CARTONS, cartonFor, marketInfo, productCondition } from './cartons';
@@ -101,8 +103,8 @@ export function measuredGood(good: RoomGood, design: RoomDesign) {
 type Links = Record<string, { name: string; image?: string; ean?: string; category?: string }>;
 const cards: Links = { ...require('../../data/designer-links.json') };
 export const linkedCards: Readonly<Links> = cards;
-for (const h of HANDLES) {
-  cards[h.sourceUrl] = { name:h.name, image:h.image };
+for (const h of [...HANDLES,...WORKTOPS]) {
+  cards[h.sourceUrl] = { ...cards[h.sourceUrl], name:h.name, image:h.image };
   observations.set(h.sourceUrl, { value:h.value, unit:h.unit, fetchedAt:h.fetchedAt });
 }
 for (const item of MATCHED_CARDS) {
@@ -255,7 +257,7 @@ export function supplementalHits(query: string, store?: Store) {
       const opening=openingProduct('store:'+hit.store+':'+hit.sku);
       return {
         hit,
-        terms: kitchenTap(sinkKey(hit)) ? tapTerms(kitchenTap(sinkKey(hit))!) : sinkProduct(sinkKey(hit)) ? sinkTerms(sinkProduct(sinkKey(hit))!) : opening?openingTerms(opening):productTerms([hit.name,heatTerms(hit.url),models.get(hit.url)?.kind==='bed'||bedParts.has(sinkKey(hit))?bedTerms(hit.url):'',rugTerms(models.get(hit.url)),models.get(hit.url)?.colour, hit.sku, marketInfo(sinkKey(hit))?.article, cards[hit.url]?.ean, handleTerms(handleByUrl(hit.url)), cabinetKeywords(hit.url), deviceAliases(hit.name)].join(' ')),
+        terms: kitchenTap(sinkKey(hit)) ? tapTerms(kitchenTap(sinkKey(hit))!) : sinkProduct(sinkKey(hit)) ? sinkTerms(sinkProduct(sinkKey(hit))!) : opening?openingTerms(opening):productTerms([hit.name,heatTerms(hit.url),models.get(hit.url)?.kind==='bed'||bedParts.has(sinkKey(hit))?bedTerms(hit.url):'',rugTerms(models.get(hit.url)),models.get(hit.url)?.colour, hit.sku, marketInfo(sinkKey(hit))?.article, cards[hit.url]?.ean, handleTerms(handleByUrl(hit.url)), worktopTerms(worktopByUrl(hit.url)), cabinetKeywords(hit.url), deviceAliases(hit.name)].join(' ')),
       };
     });
   }

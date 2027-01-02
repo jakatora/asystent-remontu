@@ -1,10 +1,9 @@
 import type { RoomDesign } from '@/types/room-designer';
 import type { HandleCard } from './handle-index';
-import type { handleChoices } from './handle-products';
 import { buildOrders, type ShopOrder } from './room-orders';
 import { groupDelivery, type DeliveryEstimate, type Destination } from './designer-delivery';
 
-type Choice = ReturnType<typeof handleChoices>[number];
+type Choice = { c: Pick<HandleCard, 'store' | 'sku' | 'unit'>; total: number; add: number; spare: number };
 type HandleStore = HandleCard['store'];
 export type HandleComparison = {
   shipping: DeliveryEstimate;
@@ -59,8 +58,8 @@ function quote(choice: Choice, destination: Destination, existing?: ShopOrder): 
 
 // Only this room and the seller whose merchandise would change. Other stores
 // are unchanged, so their fees or missing amounts must never affect the ranking.
-export function compareHandles(
-  choices: readonly Choice[],
+export function compareAdditions<T extends Choice>(
+  choices: readonly T[],
   destination?: Destination,
   orders?: ReadonlyMap<HandleStore, ShopOrder>
 ) {
@@ -77,3 +76,5 @@ export function compareHandles(
     );
   return ranked;
 }
+export const compareHandles = compareAdditions;
+export const priorRoomOrders = priorHandleOrders;

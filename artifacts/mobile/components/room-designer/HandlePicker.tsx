@@ -8,113 +8,8 @@ import { stores } from '@/features/room-designer/store-finishes';
 import { formatPln } from '@/features/room-designer/room-cost';
 import { Action, Picture } from './ShopSearch';
 import { DeliveryOptions, useDestination } from './DeliveryDestination';
-import {
-  compareHandles,
-  priorHandleOrders,
-  type HandleComparison,
-} from '@/features/room-designer/handle-comparison';
-import { deliveryLabel } from '@/features/room-designer/cabinet-delivery';
-
-const money = (n: number) => formatPln(n / 100).replace(' ', '\u00a0');
-function HandleCost({
-  offer,
-  sku,
-  postcode,
-  inRoom,
-}: {
-  offer: HandleComparison;
-  sku: string;
-  postcode: string;
-  inRoom: boolean;
-}) {
-  const { shipping, products, missing, delivered, change, baseline, existing } = offer;
-  const [detail, toggle] = useState(false);
-  const label = deliveryLabel(shipping);
-  return (
-    <View style={s.quote} testID={'handle-quote-' + sku}>
-      {!!existing && (
-        <Txt w="semibold" style={s.name}>
-          Koszyk sklepu po dodaniu
-        </Txt>
-      )}
-      {inRoom && !existing && <Txt style={s.text}>Nowe zamówienie w tym sklepie</Txt>}
-      <Txt style={s.text}>
-        {missing ? 'Produkty z ceną' : 'Produkty'} · {money(products)}
-      </Txt>
-      {missing > 0 && <Txt style={s.text}>Bez ceny · {missing} poz.</Txt>}
-      {shipping.grosze == null ? (
-        <Txt style={s.text}>
-          {shipping.reason === 'expired'
-            ? 'Stawka dostawy wymaga aktualizacji.'
-            : 'Koszt dostawy do potwierdzenia.'}
-        </Txt>
-      ) : (
-        <>
-          <Txt style={s.text}>
-            Dostawa · {postcode} · {money(shipping.grosze)}
-          </Txt>
-          {!!label && <Txt style={s.text}>{label}</Txt>}
-          {shipping.handleFee != null && (
-            <Txt style={s.text}>
-              Wysyłka uchwytów i gałek · {money(shipping.handleFee)}. Pozostałe produkty ·{' '}
-              {money(shipping.grosze - shipping.handleFee)}.
-            </Txt>
-          )}
-          {shipping.comparedCheckout != null && shipping.comparedCheckout > shipping.grosze && (
-            <Txt style={s.text}>
-              Osobno o {money(shipping.comparedCheckout - shipping.grosze)} taniej niż w jednym zamówieniu.
-            </Txt>
-          )}
-        </>
-      )}
-      {delivered != null && (
-        <Txt w="bold" style={s.total}>
-          Razem z dostawą · {money(delivered)}
-        </Txt>
-      )}
-      {!!existing && change != null && baseline != null && (
-        <>
-          <Txt style={s.text}>Przed dodaniem · {money(baseline)} z dostawą</Txt>
-          <Txt w="semibold" style={s.name}>
-            {change < 0
-              ? 'Koszyk tańszy o ' + money(-change)
-              : change === 0
-                ? 'Bez dopłaty'
-                : 'Dopłacisz ' + money(change)}
-          </Txt>
-        </>
-      )}
-      {!!existing && delivered != null && baseline == null && (
-        <Txt style={s.text}>Bez poprzedniej wyceny nie wyliczymy różnicy.</Txt>
-      )}
-      {!!existing && (
-        <>
-          <TouchableOpacity
-            testID={'handle-details-' + sku}
-            accessibilityRole="button"
-            accessibilityState={{ expanded: detail }}
-            onPress={() => toggle(!detail)}
-          >
-            <Txt w="semibold" style={s.link}>
-              {detail ? 'Ukryj dotychczasowe zakupy' : 'Pokaż obecną listę · ' + existing.pending + ' poz.'}
-            </Txt>
-          </TouchableOpacity>
-          {detail && (
-            <View testID={'handle-lines-' + sku} style={{ gap: 6 }}>
-              {existing.lines
-                .filter((l) => !l.done)
-                .map((l) => (
-                  <Txt key={l.key} style={s.text}>
-                    {l.quantity} {l.unit} · {l.name} · {l.amount == null ? 'brak ceny' : money(l.amount)}
-                  </Txt>
-                ))}
-            </View>
-          )}
-        </>
-      )}
-    </View>
-  );
-}
+import { compareHandles, priorHandleOrders } from '@/features/room-designer/handle-comparison';
+import { OrderCost } from './OrderCost';
 
 export function HandlePicker({ design, add }: { design: RoomDesign; add: (g: RoomGood) => void }) {
   const needs = useMemo(() => handleNeeds(design), [design]);
@@ -315,7 +210,13 @@ export function HandlePicker({ design, add }: { design: RoomDesign; add: (g: Roo
                 </Txt>
               )}
               {quote && destination && (
-                <HandleCost offer={quote} inRoom={inRoom} sku={c.sku} postcode={destination.postcode} />
+                <OrderCost
+                  prefix="handle"
+                  offer={quote}
+                  inRoom={inRoom}
+                  sku={c.sku}
+                  postcode={destination.postcode}
+                />
               )}
               <TouchableOpacity accessibilityRole="link" onPress={() => void Linking.openURL(c.sourceUrl)}>
                 <Txt w="semibold" style={s.link}>
@@ -337,8 +238,6 @@ export function HandlePicker({ design, add }: { design: RoomDesign; add: (g: Roo
   );
 }
 const s = StyleSheet.create({
-  quote: { paddingVertical: 8, gap: 5, borderTopWidth: 1, borderTopColor: C.border },
-  total: { color: C.primaryDark, fontSize: 15, lineHeight: 21 },
   list: { padding: 12, gap: 10, backgroundColor: C.background },
   col: { flex: 1, minWidth: 98, gap: 5 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' },

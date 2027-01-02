@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-function barcode(value) {
+export function barcode(value) {
   assert.match(value, /^\d{13}$/);
   assert.equal([...value].reduce((sum, d, i) => sum + Number(d) * (i % 2 ? 3 : 1), 0) % 10, 0);
   return value;
@@ -20,7 +20,7 @@ function mm(field) {
   const size = field.match(/^([1-9]\d{0,3})mm$/)?.[1];
   return size ? Number(size) : undefined;
 }
-export function castHandle(c, day, images) {
+export function castRetail(c, day, images, titleRule) {
   const { store, sku, sourceUrl, product, spec, title: name } = c;
   assert(
     store === 'castorama' &&
@@ -36,11 +36,7 @@ export function castHandle(c, day, images) {
     /^https:\/\/www\.castorama\.pl\/(?:departments\/)?[a-z0-9-]+\/\d{13}_CAPL\.prd$/.test(product.url) &&
       product.url.endsWith('/' + sku + '_CAPL.prd')
   );
-  assert(
-    product.gtin13 === sku &&
-      product.name === name &&
-      /^(Uchwyt meblowy|Uchwyt do mebli|Gałka meblowa) /i.test(name)
-  );
+  assert(product.gtin13 === sku && product.name === name && titleRule.test(name));
   assert.equal(c.seller, 'Sprzedaje i wysyła przedsiębiorca: Castorama Polska');
   assert.equal(c.cta, 'Dodaj do koszyka', 'Brak przycisku zakupu');
   const fields = details({ spec });
@@ -78,13 +74,22 @@ export function castHandle(c, day, images) {
     );
   const imagePath = c.image.split('?')[0];
   assert(
-    /^https:\/\/media2\.castorama\.pl\/is\/image\/CastoramaPL\/[a-z0-9-]+~\d{13}_0[1-9]c[a-z0-9_]*$/i.test(
+    /^https:\/\/media2\.castorama\.pl\/is\/image\/CastoramaPL\/[a-z0-9-]+~\d{13}_\d[1-9]c[a-z0-9_]*$/i.test(
       imagePath
     )
   );
   assert(imagePath.includes('~' + sku + '_') && product.image[0].split('?')[0] === imagePath);
   const image = imagePath + '?%24MOB_PREV%24=&%24height=600&%24width=600';
   assert(images[image] === true, 'Zdjęcie do sprawdzenia');
+  return { fields, store, sku, name, sourceUrl, image, value, unit, pieces };
+}
+export function castHandle(c, day, images) {
+  const { fields, store, sku, name, sourceUrl, image, value, unit, pieces } = castRetail(
+    c,
+    day,
+    images,
+    /^(Uchwyt meblowy|Uchwyt do mebli|Gałka meblowa) /i
+  );
   const pitch = mm(fields['Odległość między punktami montażowymi']);
   const min = mm(fields['Minimalna grubość drzwi']),
     max = mm(fields['Maksymalna grubość drzwi']);

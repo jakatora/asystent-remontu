@@ -395,7 +395,8 @@ export function buildOrders(
     if (order.delivery.combined) order.label += ' · 1 paczka (szacunek)';
     const deliveryNote=deliveryLabel(order.delivery);
     if(deliveryNote) order.label+=' · '+deliveryNote;
-    const { handleFee, grosze } = order.delivery;
+    const { handleFee, worktopFee, grosze } = order.delivery;
+    if(worktopFee!=null && grosze!=null) order.label+=' · wysyłka blatów '+asMoney(worktopFee)+', pozostałych zakupów '+asMoney(grosze-worktopFee);
     if (handleFee != null && grosze != null) {
       order.label += ' · wysyłka uchwytów i gałek ' + asMoney(handleFee) + ', pozostałych zakupów ' + asMoney(grosze-handleFee);
     }

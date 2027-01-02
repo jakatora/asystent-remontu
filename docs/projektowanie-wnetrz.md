@@ -74,11 +74,11 @@ Zestawienie działów z 2027-01-02, po odjęciu powtórzeń w obrębie sklepu or
 
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
-| Castorama | 2 552 | 2 289 | 2 417 | 0 |
-| Leroy Merlin | 5 130 | 4 834 | 5 119 | 313 |
-| Merkury Market | 13 504 | 13 469 | 13 500 | 0 |
-| Bricomarché | 3 009 | 1 372 | 2 824 | 0 |
-| Łącznie | 24 195 | 21 964 | 23 860 | 313 |
+| Castorama | 2 609 | 2 346 | 2 474 | 0 |
+| Leroy Merlin | 5 150 | 4 854 | 5 139 | 313 |
+| Merkury Market | 13 677 | 13 642 | 13 673 | 0 |
+| Bricomarché | 3 018 | 1 381 | 2 833 | 0 |
+| Łącznie | 24 454 | 22 223 | 24 119 | 313 |
 
 W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 313 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
@@ -170,6 +170,17 @@ Podpowiedzi wolnych miejsc korzystają ze wstępnej głębokości i wysokości 6
 
 Suma dotyczy samych wybranych produktów. Sprawdź, czy trzeba dokupić blat, zlew, sprzęt, cokół lub inne akcesoria. Dostawa i montaż nie wchodzą w tę kwotę. Brak ceny pojawi się w podsumowaniu. Uzupełnisz ją w kosztorysie. Przeniesienie szafki z listy na plan zachowuje Twoją cenę i oznaczenie **Mam już**. Jeśli masz dwie sztuki, a ustawisz trzy, we wspólnych zakupach pojawi się jedna do kupienia.
 
+## Blaty kuchenne
+
+1. W **Meble → Zabudowa kuchenna → Dobierz blat do szafek** sprawdź odcinki nad dolnymi szafkami. Obmiar uwzględnia rzeczywistą szerokość szafek, przerwy, różnice wysokości i głębokość przy zlewie. Wysokie słupki, górne szafki i modele z opisem „z blatem” są pomijane. Bez ustawień zlewu przyjmujemy głębokość co najmniej 60 cm.
+2. Wpisz „czarny blat” albo kod, np. 5601782. Możesz określić grubość w milimetrach i wybrać sklep. Po wybraniu **Pokaż podział i pozostałe fragmenty** zobaczysz, ile pełnych blatów potrzeba, jak podzielić je na odcinki i ile materiału pozostanie. Ten sam produkt znajdziesz też w **Materiały → Produkty → Kuchnia → Blaty**.
+3. Wybierz **Z dostawą**. Po podaniu kodu porównasz koszt samych blatów albo dopłatę do zakupów w tym samym sklepie. Wyceny niepełne są na końcu. Jeżeli obie kwoty są znane, przy zamianie widzisz różnicę względem dotychczasowej liczby sztuk i ceny z projektu.
+4. Po wybraniu **Dodaj do zakupów** wybrany model i liczba sztuk są w kosztorysie. Wróć przez **Sprawdź lub zmień blat**. Po zmianie szafek projektant przelicza obmiar i informuje o brakach lub nadmiarze. Zmiana produktu lub ilości wymaga potwierdzenia. Możesz ją cofnąć. Przy kilku różnych blatach na liście lub pozycji oznaczonej jako posiadana sprawdź zakupy ręcznie.
+
+**Przykład z 2027-01-02.** Nad trzema szafkami Valorous po 80 cm potrzeba 240 cm blatu. Z [blatu K205 Beton czarny](https://www.merkurymarket.pl/produkt/blat-kuchenny-roboczy-k205-beton-czarny-3040x600x28mm,237979.html) o długości 304 cm po jednym cięciu zostaje ok. 63,7 cm. Dla 00-002 sam blat z przesyłką kosztował 348,95 zł. Zamówiony z szafkami zwiększał kwotę z 866 zł do 1 115,95 zł. Dostawa całego zestawu pozostawała na poziomie 99 zł. Zamiana na [Dąb Cremona](https://www.merkurymarket.pl/produkt/blat-kuchenny-roboczy-2738-dab-cremona-3040x600x38mm,237976.html) zwiększała koszt o 50 zł.
+
+**Założenia obmiaru.** Jeden model dla wszystkich prostych odcinków. Każdy odcinek mieści się w jednym kawałku. Liczymy 3 mm na cięcie, zachowujemy przednią krawędź i nie odejmujemy otworów od długości. Dla większych układów podział może zużyć więcej sztuk niż najlepszy możliwy układ. Sprawdź łączenia w narożnikach, głębokość, naddatki, grubość, obrzeża, szablon zlewu i czy zestaw zawiera już blat. Ceny nie obejmują usług. Wybór aktualizuje zakupy i wydruk. Widoki 2D i 3D oraz obliczenia luzu nad baterią zachowują dotychczasowe uproszczenia.
+
 ## Zlew i blat
 
 W **Meble → Zlewozmywak i szafka** wybierz szafkę pod zlew na planie, dodaj jedną szafkę lub zastąp przykładową zabudowę proponowanym zestawem. Możesz też zacząć od **Materiały → Produkty**, wyszukać np. „95484807” i wybrać **Dobierz do szafki**.
@@ -180,7 +191,7 @@ W **Meble → Zlewozmywak i szafka** wybierz szafkę pod zlew na planie, dodaj j
 
 Przykład z 2027-01-01. Trzy szafki Valorous o szerokości 80 cm każda kosztowały razem 767 zł. [Zlew Ryga 58 × 50 cm](https://www.leroymerlin.pl/produkty/zlewozmywak-czarny-58x50cm-zlew-kuchenny-1-komorowy-syfon-nablatowy-do-szafki-od-60cm-ryga-primagran-95484807.html) za 699,99 zł wymaga szafki od 60 cm. Suma za rząd i zlew wynosiła 1 466,99 zł. Projekt przenosi jedną sztukę z listy zakupów na plan i zachowuje ręcznie ustawioną cenę.
 
-Blat na rysunku jest poglądowy. Koszt blatu, jego wycięcia, montażu i dostawy trzeba uwzględnić osobno. Sprawdź szablon wycięcia, luzy, miejsce na syfon i baterię oraz otwieranie okna. Brak podanej minimalnej szerokości szafki oznacza konieczność sprawdzenia jej u producenta. Model narożny można dopisać do zakupów, ale nie osadzić w prostym rzędzie.
+Blat na rysunku jest poglądowy. W sekcji **Zabudowa kuchenna** dobierzesz blat i porównasz koszty dostawy. Wycięcia oraz montaż wyceń osobno. Sprawdź szablon wycięcia, luzy, miejsce na syfon i baterię oraz otwieranie okna. Brak podanej minimalnej szerokości szafki oznacza konieczność sprawdzenia jej u producenta. Model narożny można dopisać do zakupów, ale nie osadzić w prostym rzędzie.
 
 ### Ile kosztują szafki z dostawą
 
@@ -698,7 +709,7 @@ Spisy [Castoramy](https://www.castorama.pl/static/sitemap_products2.xml) i [Bric
 API z 2027-01-01 zawiera 2 402 928 kart. Na bazę v10 nałożono 118 dodatkowych kart Castoramy i 1 182 brakujące adresy zdjęć (1 176 w Castoramie, 6 w Bricomarché), w tym 130 adresów z kart grzejników. Warstwa w pamięci serwera zachowuje kolejność i numery wierszy tak jak pełne scalenie. Działa tylko przy zgodnej dacie, licznikach źródeł i ostatnim numerze wiersza v10. Nie zmienia danych na wolumenie. Po pełnej wymianie pliku na v11 lub nowszy nie doda tych kart po raz drugi.
 
 1. Przy następnym imporcie użyj pełnego pliku `catalog-20270101-v11-heat.sqlite` do walidacji. Jeżeli serwer nadal ma fizyczny plik v10, generuj dla niego jedną zbiorczą różnicę względem v10.
-2. Zbuduj `pack`, `delta` i `merge` według instrukcji powyżej. Zweryfikuj, że kolejny przebieg `delta` na scalonej bazie nie wykazuje braków. Po dodaniu uchwytów i gałek 2027-01-02 katalog lokalny ma 24 203 karty. Po odjęciu dwóch wycofanych płytek i sześciu baterii Castoramy w działach widać 24 195 kart. Katalog lokalny częściowo pokrywa się z indeksem.
+2. Zbuduj `pack`, `delta` i `merge` według instrukcji powyżej. Zweryfikuj, że kolejny przebieg `delta` na scalonej bazie nie wykazuje braków. Po dodaniu blatów 2027-01-02 katalog lokalny ma 24 462 karty. Po odjęciu dwóch wycofanych płytek i sześciu baterii Castoramy w działach widać 24 454 karty. Katalog lokalny częściowo pokrywa się z indeksem.
 3. Po sprawdzeniu zastąp pakiet w backendzie w `src/services/remont-designer-v11.json.gz`. Przy zmianie wersji bazowej dostosuj kontrolę w `remont-designer-additions.cjs`. Testy serwera porównują numery produktów, stronicowanie i adresy zdjęć. Dla tej wersji porównano też 196 stron wyników z kopią po scaleniu.
 4. Po wdrożeniu sprawdź wersję API przez wyszukiwarkę. Test `QA_ONLINE=1` z `QA_INDEX_V11=1` sprawdza m.in. kod łóżka 5903855109148, materac 5903631115776 i zdjęcie gresu 0718472888872.
 
@@ -800,6 +811,15 @@ Włącz **Z dostawą** i wpisz kod pocztowy. Tryb **Tylko dodawane** porównuje 
 3. Uruchom `node scripts/designer-handles.mjs PRODUKTY_MM.json KARTY_MM OFERTY_LM.json RRRR-MM-DD KARTY_CAST ZDJECIA.json OFERTY_BRICO.json`. Plik zdjęć jest mapą adresów do wyników sprawdzenia. Porównaj liczebność katalogu i sprawdź odrzucone oferty.
 4. Uruchom `node scripts/designer-handle-delivery.mjs KOSZYKI.json`. Można podać kilka plików w formacie obserwacji koszyka opisanym przy szafkach. Wybierz zwykły przelew i krajową opcję transportu. Wystarczy podgląd całkowitej kwoty brutto w anonimowym koszyku bez składania zamówienia. Import sprawdza każdą kwotę i odrzuca utratę wcześniejszych wycen.
 5. Uruchom `node --test scripts/designer-retail-cabinets.test.mjs scripts/designer-handle-delivery.test.mjs` oraz testy aplikacji. Powtórz odbiór w kreatorze i na liście zakupów.
+
+### Weryfikacja blatów i ich dostawy
+
+Na 2027-01-02 do wyboru jest 265 modeli z ceną za sztukę i sprawdzonym adresem zdjęcia. Wśród nich są 173 z Merkury Market, 57 z Castoramy, 20 z Leroy Merlin i 15 z Bricomarché. Sześć kart Bricomarché występowało już w katalogu lokalnym. Przyrost wynosi 259 unikalnych kart.
+
+- Zweryfikowane przykłady to [dębowy blat Castoramy](https://www.castorama.pl/blat-drewniany-2-7-x-60-x-300-cm-dab/5903246290523_CAPL.prd), [Aluminium z Leroy Merlin](https://www.leroymerlin.pl/produkty/blat-kuchenny-laminowany-aluminium-040l-2-8x62x305-cm-83282281.html) i [Biały kamień z Bricomarché](https://www.bricomarche.pl/blat-bialy-kamien-3050-x-600-x-38-mm-u2r5-juan). Ceny sprawdź w wybranym sklepie. Oferta za metr, brak aktualnej ceny, różne długości w tytule i specyfikacji lub brak potwierdzenia zakupu wykluczają automatyczny dobór.
+- Z 200 sprawdzonych kart Merkury Market dla 25 nie potwierdzono przypisania do kategorii, dla dwóch kolejnych zabrakło potwierdzenia dostępności. Do dalszej weryfikacji pozostają m.in. inne rozmiary, oferty na metry, wyroby na zamówienie według wymiarów i warianty sprzedawców zewnętrznych. Katalog lokalny nie stanowi pełnej oferty sieci.
+- Dla 107 kart potwierdzono na stronie jedną przesyłkę wielkogabarytową za 99 zł. W [koszyku Merkury Market](https://www.merkurymarket.pl/koszyk/) sprawdzono 16 konkretnych konfiguracji z 10 modelami, w tym 13 z szafkami. Porównujemy je z [dostawą lokalną](https://www.merkurymarket.pl/koszty-dostawy/) i kosztami dwóch niezależnych zamówień. Liczą się kod, ceny, ilości i terminy ważności. Bez potwierdzenia dla danego koszyka koszt pozostaje otwarty. Pozostałe sieci wymagają osobnych stawek dla tych wymiarów.
+- Do odtworzenia danych potrzebne są publiczne karty, odczyty cen i zdjęć z tego samego dnia oraz wykaz kategorii. Skrypt `designer-merkury.mjs` przyjmuje listę kodów w trybie `--delivery`. Skrypt `designer-worktops.mjs` sprawdza ofertę, jednostkę, zgodność wymiarów i dostępność zdjęcia. Skrypt `designer-handle-delivery.mjs --worktops` porównuje pozycje i kwotę z VAT po wybraniu konkretnej metody transportu. Obserwacje koszyka są anonimowe i nie zawierają zamówień użytkowników.
 
 ### Zlewozmywaki do projektowania
 
@@ -1108,6 +1128,7 @@ Ustawienie `QA_FURNITURE=1` dla testu przeglądarkowego włącza scenariusz kuch
 - Scenariusz `QA_SINK=1` z `QA_SINK_DELIVERY=1` porównuje zlew i zestaw z szafkami dla 30-001 oraz 00-002. Sprawdza wspólną i oddzielną dostawę, brak wyceny przy BW6020, wyposażenie zestawu, zmianę ceny za sztukę i komplet oraz zapis własnej ceny po ponownym otwarciu.
 - Scenariusz `QA_TAPS=1` z `QA_TAPS_BASKET=1` sprawdza zamówienie Valorous ze zlewem Pico 2 i osobną wysyłką baterii Kongo. Dla 00-002 szacunek to **1 417,99 zł**. Scenariusz sprawdza też listę produktów i ich ilości.
 - Scenariusz `QA_ROW=1` z `QA_ROW_RETAIL=1` sprawdza skład zestawu, darmową dostawę partnera, nieznaną stawkę, własną cenę, zmianę kolejności, zapis i usunięcie ceny.
+- Scenariusz `QA_ROW=1` z `QA_ROW_TOPS=1` sprawdza cztery sklepy, obmiar, podział blatu, kody dostawy, różnicę przy zamianie, zapis, ponowne otwarcie, wydruk i odhaczenie produktu.
 - Scenariusz `QA_ROW=1` z `QA_ROW_HARDWARE=1` porównuje zakup osobno, z szafkami, z dostawą lokalną oraz po zmianie liczby sztuk w zapisanym pokoju.
 - Scenariusz `QA_ROW=1` z `QA_ROW_STORES=1` sprawdza wymiary, cenę i liczbę opakowań Castoramy, wyszukiwanie Bricomarché po EAN, nieznaną dostawę i zapis ceny.
 - Scenariusz `QA_ROW=1` z `QA_ROW_HANDLES=1` obejmuje dobór uchwytów do dziewięciu frontów, wielopaki, zmianę sklepu, kod produktu, nieprawidłowy rozstaw i ponowne otwarcie.
