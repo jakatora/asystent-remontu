@@ -106,6 +106,20 @@ Dotknięte pliki: `camera.ts`, `useOrbitCamera.ts`, `RoomView3D.tsx`, `RoomView3
 
 Sofa przesunęła się z `2.700, 3.600` na `2.900, 3.750`. Jedno cofnięcie przywróciło start. „Obróć 90°” i cofnięcie obrotu też działają.
 
+## 2027-01-02 — Grok, etap 7 (grafika 3D)
+
+Gałąź: `grok/wnetrza-grafika-3d`. Scalono `codex/remont-wnetrza-20270101` (`fb5c7556`). Reducera po stronie grafiki, schematu i szablonów nie zmieniano. Merge przyniósł zmiany Codexa w `reducer.ts` i katalogu cen.
+
+Dotknięte pliki: `camera.ts`, `furniture-models.ts`, `textures.ts`, `three-builder.ts`, `stage7-graphics.test.ts`.
+
+- Widok z wnętrza, z narożnika i sufitu ma matowy sufit. Wieczorem jest cieplejszy i ciemniejszy. W izometrii i z góry sufit zostaje schowany. Lampa sufitowa i przewód dochodzą do płaszczyzny sufitu.
+- Ściany prostokątnego pokoju zachodzą na siebie w narożniku, więc wieczorem nie widać przerywanej jasnej kreski. Szafka RTV i telewizor mają ciemnoszary satynowy materiał z jaśniejszą krawędzią.
+- Widok „Z wnętrza” ma pole widzenia 68–70° i stoi bliżej przeciwległej ściany. W kuchni widać cały ciąg blatu, lodówkę i stół.
+- Łóżko ma zaokrągloną kołdrę z fałdą i obszyciem, materiałowy zagłówek i miękkie poduszki. Szafka nocna ma linię szuflady i gałkę.
+- Farba na ścianie ma drobny szum wałka. W dzień i w studio okno kładzie miękką plamę światła na podłodze.
+
+Sofa przesunęła się z `2.700, 3.600` na `0.430, 1.900`. Jedno cofnięcie przywróciło start. „Obróć 90°” ustawiło sofę na 270°, a cofnięcie wróciło do 180°.
+
 ## Zasady na kolejne etapy
 
 - Grok scala bazę Codexa przez merge, bez rebase i bez pushowania na gałąź Codexa.

@@ -567,7 +567,8 @@ export function buildFurnitureModel(item: PlacedItem, variant: 'cook' | 'prep' |
       const rail = Math.min(.055,Math.max(.018,(w-mw)/2)), head=Math.min(.085,Math.max(.018,(d-md)*.6));
       const y = Math.min(h*.48,.30);
       const add = (name:string,mesh:THREE.Object3D) => { mesh.name=name;root.add(mesh); };
-      add('headboard',rounded(w,h,head,tone.accent,0,h/2,-d/2+head/2,.016));
+      const cloth = { map: upholsteryTexture(), roughness: 0.92, metalness: 0 };
+      add('headboard',rounded(w,h,Math.max(head,.1),tone.accent,0,h/2,-d/2+Math.max(head,.1)/2,.04,cloth));
       for(const sign of [-1,1]) add('rail',rounded(rail,y,d,tone.accent,sign*(w-rail)/2,y/2,0,.012));
       add('rail',rounded(w,y*.8,head,tone.accent,0,y*.6,d/2-head/2,.012));
       if(spec?.storage) add('storage',rounded(w-2*rail,.045,d-2*head,tone.body,0,.05,0,.009));
@@ -580,20 +581,51 @@ export function buildFurnitureModel(item: PlacedItem, variant: 'cook' | 'prep' |
       if(spec?.mattress || item.bedding?.mattress) {
         const thickness = (partByKey(item.bedding?.mattress)?.heightCm??17)/100;
         const top=y-.016+thickness;
-        add('mattress',rounded(mw,thickness,md,'#F8FAFC',0,top-thickness/2,0,.022));
-        add('blanket',rounded(mw*.99,.045,md*.62,tone.body,0,top+.018,md*.175,.018));
-        for(const offset of mw>=1.2?[-.23,.23]:[0])add('pillow',rounded(mw*(mw>=1.2?.4:.72),.095,.3,'#FFFFFF',offset*mw,top+.046,-md*.34,.04));
+        add('mattress',rounded(mw,thickness,md,'#F4F1EA',0,top-thickness/2,0,.022));
+        add('blanket',rounded(mw*1.02,.1,md*.68,shade(tone.body,-10),0,top+.035,md*.14,.06,cloth));
+        add('duvet-fold',rounded(mw*.92,.028,md*.1,shade(tone.body,-22),0,top+.08,md*.04,.012,cloth));
+        add('duvet-fold',rounded(mw*.86,.022,md*.08,shade(tone.body,8),0,top+.075,md*.22,.01,cloth));
+        add('duvet-hem',rounded(mw*1.01,.07,md*.08,shade(tone.body,-16),0,top+.01,md*.46,.03,cloth));
+        for(const offset of mw>=1.2?[-.23,.23]:[0]) {
+          const pillow = rounded(mw*(mw>=1.2?.42:.74),.13,.34,'#F8F5F0',offset*mw,top+.055,-md*.34,.07,cloth);
+          pillow.rotation.z = offset < 0 ? 0.05 : -0.04;
+          pillow.scale.set(1, 0.86, 1.04);
+          add('pillow', pillow);
+        }
       }
       return root;
     }
+    const cloth = { map: upholsteryTexture(), roughness: 0.92, metalness: 0 };
     root.add(rounded(w, 0.14, d, tone.accent, 0, 0.1, 0, 0.03));
     root.add(rounded(0.06, 0.16, 0.06, tone.accent, -w * 0.42, 0.08, d * 0.42, 0.015));
     root.add(rounded(0.06, 0.16, 0.06, tone.accent, w * 0.42, 0.08, d * 0.42, 0.015));
-    root.add(rounded(w * 0.96, 0.16, d * 0.96, '#F8FAFC', 0, 0.28, 0, 0.05));
-    root.add(rounded(w * 0.98, 0.1, d * 0.68, tone.body, 0, 0.4, 0.12, 0.04));
-    root.add(rounded(w, h * 0.78, 0.1, tone.accent, 0, h * 0.48, -d / 2 + 0.05, 0.03));
-    root.add(rounded(w * 0.36, 0.12, 0.28, '#FFFFFF', -w * 0.22, 0.44, -d * 0.32, 0.05));
-    root.add(rounded(w * 0.36, 0.12, 0.28, '#FFFFFF', w * 0.22, 0.44, -d * 0.32, 0.05));
+    root.add(rounded(w * 0.96, 0.16, d * 0.96, '#F4F1EA', 0, 0.28, 0, 0.05));
+    const duvet = rounded(w * 1.02, 0.12, d * 0.72, shade(tone.body, -8), 0, 0.42, 0.1, 0.07, cloth);
+    duvet.name = 'duvet';
+    root.add(duvet);
+    const foldA = rounded(w * 0.9, 0.03, 0.07, shade(tone.body, -22), 0, 0.485, d * 0.02, 0.012, cloth);
+    foldA.name = 'duvet-fold';
+    root.add(foldA);
+    const foldB = rounded(w * 0.84, 0.024, 0.06, shade(tone.body, 10), 0, 0.478, d * 0.2, 0.01, cloth);
+    foldB.name = 'duvet-fold';
+    root.add(foldB);
+    const hem = rounded(w * 1.01, 0.08, 0.09, shade(tone.body, -18), 0, 0.39, d * 0.44, 0.035, cloth);
+    hem.name = 'duvet-hem';
+    root.add(hem);
+    const headboard = rounded(w, 0.92, 0.12, shade(tone.accent, -8), 0, 0.5, -d / 2 + 0.06, 0.045, cloth);
+    headboard.name = 'headboard';
+    root.add(headboard);
+    const pillowL = rounded(w * 0.38, 0.15, 0.32, '#F8F5F0', -w * 0.22, 0.49, -d * 0.28, 0.075, cloth);
+    const pillowR = rounded(w * 0.38, 0.145, 0.32, '#F3EFE8', w * 0.22, 0.485, -d * 0.28, 0.075, cloth);
+    pillowL.rotation.z = 0.06;
+    pillowR.rotation.z = -0.05;
+    pillowL.rotation.x = -0.08;
+    pillowR.rotation.x = -0.06;
+    pillowL.scale.set(1, 0.88, 1.05);
+    pillowR.scale.set(1.02, 0.86, 1.04);
+    pillowL.name = 'pillow';
+    pillowR.name = 'pillow';
+    root.add(pillowL, pillowR);
     return root;
   }
 
@@ -617,6 +649,18 @@ export function buildFurnitureModel(item: PlacedItem, variant: 'cook' | 'prep' |
   if (item.kind === 'wardrobe' || item.kind === 'dresser' || item.kind === 'nightstand') {
     root.add(rounded(w * 0.96, 0.08, d * 0.92, shade(tone.body, -40), 0, 0.04, 0, 0.01));
     root.add(rounded(w, h - 0.04, d, tone.body, 0, h / 2 + 0.02, 0, 0.018));
+    if (item.kind === 'nightstand') {
+      const drawer = rounded(w * 0.86, h * 0.38, 0.02, tone.accent, 0, h * 0.58, d / 2 + 0.01, 0.006);
+      drawer.name = 'drawer';
+      root.add(drawer);
+      const line = rounded(w * 0.78, 0.008, 0.012, shade(tone.accent, -24), 0, h * 0.4, d / 2 + 0.02, 0.002);
+      line.name = 'drawer-line';
+      root.add(line);
+      const knob = mesh(new THREE.SphereGeometry(0.014, 10, 8), '#C4B8A8', 0, h * 0.58, d / 2 + 0.028, chrome);
+      knob.name = 'drawer-knob';
+      root.add(knob);
+      return root;
+    }
     const doors = item.kind === 'wardrobe' ? 2 : 1;
     for (let i = 0; i < doors; i++) {
       const x = doors === 1 ? 0 : i === 0 ? -w * 0.24 : w * 0.24;

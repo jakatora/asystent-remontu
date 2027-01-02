@@ -360,9 +360,19 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
       break;
     }
     case 'tv-stand': {
-      root.add(box(w, h * 0.7, d, c, 0, h * 0.35, 0));
-      root.add(box(w * 0.92, h * 0.55, 0.04, '#0F172A', 0, h + 0.28, -d * 0.1));
-      root.add(box(0.08, 0.12, 0.08, '#1E293B', 0, h + 0.04, 0));
+      const evening = design.lightingMood === 'evening';
+      const satin = {
+        roughness: 0.36,
+        metalness: 0.12,
+        emissive: evening ? '#6B7280' : '#000000',
+        emissiveIntensity: evening ? 0.42 : 0,
+      };
+      root.add(box(w, h * 0.7, d, '#8B939E', 0, h * 0.35, 0, satin));
+      root.add(box(w * 0.98, 0.018, d * 0.98, '#E5E7EB', 0, h * 0.7, 0, { roughness: 0.26, metalness: 0.18, emissive: evening ? '#9CA3AF' : '#000000', emissiveIntensity: evening ? 0.25 : 0 }));
+      root.add(box(w * 0.42, h * 0.42, 0.012, '#C4CAD3', -w * 0.24, h * 0.36, d / 2 + 0.004, satin));
+      root.add(box(w * 0.42, h * 0.42, 0.012, '#C4CAD3', w * 0.24, h * 0.36, d / 2 + 0.004, satin));
+      root.add(box(0.05, 0.012, 0.012, '#F3F4F6', -w * 0.08, h * 0.36, d / 2 + 0.014, { roughness: 0.3, metalness: 0.3 }));
+      root.add(box(0.05, 0.012, 0.012, '#F3F4F6', w * 0.4, h * 0.36, d / 2 + 0.014, { roughness: 0.3, metalness: 0.3 }));
       break;
     }
     case 'shelf': {
@@ -679,11 +689,26 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
       break;
     }
     case 'wall-tv': {
-      root.add(box(w, h, d, '#111827', 0, h / 2, 0, { roughness: 0.28, metalness: 0.2 }));
-      const screen = box(w * 0.92, h * 0.86, 0.012, '#0B1220', 0, h / 2, d / 2 + 0.004, { emissive: '#1E3A5F', emissiveIntensity: 0.35, roughness: 0.12 });
+      const evening = design.lightingMood === 'evening';
+      const satin = {
+        roughness: 0.32,
+        metalness: 0.16,
+        emissive: evening ? '#9CA3AF' : '#000000',
+        emissiveIntensity: evening ? 0.38 : 0,
+      };
+      root.add(box(w, h, d, '#A8B0BA', 0, h / 2, 0, satin));
+      root.add(box(w * 0.98, 0.014, d * 0.7, '#F3F4F6', 0, h - 0.012, 0, { roughness: 0.24, metalness: 0.22, emissive: evening ? '#D1D5DB' : '#000000', emissiveIntensity: evening ? 0.3 : 0 }));
+      root.add(box(0.014, h * 0.96, d * 0.7, '#F3F4F6', -w / 2 + 0.01, h / 2, 0, { roughness: 0.24, metalness: 0.22 }));
+      root.add(box(0.014, h * 0.96, d * 0.7, '#F3F4F6', w / 2 - 0.01, h / 2, 0, { roughness: 0.24, metalness: 0.22 }));
+      const screen = box(w * 0.88, h * 0.8, 0.012, '#8B95A3', 0, h / 2, d / 2 + 0.004, {
+        emissive: '#6B7280',
+        emissiveIntensity: evening ? 0.45 : 0.18,
+        roughness: 0.22,
+        metalness: 0.08,
+      });
       screen.name = 'tv-screen';
       root.add(screen);
-      root.add(box(0.18, 0.03, 0.04, '#334155', 0, 0.04, -d * 0.1));
+      root.add(box(0.18, 0.03, 0.04, '#4B5563', 0, 0.04, -d * 0.1, satin));
       break;
     }
     case 'mirror': {
@@ -827,11 +852,20 @@ function wallGroup(design:RoomDesign,segment:WallSegment,name:string){
     const {width,height,product,finish,color}=face;
     const visual=product?{...product,...orientedVisual(product,design.wallTileDirection),
       offset:design.wallTileOffset,grid:finish==='tiles'?design.wallTileGrid:undefined,surfaceWM:width,surfaceHM:height}:undefined;
-    const material=mat('#FFFFFF',{roughness:product?.surface==='polysk'?.12:finish==='tiles'?.35:finish==='slats'?.55:.82});
+    const material=mat('#FFFFFF',{roughness:product?.surface==='polysk'?.12:finish==='tiles'?.35:finish==='slats'?.55:.82, side: THREE.DoubleSide});
     material.map=createWallTexture(finish,color,visual);
-    if (design.lightingMood === 'evening') material.color.set('#6B5344');
+    // Leave wall faces on the true corner. A depth offset opened a hairline that showed the evening background.
+    if (design.lightingMood === 'evening') {
+      material.color.set('#6B5344');
+      material.emissive.set('#8E8880');
+      material.emissiveIntensity = 0.78;
+    }
     if(finish==='tiles' && product) material.userData.tilePhoto=tileSurface(design,product,'wall',width,height);
-    const mesh=new THREE.Mesh(new THREE.BoxGeometry(width,height,WALL_T),material);
+    // Rectangular runs stop on the outline. Extending them by one wall thickness
+    // closes the inner corner so the adjoining wall end-face cannot draw a seam.
+    const fullRun = Math.abs(width - Math.hypot(segment.x2 - segment.x1, segment.y2 - segment.y1)) < 0.02;
+    const span = roomShapeOf(design) === 'rect' && fullRun ? width + WALL_T : width;
+    const mesh=new THREE.Mesh(new THREE.BoxGeometry(span,height,WALL_T),material);
     // Both sides use increasing plan coordinates. BoxGeometry mirrors its
     // back face, moving staggered cuts away from south/west openings.
     if (finish==='tiles' && product) {
@@ -843,7 +877,8 @@ function wallGroup(design:RoomDesign,segment:WallSegment,name:string){
     mesh.position.set(face.cx,face.cy,face.cz);
     if (!face.across) mesh.rotation.y=-Math.PI/2;
     mesh.receiveShadow=true;
-    mesh.castShadow=true;
+    // Wall boxes meeting at a corner otherwise throw a hard self-shadow line.
+    mesh.castShadow=false;
     root.add(mesh);
   }
   addMural(root,design,segment,WALL_T);
@@ -859,12 +894,12 @@ function addWall(group: THREE.Group, design: RoomDesign, wall: WallId, hidden: r
 
   const board =
     wall === 'north'
-      ? box(design.lengthM, 0.1, 0.035, '#F5F5F4', design.lengthM / 2, 0.05, 0.06)
+      ? box(design.lengthM - 0.08, 0.1, 0.035, '#F5F5F4', design.lengthM / 2, 0.05, 0.06)
       : wall === 'south'
-        ? box(design.lengthM, 0.1, 0.035, '#F5F5F4', design.lengthM / 2, 0.05, design.widthM - 0.06)
+        ? box(design.lengthM - 0.08, 0.1, 0.035, '#F5F5F4', design.lengthM / 2, 0.05, design.widthM - 0.06)
         : wall === 'west'
-          ? box(0.035, 0.1, design.widthM, '#F5F5F4', 0.06, 0.05, design.widthM / 2)
-          : box(0.035, 0.1, design.widthM, '#F5F5F4', design.lengthM - 0.06, 0.05, design.widthM / 2);
+          ? box(0.035, 0.1, design.widthM - 0.08, '#F5F5F4', 0.06, 0.05, design.widthM / 2)
+          : box(0.035, 0.1, design.widthM - 0.08, '#F5F5F4', design.lengthM - 0.06, 0.05, design.widthM / 2);
   board.name = `baseboard-${wall}`;
   board.visible = visible;
   group.add(board);
@@ -872,12 +907,12 @@ function addWall(group: THREE.Group, design: RoomDesign, wall: WallId, hidden: r
 
   const crown =
     wall === 'north'
-      ? box(design.lengthM, 0.05, 0.03, '#FAFAF9', design.lengthM / 2, h - 0.03, 0.06)
+      ? box(design.lengthM - 0.08, 0.05, 0.03, '#FAFAF9', design.lengthM / 2, h - 0.03, 0.06)
       : wall === 'south'
-        ? box(design.lengthM, 0.05, 0.03, '#FAFAF9', design.lengthM / 2, h - 0.03, design.widthM - 0.06)
+        ? box(design.lengthM - 0.08, 0.05, 0.03, '#FAFAF9', design.lengthM / 2, h - 0.03, design.widthM - 0.06)
         : wall === 'west'
-          ? box(0.03, 0.05, design.widthM, '#FAFAF9', 0.06, h - 0.03, design.widthM / 2)
-          : box(0.03, 0.05, design.widthM, '#FAFAF9', design.lengthM - 0.06, h - 0.03, design.widthM / 2);
+          ? box(0.03, 0.05, design.widthM - 0.08, '#FAFAF9', 0.06, h - 0.03, design.widthM / 2)
+          : box(0.03, 0.05, design.widthM - 0.08, '#FAFAF9', design.lengthM - 0.06, h - 0.03, design.widthM / 2);
   crown.name = `crown-${wall}`;
   crown.visible = visible;
   group.add(crown);
@@ -1028,22 +1063,7 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
     shaped.receiveShadow = true;
     group.add(shaped);
   }
-  const ceiling = ceilingPaint(design);
-  if (ceiling) {
-    // Back faces only. From above, preserve the open cutaway and access to furniture.
-    const outline = roomOutline(design).map(p => new THREE.Vector2(p.x, -p.y));
-    // The studio key sits above the room. Include diffuse reflected light on the underside.
-    const paint = mat(ceiling.color, {
-      roughness: .96, emissive: ceiling.color,
-      emissiveIntensity: design.lightingMood === 'evening' ? .035 : .64,
-    });
-    paint.side = THREE.BackSide;
-    const surface = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(outline)), paint);
-    surface.rotation.x = -Math.PI / 2;
-    surface.position.y = design.heightM;
-    surface.name = 'ceiling-paint';
-    group.add(surface);
-  }
+  addCeiling(group, design, cameraPreset);
   let floorTop = 0;
   // Keep the procedural texture for dense mosaics instead of creating millions of meshes.
   if (floorProduct && floorProduct.tileWM > 0 && floorProduct.tileHM > 0 && floorProduct.floorFinish === 'tiles' && floorProduct.look !== 'mozaika' &&
@@ -1081,8 +1101,82 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
   applyCutawayVisibility(group, design, hidden);
 
   addLighting(group, design);
+  addWindowFalloff(group, design);
   applyCutawayLights(group, design, hidden);
+  applyCeilingVisibility(group, cameraPreset);
   return group;
+}
+
+function ceilingShown(preset: CameraPresetId): boolean {
+  return preset === 'interior' || preset === 'corner' || preset === 'ceiling';
+}
+
+function addCeiling(group: THREE.Group, design: RoomDesign, cameraPreset: CameraPresetId): void {
+  const painted = ceilingPaint(design);
+  const evening = design.lightingMood === 'evening';
+  const color = painted?.color ?? (evening ? '#EDE6DC' : '#F7F5F2');
+  // Back faces only. From above, preserve the open cutaway and access to furniture.
+  // Rectangular ceilings reach into the wall thickness so they meet the inner wall faces.
+  const pad = roomShapeOf(design) === 'rect' ? WALL_T / 2 : 0;
+  const outline =
+    pad > 0
+      ? [
+          new THREE.Vector2(-pad, pad),
+          new THREE.Vector2(design.lengthM + pad, pad),
+          new THREE.Vector2(design.lengthM + pad, -(design.widthM + pad)),
+          new THREE.Vector2(-pad, -(design.widthM + pad)),
+        ]
+      : roomOutline(design).map((p) => new THREE.Vector2(p.x, -p.y));
+  const paint = mat(color, {
+    roughness: 0.96,
+    emissive: color,
+    emissiveIntensity: painted ? (evening ? 0.2 : 0.64) : evening ? 0.46 : 0.1,
+  });
+  paint.side = THREE.BackSide;
+  const surface = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(outline)), paint);
+  surface.rotation.x = -Math.PI / 2;
+  surface.position.y = design.heightM;
+  surface.receiveShadow = true;
+  surface.name = painted ? 'ceiling-paint' : 'ceiling';
+  surface.visible = ceilingShown(cameraPreset);
+  group.add(surface);
+}
+
+function applyCeilingVisibility(root: THREE.Object3D, preset: CameraPresetId): void {
+  const shown = ceilingShown(preset);
+  for (const name of ['ceiling', 'ceiling-paint']) {
+    const mesh = root.getObjectByName(name);
+    if (mesh) mesh.visible = shown;
+  }
+}
+
+function addWindowFalloff(group: THREE.Group, design: RoomDesign): void {
+  if (design.lightingMood === 'evening') return;
+  const map = sharedLightPoolTexture();
+  design.openings
+    .filter((opening) => opening.kind === 'window')
+    .forEach((opening) => {
+      const start = openingStart(design, opening);
+      const along = opening.widthM / 2;
+      const x = start.x + (start.along ? along : 0);
+      const z = start.y + (start.along ? 0 : along);
+      const inward = opening.wall === 'north' ? [0, 1] : opening.wall === 'south' ? [0, -1] : opening.wall === 'west' ? [1, 0] : [-1, 0];
+      const floor = new THREE.Mesh(
+        new THREE.PlaneGeometry(Math.max(1.1, opening.widthM * 1.15), 1.7),
+        new THREE.MeshBasicMaterial({
+          map,
+          transparent: true,
+          opacity: design.lightingMood === 'day' ? 0.28 : 0.18,
+          depthWrite: false,
+          color: '#FFF6E4',
+        })
+      );
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.set(x + inward[0] * 0.85, 0.02, z + inward[1] * 0.85);
+      if (!start.along) floor.rotation.z = Math.PI / 2;
+      floor.name = `window-falloff-${opening.id}`;
+      group.add(floor);
+    });
 }
 
 function applyCutawayVisibility(root: THREE.Object3D, design: RoomDesign, hidden: readonly WallId[]): void {
@@ -1109,8 +1203,9 @@ export function lightingBackground(mood: RoomDesign['lightingMood']): string {
 
 function wallShade(design: RoomDesign, wall: WallId, visible: boolean): THREE.Mesh {
   const alongX = wall === 'north' || wall === 'south';
-  const width = alongX ? design.lengthM : design.widthM;
-  const geometry = new THREE.PlaneGeometry(width, design.heightM, 1, 8);
+  // Inset from the corners so two AO planes do not z-fight into a dashed seam.
+  const width = (alongX ? design.lengthM : design.widthM) - 0.12;
+  const geometry = new THREE.PlaneGeometry(width, design.heightM - 0.04, 1, 8);
   const colors = new Float32Array(geometry.attributes.position.count * 3);
   const position = geometry.attributes.position;
   for (let i = 0; i < position.count; i++) {
@@ -1118,8 +1213,10 @@ function wallShade(design: RoomDesign, wall: WallId, visible: boolean): THREE.Me
     const y = position.getY(i) + design.heightM / 2;
     const edge = Math.min(Math.abs(x + width / 2), Math.abs(width / 2 - x));
     const floor = Math.max(0, 1 - y / 0.55);
-    const corner = Math.max(0, 1 - edge / 0.48);
-    const shade = 1 - floor * 0.38 - corner * 0.22;
+    // Fade the overlay out at its own border so the inset plane cannot draw a vertical seam.
+    const border = Math.min(1, edge / 0.1);
+    const corner = Math.max(0, 1 - edge / 0.48) * border;
+    const shade = 1 - floor * 0.38 * border - corner * 0.22;
     colors[i * 3] = shade;
     colors[i * 3 + 1] = shade;
     colors[i * 3 + 2] = shade * 0.98;
@@ -1424,6 +1521,7 @@ export function updateWallCutaway(
   });
   applyCutawayVisibility(root, design, hidden);
   applyCutawayLights(root, design, hidden);
+  applyCeilingVisibility(root, cameraPreset);
   if (detailId) {
     const focus=design.items.find(i=>i.id===detailId);
     if(focus)hideDetailBlockers(root,design,cameraPosition,focus);

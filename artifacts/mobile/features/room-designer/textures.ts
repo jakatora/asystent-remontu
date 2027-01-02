@@ -386,6 +386,14 @@ export function createWallTexture(finish: WallFinish, color: string, visual?: Fi
     for (let y = 8; y < 256; y += 24) {
       for (let x = 8; x < 256; x += 24) canvas.fillCircle(x, y, 3, dot);
     }
+  } else if (finish === 'paint') {
+    // Fine roller noise only. Stronger contrast reads as dirt rather than paint.
+    for (let i = 0; i < 2200; i++) {
+      canvas.fillRect((i * 37) % canvasW, (i * 53) % canvasH, 1, 1, shadeRgb(color, (i % 7) - 3));
+    }
+    for (let i = 0; i < 260; i++) {
+      canvas.fillRect((i * 19) % canvasW, (i * 29) % canvasH, 2, 1, shadeRgb(color, (i % 5) - 2));
+    }
   } else {
     for (let i = 0; i < 400; i++) {
       canvas.fillRect((i * 37) % 256, (i * 53) % 256, 2, 2, shadeRgb(color, (i % 5) - 2));

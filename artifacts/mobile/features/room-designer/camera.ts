@@ -190,17 +190,16 @@ function sightBlocked(
     if (item.heightM < 0.55) continue;
     if ((FEATURE_WALL_SCORE[item.kind] ?? 0) >= 3) continue;
     const box = itemAabb(item);
-    const pad = 0.16;
+    const pad = 0.12;
     if (segmentHitsBox(x, z, focus[0], focus[2], box.minX - pad, box.maxX + pad, box.minY - pad, box.maxY + pad)) return true;
-    const nearEdge =
-      wall === 'north' ? box.minY : wall === 'south' ? design.widthM - box.maxY : wall === 'west' ? box.minX : design.lengthM - box.maxX;
-    const camAhead = wallDistance(design, wall, x, z);
-    const lateralGap =
-      wall === 'north' || wall === 'south'
-        ? x < box.minX ? box.minX - x : x > box.maxX ? x - box.maxX : 0
-        : z < box.minY ? box.minY - z : z > box.maxY ? z - box.maxY : 0;
-    // Stay on the feature side of loose furniture so a table or chair does not sit in front of the lens.
-    if (camAhead > nearEdge + 0.04 && lateralGap < 1.15) return true;
+    const nearX = Math.min(Math.max(x, box.minX), box.maxX);
+    const nearZ = Math.min(Math.max(z, box.minY), box.maxY);
+    const gap = Math.hypot(x - nearX, z - nearZ);
+    const ahead = wallDistance(design, wall, x, z);
+    const itemAhead =
+      wall === 'north' ? (box.minY + box.maxY) / 2 : wall === 'south' ? design.widthM - (box.minY + box.maxY) / 2 : wall === 'west' ? (box.minX + box.maxX) / 2 : design.lengthM - (box.minX + box.maxX) / 2;
+    // A table or chair may sit to the side of the view, but not immediately in front of the lens.
+    if (gap < 0.4 && ahead > itemAhead) return true;
   }
   return false;
 }
@@ -281,27 +280,32 @@ function interiorCamera(design: CameraDesign): CameraPose {
           wall === 'north' || wall === 'south'
             ? Math.abs(x - focus[0]) / Math.max(design.lengthM, 0.1)
             : Math.abs(z - focus[2]) / Math.max(design.widthM, 0.1);
-        // Stay in free floor, and stand far enough back that a nearby counter or tub does not fill the frame.
-        const score = clear * 3.2 + Math.min(ahead, 2.1) * 2.4 - lateral * 0.9;
+        if (lateral > 0.22) continue;
+        const depth = wall === 'north' || wall === 'south' ? design.widthM : design.lengthM;
+        // Stand back toward the opposite wall, but stay in front of the feature rather than in a side corner.
+        const score = clear * 2.2 + Math.min(ahead, depth - 0.36) * 2.8 - lateral * 3.2;
         if (score > best.score) best = { x, z, score, clear };
       }
     }
     return best;
   };
 
-  let best = pick(1.2, 0.4);
-  if (best.score < 0) best = pick(0.95, 0.32);
-  if (best.score < 0) best = pick(0.7, 0.24);
-  if (best.score < 0) best = pick(0.5, 0.16);
-  if (best.score < 0) best = { x: design.lengthM * 0.5, z: design.widthM * 0.55, score: 0, clear: 0 };
+  let best = pick(1.55, 0.34);
+  if (best.score < 0) best = pick(1.2, 0.28);
+  if (best.score < 0) best = pick(0.9, 0.22);
+  if (best.score < 0) best = pick(0.55, 0.16);
+  if (best.score < 0) best = { x: design.lengthM * 0.5, z: design.widthM * 0.72, score: 0, clear: 0 };
 
   // Look at the feature from the chosen stance, slightly below eye height.
-  const target: [number, number, number] = [focus[0], Math.min(1.42, design.heightM * 0.52), focus[2]];
+  const table = (design.items ?? []).find((item) => item.kind === 'dining-table');
+  const lookX = table && (wall === 'north' || wall === 'south') ? focus[0] * 0.42 + table.x * 0.58 : focus[0];
+  const lookZ = table && (wall === 'east' || wall === 'west') ? focus[2] * 0.42 + table.y * 0.58 : focus[2];
+  const target: [number, number, number] = [lookX, Math.min(1.28, design.heightM * 0.46), lookZ];
   const compact = Math.min(design.lengthM, design.widthM) < 3.4;
   return {
     position: [best.x, eye, best.z],
     target,
-    fov: compact ? 78 : 68,
+    fov: compact ? 70 : 68,
   };
 }
 
