@@ -124,50 +124,91 @@ function finishMaterial(
   return mat(color, extras);
 }
 
-let contactShadowMap: THREE.DataTexture | undefined;
+const contactShadowMaps = new Map<string, THREE.DataTexture>();
 
-/** Soft radial blob. A hard disc reads as a plate; this fade sits the object on the floor. */
-function contactShadowTexture(): THREE.DataTexture {
-  if (contactShadowMap) return contactShadowMap;
+/**
+ * Neutral multiply blob. White at the rim leaves the floor alone; the centre
+ * only darkens. A blue-black alpha blob picked up the sky and read as a stain.
+ */
+function contactShadowTexture(interior: boolean): THREE.DataTexture {
+  const key = interior ? 'interior' : 'iso';
+  const cached = contactShadowMaps.get(key);
+  if (cached) return cached;
   const size = 64;
   const data = new Uint8Array(size * size * 4);
+  // Interior views foreshorten the floor, so the centre has to go darker to stay visible.
+  // Values are stored as sRGB so the multiply factor survives the renderer's colour encode.
+  const centre = interior ? 0.08 : 0.36;
+  const core = interior ? 0.38 : 0.28;
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       const u = ((x + 0.5) / size) * 2 - 1;
       const v = ((y + 0.5) / size) * 2 - 1;
       const radius = Math.sqrt(u * u + v * v);
-      const fade = Math.max(0, 1 - radius);
+      const fade = radius <= core ? 1 : Math.max(0, 1 - (radius - core) / (1 - core));
       const alpha = fade * fade * (3 - 2 * fade);
+      const shade = Math.round(255 * (1 - (1 - centre) * alpha));
       const i = (y * size + x) * 4;
-      data[i] = 15;
-      data[i + 1] = 23;
-      data[i + 2] = 42;
-      data[i + 3] = Math.round(alpha * 236);
+      data[i] = shade;
+      data[i + 1] = shade;
+      data[i + 2] = shade;
+      data[i + 3] = 255;
     }
   }
   const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  texture.colorSpace = THREE.SRGBColorSpace;
   texture.needsUpdate = true;
   texture.userData.shared = true;
-  contactShadowMap = texture;
+  contactShadowMaps.set(key, texture);
   return texture;
 }
 
-function contactShadowMesh(widthM: number, depthM: number): THREE.Mesh {
+function contactShadowMesh(widthM: number, depthM: number, interior: boolean): THREE.Mesh {
   const shadow = new THREE.Mesh(
     new THREE.PlaneGeometry(1, 1),
     new THREE.MeshBasicMaterial({
-      map: contactShadowTexture(),
+      map: contactShadowTexture(interior),
       transparent: true,
       depthWrite: false,
-      opacity: 1,
+      blending: THREE.MultiplyBlending,
+      toneMapped: false,
+      premultipliedAlpha: false,
     })
   );
-  // A small halo past the feet reads as contact. A long counter still stays near the cutaway floor.
-  shadow.scale.set(widthM * 1.06, depthM * 1.06, 1);
+  shadow.scale.set(widthM, depthM, 1);
   shadow.rotation.x = -Math.PI / 2;
   // Floor tiles sit at 17 mm. A blob at 12 mm disappears under the grout plane.
   shadow.position.y = 0.022;
+  shadow.renderOrder = 1;
   return shadow;
+}
+
+function contactShadowForItem(
+  kind: FurnitureKind,
+  widthM: number,
+  depthM: number,
+  interior: boolean
+): THREE.Object3D {
+  if (kind === 'chair' || kind === 'office-chair') {
+    const group = new THREE.Group();
+    // Four small dots under the legs. One footprint blob under a chair reads as a puddle.
+    for (const [sx, sz] of [
+      [-1, -1],
+      [1, -1],
+      [-1, 1],
+      [1, 1],
+    ] as const) {
+      // Legs are about 2 cm. An 11 cm disc still reads as a puddle under the seat.
+      const dot = contactShadowMesh(0.065, 0.065, interior);
+      dot.position.set(sx * widthM * 0.34, 0.022, sz * depthM * 0.3);
+      dot.name = 'contact-leg';
+      group.add(dot);
+    }
+    return group;
+  }
+  // Match the footprint. A halo past the feet made kitchen chairs look like blue plates.
+  const fit = kind === 'dining-table' || kind === 'desk' || kind === 'coffee-table' ? 0.92 : 1;
+  return contactShadowMesh(widthM * fit, depthM * fit, interior);
 }
 
 function rugFabric(): THREE.DataTexture {
@@ -467,7 +508,14 @@ function addLegs(root: THREE.Group, w: number, d: number, legH: number, color: s
   });
 }
 
-function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, design: RoomDesign, floorTop: number): void {
+function addFurniture(
+  group: THREE.Group,
+  item: PlacedItem,
+  roomHeight: number,
+  design: RoomDesign,
+  floorTop: number,
+  cameraPreset: CameraPresetId
+): void {
   const root = new THREE.Group();
   root.name = `item-${item.id}`;
   root.userData.itemId = item.id;
@@ -999,7 +1047,7 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
   const mixer = bathMixerMesh(item);
   if (mixer) root.add(mixer);
   if (!isCeilingKind(kind) && kind !== 'rug' && !canAdjustMount(item) && !isInstallationKind(kind)) {
-    const shadow = contactShadowMesh(w, d);
+    const shadow = contactShadowForItem(kind, w, d, cameraPreset === 'interior');
     shadow.name = `contact-${item.id}`;
     root.add(shadow);
   }
@@ -1353,7 +1401,7 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
     wallSegments(design).forEach((segment) => addWallSegment(group, design, segment, hidden, camera.position));
   }
   design.openings.forEach((opening) => addOpening(group, design, opening, hidden));
-  visiblePlanItems(design).forEach((item) => addFurniture(group, item, design.heightM, design, floorTop));
+  visiblePlanItems(design).forEach((item) => addFurniture(group, item, design.heightM, design, floorTop, cameraPreset));
   clearShowerFromWindows(group, design);
   keepRadiatorsInFrontOfWalls(group, design);
   group.updateMatrixWorld(true);
@@ -1849,7 +1897,7 @@ export function highlightSelectedItem(
   colliding: ReadonlySet<string> = new Set()
 ): void {
   const selectedItem = selectedItemId ? root.getObjectByName('item-' + selectedItemId) : undefined;
-  const color = selectedItemId && colliding.has(selectedItemId) ? '#DC2626' : '#F97316';
+  const color = selectedItemId && colliding.has(selectedItemId) ? '#DC2626' : '#F8FAFC';
   const key = [
     selectedItemId ?? '',
     color,
@@ -1881,8 +1929,8 @@ export function highlightSelectedItem(
             intensity: material.emissiveIntensity,
           };
         }
-        material.emissive.setHex(hit ? 0xdc2626 : 0xf97316);
-        material.emissiveIntensity = hit ? 0.34 : 0.22;
+        material.emissive.setHex(hit ? 0xdc2626 : 0xf8fafc);
+        material.emissiveIntensity = hit ? 0.28 : 0.08;
       } else if (material.userData.selectionBackup) {
         material.emissive.setHex(material.userData.selectionBackup.color);
         material.emissiveIntensity = material.userData.selectionBackup.intensity;
@@ -1893,29 +1941,95 @@ export function highlightSelectedItem(
 
   if (!selectedItemId || !selectedItem) return;
   selectedItem.updateMatrixWorld(true);
-  const bounds = new THREE.Box3().setFromObject(selectedItem);
+  const bounds = new THREE.Box3();
+  selectedItem.traverse((obj) => {
+    const mesh = obj as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    if (mesh.name.startsWith('contact') || mesh.parent?.name.startsWith('contact')) return;
+    bounds.expandByObject(mesh);
+  });
   if (bounds.isEmpty()) return;
   const size = bounds.getSize(new THREE.Vector3());
   const center = bounds.getCenter(new THREE.Vector3());
-  const outline = new THREE.LineSegments(
-    new THREE.EdgesGeometry(
-      new THREE.BoxGeometry(Math.max(size.x, 0.12) + 0.06, Math.max(size.y, 0.12) + 0.06, Math.max(size.z, 0.12) + 0.06)
-    ),
-    new THREE.LineBasicMaterial({ color, depthTest: false, transparent: true, opacity: 0.98 })
-  );
+  const outline = new THREE.Group();
   outline.name = 'selection-outline';
-  outline.position.copy(center);
-  outline.renderOrder = 8;
+  // Dark halo stays readable on Calacata; the light core stays readable on Toronto Super Black.
+  // Furniture uses rounded boxes, so EdgesGeometry finds no hard edges.
+  // A back-face hull follows the real silhouette: dark halo outside, light core inside.
+  const glowMat = new THREE.MeshBasicMaterial({
+    color: selectedItemId && colliding.has(selectedItemId) ? '#7F1D1D' : '#111827',
+    side: THREE.BackSide,
+    depthTest: true,
+    depthWrite: false,
+    transparent: true,
+    opacity: 0.62,
+  });
+  const lineMat = new THREE.MeshBasicMaterial({
+    color,
+    side: THREE.BackSide,
+    depthTest: true,
+    depthWrite: false,
+    transparent: true,
+    opacity: 0.98,
+  });
+  root.updateWorldMatrix(true, true);
+  const inverseRoot = new THREE.Matrix4().copy(root.matrixWorld).invert();
+  let edged = 0;
+  selectedItem.traverse((obj) => {
+    const mesh = obj as THREE.Mesh;
+    if (!mesh.isMesh || !mesh.geometry) return;
+    if (mesh.name.startsWith('contact') || mesh.parent?.name.startsWith('contact')) return;
+    const local = new THREE.Matrix4().copy(inverseRoot).multiply(mesh.matrixWorld);
+    const glow = new THREE.Mesh(mesh.geometry.clone(), glowMat);
+    glow.name = edged === 0 ? 'selection-glow' : 'selection-glow-part';
+    glow.matrix.copy(local).multiply(new THREE.Matrix4().makeScale(1.045, 1.045, 1.045));
+    glow.matrixAutoUpdate = false;
+    glow.renderOrder = 8;
+    const line = new THREE.Mesh(mesh.geometry.clone(), lineMat);
+    line.name = edged === 0 ? 'selection-line' : 'selection-line-part';
+    line.matrix.copy(local).multiply(new THREE.Matrix4().makeScale(1.018, 1.018, 1.018));
+    line.matrixAutoUpdate = false;
+    line.renderOrder = 9;
+    outline.add(glow, line);
+    edged += 1;
+  });
+  if (edged === 0) {
+    outline.position.copy(center);
+    const fallback = new THREE.BoxGeometry(Math.max(size.x, 0.12), Math.max(size.y, 0.12), Math.max(size.z, 0.12));
+    const glow = new THREE.Mesh(fallback, glowMat);
+    glow.name = 'selection-glow';
+    glow.scale.setScalar(1.04);
+    glow.renderOrder = 8;
+    const line = new THREE.Mesh(fallback, lineMat);
+    line.name = 'selection-line';
+    line.scale.setScalar(1.015);
+    line.renderOrder = 9;
+    outline.add(glow, line);
+  }
+  const ringRadius = Math.max(size.x, size.z) * 0.42;
+  const ringGlow = new THREE.Mesh(
+    new THREE.RingGeometry(ringRadius, ringRadius + 0.034, 48),
+    new THREE.MeshBasicMaterial({
+      color: selectedItemId && colliding.has(selectedItemId) ? '#7F1D1D' : '#111827',
+      side: THREE.DoubleSide,
+      depthTest: false,
+      transparent: true,
+      opacity: 0.42,
+    })
+  );
+  ringGlow.rotation.x = -Math.PI / 2;
+  ringGlow.position.set(center.x, 0.025, center.z);
+  ringGlow.name = 'selection-ring-glow';
+  ringGlow.renderOrder = 8;
   const ring = new THREE.Mesh(
-    new THREE.RingGeometry(Math.max(size.x, size.z) * 0.42, Math.max(size.x, size.z) * 0.42 + 0.045, 40),
-    new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, depthTest: false, transparent: true, opacity: 0.95 })
+    new THREE.RingGeometry(ringRadius + 0.008, ringRadius + 0.02, 48),
+    new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, depthTest: false, transparent: true, opacity: 0.96 })
   );
   ring.rotation.x = -Math.PI / 2;
-  // Outline is already placed at the item center, so the ring stays in local space.
-  ring.position.set(0, 0.025 - center.y, 0);
+  ring.position.set(center.x, 0.026, center.z);
   ring.name = 'selection-ring';
-  ring.renderOrder = 8;
-  outline.add(ring);
+  ring.renderOrder = 9;
+  outline.add(ringGlow, ring);
   root.add(outline);
 }
 
@@ -1986,7 +2100,7 @@ export function pickItemId(
   const hits = raycaster.intersectObject(root, true);
   for (const hit of hits) {
     if (hit.object.name === 'selection-outline' || hit.object.parent?.name === 'selection-outline') continue;
-    if (hit.object.name === 'selection-ring') continue;
+    if (hit.object.name === 'selection-ring' || hit.object.name === 'selection-ring-glow') continue;
     const id = hit.object.userData.itemId as string | undefined;
     if (id) return id;
   }

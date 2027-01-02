@@ -27,6 +27,7 @@ import {
 import { collidingIds } from '@/features/room-designer/geometry';
 import { canAdjustMount, itemBaseYM } from '@/features/room-designer/placement';
 import { applyRoomEnvironment, environmentLevel, fitTexturesToRenderer } from '@/features/room-designer/render-quality';
+import { prepareRoomStill, renderOffscreenRoomStill } from '@/features/room-designer/room-still';
 import { detailFov } from '@/features/room-designer/detail-camera';
 import { useOrbitCamera } from './useOrbitCamera';
 import { SvgRoomFallback } from './SvgRoomFallback';
@@ -120,7 +121,8 @@ export function RoomView3D({
   captureRef,
 }: RoomView3DProps) {
   const [aspect, setAspect] = useState(0.7);
-  const orbit = useOrbitCamera(design, cameraPreset,selectedItemId,detail,focusWall,aspect);
+  const draggingRef = useRef(false);
+  const orbit = useOrbitCamera(design, cameraPreset,selectedItemId,detail,focusWall,aspect,draggingRef);
   const orbitRef = useRef(orbit);
   const designRef = useRef(design);
   const presetRef = useRef(cameraPreset);
@@ -222,6 +224,7 @@ export function RoomView3D({
         onMoveShouldSetPanResponder: () => true,
         onPanResponderTerminationRequest: () => false,
         onPanResponderGrant: (evt) => {
+          draggingRef.current = true;
           const current = stateRef.current;
           const localX = evt.nativeEvent.locationX;
           const localY = evt.nativeEvent.locationY;
@@ -312,6 +315,7 @@ export function RoomView3D({
           orbitRef.current.orbit(dx, dy);
         },
         onPanResponderRelease: () => {
+          draggingRef.current = false;
           const current = stateRef.current;
           if (!current) return;
           if (last.current.rotated && (last.current.itemId || selectedRef.current)) {
@@ -337,6 +341,7 @@ export function RoomView3D({
           onSelectRef.current(pickItemFromScene(current.root, current.camera, ndc.x, ndc.y, designRef.current));
         },
         onPanResponderTerminate: () => {
+          draggingRef.current = false;
           const id = last.current.itemId ?? (last.current.rotated ? selectedRef.current : null);
           if (id && last.current.gestureStarted) onCancelRef.current?.(id);
           previewLift.current = null;
@@ -474,16 +479,32 @@ export function RoomView3D({
             const current = stateRef.current;
             if (!current) return null;
             try {
-              applyCamera(options?.preset ?? 'isometric');
+              applyCamera(options?.preset ?? presetRef.current);
               updateWallCutaway(
                 current.root,
                 designRef.current,
                 [current.camera.position.x, current.camera.position.y, current.camera.position.z],
-                options?.preset ?? 'isometric'
+                options?.preset ?? presetRef.current
               );
-              current.renderer.render(current.scene, current.camera);
-              current.gl.endFrameEXP();
-              return await snapshotToDataUrl(current.gl);
+              try {
+                return renderOffscreenRoomStill({
+                  renderer: current.renderer,
+                  scene: current.scene,
+                  camera: current.camera,
+                  root: current.root,
+                  width: current.gl.drawingBufferWidth,
+                  height: current.gl.drawingBufferHeight,
+                });
+              } catch {
+                const restore = prepareRoomStill(current.root);
+                try {
+                  current.renderer.render(current.scene, current.camera);
+                  current.gl.endFrameEXP();
+                  return await snapshotToDataUrl(current.gl);
+                } finally {
+                  restore();
+                }
+              }
             } catch {
               return null;
             }

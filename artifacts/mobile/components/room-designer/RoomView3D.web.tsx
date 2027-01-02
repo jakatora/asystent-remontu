@@ -24,6 +24,7 @@ import {
 import { collidingIds } from '@/features/room-designer/geometry';
 import { canAdjustMount, itemBaseYM } from '@/features/room-designer/placement';
 import { applyRoomEnvironment, environmentLevel, fitTexturesToRenderer } from '@/features/room-designer/render-quality';
+import { renderWebRoomStill } from '@/features/room-designer/room-still';
 import { detailFov } from '@/features/room-designer/detail-camera';
 import { useOrbitCamera } from './useOrbitCamera';
 import { Item3DHud } from './Item3DHud';
@@ -77,7 +78,8 @@ export function RoomView3D({
 }: RoomView3DProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [aspect, setAspect] = useState(1.6);
-  const orbit = useOrbitCamera(design, cameraPreset,selectedItemId,detail,focusWall,aspect);
+  const draggingRef = useRef(false);
+  const orbit = useOrbitCamera(design, cameraPreset,selectedItemId,detail,focusWall,aspect,draggingRef);
   const orbitRef = useRef(orbit);
   const designRef = useRef(design);
   const presetRef = useRef(cameraPreset);
@@ -248,22 +250,28 @@ export function RoomView3D({
       frame = requestAnimationFrame(tick);
     };
     tick();
-    if (captureRef) {
-      captureRef.current = (options) => {
-        resize();
-        if (options?.preset) {
-          const pose = cameraForPreset(options.preset, designRef.current);
-          camera.fov = roomFov(pose.fov, camera.aspect, options.preset, designRef.current);
-          camera.position.set(pose.position[0], pose.position[1], pose.position[2]);
-          camera.lookAt(pose.target[0], pose.target[1], pose.target[2]);
-          camera.updateProjectionMatrix();
-          updateWallCutaway(root, designRef.current, pose.position, options.preset);
-        }
-        renderer.render(scene, camera);
-        lastPose = '';
-        return canvas.toDataURL('image/png');
-      };
-    }
+    const captureStill = (options?: RoomCaptureOptions) => {
+      resize();
+      if (options?.preset) {
+        const pose = cameraForPreset(options.preset, designRef.current);
+        camera.fov = roomFov(pose.fov, camera.aspect, options.preset, designRef.current);
+        camera.position.set(pose.position[0], pose.position[1], pose.position[2]);
+        camera.lookAt(pose.target[0], pose.target[1], pose.target[2]);
+        camera.updateProjectionMatrix();
+        updateWallCutaway(root, designRef.current, pose.position, options.preset);
+      }
+      lastPose = '';
+      return renderWebRoomStill({
+        renderer,
+        scene,
+        camera,
+        root,
+        width: canvas.clientWidth || 320,
+        height: canvas.clientHeight || 280,
+      });
+    };
+    if (captureRef) captureRef.current = captureStill;
+    (window as Window & { __asystentCaptureRoomStill?: typeof captureStill }).__asystentCaptureRoomStill = captureStill;
 
     const ndcFromEvent = (event: PointerEvent) => {
       const rect = canvas.getBoundingClientRect();
@@ -309,6 +317,7 @@ export function RoomView3D({
       };
       canvas.style.cursor = hitId ? 'grabbing' : 'grab';
       canvas.dataset.dragging = hitId ? (drag.current.rotate ? 'rotate' : 'item') : 'camera';
+      draggingRef.current = true;
       canvas.setPointerCapture(event.pointerId);
     };
     const onPointerMove = (event: PointerEvent) => {
@@ -342,6 +351,7 @@ export function RoomView3D({
     const finishDrag = (event: PointerEvent | null) => {
       const gesture = drag.current;
       drag.current = null;
+      draggingRef.current = false;
       canvas.style.cursor = 'grab';
       canvas.dataset.dragging = '';
       if (!gesture) return;
@@ -375,6 +385,7 @@ export function RoomView3D({
     const onPointerCancel = () => {
       const gesture = drag.current;
       drag.current = null;
+      draggingRef.current = false;
       previewLift.current = null;
       canvas.style.cursor = 'grab';
       canvas.dataset.dragging = '';
@@ -405,6 +416,7 @@ export function RoomView3D({
       window.removeEventListener('resize', resize);
       observer?.disconnect();
       if (captureRef) captureRef.current = null;
+      delete (window as Window & { __asystentCaptureRoomStill?: unknown }).__asystentCaptureRoomStill;
       scene.remove(root);
       disposeObject(root);
       renderer.dispose();

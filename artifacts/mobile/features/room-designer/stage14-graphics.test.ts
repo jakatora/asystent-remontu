@@ -107,8 +107,9 @@ describe('stage 14 graphics', () => {
       const material = contact.material as THREE.MeshBasicMaterial;
       expect(material.map).toBeTruthy();
       expect(material.transparent).toBe(true);
-      expect(contact.scale.x).toBeLessThan(item.widthM * 1.12);
-      expect(contact.scale.y).toBeLessThan(item.depthM * 1.12);
+      expect(material.blending).toBe(THREE.MultiplyBlending);
+      expect(contact.scale.x).toBeLessThanOrEqual(item.widthM * 1.02);
+      expect(contact.scale.y).toBeLessThanOrEqual(item.depthM * 1.02);
       expect(contact.position.y).toBeGreaterThan(0.017);
     }
 
