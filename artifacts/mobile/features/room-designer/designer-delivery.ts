@@ -1,3 +1,4 @@
+import { ADHESIVE_BASKETS } from '@/data/designer-adhesive-delivery';
 import { worktopById } from './worktop-index';
 import { WORKTOP_BASKETS } from '@/data/designer-worktop-delivery';
 import { handleById } from './handle-index';
@@ -183,6 +184,18 @@ export function groupDelivery(
     subtotal <= 0
   )
     return best;
+
+  // The installation plan calls an Atlas bag "worek" while the retailer
+  // sells it as one piece. This conversion is specific to these two SKUs.
+  if (
+    pending.length &&
+    pending.every(
+      (p) => (p.sku === '59114' || p.sku === '59115') && (p.unit === 'worek' || p.unit === 'szt.')
+    )
+  ) {
+    const bags = pending.map((p) => ({ ...p, unit: 'szt.' }));
+    return preferShipping(best, checkedCheckout(bags, subtotal, now, ADHESIVE_BASKETS));
+  }
 
   for (const kind of ['handleFee', 'worktopFee'] as const) {
     const find = kind === 'handleFee' ? marketHandle : marketTop;

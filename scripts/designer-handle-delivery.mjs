@@ -35,10 +35,28 @@ export function checkedHandleBasket(observation, byCode) {
   return checkedRetailBasket({ ...observation, lines: cleaned }, byCode);
 }
 
-export function reviewHandleBaskets(observations, byCode, previous = []) {
+// For the two Atlas packs the price catalogue may predate the checkout.
+// The checkout must independently confirm the product name, unit price, line
+// totals and gross order total. Never update the catalogue date from this.
+export function checkedAdhesiveBasket(observation, byCode) {
+  const snapshot = new Map();
+  for (const [sku] of observation.items) {
+    const card = byCode.get(sku);
+    assert(card && ['59114', '59115'].includes(sku) && card.sku === sku);
+    assert(card.group === 'supplies' && card.currency === 'PLN' && card.fetchedAt <= observation.fetchedAt);
+    assert(
+      card.sourceUrl.startsWith('https://www.merkurymarket.pl/produkt/') &&
+        card.sourceUrl.endsWith(',' + sku + '.html')
+    );
+    snapshot.set(sku, { ...card, fetchedAt: observation.fetchedAt });
+  }
+  return checkedRetailBasket(observation, snapshot);
+}
+
+export function reviewHandleBaskets(observations, byCode, previous = [], check = checkedHandleBasket) {
   const next = observations.map((ob, i) => {
     try {
-      return checkedHandleBasket(ob, byCode);
+      return check(ob, byCode);
     } catch (err) {
       throw new Error(
         'Koszyk ' + (i + 1) + ' · ' + JSON.stringify(ob.items) + ' · ' + err.message.slice(0, 250),
@@ -59,38 +77,49 @@ export function reviewHandleBaskets(observations, byCode, previous = []) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const tops = process.argv[2] === '--worktops';
-  const products = new Map(
-    cards(tops ? 'worktops' : 'handles')
-      .filter((c) => c.store === 'merkurymarket')
-      .map((c) => [c.sku, { ...c, hardware: true }])
-  );
-  if (tops)
-    for (const card of cards('handles')) {
-      if (card.store !== 'merkurymarket') continue;
+  const adhesives = process.argv[2] === '--adhesives';
+  const products = new Map();
+  if (adhesives) {
+    for (const card of cards('supplies')) {
+      if (card.store !== 'merkurymarket' || !['59114', '59115'].includes(card.sku)) continue;
       assert(!products.has(card.sku));
       products.set(card.sku, card);
     }
-  for (const [source, offers] of [
-    ['models', 'cabinet-offers'],
-    ['sinks', 'sink-offers'],
-  ]) {
-    const names = new Map(cards(source).map((c) => [c.sourceUrl, c.name]));
-    for (const c of cards(offers)) {
-      if (!c.sku || c.store !== 'merkurymarket' || !names.has(c.sourceUrl)) continue;
-      assert(!products.has(c.sku));
-      products.set(c.sku, { ...c, name: names.get(c.sourceUrl) });
+    assert.equal(products.size, 2);
+  } else {
+    for (const card of cards(tops ? 'worktops' : 'handles')) {
+      if (card.store === 'merkurymarket') products.set(card.sku, { ...card, hardware: true });
+    }
+    if (tops)
+      for (const card of cards('handles')) {
+        if (card.store !== 'merkurymarket') continue;
+        assert(!products.has(card.sku));
+        products.set(card.sku, card);
+      }
+    for (const [source, offers] of [
+      ['models', 'cabinet-offers'],
+      ['sinks', 'sink-offers'],
+    ]) {
+      const names = new Map(cards(source).map((c) => [c.sourceUrl, c.name]));
+      for (const c of cards(offers)) {
+        if (!c.sku || c.store !== 'merkurymarket' || !names.has(c.sourceUrl)) continue;
+        assert(!products.has(c.sku));
+        products.set(c.sku, { ...c, name: names.get(c.sourceUrl) });
+      }
     }
   }
-  const id = tops ? 'worktop-delivery' : 'handle-delivery';
+  const category = adhesives ? 'adhesive' : tops ? 'worktop' : 'handle';
+  const id = category + '-delivery';
   const baskets = reviewHandleBaskets(
-    process.argv.slice(tops ? 3 : 2).flatMap((f) => JSON.parse(read(f))),
+    process.argv.slice(tops || adhesives ? 3 : 2).flatMap((f) => JSON.parse(read(f))),
     products,
-    existsSync(data(id)) ? cards(id) : []
+    existsSync(data(id)) ? cards(id) : [],
+    adhesives ? checkedAdhesiveBasket : checkedHandleBasket
   );
   const file = [
     '// Generated from public basket totals by scripts/designer-handle-delivery.mjs.',
     "import type { RetailBasket } from '@/features/room-designer/reviewed-cabinets';",
-    'export const ' + (tops ? 'WORKTOP' : 'HANDLE') + '_BASKETS: readonly RetailBasket[] = [',
+    'export const ' + category.toUpperCase() + '_BASKETS: readonly RetailBasket[] = [',
     ...baskets.flatMap((c) => [
       '  // source: ' + c.sourceUrl + ' ' + c.products.map((p) => products.get(p.sku).sourceUrl).join(' '),
       '  ' + JSON.stringify(c) + ',',
@@ -103,7 +132,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     quotes: baskets.length,
     mixed: baskets.filter((o) => o.products.length > 1).length,
     sku: new Set(
-      baskets.flatMap((b) => b.products.filter((p) => products.get(p.sku).hardware).map((p) => p.sku))
+      baskets.flatMap((b) =>
+        b.products.filter((p) => adhesives || products.get(p.sku).hardware).map((p) => p.sku)
+      )
     ).size,
   });
 }

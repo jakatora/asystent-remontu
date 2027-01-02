@@ -83,6 +83,24 @@ module.exports = async function basket(page, shot) {
 
     // Keep only adhesive pending. A single fully priced delivery is not
     // permission to call it cheaper than unquoted shops.
+    if (process.env.QA_SMALL_BAGS === '1') {
+      await click('plan-packs');
+      await click('packs-adhesive');
+      await click('pack-details');
+      await el('pack-rate').fill('1,5');
+      await click('pack-shop-merkurymarket');
+      await click('pack-apply');
+      await click('plan-basket');
+      await click('basket-ship');
+      await el('basket-zip').fill('00002');
+      await frame('basket-bags-base', 'small-bags');
+      assert.match(await read('basket-bags-base'), /98,02 zł mniej.*2 × 5 kg.*Razem 84,97 zł/);
+      await el('basket-zip').fill('30001');
+      assert.match(await read('basket-bags-base'), /24,02 zł mniej/);
+      await click('basket-no-ship');
+      assert.equal(await el('basket-bags-base').count(), 0);
+      return;
+    }
     await click('room-orders');
     const marks = page.locator('[data-testid^="mark-"]');
     await marks.first().waitFor({ timeout: 9000 });
@@ -102,6 +120,14 @@ module.exports = async function basket(page, shot) {
     await click('basket-stores-0');
     await frame('basket-details-0', 'delivery');
     assert.match(await read('basket-details-0'), /Dostawa · 45,00 zł/);
+    await el('basket-zip').fill('00002');
+    await frame('basket-details-0', 'national');
+    assert.match(await read('basket-details-0'), /Wycena koszyka z 02\.01\.2027/);
+    assert.match(await read('basket-details-0'), /Dostawa · 119,00 zł/);
+    assert.match(await read('basket-option-0'), /Z dostawą · 217,98 zł/);
+    await el('basket-zip').fill('30001');
+    assert.match(await read('basket-details-0'), /Dostawa · 45,00 zł/);
+    assert.doesNotMatch(await read('basket-details-0'), /Wycena koszyka/);
     await click('close-planner');
     await click('room-orders');
     await click('mark-5905400658866');

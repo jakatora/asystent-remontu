@@ -13,7 +13,7 @@ import { chooseWorktop } from './worktops';
 import { fitSink, type FittedSink } from './sink-layout';
 import { installRow } from './kitchen-rows';
 import type { KitchenDraft } from './kitchen-modules';
-import { basketOptions } from './basket-options';
+import { basketByKey } from './basket-options';
 import {families,readSupplyPlans,supplyOffer} from './supply-range';
 import type {SupplyFamily,SupplyPlan} from '@/types/room-designer';
 import { nowISO } from '@/shared/lib/date';
@@ -592,7 +592,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
     case 'chooseBasket': {
       // Rebuild from the current immutable design and commit as one undo step.
       if (action.base !== design || !action.key) return state;
-      const selected = basketOptions(design).find((option) => option.key === action.key);
+      const selected = basketByKey(design,action.key);
       return selected ? commit(state, touch(design, selected.design)) : state;
     }
     case 'chooseSupply': {

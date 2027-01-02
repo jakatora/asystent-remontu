@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Linking, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Txt } from '@/components/ui/Txt';
 import { Colors as C } from '@/constants/colors';
@@ -14,7 +14,10 @@ import type { EditorAction } from '@/features/room-designer/reducer';
 import { asMoney, quantityText, unitFor, type ShopOrder } from '@/features/room-designer/room-orders';
 import { DeliveryOptions, useDestination } from './DeliveryDestination';
 
-const withUnits = (s: string) => s.replace(/(\d) (kg|ml|l|pusz\.|opak\.|szt\.)(?!\w)/g, '$1\u00a0$2');
+const withUnits = (s: string) =>
+  s
+    .replace(/(\d) (kg|ml|l|pusz\.|opak\.|szt\.)(?!\w)/g, '$1\u00a0$2')
+    .replace(/(\d) × (?=\d)/g, '$1\u00a0×\u00a0');
 const money = (n: number) => asMoney(n).replace(' ', '\u00a0');
 const delta = (n: number) => money(Math.abs(n)) + (n < 0 ? ' więcej' : ' mniej');
 
@@ -181,10 +184,11 @@ function Results({ design, dispatch, close, history }: Props & { history: Basket
               </Txt>
             )}
             {offer.changes.map((change) => (
-              <View key={change.before + change.name} style={s.line}>
+              <View key={change.code ?? change.before + change.name} style={s.line}>
                 <Txt w="semibold" style={s.name}>
                   {withUnits(change.name)}
                 </Txt>
+                {change.code && <Txt style={s.small}>EAN {change.code}</Txt>}
                 <Txt style={s.small}>Teraz · {withUnits(change.before)}</Txt>
                 <Txt style={s.name}>Po zmianie · {withUnits(change.after)}</Txt>
                 <Txt w="semibold" style={s.name}>
@@ -220,14 +224,51 @@ function Results({ design, dispatch, close, history }: Props & { history: Basket
         </Txt>
       )}
       <Txt style={s.small}>
-        Porównujemy te same produkty i potrzebne opakowania. Podane kwoty są orientacyjne. Sprawdź dostępność
-        przed zakupem.
+        Porównujemy te same produkty i opakowania dobrane według ceny bez dostawy. Dla dodatkowych zakupów
+        sprawdzamy także zgodność kodu EAN i jednostki sprzedaży. Ceny są orientacyjne. Przed zakupem sprawdź
+        dostępność.
       </Txt>
       <Txt style={s.small}>
         Zmianę możesz cofnąć jednym krokiem. Wspólne zakupy kilku pokoi mogą dać inną sumę.
       </Txt>
       {!!design.projectId && <Txt style={s.small}>Po zmianie zaktualizuj zakupy remontu w kosztorysie.</Txt>}
     </ScrollView>
+  );
+}
+
+function SmallerBags({ bags, id }: { bags: NonNullable<BasketQuote['bags']>; id: string }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <View
+      testID={'basket-bags-' + id}
+      style={{ padding: 10, backgroundColor: C.background, borderRadius: 10, gap: 4 }}
+    >
+      <Txt w="semibold" style={[s.name, { color: '#166534' }]}>
+        {money(bags.saving)} mniej za klej z dostawą
+      </Txt>
+      <Txt style={s.name}>
+        {withUnits(
+          'W Merkury Market wybierz ' + bags.quantity + ' × 5 kg kleju Atlas Plus zamiast 1 × 20 kg.'
+        )}
+      </Txt>
+      <Txt style={s.small}>
+        {money(bags.amount)} za klej + {money(bags.delivery)} za dostawę. Razem {money(bags.total)}.
+      </Txt>
+      <Txt style={s.small}>
+        Wycena z {bags.date.split('-').reverse().join('.')}. Zamień worki przy zakupie. Kosztorys nadal
+        uwzględnia duży worek.
+      </Txt>
+      <TouchableOpacity
+        accessibilityRole="link"
+        style={s.button}
+        onPress={() => void Linking.openURL(bags.url).catch(() => setFailed(true))}
+      >
+        <Txt w="semibold" style={s.link}>
+          Zobacz worek 5 kg w sklepie
+        </Txt>
+      </TouchableOpacity>
+      {failed && <Txt style={s.warn}>Nie udało się otworzyć sklepu. Wyszukaj produkt 1646000.</Txt>}
+    </View>
   );
 }
 
@@ -247,6 +288,7 @@ function OrderDetails({ offer, shipping, id }: { offer: BasketQuote; shipping: b
           {offer.count === 1 ? 'sklep' : offer.count >= 2 && offer.count <= 4 ? 'sklepy' : 'sklepów'}
         </Txt>
       </TouchableOpacity>
+      {!!offer.bags && (id === 'base' || open) && <SmallerBags bags={offer.bags} id={id} />}
       {open && (
         <View testID={'basket-details-' + id} style={{ gap: 7 }}>
           {offer.cart.orders

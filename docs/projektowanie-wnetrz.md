@@ -423,7 +423,7 @@ Test `QA_PURCHASE_REPORT=1` obejmuje eksport, odhaczanie w kopii, zablokowane ok
 
 ## Porównanie koszyków w jednym pomieszczeniu
 
-Wybierz **Zakupy → Porównaj koszyki**. Przycisk pojawi się, gdy do obmiaru pasuje inny sklep lub zestaw opakowań. Aplikacja porównuje koszyk pokoju bez robocizny. Pozostałe produkty zachowują swoje ceny i ilości.
+Wybierz **Zakupy → Porównaj koszyki**. Przycisk pojawi się, gdy dla pozycji w pokoju dostępny jest inny sklep lub zestaw opakowań. Aplikacja porównuje koszyk pokoju bez robocizny. Pozostałe produkty zachowują swoje ceny i ilości.
 
 1. Wybierz **Z dostawą** i podaj kod pocztowy. Jeśli kod obejmuje kilka miejscowości, wybierz właściwą. W trybie **Bez dostawy** porównasz same produkty.
 2. Otwórz **Pokaż podział** i **Produkty i ceny**. Zobaczysz ilości, ceny i podział na sprzedawców. Pozycje bez wskazanego sklepu mają osobną grupę. Suma częściowa pomija produkty bez ceny.
@@ -435,6 +435,27 @@ Wybierz **Zakupy → Porównaj koszyki**. Przycisk pojawi się, gdy do obmiaru p
 Porównanie uwzględnia wyłącznie sprawdzone odpowiedniki. Pomija zamiany zmieniające odhaczone zakupy pokoju, własne ceny i ręczne ilości. Jeżeli tylko część wariantów ma pełną wycenę, zobaczysz liczbę wycen i najniższą sumę w tej grupie. Brakująca dostawa wymaga potwierdzenia. [Warunki Bricomarché](https://www.bricomarche.pl/dostawa) zależą m.in. od wymiarów i masy przesyłki. Bezpłatny odbiór w sklepie nie oznacza bezpłatnej dostawy.
 
 Scenariusz `QA_BASKET=1` obejmuje porównanie opakowań, ceny w podziale na sklepy, dostawę do Krakowa, cofanie zmiany, ponowne otwarcie pokoju i zakup części materiałów. Scenariusz `QA_PACK_LABELS=1` sprawdza też próg opłacalności drugiego sklepu.
+
+### Narzędzia i dodatkowe materiały
+
+Po dodaniu produktów w **Materiały → Produkty** otwórz **Zakupy → Porównaj koszyki**. Na dzień 2027-01-02 sprawdziliśmy 40 par ofert Bricomarché i Castoramy dostępnych dla osobno dodanych pozycji. Porównanie wymaga zgodności EAN, jednostki sprzedaży, opakowania i daty odczytu ceny. Aplikacja zachowuje liczbę sztuk. Pomija pozycje zamontowane na planie, odhaczone, oznaczone jako posiadane i te z własną ceną.
+
+Oprócz obecnej listy program sprawdza najniższe ceny jednostkowe oraz przeniesienie pasujących produktów do jednego z dwóch sklepów. Pozwala to porównać koszt ograniczenia liczby sklepów także przy długiej liście. Inne produkty mogą nadal wymagać osobnego zamówienia.
+
+W scenariuszu `QA_BASKET_GOODS=1` dwie młotowiertarki DeWalt (EAN 5035048546925) i nożyce Top Tools (EAN 5902062010339) dają łącznie 190,99 zł różnicy w cenie produktów według odczytów z 2027-01-01. Test wykonuje zamianę w obu kierunkach, cofa ją i sprawdza zapisane ilości po otwarciu projektu.
+
+### Dostawa kleju Atlas Plus
+
+Dnia 2027-01-02 sprawdziliśmy w [koszyku Merkury Market](https://www.merkurymarket.pl/koszyk/) 18 zestawów worków [20 kg](https://www.merkurymarket.pl/produkt/klej-do-plytek-atlas-plus-s1-20kg,59114.html) i [5 kg](https://www.merkurymarket.pl/produkt/atlas-plus-klej-odksztalcalny-c2te-s1-5kg,59115.html) z dostawą kurierską na terenie Polski przy płatności przelewem. Odczyty obejmują 1–8 dużych worków, 1–4 małe oraz 1–6 dużych z jednym małym. Po podaniu kodu pocztowego aplikacja wybiera niższą z dostępnych kwot transportu krajowego i lokalnego.
+
+- Dla jednego dużego i jednego małego worka w przykładzie z kodem 00-002 produkty kosztują 98,98 zł, a dostawa 119 zł. W Krakowie przy kodzie 30-001 lokalna dostawa kosztuje 45 zł. Daje to odpowiednio 217,98 zł i 143,98 zł.
+- Przy zapotrzebowaniu na 9,44 kg i kodzie 00-002 dwa małe worki z dostawą kosztują 84,97 zł, o 98,02 zł mniej niż duży worek z dostawą. Podpowiedź wskazuje produkt w sklepie. Decyzja o zamianie przy zakupie pozostaje po stronie użytkownika, a zapisany obmiar i liczba worków w kosztorysie pozostają bez zmian.
+
+Stawki krajowe dotyczą dokładnego składu zamówienia, ilości i cen. Dodatkowy produkt w tej samej przesyłce wymaga nowej wyceny. Aplikacja sprawdza ważność odczytów i taryfy lokalnej przez maksymalnie 30 dni. Dostępność i cenę końcową potwierdź w sklepie. Importer `scripts/designer-handle-delivery.mjs --adhesives` weryfikuje pozycje, wybraną metodę transportu i sumę brutto. Podpowiedź sprawdza scenariusz `QA_BASKET=1` z `QA_SMALL_BAGS=1`.
+
+### Gotowe układy
+
+Przy domyślnych wymiarach osiem typów pomieszczeń w trzech kształtach przechodzi kontrolę kolizji, miejsca z przodu i przejścia przez drzwi. Zmiany dotyczą nowo tworzonych projektów. Po wprowadzeniu własnych wymiarów nadal mogą pojawić się wskazówki o potrzebie przesunięcia mebli. Scenariusz `QA_STARTER=pokoj-l` sprawdza pokój w kształcie litery L na planie i w podglądzie po ponownym otwarciu.
 
 ## Opakowania i narzędzia
 

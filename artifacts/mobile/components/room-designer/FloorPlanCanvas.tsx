@@ -30,6 +30,18 @@ import { roomOutline, roomShapeOf, openingStart, outlineBounds } from '@/feature
 import { ClipPath, Defs, Polygon } from 'react-native-svg';
 import type { PlacedItem, RoomDesign } from '@/types/room-designer';
 
+// For small default pieces use a familiar short label that fits entirely
+// inside the footprint. Keep the product or custom name on selected models.
+const planCaptions = new Map<string, readonly [number, string][]>([
+  ['Krzesło biurowe', [[88, 'Krzesło biurowe'], [44, 'Krzesło'], [26, 'Krz.']]],
+  ['Krzesło', [[44, 'Krzesło'], [26, 'Krz.']]],
+  ['Roślina', [[44, 'Roślina'], [30, 'Rośl.']]],
+  ['Umywalka', [[56, 'Umywalka'], [38, 'Umyw.'], [27, 'Um.']]],
+  ['Regał', [[33, 'Regał'], [27, 'Reg.']]],
+  ['Szafa', [[33, 'Szafa']]],
+  ['Biurko', [[38, 'Biurko']]],
+]);
+
 interface FloorPlanCanvasProps {
   design: RoomDesign;
   selectedItemId: string | null;
@@ -304,6 +316,13 @@ export function FloorPlanCanvas({
             item.kind === 'coffee-table' && drawW < 89 ? 'Stolik' : item.kind === 'fridge' && drawW < 56 ? 'Lod.' : item.name;
           const labelWidth = item.kind === 'toilet' && caption === 'WC' ? 20 :
             (cabinet || caption === 'Blat' || caption === 'Lod.') ? 30 : 36;
+          const sizes = !item.model && !cabinet ? planCaptions.get(caption) : undefined;
+          const label = sizes
+            ? sizes.find(([min]) => drawW >= min)?.[1]
+            : drawW <= labelWidth ? undefined
+              : caption.length * 5.8 > drawW - 3
+                ? caption.slice(0, Math.max(1, Math.floor((drawW - 12) / 5.8))) + '…'
+                : caption;
           const marker = item.kind === 'outlet' ? 'G' : item.kind === 'light-switch' ? 'W' : 'P';
           return (
             <G key={item.id}>
@@ -426,7 +445,7 @@ export function FloorPlanCanvas({
                 !wallMounted &&
                 item.kind !== 'ceiling-lamp' &&
                 item.kind !== 'rug' &&
-                drawW > labelWidth &&
+                !!label &&
                 drawH > 16 &&
                 (cabinet || cy > originY + 16) && (
                   <SvgText
@@ -437,9 +456,7 @@ export function FloorPlanCanvas({
                     fontWeight="700"
                     textAnchor="middle"
                   >
-                    {caption.length * 5.8 > drawW - 3
-                      ? caption.slice(0, Math.max(1, Math.floor((drawW - 12) / 5.8))) + '…'
-                      : caption}
+                    {label}
                   </SvgText>
                 )}
             </G>

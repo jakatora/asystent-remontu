@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { layoutIssues } from './opening-products';
 import { createPlacedItem, createRoomDesign } from './factory';
 import {
   collidingIds,
   computeRoomAreas,
   findClearanceIssues,
   itemAabb,
+  openingClearance,
   snapItemPosition,
 } from './geometry';
 
@@ -47,17 +49,50 @@ describe('room designer geometry', () => {
     expect(box.maxY - box.minY).toBeCloseTo(bed.widthM, 5);
   });
 
-  it('places starter furniture without collisions for every room type', () => {
-    const types = ['salon', 'sypialnia', 'lazienka', 'kuchnia', 'przedpokoj', 'biuro', 'pokoj'] as const;
+  it('keeps starter furniture, doorways and working space clear in every default room shape', () => {
+    const types = [
+      'salon',
+      'sypialnia',
+      'lazienka',
+      'kuchnia',
+      'przedpokoj',
+      'biuro',
+      'pokoj',
+      'inne',
+    ] as const;
     for (const roomType of types) {
-      const design = createRoomDesign({ roomType, withStarterLayout: true });
-      expect(design.items.length).toBeGreaterThan(0);
-      expect(collidingIds(design.items).size, roomType).toBe(0);
+      const inventory = createRoomDesign({ roomType, withStarterLayout: true }).items.map((i) => i.kind);
+      if (roomType !== 'inne') expect(inventory.length).toBeGreaterThan(0);
+      for (const shape of ['rect', 'l', 'niche'] as const) {
+        const d = createRoomDesign({ roomType, shape, withStarterLayout: true });
+        expect(d.items.map((i) => i.kind)).toEqual(inventory);
+        expect(layoutIssues(d), roomType + ' / ' + shape).toEqual([]);
+        const window = d.openings.find((o) => o.kind === 'window')!;
+        const box = openingClearance(d, window);
+        for (const item of d.items.filter((i) => i.heightM > window.sillM)) {
+          const footprint = itemAabb(item);
+          expect(
+            footprint.minY >= box.maxY || footprint.minX >= box.maxX || footprint.maxX <= box.minX,
+            roomType + ' / ' + shape + ' / ' + item.kind
+          ).toBe(true);
+        }
+      }
     }
   });
 
+  it('does not drop pieces or silence warnings in a room that is too small', () => {
+    const d = createRoomDesign({ roomType: 'pokoj', lengthM: 1.6, widthM: 1.5, withStarterLayout: true });
+    expect(d.items.map((i) => i.kind)).toEqual(['bed', 'desk', 'wardrobe', 'chair']);
+    expect(layoutIssues(d).length).toBeGreaterThan(0);
+  });
+
   it('flags missing front clearance against a wall', () => {
-    const design = createRoomDesign({ roomType: 'lazienka', lengthM: 2.4, widthM: 2.2, withStarterLayout: false });
+    const design = createRoomDesign({
+      roomType: 'lazienka',
+      lengthM: 2.4,
+      widthM: 2.2,
+      withStarterLayout: false,
+    });
     const toilet = createPlacedItem('toilet', 1.2, 1.95);
     const issues = findClearanceIssues({ ...design, items: [toilet] });
     expect(issues.some((issue) => issue.itemId === toilet.id && issue.reason === 'front')).toBe(true);

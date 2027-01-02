@@ -240,9 +240,13 @@ export function cheaperOffer(good: RoomGood, price?: number) {
 // Keep a store change atomic and reversible. Never replace measured lines,
 // manually priced items or an alternative already present on a shopping list.
 export function cheaperPurchase(design: RoomDesign, good: RoomGood) {
+  const alternate = alternativePurchase(design, good);
+  return alternate?.price != null && good.price != null && alternate.price < good.price ? alternate : undefined;
+}
+export function alternativePurchase(design: RoomDesign, good: RoomGood) {
   if (design.priceOverrides?.[good.id] != null || measuredGood(good, design)) return;
   const other = comparableOffer(good, good.price);
-  if (!other || other.delta >= 0) return;
+  if (!other) return;
   const ref = parseProductLink(other.url);
   if (!ref) return;
   const alt = asShopGood(ref, good.kind === 'tool');

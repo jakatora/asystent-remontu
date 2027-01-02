@@ -1,9 +1,9 @@
 import { generateId } from '@/shared/lib/id';
 import { nowISO } from '@/shared/lib/date';
 import { getCatalogItem, ROOM_TYPE_META } from './catalog';
-import { clampOpening, clampRoomDimensions, constrainItemsToRoom, DEFAULT_GRID_M, snapItemPosition } from './geometry';
+import { clampOpening, clampRoomDimensions, constrainItemsToRoom, DEFAULT_GRID_M, itemFootprint, snapItemPosition } from './geometry';
 import { snapItemToWall, snapsToWall } from './placement';
-import { getStylePreset, STARTER_LAYOUTS } from './presets';
+import { getStylePreset } from './presets';
 import type {
   DesignerRoomType,
   FurnitureKind,
@@ -75,7 +75,7 @@ const STARTER_SPOTS: Record<DesignerRoomType, ReadonlyArray<{ kind: FurnitureKin
     { kind: 'bed', x: 0.26, y: 0.5, rotationDeg: 90 },
     { kind: 'nightstand', x: 0.08, y: 0.17, rotationDeg: 90 },
     { kind: 'nightstand', x: 0.08, y: 0.83, rotationDeg: 90 },
-    { kind: 'wardrobe', x: 0.92, y: 0.5, rotationDeg: 270 },
+    { kind: 'wardrobe', x: 0.78, y: 0.5, rotationDeg: 270 },
   ],
   lazienka: [
     { kind: 'bathtub', x: 0.38, y: 0.22 },
@@ -91,9 +91,9 @@ const STARTER_SPOTS: Record<DesignerRoomType, ReadonlyArray<{ kind: FurnitureKin
     { kind: 'chair', x: 0.78, y: 0.68 },
   ],
   przedpokoj: [
-    { kind: 'wardrobe', x: 0.5, y: 0.18 },
-    { kind: 'shelf', x: 0.22, y: 0.7 },
-    { kind: 'plant', x: 0.78, y: 0.7 },
+    { kind: 'wardrobe', x: 0.28, y: 0.15 },
+    { kind: 'shelf', x: 0.95, y: 0.7, rotationDeg: 270 },
+    { kind: 'plant', x: 0.62, y: 0.24 },
   ],
   biuro: [
     { kind: 'desk', x: 0.5, y: 0.22 },
@@ -102,41 +102,70 @@ const STARTER_SPOTS: Record<DesignerRoomType, ReadonlyArray<{ kind: FurnitureKin
     { kind: 'plant', x: 0.86, y: 0.7 },
   ],
   pokoj: [
-    { kind: 'bed', x: 0.32, y: 0.38 },
-    { kind: 'desk', x: 0.72, y: 0.18 },
-    { kind: 'wardrobe', x: 0.78, y: 0.78 },
-    { kind: 'chair', x: 0.72, y: 0.42 },
+    { kind: 'bed', x: 0.77, y: 0.33 },
+    { kind: 'desk', x: 0.36, y: 0.1 },
+    { kind: 'wardrobe', x: 0.06, y: 0.72, rotationDeg: 90 },
+    { kind: 'chair', x: 0.42, y: 0.57, rotationDeg: 180 },
   ],
   inne: [],
 };
 
-function placeStarterItems(design: RoomDesign, _kinds: readonly FurnitureKind[]): PlacedItem[] {
+// The south-east corner is missing in an L. Preserve the same shopping
+// list and leave working space in front of the large pieces and the door.
+const L_SPOTS: Partial<typeof STARTER_SPOTS> = {
+  kuchnia: [
+    { kind: 'kitchen-counter', x: 0.58, y: 0.1 },
+    { kind: 'fridge', x: 0.1, y: 0.12 },
+    { kind: 'dining-table', x: 1 / 3, y: 0.63 },
+    { kind: 'chair', x: 0.07, y: 0.63 },
+    { kind: 'chair', x: 0.60, y: 0.63 },
+  ],
+  salon: [
+    { kind: 'sofa', x: 0.3, y: 0.74, rotationDeg: 180 },
+    { kind: 'coffee-table', x: 0.3, y: 0.38 },
+    { kind: 'tv-stand', x: 0.3, y: 0.1 },
+    { kind: 'floor-lamp', x: 0.1, y: 0.62 },
+    { kind: 'plant', x: 0.78, y: 0.28 },
+  ],
+  pokoj: [
+    { kind: 'bed', x: 0.73, y: 0.26, rotationDeg: 270 },
+    { kind: 'desk', x: 0.1, y: 0.78, rotationDeg: 90 },
+    { kind: 'wardrobe', x: 0.07, y: 0.27, rotationDeg: 90 },
+    { kind: 'chair', x: 0.48, y: 0.65, rotationDeg: 270 },
+  ],
+  przedpokoj: [
+    { kind: 'wardrobe', x: 0.28, y: 0.15 },
+    { kind: 'shelf', x: 0.95, y: 0.28, rotationDeg: 270 },
+    { kind: 'plant', x: 0.62, y: 0.24 },
+  ],
+  lazienka: [
+    { kind: 'bathtub', x: 0.15, y: 0.38, rotationDeg: 90 },
+    { kind: 'toilet', x: 0.12, y: 0.87, rotationDeg: 90 },
+    { kind: 'washbasin', x: 0.93, y: 0.14, rotationDeg: 270 },
+    { kind: 'washer', x: 0.83, y: 0.48, rotationDeg: 180 },
+  ],
+};
+
+const OFFICE_NICHE: (typeof STARTER_SPOTS)['biuro'] = [
+  { kind: 'desk', x: 0.50, y: 0.13 },
+  { kind: 'office-chair', x: 0.50, y: 0.62, rotationDeg: 180 },
+  { kind: 'shelf', x: 0.05, y: 0.7, rotationDeg: 90 },
+  { kind: 'plant', x: 0.86, y: 0.7 },
+];
+
+function placeStarterItems(design: RoomDesign): PlacedItem[] {
   const items: PlacedItem[] = [];
-  const spots: (typeof STARTER_SPOTS)[DesignerRoomType] = design.shape === 'l' && design.roomType === 'kuchnia'
-    ? [
-        { kind: 'kitchen-counter', x: 0.58, y: 0.1 },
-        { kind: 'fridge', x: 0.1, y: 0.12 },
-        { kind: 'dining-table', x: 1 / 3, y: 0.63 },
-        { kind: 'chair', x: 0.07, y: 0.63 },
-        { kind: 'chair', x: 0.60, y: 0.63 },
-      ]
-    : design.shape === 'l' && design.roomType === 'salon'
-    ? [
-        { kind: 'sofa' as const, x: 0.3, y: 0.74, rotationDeg: 180 as const },
-        { kind: 'coffee-table' as const, x: 0.3, y: 0.38 },
-        { kind: 'tv-stand' as const, x: 0.3, y: 0.1 },
-        { kind: 'floor-lamp' as const, x: 0.1, y: 0.62 },
-        { kind: 'plant' as const, x: 0.78, y: 0.28 },
-      ]
-    : STARTER_SPOTS[design.roomType];
+  const spots = (design.shape === 'l' ? L_SPOTS[design.roomType] :
+    design.shape === 'niche' && design.roomType === 'biuro' ? OFFICE_NICHE : undefined)
+    ?? STARTER_SPOTS[design.roomType];
   for (const spot of spots) {
-    const catalog = getCatalogItem(spot.kind);
-    const draft = createPlacedItem(
-      spot.kind,
-      Math.min(design.lengthM - catalog.widthM / 2 - 0.05, Math.max(catalog.widthM / 2 + 0.05, spot.x * design.lengthM)),
-      Math.min(design.widthM - catalog.depthM / 2 - 0.05, Math.max(catalog.depthM / 2 + 0.05, spot.y * design.widthM)),
-      { rotationDeg: spot.rotationDeg }
-    );
+    const item = createPlacedItem(spot.kind, 0, 0, { rotationDeg: spot.rotationDeg });
+    const { width, depth } = itemFootprint(item);
+    const draft = {
+      ...item,
+      x: Math.min(design.lengthM - width / 2 - 0.05, Math.max(width / 2 + 0.05, spot.x * design.lengthM)),
+      y: Math.min(design.widthM - depth / 2 - 0.05, Math.max(depth / 2 + 0.05, spot.y * design.widthM)),
+    };
     const snapped = snapItemPosition({ ...design, items }, draft, draft.x, draft.y);
     const placed = { ...draft, x: snapped.x, y: snapped.y };
     items.push(snapsToWall(placed.kind) ? snapItemToWall(design, placed) : placed);
@@ -153,6 +182,11 @@ export function createRoomDesign(input: CreateDesignInput): RoomDesign {
   );
   const style = getStylePreset(input.stylePreset ?? 'scandinavian');
   const bathroomFloor = input.roomType === 'lazienka' && input.stylePreset == null;
+  // In the furnished hallway keep the north window between the tall
+  // wardrobe and the shelf. The niche already moves it to the right.
+  const windowStart = input.withStarterLayout && input.roomType === 'przedpokoj' && input.shape !== 'niche'
+    ? dims.lengthM - 1.58
+    : dims.lengthM / 2 - 0.6;
   const now = nowISO();
   const base: RoomDesign = {
     id: generateId('dsn'),
@@ -167,7 +201,7 @@ export function createRoomDesign(input: CreateDesignInput): RoomDesign {
     niche: input.shape === 'niche' ? { wall: 'north', offsetM: Math.max(0.4, dims.lengthM * 0.35), widthM: 0.9, depthM: 0.45 } : undefined,
     openings: [
       clampOpening(dims, createOpening('door', 'south', Math.max(0.2, dims.lengthM / 2 - 0.45))),
-      clampOpening(dims, createOpening('window', 'north', Math.max(0.3, dims.lengthM / 2 - 0.6))),
+      clampOpening(dims, createOpening('window', 'north', Math.max(0.3, windowStart))),
     ],
     items: [],
     wallColor: style.wallColor,
@@ -185,7 +219,7 @@ export function createRoomDesign(input: CreateDesignInput): RoomDesign {
 
   const initial = {...base,openings:base.openings.map(o=>clampOpening(base,o))};
   if (input.withStarterLayout) {
-    const placed = placeStarterItems(initial, STARTER_LAYOUTS[input.roomType]);
+    const placed = placeStarterItems(initial);
     return { ...initial, items: constrainItemsToRoom({ ...initial, items: placed }) };
   }
   return initial;

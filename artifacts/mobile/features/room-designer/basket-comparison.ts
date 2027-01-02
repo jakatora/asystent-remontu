@@ -1,9 +1,15 @@
 import type { ShoppingItem } from '@/types/domain';
 import type { RoomDesign } from '@/types/room-designer';
 import { basketOptions, type BasketOption } from './basket-options';
+import { smallerBagQuote } from './smaller-bags';
+import { barcode } from './local-shop';
 import { buildOrders, type OrderSettings, type RoomOrders } from './room-orders';
 
-export type BasketQuote = BasketOption & { cart: RoomOrders; count: number };
+export type BasketQuote = BasketOption & {
+  cart: RoomOrders;
+  count: number;
+  bags?: ReturnType<typeof smallerBagQuote>;
+};
 export type BasketHistory = { items: ShoppingItem[]; checked: string[]; prices: Record<string, number> };
 
 // Exact same pending purchases are required for all unpriced, checked or
@@ -28,12 +34,26 @@ export function compareBaskets(d: RoomDesign, settings: OrderSettings, now: numb
     const cart = buildOrders([option.design], settings, history?.items, history?.checked, now);
     const count = new Set(cart.orders.filter((o) => o.pending && o.store).map((o) => o.seller || o.store))
       .size;
-    return { ...option, cart, count };
+    return { ...option, cart, count, bags: smallerBagQuote(option.design, cart, settings, now) };
   }
-  const [first, ...rest] = basketOptions(d);
-  const base = quote(first);
+  const base = quote({ key: '', changes: [], design: d });
   if (!base.cart.remaining)
     return { base, products: base, shops: base, delivered: undefined, known: 0, count: 1 };
+  const eligible = new Set<string>();
+  for (const l of base.cart.lines) {
+    const ean = barcode(l.url);
+    if (
+      ean &&
+      !l.done &&
+      !l.entered &&
+      !l.conflict &&
+      l.amount != null &&
+      l.parts.length === 1 &&
+      !l.parts[0].adjusted
+    )
+      eligible.add(ean);
+  }
+  const rest = basketOptions(d, undefined, eligible).slice(1);
   const fingerprint = fixed(base.cart);
   let products = base;
   let shops = base;
