@@ -16,6 +16,11 @@ export interface SwatchRequest {
 
 function swatchSurface(product: FinishProduct | undefined): { w: number; h: number } {
   if (!product || product.tileWM <= 0 || product.tileHM <= 0) return { w: 1.2, h: 1.2 };
+  // A plank is long and narrow. A square sample shows four boards across, with staggered ends.
+  if (product.look === 'drewno' || product.floorFinish === 'oak-panels' || product.category === 'podlogi') {
+    const span = Math.min(product.tileWM, product.tileHM) * 4;
+    return { w: span, h: span };
+  }
   // Large square formats show 3 tiles so the grout stays visible without letterboxing a 30×60 sample.
   const largeSquare = product.tileWM >= 0.45 && product.tileHM >= 0.45;
   const cols = largeSquare ? 3 : Math.max(2, Math.min(3, Math.round(0.9 / product.tileWM)));
@@ -29,6 +34,12 @@ function visualOf(product: FinishProduct | undefined, surface: { w: number; h: n
     ...product,
     surfaceWM: surface.w,
     surfaceHM: surface.h,
+    offset: product.look === 'drewno' || product.floorFinish === 'oak-panels' ? '1/3' : undefined,
+    // A square of four boards is shorter than one plank. Slide the layout so staggered ends land in the sample.
+    originYM:
+      product.look === 'drewno' || product.floorFinish === 'oak-panels'
+        ? Math.max(0, product.tileHM - surface.h * 0.62)
+        : undefined,
   };
 }
 
@@ -93,7 +104,13 @@ interface SwatchCrop {
 }
 
 /** PNG data URL from the same DataTexture the 3D view uses. */
-export function textureSwatchDataUrl(texture: THREE.DataTexture, size = 96, aspect = 1, crop?: SwatchCrop): string {
+export function textureSwatchDataUrl(
+  texture: THREE.DataTexture,
+  size = 96,
+  aspect = 1,
+  crop?: SwatchCrop,
+  average = false
+): string {
   const source = texture.image.data as Uint8Array;
   const srcW = texture.image.width;
   const srcH = texture.image.height;
@@ -140,10 +157,18 @@ export function textureSwatchDataUrl(texture: THREE.DataTexture, size = 96, aspe
       const y1 = Math.min(srcH - 1, cropY + Math.max(0, Math.floor(((fitH - localY) / fitH) * cropH) - 1));
       let si = (sy * srcW + sx) * 4;
       let extreme = source[si] + source[si + 1] + source[si + 2];
+      let sumR = 0;
+      let sumG = 0;
+      let sumB = 0;
+      let samples = 0;
       for (let py = y0; py <= y1; py++) {
         for (let px = x0; px <= x1; px++) {
           const pi = (py * srcW + px) * 4;
           const sum = source[pi] + source[pi + 1] + source[pi + 2];
+          sumR += source[pi];
+          sumG += source[pi + 1];
+          sumB += source[pi + 2];
+          samples += 1;
           if (keepLightDetail ? sum > extreme + 18 : sum + 18 < extreme) {
             extreme = sum;
             si = pi;
@@ -155,9 +180,13 @@ export function textureSwatchDataUrl(texture: THREE.DataTexture, size = 96, aspe
       const v = y / Math.max(1, size - 1);
       const edge = Math.min(u, v, 1 - u, 1 - v);
       const light = edge < 0.045 ? 0.96 : 1;
-      raw[di] = Math.max(0, Math.min(255, Math.round(source[si] * light)));
-      raw[di + 1] = Math.max(0, Math.min(255, Math.round(source[si + 1] * light)));
-      raw[di + 2] = Math.max(0, Math.min(255, Math.round(source[si + 2] * light)));
+      // Soft marble and concrete lose their mottling if the swatch keeps only the extreme texel.
+      const r = average && samples ? sumR / samples : source[si];
+      const g = average && samples ? sumG / samples : source[si + 1];
+      const b = average && samples ? sumB / samples : source[si + 2];
+      raw[di] = Math.max(0, Math.min(255, Math.round(r * light)));
+      raw[di + 1] = Math.max(0, Math.min(255, Math.round(g * light)));
+      raw[di + 2] = Math.max(0, Math.min(255, Math.round(b * light)));
       raw[di + 3] = 255;
     }
   }
@@ -210,7 +239,9 @@ export function renderFinishSwatch(request: SwatchRequest): string {
     request.target === 'floor' && request.finish === 'tiles' && !request.product
       ? { x: 160, y: 160, w: 192, h: 192 }
       : undefined;
-  const url = textureSwatchDataUrl(texture, size, crop ? 1 : surface.w / surface.h, crop);
+  const look = request.product?.look;
+  const average = look === 'marmur' || look === 'beton' || look === 'kamien';
+  const url = textureSwatchDataUrl(texture, size, crop ? 1 : surface.w / surface.h, crop, average);
   if (cache.size >= CACHE_LIMIT) {
     const oldest = cache.keys().next().value;
     if (oldest) cache.delete(oldest);

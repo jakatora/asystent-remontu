@@ -13,6 +13,8 @@ export interface FinishVisual {
   readonly tileBandM?: number;
   readonly surfaceWM?: number;
   readonly surfaceHM?: number;
+  /** Metres to slide the layout so a short sample still shows staggered plank ends. */
+  readonly originYM?: number;
   readonly roll?: {widthM:number; lengthM:number; repeatCm:number; shiftCm:number};
   readonly searchKeywords?: string;
   readonly namePl?: string;
@@ -69,6 +71,116 @@ function tileTone(col: number, row: number, color: string): number {
 function isDark(hex: string): boolean {
   const { r, g, b } = hexToRgb(hex);
   return (r * 299 + g * 587 + b * 114) / 1000 < 90;
+}
+
+function fade(t: number): number {
+  return t * t * (3 - 2 * t);
+}
+
+function hash2(x: number, y: number): number {
+  let n = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263);
+  n = Math.imul(n ^ (n >>> 13), 1274126177);
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+}
+
+function valueNoise(x: number, y: number): number {
+  const x0 = Math.floor(x);
+  const y0 = Math.floor(y);
+  const fx = fade(x - x0);
+  const fy = fade(y - y0);
+  const n00 = hash2(x0, y0);
+  const n10 = hash2(x0 + 1, y0);
+  const n01 = hash2(x0, y0 + 1);
+  const n11 = hash2(x0 + 1, y0 + 1);
+  const nx0 = n00 + (n10 - n00) * fx;
+  const nx1 = n01 + (n11 - n01) * fx;
+  return nx0 + (nx1 - nx0) * fy;
+}
+
+function fbm(x: number, y: number): number {
+  let sum = 0;
+  let amp = 0.5;
+  let freq = 1;
+  for (let i = 0; i < 3; i++) {
+    sum += valueNoise(x * freq, y * freq) * amp;
+    amp *= 0.5;
+    freq *= 2;
+  }
+  return sum / 0.875;
+}
+
+function smoothstep(edge0: number, edge1: number, value: number): number {
+  const t = Math.max(0, Math.min(1, (value - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+}
+
+function ridged(x: number, y: number): number {
+  return 1 - Math.abs(fbm(x, y) * 2 - 1);
+}
+
+/** World-space marble: cloudy base plus a few soft branching ridges, not a stroke per tile. */
+function marbleField(wx: number, wy: number): { cloud: number; vein: number } {
+  const cloud = fbm(wx * 0.72, wy * 0.72) * 0.58 + fbm(wx * 1.9 + 3.4, wy * 1.9 - 1.8) * 0.42;
+  const warpX = (fbm(wx * 0.42 + 1.6, wy * 0.42 - 2.4) - 0.5) * 2.8;
+  const warpY = (fbm(wx * 0.42 - 3.2, wy * 0.42 + 1.1) - 0.5) * 2.8;
+  const x = wx * 0.92 + warpX;
+  const y = wy * 0.92 + warpY;
+  const primary = ridged(x, y);
+  const branch = ridged(x * 1.85 + 5.4, y * 1.85 - 2.8);
+  const hair = ridged(x * 3.4 - 2.1, y * 3.4 + 4.6);
+  const width = 0.58 + fbm(wx * 1.45, wy * 1.45) * 0.16;
+  const vein =
+    smoothstep(width, width + 0.22, primary) * 0.92 +
+    smoothstep(0.74, 0.93, branch) * 0.42 +
+    smoothstep(0.84, 0.97, hair) * 0.18;
+  return { cloud, vein: Math.min(1, vein) };
+}
+
+function paintFace(
+  canvas: PixelCanvas,
+  left: number,
+  startY: number,
+  endX: number,
+  endY: number,
+  canvasW: number,
+  canvasH: number,
+  surfaceWM: number,
+  surfaceHM: number,
+  color: string,
+  tone: number,
+  look: string
+): void {
+  const base = shadeRgb(color, tone);
+  const dark = isDark(color);
+  for (let py = Math.max(0, startY); py < Math.min(canvasH, endY); py++) {
+    const wy = ((py + 0.5) / canvasH) * surfaceHM;
+    for (let px = Math.max(0, left); px < Math.min(canvasW, endX); px++) {
+      const wx = ((px + 0.5) / canvasW) * surfaceWM;
+      let delta = 0;
+      if (look === 'marmur') {
+        const field = marbleField(wx, wy);
+        // Light marble needs a darker vein or the wall reads as a plain white tile after lighting.
+        delta = (field.cloud - 0.5) * (dark ? 28 : 38) + field.vein * (dark ? 58 : -84);
+      } else if (look === 'beton' || look === 'kamien') {
+        // Large soft mottling, then fine grain. Per-pixel hash speckles read as stars.
+        const mottle = fbm(wx * 0.68, wy * 0.68) * 0.52 + fbm(wx * 2.15, wy * 2.15) * 0.32 + fbm(wx * 5.4, wy * 5.4) * 0.16;
+        const grain = valueNoise(wx * 46, wy * 46) - 0.5;
+        const span = look === 'beton' ? (dark ? 98 : 118) : dark ? 36 : 32;
+        delta = (mottle - 0.5) * span + grain * 6.2;
+      } else {
+        canvas.setPixel(px, py, base.r, base.g, base.b);
+        continue;
+      }
+      const lift = Math.round(delta);
+      canvas.setPixel(
+        px,
+        py,
+        Math.max(0, Math.min(255, base.r + lift)),
+        Math.max(0, Math.min(255, base.g + lift)),
+        Math.max(0, Math.min(255, base.b + lift))
+      );
+    }
+  }
 }
 
 class PixelCanvas {
@@ -256,7 +368,7 @@ export function createFloorTexture(
   // to-scale layout of a specific product needs a room-sized texture.
   const canvasW = tiled ? 1024 : 512;
   const canvasH = tiled ? Math.min(1536,Math.max(256, Math.round(1024 * (widthM / Math.max(lengthM, 0.1))))) : 512;
-  const key = cacheKey(['floor', finish, color, lengthM, widthM, visual?.tileWM, visual?.tileHM, visual?.look, visual?.surface, visual?.namePl, visual?.offset, visual?.tileBandM, gridKey(visual), canvasW, canvasH]);
+  const key = cacheKey(['floor', finish, color, lengthM, widthM, visual?.tileWM, visual?.tileHM, visual?.look, visual?.surface, visual?.namePl, visual?.offset, visual?.tileBandM, visual?.originYM, gridKey(visual), canvasW, canvasH]);
   const cached = textureCache.get(key);
   if (cached) return cached;
 
@@ -354,9 +466,10 @@ export function createWallTexture(finish: WallFinish, color: string, visual?: Fi
         (finish === 'tiles' || finish === 'panels' || finish === 'architectural-concrete'))
   );
   // Generic wall patterns are 256 px square repeats, independent of wall size.
-  const canvasW = measured ? 512 : 256;
+  // 1024 px keeps a 2.5 mm joint near one pixel on a normal wall, so the grid stays thin.
+  const canvasW = measured ? 1024 : 256;
   // Narrow returns in a niche can be only a few centimetres wide.
-  const canvasH = measured ? Math.min(1024,Math.max(128, Math.round(canvasW * (surfaceHM / surfaceWM)))) : 256;
+  const canvasH = measured ? Math.min(1536,Math.max(128, Math.round(canvasW * (surfaceHM / surfaceWM)))) : 256;
   const key = cacheKey(['wall', finish, color, surfaceWM, surfaceHM, visual?.tileWM, visual?.tileHM, visual?.look, visual?.surface, visual?.namePl, visual?.offset, visual?.tileBandM, gridKey(visual), visual?.roll?.repeatCm,visual?.roll?.shiftCm,visual?.roll?.widthM,visual?.roll?visual.searchKeywords:'',canvasW,canvasH]);
   const cached = textureCache.get(key);
   if (cached) return cached;
@@ -490,23 +603,35 @@ function drawSurfaceTiles(
   const dark = isDark(color);
   const wood = render.look==='drewno';
   const grid=visual.grid;
-  const gap = (grid?.jointMm??0)/1000;
-  // A one-pixel joint disappears into the mip chain and bends at grazing angles.
-  // Dark faces need a wider joint, otherwise the wall reads as one black panel.
-  const minGroutPx = dark && !wood ? 5 : 2;
-  const groutPx = gap ? 0 : wood ? .65 : Math.max(minGroutPx, Math.round(Math.min(canvasW, canvasH) / 220));
+  const requested = (grid?.jointMm??0)/1000;
+  // Default joints stay at real scale: 2.5 mm on dark tile, 2 mm otherwise.
+  const gap = wood ? 0 : requested > 0 ? requested : dark ? 0.0025 : 0;
+  // Light tiles keep the previous hairline. Dark tiles use a 2.5 mm joint so the grid stays readable without turning white.
+  const groutPx = gap ? 0 : wood ? .65 : Math.max(2, Math.round(Math.min(canvasW, canvasH) / 220));
   const bandPx = visual.tileBandM != null ? Math.min(canvasH, (visual.tileBandM / surfaceHM) * canvasH) : canvasH;
-  const gapX = gap ? Math.max(gap * canvasW / surfaceWM, dark && !wood ? 3 : 1) : 0;
-  const gapY = gap ? Math.max(gap * canvasH / surfaceHM, dark && !wood ? 3 : 1) : 0;
+  // A 2.5 mm joint can fall under one texel on a long wall. Keep at least two pixels so mipmaps do not erase it.
+  const gapX = gap ? Math.max(gap * canvasW / surfaceWM, dark ? 2 : 1) : 0;
+  const gapY = gap ? Math.max(gap * canvasH / surfaceHM, dark ? 2 : 1) : 0;
   const originX = gridOrigin(canvasW,pxW,gapX,!!grid?.centered);
-  const originY = canvasH - bandPx + gridOrigin(bandPx,pxH,gapY,!!grid?.centered);
+  const originShiftY = ((visual.originYM ?? 0) / Math.max(surfaceHM, 0.1)) * canvasH;
+  const originY = canvasH - bandPx + gridOrigin(bandPx,pxH,gapY,!!grid?.centered) - originShiftY;
+  // Planks stagger their ends along the long side. A sideways row shift leaves every end on the same line.
+  const woodAlongY = wood && pxH >= pxW;
   canvas.fill(color);
   canvas.fillRect(0,canvasH-bandPx,canvasW,bandPx,render.look==='mozaika' ? GROUT[grid?.grout ?? 'grey'].color : grid && gap ? GROUT[grid.grout].color : render.grout);
   let row = 0;
-  for (let y = originY; y < canvasH; y += pxH+gapY) {
-    const shift = -rowOffset(row,visual.offset)*(pxW+gapX);
+  const rowStep = pxH + gapY;
+  const colStep = pxW + gapX;
+  const rowStart = woodAlongY ? originY - rowStep : originY;
+  for (let y = rowStart; y < canvasH; y += rowStep) {
+    const shift = woodAlongY ? 0 : -rowOffset(row,visual.offset)*colStep;
     let col = 0;
-    for (let x = originX; x + shift < canvasW; x += pxW+gapX) {
+    for (let x = originX; x + shift < canvasW; x += colStep) {
+      const plankY = woodAlongY ? y - rowOffset(col, visual.offset) * pxH : y;
+      if (plankY + pxH < canvasH - bandPx || plankY > canvasH) {
+        col++;
+        continue;
+      }
       if (render.look === 'mozaika') {
         drawMosaic(canvas,x+shift,y,y+pxH,pxW,pxH,color,visual,col*37+row*83,canvasH-bandPx);
         col++;
@@ -515,56 +640,43 @@ function drawSurfaceTiles(
       const tone = wood
         ? Math.round((smoothTileNoise(col, row) * 2 - 1) * (render.wood === 'walnut' ? 16 : 12))
         : tileTone(col, row, color);
-      const top = Math.max(y, canvasH - bandPx);
+      const top = Math.max(plankY, canvasH - bandPx);
       // Round both edges to the same grid and keep thin joints visible even
       // when the texture has fewer pixels than the surface has millimetres.
       const left = gap ? Math.round(x+shift) : Math.round(x + shift) + groutPx;
       const startY = gap ? Math.round(top) : Math.round(top) + groutPx;
       const endX = gap ? Math.round(x+shift+pxW+gapX)-Math.max(1,Math.round(gapX)) : Math.round(x + shift + pxW) - groutPx;
-      const endY = gap ? Math.round(y+pxH+gapY)-Math.max(1,Math.round(gapY)) : Math.round(Math.min(y+pxH, canvasH)) - groutPx;
-      canvas.fillRect(
-        left, startY, Math.max(0,endX-left), Math.max(0,endY-startY),
-        shadeRgb(color, tone)
-      );
+      const endY = gap ? Math.round(plankY+pxH+gapY)-Math.max(1,Math.round(gapY)) : Math.round(Math.min(plankY+pxH, canvasH)) - groutPx;
+      if (render.look === 'marmur' || render.look === 'beton' || render.look === 'kamien') {
+        paintFace(canvas, left, startY, endX, endY, canvasW, canvasH, surfaceWM, surfaceHM, color, tone, render.look);
+      } else {
+        canvas.fillRect(
+          left, startY, Math.max(0,endX-left), Math.max(0,endY-startY),
+          shadeRgb(color, tone)
+        );
+      }
       if (wood) {
         const horizontal=pxW>=pxH;
         const short=Math.min(pxW,pxH);
         const density = render.wood === 'walnut' ? 2.2 : render.wood === 'ash' ? 2.8 : render.wood === 'pine' ? 3.2 : 2.3;
         const contrast = render.wood === 'walnut' ? 36 : render.wood === 'ash' ? 26 : render.wood === 'pine' ? 22 : 32;
         const count=Math.max(6, Math.min(22, Math.floor(short / density)));
-        if(x+shift<canvasW && x+shift+pxW>0 && y<canvasH && Math.max(pxW,pxH)<canvasW*3){
+        if(x+shift<canvasW && x+shift+pxW>0 && plankY<canvasH && plankY+pxH>0 && Math.max(pxW,pxH)<canvasW*3){
           for(let k=1;k<=count;k++){
             const phase=k*13+row*27+col*41;
             const u=short*(k+.23*Math.sin(phase))/(count+1);
             const bend=Math.sin(phase*1.7)*Math.min(4,short*.08);
             const grain=rgbCss(shadeRgb(color,tone+(k%2===0?contrast:-contrast)));
-            if(horizontal) canvas.strokeQuad(x+shift+1,y+u,x+shift+pxW*.45,y+u+bend,x+shift+pxW-1,y+u-bend*.42,grain,2.2);
-            else canvas.strokeQuad(x+shift+u,y+1,x+shift+u+bend,y+pxH*.45,x+shift+u-bend*.42,y+pxH-1,grain,2.2);
+            if(horizontal) canvas.strokeQuad(x+shift+1,plankY+u,x+shift+pxW*.45,plankY+u+bend,x+shift+pxW-1,plankY+u-bend*.42,grain,2.2);
+            else canvas.strokeQuad(x+shift+u,plankY+1,x+shift+u+bend,plankY+pxH*.45,x+shift+u-bend*.42,plankY+pxH-1,grain,2.2);
           }
         }
-      } else if (render.look === 'marmur') {
-        const stroke = dark ? 'rgba(226,232,240,0.42)' : 'rgba(120,113,108,0.34)';
-        const soft = dark ? 'rgba(203,213,225,0.18)' : 'rgba(168,162,158,0.16)';
-        const drift = ((col * 3 + row * 5) % 5) * 0.04;
-        canvas.strokeCubic(
-          x + shift + 2, y + pxH * (0.18 + drift),
-          x + shift + pxW * 0.32, y + pxH * (0.08 + drift),
-          x + shift + pxW * 0.58, y + pxH * (0.46 - drift),
-          x + shift + pxW - 2, y + pxH * (0.3 + drift),
-          stroke, 1.3
-        );
-        canvas.strokeQuad(x + shift + 3, y + pxH * 0.68, x + shift + pxW * 0.5, y + pxH * 0.58, x + shift + pxW - 3, y + pxH * 0.74, soft, 2);
-      } else if (render.look === 'beton' || render.look === 'kamien') {
-        const speck = render.look === 'beton' ? 70 : 28;
-        for (let i = 0; i < speck; i++) {
-          const px = left + ((col * 17 + row * 11 + i * 13) % Math.max(1, endX - left));
-          const py = startY + ((col * 9 + row * 19 + i * 7) % Math.max(1, endY - startY));
-          const blob = render.look === 'beton' && i % 3 === 0 ? 3 : 2;
-          canvas.fillRect(px, py, blob, blob, shadeRgb(color, tone + ((i % 5) - 2) * (render.look === 'beton' ? 18 : 8)));
-        }
-      }
-      if (dark && render.surface === 'polysk' && endX > left + 4 && endY > startY + 4) {
-        canvas.fillRect(left + 2, startY + 2, Math.max(1, (endX - left) * 0.34), 2, { r: 226, g: 232, b: 240 }, 96);
+        // Seams stay darker than the grain so a downsampled swatch still shows separate boards.
+        const seam = shadeRgb(color, tone - 42);
+        canvas.fillRect(left, startY, Math.max(0, endX - left), 2, seam);
+        canvas.fillRect(left, Math.max(startY, endY - 2), Math.max(0, endX - left), 2, seam);
+        canvas.fillRect(left, startY, 2, Math.max(0, endY - startY), seam);
+        canvas.fillRect(Math.max(left, endX - 2), startY, 2, Math.max(0, endY - startY), seam);
       }
       col += 1;
     }

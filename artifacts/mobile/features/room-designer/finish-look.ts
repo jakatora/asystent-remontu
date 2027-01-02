@@ -76,10 +76,36 @@ function luminance(hex: string): number {
   return (r * 299 + g * 587 + b * 114) / 1000;
 }
 
+function hexByte(value: number): string {
+  return Math.max(0, Math.min(255, Math.round(value))).toString(16).padStart(2, '0').toUpperCase();
+}
+
+/** Dark-tile grout stays a mid grey, about 30% lighter than the face when that still reads, and never white. */
+export function darkGroutColor(color: string): string {
+  const value = color.replace('#', '');
+  const n = parseInt(value.length === 3 ? value.split('').map((c) => c + c).join('') : value, 16);
+  if (!Number.isFinite(n)) return '#3A4048';
+  // 30% lighter than the face. Mixing toward white made a near-black tile read as graph paper.
+  const lift = (channel: number) => Math.min(255, channel * 1.3);
+  let r = lift((n >> 16) & 255);
+  let g = lift((n >> 8) & 255);
+  let b = lift(n & 255);
+  const luma = (r * 299 + g * 587 + b * 114) / 1000;
+  // Near-black polish crushes a 30% lift into the face. Interior studio light then hides a 112-luma joint.
+  // Keep those joints a mid grey, still far from the old white grid.
+  if (luma < 146) {
+    const scale = 146 / Math.max(luma, 1);
+    r = Math.min(255, r * scale);
+    g = Math.min(255, g * scale);
+    b = Math.min(255, b * scale);
+  }
+  return `#${hexByte(r)}${hexByte(g)}${hexByte(b)}`;
+}
+
 function groutFor(color: string, look: FinishLook): string {
   if (look === 'drewno') return '#6B5344';
-  // Dark tiles disappear when the joint is darker than the face. Keep the grout lighter and readable.
-  if (luminance(color) < 90) return '#C5CDD4';
+  // A white joint on a dark tile reads as graph paper. Keep a grey about 30% lighter than the face.
+  if (luminance(color) < 90) return darkGroutColor(color);
   if (look === 'mozaika') return '#94A3B8';
   return '#B7B1A8';
 }
