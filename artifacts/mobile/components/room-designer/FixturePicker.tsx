@@ -1,6 +1,8 @@
+import { fridgeShippingNote } from '@/features/room-designer/fridge-delivery';
 import { storeCondition } from '@/features/room-designer/cartons';
-import { washerOffer, washerChange } from '@/features/room-designer/washer-budget';
-import { washerDescription, washerFitsHere, washerLoads } from '@/features/room-designer/washer-products';
+import { applianceOffer, applianceChange } from '@/features/room-designer/appliance-budget';
+import { FridgeInfo } from './FridgeInfo';
+import { applianceDescription, applianceFitsHere, washerLoads, fridgeOptions, matchesFridge, type FridgeFilter } from '@/features/room-designer/appliance-products';
 import {heatDescription, heatSizeValid, radiatorFor} from '@/features/room-designer/radiators';
 import {DeliverySummary,PriceChange} from './DeliveryDestination';
 import { quoteModel } from '@/features/room-designer/fixture-delivery';
@@ -208,20 +210,25 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
   const [loadKg, setLoadKg] = useState<number>();
   const [inPlace, setInPlace] = useState(false);
   const washing = item.kind === 'washer';
-  const filtering = washing && (loadKg != null || inPlace);
+  const cooling = item.kind === 'fridge';
+  const appliance = washing || cooling;
+  const [fridgeFilters, setFridgeFilters] = useState<FridgeFilter[]>([]);
+  const filtering = appliance && (loadKg != null || inPlace || fridgeFilters.length > 0);
   const offers = React.useMemo(() => {
-    if (!washing || selection) return;
-    return new Map(furnitureMatches('washer', query, store).map((card) =>
-      [card, washerOffer(design, item, card)] as const
+    if (!appliance || selection) return;
+    return new Map(furnitureMatches(item.kind, query, store).map((card) =>
+      [card, applianceOffer(design, item, card)] as const
     ));
-  }, [washing, selection, query, store, design, item]);
+  }, [appliance, selection, query, store, design, item]);
   const ready = React.useMemo(() => {
     if (selection) return [];
     if (!offers) return furnitureMatches(item.kind, query, store);
     return [...offers.keys()].filter((card) =>
-      (!loadKg || card.washer?.kg === loadKg) && (!inPlace || washerFitsHere(design, item, card))
+      (!washing || !loadKg || card.washer?.kg === loadKg) &&
+      (!cooling || matchesFridge(card, fridgeFilters)) &&
+      (!inPlace || applianceFitsHere(design, item, card))
     ).sort((a, b) => (offers.get(a)?.price ?? Infinity) - (offers.get(b)?.price ?? Infinity));
-  }, [selection, offers, query, store, loadKg, inPlace, design, item]);
+  }, [selection, offers, query, store, washing, cooling, fridgeFilters, loadKg, inPlace, design, item]);
   const linkMode = looksLikeLink(query);
   const parsed = linkMode ? parseProductLink(query) : undefined;
   const link = parsed && (linkedHit(parsed) ?? parsed);
@@ -302,11 +309,12 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
     setChecked(undefined);
   }
   const barePrice=fields[3]?.trim()?parseDecimal(fields[3],0,99999999):undefined;
-  const change = washing && cardInfo?.washer && fit.state === 'placed'
-    ? washerChange(design, item, cardInfo, barePrice, replaceId) : undefined;
-  const modelQuote = draft?.destination && cardInfo && cardInfo.sourceUrl === draft.model.url && barePrice != null
+  const change = appliance && cardInfo && fit.state === 'placed'
+    ? applianceChange(design, item, cardInfo, barePrice, replaceId) : undefined;
+  const modelQuote = draft?.destination && cardInfo &&
+    (cardInfo.sourceUrl === draft.model.url || (cooling && cardInfo.fridge)) && barePrice != null
     ? quoteModel(cardInfo, barePrice, { ...draft.destination, now: Date.now() },
-        !!(transferring && design.ownedItemIds?.includes(transferring.id)))
+        !!(change?.owned || (transferring && design.ownedItemIds?.includes(transferring.id))))
     : undefined;
   const quotedBed=quote&&bedFor(selection?.url);
   const updated=quotedBed&&barePrice!=null&&quote?.destination?priceSet(design,quotedBed,barePrice,!!(transferring&&design.ownedItemIds?.includes(transferring.id)),quote.choice,{...quote.destination,now:Date.now()}):undefined;
@@ -315,8 +323,8 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
     if (!selection) return;
     const [width, depth, height] = dimensionFields(item.kind,fields);
     const price = fields[3].trim() ? parseDecimal(fields[3], 0, 99999999) : undefined;
-    if (washing && transferring && (transferring.unit !== 'szt.' || !Number.isInteger(transferring.quantity) || transferring.quantity < 1))
-      return setError('Na liście zakupów wpisz liczbę pralek w pełnych sztukach.');
+    if (appliance && transferring && (transferring.unit !== 'szt.' || !Number.isInteger(transferring.quantity) || transferring.quantity < 1))
+      return setError('Na liście zakupów wpisz liczbę urządzeń w pełnych sztukach.');
     if (heater && (!width || !depth || !height || !heatSizeValid(heater,item.kind,width,depth,height)))
       return setError('Wpisz odległość od ściany do przodu grzejnika od '+pl(heater.depthCm??1)+' do 100 cm.');
     if (!width || !depth || !height) {
@@ -402,19 +410,29 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                       {selection.name}
                     </Txt>
                     <Txt style={small}>
-                      {storeLabel(selection.url)}
+                      {storeLabel(selection.url)}{cardInfo?.fridge?.seller ? ' · ' + cardInfo.fridge.seller : ''}
                       {selection.fetchedAt ? ' · ' + formatPlDate(selection.fetchedAt) : ''}
                     </Txt>
+                    {cooling && cardInfo?.fridge && !change?.owned && barePrice != null && (
+                      <Txt testID="fridge-price" w="semibold" style={{ fontSize: 15, color: Colors.text }}>
+                        {barePrice === cardInfo.value ? '' : 'Twoja cena · '}{formatPln(barePrice)}
+                      </Txt>
+                    )}
                   </View>
                 </View>
-                {washing && cardInfo?.washer && (
-                  <View testID="washer-summary" style={{ backgroundColor: Colors.primaryBg, borderRadius: 12, padding: 12, gap: 5 }}>
+                {cardInfo && ((washing && cardInfo.washer) || (cooling && cardInfo.fridge)) && (
+                  <View testID={item.kind + '-summary'} style={{ backgroundColor: Colors.primaryBg, borderRadius: 12, padding: 12, gap: 5 }}>
                     <Txt w="semibold" style={{ ...small, color: Colors.text }}>
-                      {washerDescription(cardInfo.sourceUrl)} · załadunek od przodu
+                      {applianceDescription(cardInfo.sourceUrl)}{washing ? ' · załadunek od przodu' : ''}
                     </Txt>
-                    <Txt style={small}>Sprawdź, ile miejsca potrzebujesz na węże i otwarcie drzwiczek. Plan uwzględnia wymiary urządzenia.</Txt>
                     {!checked && !applied && !change?.owned && !modelQuote?.owned && modelQuote?.shipping == null &&
-                      <Txt style={small}>{storeCondition(cardInfo.sourceUrl) || 'Koszt dostawy do potwierdzenia w sklepie.'}</Txt>}
+                      <Txt style={small}>{fridgeShippingNote(cardInfo, barePrice) || storeCondition(cardInfo.sourceUrl) || 'Koszt dostawy do potwierdzenia w sklepie.'}</Txt>}
+                    {washing ? (
+                      <Txt style={small}>Sprawdź, ile miejsca potrzebujesz na węże i otwarcie drzwiczek. Plan uwzględnia wymiary urządzenia.</Txt>
+                    ) : (
+                      <FridgeInfo card={cardInfo} room={design} item={item} price={change?.owned ? undefined : barePrice}
+                        canSwitch={!busy && !applied && !edited.current.size} onChoose={(other) => choose(modelFor(other))} />
+                    )}
                   </View>
                 )}
                 {cardInfo?.bath?.walkIn && <Txt style={small}>To sama ścianka. W polu głębokości wpisz planowaną głębokość strefy natrysku. Sprawdź sposób montażu i odpływ.</Txt>}
@@ -801,7 +819,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                 <TextInput
                   style={input}
                   testID="find-model"
-                  placeholder={washing ? 'Np. pralka slim 7 kg lub link' : 'Nazwa modelu lub link do sklepu'}
+                  placeholder={washing ? 'Np. pralka slim 7 kg lub link' : cooling ? 'Np. czarna lodówka 344 l' : 'Nazwa modelu lub link do sklepu'}
                   accessibilityLabel="Znajdź model"
                   placeholderTextColor={Colors.textMuted}
                   autoCapitalize="none"
@@ -842,36 +860,44 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                         />
                       ))}
                     </View>
-                    {washing && (
-                      <View style={{ gap: 8 }} testID="washer-filters">
-                        <Txt w="semibold" style={{ ...small, color: Colors.text }}>Załadunek</Txt>
+                    {appliance && (
+                      <View style={{ gap: 8 }} testID={item.kind + '-filters'}>
+                        <Txt w="semibold" style={{ ...small, color: Colors.text }}>{washing ? 'Załadunek' : 'Wymiary i funkcje'}</Txt>
                         <View style={{ ...row, flexWrap: 'wrap' }}>
-                          {washerLoads.map((kg) => (
+                          {cooling && fridgeOptions.map(({ id, title }) => (
+                            <Action key={id} id={'fridge-' + id} label={title} active={fridgeFilters.includes(id)}
+                              press={() => setFridgeFilters((previous) => previous.includes(id)
+                                ? previous.filter((entry) => entry !== id) : [...previous, id])} />
+                          ))}
+                          {washing && washerLoads.map((kg) => (
                             <Action key={kg} id={'washer-load-' + kg} label={kg + ' kg'} active={loadKg === kg}
                               press={() => setLoadKg(loadKg === kg ? undefined : kg)} />
                           ))}
                         </View>
                         <View style={{ ...row, flexWrap: 'wrap' }}>
-                          <Action id="washer-here" label="Tylko bez przesuwania" active={inPlace}
+                          <Action id={item.kind + '-here'} label="Tylko bez przesuwania" active={inPlace}
                             press={() => setInPlace(!inPlace)} />
-                          {filtering && <Action id="washer-reset" label="Wyczyść" press={() => {
+                          {filtering && <Action id={item.kind + '-reset'} label="Wyczyść" press={() => {
                             setLoadKg(undefined);
+                            setFridgeFilters([]);
                             setInPlace(false);
                           }} />}
                         </View>
-                        {inPlace && <Txt style={small}>Sprawdzamy obrys pralki w obecnym miejscu. Dolicz miejsce na węże i drzwiczki.</Txt>}
+                        {inPlace && <Txt style={small}>{washing ? 'Sprawdzamy obrys pralki w obecnym miejscu. Dolicz miejsce na węże i drzwiczki.'
+                          : 'Sprawdzamy obrys lodówki w obecnym miejscu. Uwzględnij też wentylację i otwarcie drzwi.'}</Txt>}
                       </View>
                     )}
                     <Txt testID="fixture-results" style={small}>
                       {ready.length
-                        ? (washing ? 'Od najtańszej bez dostawy · ' : 'Z wymiarami · ') + ready.length
+                        ? (appliance ? 'Od najtańszej bez dostawy · ' : 'Z wymiarami · ') + ready.length
+                        : cooling ? 'Brak pasujących lodówek. Zmień filtry, sklep lub wpisaną nazwę.'
                         : washing ? 'Brak pasujących pralek. Zmień filtry, sklep lub wpisaną nazwę.'
                         : 'Wpisz nazwę produktu lub wklej link do karty sklepu.'}
                     </Txt>
                     {ready.slice(0, shownCount).map((f) => {
                       const offer = offers?.get(f);
                       const amount = offer ? offer.price : f.value;
-                        return (
+                      return (
                         <View
                           key={f.sourceUrl}
                           style={{
@@ -889,14 +915,14 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
                                 {f.name}
                               </Txt>
                               <Txt style={small}>
-                                {stores[f.store]}{offer?.saved ? ' · wybrany model' : ' · ' + formatPlDate(f.fetchedAt)}
+                                {stores[f.store]}{f.fridge?.seller ? ' · ' + f.fridge.seller : ''}{offer?.saved ? ' · wybrany model' : ' · ' + formatPlDate(f.fetchedAt)}
                               </Txt>
                               <Txt style={small}>
                                 {offer?.saved ? 'Na planie · ' + [item.widthM, item.depthM, item.heightM].map(n => pl(n * 100)).join(' × ')
                                   : [f.widthCm, f.depthCm, f.heightCm].map(pl).join(' × ')} cm
                                 {f.minHeight ? ' · wys. min.' : ''}
                               </Txt>
-                              {f.washer && <Txt style={small}>{washerDescription(f.sourceUrl)}</Txt>}
+                              {(f.washer || f.fridge) && <Txt style={small}>{applianceDescription(f.sourceUrl)}</Txt>}
                               <Txt w="semibold" style={{ color: Colors.text }}>
                                 {offer?.owned ? 'Masz już ten model' : amount == null ? 'Brak ceny'
                                   : (offer?.manual ? 'Twoja cena · ' : '') + formatPln(amount)}
@@ -933,7 +959,7 @@ export function FixturePicker({ item, design, onClose, dispatch, draft, changeKi
           </ScrollView>
           {selection && (
             <View style={{ borderTopWidth: 1, borderColor: Colors.border, padding: 12, gap: 8 }}>
-              {change && <Txt testID="washer-change" accessibilityLiveRegion="polite" w="semibold" style={{ ...small, color: Colors.text }}>
+              {change && <Txt testID={item.kind + '-change'} accessibilityLiveRegion="polite" w="semibold" style={{ ...small, color: Colors.text }}>
                 {change.owned ? 'Masz już ten model. ' : ''}
                 {change.delta === 0 ? 'Koszt pokoju bez zmian' : 'Koszt pokoju ' +
                   (change.delta > 0 ? 'wzrośnie' : 'spadnie') + ' o ' + formatPln(Math.abs(change.delta))} (bez dostawy)

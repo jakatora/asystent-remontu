@@ -11,8 +11,8 @@ import { buildOrders } from './room-orders';
 import { parseDesign, serializeDesign } from './serialize';
 import { localDepartment, searchLocalGoods } from './shop-browser';
 import { candidateForCard } from './store-furniture';
-import { washerChange, washerOffer } from './washer-budget';
-import { washerFitsHere, washerLoads } from './washer-products';
+import { applianceChange, applianceOffer } from './appliance-budget';
+import { applianceFitsHere, washerLoads } from './appliance-products';
 
 const room = createRoomDesign({
   roomType: 'lazienka',
@@ -77,12 +77,12 @@ describe('pralki wolnostojące', () => {
   it('sprawdza obrys bez przesuwania, obrotu i zmiany wymiarów', () => {
     const deep = bySku('70759167');
     const slim = bySku('8690842670428');
-    expect(washerFitsHere(room, item, deep)).toBe(false);
-    expect(washerFitsHere(room, item, slim)).toBe(true);
-    expect(washerFitsHere(room, { ...item, rotationDeg: 90 }, deep)).toBe(false);
-    expect(washerFitsHere({ ...room, heightM: 0.8 }, item, slim)).toBe(false);
-    expect(washerFitsHere({ ...room, items: [item, { ...item, id: 'other' }] }, item, slim)).toBe(false);
-    for (const card of WASHERS.filter((c) => washerFitsHere(room, item, c))) {
+    expect(applianceFitsHere(room, item, deep)).toBe(false);
+    expect(applianceFitsHere(room, item, slim)).toBe(true);
+    expect(applianceFitsHere(room, { ...item, rotationDeg: 90 }, deep)).toBe(false);
+    expect(applianceFitsHere({ ...room, heightM: 0.8 }, item, slim)).toBe(false);
+    expect(applianceFitsHere({ ...room, items: [item, { ...item, id: 'other' }] }, item, slim)).toBe(false);
+    for (const card of WASHERS.filter((c) => applianceFitsHere(room, item, c))) {
       const next = checkFit(room, item, [card.widthCm, card.depthCm, card.heightCm].map(String));
       expect(next).toMatchObject({
         state: 'placed',
@@ -90,7 +90,7 @@ describe('pralki wolnostojące', () => {
       });
     }
     const saved = { ...item, model: candidateForCard(slim).model, widthM: 0.8 };
-    expect(washerFitsHere({ ...room, items: [saved] }, saved, slim)).toBe(false);
+    expect(applianceFitsHere({ ...room, items: [saved] }, saved, slim)).toBe(false);
   });
 
   it('zastępuje ogólną pralkę, zachowuje model po cofnięciu, ponowieniu i odczycie, liczy zakup tylko raz', () => {
@@ -127,7 +127,7 @@ describe('pralki wolnostojące', () => {
           ownedItemIds: owned ? [item.id] : [],
           priceOverrides: { [item.id]: 1399.2 },
         };
-        const diff = washerChange(design, item, c, c.value)!;
+        const diff = applianceChange(design, item, c, c.value)!;
         const changed = currentDesign(reduceEditor(createEditorState(design), bind(c)));
         expect(changed.ownedItemIds).not.toContain(item.id);
         expect(diff.delta).toBeCloseTo(c.value - (owned ? 0 : 1399.2), 2);
@@ -150,11 +150,11 @@ describe('pralki wolnostojące', () => {
           priceOverrides: { [good.id]: 1599.29 },
           ownedItemIds: owned ? [good.id] : [],
         };
-        const offer = washerOffer(design, item, c);
+        const offer = applianceOffer(design, item, c);
         expect(offer).toMatchObject({ price: 1599.29, manual: true, owned });
         const action = bind(c);
         const price = offer.price! - 0.05;
-        const diff = washerChange(design, item, c, price)!;
+        const diff = applianceChange(design, item, c, price)!;
         const added = reduceEditor(createEditorState(design), {
           ...action,
           model: { ...action.model, price, fetchedAt: undefined },
@@ -171,7 +171,7 @@ describe('pralki wolnostojące', () => {
           2
         );
         expect(currentDesign(reduceEditor(added, { type: 'undo' })).goods).toEqual(design.goods);
-        expect(washerOffer(changed, changed.items.find((i) => i.id === item.id)!, c)).toMatchObject({
+        expect(applianceOffer(changed, changed.items.find((i) => i.id === item.id)!, c)).toMatchObject({
           price: 1599.24,
           manual: true,
           owned,
@@ -186,7 +186,7 @@ describe('pralki wolnostojące', () => {
     const old = currentDesign(reduceEditor(createEditorState(room), bind(bySku('98729130'))));
     const card = bySku('8690842670428');
     for (const replaceId of [undefined, item.id]) {
-      const preview = washerChange(old, draft, card, card.value, replaceId)!;
+      const preview = applianceChange(old, draft, card, card.value, replaceId)!;
       const after = currentDesign(
         reduceEditor(createEditorState(old), { ...bind(card), id: draft.id, draft, replaceId, wall: 'auto' })
       );
@@ -200,7 +200,7 @@ describe('pralki wolnostojące', () => {
     const c = bySku('8690842670428');
     const good = searchLocalGoods(c.sku)[0];
     const design = { ...room, goods: [{ ...good, quantity: 0.5 }] };
-    expect(washerChange(design, item, c, c.value)).toBeUndefined();
+    expect(applianceChange(design, item, c, c.value)).toBeUndefined();
     const before = createEditorState(design);
     expect(reduceEditor(before, bind(c))).toBe(before);
   });

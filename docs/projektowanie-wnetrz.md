@@ -90,11 +90,11 @@ Zestawienie działów z 2027-01-02, po odjęciu powtórzeń w obrębie sklepu or
 
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
-| Castorama | 2 647 | 2 384 | 2 512 | 0 |
-| Leroy Merlin | 5 212 | 4 916 | 5 201 | 313 |
+| Castorama | 2 665 | 2 402 | 2 530 | 0 |
+| Leroy Merlin | 5 246 | 4 950 | 5 235 | 313 |
 | Merkury Market | 13 746 | 13 711 | 13 742 | 0 |
 | Bricomarché | 3 016 | 1 385 | 2 831 | 0 |
-| Łącznie | 24 621 | 22 396 | 24 286 | 313 |
+| Łącznie | 24 673 | 22 448 | 24 338 | 313 |
 
 W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 313 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
@@ -251,6 +251,19 @@ Przykład z 2027-01-01. Do zestawu szafek i zlewu za 1 466,99 zł dodano [bate
 2. Ustaw stronę i sposób montażu. Dane wprowadzaj w centymetrach, a przy montażu ściennym mierz wysokość osi od podłogi. Przy brakach możesz wpisać własny pomiar i cenę. Program ostrzega o kolizjach i zatrzymuje zapis przy wykrytej niezgodności. Sprawdź instrukcję, rozstaw otworów, zasięg i przyłącza przed zakupem.
 3. Naciśnij **Zbliż w 3D**, aby obejrzeć zaznaczony element. Przeciąganie obraca widok. **Cały pokój** przywraca poprzedni tryb. Obrys, kolor i bryła są poglądowe. Zdjęcie i szczegóły oferty otworzysz z karty produktu.
 4. **Edytuj baterię** pozwala zmienić model lub położenie. Jeżeli bateria była już na liście zakupów, program przenosi jedną sztukę na plan. Cena własna uwzględnia wszystkie sztuki tego samego produktu w pokoju.
+
+## Dobór lodówki do kuchni
+
+1. Na planie **2D** dotknij lodówki i wybierz **Wybierz model**. Wpisz „czarna lodówka 344 l”. Zaznacz interesujące Cię cechy, np. szerokość do 60 cm, pełny No Frost lub odwracalne drzwi.
+2. **Tylko bez przesuwania** sprawdza obrys, wysokość i obecne ustawienie urządzenia. Przed zakupem sprawdź w instrukcji wymagane odstępy na wentylację. Zostaw miejsce na otwieranie drzwi i wysuwanie szuflad.
+3. Na karcie **Ten sam model** zobaczysz różnicę cen bez transportu. Dotknij nazwy drugiego sklepu, aby przełączyć ofertę. Porównanie dotyczy 9 par z tym samym oznaczeniem producenta, wymiarami i pojemnością. Przed zastosowaniem sprawdź w dolnym pasku zmianę kosztu pokoju.
+4. W **Meble → Modele ze sklepów** włącz porównanie cen i dostawę, wpisz kod pocztowy. Po wybraniu modelu zdecyduj, czy dodać drugą lodówkę, czy zastąpić poprzednią. W **Zakupach** aplikacja przeliczy dostawę dla wszystkich pozycji każdego sprzedawcy.
+
+Przykład z 2027-01-02. Samsung RB33B612EBN kosztował [2 299 zł w Leroy Merlin](https://www.leroymerlin.pl/produkty/lodowka-wolnostojaca-rb-33b612ebn-samsung-61824492.html) i [2 162 zł u ELEKTROHOME w Castoramie](https://www.castorama.pl/departments/ch-odziarko-zamra-arka-samsung-rb33b612ebn-1szt-/8806094505641_CAPL.prd). Różnica wyniosła 137 zł przed doliczeniem dostawy. Leroy Merlin podawał wysyłkę od 99 zł. To kwota minimalna, którą pomijamy w sumie. ELEKTROHOME oznaczył wysyłkę jednej sztuki jako bezpłatną.
+
+W katalogu są 52 oferty lodówek wolnostojących ze zdjęciami i wymiarami, w tym 34 z Leroy Merlin i 18 z Castoramy. Osiem ofert pochodzi od partnerów Castoramy. Siedem ma oznaczenie darmowej dostawy. Aplikacja uwzględnia je przez 30 dni od odczytu przy rozpoznanym kodzie, zgodnej cenie i jednej sztuce w zamówieniu tego sprzedawcy. Większy lub mieszany koszyk wymaga potwierdzenia.
+
+Daty dotyczą odczytu kart, częściowo z pamięci podręcznej. Sprawdź dostępność i warunki transportu u sprzedawcy. Dla modelu [Bosch KGN49LBCF](https://www.bosch-home.pl/pl/product/chlodzenie-i-zamrazanie/chlodziarko-zamrazarki/freestandingfridgefreezerswithfreezeratbottom/KGN49LBCF) informacja o zamianie strony drzwi pochodzi od producenta, ponieważ sklepy podają różne dane. Nadal brakuje zweryfikowanych lodówek kuchennych Bricomarché i Merkury Market oraz modeli do zabudowy.
 
 ## Dobór pralki do łazienki
 

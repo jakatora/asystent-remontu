@@ -1,3 +1,4 @@
+import { fridgePartner, fridgeShippingDate } from './fridge-delivery';
 import { dragon, estimateCastTiles, freeDragon, castTariffUrl, type CastEstimate } from './cast-delivery';
 import { kitDelivery, marketBag, type TileKit } from './tile-adhesive';
 import { tileRate, tileDelivery, type TileCharge, type TileShipment } from './tile-delivery';
@@ -389,6 +390,15 @@ function quoteGroup(
     pending.length > 0 &&
     pending.every((p) => Number.isSafeInteger(p.quantity) && p.quantity > 0 && p.unit === 'szt.');
   if (seller) {
+    if (store === 'castorama' && pending.length === 1 && complete && !pickup && !missing && zone) {
+      const p = pending[0];
+      if (p.quantity === 1 && p.amount === subtotal && !p.entered && !p.conflict &&
+          fridgePartner(store, p.sku)?.fridge.seller === seller) {
+        const freeOfferAt = fridgeShippingDate(p.url, p.sku, subtotal, now);
+        // A dated seller listing uses its own observation, like the Dragon offer below.
+        if (freeOfferAt) return { reason: 'courier', grosze: 0, freeOfferAt };
+      }
+    }
     if (store === dragon.store && seller === dragon.seller && !pickup && !missing && zone &&
         freeDragon(pending, subtotal, now)) return { reason: 'courier', grosze: 0, freeOfferAt: dragon.fetchedAt };
     if (

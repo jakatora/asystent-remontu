@@ -224,10 +224,10 @@ export function DeliverySummary({
               ? 'dostawa do potwierdzenia'
               : (fee.reason === 'bulky'
                   ? 'kurier wielkogabarytowy'
-                  : fee.reason === 'courier'
-                    ? 'kurier'
-                    : fee.reason === 'free'
-                      ? 'dostawa wg oferty'
+                  : fee.freeOfferAt || fee.reason === 'free'
+                    ? 'dostawa wg oferty'
+                    : fee.reason === 'courier'
+                      ? 'kurier'
                       : 'transport sklepu') +
                 ' ' +
                 formatPln(fee.grosze / 100).replace(' ', '\u00a0')}

@@ -4,7 +4,7 @@ import { itemUnitPrice } from './room-cost';
 
 // Use the same price as the model form. A saved item can have a different price
 // from a second unit of the same model on the shopping list.
-export function washerOffer(room: RoomDesign, item: PlacedItem, card: PartialFixtureCard) {
+export function applianceOffer(room: RoomDesign, item: PlacedItem, card: PartialFixtureCard) {
   const saved = item.model?.url === card.sourceUrl;
   const listed = saved ? undefined : alreadyOnList(room, card.sourceUrl);
   const key = saved ? item.id : listed?.id;
@@ -17,17 +17,24 @@ export function washerOffer(room: RoomDesign, item: PlacedItem, card: PartialFix
 
 // Compare the estimate before delivery. Moving a unit from the shopping list
 // removes that unit's previous cost as well as replacing the current machine.
-export function washerChange(
+export function applianceChange(
   room: RoomDesign,
   item: PlacedItem,
   card: PartialFixtureCard,
   price?: number | null,
   replaceId?: string
 ) {
-  if (item.kind !== 'washer' || !card.washer || price == null || price < 0 || !Number.isFinite(price)) return;
-  const offer = washerOffer(room, item, card);
+  if (
+    item.kind !== card.kind ||
+    !(card.washer || card.fridge) ||
+    price == null ||
+    price < 0 ||
+    !Number.isFinite(price)
+  )
+    return;
+  const offer = applianceOffer(room, item, card);
   const original = room.items.find((entry) => entry.id === (replaceId ?? item.id));
-  if (replaceId && original?.kind !== 'washer') return;
+  if (replaceId && original?.kind !== item.kind) return;
   const currentOwned = original && room.ownedItemIds?.includes(original.id);
   if (original && !currentOwned && fixtureMissing(original, room)) return;
   const previous = !original || currentOwned ? 0 : itemUnitPrice(original, room.priceOverrides, room);

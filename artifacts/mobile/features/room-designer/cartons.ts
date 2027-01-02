@@ -12,6 +12,8 @@ import { isWithdrawn, isWithdrawnCard } from './withdrawn-products';
 import { currentSinkOffer, sinkOffers, sinkOffer } from './reviewed-sinks';
 import { cabinetCurrent, cabinetOffers } from './reviewed-cabinets';
 import { checkTapIds, shopOnlyTapIds, tapOffers, currentTapOffer } from './reviewed-bath-taps';
+import { fridgePartner } from './fridge-delivery';
+import { FRIDGES } from '@/data/designer-fridges';
 import { WASHERS } from '@/data/designer-washers';
 import { LM_HOME_DELIVERY } from '@/data/designer-lm-delivery';
 import { checkCastStock, reviewedTiles, storeOnlyTiles } from './tile-offers';
@@ -97,7 +99,8 @@ function sellerOf(url: string | undefined, ref: Link) {
   if (sinkSeller) return sinkSeller;
   if (!ref) return;
   if (ref.store === dragon.store && ref.sku === dragon.sku) return dragon.seller;
-  return bedSellerByKey('store:' + ref.store + ':' + ref.sku)
+  return fridgePartner(ref.store, ref.sku)?.fridge.seller
+    ?? bedSellerByKey('store:' + ref.store + ':' + ref.sku)
     ?? radiatorBySku(ref)?.seller
     ?? retailBySku(ref.store, ref.sku)?.seller
     ?? sinkOffer(ref.store, ref.sku)?.seller
@@ -150,11 +153,12 @@ export function needsStockCheck(url?: string) {
 }
 // Keep time-sensitive starting rates out of saved product and search metadata.
 const homeRates = new Map(LM_HOME_DELIVERY.map((p) => [p.sourceUrl, p]));
-for (const c of WASHERS) {
-  if (c.store !== 'leroymerlin' || c.washer.fromPLN == null) continue;
+for (const c of [...WASHERS, ...FRIDGES]) {
+  const minimum = c.kind === 'washer' ? c.washer.fromPLN : c.fridge.fromPLN;
+  if (c.store !== 'leroymerlin' || minimum == null) continue;
   homeRates.set(c.sourceUrl, {
     sourceUrl: c.sourceUrl, store: c.store, sku: c.sku, fetchedAt: c.fetchedAt,
-    seller: 'LEROY MERLIN', value: c.washer.fromPLN, currency: 'PLN', mode: 'from',
+    seller: 'LEROY MERLIN', value: minimum, currency: 'PLN', mode: 'from',
   });
 }
 for (const c of SLAT_CARDS) {
