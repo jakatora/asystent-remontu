@@ -1,3 +1,4 @@
+import { CAST_AVAILABILITY, CAST_PRICE_CHECKS } from '@/data/designer-cast-availability';
 import { RETAIL_TILES } from '@/data/designer-finishes';
 import {
   TILE_OFFERS,
@@ -81,7 +82,7 @@ export function refreshCarton(fact: TileFact, offer: TileOffer): TileFact {
   return applyOffer(fact, offer);
 }
 
-const checks = new Map(TILE_PRICE_CHECKS.map((t) => [t.sourceUrl, t]));
+const checks = new Map([...TILE_PRICE_CHECKS, ...CAST_PRICE_CHECKS].map((t) => [t.sourceUrl, t]));
 const changes = new Map<string, { sku: string; priorAt: string; priorValue: number; value: number }>();
 
 export function tilePriceChange(
@@ -101,8 +102,17 @@ export function tilePriceChange(
 const offers = new Map(TILE_OFFERS.map((t) => [t.sourceUrl, t]));
 const reviewed = RETAIL_TILES.filter((t) => t.fetchedAt <= TILE_REVIEW_DATE);
 const urls = new Set(reviewed.map((t) => t.sourceUrl));
-export const storeOnlyTiles = TILE_STORE_ONLY.filter((url) => urls.has(url));
-export const withdrawnTiles = new Set(TILE_WITHDRAWN.filter((url) => urls.has(url)));
+const retailDate = new Map(RETAIL_TILES.map((t) => [t.sourceUrl, t.fetchedAt]));
+const recent = CAST_AVAILABILITY.filter((c) => c.fetchedAt >= (retailDate.get(c.sourceUrl) ?? ''));
+export const storeOnlyTiles = [
+  ...TILE_STORE_ONLY.filter((url) => urls.has(url)),
+  ...recent.filter((c) => c.status === 'local').map((c) => c.sourceUrl),
+];
+export const checkCastStock = recent.filter((c) => c.status === 'check').map((c) => c.sku);
+export const withdrawnTiles = new Set([
+  ...TILE_WITHDRAWN.filter((url) => urls.has(url)),
+  ...recent.filter((c) => c.status === 'retired' && retailDate.has(c.sourceUrl)).map((c) => c.sourceUrl),
+]);
 
 export const reviewedTiles = RETAIL_TILES.map((t) => {
   const offer = offers.get(t.sourceUrl);

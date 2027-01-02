@@ -33,6 +33,8 @@ module.exports = async function run(page, shot) {
     await page.waitForTimeout(300);
     await tap('Pomiń');
     await click('designer-banner');
+    if (process.env.QA_CAST_DPD)
+      return await require('./designer-cast-dpd-smoke.cjs')({ page, shot, tap, click, el, read, check });
     if (process.env.QA_PATTERN_WALL)
       return await require('./designer-pattern-walls-smoke.cjs')({ page, tap, click, el, read, check });
     if (process.env.QA_PATTERN_SHOP)
@@ -336,7 +338,7 @@ module.exports = async function run(page, shot) {
     await click('surface-area-Kraków');
     await check('rank', 'surface-delivery-count');
     if (wall) {
-      assert.match(await read('surface-delivery-count'), /34 z 130/);
+      assert.match(await read('surface-delivery-count'), /34 z 129/);
       await input.fill('71434750');
       await check('seller', 'finish-tile:store:leroymerlin:71434750');
       assert.match(await read('finish-tile:store:leroymerlin:71434750'), /NEXTERIO[\s\S]+Dostawa od 99,99/);

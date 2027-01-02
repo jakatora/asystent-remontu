@@ -170,10 +170,11 @@ describe('primary tile offers and sales restrictions', () => {
     };
     const lines = buildOrders([room], cfg).lines;
     const tile = lines.find((line) => line.sku === '5063022022509')!;
+    const online = lines.filter(l=>l.sku==='5903649007612').map(l=>l.key);
     const prices = Object.fromEntries(lines.map((line) => [line.key, 4498]));
     for (const pickup of [true, false]) {
       const settings = { ...cfg, pickup, prices };
-      const cart = buildOrders([room], settings);
+      const cart = buildOrders([room], settings, [], online);
       expect(cart.missing).toBe(0);
       expect(cart.final).toBeUndefined();
       expect(cart.orders.find((g) => g.store === 'castorama')).toMatchObject({
@@ -194,7 +195,7 @@ describe('primary tile offers and sales restrictions', () => {
         expect(cart.unknown).toBe(0);
         expect(exported).not.toMatch(/Koszt transportu|Wysyłka do potwierdzenia/);
       }
-      const marked = buildOrders([room], settings, [], [tile.key]);
+      const marked = buildOrders([room], settings, [], [...online, tile.key]);
       expect(marked.orders.some((o) => o.withdrawn)).toBe(false);
       expect(shoppingText(marked, settings)).not.toContain('wycofan');
       if (pickup) expect(marked.final).toBe(marked.total);

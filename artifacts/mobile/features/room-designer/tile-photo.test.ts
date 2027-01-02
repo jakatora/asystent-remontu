@@ -64,7 +64,11 @@ describe('Room tile photographs', () => {
         filterFinishCatalog({ query: 'czarna płytka', appliesTo, roomType: 'lazienka' })
       )
     );
-    expect(black.size).toBeGreaterThanOrEqual(204);
+    // Glina black was retired. Its photo is still needed in previously saved designs.
+    const retiredBlack = getFinishProduct('tile:store:castorama:5036581063153')!;
+    expect(black.has(retiredBlack)).toBe(false);
+    expect(checkedPhoto(retiredBlack)).toBeDefined();
+    expect(black.size).toBeGreaterThanOrEqual(203);
     const hosts = new Set<string>();
     expect(TILE_PHOTOS.size).toBeGreaterThanOrEqual(204);
     for (const id of TILE_PHOTOS.keys()) {
@@ -73,7 +77,7 @@ describe('Room tile photographs', () => {
       hosts.add(new URL(tileSource(item)!).hostname);
       expect(readTilePhotos({ [id]: photoFor(d, item) })?.[id]).toEqual(checkedPhoto(item));
     }
-    expect([...black].filter(checkedPhoto).length).toBeGreaterThanOrEqual(204);
+    expect([...black, retiredBlack].filter(checkedPhoto).length).toBeGreaterThanOrEqual(204);
     expect(hosts.size).toBe(4);
     // Saved designs retain the previews of retired Castorama and Brico offers.
     const active = FINISH_CATALOG.filter(tileSource);

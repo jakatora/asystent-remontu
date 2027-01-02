@@ -61,6 +61,8 @@ export function quoteFinishShipment(
     [
       {
         sku,
+        url: product.sourceUrl,
+        entered: manual,
         quantity,
         unit: saleUnit(product),
         amount: subtotal,
@@ -107,7 +109,13 @@ export function compareSampleOrders(choices: readonly Sample[], destination: Des
     const line = choice.line;
     const shipment =
       choice.priced && line
-        ? quoteFinishShipment(choice.product, line.quantity, line.totalPLN, destination, !line.tileCharge)
+        ? quoteFinishShipment(
+            choice.product,
+            line.quantity,
+            line.totalPLN,
+            destination,
+            choice.manual || (!line.tileCharge && !!finishTileCharge(choice.product, line.quantity))
+          )
         : undefined;
     return { cart, shipment };
   });

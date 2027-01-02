@@ -90,11 +90,11 @@ Zestawienie działów z 2027-01-02, po odjęciu powtórzeń w obrębie sklepu or
 
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
-| Castorama | 2 651 | 2 388 | 2 516 | 0 |
+| Castorama | 2 645 | 2 382 | 2 510 | 0 |
 | Leroy Merlin | 5 190 | 4 894 | 5 179 | 313 |
 | Merkury Market | 13 746 | 13 711 | 13 742 | 0 |
 | Bricomarché | 3 016 | 1 385 | 2 831 | 0 |
-| Łącznie | 24 603 | 22 378 | 24 268 | 313 |
+| Łącznie | 24 597 | 22 372 | 24 262 | 313 |
 
 W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 313 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
@@ -567,15 +567,15 @@ Do wyboru są cztery kolory. Koszyk dobiera najtańszą kombinację [2 kg](https
 
 | Sklep | Produkty z obmiarem | Wycenione i sprawdzone w projekcie | Z adresem zdjęcia wśród wycenionych |
 |---|---:|---:|---:|
-| Castorama | 771 | 760 | 755 |
+| Castorama | 765 | 754 | 749 |
 | Leroy Merlin | 3 128 | 3 127 | 3 116 |
 | Merkury Market | 1 260 | 1 259 | 1 258 |
 | Bricomarché | 172 | 9 | 9 |
-| **Razem** | **5 331** | **5 155** | **5 138** |
+| **Razem** | **5 325** | **5 149** | **5 132** |
 
 Zestawienie obejmuje lokalny katalog wykończeń. W Bricomarché 163 produkty z obmiarem nadal wymagają potwierdzenia ceny. Podczas kontroli 2027-01-02 na 161 dostępnych kartach, w tym na 7 kartach Linerio, nie było widocznej ceny produktu. Dwóch kart nie udało się odczytać. Darmowy odbiór nie określa ceny towaru. W łazience można użyć paneli z 40 ofert Linerio na pojedynczej ścianie po sprawdzeniu warunków. Nadal brakuje m.in. zweryfikowanych tapet do łazienki. Jeśli brakuje odpowiedniej oferty, można podać własną stawkę.
 
-W katalogu `artifacts/mobile` polecenie `pnpm exec tsx --tsconfig tsconfig.json scripts/check-designer-estimate.ts` porównuje ilości, ceny i karty produktów przed zapisem i po otwarciu projektu. Test objął 10 039 kombinacji produktu, powierzchni i rodzaju pomieszczenia. Osobno sprawdzono 1 335 wariantów obmiaru lameli i kwot w koszyku dla pięciu wysokości i trzech kształtów pomieszczeń. Dodatkowe 63 warianty sprawdzają płytki gipsowe, materiały do montażu i osobne zamówienie u sprzedawcy. Kolejne 372 warianty obejmują 31 płytek klinkierowych, trzy kształty pomieszczeń i cztery ustawienia spoiny. Test niezależnie porównuje koszt kombinacji opakowań po ponownym otwarciu projektu. Dodatkowo audyt sprawdza 314 wycen wysyłki lameli, w tym siedem tańszych po podziale, oraz 174 wyceny wynikające z wymiarów ścian pokoju. Dla łazienek weryfikuje 360 wariantów po zapisie i odczycie, w tym 153 z dostawą Merkury Market. Test działa na zapisanych danych. Bieżące stany magazynowe, działanie linków do zdjęć i pełny asortyment sklepów wymagają oddzielnej weryfikacji.
+W katalogu `artifacts/mobile` polecenie `pnpm exec tsx --tsconfig tsconfig.json scripts/check-designer-estimate.ts` porównuje ilości, ceny i karty produktów przed zapisem i po otwarciu projektu. Test objął 10 019 kombinacji produktu, powierzchni i rodzaju pomieszczenia. Osobno sprawdzono 1 335 wariantów obmiaru lameli i kwot w koszyku dla pięciu wysokości i trzech kształtów pomieszczeń. Dodatkowe 63 warianty sprawdzają płytki gipsowe, materiały do montażu i osobne zamówienie u sprzedawcy. Kolejne 372 warianty obejmują 31 płytek klinkierowych, trzy kształty pomieszczeń i cztery ustawienia spoiny. Test niezależnie porównuje koszt kombinacji opakowań po ponownym otwarciu projektu. Dodatkowo audyt sprawdza 314 wycen wysyłki lameli, w tym siedem tańszych po podziale, oraz 174 wyceny wynikające z wymiarów ścian pokoju. Dla łazienek weryfikuje 360 wariantów po zapisie i odczycie, w tym 153 z dostawą Merkury Market. Test działa na zapisanych danych. Bieżące stany magazynowe, działanie linków do zdjęć i pełny asortyment sklepów wymagają oddzielnej weryfikacji.
 
 ## Porównanie koszyków w jednym lub kilku pomieszczeniach
 
@@ -687,7 +687,7 @@ Testy w przeglądarce uruchamia się z `QA_FINISH_DELIVERY=1` i zmienną `QA_KIT
 
 Z dostawą **Carmen kosztuje 2599,94 zł**. Atlet będzie tańszy, jeśli dostawa kosztuje mniej niż 918,34 zł. Przy limicie 2000 zł na przewóz zestawu Atlet zostaje 318,40 zł. Dla Toronto limit to 76,67 zł za opakowanie przed doliczeniem dostawy. Przy 76,68 zł za opakowanie całość przekroczy limit o 10 gr jeszcze przed wysyłką. Przy nietypowym formacie sprawdź orientacyjne zużycie w szczegółach.
 
-**Zakres i luki.** Bez wpisanego hasła w tym przykładzie jest 740 ofert z czterech sieci, w tym 651 z cenami produktów. Do wyboru kwalifikują się opakowania ze zdjęciem i metrażem dopuszczone na obie powierzchnie w łazience. Pomijamy m.in. wycofane modele i oferty sprzedawców zewnętrznych. Dla 00-002 mamy 66 pełnych wycen, dla 30-001 mamy ich 305. Pozostałe wymagają weryfikacji. Nie doliczamy cen wysyłki „od” podanych dla pojedynczej paczki. Szczegóły przewozu podają [Castorama](https://www.castorama.pl/informacje/faq/transport), [Bricomarché](https://www.bricomarche.pl/dostawa) i [Leroy Merlin](https://www.leroymerlin.pl/pomoc/w-trakcie-zakupow/). W zakładce **Zakupy** koszt przewozu jest wyliczany ponownie dla całego zamówienia.
+**Zakres i luki.** Bez wpisanego hasła w tym przykładzie są 733 oferty z czterech sieci, w tym 644 z cenami produktów. Do wyboru kwalifikują się opakowania ze zdjęciem i metrażem dopuszczone na obie powierzchnie w łazience. Pomijamy m.in. wycofane modele i oferty sprzedawców zewnętrznych. Dla 00-002 mamy 66 pełnych wycen, dla 30-001 mamy ich 305. Pozostałe wymagają weryfikacji. Nie doliczamy cen wysyłki „od” podanych dla pojedynczej paczki. Szczegóły przewozu podają [Castorama](https://www.castorama.pl/informacje/faq/transport), [Bricomarché](https://www.bricomarche.pl/dostawa) i [Leroy Merlin](https://www.leroymerlin.pl/pomoc/w-trakcie-zakupow/). W zakładce **Zakupy** koszt przewozu jest wyliczany ponownie dla całego zamówienia.
 
 Dla [Atlas Plus](https://www.atlas.com.pl/produkt/atlas-plus/) w Leroy Merlin odczytano 64,99 zł za worek 25 lub 20 kg i 40,99 zł za [5 kg](https://www.leroymerlin.pl/produkty/zaprawa-klejowa-plus-s1-5-kg-atlas-45884286.html). Wyszukiwarka obejmuje zapytania „klej do płytek Atlas Plus” i „klej do gresu”. Test interfejsu korzysta z `QA_SEARCH_PANELS=1` i `QA_SEARCH_ATLAS=1`. Porównanie sprawdzają `QA_FINISH_DELIVERY=1` i `QA_PATTERN_SHOP` o wartości `castorama`, `leroy`, `brico`, `unknown`, `market`, `budget` lub `expired`. Ten ostatni wariant sprawdza utratę ważności kosztów dostawy dla daty 2027-02-03. Dla zdjęć kleju włącz `QA_TILE_PHOTOS=1`.
 
@@ -708,9 +708,32 @@ Przykłady z 2027-01-02 dla domyślnej łazienki 2,2 × 2,6 m o wysokości 2,6 m
 
 Sam Sigurd Wood Brown na obie powierzchnie wymaga 19 opakowań. Sklep rozlicza 30,78 m² po 39,90 zł, czyli 1228,12 zł. Z pięcioma workami po 20 kg i przewozem za 119 zł daje to 1667,07 zł. Przy dwóch wzorach z tabeli trzeba sześciu worków. Koszt przewozu dotyczy dokładnego składu zamówienia. Zmiana wymiarów, cen lub dodanie sprzętu może wymagać nowej wyceny.
 
-**Zakres sprawdzenia.** Dostępne są 1193 modele na podłogę i 1536 na ściany. W obu grupach występuje 740 tych samych modeli. Sprawdzono zapis i odczyt 2722 par, obejmując każdy produkt co najmniej raz, oraz 740 pojedynczych wzorów dla dwóch kodów. Część produktów wymaga podania lokalnej ceny, m.in. oba wzory przy połączeniu Toronto i Marton Gris z Bricomarché.
+**Zakres sprawdzenia.** Dostępne są 1182 modele na podłogę i 1518 na ściany. Na obie powierzchnie nadają się 733 modele. Test zapisu i odczytu objął 2693 pary oraz 733 pojedyncze wzory dla dwóch kodów. Każdy produkt pojawił się w teście co najmniej raz. Część produktów wymaga podania lokalnej ceny, m.in. oba wzory przy połączeniu Toronto i Marton Gris z Bricomarché.
 
 Z katalogu `artifacts/mobile` uruchom `pnpm exec tsx --tsconfig tsconfig.json scripts/check-designer-tiles.ts`. W teście interfejsu ustaw `QA_FINISH_DELIVERY=1` i wybierz dla `QA_PATTERN_WALL` jeden z wariantów `castorama`, `leroy`, `market`, `wood`, `brico` lub `existing`.
+
+#### Jak sprawdzić orientacyjny koszt DPD w Castoramie?
+
+W łazience wybierz **Materiały → Jeden wzór · 4 sklepy**, zostaw „czarna płytka”, włącz **Z dostawą** i wpisz 00-002. Obok 24 zestawów z potwierdzoną dostawą są osobno **Szacunki DPD** dla 11 zestawów. Przycisk **Pokaż szacunki DPD** sortuje je według kosztu produktów z przewozem. Gdy wychodzą dwie stawki, najpierw porównujemy wyższą sumę.
+
+Dla domyślnej łazienki z 2027-01-02 sprawdzono poniższe warianty. Kwoty w dwóch ostatnich kolumnach są orientacyjne.
+
+| Zakup w Castoramie | Produkty | Masa produktów | DPD | Razem |
+|---|---:|---:|---:|---:|
+| [Atlet](https://www.castorama.pl/gres-mrozoodporny-szkliwiony-atlet-goodhome-60-x-60-cm-black-1-78-m2/5063022738295_CAPL.prd) tylko na podłogę, 4 opakowania bez kleju | 320,40 zł | 114 kg | 99 zł | 419,40 zł |
+| Atlet na obu powierzchniach, z klejem | 1681,60 zł | 609,5 kg | 179 zł | 1860,60 zł |
+| Atlet i [Tallia](https://www.castorama.pl/glazura-tallia-25-x-40-cm-bezowa-1-5-m2/5902627437120_CAPL.prd) z klejem | 1032,00 zł | 490 kg | 149 zł | 1181,00 zł |
+| Ten sam zestaw z fugą, silikonem i folią w płynie | 1527,86 zł | ok. 512 kg | 179 zł | 1706,86 zł |
+
+Wybierz **Skąd ten szacunek?**, aby otworzyć [cennik Castoramy](https://www.castorama.pl/informacje/zamow-z-dostawa). Aplikacja sumuje masę pełnych opakowań i stosuje przedziały powyżej 30 kg do 700 kg dla jednej przesyłki. Na wspólnej granicy pokazuje obie stawki. Opakowania transportowe i paleta mogą zmienić koszt. Kod pocztowy pozwala rozpoznać strefę. Szacunek DPD zależy od masy i nie jest indywidualną wyceną dla adresu. Dostępność usługi i ostateczną kwotę trzeba potwierdzić w sklepie. Szacunki są poza rankingiem potwierdzonych ofert i sumą końcową. Po 30 dniach wymagamy nowego odczytu.
+
+**Zakupy** przeliczają masę dla całej grupy, pomijając odhaczone pozycje. Jedna nieznana masa wyłącza szacunek. [Grunt 5 l](https://www.castorama.pl/departments/grunt-g-boko-penetruj-cy-akrylowy-dragon-5l/5903649007612_CAPL.prd) wysyła osobno DRAGON. Dla jednej sztuki w cenie 69,99 zł karta podaje bezpłatną wysyłkę. Produkt jest dostępny wyłącznie online. Dla [silikonu Soudal](https://www.obi.pl/p/3246998/soudal-silikon-sanitarny-280-ml-bialy) dwie karty z tym samym EAN podają różne masy. Wyliczenie uwzględnia zakres od [336 g](https://onninen.pl/produkt/SOUDAL-Silikon-sanitarny-280ml-bialy-137515%2C223355) do 420 g.
+
+**Zakres i ceny.** Dla 407 modeli płytek oraz 3 worków Atlas Plus powiązano masę z ofertą. W przykładowej łazience dla jednego wzoru bez filtra tekstowego uzyskano 137 szacunków DPD. Po wybraniu Atlet na podłogę jest 428 innych wzorów ściennych, w tym 252 z szacunkiem. Weryfikacja 480 kart płytek wyłączyła z porównania 6 wycofanych ofert, 10 dostępnych tylko stacjonarnie i 6 wymagających potwierdzenia dostępności. Zapisy starszych projektów zachowują geometrię wycofanych produktów.
+
+Od 2027-01-01 do 2027-01-02 zmieniło się 29 sprawdzonych cen opakowań. Podrożało 25, potaniały 4. Przykładowo [Rava](https://www.castorama.pl/gres-rava-goodhome-30-x-30-cm-brown-1-35-m2/5063022581655_CAPL.prd) podrożała o 2,70 zł za opakowanie, czyli o 62,10 zł za 23 opakowania. [Birr](https://www.castorama.pl/glazura-birr-25-x-40-cm-white-1-5-m2/5063022639226_CAPL.prd) potaniała o 15 zł za opakowanie, czyli o 240 zł za 16 opakowań.
+
+W katalogu `artifacts/mobile` sprawdź nową partię poleceniem `pnpm exec tsx --tsconfig tsconfig.json scripts/import-cast-pack.ts obserwacje.json --preview`. Import odrzuca m.in. niezgodne kody, jednostki i metraż. Skrajne wartości masy wymagają ręcznej kontroli. Testy interfejsu korzystają z `QA_FINISH_DELIVERY=1` i zmiennej `QA_CAST_DPD` z wartością `kit`, `walls`, `prices`, `surface` lub `expired`.
 
 ### Gotowe układy
 
@@ -767,7 +790,7 @@ Każdy rekord dotyczy karty jednego sklepu. Różne sklepy mogą oferować ten s
 
 | Zestaw | Pozycje | Z ceną | Z adresem zdjęcia |
 | --- | ---: | ---: | ---: |
-| Wykończenia po połączeniu danych według karty | 5 331 | 5 155 | 5 314 |
+| Wykończenia po połączeniu danych według karty | 5 325 | 5 149 | 5 308 |
 | Fototapety w kompletach | 181 | 180 | 181 |
 | Płytki z częściowymi danymi o jednostce zakupu | 1 055 | 800 | 1 055 |
 | Wyposażenie z trzema wymiarami, 24 typy | 3 161 | 3 019 | 3 129 |
@@ -807,13 +830,13 @@ Wśród wykończeń jest 940 farb, 391 produktów podłogowych poza kategorią p
 
 Na karcie [Gres Stoneline Outdoor Light Grey 30/60](https://www.merkurymarket.pl/produkt/gres-stoneline-outdoor-light-grey-3060,219528.html) sklep używał zastępczej grafiki. W aplikacji taki produkt ma podgląd wzoru. Przy imporcie ceny i parametrów bez nowego zdjęcia generatory zachowują poprzedni adres dla tej samej karty.
 
-Import obejmował 3 752 karty płytek z potwierdzonym przeznaczeniem, wymiarami i pokryciem sztuki lub paczki. Cenę mają 3 603 z nich, a odnośnik do zdjęcia 3 746. Ceny zakupu pochodzą z kart produktów. Przykładowe wyszukiwanie „czarna płytka” dla łazienki zwraca 156 gotowych wykończeń podłogi i 130 ściany. Niektóre pasują do obu powierzchni. Osobne listy obejmują 260 materiałów i 284 narzędzia z bazy aplikacji. Indeks nie stanowi gwarancji kompletności, dostępności ani najniższej ceny. Brak ceny oznacza sumę częściową. Kosztorys pojedynczego wnętrza pomija transport. Wybrane stawki uwzględniają porównanie koszyków w pokoju oraz wspólna lista zakupów.
+Po aktualizacji dostępnych jest 3 746 kart płytek z potwierdzonym przeznaczeniem, wymiarami i pokryciem sztuki lub paczki. Cenę mają 3 597 z nich, a odnośnik do zdjęcia 3 740. Ceny zakupu pochodzą z kart produktów. Przykładowe wyszukiwanie „czarna płytka” dla łazienki zwraca 156 gotowych wykończeń podłogi i 129 ściany. Niektóre pasują do obu powierzchni. Osobne listy obejmują 260 materiałów i 284 narzędzia z bazy aplikacji. Indeks nie stanowi gwarancji kompletności, dostępności ani najniższej ceny. Brak ceny oznacza sumę częściową. Kosztorys pojedynczego wnętrza pomija transport. Wybrane stawki uwzględniają porównanie koszyków w pokoju oraz wspólna lista zakupów.
 
 ### Zdjęcia płytek i wzory do przymiarki
 
-Stan z 2027-01-02 po wyłączeniu archiwalnej karty Tweed Grey. Można wybrać 3 761 wariantów do obmiaru. Cenę opakowania lub sztuki ma 3 613 z nich. Przymiarka ze zdjęciem obejmuje 3 755 pozycji. Pięć zdjęć Castoramy zawiera kod inny niż kod oferty, a jedna karta Merkury Market ma grafikę zastępczą. Te pozycje zachowują schematyczny podgląd.
+Stan z 2027-01-02 po wyłączeniu archiwalnych kart. Można wybrać 3 762 warianty do obmiaru. Cenę opakowania lub sztuki ma 3 614 z nich. Przymiarka ze zdjęciem obejmuje 3 756 pozycji. Pięć zdjęć Castoramy zawiera kod inny niż kod oferty, a jedna karta Merkury Market ma grafikę zastępczą. Te pozycje zachowują schematyczny podgląd.
 
-Z 156 dopasowań na podłogę i 130 na ściany dla „czarnej płytki” w łazience 82 pasują w obu miejscach. Dla 204 różnych kart ustawiono kadr startowy. W 11 przypadkach wzór pochodzi z dodatkowego zdjęcia tej samej oferty. Na innych kartach można samodzielnie włączyć powtarzanie zdjęcia po sprawdzeniu, co przedstawia.
+Z 156 dopasowań na podłogę i 129 na ściany dla „czarnej płytki” w łazience 82 pasują w obu miejscach. Dla 203 dostępnych kart ustawiono kadr startowy. Kadr dla wycofanej glazury Glina pozostaje w zapisanych projektach. W 11 przypadkach wzór pochodzi z dodatkowego zdjęcia tej samej oferty. Na innych kartach można samodzielnie włączyć powtarzanie zdjęcia po sprawdzeniu, co przedstawia.
 
 Dla [mozaiki Genovia](https://www.castorama.pl/mozaika-genovia-colours-30-x-30-cm-czarna/3663602994237_CAPL.prd) rysunek wykorzystuje arkusz 295 × 295 mm, a koszt i ilość bazują na deklaracji 0,09 m² i cenie 24,98 zł za sztukę z 2027-01-01. Fuga między arkuszami i szacowanie zużycia wewnątrz mozaiki to odrębne ustawienia.
 
@@ -1263,7 +1286,7 @@ W 28 kartach Leroy Merlin pola szerokości i głębokości dotyczą misy. Znaczn
 
 ### Źródła wzorów i wykończeń
 
-Stan z 2027-01-02. W katalogu 5 331 wykończeń z obmiarem są też 74 tapety, 89 ofert paneli lamelowych i 7 dekoracyjnych płytek gipsowych. Poniższe liczby dotyczą trzech pozostałych grup.
+Stan z 2027-01-02. W katalogu 5 325 wykończeń z obmiarem są też 74 tapety, 89 ofert paneli lamelowych i 7 dekoracyjnych płytek gipsowych. Poniższe liczby dotyczą trzech pozostałych grup.
 
 | Grupa | Dane do wyboru | Luki |
 | --- | --- | --- |

@@ -5,6 +5,7 @@ import { Colors as C } from '@/constants/colors';
 import type { FinishShipment, compareSampleOrders } from '@/features/room-designer/finish-delivery';
 import { formatPlDate, formatPln } from '@/features/room-designer/room-cost';
 import { tileShippingNote } from '@/features/room-designer/tile-delivery';
+import { CastDeliveryHint } from './CastDeliveryHint';
 import { Action } from './ShopSearch';
 
 const small = { fontSize: 13, lineHeight: 18, color: C.textSecondary };
@@ -74,6 +75,8 @@ export function FinishShippingLine({
             <Txt style={small}>Przy płatności przelewem tradycyjnym</Txt>
           )}
         </>
+      ) : delivery.cast ? (
+        <CastDeliveryHint estimate={delivery.cast} separate={separate} id={id + '-cast'} />
       ) : from ? (
         <>
           <Txt w="semibold" style={{ ...small, color: C.text }}>

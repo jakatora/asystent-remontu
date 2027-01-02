@@ -255,8 +255,8 @@ describe('Jeden wzór z klejem w czterech sklepach', () => {
 
   it('Przelicza wzory także poza początkowym wyszukiwaniem', () => {
     const other = all('', city);
-    expect(other).toHaveLength(740);
-    expect(comparePatterns(other)).toMatchObject({ priced: 651, complete: 305, lowest: 159307 });
+    expect(other).toHaveLength(733);
+    expect(comparePatterns(other)).toMatchObject({ priced: 644, complete: 305, lowest: 159307 });
     expect(comparePatterns(other).cheapest?.subtotal).toBe(149044);
   }, 20000);
 });

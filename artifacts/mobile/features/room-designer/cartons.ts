@@ -13,7 +13,7 @@ import { currentSinkOffer, sinkOffers, sinkOffer } from './reviewed-sinks';
 import { cabinetCurrent, cabinetOffers } from './reviewed-cabinets';
 import { checkTapIds, shopOnlyTapIds, tapOffers, currentTapOffer } from './reviewed-bath-taps';
 import { LM_HOME_DELIVERY } from '@/data/designer-lm-delivery';
-import { reviewedTiles, storeOnlyTiles } from './tile-offers';
+import { checkCastStock, reviewedTiles, storeOnlyTiles } from './tile-offers';
 import { radiatorBySku } from './radiators';
 import { bedSellerByKey } from './bed-products';
 import {CEILING_PAINTS} from '@/data/designer-ceiling-paints';
@@ -24,6 +24,7 @@ import { MK_TILES, MK_PARTIAL, MK_CHECK } from '@/data/designer-merkury-tiles';
 import { CAST_CHECK, CAST_IN_STORE, CAST_PARTIAL } from '@/data/designer-cast-tiles';
 import { CARTONS } from '@/data/designer-cartons';
 import { parseProductLink } from './product-link';
+import { dragon } from './cast-delivery';
 import type { Store } from './store-finishes';
 import type { DesignerRoomType } from '@/types/room-designer';
 
@@ -94,6 +95,7 @@ function sellerOf(url: string | undefined, ref: Link) {
   const sinkSeller = url && sinkOffers.get(url)?.seller;
   if (sinkSeller) return sinkSeller;
   if (!ref) return;
+  if (ref.store === dragon.store && ref.sku === dragon.sku) return dragon.seller;
   return bedSellerByKey('store:' + ref.store + ':' + ref.sku)
     ?? radiatorBySku(ref)?.seller
     ?? retailBySku(ref.store, ref.sku)?.seller
@@ -130,7 +132,7 @@ export function inStoreOnly(url?: string) {
   return stationaryOnly(url ? parseProductLink(url) : undefined);
 }
 const byKey = new Map(ALL_CARTONS.map((c) => ['store:' + c.store + ':' + c.sku, c]));
-const uncertain = new Set([...checkTapIds, ...CAST_CHECK.map((url) => parseProductLink(url)!.sku)]);
+const uncertain = new Set([...checkCastStock, ...checkTapIds, ...CAST_CHECK.map((url) => parseProductLink(url)!.sku)]);
 export function needsCardStockCheck(ref: { store: Store; sku: string }) {
   return (
     !!retailBySku(ref.store,ref.sku)?.verifySeller ||

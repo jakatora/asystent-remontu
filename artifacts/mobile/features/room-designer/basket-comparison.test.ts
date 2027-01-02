@@ -51,8 +51,9 @@ describe('Comparison of a complete room shopping basket', () => {
     expect(result.products.cart.total).toBe(Math.min(...actual.map((c) => c.total)));
     expect(result.base.cart.total - result.products.cart.total).toBe(4001);
     expect(result.shops.cart.total - result.products.cart.total).toBe(1049);
-    expect(result.shops.count).toBe(1);
-    expect(result.products.count).toBe(2);
+    expect(result.shops.cart.orders.some(o => o.seller === 'DRAGON')).toBe(true);
+    expect(result.shops.count).toBe(2);
+    expect(result.products.count).toBe(3);
     expect(result.delivered).toBeUndefined();
     expect(result.known).toBe(0);
     expect(result.products.cart.final).toBeUndefined();

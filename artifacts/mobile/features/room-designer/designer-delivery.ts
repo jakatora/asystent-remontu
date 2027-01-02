@@ -1,3 +1,4 @@
+import { dragon, estimateCastTiles, freeDragon, castTariffUrl, type CastEstimate } from './cast-delivery';
 import { kitDelivery, marketBag, type TileKit } from './tile-adhesive';
 import { tileRate, tileDelivery, type TileCharge, type TileShipment } from './tile-delivery';
 import { TRIM_BASKETS } from '@/data/designer-trim-delivery';
@@ -26,7 +27,7 @@ import type { Store } from './store-finishes';
 export const geoSource = 'https://www.geonames.org/';
 export const geoLicense = 'https://creativecommons.org/licenses/by/4.0/';
 export const deliveryInfo: Record<Store, string> = {
-  castorama: 'https://www.castorama.pl/informacje/faq/transport',
+  castorama: castTariffUrl,
   leroymerlin: 'https://www.leroymerlin.pl/pomoc/w-trakcie-zakupow/',
   merkurymarket: 'https://www.merkurymarket.pl/koszty-dostawy/',
   bricomarche: 'https://www.bricomarche.pl/dostawa',
@@ -58,6 +59,8 @@ export function localZone(code: string, choice?: string) {
 export type DeliveryEstimate = {
   grosze?: number;
   combined?: TapParcel;
+  cast?: CastEstimate;
+  freeOfferAt?: string;
   split?: { sink: number; rest: number };
   orders?: number;
   checkoutAt?: string;
@@ -120,7 +123,7 @@ export function estimateDelivery(
 }
 
 export type Destination = { postcode: string; area?: string; now: number };
-type Parcel = { sku?: string; quantity: number; unit: string; amount?: number; tileCharge?: TileCharge; catalogBag?: boolean };
+type Parcel = { sku?: string; url?: string; conflict?: boolean; entered?: boolean; quantity: number; unit: string; amount?: number; tileCharge?: TileCharge; catalogBag?: boolean };
 const rates = new Map<
   string,
   {
@@ -386,6 +389,8 @@ function quoteGroup(
     pending.length > 0 &&
     pending.every((p) => Number.isSafeInteger(p.quantity) && p.quantity > 0 && p.unit === 'szt.');
   if (seller) {
+    if (store === dragon.store && seller === dragon.seller && !pickup && !missing && zone &&
+        freeDragon(pending, subtotal, now)) return { reason: 'courier', grosze: 0, freeOfferAt: dragon.fetchedAt };
     if (
       !pickup &&
       store === 'castorama' &&
@@ -413,6 +418,10 @@ function quoteGroup(
     return { reason: 'marketplace' };
   }
   let local = estimateDelivery(store, subtotal, missing, postcode, area, pickup, now);
+  if (!pickup && store === 'castorama' && zone && !missing && local.grosze == null) {
+    const cast = estimateCastTiles(pending, subtotal, now);
+    if (cast) return { ...local, cast };
+  }
   if (pickup || store !== 'merkurymarket' || !zone || !pending.length) return local;
   const quantities = new Map<string, number>();
   for (const p of pending) {

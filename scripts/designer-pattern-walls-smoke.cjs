@@ -9,7 +9,7 @@ module.exports = async function patternWalls({ page, tap, click, el, read, check
       '5902627437120',
       'Atlet',
       'Tallia',
-      '446',
+      '428',
       '1032,00',
       /649,60 zł mniej bez dostawy/,
     ],

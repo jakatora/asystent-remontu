@@ -124,7 +124,8 @@ describe('Pooled orders from the interior designer', () => {
     }
     expect(basket.final).toBeUndefined();
     expect(shoppingText(basket,settings)).toContain('Wysyłka do potwierdzenia');
-    const marked=orders.filter(o=>o.seller).flatMap(o=>o.lines.map(l=>l.key));
+    expect(basket.orders.find(o=>o.seller==='DRAGON')?.delivery.reason).toBe('marketplace');
+    const marked=basket.orders.filter(o=>o.seller).flatMap(o=>o.lines.map(l=>l.key));
     expect(buildOrders([room],settings,[],marked).unknown).toBe(0);
     expect(isTileTitle('vidaXL Palenisko z mozaiką, czarno-białe')).toBe(false);
   });
@@ -172,10 +173,11 @@ describe('Pooled orders from the interior designer', () => {
   });
   it('keeps an unknown quantity price distinct from a deliberate zero and computes actual totals in grosze', () => {
     const pickup = { ...cfg, pickup: true };
-    const order = buildOrders([a], pickup);
+    const online = buildOrders([a], pickup).orders.filter(o=>o.seller).flatMap(o=>o.lines.map(l=>l.key));
+    const order = buildOrders([a], pickup, [], online);
     const row = order.lines.find((l) => l.amount == null)!;
     expect(order.final).toBeUndefined();
-    const price = (num: number) => buildOrders([a], { ...pickup, prices: { [row.key]: num } });
+    const price = (num: number) => buildOrders([a], { ...pickup, prices: { [row.key]: num } }, [], online);
     expect(price(-1).final).toBeUndefined();
     expect(price(NaN).final).toBeUndefined();
     expect(price(0).final).toBe(order.total);

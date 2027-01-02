@@ -198,6 +198,15 @@ export function comparePatterns(rows: readonly RoomPattern[], store?: Store) {
   const listing = [...goods].sort((a, b) => (a.total ?? Infinity) - (b.total ?? Infinity));
   const complete = listing.filter((p) => p.total != null).length;
   const priced = goods.filter((p) => p.subtotal != null).length;
+  // A published weight bracket is a scenario, not a confirmed quote.
+  // Show it on request, independently of the delivery and budget rankings.
+  const projected = options
+    .filter((p) => p.fee?.cast?.rate && p.total == null)
+    .sort(
+      (a, b) =>
+        a.fee!.cast!.rate!.highTotal - b.fee!.cast!.rate!.highTotal ||
+        a.fee!.cast!.rate!.lowTotal - b.fee!.cast!.rate!.lowTotal
+    );
   const lowest = listing[0]?.total;
   const contender =
     lowest == null
@@ -205,6 +214,7 @@ export function comparePatterns(rows: readonly RoomPattern[], store?: Store) {
       : goods.find((p) => p.total == null && p.subtotal != null && p.subtotal < lowest);
   return {
     listing,
+    projected,
     priced,
     complete,
     lowest,

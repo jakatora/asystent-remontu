@@ -66,7 +66,7 @@ function applied(row: RoomPattern, base: RoomDesign = bath) {
 describe('Dobór oddzielnej glazury do konkretnej podłogi', () => {
   it('Przelicza zapas i klej dla obu formatów, razem z różnicą wobec jednego wzoru', () => {
     for (const [a, b, sku, n] of [
-      [floor, wall, '5902627437120', 446],
+      [floor, wall, '5902627437120', 428],
       [blush, white, '96989539', 511],
     ] as const) {
       expect(patternStore(b)).toBeUndefined();

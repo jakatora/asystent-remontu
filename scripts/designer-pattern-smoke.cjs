@@ -158,7 +158,7 @@ module.exports = async function testPatterns({ page, shot, tap, click, el, read,
     await click('pattern-first');
     await click('pattern-clear');
     await check('all', 'pattern-summary');
-    assert.match(await summary(), /651 z 740/);
+    assert.match(await summary(), /644 z 733/);
     await query.fill('brak-wzoru-98765');
     await check('empty', 'pattern-empty');
     await query.fill('czarna płytka');

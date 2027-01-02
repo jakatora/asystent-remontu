@@ -2,6 +2,9 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Linking, ScrollView, TextInput, TouchableOpacity, View } from 'react-native';
 import { Colors as C } from '@/constants/colors';
 import { Txt } from '@/components/ui/Txt';
+import { castAmount } from '@/features/room-designer/cast-delivery';
+import { TilePriceChange } from './TilePriceChange';
+import { CastDeliveryHint } from './CastDeliveryHint';
 import { billedArea } from '@/features/room-designer/tile-delivery';
 import { decimal } from '@/features/room-designer/adhesive';
 import { formatPlDate, formatPln } from '@/features/room-designer/room-cost';
@@ -28,7 +31,17 @@ const byStore = (p: Pick<RoomPattern, 'store'>) => stores[p.store];
 const bags = (p: RoomPattern) =>
   p.pack.choices.map(({ quantity, offer }) => quantity + ' × ' + offer.size + ' kg').join(' + ');
 
-export function PatternPrice({ row: p, address }: { row: RoomPattern; address: boolean }) {
+export function PatternPrice({
+  row: p,
+  address,
+  index,
+  limit,
+}: {
+  row: RoomPattern;
+  address: boolean;
+  index?: number;
+  limit?: number;
+}) {
   const date = p.fee?.checkoutAt ?? p.fee?.tileKit?.splitAt;
   return (
     <View style={{ gap: 4 }}>
@@ -54,10 +67,26 @@ export function PatternPrice({ row: p, address }: { row: RoomPattern; address: b
             : ''}
         </Txt>
       )}
+      {p.fixed && p.fixed.manual == null && (
+        <TilePriceChange
+          url={p.fixed.product.sourceUrl}
+          price={p.fixed.product.packagePricePLN}
+          unit="opak."
+          packages={p.fixed.packages}
+        />
+      )}
       <Txt style={s.hint}>
         {p.fixed ? 'Ściany' : 'Płytki'} · {p.packages} opak.
         {p.tiles != null ? ' · ' + money(p.tiles) : ' · cena w sklepie'}
       </Txt>
+      {p.manual == null && (
+        <TilePriceChange
+          url={p.product.sourceUrl}
+          price={p.product.packagePricePLN}
+          unit="opak."
+          packages={p.packages}
+        />
+      )}
       <Txt style={s.hint}>
         Klej Atlas Plus · {bags(p)} · {money(p.pack.cost)}
       </Txt>
@@ -66,15 +95,19 @@ export function PatternPrice({ row: p, address }: { row: RoomPattern; address: b
           {p.fixed ? 'Ściany · ' : ''}Własna cena · {formatPln(p.manual)} za opakowanie
         </Txt>
       )}
-      {address && (
-        <Txt style={p.total == null ? s.notice : s.hint}>
-          {p.total == null
-            ? 'Dostawa do potwierdzenia w sklepie'
-            : (p.fee?.tileKit?.split ? 'Dwie dostawy' : 'Dostawa') +
-              ' · ' +
-              money(p.fee!.grosze!) +
-              (p.fee?.reason === 'area' ? ' · transport lokalny' : '')}
-        </Txt>
+      {address && p.fee?.cast && p.total == null ? (
+        <CastDeliveryHint estimate={p.fee.cast} id={'pattern-cast-' + (index ?? 'chosen')} limit={limit} />
+      ) : (
+        address && (
+          <Txt style={p.total == null ? s.notice : s.hint}>
+            {p.total == null
+              ? 'Dostawa do potwierdzenia w sklepie'
+              : (p.fee?.tileKit?.split ? 'Dwie dostawy' : 'Dostawa') +
+                ' · ' +
+                money(p.fee!.grosze!) +
+                (p.fee?.reason === 'area' ? ' · transport lokalny' : '')}
+          </Txt>
+        )
       )}
       {p.total != null && date && <Txt style={s.hint}>Przelew tradycyjny · {formatPlDate(date)}</Txt>}
     </View>
@@ -263,7 +296,7 @@ function PatternOption({
           )}
         </View>
       </View>
-      <PatternPrice row={row} address={address} />
+      <PatternPrice row={row} address={address} index={index} limit={limit} />
       {reference && <PatternChange row={row} reference={reference} index={index} />}
       {advice && (
         <Txt
@@ -380,7 +413,7 @@ export function RoomPatternPanel({
   const amount = budget ? enteredCartonPrice(budget) : undefined;
   const limit = amount ? Math.round(amount * 100) : undefined;
   const [start, page] = useState(0);
-  const [focus, filter] = useState<'confirmed' | 'verify'>();
+  const [focus, filter] = useState<'confirmed' | 'verify' | 'projected'>();
   const [prices, setPrices] = useState<Record<string, number | undefined>>({});
   const scroll = useRef<ScrollView>(null);
   const resultsTop = useRef(0);
@@ -464,8 +497,18 @@ export function RoomPatternPanel({
     select(undefined);
   }
   const counts = summary && limit ? budgetSummary(summary.listing, limit) : undefined;
-  const subset = counts && focus && counts[focus].length ? focus : undefined;
-  const list = (counts && subset ? counts[subset] : summary?.listing) ?? [];
+  const estimates = summary?.projected;
+  const bestEstimate = estimates?.[0]?.fee?.cast?.rate;
+  const subset =
+    focus === 'projected'
+      ? bestEstimate
+        ? 'projected'
+        : undefined
+      : counts && focus && counts[focus].length
+        ? focus
+        : undefined;
+  const list =
+    (subset === 'projected' ? estimates : counts && subset ? counts[subset] : summary?.listing) ?? [];
   const lowest = summary?.lowest,
     rival = summary?.contender;
   return (
@@ -674,8 +717,35 @@ export function RoomPatternPanel({
                 />
               </>
             )}
+            {bestEstimate && summary.listing.length > 1 && (
+              <View style={{ gap: 4 }} testID="pattern-cast-summary">
+                <Txt style={s.copy} w="semibold">
+                  Castorama z DPD · ok. {castAmount(bestEstimate.lowTotal, bestEstimate.highTotal)}
+                </Txt>
+                <Txt style={s.hint}>
+                  Najniższy szacunek według masy. Sprawdź dostępność i koszt w sklepie.
+                </Txt>
+                <Action
+                  id="pattern-projected"
+                  active={subset === 'projected'}
+                  label={
+                    subset === 'projected'
+                      ? 'Wróć do wszystkich wyników'
+                      : 'Pokaż szacunki DPD · ' + summary.projected.length
+                  }
+                  press={() => {
+                    filter(subset === 'projected' ? undefined : 'projected');
+                    page(0);
+                  }}
+                />
+              </View>
+            )}
             {form.destination && !summary.complete && summary.priced > 0 && (
-              <Txt style={s.hint}>Brak wycen transportu. Porównujemy ceny produktów.</Txt>
+              <Txt style={s.hint}>
+                {bestEstimate
+                  ? 'Brak potwierdzonej wyceny transportu.'
+                  : 'Brak wycen transportu. Porównujemy ceny produktów.'}
+              </Txt>
             )}
             {form.destination && summary.complete > 0 && summary.complete < summary.priced && (
               <Txt style={s.hint}>Zestawy bez wyceny dostawy są za pełnymi wycenami.</Txt>
@@ -708,7 +778,7 @@ export function RoomPatternPanel({
                   }}
                 />
               )}
-              {subset && (
+              {subset && subset !== 'projected' && (
                 <Action
                   id="pattern-full"
                   label="Pokaż wszystkie wzory"
@@ -731,7 +801,9 @@ export function RoomPatternPanel({
                 ? 'W budżecie z dostawą'
                 : subset === 'verify'
                   ? 'Do sprawdzenia'
-                  : 'Wyniki'}{' '}
+                  : subset === 'projected'
+                    ? 'Szacunki DPD'
+                    : 'Wyniki'}{' '}
               {start + 1}–{Math.min(start + size, list.length)} z {list.length}
             </Txt>
             {start > 0 && <Action id="pattern-first" label="Od początku" press={() => go(0)} />}

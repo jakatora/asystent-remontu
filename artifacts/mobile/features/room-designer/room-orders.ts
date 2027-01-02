@@ -14,6 +14,7 @@ import { bestPacks, packOffers, supplyOffers, supplyOffer } from './supply-range
 import { packName } from './supplies';
 import { pieceCredits } from './piece-credits';
 import { purchaseKey } from './cost-export';
+import { castAmount, massLabel } from './cast-delivery';
 import { groupDelivery, type DeliveryEstimate } from './designer-delivery';
 import { cabinetKit, cabinetPackingList } from './retail-cabinets';
 import { deliveryLabel } from './cabinet-delivery';
@@ -442,6 +443,16 @@ export function buildOrders(
     if (order.delivery.combined) order.label += ' · 1 paczka (szacunek)';
     const deliveryNote=deliveryLabel(order.delivery);
     if(deliveryNote) order.label+=' · '+deliveryNote;
+    if (order.delivery.freeOfferAt) order.label += '\nDarmowa wysyłka wg oferty z ' + order.delivery.freeOfferAt.split('-').reverse().join('.');
+    const cast = order.delivery.cast;
+    if (cast?.rate) {
+      const rate = cast.rate;
+      order.label += ' · ok. ' + Math.round(cast.maxGrams / 1000) + ' kg' +
+        '\nSzacunek DPD · ' + castAmount(rate.minFee, rate.maxFee) +
+        '\nZ dostawą ok. ' + castAmount(rate.lowTotal, rate.highTotal);
+    } else if (cast && cast.maxGrams > 700000) {
+      order.label += '\n' + massLabel(cast) + ' · poza cennikiem DPD do 700 kg';
+    }
     if (order.delivery.tileKit) {
       const kit = order.delivery.tileKit;
       if (kit.splitAt) order.label += ' · ' + kit.splitAt.split('-').reverse().join('.');
@@ -515,6 +526,7 @@ export function shoppingText(basket: RoomOrders, settings: OrderSettings) {
   for (const order of basket.orders) {
     if (!order.pending) continue;
     text.push('', order.label);
+    if (order.delivery.cast?.rate) text.push('Masa produktów · ' + massLabel(order.delivery.cast) + '. Potwierdź jedną przesyłkę DPD i cenę w sklepie.');
     for (const line of order.lines) {
       if (line.done) continue;
       text.push(
@@ -567,7 +579,7 @@ export function shoppingText(basket: RoomOrders, settings: OrderSettings) {
       ', pozostałych produktów · '+asMoney(order.delivery.split.rest)+'. Łącznie · '+asMoney(order.delivery.grosze!));
     else if(order.delivery.mixerFee) text.push('Dostawa baterii · '+asMoney(order.delivery.mixerFee)+
       ', pozostałych produktów · '+asMoney(order.delivery.grosze!-order.delivery.mixerFee)+'. Łącznie · '+asMoney(order.delivery.grosze!));
-    else if(order.delivery.reason==='free') text.push('Darmowa dostawa wg oferty · '+asMoney(0));
+    else if(order.delivery.reason==='free'||order.delivery.freeOfferAt) text.push('Darmowa dostawa wg oferty · '+asMoney(0));
     else if(order.delivery.reason==='bulky') text.push('Kurier wielkogabarytowy · '+asMoney(order.delivery.grosze!));
     else if(order.seller) text.push('Tylko online. Sprawdź koszt wysyłki u sprzedawcy.');
     else if (!settings.pickup)
@@ -588,7 +600,7 @@ export function shoppingText(basket: RoomOrders, settings: OrderSettings) {
   text.push('', 'Pozostałe zakupy · ' + basket.remaining + ' poz.');
   if (basket.remaining > basket.missing) text.push((basket.missing ? 'Produkty z ceną · ' : 'Produkty · ') + asMoney(basket.total));
   if (basket.saving > 0) text.push('Wspólny zakup produktów · o ' + asMoney(basket.saving) + ' mniej niż osobno.');
-  const knownShipping = basket.orders.some(o => o.pending && o.delivery.grosze != null);
+  const knownShipping = basket.unknown ? basket.shipping>0 : basket.orders.some(o => o.pending && o.delivery.grosze != null);
   if (!settings.pickup) {
     if (knownShipping)
       text.push((basket.unknown ? 'Wycenione dostawy · ' : 'Dostawa · ') + asMoney(basket.shipping));
