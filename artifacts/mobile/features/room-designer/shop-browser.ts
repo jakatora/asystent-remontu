@@ -1,4 +1,5 @@
 import { storeArticle, cabinetLabels } from './catalog-references';
+import { linerioTerms } from '@/data/designer-linerio';
 import { finishQuery } from './finish-properties';
 import { heatTerms } from './radiators';
 import {manualBedroom,partByKey,bedTerms} from './bed-products';
@@ -212,6 +213,7 @@ function cardTerms(entry: Entry) {
     : productTerms(
         [
           good.name,
+          linerioTerms(good.url),
           heatTerms(good.url),model?.kind==='bed'||partByKey(good.id)?bedTerms(good.url):'',
           deviceAliases(good.name),
           good.id.split(':').pop(),

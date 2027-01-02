@@ -1,3 +1,4 @@
+import { linerioEligible, linerioGlueId } from '@/features/room-designer/linerio-glue';
 import { usageLabel } from '@/features/room-designer/surface-measure';
 import React, { useMemo, useState } from 'react';
 import { Modal, View, ScrollView, TouchableOpacity, useWindowDimensions } from 'react-native';
@@ -118,6 +119,8 @@ export function CompareFinishes({
     );
   if (!current) return null;
   const { product, qty, manual, budget, delta, line, prior, preview, covered } = current;
+  const manualMount = budget.lines.find(l => l.id === 'wall-mount-' + product.id);
+  const glue = linerioEligible(preview, product) ? budget.lines.find(l => l.id === linerioGlueId) : undefined;
   const destination =
     target === 'floor' ? 'Podłoga' : wall === 'all' ? 'Wszystkie ściany' : 'Ściana · ' + WALL_LABELS_PL[wall];
   const order = orders?.[choices.indexOf(current)];
@@ -335,6 +338,18 @@ export function CompareFinishes({
         </View>
       </View>
       {qty.slats && <Txt style={small}>{usageLabel(qty)}</Txt>}
+      {glue && (
+        <Txt testID="sample-glue" w="semibold" style={small}>
+          Klej VOX na pokój · {glue.quantity} opak. · {glue.owned ? 'Mam już' : formatPln(glue.totalPLN).replace(' ', '\u00a0')}
+        </Txt>
+      )}
+      {manualMount && (
+        <Txt testID="sample-mount" w="semibold" style={small}>
+          {manualMount.missing
+            ? 'Mocowanie · do wyceny w zł/m²'
+            : 'Mocowanie według Twojej stawki · ' + formatPln(manualMount.totalPLN).replace(' ', '\u00a0')}
+        </Txt>
+      )}
       {!manual && line && (
         <TilePriceChange url={product.sourceUrl} price={line.unitPricePLN} unit={line.unit} packages={line.quantity} />
       )}

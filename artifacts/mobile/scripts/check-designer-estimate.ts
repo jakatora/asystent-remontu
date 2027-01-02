@@ -4,6 +4,7 @@ import { strict as assert } from 'node:assert';
 import type { RoomDesign, WallFinish } from '@/types/room-designer';
 import { createRoomDesign } from '@/features/room-designer/factory';
 import { fillEstimate, gapProducts, gapSurface } from '@/features/room-designer/estimate-gaps';
+import { LINERIO_GLUE } from '@/data/designer-linerio';
 import { SLAT_CARDS } from '@/data/designer-slat-panels';
 import { buildOrders } from '@/features/room-designer/room-orders';
 import { wallSegments } from '@/features/room-designer/room-shape';
@@ -110,8 +111,21 @@ for (const c of SLAT_CARDS) {
       assert.equal(q.packages, pieces, p.id);
       assert.equal(line.quantity, pieces, p.id);
       assert.equal(line.totalPLN, (Math.round(c.value * 100) * pieces) / 100, p.id);
-      assert(cost.lines.find((l) => l.id === 'wall-mount-' + p.id)?.missing, p.id);
+      if (c.widthMm === 122 && /Linerio/i.test(c.name)) {
+        const glue = cost.lines.find((l) => l.id === 'supply-vox-linerio-290');
+        assert.equal(glue?.quantity, Math.ceil((columns * Math.round(d.heightM * 1000)) / 11000), p.id);
+        assert(!cost.lines.some((l) => l.id.startsWith('wall-mount-')), p.id);
+      } else {
+        assert(cost.lines.find((l) => l.id === 'wall-mount-' + p.id)?.missing, p.id);
+      }
       const cart = buildOrders([estimate], { pickup: false, postcode: '30-001', shareTools: false });
+      const packs = cart.lines.filter((l) => l.url === LINERIO_GLUE.sourceUrl);
+      if (c.widthMm === 122 && /Linerio/i.test(c.name)) {
+        const needed = Math.ceil((columns * Math.round(d.heightM * 1000)) / 11000);
+        assert.equal(packs.length, 1, p.id);
+        assert.equal(packs[0].quantity, needed, p.id);
+        assert.equal(packs[0].amount, needed * Math.round(LINERIO_GLUE.value * 100), p.id);
+      } else assert.equal(packs.length, 0, p.id);
       assert.equal(cart.lines.filter((l) => l.url === p.sourceUrl).length, 1, p.id);
       assert.equal(
         cart.lines.find((l) => l.url === p.sourceUrl)?.amount,

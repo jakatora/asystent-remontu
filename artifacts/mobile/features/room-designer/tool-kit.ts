@@ -2,6 +2,7 @@ import type { RoomDesign, RoomGood } from '@/types/room-designer';
 import { asShopGood, linkedCards, installationCards, isWithdrawn } from './local-shop';
 import { parseProductLink } from './product-link';
 import { adhesiveNeed } from './adhesive';
+import { linerioGlueId } from './linerio-glue';
 import { estimateSupplies } from './supplies';
 import { finishAreas } from './surface-measure';
 
@@ -25,6 +26,8 @@ const brico = new Set([
   '5902062112316',
   '5907776919527',
   '5905061085728',
+  // source: https://www.bricomarche.pl/wyciskacz-do-mas-plastycznych-szkieletowy-condor
+  '5902143118657',
   '5902628015235',
   '8016738716351',
   '4006825602241',
@@ -95,8 +98,15 @@ export function toolKit(design: RoomDesign) {
     );
     group('grout', 'Fugowanie', 'Gąbkę liczymy osobno w każdym pomieszczeniu.', '5902628015235');
   }
-  if (supplies.some((s) => s.family === 'silicone'))
-    group('seal', 'Silikonowanie', 'Do kartuszy z silikonem.', '5905061085728');
+  const silicone = supplies.some((s) => s.family === 'silicone');
+  if (supplies.some((s) => s.id === linerioGlueId))
+    group(
+      'seal',
+      silicone ? 'Klej do lameli i silikon' : 'Klej do lameli',
+      'Wyciskacz do kleju VOX. Sprawdź dopasowanie do kartusza 290 ml.',
+      '5902143118657'
+    );
+  else if (silicone) group('seal', 'Silikonowanie', 'Do kartuszy z silikonem.', '5905061085728');
   if (paint || waterproof)
     group(
       'roll',
@@ -106,7 +116,7 @@ export function toolKit(design: RoomDesign) {
       '82799950',
       '72102'
     );
-  if (supplies.some((s) => s.id.includes('underlay')))
+  if (supplies.some((s) => s.id.includes('underlay') || s.id === linerioGlueId))
     group('cut', 'Docinanie paneli', 'Dobierz brzeszczot do materiału.', '4006825619720');
   if (design.items.length || design.openings.length)
     group(

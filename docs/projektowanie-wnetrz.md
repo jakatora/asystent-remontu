@@ -84,17 +84,17 @@ W **Katalogu online** wpisz od 6 do 14 cyfr. Nie musisz wybierać działu. Wcze�
 - Wklej **EAN 4 003992 570830**, aby zobaczyć panele Dąb Lugano w Castoramie i Bricomarché. Sprawdź datę ceny, zawartość paczki i dostawę przed porównaniem kwot.
 - Gdy na karcie widnieją dwa kody EAN, aplikacja wyszukuje ją po obu numerach. Porównaj kod z opakowaniem. Na wydruku pozostaną oba numery bez kodu kreskowego.
 
-Na pierwszej stronie przy wyszukiwaniu po numerze aplikacja uzupełnia wyniki o pasujące karty z pamięci, jeśli sklep nie odpowie lub indeks nie ma jeszcze nowego kodu. Przy błędzie wybierz **Ponów**. Zdjęcia spoza pamięci podręcznej wymagają połączenia. Wyszukiwanie po nazwie łączy źródła według sklepu i SKU. Indeks v12 obejmuje 3 018 kart Bricomarché. Po wykluczeniu trzech archiwalnych kart w działach aplikacji pozostaje 3 015.
+Na pierwszej stronie przy wyszukiwaniu po numerze aplikacja uzupełnia wyniki o pasujące karty z pamięci, jeśli sklep nie odpowie lub indeks nie ma jeszcze nowego kodu. Przy błędzie wybierz **Ponów**. Zdjęcia spoza pamięci podręcznej wymagają połączenia. Wyszukiwanie po nazwie łączy źródła według sklepu i SKU. Indeks v12 obejmuje 3 018 kart Bricomarché. W działach pozostało 3 015 kart z tego indeksu po odjęciu trzech archiwalnych. Osobno dodaliśmy klej VOX 290 ml.
 
 Zestawienie działów z 2027-01-02, po odjęciu powtórzeń w obrębie sklepu oraz pozycji oznaczonych jako wycofane. To osobne podsumowanie lokalnego katalogu. Nie dodawaj go do wielkości indeksu.
 
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
 | Castorama | 2 643 | 2 380 | 2 508 | 0 |
-| Leroy Merlin | 5 157 | 4 861 | 5 146 | 313 |
+| Leroy Merlin | 5 167 | 4 871 | 5 156 | 313 |
 | Merkury Market | 13 706 | 13 671 | 13 702 | 0 |
-| Bricomarché | 3 015 | 1 384 | 2 830 | 0 |
-| Łącznie | 24 521 | 22 296 | 24 186 | 313 |
+| Bricomarché | 3 016 | 1 385 | 2 831 | 0 |
+| Łącznie | 24 532 | 22 307 | 24 197 | 313 |
 
 W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 313 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
@@ -436,30 +436,43 @@ Scenariusze `QA_ESTIMATE=lazienka` i `QA_ESTIMATE=pokoj` sprawdzają oba sposoby
 
 ### Lamele i płytki imitujące cegłę
 
-W pokoju z jednakowymi ścianami bez wybranego produktu naciśnij **Wszystkie ściany**. Możesz przejść między **Farbami**, **Lamelami** i **Cegiełkami**. Wpisz „czarne lamele”, „lamele dębowe”, „cegiełka” lub numer produktu, np. 98733932. Dla jednej ściany użyj **Materiały → Ściany** i wybierz kierunek. Szybka zmiana rodzaju wykończenia omija łazienki, osobne kolory ścian, fototapety i strefy płytek.
+W pokoju z jednakowymi ścianami bez wybranego produktu naciśnij **Wszystkie ściany**. Możesz przejść między **Farbami**, **Lamelami** i **Cegiełkami**. Wpisz „czarne lamele”, „lamele dębowe”, „Linerio”, „cegiełka” lub numer produktu, np. 98733932. Dla jednej ściany użyj **Materiały → Ściany** i wybierz kierunek. Szybka zmiana rodzaju wykończenia omija łazienki, osobne kolory ścian, fototapety i strefy płytek.
 
-W katalogu są 72 panele lamelowe z ceną za sztukę i zdjęciem. Wśród nich znajdziesz [dąb na filcu z Leroy Merlin](https://www.leroymerlin.pl/produkty/panele-scienne-3d-lamel-na-filcu-slim-270x30-cm-dab-6-lameli-98733932.html), [czarny panel z Castoramy](https://www.castorama.pl/panel-lamelowy-scienny-na-filcu-mdf-40-x-260-cm-czarny/5906295190073_CAPL.prd), [Stegu Linea Slim z Bricomarché](https://www.bricomarche.pl/lamele-scienne-stegu-linea-slim-265-x-15-cm-granatowo-czarny) i [czarny mat z Merkury Market](https://www.merkurymarket.pl/produkt/panel-lamelowy-3d-mdfhdf-czarny-mat-41x190x2750,150634.html). Źródła i daty odczytu zapisano w `designer-slat-panels.ts`. Ceny i dostępność mogą się zmienić.
+W katalogu są 82 panele lamelowe z ceną za sztukę i zdjęciem. Wśród nich znajdziesz [dąb na filcu z Leroy Merlin](https://www.leroymerlin.pl/produkty/panele-scienne-3d-lamel-na-filcu-slim-270x30-cm-dab-6-lameli-98733932.html), [czarny panel z Castoramy](https://www.castorama.pl/panel-lamelowy-scienny-na-filcu-mdf-40-x-260-cm-czarny/5906295190073_CAPL.prd), [Stegu Linea Slim z Bricomarché](https://www.bricomarche.pl/lamele-scienne-stegu-linea-slim-265-x-15-cm-granatowo-czarny) i [czarny mat z Merkury Market](https://www.merkurymarket.pl/produkt/panel-lamelowy-3d-mdfhdf-czarny-mat-41x190x2750,150634.html). Źródła i daty odczytu zapisano w `designer-slat-panels.ts`. Ceny i dostępność mogą się zmienić.
 
 - Do pokoju o wymiarach 380 × 320 cm i wysokości 270 cm potrzeba 48 paneli o wymiarach 30 × 270 cm (13 + 11 + 13 + 11). Obmiar zaokrągla każdy odcinek osobno, również przy wnękach. Nie odejmuje okien i drzwi ani nie dodaje kolejnych 10% zapasu.
 - Gdy panel jest za krótki, aplikacja pokazuje konieczność łączenia, długość docinek i liczbę dodatkowych paneli. Na cięcie przyjmuje 3 mm. Przed zakupem sprawdź szerokość krycia i dopuszczalność łączenia u producenta.
 - **Cegiełki** obejmują 31 płytek dekoracyjnych, w tym [Loft Brick Chili](https://www.merkurymarket.pl/produkt/plytka-ceglopodobna-loft-brick-chili-245658,9963.html). Wybór przypisuje płytkę i przelicza całe opakowania. Nie ma tu cegły do murowania.
-- W obu przypadkach koszty mocowania pozostają osobną pozycją bez ceny. Po sprawdzeniu sposobu montażu wpisz koszt materiałów za m² ściany po odjęciu otworów. Wpisz 0, jeśli masz już komplet. Nie doliczamy automatycznie typowego kleju i fugi do ceramiki ani stawki za układanie glazury. Robociznę dla tych okładzin wyceń osobno.
+- Dla cegiełek i 49 paneli bez sprawdzonego sposobu montażu aplikacja prosi o koszt mocowania w zł/m² ściany po odjęciu otworów. Wpisz 0, jeśli masz już komplet. Nie doliczamy automatycznie kleju i fugi do ceramiki. Robociznę dla tych okładzin wyceń osobno.
 
-Do testów użyj `QA_SLATS=1` z `QA_ESTIMATE=pokoj` dla całego pomieszczenia lub z `QA_SAMPLES=1` dla porównania na jednej ścianie.
+#### Ile kleju potrzeba do lameli Linerio?
+
+Dla 33 modeli VOX o wymiarach 12,2 × 265 cm z serii S-Line, M-Line i L-Line zobaczysz koszt paneli oraz kleju przed wyborem. Lista ofert porównuje same panele. W **Porównaj w pokoju** zobaczysz też koszt kleju do wszystkich takich ścian. Opłaty za transport sprawdź w podsumowaniu. Dopóki brakuje wyceny dostawy któregoś sklepu, aplikacja pokazuje sumę częściową.
+
+Przykład z 2027-01-02 dla pokoju 380 × 320 × 270 cm
+
+- [Linerio M-Line Natural Black z Leroy Merlin](https://www.leroymerlin.pl/produkty/panele-scienne-3d-lamel-pcv-linerio-m-line-natural-black-3-lamele-vox-91044206.html) kosztuje 83,99 zł za sztukę. Na cztery ściany wychodzi 118 pasów i 3 panele na docinki po 5 cm. Za 121 sztuk zapłacisz według tej ceny 10 162,79 zł.
+- Obliczenie zakłada dwie pionowe spoiny o średnicy 4 mm na każdy pas. Razem to 118 × 2 × 2,7 m, czyli 637,2 m. Przy wydajności ok. 22 m z kartusza potrzeba 29 opakowań [kleju VOX 290 ml z Bricomarché](https://www.bricomarche.pl/klej-montazowy-uniwersalny-290-ml-vox). Przy cenie 44,99 zł za opakowanie klej kosztuje 1 304,71 zł. **Panele z klejem kosztują 11 467,50 zł** przed dostawą, bez listew i robocizny.
+- Dla samej ściany północnej o długości 380 cm wystarczą według obmiaru 33 panele z docinkami i 8 kartuszy. Zmiana liczby ścian przelicza wspólną ilość kleju. W **Zakupach z pokoi** niepełne kartusze na tych samych warunkach cenowych łączą się przed zaokrągleniem.
+- W **Zakupy → Materiały montażowe i inne** rozwiń klej, aby wpisać własną cenę lub wybrać **Mam już**. Jeśli klej był na liście, kosztorys zachowa większą z ilości wpisanej i wyliczonej. Wcześniejsza stawka mocowania za m² ma pierwszeństwo. W **Narzędziach do pracy** znajdziesz opcjonalny [wyciskacz Condor](https://www.bricomarche.pl/wyciskacz-do-mas-plastycznych-szkieletowy-condor). Przed zakupem sprawdź dopasowanie do kartusza.
+
+To szacunek na podstawie [rysunku 2 w instrukcji VOX](https://api-bw.vox.pl/file/product/category/instruction/VOX-Instrukcja-monta%C5%BCu-Linerio-52024.pdf#page=6), [wymiarów profili](https://media2.castorama.pl/is/content/CastoramaPL/5905952290439_SDS_PL_CPpdf) i [wydajności kleju](https://vox.pl/product/klej-montazowy-20325). Zużycie zależy od podłoża, sposobu nakładania i otworów. Seria XS-Line Micro ma inny przebieg spoiny, więc koszt jej mocowania podajesz samodzielnie.
+
+Do testów użyj `QA_SLATS=1` z `QA_ESTIMATE=pokoj` dla całego pomieszczenia lub z `QA_SAMPLES=1` dla porównania na jednej ścianie. Dodaj `QA_VOX=1`, aby sprawdzić klej.
 
 ### Pokrycie wyceny powierzchni na 2027-01-02
 
 | Sklep | Produkty z obmiarem | Wycenione i sprawdzone w projekcie | Z adresem zdjęcia wśród wycenionych |
 |---|---:|---:|---:|
 | Castorama | 771 | 760 | 755 |
-| Leroy Merlin | 3 111 | 3 110 | 3 099 |
+| Leroy Merlin | 3 121 | 3 120 | 3 109 |
 | Merkury Market | 1 260 | 1 259 | 1 258 |
 | Bricomarché | 165 | 9 | 9 |
-| **Razem** | **5 307** | **5 138** | **5 121** |
+| **Razem** | **5 317** | **5 148** | **5 131** |
 
-Zestawienie obejmuje lokalny katalog wykończeń. W Bricomarché 156 produktów z obmiarem nadal wymaga potwierdzenia ceny. Do łazienki nadal brakuje m.in. sprawdzonych lameli i tapet. Jeśli brakuje odpowiedniej oferty, można podać własną stawkę.
+Zestawienie obejmuje lokalny katalog wykończeń. W Bricomarché 156 produktów z obmiarem nadal wymaga potwierdzenia ceny. Podczas kontroli 2027-01-02 na 154 dostępnych kartach nie było widocznej ceny produktu, a dwóch kart nie udało się odczytać. Darmowy odbiór nie określa ceny towaru. Do łazienki nadal brakuje m.in. sprawdzonych lameli i tapet. Jeśli brakuje odpowiedniej oferty, można podać własną stawkę.
 
-W katalogu `artifacts/mobile` polecenie `pnpm exec tsx --tsconfig tsconfig.json scripts/check-designer-estimate.ts` porównuje ilości, ceny i karty produktów przed zapisem i po otwarciu projektu. Test objął 10 018 kombinacji produktu, powierzchni i rodzaju pomieszczenia. Osobno sprawdzono 1 080 wariantów obmiaru lameli i kwot w koszyku dla pięciu wysokości i trzech kształtów pomieszczeń. Test działa na zapisanych danych. Bieżące stany magazynowe, działanie linków do zdjęć i pełny asortyment sklepów wymagają oddzielnej weryfikacji.
+W katalogu `artifacts/mobile` polecenie `pnpm exec tsx --tsconfig tsconfig.json scripts/check-designer-estimate.ts` porównuje ilości, ceny i karty produktów przed zapisem i po otwarciu projektu. Test objął 10 028 kombinacji produktu, powierzchni i rodzaju pomieszczenia. Osobno sprawdzono 1 230 wariantów obmiaru lameli i kwot w koszyku dla pięciu wysokości i trzech kształtów pomieszczeń. Test działa na zapisanych danych. Bieżące stany magazynowe, działanie linków do zdjęć i pełny asortyment sklepów wymagają oddzielnej weryfikacji.
 
 ## Porównanie koszyków w jednym pomieszczeniu
 
@@ -548,7 +561,7 @@ Każdy rekord dotyczy karty jednego sklepu. Różne sklepy mogą oferować ten s
 
 | Zestaw | Pozycje | Z ceną | Z adresem zdjęcia |
 | --- | ---: | ---: | ---: |
-| Wykończenia po połączeniu danych według karty | 5 307 | 5 138 | 5 290 |
+| Wykończenia po połączeniu danych według karty | 5 317 | 5 148 | 5 300 |
 | Fototapety w kompletach | 181 | 180 | 181 |
 | Płytki z częściowymi danymi o jednostce zakupu | 1 055 | 800 | 1 055 |
 | Wyposażenie z trzema wymiarami, 24 typy | 3 161 | 3 019 | 3 129 |
@@ -1040,7 +1053,7 @@ W 28 kartach Leroy Merlin pola szerokości i głębokości dotyczą misy. Znaczn
 
 ### Źródła wzorów i wykończeń
 
-Stan z 2027-01-02. W katalogu 5 307 wykończeń z obmiarem są też 74 tapety i 72 panele lamelowe. Poniższe liczby dotyczą trzech pozostałych grup.
+Stan z 2027-01-02. W katalogu 5 317 wykończeń z obmiarem są też 74 tapety i 82 panele lamelowe. Poniższe liczby dotyczą trzech pozostałych grup.
 
 | Grupa | Dane do wyboru | Luki |
 | --- | --- | --- |

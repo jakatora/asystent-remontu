@@ -7,6 +7,7 @@ import type { RoomDesign } from '@/types/room-designer';
 import {
   fillEstimate,
   gapProducts,
+  mountingPreview,
   gapSurface,
   parseGapPrice,
   wallOptionForQuery,
@@ -22,10 +23,11 @@ import {
 } from '@/features/room-designer/room-cost';
 import type { EditorAction } from '@/features/room-designer/reducer';
 import { buildOrders } from '@/features/room-designer/room-orders';
+import { linerioGlueId } from '@/features/room-designer/linerio-glue';
 import { usageLabel } from '@/features/room-designer/surface-measure';
 import { useBasketHistory } from './BasketComparison';
 import { FinishPhoto } from './FinishPhoto';
-import { saleUnit } from '@/features/room-designer/finish-catalog';
+import { isBrickTile, saleUnit } from '@/features/room-designer/finish-catalog';
 import { sortFinishDelivery } from '@/features/room-designer/finish-delivery';
 import { storeLabel, stores, type Store } from '@/features/room-designer/store-finishes';
 import { productCondition } from '@/features/room-designer/cartons';
@@ -143,6 +145,7 @@ export function EstimateGaps({ design, initialLine, dispatch, close }: Props) {
       </View>
     );
   const { cost, changes } = plan;
+  const glue = cost.lines.find((l) => l.id === linerioGlueId);
   const missing = cost.lines.filter((l) => l.missing);
   const selected = missing.find((l) => l.id === active);
   function go(id?: string) {
@@ -190,7 +193,7 @@ export function EstimateGaps({ design, initialLine, dispatch, close }: Props) {
         ))}
         <Txt style={s.small}>
           Ceny orientacyjne bez dostawy.{' '}
-          {cost.lines.some((l) => l.id.startsWith('wall-mount-'))
+          {glue || cost.lines.some((l) => l.id.startsWith('wall-mount-'))
             ? 'Robociznę przy lamelach lub cegiełkach wyceń osobno.'
             : 'Uwzględniamy też materiały montażowe.'}
         </Txt>
@@ -267,6 +270,28 @@ export function EstimateGaps({ design, initialLine, dispatch, close }: Props) {
               {!!productCondition(line.url) && <Txt style={s.warning}>{productCondition(line.url)}</Txt>}
             </View>
           ))}
+          {glue && (
+            <View style={s.box} testID="estimate-glue">
+              <View style={s.row}>
+                {glue.image && <Picture uri={glue.image} title={glue.name} />}
+                <View style={s.flex}>
+                  <Txt w="semibold" style={s.name}>
+                    {glue.name}
+                  </Txt>
+                  <Txt style={s.text}>
+                    {count(glue)}
+                    {glue.owned ? ' · Mam już' : ' × ' + cash(glue.unitPricePLN)}
+                  </Txt>
+                  {!glue.owned && (
+                    <Txt w="bold" style={s.name}>
+                      W kosztorysie · {cash(glue.totalPLN)}
+                    </Txt>
+                  )}
+                </View>
+              </View>
+              <Txt style={s.small}>{glue.note}</Txt>
+            </View>
+          )}
           <PreviewDelivery design={plan.design} form={form} />
           <Txt style={s.small}>
             {changes.some((c) => c.product) ? 'Wybrane produkty zmienią wygląd projektu. ' : ''}Zamknięcie
@@ -472,7 +497,9 @@ function Catalog({
         </View>
       )}
       {(effective === 'slats' || (!effective && finish === 'slats')) && (
-        <Txt style={s.small}>Koszt mocowania lameli podasz osobno w podsumowaniu.</Txt>
+        <Txt style={s.small}>
+          Porównujesz ceny paneli. Dla wybranych modeli doliczymy klej. Pozostałe mocowania wycenisz osobno.
+        </Txt>
       )}
       {effective === 'brick' && (
         <Txt style={s.small}>
@@ -549,6 +576,8 @@ function Catalog({
           {list.slice(0, limit).map(({ product: p, qty, manual, shared, additionalPLN }, i) => {
             const fee = shipping?.fees.get(p.id);
             const note = productCondition(p.sourceUrl);
+            const mount = mountingPreview(design, surface, p);
+            const rate = design.priceOverrides?.['wall-mount-' + p.id];
             return (
               <View style={s.box} key={p.id} testID={'estimate-row-' + i}>
                 <View style={s.row}>
@@ -573,6 +602,34 @@ function Catalog({
                 <Txt w="bold" style={s.name}>
                   {shared ? 'Łącznie' : 'Materiał'} · {cash(qty.totalPLN!)}
                 </Txt>
+                {mount && (
+                  <View style={s.summary} testID={'estimate-mount-' + i}>
+                    <Txt style={s.small}>Klej VOX · Bricomarché · {count(mount.line)} na pokój</Txt>
+                    <Txt style={s.text}>
+                      {mount.line.owned
+                        ? 'Mam już'
+                        : mount.delta === 0
+                          ? 'Klej już w kosztorysie'
+                          : 'Dopłata za klej · ' + cash(mount.delta)}
+                    </Txt>
+                    {!shared && surface.canChange && (
+                      <Txt w="semibold" style={s.text}>
+                        {mount.delta === mount.line.totalPLN && !mount.line.owned
+                          ? 'Panele z klejem'
+                          : 'Zmiana kosztu'}{' '}
+                        · {cash(qty.totalPLN! + mount.delta)}
+                      </Txt>
+                    )}
+                    {fee && <Txt style={s.small}>Dostawę kleju sprawdzisz w podsumowaniu.</Txt>}
+                  </View>
+                )}
+                {!mount && (qty.slats || isBrickTile(p)) && (
+                  <Txt style={s.small} testID={'estimate-manual-mount-' + i}>
+                    {rate == null
+                      ? 'Mocowanie · do wyceny w zł/m²'
+                      : 'Mocowanie · Twoja stawka ' + cash(rate) + '/m²'}
+                  </Txt>
+                )}
                 {shared && (
                   <Txt style={s.small}>
                     Wspólne opakowania z inną powierzchnią. Dopłata · {cash(additionalPLN)}
@@ -598,7 +655,13 @@ function Catalog({
                 <Button
                   id={'estimate-pick-' + i}
                   label="Wybierz"
-                  hint={'Wybierz ' + p.namePl + ' za ' + cash(qty.totalPLN!)}
+                  hint={
+                    'Wybierz ' +
+                    p.namePl +
+                    ' za ' +
+                    cash(qty.totalPLN!) +
+                    (mount?.delta ? ' i dolicz klej za ' + cash(mount.delta) : '')
+                  }
                   press={() => add({ lineId: line.id, materialId: p.id })}
                 />
               </View>

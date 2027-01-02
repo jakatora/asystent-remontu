@@ -277,7 +277,7 @@ export function RoomCostBreakdown({
                           </Txt>
                         )}
                         {onToggleOwned && ((line.supply && !line.supply.family) || design.goods?.some(g=>g.id===line.id && g.kind==='tool') || line.category === 'wyposazenie' || line.category === 'instalacje') && (
-                          <TouchableOpacity onPress={() => onToggleOwned(line.id)}>
+                          <TouchableOpacity testID={'own-cost-' + line.id} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }} onPress={() => onToggleOwned(line.id)}>
                             <Txt style={{ fontSize: 12, color: Colors.primary }}>
                               {owned ? 'Uwzględnij w koszcie' : 'Mam już'}
                             </Txt>

@@ -22,6 +22,7 @@ import { tapCards, kitchenTap, tapTerms } from './tap-products';
 import { activeSinks as SINKS } from './reviewed-sinks';
 import { sinkProduct, sinkTerms, sinkKey } from './sink-products';
 import { OPENING_MODELS } from '@/data/designer-openings';
+import { LINERIO_GLUE, linerioTerms } from '@/data/designer-linerio';
 import { INSTALLATION_CARDS } from '@/data/designer-supplies';
 import { SHOP_PRICES } from '@/data/designer-shop-prices';
 import { MATCHED_CARDS } from '@/data/designer-compared';
@@ -149,9 +150,10 @@ for (const p of OPENING_MODELS) {
   cards[p.sourceUrl]={...prior,name:p.name,image:p.image??prior?.image,ean:p.ean??prior?.ean};
   if(p.value!=null)observations.set(p.sourceUrl,{value:p.value,unit:'szt.',fetchedAt:p.fetchedAt});
 }
-export const installationCards = new Map(INSTALLATION_CARDS.map(p => [p.sourceUrl, p]));
-for (const p of INSTALLATION_CARDS) {
-  cards[p.sourceUrl] = {name:p.name, image:p.image};
+const accessories = [...INSTALLATION_CARDS, LINERIO_GLUE];
+export const installationCards = new Map(accessories.map(p => [p.sourceUrl, p]));
+for (const p of accessories) {
+  cards[p.sourceUrl] = {name:p.name, image:p.image, ean:'ean' in p ? p.ean : undefined};
   observations.set(p.sourceUrl, {value:p.value, unit:p.unit, fetchedAt:p.fetchedAt});
 }
 const pairs = new Map<string, string[]>();
@@ -285,7 +287,7 @@ export function supplementalHits(query: string, store?: Store) {
       const opening=openingProduct('store:'+hit.store+':'+hit.sku);
       return {
         hit,
-        terms: kitchenTap(sinkKey(hit)) ? tapTerms(kitchenTap(sinkKey(hit))!) : sinkProduct(sinkKey(hit)) ? sinkTerms(sinkProduct(sinkKey(hit))!) : opening?openingTerms(opening):productTerms([hit.name,heatTerms(hit.url),models.get(hit.url)?.kind==='bed'||bedParts.has(sinkKey(hit))?bedTerms(hit.url):'',rugTerms(models.get(hit.url)),models.get(hit.url)?.colour, hit.sku, marketInfo(sinkKey(hit))?.article, barcode(hit.url), finish?.packEan, finish?.otherEan, finish?.wallFinish === 'slats' ? finish.searchKeywords : '', handleTerms(handleByUrl(hit.url)), worktopTerms(worktopByUrl(hit.url)), cabinetKeywords(hit.url), deviceAliases(hit.name)].join(' ')),
+        terms: kitchenTap(sinkKey(hit)) ? tapTerms(kitchenTap(sinkKey(hit))!) : sinkProduct(sinkKey(hit)) ? sinkTerms(sinkProduct(sinkKey(hit))!) : opening?openingTerms(opening):productTerms([hit.name,linerioTerms(hit.url),heatTerms(hit.url),models.get(hit.url)?.kind==='bed'||bedParts.has(sinkKey(hit))?bedTerms(hit.url):'',rugTerms(models.get(hit.url)),models.get(hit.url)?.colour, hit.sku, marketInfo(sinkKey(hit))?.article, barcode(hit.url), finish?.packEan, finish?.otherEan, finish?.wallFinish === 'slats' ? finish.searchKeywords : '', handleTerms(handleByUrl(hit.url)), worktopTerms(worktopByUrl(hit.url)), cabinetKeywords(hit.url), deviceAliases(hit.name)].join(' ')),
       };
     });
     for (const { hit, terms } of cached) {

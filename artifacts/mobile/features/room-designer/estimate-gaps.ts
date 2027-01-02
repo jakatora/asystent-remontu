@@ -9,6 +9,7 @@ import {
   type FinishProduct,
   type FinishQuantity,
 } from './finish-catalog';
+import { linerioEligible, linerioGlueId, linerioGoodId } from './linerio-glue';
 import { estimateRoomCost, type CostLine } from './room-cost';
 import { finishAreas, finishScope, previousPurchase, quantityOnSurfaces } from './surface-measure';
 import { storeFor, type Store } from './store-finishes';
@@ -25,7 +26,7 @@ function switchable(finish: string | undefined): finish is WallOption {
 // Preserve the current tab for ambiguous names and partial codes. A complete
 // store number or EAN can refer to a different finish than the starter room.
 export function wallOptionForQuery(query: string, store?: Store): WallOption | undefined {
-  if (/lamel/i.test(query)) return 'slats';
+  if (/lamel|linerio/i.test(query)) return 'slats';
   if (/ceg[łli]|brick/i.test(query)) return 'brick';
   if (/farb/i.test(query)) return 'paint';
   const code = query.trim();
@@ -230,6 +231,17 @@ function install(d: RoomDesign, s: Surface, p: FinishProduct): RoomDesign {
   return next;
 }
 
+// Use the full cost model for the visible rows only. A cartridge can already be
+// on the list, shared with another wall, marked as owned or priced by hand.
+export function mountingPreview(d: RoomDesign, s: Surface, p: FinishProduct) {
+  if (!linerioEligible(d, p)) return;
+  const line = estimateRoomCost(install(d, s, p)).lines.find((l) => l.id === linerioGlueId);
+  if (!line) return;
+  const prior = estimateRoomCost(d).lines.find((l) => l.url === line.url);
+  const delta = Math.round((line.totalPLN - (prior?.totalPLN ?? 0)) * 100) / 100;
+  return { line, delta };
+}
+
 // The reducer replays the same decisions as the preview. Neither a stale ID
 // nor a price copied from the UI can replace an already priced line.
 export function fillEstimate(base: RoomDesign, choices: readonly GapChoice[]) {
@@ -295,8 +307,10 @@ export function fillEstimate(base: RoomDesign, choices: readonly GapChoice[]) {
     });
   }
   // Report changes to dependent supplies and labour separately from selected packs.
-  const before = new Map(initial.lines.map((l) => [l.editableKey, l]));
-  const after = new Map(cost.lines.map((l) => [l.editableKey, l]));
+  // A loose cartridge can become a measured supply. Show just the net change.
+  const keyOf = (l: CostLine) => (l.id === linerioGlueId ? linerioGoodId : l.editableKey);
+  const before = new Map(initial.lines.map((l) => [keyOf(l), l]));
+  const after = new Map(cost.lines.map((l) => [keyOf(l), l]));
   const related = [];
   for (const key of new Set([...before.keys(), ...after.keys()])) {
     if (final.has(key)) continue;

@@ -5,6 +5,7 @@ import {canPlaceMural} from '@/features/room-designer/mural-layout';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Linking, TextInput, TouchableOpacity, View } from 'react-native';
 import { Txt } from '@/components/ui/Txt';
+import { linerioEligible } from '@/features/room-designer/linerio-glue';
 import { TilePriceChange } from './TilePriceChange';
 import { Colors } from '@/constants/colors';
 import { marketInfo, cartonContents } from '@/features/room-designer/cartons';
@@ -1101,6 +1102,7 @@ export function FinishCatalogPanel({
                       <Txt testID={'slats-' + item.id}
                         style={{ fontSize: 13, lineHeight: 18, color: offer.slats.insertMm || offer.slats.fullRows > 1 ? '#92400E' : Colors.textSecondary }}>
                         {usageLabel(offer)}
+                        {linerioEligible(design, item) ? ' W kosztorysie osobno obliczamy klej VOX.' : ''}
                       </Txt>
                     )}
                     {(offer.strips != null || offer.liters != null) && (

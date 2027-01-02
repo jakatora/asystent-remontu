@@ -1,3 +1,4 @@
+import { linerioGlueId, linerioGoodId } from './linerio-glue';
 import { worktopNotes } from './worktops';
 import {muralLayout,muralNote} from './mural-layout';
 import { tubNotes } from './tub-profile';
@@ -283,6 +284,9 @@ for (const finish of FINISH_CATALOG) {
   if (ref) measuredKeys.set('store:' + ref.store + ':' + ref.sku, finish.id);
 }
 export function purchaseKey(line: CostLine) {
+  // A fixed SKU, also sold separately. Paid packs keep their identity after
+  // choosing panels, undoing the choice or applying it a second time.
+  if (line.id === linerioGlueId) return { materialId: 'designer-cost-' + linerioGoodId };
   const base = line.id.startsWith('supply-') ? line.id : 'designer-cost-' + line.editableKey;
   const sku=line.supply && line.url ? parseProductLink(line.url) : undefined;
   if(sku) return {materialId:base,legacyId:'designer-cost-store:'+sku.store+':'+sku.sku,modelUrl:sku.url};

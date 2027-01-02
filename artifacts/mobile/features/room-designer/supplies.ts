@@ -1,5 +1,6 @@
 import { wetZoneM2 } from './wet-zones';
 export { wetZoneM2 } from './wet-zones';
+import { linerioSupply } from './linerio-glue';
 import { adhesiveNeed, decimal } from './adhesive';
 import { packPicture, supplySets, type PackSet } from './supply-range';
 import { stores, type Store } from './store-finishes';
@@ -80,7 +81,8 @@ export function estimateSupplies(design: RoomDesign): SupplyLine[] {
   const tiledFloor = design.floorFinish === 'tiles' || floor?.floorFinish === 'tiles';
   const wallTileM2 = tiledWallProductAreaM2(design);
   const tiledWall = wallTileM2 > 0;
-  const painted = finishAreas(design)
+  const surfaces = finishAreas(design);
+  const painted = surfaces
     .filter((g) => g.finish === 'paint' && g.product)
     .reduce((sum, g) => sum + g.wall + (g.ceiling ?? 0), 0);
   const floating =
@@ -268,6 +270,8 @@ export function estimateSupplies(design: RoomDesign): SupplyLine[] {
     );
   }
 
+  const glue = linerioSupply(design, surfaces);
+  if (glue) lines.push(glue);
   return lines;
 }
 

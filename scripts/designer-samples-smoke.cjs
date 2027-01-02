@@ -28,20 +28,30 @@ module.exports = async function samples(page, shot) {
       await tap('Materiały');
       await tap('Ściany');
       await tap('Północ');
-      const key = 'finish:store:leroymerlin:98733932';
+      const vox = process.env.QA_VOX === '1';
+      const code = vox ? '91044206' : '98733932';
+      const key = 'finish:store:leroymerlin:' + code;
       const other = 'finish:store:castorama:5906295190073';
       const capture = async (id, name) => {
         const node = el(id).first();
         await node.waitFor({ timeout: 8000 });
         await node.evaluate((n) => n.scrollIntoView({ block: 'center' }));
+        if (vox && name === 'slat-card') await page.waitForTimeout(1000);
         await shot(name);
         assert.ok(await node.evaluate((n) => n.scrollWidth <= n.clientWidth + 1), name);
       };
-      await input.fill('98733932');
+      await input.fill(code);
       await capture('slats-' + key, 'slat-card');
-      assert.match(await el('slats-' + key).innerText(), /Pasy pionowe · 13/);
+      assert.match(await el('slats-' + key).innerText(), vox ? /Pasy pionowe · 32/ : /Pasy pionowe · 13/);
       await choose(key);
       await capture('compare-budget', 'one-sample');
+      if (vox) {
+        await capture('sample-glue', 'sample-glue');
+        assert.match(await el('sample-glue').first().innerText(), /8 opak\. · 359,92\s+zł/);
+      } else {
+        await capture('sample-mount', 'sample-mount');
+        assert.match(await el('sample-mount').first().innerText(), /do wyceny w zł\/m²/);
+      }
       await click('compare-more');
       await input.fill('5906295190073');
       await capture('slats-' + other, 'cut-card');
@@ -51,7 +61,7 @@ module.exports = async function samples(page, shot) {
       await click('sample-0');
       await click('compare-apply');
       await capture('selected-surface-quantity', 'selected');
-      assert.match(await el('selected-surface-quantity').innerText(), /13 szt/);
+      assert.match(await el('selected-surface-quantity').innerText(), vox ? /33 szt/ : /13 szt/);
       await tap('Zakupy');
       await click('cost-group-sciany');
       await capture('cost-line-wall-' + key, 'north');

@@ -8,6 +8,7 @@ module.exports = async function estimate(page, shot, room) {
   const read = async (id) => (await el(id).innerText({ timeout: 8000 })).replace(/\s+/g, ' ');
   const bath = room === 'lazienka';
   const slats = !bath && process.env.QA_SLATS === '1';
+  const vox = slats && process.env.QA_VOX === '1';
   const floor = 'legacy-podloga-' + (bath ? 'tiles' : 'oak-panels');
   const paint = 'legacy-sciany-paint';
   async function frame(id, name) {
@@ -93,12 +94,18 @@ module.exports = async function estimate(page, shot, room) {
     if (bath) assert.equal(await el('estimate-wall-slats').count(), 0);
     await click('estimate-no-ship');
     if (slats) {
-      await el('estimate-search').fill('98733932');
+      await el('estimate-search').fill(vox ? 'Linerio' : '98733932');
+      if (vox) {
+        await page.waitForTimeout(1000);
+        await frame('estimate-row-0', 'series');
+        assert.match(await read('estimate-row-0'), /Linerio/i);
+      }
       assert.match(await read('estimate-row-0'), /Pasy pionowe/);
       await click('estimate-wall-brick');
       await el('estimate-search').fill('loft brick chili');
       await frame('estimate-row-0', 'brick');
       assert.match(await read('estimate-row-0'), /Płytka cegłopodobna/);
+      assert.match(await read('estimate-manual-mount-0'), /do wyceny w zł\/m²/);
       await click('estimate-pick-0');
       await frame('estimate-summary', 'brick-summary');
       assert.match(await page.locator('body').innerText(), /Materiały do montażu cegiełek/);
@@ -113,15 +120,24 @@ module.exports = async function estimate(page, shot, room) {
       await click('estimate-store-bricomarche');
       await frame('estimate-row-0', 'joint');
       assert.match(await read('estimate-row-0'), /łączenie na wysokości/);
-      await el('estimate-search').fill('98733932');
+      await el('estimate-search').fill(vox ? '91044206' : '98733932');
     }
     await click('estimate-filter');
     await click('estimate-store-leroymerlin');
     await frame('estimate-row-0', slats ? 'panel' : 'paint');
-    if (slats) assert.match(await read('estimate-row-0'), /48 szt\. × 72,99 zł/);
+    if (vox) {
+      await frame('estimate-mount-0', 'mount-offer');
+      assert.match(await read('estimate-row-0'), /121 szt\. × 83,99 zł/);
+      assert.match(await read('estimate-mount-0'), /Panele z klejem · 11467,50 zł/);
+      assert.equal(await el('estimate-manual-mount-0').count(), 0);
+    } else if (slats) assert.match(await read('estimate-row-0'), /48 szt\. × 72,99 zł/);
     console.log('wall', await read('estimate-row-0'));
     await click('estimate-pick-0');
-    if (slats) {
+    if (vox) {
+      await frame('estimate-glue', 'glue');
+      assert.match(await read('estimate-glue'), /637,2 m/);
+      assert.match(await read('estimate-glue'), /1304,71 zł/);
+    } else if (slats) {
       await frame('estimate-change-' + paint, 'slats-summary');
       assert.match(await read('estimate-summary'), /bez ceny 1 poz/);
       await click('gap-wall-mount-finish:store:leroymerlin:98733932');
@@ -170,10 +186,26 @@ module.exports = async function estimate(page, shot, room) {
     await click('cost-group-sciany');
     await frame('cost-group-sciany', 'wall');
     if (slats) {
-      const sku = 'cost-line-wall-finish:store:leroymerlin:98733932';
+      const sku = 'cost-line-wall-finish:store:leroymerlin:' + (vox ? '91044206' : '98733932');
       await click(sku);
       await frame(sku, 'expanded');
-      assert.match(await read(sku), /48 szt/);
+      assert.match(await read(sku), vox ? /121 szt/ : /48 szt/);
+      if (vox) {
+        const id = 'supply-vox-linerio-290';
+        await click('cost-group-wykonczenie');
+        await click('cost-line-' + id);
+        await frame('price-' + id, 'glue-edit');
+        await click('own-cost-' + id);
+        await frame('own-cost-' + id, 'owned');
+        assert.match(await read('own-cost-' + id), /Uwzględnij w koszcie/);
+        await click('own-cost-' + id);
+        assert.match(await read('cost-line-' + id), /1304,71 zł/);
+        await click('plan-tools');
+        await click('kit-seal');
+        await frame('kit-seal-0-add', 'tool');
+        assert.match(await page.locator('body').innerText(), /Condor/i);
+        await click('close-planner');
+      }
     } else if (!bath) await frame('cost-line-wall-finish:store:leroymerlin:82648374', 'swatch');
     await click('room-orders');
     await page.locator('[data-testid^="mark-"]').first().waitFor({ timeout: 11000 });
