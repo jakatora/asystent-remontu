@@ -28,6 +28,8 @@ export { buildSceneGraph, sceneItemIds } from './scene3d';
 export { ARRANGEMENT_TEMPLATES, createArrangement } from './templates';
 export type { ArrangementId, ArrangementTemplate } from './templates';
 export { createFloorTexture, createWallTexture } from './textures';
+export { renderFinishSwatch, textureSwatchDataUrl, finishSwatchCacheSize } from './material-swatch';
+export type { SwatchRequest } from './material-swatch';
 export { pickItemId, pickItemFromScene, highlightSelectedItem, lightingBackground } from './three-builder';
 export { nativeTouchToNdc, grabOffset, draggedPosition } from './drag-math';
 export { resolveWallSurface, applyWallSurfaceToAll, setAccentWall, LIGHTING_MOODS, WALL_IDS } from './walls';

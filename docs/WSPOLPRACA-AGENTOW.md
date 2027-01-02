@@ -120,6 +120,27 @@ Dotknięte pliki: `camera.ts`, `furniture-models.ts`, `textures.ts`, `three-buil
 
 Sofa przesunęła się z `2.700, 3.600` na `0.430, 1.900`. Jedno cofnięcie przywróciło start. „Obróć 90°” ustawiło sofę na 270°, a cofnięcie wróciło do 180°.
 
+## 2027-01-02 — Grok, etap 8 (grafika 3D)
+
+Gałąź: `grok/wnetrza-grafika-3d`. Scalono `codex/remont-wnetrza-20270101` (`06df1649`). Reducera, schematu, szablonów, katalogu i cen nie zmieniano.
+
+Dotknięte pliki: `camera.ts`, `fabric-textures.ts`, `furniture-models.ts`, `textures.ts`, `three-builder.ts`, `material-swatch.ts`, `index.ts`, `stage8-graphics.test.ts`.
+
+- Pościel i zagłówek mają drobniejszy, słabszy splot z mipmapami. Szafa w sypialni ma drewniane drzwi z płycinami, ramą i klamką na rozecie. Widok z wnętrza często patrzy na bok szafy, więc ta ścianka też ma płyciny. Drzwi pokoju zostają na modelu z ościeżnicą, skrzydłem i klamką na rozecie.
+- Płytki ścienne dostają mipmapy, anizotropię i szerszą fugę, żeby linia nie falowała przy ostrym kącie.
+- Lampa sufitowa ma widoczną rozetę, przewód i miękką plamę światła na suficie. Abażur nie jest już płaskim krążkiem. W salonie lampa wisi za dotychczasowym stanowiskiem kamery, więc widok z wnętrza odsuwa się w bok, zostając poza meblami.
+- Krzesło w widoku z wnętrza korzysta z tego samego smukłego modelu: cienkie siedzisko, ażurowe oparcie i nogi.
+
+### Łazienka — układ szablonu, nie model
+
+W `functional-bath` kabina stoi na `(2.20, 0.45)` i ma 0,90 × 0,90 m. Okno jest na ścianie wschodniej, od 0,18 m, szerokość 0,90 m, parapet 0,90 m. Bryła kabiny nachodzi na otwór okna. Grafika zostawia szybę kabiny przezroczystą i chowa listwy, które wchodzą w okno, żeby szyba okna była widoczna. Szablonu nie przesuwano. Jeśli kabina ma stać obok okna, to zmiana pozycji w szablonie po stronie Codexa.
+
+Grzejnik drabinkowy stoi na `(2.74, 1.40)` przy tej samej ścianie. Widok pilnuje, żeby rurki zostały przed licem ściany i przed parapetem.
+
+### Podgląd materiału — punkt podpięcia
+
+`renderFinishSwatch` w `features/room-designer/material-swatch.ts` zwraca zapisany `data:image/png` z tej samej tekstury co widok 3D. Panel `FinishCatalogPanel.tsx` zostaje po stronie Codexa. Miniatura `PatternThumb` może pokazać `<Image source={{ uri: renderFinishSwatch({ target, finish, color, product }) }} />` zamiast płaskiego koloru. Katalogu i cen nie ruszano.
+
 ## Zasady na kolejne etapy
 
 - Grok scala bazę Codexa przez merge, bez rebase i bez pushowania na gałąź Codexa.

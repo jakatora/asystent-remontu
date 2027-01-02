@@ -7,7 +7,7 @@ import { visualTopThickness, sinkOutline } from './sink-tops';
 import { sinkFinish, sinkProduct, type SinkCard } from './sink-products';
 import { sinkLocal } from './sink-layout';
 import { createFurnitureWoodTexture } from './textures';
-import { upholsteryTexture } from './fabric-textures';
+import { beddingTexture, upholsteryTexture } from './fabric-textures';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import type { PlacedItem } from '@/types/room-designer';
@@ -567,7 +567,7 @@ export function buildFurnitureModel(item: PlacedItem, variant: 'cook' | 'prep' |
       const rail = Math.min(.055,Math.max(.018,(w-mw)/2)), head=Math.min(.085,Math.max(.018,(d-md)*.6));
       const y = Math.min(h*.48,.30);
       const add = (name:string,mesh:THREE.Object3D) => { mesh.name=name;root.add(mesh); };
-      const cloth = { map: upholsteryTexture(), roughness: 0.92, metalness: 0 };
+      const cloth = { map: beddingTexture(), roughness: 0.94, metalness: 0 };
       add('headboard',rounded(w,h,Math.max(head,.1),tone.accent,0,h/2,-d/2+Math.max(head,.1)/2,.04,cloth));
       for(const sign of [-1,1]) add('rail',rounded(rail,y,d,tone.accent,sign*(w-rail)/2,y/2,0,.012));
       add('rail',rounded(w,y*.8,head,tone.accent,0,y*.6,d/2-head/2,.012));
@@ -595,7 +595,7 @@ export function buildFurnitureModel(item: PlacedItem, variant: 'cook' | 'prep' |
       }
       return root;
     }
-    const cloth = { map: upholsteryTexture(), roughness: 0.92, metalness: 0 };
+    const cloth = { map: beddingTexture(), roughness: 0.94, metalness: 0 };
     root.add(rounded(w, 0.14, d, tone.accent, 0, 0.1, 0, 0.03));
     root.add(rounded(0.06, 0.16, 0.06, tone.accent, -w * 0.42, 0.08, d * 0.42, 0.015));
     root.add(rounded(0.06, 0.16, 0.06, tone.accent, w * 0.42, 0.08, d * 0.42, 0.015));
@@ -630,16 +630,18 @@ export function buildFurnitureModel(item: PlacedItem, variant: 'cook' | 'prep' |
   }
 
   if (item.kind === 'chair' || item.kind === 'office-chair') {
-    const seat = rounded(w * 0.9, 0.032, d * 0.82, tone.body, 0, 0.455, 0.03, 0.014);
+    const seat = rounded(w * 0.86, 0.026, d * 0.78, tone.body, 0, 0.455, 0.03, 0.012);
     seat.name = 'chair-seat';
     root.add(seat);
-    const back = rounded(w * 0.78, h * 0.34, 0.036, tone.accent, 0, 0.74, -d * 0.32, 0.07);
+    // Open back: a solid pad reads as a box when the interior camera sees the chair from behind.
+    const back = rounded(w * 0.58, 0.042, 0.016, tone.accent, 0, 0.84, -d * 0.34, 0.012);
     back.name = 'chair-back';
     root.add(back);
-    root.add(mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.26, 8), tone.accent, -w * 0.3, 0.58, -d * 0.3));
-    root.add(mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.26, 8), tone.accent, w * 0.3, 0.58, -d * 0.3));
+    root.add(rounded(w * 0.5, 0.022, 0.014, tone.accent, 0, 0.68, -d * 0.34, 0.008));
+    root.add(mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.34, 8), tone.accent, -w * 0.28, 0.62, -d * 0.32));
+    root.add(mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.34, 8), tone.accent, w * 0.28, 0.62, -d * 0.32));
     [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {
-      const leg = mesh(new THREE.CylinderGeometry(0.01, 0.012, 0.44, 8), '#334155', sx * w * 0.34, 0.22, sz * d * 0.3);
+      const leg = mesh(new THREE.CylinderGeometry(0.01, 0.012, 0.44, 8), '#A8A29E', sx * w * 0.34, 0.22, sz * d * 0.3);
       leg.name = 'chair-leg';
       root.add(leg);
     });
@@ -662,10 +664,38 @@ export function buildFurnitureModel(item: PlacedItem, variant: 'cook' | 'prep' |
       return root;
     }
     const doors = item.kind === 'wardrobe' ? 2 : 1;
+    const wood = item.kind === 'wardrobe' ? '#C4A574' : tone.accent;
+    const panel = item.kind === 'wardrobe' ? '#8C6239' : shade(wood, -18);
     for (let i = 0; i < doors; i++) {
       const x = doors === 1 ? 0 : i === 0 ? -w * 0.24 : w * 0.24;
-      root.add(rounded(w / doors - 0.05, h * 0.82, 0.022, tone.accent, x, h * 0.52, d / 2 + 0.01, 0.008));
-      root.add(mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.08, 10), '#A8A29E', x + (doors === 1 ? w * 0.28 : w * 0.08), h * 0.5, d / 2 + 0.03, chrome));
+      const leaf = rounded(w / doors - 0.06, h * 0.84, 0.024, wood, x, h * 0.52, d / 2 + 0.012, 0.008);
+      leaf.name = item.kind === 'wardrobe' ? 'wardrobe-door' : 'dresser-door';
+      root.add(leaf);
+      if (item.kind === 'wardrobe') {
+        root.add(rounded(w / doors - 0.04, h * 0.86, 0.012, shade(wood, -36), x, h * 0.52, d / 2 + 0.02, 0.004));
+        root.add(rounded(w / doors - 0.16, h * 0.34, 0.014, panel, x, h * 0.68, d / 2 + 0.03, 0.004));
+        root.add(rounded(w / doors - 0.16, h * 0.28, 0.014, panel, x, h * 0.32, d / 2 + 0.03, 0.004));
+      }
+      const hx = x + (doors === 1 ? w * 0.28 : w * 0.16);
+      if (item.kind === 'wardrobe') {
+        const rose = mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.012, 14), '#F8FAFC', hx, h * 0.5, d / 2 + 0.036, chrome);
+        rose.rotation.x = Math.PI / 2;
+        rose.name = 'wardrobe-rose';
+        root.add(rose);
+      }
+      const handle = mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.11, 10), '#57534E', hx, h * 0.5, d / 2 + 0.05, chrome);
+      handle.name = item.kind === 'wardrobe' ? 'wardrobe-handle' : 'dresser-handle';
+      root.add(handle);
+    }
+    if (item.kind === 'wardrobe') {
+      // The interior camera often sees the wardrobe end, not the doors. Panel that face too.
+      for (const sign of [-1, 1]) {
+        const side = rounded(0.02, h * 0.9, d * 0.86, wood, sign * (w / 2 + 0.006), h * 0.52, 0, 0.006);
+        side.name = 'wardrobe-side';
+        root.add(side);
+        root.add(rounded(0.012, h * 0.36, d * 0.56, panel, sign * (w / 2 + 0.02), h * 0.68, 0, 0.004));
+        root.add(rounded(0.012, h * 0.28, d * 0.56, panel, sign * (w / 2 + 0.02), h * 0.32, 0, 0.004));
+      }
     }
     return root;
   }

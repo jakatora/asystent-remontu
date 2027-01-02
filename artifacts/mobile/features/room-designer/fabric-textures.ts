@@ -2,17 +2,17 @@ import * as THREE from 'three';
 
 const shared = new Map<string, THREE.DataTexture>();
 
-function weaveTexture(key: string, contrast: number, repeatX: number, repeatY: number): THREE.DataTexture {
+function weaveTexture(key: string, contrast: number, repeatX: number, repeatY: number, threads = 28): THREE.DataTexture {
   const cached = shared.get(key);
   if (cached) return cached;
   const size = 128;
   const data = new Uint8Array(size * size * 4);
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
-      const warp = Math.sin((x / size) * Math.PI * 28) * contrast;
-      const weft = Math.sin((y / size) * Math.PI * 28) * contrast;
-      const cross = ((x + y) % 8 < 2 ? -contrast * 0.55 : contrast * 0.18);
-      const nubble = (((x * 13 + y * 7) % 9) - 4) * (contrast * 0.08);
+      const warp = Math.sin((x / size) * Math.PI * threads) * contrast;
+      const weft = Math.sin((y / size) * Math.PI * threads) * contrast;
+      const cross = ((x + y) % 8 < 2 ? -contrast * 0.35 : contrast * 0.1);
+      const nubble = (((x * 13 + y * 7) % 9) - 4) * (contrast * 0.05);
       const tone = Math.max(0, Math.min(255, Math.round(228 + warp + weft + cross + nubble)));
       const i = (y * size + x) * 4;
       data[i] = tone;
@@ -27,7 +27,9 @@ function weaveTexture(key: string, contrast: number, repeatX: number, repeatY: n
   texture.repeat.set(repeatX, repeatY);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.magFilter = THREE.LinearFilter;
-  texture.minFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
+  texture.anisotropy = 8;
   texture.needsUpdate = true;
   texture.userData.shared = true;
   shared.set(key, texture);
@@ -42,6 +44,11 @@ export function rugFabricTexture(): THREE.DataTexture {
 /** Softer weave for sofa and armchair upholstery. */
 export function upholsteryTexture(): THREE.DataTexture {
   return weaveTexture('upholstery', 20, 9, 7);
+}
+
+/** Fine, low-contrast weave for bedding. The coarser cloth reads as a checker at room scale. */
+export function beddingTexture(): THREE.DataTexture {
+  return weaveTexture('bedding', 7, 22, 18, 46);
 }
 
 let pool: THREE.DataTexture | null = null;

@@ -188,10 +188,10 @@ function textureFromPixels(canvas: PixelCanvas, repeatX: number, repeatY: number
   texture.wrapT = THREE.RepeatWrapping;
   texture.repeat.set(repeatX, repeatY);
   texture.magFilter = THREE.LinearFilter;
-  // Average distant tesserae to avoid a flickering pattern at room scale.
+  // Average distant tesserae and keep grout straight at grazing angles.
   texture.minFilter = finePattern ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter;
   texture.generateMipmaps = finePattern;
-  if (finePattern) texture.anisotropy = 4;
+  if (finePattern) texture.anisotropy = 16;
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.needsUpdate = true;
   texture.userData.shared = true;
@@ -228,7 +228,7 @@ export function createFloorTexture(
 
   if (tiled && visual) {
     drawSurfaceTiles(canvas, canvasW, canvasH, color, visual, lengthM, widthM);
-    return textureFromPixels(canvas, 1, 1, key, visual.look === 'mozaika');
+    return textureFromPixels(canvas, 1, 1, key, true);
   }
 
   if (finish === 'oak-panels') {
@@ -281,7 +281,7 @@ export function createFloorTexture(
     }
   }
 
-  return textureFromPixels(canvas, Math.max(1, lengthM / 1.6), Math.max(1, widthM / 1.6), key);
+  return textureFromPixels(canvas, Math.max(1, lengthM / 1.6), Math.max(1, widthM / 1.6), key, finish === 'tiles');
 }
 
 /** Fine furniture grain, distinct from the wide floor-plank pattern. */
@@ -354,7 +354,7 @@ export function createWallTexture(finish: WallFinish, color: string, visual?: Fi
   }
   if (visual && visual.tileWM > 0 && visual.tileHM > 0 && (finish === 'tiles' || finish === 'panels' || finish === 'architectural-concrete')) {
     drawSurfaceTiles(canvas, canvasW, canvasH, color, visual, surfaceWM, surfaceHM);
-    return textureFromPixels(canvas, 1, 1, key, visual.look === 'mozaika');
+    return textureFromPixels(canvas, 1, 1, key, true);
   }
 
   if (finish === 'tiles') {
@@ -363,6 +363,7 @@ export function createWallTexture(finish: WallFinish, color: string, visual?: Fi
         canvas.fillRect(x + 2, y + 2, 28, 28, shadeRgb(color, 6));
       }
     }
+    return textureFromPixels(canvas, 2, 2, key, true);
   } else if (finish === 'panels' || finish === 'slats') {
     const step = finish === 'slats' ? 14 : 28;
     for (let x = 0; x < 256; x += step) {
@@ -444,7 +445,8 @@ function drawSurfaceTiles(
   const wood = visual.look==='drewno';
   const grid=visual.grid;
   const gap = (grid?.jointMm??0)/1000;
-  const groutPx = gap ? 0 : wood ? .65 : Math.max(1, Math.round(Math.min(canvasW, canvasH) / 360));
+  // A one-pixel joint disappears into the mip chain and bends at grazing angles.
+  const groutPx = gap ? 0 : wood ? .65 : Math.max(2, Math.round(Math.min(canvasW, canvasH) / 220));
   const bandPx = visual.tileBandM != null ? Math.min(canvasH, (visual.tileBandM / surfaceHM) * canvasH) : canvasH;
   const gapX = gap * canvasW / surfaceWM, gapY = gap * canvasH / surfaceHM;
   const originX = gridOrigin(canvasW,pxW,gapX,!!grid?.centered);
