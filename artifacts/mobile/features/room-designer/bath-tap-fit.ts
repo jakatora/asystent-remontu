@@ -1,4 +1,5 @@
 import { tubTapZ } from './tub-profile';
+import { isWithdrawn } from './withdrawn-products';
 import type { PlacedItem, RoomDesign, RoomGood } from '@/types/room-designer';
 import {
   bathTap,
@@ -124,6 +125,7 @@ export function mixerGeometry(item: PlacedItem, t: BathTap, choice: TapChoice) {
 }
 export function tapFit(room: RoomDesign, item: PlacedItem, t: BathTap, choice: TapChoice) {
   const warnings: string[] = [];
+  if (isWithdrawn(t.sourceUrl)) return { problem: 'Bateria wycofana ze sprzedaży. Wybierz inny model.', warnings };
   const issue = mixerTargetIssue(item, t);
   if (issue) return { problem: issue, warnings };
   const inputError = measureProblem(t, choice);

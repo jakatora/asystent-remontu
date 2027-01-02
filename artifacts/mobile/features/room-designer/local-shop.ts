@@ -58,7 +58,7 @@ export function asShopGood(hit: Hit, tool = false): RoomGood {
         kind: tool ? 'tool' : 'material',
         unit: observed.unit,
         price: observed.value,
-        store: good.store + ' · ' + observed.fetchedAt.split('-').reverse().join('.'),
+        store: good.store + ' · ' + observed.fetchedAt.split('-').reverse().join('.') + storeNote,
       };
     }
     return tool ? { ...good, kind: 'tool' } : good;

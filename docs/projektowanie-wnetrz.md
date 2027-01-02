@@ -70,15 +70,15 @@ Po wybraniu **Do zakupów** naciśnij **Ilość** i wpisz liczbę całkowitą od
 
 Po wskazaniu sklepu **Katalog online** pokazuje do 20 produktów na stronie. Jeżeli w polu filtra podasz sam numer produktu (od 6 do 14 cyfr), aplikacja sprawdzi wszystkie działy w wybranym sklepie. Nazwa, kolor i rozmiar zawężają wyniki w wybranym dziale. Wyniki w obu widokach częściowo się pokrywają. Dla Bricomarché indeks online v11 i lokalne działy mają po 2 993 karty przed filtrowaniem według pomieszczenia. Wyszukiwanie tekstowe łączy oba źródła według pary sklep i SKU. Brak internetu nie usuwa projektu, a zdjęcia spoza pamięci podręcznej wymagają połączenia. Wybierz **Spróbuj ponownie**, aby wrócić do przerwanej strony.
 
-Zestawienie działów z 2027-01-01, po odjęciu powtórzeń w obrębie sklepu oraz pozycji oznaczonych jako wycofane. To osobne podsumowanie lokalnego katalogu. Nie dodawaj go do wielkości indeksu.
+Zestawienie działów z 2027-01-02, po odjęciu powtórzeń w obrębie sklepu oraz pozycji oznaczonych jako wycofane. To osobne podsumowanie lokalnego katalogu. Nie dodawaj go do wielkości indeksu.
 
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
-| Castorama | 2 471 | 2 078 | 2 271 | 0 |
+| Castorama | 2 465 | 2 200 | 2 330 | 0 |
 | Leroy Merlin | 5 101 | 4 759 | 5 090 | 313 |
 | Merkury Market | 13 037 | 12 750 | 13 033 | 0 |
 | Bricomarché | 2 993 | 1 355 | 2 808 | 0 |
-| Łącznie | 23 602 | 20 942 | 23 202 | 313 |
+| Łącznie | 23 596 | 21 064 | 23 261 | 313 |
 
 W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 313 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
@@ -94,6 +94,14 @@ W **Materiały → Produkty → Katalog online** wybierz dział lub wpisz rodzaj
 1. Wybierz **Płytki → Czarne płytki**. Na 2027-01-01 indeks zawierał 376 pasujących nazw w czterech sieciach. Wyniki mogą obejmować akcesoria. Liczba dopasowań nie potwierdza stanu magazynowego ani możliwości ułożenia produktu na podłodze.
 2. Zawęź wyniki według sklepu, koloru, rozmiaru lub numeru produktu. Na stronie jest do 12 kart dobieranych kolejno z poszczególnych sieci. Najpierw widać karty z ceną i zdjęciem. Każdy sklep pamięta swoją pozycję. Gdy jeden sklep nie odpowiada, możesz oglądać pozostałe, użyć **Ponów** lub wrócić do zapisanych kart.
 3. Dla produktów rozpoznanych po samej nazwie sprawdź sposób rozliczenia. Po dodaniu do zakupów kliknij **Ilość** i wybierz **Materiał** lub **Narzędzie**. Narzędzia można później współdzielić między pokojami.
+
+## Własna cena paczki
+
+W **Materiałach** wybierz **Podłoga** lub **Ściany**. Przy płytce bez potwierdzonej ceny naciśnij **Wpisz cenę paczki**. Możesz to zrobić w wynikach wyszukiwania przed wyborem wzoru albo na karcie już użytej płytki. Kwota dotyczy jednego pokoju.
+
+- Dla [Toronto Super Black](https://www.bricomarche.pl/gres-szkliwiony-toronto-super-black-60-x-60-cm-egen) możesz podać cenę paczki lub metra kwadratowego. Aplikacja zaokrągla cenę każdej paczki do groszy i mnoży ją przez potrzebną liczbę opakowań.
+- Jeśli sklep podaje cenę jednej płytki, jak przy [dekorze Lumiere](https://www.castorama.pl/gres-lumiere-60-x-120-cm-classic-leaf-dekor/5063022515650_CAPL.prd), sprawdź liczbę sztuk w opakowaniu i wybierz **Za sztukę**. Przy rozbieżnych danych, jak dla [Puro](https://www.castorama.pl/gres-mrozoodporny-szkliwiony-puro-60-x-120-cm-black-lapato-1-44-m2/5902767924603_CAPL.prd), potwierdź metraż i cenę pełnej paczki.
+- **Wstaw** wypełnia pole. Dopiero **Zapisz cenę paczki** zmienia porównanie, filtry i koszt zastosowanej płytki. Aby wrócić do wcześniejszej wyceny, użyj **Zmień cenę** i **Usuń moją cenę**. Usunięcie możesz cofnąć.
 
 ## Porównanie wykończeń przed zakupem
 
@@ -392,7 +400,7 @@ Każdy rekord dotyczy karty jednego sklepu. Różne sklepy mogą oferować ten s
 | Dywany, w tym 6 324 z potwierdzonym rozmiarem | 6 803 | 6 662 | 6 746 |
 | Osobne brodziki, w tym 110 z wysokością do sprawdzenia | 523 | 458 | 493 |
 | Wyposażenie łazienki z Merkury Market tylko do zakupów | 47 | 47 | 47 |
-| Baterie łazienkowe | 1 529 | 1 074 | 1 460 |
+| Baterie łazienkowe | 1 523 | 1 196 | 1 519 |
 | W tym szafki z umywalką z obu grup wyposażenia | 179 | 173 | 179 |
 | Zlewozmywaki | 264 | 254 | 264 |
 | Baterie kuchenne | 198 | 70 | 198 |
@@ -505,14 +513,16 @@ W dniu 2027-01-01 sprawdzono 1 265 kart Merkury Market, których nazwa w indeksi
 - 386 oddzielnych brodzików, w tym 379 z ceną. Przy 110 trzeba wpisać wysokość ponad posadzkę, ponieważ nazwa i tabela podają dwie różne liczby. Przykładem jest [B-M/Space S](https://www.merkurymarket.pl/produkt/brodzik-b-mspace-s-90x90x1-5-biew,129076.html).
 - 47 kart z ceną i zdjęciem jest dostępnych tylko do zakupów. W 11 przypadkach wymiary różnią się między tytułem i tabelą, w 8 nie zgadza się kształt, w 6 brakuje wymiaru, a przy 22 nie można jednoznacznie dobrać brodzika. Przykładem jest [Oskar Stone Effect](https://www.merkurymarket.pl/produkt/brodzik-kwadratowy-oskar-stone-effect-new-80x80-czarny,181129.html).
 
-Dla czterech sieci zweryfikowano 798 baterii umywalkowych, 428 wannowych i 303 natryskowe. Wysokość całkowita jest znana dla 289 modeli. Zasięg, wysokość wylewki i rodzaj mocowania to oddzielne parametry. Brak ceny oznacza, że nie potwierdzono oferty dla jednej sztuki w danej sieci.
+Dla czterech sieci w katalogu pozostało 797 baterii umywalkowych, 426 wannowych i 300 natryskowych. Wysokość całkowita jest znana dla 285 modeli. Zasięg, wysokość wylewki i rodzaj mocowania to oddzielne parametry. Brak ceny oznacza, że nie potwierdzono oferty dla jednej sztuki w danej sieci.
 
 | Sklep | Baterie | Z ceną | Z adresem zdjęcia |
 | --- | ---: | ---: | ---: |
 | Merkury Market | 1 143 | 896 | 1 140 |
-| Castorama | 254 | 126 | 189 |
+| Castorama | 248 | 248 | 248 |
 | Bricomarché | 49 | 12 | 48 |
 | Leroy Merlin | 83 | 40 | 83 |
+
+W odczycie 129 kart Castoramy z 2027-01-02 doszły 122 ceny i 61 zdjęć. Dla 112 ofert sklep pokazywał opcję dodania do koszyka. Przy dziesięciu, m.in. [Seaford](https://www.castorama.pl/bateria-umywalkowa-goodhome-seaford-chrom/3663602663652_CAPL.prd), trzeba potwierdzić dostępność. [Levanna chrom](https://www.castorama.pl/bateria-wannowa-termostatyczna-goodhome-levanna-chrom/5059340725277_CAPL.prd) za 178 zł jest oferowana wyłącznie stacjonarnie. Sześć wycofanych modeli, np. [Vilar chrom](https://www.castorama.pl/bateria-natryskowa-vilar-chrom/5905358211069_CAPL.prd), pozostaje widocznych w zapisanych projektach. Aby uzyskać pełną wycenę zakupów, zastąp taki model lub usuń go z zamówienia.
 
 Dane Leroy Merlin są częściowe. Przerwano odczyt po odmowach dostępu. Wykluczono ofertę partnera oraz dziesięć kart Merkury Market ze sprzecznym typem produktu. Nie potwierdzono 29 kolejnych kart Merkury Market i jednej karty Castoramy. Dostępność zdjęć i ceny mogą zmienić się po dacie sprawdzenia.
 
@@ -642,7 +652,7 @@ Spisy [Castoramy](https://www.castorama.pl/static/sitemap_products2.xml) i [Bric
 API z 2027-01-01 zawiera 2 402 928 kart. Na bazę v10 nałożono 118 dodatkowych kart Castoramy i 1 182 brakujące adresy zdjęć (1 176 w Castoramie, 6 w Bricomarché), w tym 130 adresów z kart grzejników. Warstwa w pamięci serwera zachowuje kolejność i numery wierszy tak jak pełne scalenie. Działa tylko przy zgodnej dacie, licznikach źródeł i ostatnim numerze wiersza v10. Nie zmienia danych na wolumenie. Po pełnej wymianie pliku na v11 lub nowszy nie doda tych kart po raz drugi.
 
 1. Przy następnym imporcie użyj pełnego pliku `catalog-20270101-v11-heat.sqlite` do walidacji. Jeżeli serwer nadal ma fizyczny plik v10, generuj dla niego jedną zbiorczą różnicę względem v10.
-2. Zbuduj `pack`, `delta` i `merge` według instrukcji powyżej. Zweryfikuj, że kolejny przebieg `delta` na scalonej bazie nie wykazuje braków. Przed wycofaniem dwóch ofert Castoramy sprawdzono 23 604 karty. Obecnie 23 602 z nich są widoczne w działach.
+2. Zbuduj `pack`, `delta` i `merge` według instrukcji powyżej. Zweryfikuj, że kolejny przebieg `delta` na scalonej bazie nie wykazuje braków. Z 23 604 kart po wycofaniu dwóch płytek i sześciu baterii Castoramy w działach widać 23 596.
 3. Po sprawdzeniu zastąp pakiet w backendzie w `src/services/remont-designer-v11.json.gz`. Przy zmianie wersji bazowej dostosuj kontrolę w `remont-designer-additions.cjs`. Testy serwera porównują numery produktów, stronicowanie i adresy zdjęć. Dla tej wersji porównano też 196 stron wyników z kopią po scaleniu.
 4. Po wdrożeniu sprawdź wersję API przez wyszukiwarkę. Test `QA_ONLINE=1` z `QA_INDEX_V11=1` sprawdza m.in. kod łóżka 5903855109148, materac 5903631115776 i zdjęcie gresu 0718472888872.
 
@@ -759,6 +769,8 @@ Jeśli w starszym projekcie użyto wycofanej płytki, zachowujemy jej wymiary, o
 Dnia 2027-01-01 uzupełniono 12 cen z Leroy Merlin i 9 z Castoramy. Dla każdej oferty sprawdzono kod produktu, główny wariant karty, metraż paczki i liczbę sztuk. Sklep i faktyczny sprzedawca mogą się różnić. Wspólne zakupy rozdzielają przesyłki partnerów HISATU i NEXTERIO. Cztery pozycje Castoramy mają wyłącznie sprzedaż stacjonarną. Dwie wycofane oferty zachowują wymiary i adres zdjęcia dla wcześniejszych projektów.
 
 Bez ceny pozostaje 149 płytek z importów. Dla 137 kart Bricomarché brakuje zweryfikowanej kwoty, dla siedmiu kart niejednoznaczna jest jednostka sprzedaży, a dla pięciu cena za metr nie zgadza się z metrażem i kwotą za paczkę. Nie należy przenosić ceny z sąsiedniego wariantu.
+
+Weryfikacja z 2027-01-02 objęła 12 niejednoznacznych kart. Przez 30 dni dane są widoczne jako wskazówki. Bez potwierdzenia nie trafiają do kosztów. Dla sześciu dekorów można przeliczyć cenę sztuki, a przy [Cotton White](https://www.leroymerlin.pl/produkty/glazura-cotton-white-20x60-cm-artens-82667279.html) konieczna jest cena całego opakowania. W przypadku [Voltor](https://www.castorama.pl/gres-mrozoodporny-szkliwiony-voltor-goodhome-33-x-33-cm-beige-1-415-m2/5036581058395_CAPL.prd) tytuł zawiera 1,415 m², a tabela 1,41 m². Obmiar nadal używa tabeli. Testy `QA_TILE_PRICE=pack`, `shop` i `piece` obejmują zmianę ceny, filtry, zapis, koszyk i cofnięcie.
 
 Źródła i kwoty są w `artifacts/mobile/data/designer-tile-offers.ts`. Po zmianie danych uruchom `pnpm test` w aplikacji mobilnej oraz `scripts/designer-smoke.cjs` z `QA_TILE_OFFERS=1`. Sprawdź sprzedawcę, jednostkę, liczbę opakowań i koszt po ponownym otwarciu projektu.
 
@@ -878,6 +890,10 @@ Generatory zachowują poprzednie rekordy z plików `designer-finishes.ts`, `desi
 `node scripts/designer-openings.mjs openings-lcb.json openings-mk.json` przetwarza tablice odczytów z kart produktów o strukturze `OpeningProduct`. Dołącz obok każdego pliku mapę `checked-<nazwa pliku>` z wynikiem kontroli odnośnika do zdjęcia według adresu karty (`ok` przy potwierdzonym obrazie). Dane wejściowe pozostają poza repozytorium. Parametry i źródła są zachowane w `artifacts/mobile/data/designer-openings.ts`. Import wymaga poprawnych identyfikatorów, źródeł i wymiarów produktu w mm. Minimalny otwór pochodzi z osobnej pozycji specyfikacji. Wykryte sprzeczności cen z tego samego dnia lub powtórzone modele przerywają import. Odczyt z 2027-01-01 zawiera 112 kart Castoramy, 127 Leroy Merlin, 276 Merkury Market i 17 Bricomarché. Dla 15 kart Bricomarché cena pozostaje nieznana.
 
 ## Konfiguracja i testy
+
+### Uzupełnianie cen baterii w Castoramie
+
+Do sprawdzania cen baterii służy `node scripts/designer-cast-tap-prices.mjs obserwacje.json --preview`. Wymagane są SKU, dokładny adres, data oraz wiersze głównej oferty od nazwy do nagłówka szczegółów. Zdjęcie musi pochodzić z tej samej karty i zawierać kod produktu. Po weryfikacji pomiń opcję podglądu. Przykłady zawiera `scripts/designer-cast-tap-prices.test.mjs`.
 
 ### Dostawy materiałów i porównanie próbek
 

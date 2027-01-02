@@ -2,6 +2,7 @@ import { CAST_RETIRED } from '@/data/designer-cast-tiles';
 import { WITHDRAWN } from '@/data/designer-compared';
 import { RETIRED_RUGS } from './rug-cards';
 import { withdrawnTiles } from './tile-offers';
+import { retiredBathTaps } from './reviewed-bath-taps';
 import { parseProductLink } from './product-link';
 
 // Retired product pages may remain in an older sitemap.
@@ -9,6 +10,7 @@ const withdrawn = new Set<string>([
   ...WITHDRAWN,
   ...CAST_RETIRED,
   ...withdrawnTiles,
+  ...retiredBathTaps.map(t => t.sourceUrl),
   ...RETIRED_RUGS,
   // Leroy Merlin explicitly marks this item as no longer available on 2027-01-01.
   // source: https://www.leroymerlin.pl/produkty/gres-szkliwiony-hiszpanski-el-molino-betera-black-white-mat-58x58-gat-i-78156284.html

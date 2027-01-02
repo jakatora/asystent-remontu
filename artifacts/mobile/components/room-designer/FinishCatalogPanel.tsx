@@ -15,6 +15,8 @@ import { DeliveryOptions, useDestination } from './DeliveryDestination';
 import { FinishShippingLine } from './FinishShipment';
 import { sortFinishDelivery } from '@/features/room-designer/finish-delivery';
 import { TileSubstitutes } from './TileSubstitutes';
+import { TilePackPrice } from './TilePackPrice';
+import { canPriceTilePack, surfaceRate, tilePriceReference } from '@/features/room-designer/tile-pack-price';
 import { SAMPLE_LIMIT, sampleIds } from '@/features/room-designer/samples';
 import { deviceFor } from '@/features/room-designer/electric-kind';
 import { kitchenTap } from '@/features/room-designer/tap-products';
@@ -50,6 +52,7 @@ import {
   compareTileChange,
   type TileChange,
   quoteSelection,
+  priceForFinish,
   previousPurchase,
   finishScope,
   samePack,
@@ -66,6 +69,7 @@ import {
   type ColorFamily,
   type FinishCategory,
   type FinishProduct,
+  type FinishQuantity,
   type FinishSurface,
 } from '@/features/room-designer/finish-catalog';
 import { layoutTiles } from '@/features/room-designer/tile-layout';
@@ -147,7 +151,7 @@ export function FinishCatalogPanel({
   toTop: (y?: number) => void;
   extras: boolean;
   onGood: (good: RoomGood, replaceId?: string) => void;
-  onPrice: (id: string, value: number) => void;
+  onPrice: (id: string, value: number | null) => void;
   onTile: (tile: RoomTile, surface?: 'floor' | 'wall') => void;
 }) {
   const [store, setStore] = useState<Store>();
@@ -202,6 +206,7 @@ export function FinishCatalogPanel({
   const [surface, setSurface] = useState<FinishSurface | 'wszystkie'>('wszystkie');
   const [format, setFormat] = useState('wszystkie');
   const [maxPrice, setMaxPrice] = useState<number | undefined>(undefined);
+  const [editingPack, setEditingPack] = useState<{ product: FinishProduct; quantity: FinishQuantity; inRoom: boolean }>();
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [limit, setLimit] = useState(0);
   const [moreFormats, setMoreFormats] = useState(false);
@@ -275,7 +280,7 @@ export function FinishCatalogPanel({
     const names = [...freq.keys()].sort((a, b) => freq.get(b)! - freq.get(a)!);
     return ['wszystkie', ...names];
   }, [target, store, category, design.roomType]);
-  const matches = useMemo(
+  const candidates = useMemo(
     () => ready && direct
       ? [direct]
       : extras || linkMode
@@ -287,12 +292,18 @@ export function FinishCatalogPanel({
             colorFamily,
             surface,
             format,
-            maxPricePerM2: maxPrice,
             appliesTo: target,
             roomType: design.roomType,
           }),
-    [ready, direct, extras, linkMode, query, store, category, colorFamily, surface, format, maxPrice, target, design.roomType]
+    [ready, direct, extras, linkMode, query, store, category, colorFamily, surface, format, target, design.roomType]
   );
+  const matches = useMemo(() => {
+    if (maxPrice == null || linkMode) return candidates;
+    return candidates.filter(item => {
+      const rate = surfaceRate(item, priceForFinish(design, item));
+      return rate != null && rate <= maxPrice;
+    });
+  }, [candidates, maxPrice, linkMode, design]);
   const tile = !extras && !linkMode ? tileRequest(query, design.roomType === 'lazienka') : undefined;
   const exact = useMemo(() => tile?.size ? matches.filter(p => tileSizeOf(p) === tile.size) : [], [matches, tile?.size]);
   const strict = !!tile?.size && onlyExact;
@@ -513,6 +524,10 @@ export function FinishCatalogPanel({
           />
         </View>
       )}
+      {editingPack && (
+        <TilePackPrice {...editingPack} resettable={design.priceOverrides?.[editingPack.product.id] != null}
+          onPrice={onPrice} close={() => setEditingPack(undefined)} />
+      )}
       {!extras && samples.length>0 && (
         <View style={{gap:6}}>
           <Action id="open-samples" label={'Porównaj w pokoju · '+samples.length+'/'+SAMPLE_LIMIT} press={()=>compare(samples[0])}/>
@@ -556,6 +571,11 @@ export function FinishCatalogPanel({
                 ? ' · ' + formatPlDate(selected.fetchedAt)
                 : ''}
           </Txt>
+          {canPriceTilePack(selected) && (
+            <Action id="enter-pack-price"
+              label={qty.unitPricePLN == null ? 'Wpisz cenę paczki' : 'Zmień cenę · ' + formatPln(qty.unitPricePLN) + ' / opak.'}
+              press={() => setEditingPack({ product: selected, quantity: qty, inRoom: true })}/>
+          )}
           {tileSizeOf(selected) && (qty.totalPLN == null || isWithdrawn(selected.sourceUrl)) && (
             <TileSubstitutes
               key={[target, accentWall, selected.id].join(':')}
@@ -917,6 +937,8 @@ export function FinishCatalogPanel({
             const fee = ranked?.fees.get(item.id);
             const change = changes.get(item.id);
             const pack = offer.unitPricePLN;
+            const rate = surfaceRate(item, manual ? pack : undefined);
+            const reference = pack == null ? tilePriceReference(item) : undefined;
             const previous = previousPurchase(design, item);
             const realSize = tile?.size && tileSizeOf(item);
             return (
@@ -966,11 +988,17 @@ export function FinishCatalogPanel({
                       {item.surface !== 'inna' ? ' · ' + surfaceLabel(item.surface) : ''}
                     </Txt>
                     <Txt style={{ fontSize: 13, color: Colors.text }}>
-                      {pack == null ? 'Brak ceny' : formatPln(pack) + ' / ' + saleUnit(item)}
-                      {pack != null && !manual && item.pricePerM2 != null && !item.canLiters
-                        ? ' · ' + formatPln(item.pricePerM2) + '/m²'
+                      {pack != null ? formatPln(pack) + ' / ' + saleUnit(item)
+                        : reference ? 'Potwierdź cenę paczki' : canPriceTilePack(item) ? 'Brak ceny paczki' : 'Brak ceny'}
+                      {pack != null && rate != null && !item.canLiters && (!manual || !!tileSizeOf(item))
+                        ? ' · ' + formatPln(rate) + '/m²'
                         : ''}
                     </Txt>
+                    {reference && (
+                      <Txt testID={'price-reference-' + item.id} style={{ color: '#854D0E', fontSize: 12, lineHeight: 17 }}>
+                        {formatPln(reference.value)} / {reference.unit} · {formatPlDate(reference.fetchedAt)}
+                      </Txt>
+                    )}
                     {realSize && realSize !== tile?.size && (
                       <Txt testID={'actual-size-' + item.id} w="semibold" style={{ fontSize: 13, color: '#92400E', lineHeight: 18 }}>
                         Wymiar do obmiaru · {sizeLabel(realSize)} cm
@@ -1037,6 +1065,11 @@ export function FinishCatalogPanel({
                     </Txt>
                   </TouchableOpacity>
                 </View>
+                {canPriceTilePack(item) && (
+                  <Action id={'edit-pack-' + item.id} label={pack == null ? 'Wpisz cenę paczki' : 'Zmień cenę paczki'}
+                    hint={'Cena paczki · ' + item.namePl}
+                    press={() => setEditingPack({ product: item, quantity: active && qty ? qty : offer, inRoom: active && !!qty })}/>
+                )}
                 {item.ceiling&&<Action id={'ceiling-'+item.id} label={item.id===design.ceilingPaintId?'Na suficie · zobacz obmiar':'Na sufit'} press={()=>onCeiling(item.id)}/>}
                 {!!tileSource(item)&&<Action id={'try-photo-'+item.id} label="Przymierz wzór" press={()=>onPattern({product:item,target,wall:accentWall})}/>}
                 <Action id={'compare-'+item.id}

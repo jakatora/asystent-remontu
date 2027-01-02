@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors as C } from '@/constants/colors';
 import { Txt } from '@/components/ui/Txt';
 import { Action, Picture } from './ShopSearch';
+import { productCondition } from '@/features/room-designer/cartons';
 import type { RoomDesign, PlacedItem } from '@/types/room-designer';
 import type { EditorAction } from '@/features/room-designer/reducer';
 import {
@@ -151,6 +152,9 @@ export function BathTapPicker({ design, request, close, save }: Props) {
           {p.name}
         </Txt>
         <Txt style={s.small}>{stores[p.store]}</Txt>
+        {!!productCondition(p.sourceUrl) && (
+          <Txt testID={'mixer-condition-' + p.sku} style={s.warning}>{productCondition(p.sourceUrl)}</Txt>
+        )}
         <Txt w="bold" style={s.name}>
           {owned(p) ? 'Mam już' : price(p) != null ? formatPln(price(p)!) : 'Brak ceny'}
         </Txt>
