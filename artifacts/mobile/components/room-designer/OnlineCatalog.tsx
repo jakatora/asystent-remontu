@@ -3,7 +3,7 @@ import { ActivityIndicator, TextInput, TouchableOpacity, View } from 'react-nati
 import { Feather } from '@expo/vector-icons';
 import { Colors } from '@/constants/colors';
 import { Txt } from '@/components/ui/Txt';
-import { browseHit, departments } from '@/features/room-designer/shop-browser';
+import { browseHit, departments, localCodeOffers } from '@/features/room-designer/shop-browser';
 import { isWithdrawn } from '@/features/room-designer/local-shop';
 import { stores, type Store } from '@/features/room-designer/store-finishes';
 import { shopQuery } from '@/features/room-designer/products';
@@ -107,7 +107,7 @@ function ResultList({
   top,
   saved,
 }: {
-  topic: Topic;
+  topic?: Topic;
   query: string;
   shop?: Store;
   cards: Cards;
@@ -176,6 +176,8 @@ function ResultList({
       </View>
     );
   const { failed, items, next } = data;
+  const number = productNumber(query);
+  const offline = number && pages.length === 1 ? localCodeOffers(number, failed) : [];
   const cardsOnPage = items.filter((h) => !isWithdrawn(h.url)).map((h) => browseHit(h));
   // Preserve the per-shop cursors. Only reorder the cards already present on this page.
   const rank = (g: (typeof cardsOnPage)[number]) => Number(g.price != null) * 2 + Number(!!g.image);
@@ -223,11 +225,17 @@ function ResultList({
         </View>
       )}
       {!cardsOnPage.length && !failed.length && (
-        <Txt style={small}>Brak pasujących kart na tej stronie. Zmień filtr lub wybierz inny rodzaj.</Txt>
+        <Txt style={small} testID="online-not-found" accessibilityLiveRegion="polite">
+          {number
+            ? shop
+              ? 'Brak tego numeru w wybranym sklepie. Sprawdź cyfry lub wybierz inny sklep.'
+              : 'Nie znaleźliśmy tego numeru. Sprawdź cyfry lub wyszukaj produkt po nazwie.'
+            : 'Brak pasujących kart na tej stronie. Zmień filtr lub wybierz inny rodzaj.'}
+        </Txt>
       )}
       {cardsOnPage.length > 0 && (
         <Txt style={small}>
-          {!query && !failed.length && data.current
+          {topic && !query && !failed.length && data.current
             ? 'Wyniki w indeksie · ' + fmt(topicCount(topic, shop)) + '. '
             : ''}
           {productNumber(query)
@@ -239,6 +247,16 @@ function ResultList({
       {cardsOnPage.map((g) => (
         <GoodsCard key={g.id} {...cards} good={g} />
       ))}
+      {offline.length > 0 && (
+        <View style={{ gap: 8 }} testID="online-saved-offers">
+          <Txt w="semibold" style={small}>
+            Z pamięci aplikacji · przed zakupem sprawdź cenę i dostępność.
+          </Txt>
+          {offline.map((g) => (
+            <GoodsCard key={g.id} {...cards} good={g} />
+          ))}
+        </View>
+      )}
       {cardsOnPage.length > 2 && (pages.length > 1 || hasMore) && nav(true)}
     </View>
   );
@@ -261,7 +279,7 @@ export function OnlineCatalog({
   const [group, pickGroup] = useState<OnlineDepartment | undefined>(tools ? 'tools' : undefined);
   const [topic, pick] = useState<Topic>();
   const [filter, search] = useState('');
-  const [query, refine] = useState('');
+  const [refinement, refine] = useState('');
   const [chosen, setShop] = useState<Store>();
   const top = () => toTop(y.current);
   const choose = (t?: Topic) => {
@@ -278,7 +296,16 @@ export function OnlineCatalog({
   const groups = group ? [group] : groupsFor(cards.design.roomType);
   const topics = groups.flatMap((g) => topicsFor(g, filter));
   const listed = !!group || !!filter.trim();
+  // Keep the search field mounted as the user types the sixth digit.
+  const query = topic ? refinement : filter;
   const byCode = productNumber(query);
+  const updateQuery = (text: string) => {
+    if (topic) refine(text);
+    else {
+      search(text);
+      if (!productNumber(text)) setShop(undefined);
+    }
+  };
   const named = shopQuery(query).store;
   const shop = store ?? chosen ?? named;
   const conflict = named && shop !== named;
@@ -297,14 +324,16 @@ export function OnlineCatalog({
           <Action label="‹ Działy" id="online-groups" press={() => select()} />
         ) : null}
         <Txt w="bold" style={{ ...title, flexShrink: 1 }}>
-          {topic && byCode
-            ? 'Wszystkie działy'
-            : (topic?.label ?? (group ? departments[group] : 'Wybierz dział'))}
+          {byCode ? 'Wszystkie działy' : (topic?.label ?? (group ? departments[group] : 'Wybierz dział'))}
         </Txt>
       </View>
-      {topic ? (
+      <Filter
+        value={query}
+        change={updateQuery}
+        placeholder={topic ? 'Kolor, marka lub numer produktu' : 'Rodzaj, kod sklepu lub EAN'}
+      />
+      {topic || byCode ? (
         <>
-          <Filter value={query} change={refine} placeholder="Kolor, marka lub numer produktu" />
           {!store && (
             <View style={row}>
               <Action
@@ -313,7 +342,7 @@ export function OnlineCatalog({
                 active={!shop}
                 press={() => {
                   setShop(undefined);
-                  if (named) refine('');
+                  if (named) updateQuery(byCode ?? '');
                 }}
               />
               {catalogStores.map((s) => (
@@ -330,14 +359,16 @@ export function OnlineCatalog({
           {store && <Txt style={small}>{stores[store]}</Txt>}
           {byCode && !conflict && (
             <Txt style={small} testID="online-by-code">
-              Wyczyść numer, aby wrócić do kategorii „{topic.label}”.
+              {topic
+                ? 'Wyczyść numer, aby wrócić do kategorii „' + topic.label + '”.'
+                : 'Wyczyść numer, aby wrócić do wyboru kategorii.'}
             </Txt>
           )}
           {conflict ? (
             <Txt style={small}>Wybierz ten sam sklep w filtrze i w nazwie.</Txt>
           ) : (
             <ResultList
-              key={[topic.words, shop, query.trim()].join('|')}
+              key={[topic?.words, shop, query.trim()].join('|')}
               topic={topic}
               query={query.trim()}
               shop={shop}
@@ -349,7 +380,6 @@ export function OnlineCatalog({
         </>
       ) : (
         <>
-          <Filter value={filter} change={search} placeholder="Znajdź rodzaj, np. plafony" />
           {!listed ? (
             <View style={{ ...row, alignItems: 'stretch' }}>
               {groups.map((g) => (

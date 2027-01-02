@@ -3,6 +3,7 @@
 // node scripts/designer-extend.mjs pack facts.json.gz
 // node scripts/designer-extend.mjs delta facts.json.gz old.sqlite delta.json.gz
 // node scripts/designer-extend.mjs merge facts.json.gz old.sqlite new.sqlite
+// node scripts/designer-extend.mjs supplement facts.json.gz old.sqlite server-patch.json.gz
 import { strict as assert } from 'node:assert';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -121,10 +122,19 @@ if (command === 'pack') {
       const ref = parseProductLink(item.sourceUrl);
       if (ref && !all.has(identity(ref))) add(item.sourceUrl, { name: item.namePl, image: item.image });
     }
-    const { localDepartment } = require('../artifacts/mobile/features/room-designer/shop-browser.ts');
-    for (const { good } of localDepartment()) {
+    const { localDepartment, productCodes } = require('../artifacts/mobile/features/room-designer/shop-browser.ts');
+    for (const { good, finish } of localDepartment()) {
       const ref = parseProductLink(good.url);
       assert(ref && all.has(identity(ref)), 'Missing app product: ' + good.id);
+      // Product names can contain dimensions, reference models and even other
+      // products' numbers. Use only primary codes checked by the app.
+      const card = all.get(identity(ref));
+      if (card.url !== good.url) continue;
+      const codes = productCodes({ good, finish }).filter(c => c !== card.sku);
+      if (codes.length) {
+        card.codes = codes;
+        card.words = [...new Set([...card.words.split(' '), ...codes])].join(' ');
+      }
     }
   } finally {
     unregister();
@@ -134,7 +144,7 @@ if (command === 'pack') {
   const bundle = { created: new Date().toISOString(), rows: [...all.values()] };
   writeFileSync(facts, gzipSync(JSON.stringify(bundle)), { flag: 'wx' });
   console.log(all.size, 'distinct cards');
-} else if (command === 'delta' && original && target) {
+} else if ((command === 'delta' || command === 'supplement') && original && target) {
   // Select only new cards and missing photos. A renamed slug is eligible for
   // a photo only after parsing both links back to the same shop and SKU.
   const { parseProductLink } = await import('../artifacts/mobile/features/room-designer/product-link.ts');
@@ -144,7 +154,14 @@ if (command === 'pack') {
     const { created, rows } = JSON.parse(gunzipSync(readFileSync(facts)));
     assert.equal(new Date(created).toISOString(), created);
     assert.ok(Array.isArray(rows) && rows.length);
-    const current = db.prepare('SELECT url,image FROM products WHERE store=? AND sku=?');
+    const current = db.prepare('SELECT id,url,image FROM products WHERE store=? AND sku=?');
+    // A code can already exist at a different store. Compare actual cursors:
+    // a contentless FTS5 MATCH with rowid=? can return other rows on Node 24.
+    const indexed = db.prepare('SELECT rowid FROM idx WHERE idx MATCH ?');
+    const labels = db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='product_codes'").get()
+      ? db.prepare('SELECT 1 FROM product_codes WHERE code=? AND productId=? AND url=?')
+      : undefined;
+    const references = [];
     const changes = [];
     const seen = new Set();
     let added = 0,
@@ -158,6 +175,13 @@ if (command === 'pack') {
       const ref = parseProductLink(url);
       assert(ref && ref.store === store && ref.sku === sku && ref.url === url, 'Invalid app link ' + key);
       const prev = current.get(store, sku);
+      if (command === 'supplement' && prev && prev.url === url && card.codes?.length) {
+        // The mounted FTS5 file is contentless and read-only. Add verified
+        // alternative identifiers separately, without changing its postings.
+        assert(Array.isArray(card.codes) && card.codes.every(c => typeof c === 'string' && /^\d{6,14}$/.test(c)));
+        const codes = card.codes.filter(c => !labels?.get(c, prev.id, url) && !indexed.all('"' + c + '"').some(r => r.rowid === prev.id));
+        if (codes.length) references.push({ id: prev.id, store, sku, url, codes });
+      }
       if (!prev) {
         changes.push(card);
         added++;
@@ -178,16 +202,20 @@ if (command === 'pack') {
     const base = db.prepare('SELECT store,products FROM sources ORDER BY store').all();
     const lastId = db.prepare('SELECT MAX(id) id FROM products').get().id;
     console.log(JSON.stringify({ scanned: rows.length, added, photos, aliases }));
-    if (changes.length)
-      writeFileSync(target, gzipSync(JSON.stringify({ created, rows: changes, base, lastId })), {
+    const extra = command === 'supplement'
+      ? { references, snapshot: db.prepare('SELECT store,created FROM sources ORDER BY store').all() }
+      : {};
+    if (command === 'supplement') console.log('Additional codes', references.reduce((n, r) => n + r.codes.length, 0));
+    if (changes.length || references.length)
+      writeFileSync(target, gzipSync(JSON.stringify({ created, rows: changes, base, lastId, ...extra })), {
         flag: 'wx',
       });
   } finally {
     db.close();
   }
 } else if (command === 'merge' && original && target) {
-  const { created, rows, base, lastId } = JSON.parse(gunzipSync(readFileSync(facts)));
-  assert.ok(Array.isArray(rows) && rows.length > 0);
+  const { created, rows, base, lastId, references = [], snapshot } = JSON.parse(gunzipSync(readFileSync(facts)));
+  assert.ok(Array.isArray(rows) && (rows.length > 0 || (base && references.length > 0)));
   assert.equal(new Date(created).toISOString(), created);
   copyFileSync(original, target, constants.COPYFILE_EXCL);
   const db = new DatabaseSync(target);
@@ -197,6 +225,10 @@ if (command === 'pack') {
       const counts = db.prepare('SELECT store,products FROM sources ORDER BY store').all();
       assert.equal(JSON.stringify(counts), JSON.stringify(base), 'Different index manifest');
       assert.equal(db.prepare('SELECT MAX(id) id FROM products').get().id, lastId, 'Different last cursor');
+    }
+    if (snapshot) {
+      const stamps = db.prepare('SELECT store,created FROM sources ORDER BY store').all();
+      assert.equal(JSON.stringify(stamps), JSON.stringify(snapshot), 'Different index timestamps');
     }
     const manifests = new Map(
       db
@@ -231,6 +263,20 @@ if (command === 'pack') {
         manifests.get(store).added = (manifests.get(store).added ?? 0) + 1;
       } else if (image) photos += photo.run(image, store, sku, url).changes;
     }
+    if (references.length) {
+      // A separate table keeps original contentless FTS postings intact.
+      db.exec('CREATE TABLE IF NOT EXISTS product_codes(code TEXT, productId INTEGER, url TEXT, PRIMARY KEY(code,productId)) WITHOUT ROWID');
+      const bind = db.prepare('INSERT INTO product_codes(code,productId,url) VALUES(?,?,?)');
+      const exact = db.prepare('SELECT id FROM products WHERE store=? AND sku=? AND url=?');
+      for (const { id, store, sku, url, codes } of references) {
+        assert.equal(exact.get(store, sku, url)?.id, id, 'Changed label destination');
+        for (const code of codes) {
+          assert(typeof code === 'string' && /^\d{6,14}$/.test(code));
+          bind.run(code, id, url);
+        }
+      }
+      console.log('Labelled cards', references.length);
+    }
     for (const [store, { products, added = 0 }] of manifests) {
       const current = count.get(store).n;
       assert.equal(current, products + added);
@@ -243,4 +289,4 @@ if (command === 'pack') {
   } finally {
     db.close();
   }
-} else throw Error('Use pack <bundle>, delta <bundle> <original> <patch> or merge <bundle> <original> <new>');
+} else throw Error('Use pack <bundle>, delta or supplement <bundle> <original> <patch> or merge <bundle> <original> <new>');

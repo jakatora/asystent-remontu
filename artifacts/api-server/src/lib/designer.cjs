@@ -1,6 +1,35 @@
 // Used by the API and local Expo preview. A missing or incomplete index is not an empty result.
 const lookup = require('./remont-product-facts.cjs').createLookup();
 let index;
+// Legacy databases have no separate label table. Retain the original query
+// for those and for all non-numeric searches on newer contentless indexes.
+function withCodes(db, page) {
+  if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='product_codes'").get()) return page;
+  const labels=db.prepare('SELECT p.id AS cursor,p.store,p.sku,p.name,p.url,p.image FROM product_codes c JOIN products p ON p.id=c.productId AND p.url=c.url WHERE c.code=? AND c.productId>?');
+  const next=db.prepare('SELECT rowid FROM idx WHERE idx MATCH ? AND rowid > ? ORDER BY rowid LIMIT 1');
+  return {
+    all(query, after) {
+      const hits=page.all(query,after);
+      if (!/"[0-9]{6,14}"/.test(query)) return hits;
+      const terms=query.split(' AND ');
+      const candidates=new Map();
+      for (const term of new Set(terms)) {
+        if (!/^"\d{6,14}"$/.test(term)) continue;
+        for (const item of labels.all(term.slice(1,-1),after)) {
+          if (!candidates.has(item.cursor)) candidates.set(item.cursor, {item, codes:new Set()});
+          candidates.get(item.cursor).codes.add(term);
+        }
+      }
+      for (const {item,codes} of candidates.values()) {
+        if (hits.some(h=>h.cursor===item.cursor)) continue;
+        const rest=terms.filter(t=>!codes.has(t));
+        if (rest.length && next.get(rest.join(' AND '),item.cursor-1)?.rowid !== item.cursor) continue;
+        hits.push(item);
+      }
+      return hits.sort((a,b)=>a.cursor-b.cursor).slice(0,21);
+    }
+  };
+}
 function openIndex(file) {
   const { DatabaseSync } = require('node:sqlite');
   const db = new DatabaseSync(file,{readOnly:true});
@@ -11,7 +40,7 @@ function openIndex(file) {
   return {
     card:db.prepare("SELECT sku,store,url FROM products WHERE store='merkurymarket' AND sku=?"),
     sources:db.prepare('SELECT * FROM sources WHERE products>0').all(),
-    page:db.prepare('SELECT products.id AS cursor, store, sku, name, url, image FROM idx JOIN products ON products.id=idx.rowid WHERE idx MATCH ? AND idx.rowid > ? ORDER BY idx.rowid LIMIT 21'),
+    page:withCodes(db,db.prepare('SELECT products.id AS cursor, store, sku, name, url, image FROM idx JOIN products ON products.id=idx.rowid WHERE idx MATCH ? AND idx.rowid > ? ORDER BY idx.rowid LIMIT 21')),
   };
 }
 

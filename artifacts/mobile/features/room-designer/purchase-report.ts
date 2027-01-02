@@ -1,7 +1,6 @@
 import { cartonContents, checkPaintSeller, productCondition, sellerFor } from './cartons';
 import { getFinishProduct, saleUnit } from './finish-catalog';
-import { handleByUrl } from './handle-index';
-import { worktopByUrl } from './worktop-index';
+import { storeArticle } from './catalog-references';
 import { barcode } from './local-shop';
 import { checkPackCodes } from './pack-labels';
 import { isMuralName } from './paper-size';
@@ -68,11 +67,7 @@ export function purchaseFacts({ url, unit, quantity, finishId, observedPLN }: Se
   const matched = !retired && !!card && (!finishId || !!pack);
   const codes = matched ? checkPackCodes(card.url) : undefined;
   const ean = matched && !codes ? (pack?.tileEan ?? pack?.packEan ?? barcode(card.url)) : undefined;
-  const article =
-    pack?.tileArticle ??
-    (matched && card.store === 'merkurymarket'
-      ? (handleByUrl(card.url)?.article ?? worktopByUrl(card.url)?.article)
-      : undefined);
+  const article = pack?.tileArticle ?? (matched ? storeArticle(card.url) : undefined);
   const code = [
     article
       ? 'Kod ' + article

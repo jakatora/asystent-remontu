@@ -690,6 +690,7 @@ export function filterFinishCatalog(filter: FinishFilter = {}): FinishProduct[] 
       item.tileWM && item.tileHM ? [item.tileHM, item.tileWM].map(v => round2(100 * v)).join('x') : '',
       item.searchKeywords,
       item.tileEan,
+      item.tileArticle,
       item.look === 'gladka' ? '' : item.look,
       item.surfaceDetail ?? (item.surface === 'inna' ? '' : item.surface),
       item.colorFamily,

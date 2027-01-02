@@ -1,3 +1,4 @@
+import { cabinetLabels, bricoLabel, storeArticle } from './catalog-references';
 import { validGtin } from './product-barcode';
 import { isWithdrawn } from './withdrawn-products';
 export { isWithdrawn } from './withdrawn-products';
@@ -108,7 +109,7 @@ for (const h of [...HANDLES,...WORKTOPS]) {
   // Both importers verify the label against Bricomarché's EAN field or
   // Castorama's gtin13 and product spec. Merkury articles stay separate.
   const prior = cards[h.sourceUrl];
-  const label = h.store === 'bricomarche' ? h.article : h.store === 'castorama' ? h.sku : undefined;
+  const label = h.store === 'castorama' ? h.sku : bricoLabel(h.sourceUrl);
   const ean = validGtin(label) ? label : prior?.ean;
   cards[h.sourceUrl] = { ...prior, name:h.name, image:h.image, ean };
   observations.set(h.sourceUrl, { value:h.value, unit:h.unit, fetchedAt:h.fetchedAt });
@@ -165,16 +166,20 @@ for (const p of FINISH_CATALOG) {
   };
 }
 for (const [url, card] of Object.entries(cards)) {
-  if (!validGtin(card.ean) || isWithdrawn(url)) continue;
-  const rows = pairs.get(card.ean) ?? [];
+  const ean = card.ean ?? bricoLabel(url);
+  if (!validGtin(ean) || isWithdrawn(url)) continue;
+  if (!card.ean) cards[url] = { ...card, ean };
+  const rows = pairs.get(ean) ?? [];
   rows.push(url);
-  pairs.set(card.ean, rows);
+  pairs.set(ean, rows);
 }
 export function barcode(url?: string) {
   if (!url) return;
   const finish = finishes.get(url);
   if (finish?.otherEan) return;
-  const code = finish?.tileEan ?? cards[url]?.ean;
+  const cabinet = cabinetLabels(url);
+  if (cabinet.length > 1) return;
+  const code = finish?.tileEan ?? cards[url]?.ean ?? bricoLabel(url) ?? cabinet[0];
   return validGtin(code) ? code : undefined;
 }
 // Only compare the same verified GTIN, sale unit and observation date.
@@ -278,6 +283,10 @@ export function supplementalHits(query: string, store?: Store) {
         terms: kitchenTap(sinkKey(hit)) ? tapTerms(kitchenTap(sinkKey(hit))!) : sinkProduct(sinkKey(hit)) ? sinkTerms(sinkProduct(sinkKey(hit))!) : opening?openingTerms(opening):productTerms([hit.name,heatTerms(hit.url),models.get(hit.url)?.kind==='bed'||bedParts.has(sinkKey(hit))?bedTerms(hit.url):'',rugTerms(models.get(hit.url)),models.get(hit.url)?.colour, hit.sku, marketInfo(sinkKey(hit))?.article, barcode(hit.url), finishes.get(hit.url)?.packEan, finishes.get(hit.url)?.otherEan, handleTerms(handleByUrl(hit.url)), worktopTerms(worktopByUrl(hit.url)), cabinetKeywords(hit.url), deviceAliases(hit.name)].join(' ')),
       };
     });
+    for (const { hit, terms } of cached) {
+      const article = storeArticle(hit.url);
+      if (article && !terms.includes(article)) terms.push(article);
+    }
   }
   const terms = parsed.tokens;
   if (!terms.length) return [];
@@ -286,7 +295,8 @@ export function supplementalHits(query: string, store?: Store) {
   const accept = (hit: Hit) =>
     (!parsed.store || parsed.store === hit.store) && (!tilesOnly || isTileTitle(hit.name));
   for (const { hit, terms: words } of cached) {
-    if (!matchesTerms(words, terms) || found.has(hit.url)) continue;
+    if (found.has(hit.url)) continue;
+    if (!matchesTerms(words, terms)) continue;
     const code = barcode(hit.url);
     const matches = code ? pairs.get(code) : undefined;
     if (!matches || matches.length < 2) {

@@ -73,7 +73,9 @@ try {
       )
       .get();
     assert.equal(mismatch, undefined, 'Product difference at ' + mismatch?.id);
-    for (const table of ['sources', 'idx_data', 'idx_idx', 'idx_config']) {
+    const tables = ['sources', 'idx_data', 'idx_idx', 'idx_config'];
+    if (check.prepare("SELECT 1 FROM full.sqlite_master WHERE name='product_codes'").get()) tables.push('product_codes');
+    for (const table of tables) {
       for (const [a, b] of [
         ['main', 'full'],
         ['full', 'main'],

@@ -141,11 +141,16 @@ const forms: Record<string, string> = {
   polki: 'polka',
   blaty: 'blat',
 };
-// A copied EAN-13 or the three groups printed under the bars. Recognize only
-// standalone labels so that dimensions and product names keep their meaning.
-function parseEanQuery(input: string) {
-  const match = input.trim().match(/^(?:(?:ean|gtin)(?:-?13)?[ :\t]*)?(\d)\s*(\d{6})\s*(\d{6})$/i);
-  return match?.slice(1).join('');
+// Only accept a complete product label here. Leave sizes, colours and numbers
+// in product titles intact. A store name can appear on either side of the label.
+const shopName = '(?:brico(?:march[eé])?|castorama|leroy(?:\\s*merlin)?|merkury(?:\\s*market)?)';
+const labelQuery = new RegExp(
+  '^(' + shopName + '\\s+)?(?:(?:ean|gtin)(?:-?13)?|sku|(?:kod|nr|numer)(?:\\s+(?:produktu|sklepu|artyku[łl]u|karty))?)?[ :\\t]*(\\d\\s*\\d{6}\\s*\\d{6}|\\d{6,14})(\\s+' + shopName + ')?$', 'i'
+);
+function referenceQuery(input: string) {
+  if (input.length > 95 || !/\d{6}/.test(input)) return input;
+  const m = input.trim().match(labelQuery);
+  return m ? (m[1] ?? '') + m[2].replace(/\s/g, '') + (m[3] ?? '') : input;
 }
 
 export function searchTerms(value: string) {
@@ -154,7 +159,7 @@ export function searchTerms(value: string) {
 // The first production index kept some Polish inflections and units intact.
 export function termsForIndex(value: string, original: boolean) {
   const aliases = original ? originalForms : forms;
-  let clean = (parseEanQuery(value) ?? value)
+  let clean = referenceQuery(value)
     .toLowerCase()
     .replace(/ł/g, 'l')
     .normalize('NFD')

@@ -14,6 +14,16 @@ assert.equal(
   db.prepare('SELECT count(*) n FROM products').get().n,
   rows.reduce((s, r) => s + r.products, 0)
 );
+const labels = db.prepare("SELECT 1 FROM sqlite_master WHERE name='product_codes'").get()
+  ? db.prepare('SELECT code,productId,url FROM product_codes ORDER BY code,productId').all()
+  : [];
+const product = db.prepare('SELECT store,sku,url FROM products WHERE id=?');
+const references = labels.map(({ code, productId, url }) => {
+  const match = product.get(productId);
+  assert.match(code, /^\d{6,14}$/);
+  assert.equal(match?.url, url, 'Detached label ' + code);
+  return { code, productId, url, ...match };
+});
 db.close();
 const server = createServer(searchProducts);
 server.listen(0, '127.0.0.1');
@@ -38,6 +48,19 @@ try {
   assert.equal((await get('terms=')).status, 400);
   const sku = await (await get('terms=82800797&store=leroymerlin')).json();
   assert(sku.items.some((item) => item.sku === '82800797' && item.image));
+  if (references.length) {
+    // Start just before the expected hit so an earlier offer in the same store
+    // cannot satisfy the assertion, including on an index with more than 20 hits.
+    const all = process.argv.includes('--all-codes');
+    const sample = all ? references : references.filter((_, n) => n % Math.ceil(references.length / 16) === 0);
+    for (const { code, productId, url, store, sku } of sample) {
+      const response = await get(`terms=${code}&store=${store}&after=${productId - 1}`);
+      assert.equal(response.status, 200);
+      const [hit] = (await response.json()).items;
+      assert.deepEqual([hit?.cursor, hit?.url, hit?.store, hit?.sku], [productId, url, store, sku], code);
+    }
+    console.log('Verified product numbers through HTTP', sample.length, '/', references.length);
+  }
   delete process.env.REMONT_DESIGNER_DB;
   assert.equal((await get(tiles)).status, 503);
   console.table(rows);

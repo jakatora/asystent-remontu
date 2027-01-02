@@ -50,9 +50,10 @@ export function productNumber(query: string) {
   const { tokens } = shopQuery(query);
   return tokens.length === 1 && /^\d{6,14}$/.test(tokens[0]) ? tokens[0] : undefined;
 }
-export function topicTokens(t: Topic, query: string) {
+export function topicTokens(t: Topic | undefined, query: string) {
   const number = productNumber(query);
   if (number) return [number];
+  if (!t) throw Error('A product number or a department topic is required');
   const words = [...new Set([...t.words.split(' '), ...shopQuery(query).tokens])];
   if (words.length > 12 || words.some((w) => !/^[a-z0-9.]{1,60}$/.test(w))) throw Error('Search too long');
   return words;
@@ -102,7 +103,7 @@ export function combinePages(cursors: StoreCursors, pages: Slice[], limit = 12):
 }
 export async function discoverProducts(
   endpoint: string,
-  topic: Topic,
+  topic: Topic | undefined,
   query: string,
   cursors: StoreCursors,
   signal: AbortSignal

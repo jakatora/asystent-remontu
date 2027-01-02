@@ -1,7 +1,7 @@
 {
   "bricomarche": {
-    "created": "2027-01-01T13:43:29.108Z",
-    "products": 2993,
+    "created": "2027-01-02T07:12:06.976Z",
+    "products": 3018,
     "counts": {
       "finishcandidate": 176,
       "gres": 142,
@@ -49,7 +49,7 @@
       "szafka kuchenna": 22,
       "szafka dolna": 0,
       "szafka wiszaca": 37,
-      "blat": 58,
+      "blat": 67,
       "zlew": 5,
       "zlewozmywak": 11,
       "bateria kuchenna": 4,
@@ -146,7 +146,7 @@
     }
   },
   "castorama": {
-    "created": "2027-01-01T21:07:47.532Z",
+    "created": "2027-01-01T21:45:35.446Z",
     "products": 50167,
     "counts": {
       "finishcandidate": 1040,

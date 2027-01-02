@@ -1,3 +1,4 @@
+import { storeArticle, cabinetLabels } from './catalog-references';
 import { finishQuery } from './finish-properties';
 import { heatTerms } from './radiators';
 import {manualBedroom,partByKey,bedTerms} from './bed-products';
@@ -11,7 +12,7 @@ import { lightKeywords } from './search';
 import { onlineKinds } from './online-kinds';
 import { bathTap,bathTapTerms,tapSections } from './bath-tap-products';
 import { bathSearch, trayProduct } from './shower-trays';
-import { bathManual } from './local-shop';
+import { barcode, bathManual } from './local-shop';
 import { kitchenTap, tapTerms } from './tap-products';
 import { sinkProduct, sinkTerms, sinkKey } from './sink-products';
 import { openingProduct, openingTerms } from './opening-products';
@@ -82,6 +83,38 @@ export function localDepartment(shop?: Store, room?: DesignerRoomType, priced = 
       (!priced || r.good.price != null)
   );
 }
+// The online index may not respond for every store. Only show exact local
+// identifiers for those stores, never numbers guessed from titles or dimensions.
+export function productCodes({ good, finish }: Pick<Entry, 'good' | 'finish'>) {
+  const values = [
+    barcode(good.url), storeArticle(good.url), finish?.packEan, finish?.otherEan,
+    finish?.tileArticle, ...cabinetLabels(good.url),
+  ];
+  return [...new Set(values.filter((c): c is string => !!c && /^\d{6,14}$/.test(c)))];
+}
+
+let numbered: Map<string, Entry[]> | undefined;
+function codeEntries(number: string) {
+  if (!numbered) {
+    numbered = new Map();
+    for (const entry of entries().values()) {
+      const sku = entry.good.id.split(':')[2];
+      for (const key of new Set([sku, ...productCodes(entry)])) {
+        if (!/^\d{6,14}$/.test(key)) continue;
+        const matches = numbered.get(key) ?? [];
+        matches.push(entry);
+        numbered.set(key, matches);
+      }
+    }
+  }
+  return numbered.get(number) ?? [];
+}
+
+export function localCodeOffers(number: string, unavailable: readonly Store[]) {
+  if (!/^\d{6,14}$/.test(number) || !unavailable.length) return [];
+  return codeEntries(number).filter((entry) => unavailable.includes(entry.shop)).map((entry) => entry.good);
+}
+
 const toolTerms = new Set([
   ...Object.keys(onlineKinds.tools),
   'klucz',
@@ -206,7 +239,12 @@ function cardTerms(entry: Entry) {
 // Compile terms once. Looking up taps, openings and sinks for every card on
 // every keystroke is expensive, especially on repeated SKU / barcode searches.
 function matchCard(entry: Entry, tokens: string[], matchesFinish: ReturnType<typeof finishQuery>) {
-  const terms = (entry.terms ??= cardTerms(entry));
+  if (!entry.terms) {
+    const article = storeArticle(entry.good.url);
+    const words = cardTerms(entry);
+    entry.terms = article && !words.includes(article) ? [...words, article] : words;
+  }
+  const terms = entry.terms;
   return entry.finish ? matchesFinish(entry.finish, terms) : matchesTerms(terms, tokens);
 }
 
@@ -244,6 +282,13 @@ export function searchLocalGoods(query: string, store?: Store, tools = false) {
   const parsed = shopQuery(query, store);
   const matchesFinish = finishQuery(parsed.tokens, query);
   if (!parsed.tokens.length) return [];
+  if (parsed.tokens.length === 1 && /^\d{6,14}$/.test(parsed.tokens[0])) {
+    const exact = codeEntries(parsed.tokens[0]);
+    if (exact.length)
+      return exact
+        .filter((e) => (!parsed.store || e.shop === parsed.store) && (!tools || e.group === 'tools'))
+        .map((e) => e.good);
+  }
   const tiles = parsed.tokens.includes('plytka') && isTileTitle(query);
   const results: RoomGood[] = [];
   for (const entry of entries().values()) {

@@ -76,7 +76,15 @@ W **Materiały → Produkty** pozostaw wyszukiwarkę pustą. Wybierz **Przegląd
 
 Po wybraniu **Do zakupów** naciśnij **Ilość** i wpisz liczbę całkowitą od 1 do 9999. Na karcie zobaczysz wartość pozycji przed zapisem. Narzędzia możesz współdzielić przy łączeniu kilku pokoi. Taśmy, folie, kleje i pozostałe materiały zużywalne są sumowane.
 
-Po wskazaniu sklepu **Katalog online** pokazuje do 20 produktów na stronie. Jeżeli w polu filtra podasz sam numer produktu (od 6 do 14 cyfr), aplikacja sprawdzi wszystkie działy w wybranym sklepie. Nazwa, kolor i rozmiar zawężają wyniki w wybranym dziale. Wyniki w obu widokach częściowo się pokrywają. W Bricomarché indeks online v11 zawiera 2 993 karty, a lokalne działy 3 018 przed filtrowaniem według pomieszczenia. Wyszukiwanie tekstowe łączy oba źródła według pary sklep i SKU. Brak internetu nie usuwa projektu, a zdjęcia spoza pamięci podręcznej wymagają połączenia. Wybierz **Spróbuj ponownie**, aby wrócić do przerwanej strony.
+### Wyszukiwanie po numerze na etykiecie
+
+W **Katalogu online** wpisz od 6 do 14 cyfr. Nie musisz wybierać działu. Wcześniejszy wybór sklepu pozostaje aktywny. Wyczyść numer, aby wrócić do kategorii. Do wyszukiwania po nazwie służy pole **Nazwa, kod lub link**.
+
+- Wpisz **Kod sklepu 3513539** lub **Nr karty 151995**, aby znaleźć gres Solace Black w Merkury Market. Ten sam produkt ma dwa różne oznaczenia.
+- Wklej **EAN 4 003992 570830**, aby zobaczyć panele Dąb Lugano w Castoramie i Bricomarché. Sprawdź datę ceny, zawartość paczki i dostawę przed porównaniem kwot.
+- Gdy na karcie widnieją dwa kody EAN, aplikacja wyszukuje ją po obu numerach. Porównaj kod z opakowaniem. Na wydruku pozostaną oba numery bez kodu kreskowego.
+
+Jeśli sklep nie odpowie, przy pierwszej stronie wyników zobaczysz oznaczone oferty z pamięci aplikacji, o ile numer pasuje. Użyj **Ponów**, żeby sprawdzić wyniki online. Zdjęcia spoza pamięci podręcznej wymagają połączenia. Wyszukiwanie po nazwie łączy źródła według sklepu i SKU. Indeks online i działy lokalne obejmują po 3 018 kart Bricomarché przed filtrowaniem pomieszczeń.
 
 Zestawienie działów z 2027-01-02, po odjęciu powtórzeń w obrębie sklepu oraz pozycji oznaczonych jako wycofane. To osobne podsumowanie lokalnego katalogu. Nie dodawaj go do wielkości indeksu.
 
@@ -403,7 +411,7 @@ W **Zakupy → Drukuj listę do sklepu** dostaniesz listę z kosztorysu jednego 
 - **Na telefonie** przycisk wydruku listy korzysta z systemowej obsługi drukowania. Jeśli wydruk się nie otworzy, możesz udostępnić tekst listy.
 - **Do zamiany** zbiera wycofane oferty ze starszych projektów. Ich zapisane kwoty nadal wchodzą do kosztorysu. Nie pokazujemy do nich linku ani kodu kreskowego. Brakujące ceny pomijamy w sumie częściowej.
 
-Na wydruku porównaj kod i zawartość paczki z etykietą. W lokalnym katalogu z 2027-01-02 można wydrukować kod EAN-13 dla 3 697 kart, w tym 954 z Castoramy i 2 743 z Bricomarché. Po pominięciu powtórzeń zostaje 3 565 kodów. Obejmują m.in. narzędzia, meble, blaty i 854 wykończenia z obmiarem. Numer karty sklepu i kod artykułu to oddzielne identyfikatory. Przykładowo [Solace Black](https://www.merkurymarket.pl/produkt/gres-solace-black-high-glossy-rekt-6060,151995.html) ma kod artykułu 3513539 i numer karty 151995. Ten sam EAN w dwóch sklepach nie wystarczy do potwierdzenia tych samych wymiarów i zawartości paczki.
+Na wydruku porównaj kod i zawartość paczki z etykietą. W lokalnym katalogu z 2027-01-02 można wydrukować kod EAN-13 dla 3 698 kart, w tym 954 z Castoramy i 2 744 z Bricomarché. Po pominięciu powtórzeń zostaje 3 566 kodów. Obejmują m.in. narzędzia, meble, blaty i 854 wykończenia z obmiarem. Numer karty sklepu i kod artykułu to oddzielne identyfikatory. Przykładowo [Solace Black](https://www.merkurymarket.pl/produkt/gres-solace-black-high-glossy-rekt-6060,151995.html) ma kod artykułu 3513539 i numer karty 151995. Ten sam EAN w dwóch sklepach nie wystarczy do potwierdzenia tych samych wymiarów i zawartości paczki.
 
 **Zakupy z pokoi i dostawa** służą do wyliczenia wydatków, które jeszcze Cię czekają. Po wybraniu pokoi skopiuj lub udostępnij listę. Znajdziesz w niej ilości, ceny, koszt dostawy według grup sprzedawców oraz oszczędność na wspólnych opakowaniach. Kod pocztowy pozostaje poza treścią. Brak wyceny dostawy wymaga potwierdzenia w sklepie.
 
@@ -455,8 +463,8 @@ Mapa kodów pochodzi z [GeoNames](https://download.geonames.org/export/zip/PL.zi
 | [Leroy Merlin](https://www.leroymerlin.pl/sitemap-index.xml) | 2 252 746 | 6 665 | 46 plików i uzupełnienia, także marketplace |
 | [Merkury Market](https://www.merkurymarket.pl/sitemap.xml) | 97 022 | 957 | 10 plików |
 | [Castorama](https://www.castorama.pl/static/customsitemapindex.xml) | 50 167 | 1 040 | 1 z 13 plików i uzupełnienia, kolejne pliki zwracały HTTP 503 |
-| [Bricomarché](https://www.bricomarche.pl/plytki-i-gresy/gresy/gres-szkliwiony) | 2 993 | 176 | Wybrane odnośniki do kart, pełny spis niedostępny (HTTP 403) |
-| Łącznie | 2 402 928 | 8 838 | 8 351 odnośników do zdjęć w lokalnym zestawie |
+| [Bricomarché](https://www.bricomarche.pl/plytki-i-gresy/gresy/gres-szkliwiony) | 3 018 | 176 | Wybrane odnośniki do kart, pełny spis niedostępny (HTTP 403) |
+| Łącznie | 2 402 953 | 8 838 | 8 351 odnośników do zdjęć w lokalnym zestawie |
 
 Każdy rekord dotyczy karty jednego sklepu. Różne sklepy mogą oferować ten sam model. Typ płytki w indeksie jest przybliżony na podstawie tytułu. Zdjęcia wymagają połączenia i mogą być niedostępne. Niezależnie od wyszukiwarki kart w aplikacji dostępne są zestawy z parametrami do projektowania. Nie należy dodawać ich liczebności do rozmiaru indeksu.
 
@@ -743,10 +751,14 @@ Spisy [Castoramy](https://www.castorama.pl/static/sitemap_products2.xml) i [Bric
 
 API z 2027-01-01 zawiera 2 402 928 kart. Na bazę v10 nałożono 118 dodatkowych kart Castoramy i 1 182 brakujące adresy zdjęć (1 176 w Castoramie, 6 w Bricomarché), w tym 130 adresów z kart grzejników. Warstwa w pamięci serwera zachowuje kolejność i numery wierszy tak jak pełne scalenie. Działa tylko przy zgodnej dacie, licznikach źródeł i ostatnim numerze wiersza v10. Nie zmienia danych na wolumenie. Po pełnej wymianie pliku na v11 lub nowszy nie doda tych kart po raz drugi.
 
-1. Przy następnym imporcie użyj pełnego pliku `catalog-20270101-v11-heat.sqlite` do walidacji. Jeżeli serwer nadal ma fizyczny plik v10, generuj dla niego jedną zbiorczą różnicę względem v10.
-2. Zbuduj `pack`, `delta` i `merge` według instrukcji powyżej. Zweryfikuj, że kolejny przebieg `delta` na scalonej bazie nie wykazuje braków. Po dodaniu ofert z 2027-01-02 pakiet ma 24 467 kart. Po odjęciu dwóch wycofanych płytek i sześciu baterii Castoramy w działach widać 24 459 kart. Próbne połączenie z kopią v11 dodaje 25 kart Bricomarché i uzupełnia 279 adresów zdjęć. Daje to 2 402 953 karty w kopii testowej. Katalog lokalny częściowo pokrywa się z indeksem.
-3. Po sprawdzeniu zastąp pakiet w backendzie w `src/services/remont-designer-v11.json.gz`. Przy zmianie wersji bazowej dostosuj kontrolę w `remont-designer-additions.cjs`. Testy serwera porównują numery produktów, stronicowanie i adresy zdjęć. Dla tej wersji porównano też 196 stron wyników z kopią po scaleniu.
-4. Po wdrożeniu sprawdź wersję API przez wyszukiwarkę. Test `QA_ONLINE=1` z `QA_INDEX_V11=1` sprawdza m.in. kod łóżka 5903855109148, materac 5903631115776 i zdjęcie gresu 0718472888872.
+### Kody produktów w indeksie v12
+
+Od 2027-01-02 API udostępnia 2 402 953 karty. Do wersji v11 z uzupełnionymi zdjęciami grzejników doszło 25 kart blatów i uchwytów Bricomarché oraz 149 adresów zdjęć Castoramy. Dodatkowe 5 613 powiązań numerów z kartami obejmuje 5 468 kodów artykułów Merkury Market i 145 oznaczeń Bricomarché. Dotyczą 5 612 kart, gdyż jedna z nich otrzymała dwa dodatkowe oznaczenia. To uzupełnienie numerów już obecnych w indeksie.
+
+1. Przy odtwarzaniu wydania użyj pakietu `remont-designer-v12.json.gz` z backendu i pełnej kopii `catalog-20270101-v11-heat.sqlite`. Serwer z plikiem v10 nakłada kolejno pakiety v11 i v12 w pamięci. Sprawdza daty i liczniki sklepów oraz ostatni identyfikator. Zachowuje kolejność ofert oraz dotychczasowe zdjęcia.
+2. Przy kolejnych aktualizacjach bierz za podstawę pełny plik `catalog-20270102-v12-full.sqlite`. Uruchom `pack`, następnie użyj `supplement` zamiast obu wywołań `delta` z instrukcji powyżej. Polecenie `merge` przenosi dodatkowe numery do tabeli `product_codes`. Ponowny przebieg `supplement` po scaleniu v12 nie wykazał braków wśród 24 467 kart pakietu. Działy aplikacji pomijają dwie wycofane płytki i sześć baterii.
+3. Sprawdź obie kopie poleceniem `node scripts/designer-verify.mjs plik.sqlite --all-codes`. Dopasowanie numeru wymaga zgodności sklepu, SKU i adresu karty. W FTS5 ten sam numer może wystąpić w kilku sklepach. Sprawdzaj identyfikatory zwróconych wierszy. Użycie samego warunku `rowid = ?` razem z `MATCH` na tym indeksie może dać fałszywy wynik.
+4. Przy zmianie wersji bazowej dostosuj w backendzie `remont-designer-additions.cjs` do rzeczywistego pliku na wolumenie. Zachowaj starsze powiązania numerów. Po wdrożeniu uruchom `QA_ONLINE=1` z `QA_INDEX_CODES=1`, a następnie z `QA_INDEX_V11=1`. Pierwszy test obejmuje wklejanie numeru, wybór sklepu, awarię i ponowienie. Drugi sprawdza m.in. kod łóżka 5903855109148, materac 5903631115776 i zdjęcie gresu 0718472888872.
 
 ### Kompaktowy indeks v10
 
@@ -1180,7 +1192,7 @@ Oddzielny katalog `FITTINGS` zawiera obserwacje wyposażenia. Generator zachowuj
 
 Ustawienie `QA_FURNITURE=1` dla testu przeglądarkowego włącza scenariusz kuchni. Obejmuje filtry, odmowę umieszczenia zbyt dużej szafki, dwie warstwy na tej samej ścianie, trwałość po odświeżeniu, zakupy, uzupełnianie parametrów, adres Bricomarché, modele z Castoramy i Leroy Merlin oraz kolejność wymiarów w wyniku online.
 
-- Produkcyjne API udostępnia v11. Wczytuje uzupełnienie do bazy `REMONT_DESIGNER_DB=/data/remont-designer-20270101-v10.sqlite`. Bez zmiennej środowiskowej używa wersjonowanego pliku `/data/remont-designer-20270101-v1.sqlite` na wolumenie Railway. Uruchom proces ponownie po podmianie wersji. Brak indeksu oznacza HTTP 503 i przejście klienta do bazy lokalnej.
+- Produkcyjne API udostępnia v12. Wczytuje uzupełnienia do bazy `REMONT_DESIGNER_DB=/data/remont-designer-20270101-v10.sqlite`. Bez zmiennej środowiskowej używa wersjonowanego pliku `/data/remont-designer-20270101-v1.sqlite` na wolumenie Railway. Uruchom proces ponownie po podmianie wersji. Brak indeksu oznacza HTTP 503 i przejście klienta do bazy lokalnej.
 - Produkcja korzysta z istniejącej ścieżki `/api/remont/designer/products`. Klient przesyła znormalizowane słowa `terms`, opcjonalny identyfikator sklepu `store` i kursor `after`. Parametr `EXPO_PUBLIC_DESIGNER_URL` może wskazywać pełny adres tego zasobu. Dla lokalnej wersji web Metro przy ustawionym `REMONT_DESIGNER_DB` udostępnia odpowiednik pod `/api/designer/products`.
 - W okresie przejściowym, gdy forma słowa zmieniła się od utworzenia indeksu, klient pyta o obie pisownie, łączy wyniki po numerze wiersza i przesuwa kursor za ostatnią wyświetloną kartę. W ten sposób zapytanie „panele winylowe” nadal znajduje odmianę zapisaną w starszym indeksie.
 - Wspólny backend PrzetargAI używa tego samego modułu zapytań w `backend/src/services/remont-designer.cjs` i odczytu danych w `remont-product-facts.cjs`. Zapytanie `?store=merkurymarket&facts=151995` działa wyłącznie dla SKU pochodzącego z indeksu. Serwer ustala adres samodzielnie. Przy przebudowie całego modułu `remont-pricing.cjs` zachowaj jedną rejestrację trasy.

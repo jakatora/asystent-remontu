@@ -1,5 +1,6 @@
 import { PACK_LABELS, type PackLabel } from '@/data/designer-pack-labels';
 import type { FinishProduct } from './finish-catalog';
+import { cabinetLabels } from './catalog-references';
 import { validGtin } from './product-barcode';
 import { parseProductLink } from './product-link';
 
@@ -44,6 +45,8 @@ export function labelFinish(p: FinishProduct): FinishProduct {
 
 // A shared listing can refer to two different labels. Never guess which box is on the shelf.
 export function checkPackCodes(url?: string) {
+  const codes = cabinetLabels(url);
+  if (codes.length > 1) return 'Sprawdź na paczce · EAN ' + codes.join(' lub ');
   const fact = url ? reviewed.get(url) : undefined;
   return fact?.other ? 'Sprawdź na paczce · EAN ' + fact.ean + ' lub ' + fact.other : undefined;
 }
