@@ -17,6 +17,7 @@ import {
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Txt } from '@/components/ui/Txt';
+import { TilePriceChange } from './TilePriceChange';
 import { Colors } from '@/constants/colors';
 import { tileHint, coverageFromSize, priceForArea } from '@/features/room-designer/tile-hints';
 import { cartonFor, cartonIssue, cartonNotice, marketInfo, tileDetails } from '@/features/room-designer/cartons';
@@ -668,6 +669,9 @@ export function GoodsCard({
               {tapRef.state === 'partner' ? 'Oferta · ' + tapRef.seller : 'Za opakowanie'} ·{' '}
               {formatPln(tapRef.referencePLN)} ({formatPlDate(tapRef.fetchedAt)})
             </Txt>
+          )}
+          {!refresh && !saved && !fromShop && design.priceOverrides?.[good.id] == null && (
+            <TilePriceChange url={shown.url} price={price} unit={shown.unit} packages={shown.quantity} />
           )}
           {!refresh && <PriceChange bed={bedModels.get(good.id)??partByKey(good.id)}
             sinkUrl={sink && price === sink.value && shown.unit === sink.unit ? good.url : undefined}

@@ -244,6 +244,20 @@ Zdjęcie pokoju ma preset realizmu tylko w helperze still: mapa cienia 4096, sze
 
 Bez zmian API. Nadal `captureRef.current()`. Preset realizmu włącza się sam przy tym wywołaniu.
 
+## 2027-01-02 — Grok, etap 17 (grafika 3D)
+
+Gałąź potomna od `grok/wnetrza-grafika-3d` po scaleniu PR #10. Najpierw scalono `codex/remont-wnetrza-20270101` (`e491c72d`). Katalogu, cen i szablonów nie zmieniano. PR #4 zostaje szkicem.
+
+Spoiny desek z etapu 16 były za ciemne i za szerokie. Zostaje jedna kreska, tylko trochę ciemniejsza od deski, z widocznym przesunięciem końców. Zdjęcie 2× nie obniża już anizotropii drewna.
+
+Biała glazura dostaje fugę 2 mm w jasnej szarości `#D5D1CB`. Wcześniejszy inset kilku pikseli robił z fugi ciemną kratę, mocniej widoczną na zdjęciu niż w widoku na żywo. Ten sam rysunek idzie na fartuch kuchenny.
+
+Zdjęcie na webie rysuje własną mapę środowiska. Mapa z żywego kontekstu WebGL nie działa w drugim rendererze, więc chromowany grzejnik wychodził czarny. Drabinka jest jaśniejsza, bardziej metalowa i ma cieńsze rurki.
+
+Fartuch powstaje tylko przy blacie stojącym przy ścianie. W `l-kitchen` szary blok na prawej ścianie to fartuch blatu prep na ścianie wschodniej, nie osobny mebel. Szablonu nie zmieniano.
+
+Widok „Z góry 2D” dostaje łuki otwarcia drzwi i podwójną linię okna. Drzwi w szablonach nie mają jeszcze `swing` ani `hinges`, więc nakładka 3D przyjmuje domyślnie otwarcie do środka na lewym zawiasie. Zakładka planu 2D rysuje `components/room-designer/FloorPlanCanvas.tsx`. Ten plik obsługuje też przeciąganie, kolizje i zaznaczanie, więc zostaje po stronie Codexa. Propozycja: grubszy mur z kreskowaniem, symbole mebli z góry (poduszki sofy, łóżko z poduszkami, WC, umywalka, wanna, palniki płyty) zamiast samych prostokątów i lekki tint podłogi, bez zmiany gestów. Na obecnym planie sofa, fotel, WC i pralka są prostokątami z etykietą; wanna i prysznic mają już własny obrys.
+
 ## Zasady na kolejne etapy
 
 

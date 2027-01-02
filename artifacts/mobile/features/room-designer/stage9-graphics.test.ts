@@ -104,8 +104,8 @@ describe('stage 9 graphics', () => {
     const product = getFinishProduct('viesta-white-30x60')!;
     const wall = createWallTexture('tiles', product.color, {
       ...product,
-      surfaceWM: 0.9,
-      surfaceHM: 1.2,
+      surfaceWM: 2.4,
+      surfaceHM: 2.6,
     });
     const wallData = wall.image.data as Uint8Array;
     const wallW = wall.image.width;

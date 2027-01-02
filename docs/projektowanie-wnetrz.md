@@ -939,11 +939,28 @@ W `FinishProduct` pola `look` i `surface` zachowują dotychczasowe wartości dla
 
 ### Ceny płytek i dostępność
 
-Gdy wybrana płytka nie ma ceny lub sklep wycofał ją ze sprzedaży, otwórz **Materiały** i wybierz **Znajdź zamiennik z ceną**. Najpierw zobaczysz płytki o tych samych wymiarach. Przycisk **Inne wymiary** pozwala zmienić format. Sprawdź wtedy układ i docinki. Dopiero **Zastosuj** zmienia wybraną powierzchnię. Możesz cofnąć zmianę.
+Gdy brakuje ceny płytki, na karcie wybranego materiału możesz zobaczyć **Ten sam EAN**. Dotknij ceny drugiego sklepu, aby sprawdzić liczbę opakowań i koszt dla swojego pokoju. Aplikacja sprawdza kod, format, jednostkę sprzedaży, metraż paczki i liczbę sztuk. Cena należy wyłącznie do wskazanego sprzedawcy. Przed zakupem sprawdź odcień i partię.
 
-Lista zawiera do trzech propozycji z ceną i zdjęciem. Wybór uwzględnia przeznaczenie, wilgotność pomieszczenia, kolor i wykończenie. W najlepiej dopasowanej grupie kolorów zachowujemy najtańszą propozycję. Podobna nazwa w innym sklepie nie potwierdza zgodności kodu EAN. Porównaj odcień i sprawdź dostępność przed zakupem.
+**Znajdź zamiennik z ceną** pokazuje do trzech propozycji ze zdjęciem. Wybór uwzględnia przeznaczenie, wilgotność pomieszczenia, kolor i wykończenie. Najpierw porównasz ten sam format. Opcja **Inne wymiary** pozwala zmienić rozmiar. Sprawdź wtedy układ i docinki. Mozaiki porównujemy wyłącznie z mozaikami. Dopiero **Zastosuj** zmienia projekt. Możesz cofnąć zmianę.
 
-Kwoty obejmują zapas i pełne opakowania bez dostawy. Gdy w tym pokoju wybrano już tę samą płytkę, lista pokazuje wspólną liczbę opakowań i koszt dokupienia brakujących. Jeśli wystarczy dotychczasowy zapas, dodatkowy koszt wyniesie 0 zł. Dostawę sprawdzisz w zakupach całego remontu.
+- **Bez dostawy** pokazuje koszt dokupienia pełnych opakowań z zapasem. Widok uwzględnia paczki przeznaczone już na inne powierzchnie w tym pokoju. Jeśli wystarczą, koszt dodatkowy wyniesie 0 zł.
+- **Z dostawą** wykorzystuje zapisany kod pocztowy. Gdy kod obejmuje kilka stref, wybierz miejscowość. Zobaczysz osobno koszt płytek z wysyłką oraz koszt całego pokoju po zmianie. Wspólna wysyłka może obniżyć koszt, jeśli zakupy u danego sprzedawcy przekroczą próg bezpłatnej dostawy.
+- **Szczegóły koszyka** pokazują sprzedawców, brakujące ceny i niewycenione dostawy. Jeśli znamy wszystkie koszty, wskazujemy najtańszy z pokazanych wariantów pokoju. Gdy brakuje kwot, oznaczamy niepełne sumy jako częściowe. Wtedy w pierwszej kolejności zobaczysz płytki z wycenioną wysyłką. Koszyk kilku wnętrz znajdziesz w **Zakupach z pokoi**.
+
+#### Płytki z tym samym kodem w dwóch sklepach
+
+Weryfikacja z 2027-01-02 objęła sześć par kart. W tabeli podano ceny za pełne opakowanie w Castoramie i różnicę od 2027-01-01. Karty Bricomarché służą do potwierdzenia kodu i wymiarów. Aplikacja pokazuje również różnicę dla potrzebnej liczby paczek. Pomija ją po wpisaniu własnej ceny.
+
+| Płytka | EAN w Bricomarché | Castorama | Zmiana | Dane paczki i format |
+| --- | --- | ---: | ---: | --- |
+| London Gold Black | [5901750727344](https://www.bricomarche.pl/gres-szkliwiony-london-gold-black-60-x-60-cm-8-5-mm-rektyfikowany-egen) | [155,52 zł](https://www.castorama.pl/gres-mrozoodporny-london-egen-60-x-60-cm-gold-black-carving-1-44-m2/5901750727344_CAPL.prd) | +12,99 zł | zgodne |
+| Marton Gris | [5901750723216](https://www.bricomarche.pl/gres-szkliwiony-marton-gris-60-x-60-cm-egen) | [141,09 zł](https://www.castorama.pl/gres-mrozoodporny-szkliwiony-marton-egen-60-x-60-cm-gris-lapatto-1-44-m2/5901750723216_CAPL.prd) | +11,52 zł | zgodne |
+| Morenci Light Grey | [5901771027775](https://www.bricomarche.pl/gres-szkliwiony-morenci-light-grey-matt-29-8-x-59-8-cm-g1-cersanit) | [81,23 zł](https://www.castorama.pl/gres-morenci-cersanit-29-8-x-59-8-cm-jasnoszary-1-25-m2/5901771027775_CAPL.prd) | bez zmian | zgodne |
+| Ornamento Natural / Royal | [5901503226292](https://www.bricomarche.pl/gres-szkliwiony-ornamento-natural-60-x-60-cm-gat-1) | [143,96 zł](https://www.castorama.pl/gres-mrozoodporny-szkliwiony-royal-60-x-60-cm-natural-1-8-m2/5901503226292_CAPL.prd) | bez zmian | zgodne |
+| Sigurd Wood Honey | [5901503230862](https://www.bricomarche.pl/gres-szkliwiony-rektyfikowany-sigurd-wood-honey-30-x-120-cm) | [169,92 zł](https://www.castorama.pl/gres-mrozoodporny-szkliwiony-sigurd-29-5-x-119-5-cm-wood-honey-1-44-m2/5901503230862_CAPL.prd) | bez zmian | różne wymiary |
+| Snow White | [5903943500512](https://www.bricomarche.pl/plytka-scienna-biala-rektyfikowana-snow-white-polysk-30-x-60-cm) | [138,56 zł](https://www.castorama.pl/glazura-30-x-60-cm-biala-blyszczaca-1-8-m2/5903943500512_CAPL.prd) | bez zmian | zgodne |
+
+W przypadku Sigurd jeden sklep podaje 30 × 120 cm, drugi 29,5 × 119,5 cm. Tych ofert nie łączymy. Podobna nazwa również nie wystarcza do dopasowania, np. przy Toronto Super Black.
 
 Jeśli w starszym projekcie użyto wycofanej płytki, zachowujemy jej wymiary, obmiar i cenę wpisaną przez użytkownika. Przy pozycji w zakupach pojawia się informacja o wycofaniu. Wróć do **Materiałów** i wybierz nową płytkę albo odhacz pozycję w zakupach, jeśli produkt został już kupiony. Do tego czasu kwota pozostaje częściowa, również dla odbioru własnego. Skopiowana lista pomija link do niedostępnej oferty.
 
@@ -1115,6 +1132,8 @@ Uruchom `node --test scripts/designer-fixture-delivery.test.mjs scripts/designer
 ### Układ pomieszczeń i zamienniki
 
 Uruchom `scripts/designer-smoke.cjs` z `QA_DINING=l-kitchen` lub `QA_DINING=functional-bath`, żeby sprawdzić rzuty, widoki 3D i ponowne otwarcie projektów. Testy `dining-clearance.test.ts` dodatkowo sprawdzają wszystkie cztery aranżacje oraz przypadki z zastawionymi drzwiami i krzesłami.
+
+Scenariusze `QA_WITHDRAWN=1` z `QA_REPLACEMENTS=ean`, `cart` lub `mosaic` sprawdzają wyszukiwanie po kodzie, zmianę ceny paczki, koszt po ponownym otwarciu, wspólną dostawę i zamianę mozaiki. W teście z 2027-01-02 dla kuchni 3,2 × 2,2 m i kodu 30-001 spośród 149 płytek bez ceny 144 miały zamiennik w tym samym formacie, w tym 125 z wyceną wysyłki. Po dopuszczeniu innych rozmiarów 146 miało co najmniej jedną opcję z dostawą. Dla trzech mozaik koszt wysyłki pozostał do potwierdzenia. Wynik zależy od pomieszczenia, strefy i ważności cennika.
 
 Dodaj do `QA_WITHDRAWN=1` zmienną `QA_REPLACEMENTS` z wartością `alvaro` (wycofana płytka), `black` (brak ceny w Bricomarché), `hex` (brak tego samego formatu) lub `shared` (pas ściany i podłoga). Pierwsze trzy scenariusze sprawdzają powiększenie zdjęcia, anulowanie, zastosowanie, cofnięcie, ponowienie i odtworzenie pokoju. Ostatni sprawdza wykorzystanie zapasu i pozostawienie innych ścian bez zmian.
 

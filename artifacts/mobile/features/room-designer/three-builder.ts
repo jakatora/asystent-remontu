@@ -11,7 +11,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { cameraForPreset, wallsHiddenForCamera } from './camera';
 import {matchingCard} from './store-furniture';
 import { lightPreview } from './lamp-data';
-import { openingProduct,productTone } from './opening-products';
+import { openingProduct, productTone, swingPlan } from './opening-products';
 import { createFloorTexture, createWallTexture, floorRoughness } from './textures';
 import { resolveFinishRender } from './finish-look';
 import { GROUT, layoutTiles, orientedTileSize } from './tile-layout';
@@ -1459,9 +1459,76 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
 
   addLighting(group, design);
   addWindowFalloff(group, design);
+  addTopPlanMarks(group, design, cameraPreset);
   applyCutawayLights(group, design, hidden);
   applyCeilingVisibility(group, cameraPreset);
+  applyTopPlanMarks(group, cameraPreset);
   return group;
+}
+
+function applyTopPlanMarks(root: THREE.Object3D, preset: CameraPresetId): void {
+  const marks = root.getObjectByName('top-plan-marks');
+  if (marks) marks.visible = preset === 'top';
+}
+
+function addTopPlanMarks(group: THREE.Group, design: RoomDesign, cameraPreset: CameraPresetId): void {
+  const marks = new THREE.Group();
+  marks.name = 'top-plan-marks';
+  marks.visible = cameraPreset === 'top';
+  // Sit just above the floor so the top camera reads the marks inside the room, not on the outer wall tops.
+  const y = 0.058;
+  const stroke = (ax: number, az: number, bx: number, bz: number, color: string, width = 0.028) => {
+    const dx = bx - ax;
+    const dz = bz - az;
+    const length = Math.hypot(dx, dz);
+    if (length < 0.01) return;
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(length, 0.01, width),
+      new THREE.MeshBasicMaterial({ color, depthTest: false })
+    );
+    mesh.position.set((ax + bx) / 2, y, (az + bz) / 2);
+    mesh.rotation.y = -Math.atan2(dz, dx);
+    mesh.renderOrder = 4;
+    marks.add(mesh);
+  };
+  for (const opening of design.openings) {
+    const start = openingStart(design, opening);
+    const inward =
+      opening.wall === 'north' ? [0, 0.07] : opening.wall === 'south' ? [0, -0.07] : opening.wall === 'west' ? [0.07, 0] : [-0.07, 0];
+    const x1 = start.x + inward[0];
+    const z1 = start.y + inward[1];
+    const x2 = (start.along ? start.x + opening.widthM : start.x) + inward[0];
+    const z2 = (start.along ? start.y : start.y + opening.widthM) + inward[1];
+    if (opening.kind === 'window') {
+      const gap =
+        opening.wall === 'north' ? [0, 0.035] : opening.wall === 'south' ? [0, -0.035] : opening.wall === 'west' ? [0.035, 0] : [-0.035, 0];
+      stroke(x1, z1, x2, z2, '#0284C7', 0.02);
+      stroke(x1 + gap[0], z1 + gap[1], x2 + gap[0], z2 + gap[1], '#7DD3FC', 0.016);
+      continue;
+    }
+    // Template doors often omit swing and hinges. The top overlay still draws a default inward left swing.
+    const swing =
+      swingPlan(design, opening) ??
+      swingPlan(design, { ...opening, swing: opening.swing ?? 'in', hinges: opening.hinges ?? 'left' });
+    if (!swing) {
+      stroke(x1, z1, x2, z2, '#92400E');
+      continue;
+    }
+    const hx = swing.hx + inward[0];
+    const hz = swing.hy + inward[1];
+    let prevX = hx + (swing.along ? swing.dx * swing.r : 0);
+    let prevZ = hz + (swing.along ? 0 : swing.dy * swing.r);
+    for (let i = 1; i <= 16; i++) {
+      const t = (i / 16) * (Math.PI / 2);
+      const nextX = hx + swing.r * (swing.along ? swing.dx * Math.cos(t) : swing.dx * Math.sin(t));
+      const nextZ = hz + swing.r * (swing.along ? swing.dy * Math.sin(t) : swing.dy * Math.cos(t));
+      stroke(prevX, prevZ, nextX, nextZ, '#B45309', 0.018);
+      prevX = nextX;
+      prevZ = nextZ;
+    }
+    stroke(hx, hz, hx + (swing.along ? 0 : swing.dx * swing.r), hz + (swing.along ? swing.dy * swing.r : 0), '#92400E', 0.022);
+  }
+  group.add(marks);
 }
 
 function ceilingShown(preset: CameraPresetId): boolean {
@@ -1648,10 +1715,16 @@ function addBacksplashes(group: THREE.Group, design: RoomDesign, hidden: readonl
     tileHM: 0.6,
     look: 'plytka',
     surface: 'mat',
+    surfaceWM: 2.4,
+    surfaceHM: 2.6,
   });
   const cabinets = visiblePlanItems(design).filter((item) => item.kind === 'wall-cabinet');
   for (const item of counters) {
     const wall = wallForAttachedItem(item) ?? nearestWall(design, item.x, item.y);
+    const gap =
+      wall === 'north' ? item.y : wall === 'south' ? design.widthM - item.y : wall === 'west' ? item.x : design.lengthM - item.x;
+    // A splash belongs on the wall behind its counter. A free-standing piece must not paint a floating tile panel.
+    if (gap > Math.max(item.depthM, item.widthM) * 0.55 + 0.18) continue;
     const alongX = wall === 'north' || wall === 'south';
     const span = counterSpanOnWall(item, wall);
     const center = alongX ? item.x : item.y;
@@ -1899,6 +1972,7 @@ export function updateWallCutaway(
   applyCutawayVisibility(root, design, hidden);
   applyCutawayLights(root, design, hidden);
   applyCeilingVisibility(root, cameraPreset);
+  applyTopPlanMarks(root, cameraPreset);
   if (detailId) {
     const focus=design.items.find(i=>i.id===detailId);
     if(focus)hideDetailBlockers(root,design,cameraPosition,focus);

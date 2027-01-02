@@ -5,6 +5,7 @@ import {canPlaceMural} from '@/features/room-designer/mural-layout';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Linking, TextInput, TouchableOpacity, View } from 'react-native';
 import { Txt } from '@/components/ui/Txt';
+import { TilePriceChange } from './TilePriceChange';
 import { Colors } from '@/constants/colors';
 import { marketInfo, cartonContents } from '@/features/room-designer/cartons';
 import { canLookup, fetchProductFacts, comparablePrice, type ProductFacts } from '@/features/room-designer/product-facts';
@@ -587,6 +588,9 @@ export function FinishCatalogPanel({
                 ? ' · ' + formatPlDate(selected.fetchedAt)
                 : ''}
           </Txt>
+          {design.priceOverrides?.[selected.id] == null && (
+            <TilePriceChange url={selected.sourceUrl} price={qty.unitPricePLN} unit={saleUnit(selected)} packages={qty.packages} />
+          )}
           {canPriceTilePack(selected) && (
             <Action id="enter-pack-price"
               label={qty.unitPricePLN == null ? 'Wpisz cenę paczki' : 'Zmień cenę · ' + formatPln(qty.unitPricePLN) + ' / opak.'}
@@ -597,6 +601,7 @@ export function FinishCatalogPanel({
               key={[target, accentWall, selected.id].join(':')}
               design={design}
               product={selected}
+              delivery={delivery}
               target={target}
               wall={accentWall}
               onPick={(item) => { onPick(item); toTop(); }}
@@ -1035,6 +1040,9 @@ export function FinishCatalogPanel({
                         ? ' · ' + formatPln(rate) + '/m²'
                         : ''}
                     </Txt>
+                    {!manual && !active && (
+                      <TilePriceChange url={item.sourceUrl} price={pack} unit={saleUnit(item)} packages={offer.packages} />
+                    )}
                     {reference && (
                       <Txt testID={'price-reference-' + item.id} style={{ color: '#854D0E', fontSize: 12, lineHeight: 17 }}>
                         {formatPln(reference.value)} / {reference.unit} · {formatPlDate(reference.fetchedAt)}

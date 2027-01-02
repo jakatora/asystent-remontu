@@ -2,6 +2,9 @@ import type { RoomDesign, WallId } from '@/types/room-designer';
 import { similarFinish } from './finish-properties';
 import { cartonIssue, inStoreOnly, needsStockCheck } from './cartons';
 import { FINISH_CATALOG, quantityForFinish, type FinishProduct } from './finish-catalog';
+import { previewFinishes } from './compare-finishes';
+import type { Destination } from './designer-delivery';
+import { compareSampleOrders, quoteFinishShipment } from './finish-delivery';
 import { computeRoomAreas } from './geometry';
 import { storeFor } from './store-finishes';
 import { finishAreas, previousPurchase, surfaceArea } from './surface-measure';
@@ -13,6 +16,8 @@ export interface TileSubstitute {
   product: FinishProduct;
   size: string;
   similarName: boolean;
+  sameEan?: string;
+  order?: ReturnType<typeof compareSampleOrders>[number];
   manual: boolean;
   unitPrice: number;
   packages: number;
@@ -69,18 +74,82 @@ const nameKey = (p: FinishProduct) =>
     .replace(/\s+/g, ' ')
     .trim();
 
+// Keep a second store's price on its own card. The same code alone is not
+// sufficient when either retailer uses a different pack or nominal format.
+export function matchingTileCarton(a: FinishProduct, b: FinishProduct) {
+  if (
+    !a.tileEan ||
+    a.tileEan !== b.tileEan ||
+    a.sourceUrl === b.sourceUrl ||
+    !storeFor(a.sourceUrl) ||
+    !storeFor(b.sourceUrl) ||
+    storeFor(a.sourceUrl) === storeFor(b.sourceUrl) ||
+    !tileSizeOf(a) ||
+    tileSizeOf(a) !== tileSizeOf(b) ||
+    !(a.packageM2 > 0) ||
+    a.packageM2 !== b.packageM2 ||
+    !a.piecesPerPack ||
+    a.piecesPerPack !== b.piecesPerPack ||
+    !!a.soldByPiece !== !!b.soldByPiece
+  )
+    return;
+  return a.tileEan;
+}
+
+type Candidate = TileSubstitute & { sameSurface: boolean };
+const byCost = (a: Candidate, b: Candidate) =>
+  a.extraCost - b.extraCost || a.total - b.total || a.product.id.localeCompare(b.product.id);
+
+function shortlist(candidates: Candidate[], destination?: Destination): TileSubstitute[] {
+  // Always keep a matching carton, even when cheaper tiles have a different print.
+  const cheapest = candidates.reduce((best, c) => (byCost(c, best) < 0 ? c : best), candidates[0]);
+  candidates.sort(
+    (a, b) =>
+      Number(!!b.sameEan) - Number(!!a.sameEan) ||
+      Number(b === cheapest) - Number(a === cheapest) ||
+      Number(b.similarName) - Number(a.similarName) ||
+      Number(b.sameSurface) - Number(a.sameSurface) ||
+      byCost(a, b)
+  );
+  if (!destination) return candidates.slice(0, 3).sort(byCost);
+  // Consider every eligible offer, not just the first three by material cost.
+  // Avoid rebuilding the entire room for thousands of tiles on every postcode edit.
+  const amounts = new Map<Candidate, number>();
+  for (const c of candidates) {
+    const { total } = quoteFinishShipment(c.product, c.packages, c.total, destination);
+    if (total != null) amounts.set(c, total);
+  }
+  if (!amounts.size) return candidates.slice(0, 3).sort(byCost);
+  const shipped = (a: Candidate, b: Candidate) => (amounts.get(a) ?? Infinity) - (amounts.get(b) ?? Infinity);
+  // The cheapest shared pack can be cheaper than ordering another product
+  // separately, including when a wall fits into a box already on the list.
+  const kept = candidates.filter((c) => c.sameEan || (c === cheapest && c.shared));
+  const options = new Set([...kept, ...candidates.sort(shipped)]);
+  const primary = Array.from(options)
+    .slice(0, 3)
+    .sort((a, b) => shipped(a, b) || byCost(a, b));
+  // A shared shipment may already be free thanks to the other purchases.
+  // Check the lowest incremental material costs as well, even if a separate
+  // delivery missed a threshold or another wall needs a lot of this tile.
+  const additional = Array.from(amounts.keys()).sort(byCost).slice(0, 3);
+  return Array.from(new Set([...primary, ...additional]));
+}
+
 export function tileSubstitutes(
   design: RoomDesign,
   original: FinishProduct,
   target: Target,
   wall: WallId | 'all',
-  otherSizes = false
+  otherSizes = false,
+  destination?: Destination
 ) {
   const size = tileSizeOf(original);
   const area = target === 'floor' ? computeRoomAreas(design).floorM2 : surfaceArea(design, wall, true);
   if (!size || area <= 1e-8) return;
-  const existing = new Map(finishAreas(design).map((g) => [g.product?.id, g.floor + g.wall]));
-  const candidates: (TileSubstitute & { sameSurface: boolean })[] = [];
+  const existing = new Map(finishAreas(design).map((g) => [g.product?.id, g]));
+  const allWalls = target === 'wall' && wall === 'all';
+  const candidates: Candidate[] = [];
+  const matches: Candidate[] = [];
   const originalName = nameKey(original);
   let best = 2;
   for (const { product, size: candidateSize } of offers()) {
@@ -91,13 +160,16 @@ export function tileSubstitutes(
       (target === 'floor' ? product.floorFinish : product.wallFinish) !== 'tiles' ||
       (product.appliesTo !== target && product.appliesTo !== 'both') ||
       (target === 'floor' && /\bglazura\b|ścienn/i.test(product.namePl)) ||
+      // Mosaic sheets affect grout quantities. A gold wall tile is not a gold mosaic.
+      (original.look === 'mozaika') !== (product.look === 'mozaika') ||
       (design.roomType === 'lazienka' && product.dryOnly) ||
       (!otherSizes && hexagon.test(product.namePl) !== hexagon.test(original.namePl))
     )
       continue;
+    const sameEan = otherSizes ? undefined : matchingTileCarton(original, product);
     const match = tone(original, product);
     if (
-      match > best ||
+      (!sameEan && match > best) ||
       cartonIssue(product.sourceUrl, design.roomType, target) ||
       previousPurchase(design, product)
     )
@@ -105,9 +177,13 @@ export function tileSubstitutes(
     // Show the incremental expense when an existing pack also covers another surface.
     // Avoid replacing a manually entered line of shopping with an area measurement.
     const manual = design.priceOverrides?.[product.id];
-    const priorArea = existing.get(product.id) ?? 0;
+    const used = existing.get(product.id);
+    const priorArea = used ? used.floor + used.wall : 0;
+    // Applying to all walls also replaces accent walls already using this SKU.
+    // Count those packs as already budgeted but never add their area twice.
+    const retained = allWalls ? (used?.floor ?? 0) : priorArea;
     const before = quantityForFinish(product, priorArea, manual);
-    const qty = quantityForFinish(product, priorArea + area, manual);
+    const qty = quantityForFinish(product, retained + area, manual);
     if (
       qty.totalPLN == null ||
       qty.unitPricePLN == null ||
@@ -115,14 +191,15 @@ export function tileSubstitutes(
       qty.unitPricePLN <= 0
     )
       continue;
-    if (match < best) {
+    if (!sameEan && match < best) {
       candidates.length = 0;
       best = match;
     }
-    candidates.push({
+    (sameEan ? matches : candidates).push({
+      sameEan,
       product,
       size: candidateSize,
-      similarName: !otherSizes && originalName === nameKey(product),
+      similarName: !sameEan && !otherSizes && originalName === nameKey(product),
       sameSurface: similarFinish(original, product),
       manual: manual != null,
       packages: qty.packages,
@@ -133,24 +210,32 @@ export function tileSubstitutes(
       extraCost: (Math.round(qty.totalPLN * 100) - Math.round((before.totalPLN ?? 0) * 100)) / 100,
     });
   }
-  // Match the finish if possible (e.g. glossy black instead of a printed wood pattern).
-  // Sort the shortlist by actual spend, including any packs shared with another wall.
-  const byCost = (a: TileSubstitute, b: TileSubstitute) =>
-    a.extraCost - b.extraCost || a.total - b.total || a.product.id.localeCompare(b.product.id);
-  // Always keep the least expensive option in the best available colour group.
-  const cheapest = candidates.reduce((best, c) => (byCost(c, best) < 0 ? c : best), candidates[0]);
-  candidates.sort(
-    (a, b) =>
-      Number(b === cheapest) - Number(a === cheapest) ||
-      Number(b.similarName) - Number(a.similarName) ||
-      Number(b.sameSurface) - Number(a.sameSurface) ||
-      byCost(a, b)
-  );
+  const choices = shortlist([...matches, ...candidates], destination);
+  if (destination && choices.length) {
+    const previews = previewFinishes(
+      design,
+      target,
+      wall,
+      choices.map((c) => c.product)
+    );
+    const orders = compareSampleOrders(previews, destination);
+    choices.forEach((c, i) => {
+      c.order = orders[i];
+    });
+    // Rank room totals only if every displayed basket is fully quoted.
+    if (orders.every((o) => o.extra != null)) {
+      const byRoom = (a: TileSubstitute, b: TileSubstitute) => a.order!.extra! - b.order!.extra!;
+      choices.sort((a, b) => Number(!!b.sameEan) - Number(!!a.sameEan) || byRoom(a, b));
+      choices.splice(3);
+      choices.sort(byRoom);
+    }
+  }
+  const old = existing.get(original.id);
   return {
     size,
     area,
-    usedElsewhere: (existing.get(original.id) ?? 0) > area + 1e-8,
+    usedElsewhere: allWalls ? (old?.floor ?? 0) > 1e-8 : !!old && old.floor + old.wall > area + 1e-8,
     similarTone: best < 2,
-    choices: candidates.slice(0, 3).sort(byCost),
+    choices: choices.slice(0, 3),
   };
 }

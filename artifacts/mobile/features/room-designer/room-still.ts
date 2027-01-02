@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 export const ROOM_STILL_SCALE = 2;
 export const ROOM_STILL_SHADOW_MAP = 4096;
@@ -61,7 +62,8 @@ function biasWoodMips(root: THREE.Object3D): () => void {
       const map = (entry as THREE.MeshStandardMaterial).map;
       if (!map?.userData.woodFloor) continue;
       previous.push({ texture: map, anisotropy: map.anisotropy });
-      map.anisotropy = 2;
+      // Keep the live mip bias. Dropping to 2 darkened the board seams into stripes.
+      map.anisotropy = Math.min(map.anisotropy, 4);
       map.needsUpdate = true;
     }
   });
@@ -149,7 +151,22 @@ export function renderWebRoomStill(request: RoomStillRequest): string {
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     const clear = request.renderer.getClearColor(new THREE.Color());
     renderer.setClearColor(clear, 1);
-    renderer.render(request.scene, request.camera);
+    // The live PMREM map belongs to the other WebGL context. Without a fresh
+    // environment, chrome towel rails render as thick black bars in the still.
+    const previousEnv = request.scene.environment;
+    const previousIntensity = request.scene.environmentIntensity;
+    let stillEnv: THREE.Texture | null = null;
+    try {
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      stillEnv = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      request.scene.environment = stillEnv;
+      pmrem.dispose();
+      renderer.render(request.scene, request.camera);
+    } finally {
+      request.scene.environment = previousEnv;
+      request.scene.environmentIntensity = previousIntensity;
+      stillEnv?.dispose();
+    }
     return gradeWebCanvas(canvas);
   } finally {
     renderer.dispose();

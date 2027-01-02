@@ -2,6 +2,7 @@ import { cartonContents } from '@/features/room-designer/cartons';
 import React, { useState } from 'react';
 import { Linking, Switch, TextInput, TouchableOpacity, View } from 'react-native';
 import { Txt } from '@/components/ui/Txt';
+import { TilePriceChange } from './TilePriceChange';
 import { Colors } from '@/constants/colors';
 import {
   categoryLabel,
@@ -163,6 +164,9 @@ export function RoomCostBreakdown({
                           {unitFor(line.quantity,line.unit)} ·{' '}
                           {owned ? 'Mam już' : line.missing ? 'Brak ceny' : formatPln(line.totalPLN)}
                         </Txt>
+                        {line.packDemand && !owned && !line.missing && design.priceOverrides?.[line.editableKey] == null && (
+                          <TilePriceChange url={line.url} price={line.unitPricePLN} unit={line.unit} packages={line.quantity} />
+                        )}
                         {!!contents && !owned && (
                           <Txt style={{fontSize:13,lineHeight:19,color:Colors.textSecondary}}>{contents} · {formatPln(line.unitPricePLN)} / opak.</Txt>
                         )}

@@ -1,5 +1,5 @@
 import type { RoomDesign, WallId } from '@/types/room-designer';
-import { getFinishProduct } from './finish-catalog';
+import { getFinishProduct, type FinishProduct } from './finish-catalog';
 import { estimateRoomCost } from './room-cost';
 import { createEditorState, currentDesign, reduceEditor } from './reducer';
 import { previousPurchase, quoteSelection } from './surface-measure';
@@ -22,8 +22,19 @@ function materialBudget(room: RoomDesign) {
   };
 }
 export function compareFinishes(room: RoomDesign, target: SampleTarget, wall: WallId | 'all') {
-  const original = materialBudget(room);
   const products = sampleIds(room, target).map((id) => getFinishProduct(id)!);
+  return previewFinishes(room, target, wall, products);
+}
+
+// Substitutes use the same editor commands and the same quantities as saved samples,
+// without adding any of the suggested products to the user's comparison.
+export function previewFinishes(
+  room: RoomDesign,
+  target: SampleTarget,
+  wall: WallId | 'all',
+  products: readonly FinishProduct[]
+) {
+  const original = materialBudget(room);
   const quotes = quoteSelection(room, target, wall, products, false);
   const editor = createEditorState(room);
   const options = quotes.map((quote) => {

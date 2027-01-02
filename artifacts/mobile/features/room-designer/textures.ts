@@ -728,12 +728,12 @@ function drawSurfaceTiles(
   const wood = render.look==='drewno';
   const grid=visual.grid;
   const requested = (grid?.jointMm??0)/1000;
-  // Default joints stay at real scale: 2.5 mm on dark tile, 2 mm otherwise.
-  const gap = wood ? 0 : requested > 0 ? requested : dark ? 0.0025 : 0;
-  // Light tiles keep the previous hairline. Dark tiles use a 2.5 mm joint so the grid stays readable without turning white.
-  const groutPx = gap ? 0 : wood ? 1.8 : Math.max(2, Math.round(Math.min(canvasW, canvasH) / 220));
+  // Default joints stay at real scale: 2.5 mm on dark tile, 2 mm on light tile.
+  const gap = wood ? 0 : requested > 0 ? requested : dark ? 0.0025 : 0.002;
+  // Light tiles use the 2 mm gap. Dark tiles keep a 2.5 mm joint so the grid stays readable without turning white.
+  const groutPx = gap ? 0 : wood ? 1 : Math.max(1, Math.round(Math.min(canvasW, canvasH) / 420));
   const bandPx = visual.tileBandM != null ? Math.min(canvasH, (visual.tileBandM / surfaceHM) * canvasH) : canvasH;
-  // A 2.5 mm joint can fall under one texel on a long wall. Keep at least two pixels so mipmaps do not erase it.
+  // Light joints stay at one pixel so a 2× still does not turn 2 mm grout into a dark grid.
   const gapX = gap ? Math.max(gap * canvasW / surfaceWM, dark ? 2 : 1) : 0;
   const gapY = gap ? Math.max(gap * canvasH / surfaceHM, dark ? 2 : 1) : 0;
   const originX = gridOrigin(canvasW,pxW,gapX,!!grid?.centered);
@@ -810,9 +810,9 @@ function drawSurfaceTiles(
             else canvas.strokeQuad(x+shift+u,plankY+1,x+shift+u+bend,plankY+pxH*.45,x+shift+u-bend*.42,plankY+pxH-1,grain,1.15);
           }
         }
-        // Seams stay darker and thicker than the grain so a 2× still still shows separate boards.
-        const seam = shadeRgb(color, tone - 54);
-        const seamPx = Math.max(3, Math.round(Math.min(canvasW, canvasH) / 280));
+        // One-pixel seams stay near 1 mm on a room texture and only a little darker than the board.
+        const seam = shadeRgb(color, tone - 16);
+        const seamPx = 1;
         canvas.fillRect(left, startY, Math.max(0, endX - left), seamPx, seam);
         canvas.fillRect(left, Math.max(startY, endY - seamPx), Math.max(0, endX - left), seamPx, seam);
         canvas.fillRect(left, startY, seamPx, Math.max(0, endY - startY), seam);

@@ -8,7 +8,10 @@ import { parseDesign, serializeDesign } from './serialize';
 import { searchLocalGoods } from './shop-browser';
 import { compareTileChange, finishAreas } from './surface-measure';
 import { tileSizeOf } from './tile-query';
-import { tileSubstitutes } from './tile-substitutes';
+import type { Destination } from './designer-delivery';
+import { buildOrders } from './room-orders';
+import { estimateRoomCost } from './room-cost';
+import { matchingTileCarton, tileSubstitutes } from './tile-substitutes';
 import { isWithdrawn } from './withdrawn-products';
 import { compareFinishes } from './compare-finishes';
 
@@ -159,6 +162,7 @@ describe('Replacing a discontinued or unpriced tile', () => {
           expect(c.extraCost).toBeGreaterThanOrEqual(last);
           last = c.extraCost;
           expect(p.image).toBeTruthy();
+          expect(p.look === 'mozaika').toBe(original.look === 'mozaika');
           expect(p.sourceUrl).not.toBe(original.sourceUrl);
           expect(p.priceKind).toBe('zweryfikowana');
           expect(p.packagePricePLN).toBeGreaterThan(0);
@@ -172,5 +176,185 @@ describe('Replacing a discontinued or unpriced tile', () => {
       }
     }
     expect(checked).toBeGreaterThan(2);
+  });
+});
+
+const city = { postcode: '30-001', now: Date.parse('2027-01-02T08:00:00Z') };
+const mixed = { ...city, postcode: '30-020' };
+const market = 'tile:store:merkurymarket:108329';
+const withWalls = (id = 'solace-black-60'): RoomDesign => ({
+  ...room(black),
+  wallFinish: 'tiles',
+  wallMaterialId: id,
+  ownedItemIds: ['supply-adhesive', 'supply-grout', 'supply-primer', 'supply-silicone'],
+});
+const shipping = (r: RoomDesign, to: Destination = city) =>
+  tileSubstitutes(r, black, 'floor', 'all', false, to)!.choices;
+
+describe('The same carton and a delivered substitute', () => {
+  const brico = (ean: string) =>
+    FINISH_CATALOG.find((p) => p.tileEan === ean && p.sourceUrl.includes('bricomarche.pl/'))!;
+  const cast = (ean: string) => getFinishProduct('tile:store:castorama:' + ean)!;
+  it('shows only mosaic sheets for Floral Stone even without an exact colour and a local delivery tariff', () => {
+    const gold = brico('5900199067233');
+    const r: RoomDesign = { ...withWalls(gold.id), floorMaterialId: 'solace-black-60' };
+    const exact = tileSubstitutes(r, gold, 'wall', 'all', false, city)!;
+    expect(exact.choices).toHaveLength(0);
+    const alternatives = tileSubstitutes(r, gold, 'wall', 'all', true, city)!;
+    expect(alternatives.choices.length).toBeGreaterThan(0);
+    expect(alternatives.similarTone).toBe(false);
+    for (const c of alternatives.choices) {
+      expect(c.product.look).toBe('mozaika');
+      expect(c.order?.extra).toBeUndefined();
+      expect(c.order?.cart.final).toBeUndefined();
+    }
+  });
+
+  it('keeps the dated offer in its own store for all five confirmed pack matches', () => {
+    for (const ean of ['5901750727344', '5901750723216', '5901771027775', '5901503226292', '5903943500512']) {
+      const a = brico(ean);
+      const b = cast(ean);
+      expect(matchingTileCarton(a, b)).toBe(ean);
+      expect(a.packagePricePLN).toBeUndefined();
+      const wall = a.appliesTo === 'wall';
+      const r: RoomDesign = wall ? { ...room(black), wallFinish: 'tiles', wallMaterialId: a.id } : room(a);
+      for (const to of [undefined, city]) {
+        const choices = tileSubstitutes(r, a, wall ? 'wall' : 'floor', 'all', false, to)!.choices;
+        expect(choices.length).toBeLessThanOrEqual(3);
+        const match = choices.find((c) => c.sameEan);
+        expect(match).toMatchObject({
+          sameEan: ean,
+          similarName: false,
+          product: { id: b.id },
+          unitPrice: b.packagePricePLN,
+        });
+        expect(choices.every((c) => c.order?.extra == null)).toBe(true);
+        expect(a.packagePricePLN).toBeUndefined();
+      }
+    }
+  });
+
+  it('rejects a matching code with a different format, pack, store or unit, and protects wet rooms', () => {
+    const sigurd = '5901503230862';
+    expect(matchingTileCarton(brico(sigurd), cast(sigurd))).toBeUndefined();
+    const a = brico('5901750723216'),
+      b = cast('5901750723216');
+    for (const item of [
+      a,
+      { ...b, tileEan: undefined },
+      { ...b, soldByPiece: true },
+      { ...b, piecesPerPack: 1 },
+      { ...b, piecesPerPack: undefined },
+      { ...b, packageM2: 1.45 },
+    ])
+      expect(matchingTileCarton(a, item)).toBeUndefined();
+    expect(b.dryOnly).toBe(true);
+    const wet = tileSubstitutes({ ...room(a), roomType: 'lazienka' }, a, 'floor', 'all', false, city)!;
+    expect(wet.choices.some((c) => c.product.id === b.id || c.sameEan)).toBe(false);
+    expect(
+      tileSubstitutes(room(black), black, 'floor', 'all')!.choices.find((c) => c.similarName)?.sameEan
+    ).toBeUndefined();
+    const edited = tileSubstitutes({ ...room(a), priceOverrides: { [b.id]: 123.45 } }, a, 'floor', 'all')!;
+    expect(edited.choices.find((c) => c.sameEan)).toMatchObject({ manual: true, unitPrice: 123.45 });
+  });
+
+  it('checks more than the three cheapest packs and never ranks an incomplete room', () => {
+    const partial = { ...room(black), finishSamples: { floor: ['leroy-toronto-60'] } };
+    const saved = serializeDesign(partial);
+    const before = tileSubstitutes(partial, black, 'floor', 'all')!.choices;
+    expect(before.some((c) => c.product.id === market)).toBe(false);
+    const delivered = shipping(partial);
+    expect(delivered.some((c) => c.product.id === market)).toBe(true);
+    for (const c of delivered) {
+      expect(c.order?.shipment?.total).toBe(Math.round(c.total * 100) + 4500);
+      expect(c.order?.cart.final).toBeUndefined();
+      expect(c.order?.extra).toBeUndefined();
+    }
+    expect(serializeDesign(partial)).toBe(saved);
+  });
+
+  it('sorts by room cost with shared deliveries and restores the exact order after applying and reopening', () => {
+    for (const r of [withWalls(), withWalls(market)]) {
+      const original = serializeDesign(r);
+      const choices = shipping(r);
+      expect(choices).toHaveLength(3);
+      expect(choices[0].order?.extra).toBe(0);
+      expect(choices[2].order!.extra).toBeGreaterThan(0);
+      expect(choices[0].shared).toBe(r.wallMaterialId === market);
+      expect(choices[1].order?.shipment?.delivery.grosze).toBe(4500);
+      for (const c of choices) {
+        const changed = currentDesign(
+          reduceEditor(createEditorState(r), { type: 'setFloorMaterial', materialId: c.product.id })
+        );
+        const reopened = parseDesign(serializeDesign(changed))!;
+        const order = buildOrders(
+          [reopened],
+          { postcode: city.postcode, pickup: false, shareTools: false },
+          [],
+          [],
+          city.now
+        );
+        expect(order.final).toBeGreaterThan(0);
+        expect(order.final).toBe(c.order?.cart.final);
+        expect(order.shipping).toBe(0);
+        expect(c.order!.extra).toBe(order.final! - choices[0].order!.cart.final!);
+      }
+      expect(serializeDesign(r)).toBe(original);
+    }
+  });
+
+  it('accounts for a threshold already met by other purchases, even if a separate shipment would cost more', () => {
+    const cheapest = 'tile:store:merkurymarket:108334';
+    const overrides = Object.fromEntries(
+      FINISH_CATALOG.filter(
+        (p) =>
+          p.sourceUrl.includes('merkurymarket.pl/') && p.color === black.color && tileSizeOf(p) === '60x60'
+      ).map((p) => [p.id, 333.34])
+    );
+    // Use a different format on the walls so these packs cannot also cover the floor.
+    const r = {
+      ...withWalls('tile:store:merkurymarket:138236'),
+      priceOverrides: { ...overrides, [cheapest]: 333.33 },
+    };
+    const [a, b] = shipping(r);
+    expect(a.product.id).toBe(cheapest);
+    expect(a.order!.shipment!.total).toBeGreaterThan(b.order!.shipment!.total!);
+    expect(a.order!.cart.final).toBeLessThan(b.order!.cart.final!);
+    expect(a.order!.cart.shipping).toBe(0);
+    expect(b.order!.extra).toBe(6);
+  });
+
+  it('requires an unambiguous destination and current tariff, and clears stale savings', () => {
+    for (const to of [
+      mixed,
+      { ...city, postcode: '00-002' },
+      { ...city, now: Date.parse('2027-02-02T00:00:00Z') },
+    ]) {
+      const choices = shipping(withWalls(), to);
+      expect(choices.every((c) => c.order?.shipment?.total == null && c.order?.extra == null)).toBe(true);
+    }
+    expect(shipping(withWalls(), { ...mixed, area: 'małopolskie' })[0].order?.cart.shipping).toBe(9900);
+    expect(shipping(withWalls(), { ...mixed, area: 'Kraków' })[0].order?.cart.shipping).toBe(0);
+  });
+
+  it('does not count the existing accent twice when applying one tile to all walls', () => {
+    const r: RoomDesign = {
+      ...withWalls(black.id),
+      wallMaterialOverrides: { north: market },
+      floorMaterialId: market,
+      priceOverrides: { [market]: 12 },
+    };
+    const group = tileSubstitutes(r, black, 'wall', 'all', false, city)!;
+    const c = group.choices.find((c) => c.product.id === market)!;
+    expect(group.usedElsewhere).toBe(false);
+    const before = estimateRoomCost(r).lines.find((l) => l.editableKey === market)!;
+    const next = currentDesign(
+      reduceEditor(createEditorState(r), { type: 'setWallMaterial', materialId: market })
+    );
+    const after = estimateRoomCost(next).lines.find((l) => l.editableKey === market)!;
+    expect(c.packages).toBe(after.quantity);
+    expect(c.extraPackages).toBe(after.quantity - before.quantity);
+    expect(c.extraCost).toBe(after.totalPLN - before.totalPLN);
+    expect(c.order?.shipment?.total).toBe(Math.round(after.totalPLN * 100) + 4500);
   });
 });

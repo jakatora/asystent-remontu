@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { RETAIL_TILES } from '@/data/designer-finishes';
-import { TILE_OFFERS, TILE_STORE_ONLY, TILE_WITHDRAWN } from '@/data/designer-tile-offers';
-import { withTileOffer } from './tile-offers';
+import { TILE_OFFERS, TILE_PRICE_CHECKS, TILE_STORE_ONLY, TILE_WITHDRAWN } from '@/data/designer-tile-offers';
+import { refreshCarton, tilePriceChange, withTileOffer } from './tile-offers';
 import { inStoreOnly, sellerFor } from './cartons';
 import {
   getFinishProduct,
@@ -27,6 +27,65 @@ function order(materialId: string) {
 }
 
 describe('primary tile offers and sales restrictions', () => {
+  it('updates carton prices across the store list and the room without confusing suppliers or manual prices', () => {
+    const rows = new Map(localDepartment().map((entry) => [entry.good.url, entry.good]));
+    const movements = new Map([
+      ['5901750727344', 1299],
+      ['5901750723216', 1152],
+    ]);
+    expect(TILE_PRICE_CHECKS).toHaveLength(6);
+    for (const quote of TILE_PRICE_CHECKS) {
+      const current = getFinishProduct('tile:store:' + quote.store + ':' + quote.sku)!;
+      expect(current).toMatchObject({
+        sourceUrl: quote.sourceUrl,
+        packagePricePLN: quote.value,
+        pricePerM2: quote.priceM2,
+        fetchedAt: quote.fetchedAt,
+      });
+      expect(rows.get(quote.sourceUrl)).toMatchObject({ price: quote.value, unit: 'opak.' });
+      const delta = movements.get(quote.sku);
+      const change = tilePriceChange(quote.sourceUrl, quote.unit, quote.value, 9);
+      if (delta)
+        expect(change).toMatchObject({ sku: quote.sku, priorAt: '2027-01-01', delta, total: delta * 9 });
+      else expect(change).toBeUndefined();
+      const brico = FINISH_CATALOG.find(
+        (p) => p.sourceUrl.includes('bricomarche.pl/') && p.tileEan === quote.sku
+      )!;
+      expect(brico.packagePricePLN).toBeUndefined();
+      expect(tilePriceChange(brico.sourceUrl, quote.unit, quote.value, 9)).toBeUndefined();
+      expect(tilePriceChange(quote.sourceUrl, quote.unit, 10, 9)).toBeUndefined();
+      expect(tilePriceChange(quote.sourceUrl, 'szt.', quote.value, 9)).toBeUndefined();
+      for (const qty of [NaN, -1, 0, 1.3, Infinity])
+        expect(tilePriceChange(quote.sourceUrl, quote.unit, quote.value, qty)).toBeUndefined();
+    }
+  });
+
+  it('ignores a change of package, SKU, merchant or selling unit and preserves newer observations', () => {
+    const quote = TILE_PRICE_CHECKS.find((q) => q.sku === '5901750727344')!;
+    const prior = RETAIL_TILES.find((r) => r.sourceUrl === quote.sourceUrl)!;
+    for (const bad of [
+      { sku: 'other' },
+      { count: 3 },
+      { pack: 1.43 },
+      { unit: 'szt.' as const },
+      { onlineSeller: 'Other' },
+      { priceM2: undefined },
+      { priceM2: 98.98 },
+      { fetchedAt: prior.fetchedAt },
+      { fetchedAt: '2026-12-01' },
+    ])
+      expect(refreshCarton(prior, { ...quote, ...bad })).toBe(prior);
+    for (const bad of [
+      { ...prior, calculated: true },
+      { ...prior, soldByPiece: true as const },
+      { ...prior, value: null },
+      { ...prior, fetchedAt: '2027-01-03' },
+    ])
+      expect(refreshCarton(bad, quote)).toBe(bad);
+    expect(refreshCarton(prior, { ...quote, priceM2: 80, value: 115.2 }).value).toBe(115.2);
+    expect(prior.value).toBe(142.53);
+  });
+
   it('matches each reviewed SKU to a single product, its selling unit, seller and pack price', () => {
     const rows = new Map(localDepartment().map((entry) => [entry.good.url, entry.good]));
     const tiles = new Map(FINISH_CATALOG.map((t) => [t.sourceUrl, t]));
