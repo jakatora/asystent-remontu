@@ -52,6 +52,22 @@ test('builds a checked offer from the public product page in Polish local time',
     hapi.parcel.lines.join('<br />') +
     '</div>';
   assert.deepEqual(readOffer(marketTapObservation(html, info)), readOffer(hapi));
+  assert.deepEqual(
+    readOffer(marketTapObservation(html, { ...info, offers: [['1', '1 op. = 1 szt']] })),
+    readOffer(hapi)
+  );
+  const regional = marketTapObservation(html, {
+    ...info,
+    delivery: [
+      'InPost Paczkomat 24/7 - 12.99 zł',
+      'na terenie miasta: Kraków, powyżej 2000 zł dostawa GRATIS! - 45 zł',
+      'na terenie woj. małopolskiego - 99 zł',
+    ],
+  });
+  assert.equal(readOffer(regional).state, 'regional');
+  assert.equal(readOffer(regional).singlePLN, undefined);
+  assert.equal(readOffer({ ...regional, shipping: hapi.shipping }), undefined);
+  assert.equal(readOffer({ ...regional, emptyTransport: true }), undefined);
   assert.equal(marketTapObservation(html.replace('1202001', '1202002'), info), undefined);
   assert.equal(marketTapObservation(html.replace('3790,0', '3791,0'), info), undefined);
   assert.equal(marketTapObservation(html.replace('<button', '<button disabled'), info), undefined);
@@ -63,6 +79,7 @@ test('builds a checked offer from the public product page in Polish local time',
     { delivery: [] },
     { offers: [['2', '2 szt']] },
     { offers: [['1', '1 op.']] },
+    { offers: [['1', '1 op. = 2 szt']] },
     { currentTotal: '97,98' },
     { disabled: true },
     { cart: false },

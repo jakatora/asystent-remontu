@@ -74,11 +74,11 @@ Zestawienie działów z 2027-01-02, po odjęciu powtórzeń w obrębie sklepu or
 
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
-| Castorama | 2 465 | 2 200 | 2 330 | 0 |
-| Leroy Merlin | 5 101 | 4 801 | 5 090 | 313 |
-| Merkury Market | 13 037 | 12 996 | 13 033 | 0 |
+| Castorama | 2 465 | 2 202 | 2 330 | 0 |
+| Leroy Merlin | 5 101 | 4 805 | 5 090 | 313 |
+| Merkury Market | 13 373 | 13 338 | 13 369 | 0 |
 | Bricomarché | 2 993 | 1 355 | 2 808 | 0 |
-| Łącznie | 23 596 | 21 352 | 23 261 | 313 |
+| Łącznie | 23 932 | 21 700 | 23 597 | 313 |
 
 W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 313 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
@@ -184,12 +184,16 @@ Blat na rysunku jest poglądowy. Koszt blatu, jego wycięcia, montażu i dostawy
 
 ## Baterie kuchenne
 
-1. Po wyborze zlewu naciśnij **Dobierz baterię**. Wpisz „czarna bateria”, nazwę serii, numer produktu lub EAN. Możesz wybrać sklep, ograniczyć wysokość i włączyć **Tylko z ceną**. Gdy podasz maksymalną wysokość, zobaczysz tylko modele ze znanym wymiarem.
+1. Po wyborze zlewu naciśnij **Dobierz baterię**. Wpisz „czarna bateria”, serię, EAN albo kod sklepu, np. 1200866. Aby ukryć modele bez ceny za sztukę, wybierz **Tylko z ceną**. Filtr **Pasuje wysokością** sprawdzi miejsce nad zlewem i pominie modele bez podanego wymiaru.
 2. Jeśli sklep nie podaje wysokości, wpisz całkowitą wysokość w centymetrach z karty technicznej. Wartość dotyczy tylko tej instalacji. Zasięg wylewki jest innym parametrem. Gdy go brakuje, podgląd pokazuje szacowany kształt i ostrzeżenie.
 3. Sprawdź luz nad baterią i otwieranie okna. Przy obliczaniu luzu przyjęto blat 2,5 cm i rant 0,8 cm. Rysunki w 2D i 3D są poglądowe. Przed zakupem sprawdź położenie otworu, grubość blatu i wymagania montażowe.
 4. Jeżeli bateria jest w zestawie, wybierz **Zostaw tylko zestaw**. Możesz też zacząć od **Dobierz do zlewu** w produktach lub zakupach. Zapis przenosi jedną sztukę z listy na plan i zachowuje własną cenę. Zmiana szafki w edytorze pozostawia zamontowany zestaw w poprzedniej szafce.
+5. Włącz **Z dostawą** i wpisz kod pocztowy. Najpierw zobaczysz najniższe sumy za jedną baterię z dostawą. Pozostałe oferty wymagają potwierdzenia kosztu wysyłki lub ceny. Przy ofercie bez ceny za sztukę możesz wpisać własną w złotych. Po zapisaniu będzie obowiązywać dla tego modelu w pomieszczeniu.
+6. Gdy kupujesz kilka rzeczy w tym samym sklepie, po wyborze baterii rozwiń przycisk „Co obejmuje cena?”. Zobaczysz produkty, ilości i ich koszt w zamówieniu u tego sprzedawcy. Na dole pozostaje wartość edytowanego zestawu bez dostawy. W **Zakupach** możesz przeliczyć koszyk dla pozostałych pomieszczeń i zaznaczyć kupione produkty.
 
-Przykład z 2027-01-01. Do powyższego zestawu za 1 466,99 zł dodano [baterię GoodHome Gevuina](https://www.castorama.pl/bateria-zlewozmywakowa-goodhome-gevuina-ruchoma-wylewka-czarna/3663602482017_CAPL.prd) za 308 zł. Razem to 1 774,99 zł przed doliczeniem blatu, usług i dostawy. Po ponownym otwarciu edytora zobaczysz wartość zlewu i baterii 1 007,99 zł. Szafki są już na planie i pozostają w kosztorysie pokoju.
+**Przykład z 2027-01-02.** Dla kodu 30-001 sama [bateria Kongo](https://www.merkurymarket.pl/produkt/bateria-zlewozmywakowa-stojaca-kongo-k005-0,131764.html) kosztowała 209 zł, a z kurierem 223,99 zł. Z trzema szafkami Valorous za 767 zł produkty kosztowały 976 zł. Dostawa całego zamówienia kosztowała według cennika 45 zł, co dało **1 021 zł**. Zlew od innego sprzedawcy ma osobną wycenę.
+
+Przykład z 2027-01-01. Do zestawu szafek i zlewu za 1 466,99 zł dodano [baterię GoodHome Gevuina](https://www.castorama.pl/bateria-zlewozmywakowa-goodhome-gevuina-ruchoma-wylewka-czarna/3663602482017_CAPL.prd) za 308 zł. Razem to 1 774,99 zł przed doliczeniem blatu, usług i dostawy. Po ponownym otwarciu edytora zobaczysz wartość zlewu i baterii 1 007,99 zł. Szafki są już na planie i pozostają w kosztorysie pokoju.
 
 ## Baterie łazienkowe i zbliżenie w 3D
 
@@ -403,7 +407,7 @@ Każdy rekord dotyczy karty jednego sklepu. Różne sklepy mogą oferować ten s
 | Baterie łazienkowe | 1 523 | 1 484 | 1 519 |
 | W tym szafki z umywalką z obu grup wyposażenia | 179 | 173 | 179 |
 | Zlewozmywaki | 264 | 254 | 264 |
-| Baterie kuchenne | 198 | 70 | 198 |
+| Baterie kuchenne | 534 | 418 | 534 |
 | Drzwi wewnętrzne | 416 | 401 | 416 |
 | Okna, w tym 84 ze znanym minimalnym otworem | 116 | 116 | 116 |
 | Lokalne karty Bricomarché ze 154 kategorii | 2 791 | 1 240 | 2 581 |
@@ -671,7 +675,7 @@ Spisy [Castoramy](https://www.castorama.pl/static/sitemap_products2.xml) i [Bric
 API z 2027-01-01 zawiera 2 402 928 kart. Na bazę v10 nałożono 118 dodatkowych kart Castoramy i 1 182 brakujące adresy zdjęć (1 176 w Castoramie, 6 w Bricomarché), w tym 130 adresów z kart grzejników. Warstwa w pamięci serwera zachowuje kolejność i numery wierszy tak jak pełne scalenie. Działa tylko przy zgodnej dacie, licznikach źródeł i ostatnim numerze wiersza v10. Nie zmienia danych na wolumenie. Po pełnej wymianie pliku na v11 lub nowszy nie doda tych kart po raz drugi.
 
 1. Przy następnym imporcie użyj pełnego pliku `catalog-20270101-v11-heat.sqlite` do walidacji. Jeżeli serwer nadal ma fizyczny plik v10, generuj dla niego jedną zbiorczą różnicę względem v10.
-2. Zbuduj `pack`, `delta` i `merge` według instrukcji powyżej. Zweryfikuj, że kolejny przebieg `delta` na scalonej bazie nie wykazuje braków. Z 23 604 kart po wycofaniu dwóch płytek i sześciu baterii Castoramy w działach widać 23 596.
+2. Zbuduj `pack`, `delta` i `merge` według instrukcji powyżej. Zweryfikuj, że kolejny przebieg `delta` na scalonej bazie nie wykazuje braków. Po rozszerzeniu działu baterii kuchennych 2027-01-02 katalog lokalny ma 23 940 kart. Po odjęciu dwóch wycofanych płytek i sześciu baterii Castoramy w działach widać 23 932 karty. Nowe pozycje Merkury Market pochodziły z istniejącego indeksu.
 3. Po sprawdzeniu zastąp pakiet w backendzie w `src/services/remont-designer-v11.json.gz`. Przy zmianie wersji bazowej dostosuj kontrolę w `remont-designer-additions.cjs`. Testy serwera porównują numery produktów, stronicowanie i adresy zdjęć. Dla tej wersji porównano też 196 stron wyników z kopią po scaleniu.
 4. Po wdrożeniu sprawdź wersję API przez wyszukiwarkę. Test `QA_ONLINE=1` z `QA_INDEX_V11=1` sprawdza m.in. kod łóżka 5903855109148, materac 5903631115776 i zdjęcie gresu 0718472888872.
 
@@ -743,21 +747,37 @@ Dla tej partii generator używa `reviewCarton` do sprawdzenia powierzchni paczki
 
 ### Baterie ze sklepów
 
-Zestaw z 2027-01-01 obejmuje baterie kuchenne do montażu stojącego. Pozycje bez potwierdzonej ceny pozostają bez wyceny sklepu. Wymiary z opakowania nie są danymi montażowymi.
+Zestaw z 2027-01-02 obejmuje baterie kuchenne do montażu stojącego. Dla każdej jest adres zdjęcia. Przy 379 pozycjach trzeba podać wysokość całkowitą przed umieszczeniem na planie. Wymiary opakowania służą wyłącznie do oszacowania dostawy.
 
 | Sklep i przykładowa karta | Modele | Z ceną | Z wysokością | Z zasięgiem |
 | --- | ---: | ---: | ---: | ---: |
-| [Castorama · Gevuina](https://www.castorama.pl/bateria-zlewozmywakowa-goodhome-gevuina-ruchoma-wylewka-czarna/3663602482017_CAPL.prd) | 23 | 21 | 22 | 19 |
-| [Leroy Merlin · Boro](https://www.leroymerlin.pl/produkty/bateria-kuchenna-boro-czarna-wylewka-u-34-cm-neo-deante-86223891.html) | 38 | 23 | 36 | 0 |
-| [Merkury Market · Rea Fresh High](https://www.merkurymarket.pl/produkt/bateria-kuchenna-rea-fresh-high-czarna,235611.html) | 25 | 19 | 14 | 9 |
+| [Castorama · Gevuina](https://www.castorama.pl/bateria-zlewozmywakowa-goodhome-gevuina-ruchoma-wylewka-czarna/3663602482017_CAPL.prd) | 23 | 23 | 22 | 19 |
+| [Leroy Merlin · Boro](https://www.leroymerlin.pl/produkty/bateria-kuchenna-boro-czarna-wylewka-u-34-cm-neo-deante-86223891.html) | 38 | 27 | 36 | 0 |
+| [Merkury Market · Rea Fresh High](https://www.merkurymarket.pl/produkt/bateria-kuchenna-rea-fresh-high-czarna,235611.html) | 361 | 361 | 41 | 9 |
 | [Bricomarché · MAGIC](https://www.bricomarche.pl/bateria-zlewozmywakowa-z-filtrem-magic-czarna-invena) | 112 | 7 | 56 | 106 |
-| Łącznie | 198 | 70 | 128 | 134 |
+| Łącznie | 534 | 418 | 155 | 134 |
+
+- Z 387 kart Merkury Market sprawdzonych ze zdjęciami do doboru trafiło 361. Pominięto m.in. baterie ścienne, rozbieżne przeznaczenie, niepotwierdzony montaż i karton z dwiema sztukami. Dla 346 modeli są krajowe wyceny jednej sztuki i terminy realizacji, 6 ma tylko dostępny transport regionalny do domu, a 9 wymaga potwierdzenia dostępności. Dla 234 kart znamy wymiary i masę jednej paczki. Można je łączyć z bateriami łazienkowymi według tych samych zasad.
+- Najniższa pełna wycena w tej grupie dla 00-002 to [Hapi](https://www.merkurymarket.pl/produkt/bateria-zlewozmywakowa-stojaca-hapi,18740.html) za 59,99 zł i 14,99 zł kuriera, łącznie 74,98 zł. W dwóch kolejnych odczytach bezpośrednio u sprzedawcy [Rexa Black](https://www.merkurymarket.pl/produkt/bateria-zlewozmywakowa-rexa-black,144554.html) kosztowała 119 zł. Wcześniejsza cena wynosiła 159,90 zł. Zapamiętane kopie strony mogą pokazywać inną kwotę.
+- W 11 ofertach partnerów Leroy Merlin brakuje potwierdzenia jednostki sprzedaży. Cena oferty pozostaje widoczna, ale nie zasila automatycznie kosztorysu. Stawka „od” nie daje pełnej wyceny. U każdego sprzedawcy liczymy osobną dostawę. Brakuje też 105 cen Bricomarché. Bezpłatny odbiór w punkcie nie określa ceny produktu ani wysyłki do domu.
 
 ```sh
 node scripts/designer-taps.mjs baterie.json sprawdzone-zdjecia.json
 ```
 
 Pierwszy plik zawiera pełną tablicę `TapCard`, drugi mapuje potwierdzone adresy kart na adresy zdjęć. Import sprawdza sklep, SKU, pola liczbowe i adresy zdjęć. Wysokość całkowita i zasięg są niezależne, podane w milimetrach. Testy porównują też adresy, jednostki i ceny z ofertami w dziale kuchennym.
+
+**Aktualizacja z odczytów sklepowych**
+
+```sh
+node scripts/designer-merkury.mjs odczyt 387 katalog.sqlite --delivery kody.json
+node scripts/designer-kitchen-cards.mjs odczyt zdjecia.json castorama.json wynik
+node scripts/designer-taps.mjs wynik/kitchen.json wynik/images.json
+node scripts/designer-tap-offers.mjs wynik/observations.json --preview
+node scripts/designer-tap-offers.mjs leroy.json --preview
+```
+
+W pierwszym poleceniu dopasuj limit do liczby wskazanych kodów. Plik `zdjecia.json` mapuje SKU Merkury Market na zweryfikowane adresy zdjęć. W `castorama.json` użyj tablicy odczytów głównej oferty z nazwą i sprzedawcą lub pustej tablicy. Sprawdź odrzucone karty w `wynik/excluded.json`. Format odczytów Leroy Merlin pokazuje `scripts/designer-kitchen-cards.test.mjs`. Po weryfikacji powtórz dwa ostatnie polecenia bez `--preview` i zatwierdź oba pliki katalogu razem. Aktualizacja wymaga uruchomienia skryptów.
 
 ### Zestawy łazienkowe
 

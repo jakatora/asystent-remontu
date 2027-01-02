@@ -1,4 +1,6 @@
 import { BATH_TAPS } from '@/data/designer-bath-taps';
+import { KITCHEN_TAPS } from '@/data/designer-taps';
+import type { TapCard } from './tap-products';
 import { CAST_TAP_PRICES } from '@/data/designer-cast-tap-prices';
 import { RETAIL_TAP_OFFERS } from '@/data/designer-tap-offers';
 import type { BathTap } from './bath-tap-products';
@@ -27,7 +29,8 @@ export type RetailTapOffer = Omit<Evidence, 'store'> & { priorValue?: number; pr
         carton?: TapCarton;
       }
     | { store: 'merkurymarket'; state: 'package'; pieces: number; referencePLN: number; value?: never }
-    | { store: 'leroymerlin'; state: 'cart'; value: number; fromPLN: number }
+    | { store: 'merkurymarket'; state: 'regional'; value: number }
+    | { store: 'leroymerlin'; state: 'cart'; value: number; fromPLN: number; seller?: string }
     | {
         store: 'leroymerlin';
         state: 'partner';
@@ -62,8 +65,7 @@ export const checkTapIds: string[] = [];
 
 // Keep historical dimensions for installed mixers and suppress discontinued
 // offers from the picker. A newer retailer import supersedes an older observation.
-export const activeBathTaps: BathTap[] = [];
-for (const tap of BATH_TAPS) {
+function reviewedOffer(tap: BathTap | TapCard) {
   const offer = retail.get(tap.sourceUrl);
   if (
     offer &&
@@ -75,6 +77,17 @@ for (const tap of BATH_TAPS) {
   ) {
     tapOffers.set(tap.sourceUrl, offer);
     if (offer.store === 'merkurymarket') market.set(offer.sku, offer);
+    return offer;
+  }
+}
+export const reviewedKitchenTaps: TapCard[] = KITCHEN_TAPS.map((tap) => {
+  const offer = reviewedOffer(tap);
+  return offer ? { ...tap, value: offer.value, fetchedAt: offer.fetchedAt } : tap;
+});
+export const activeBathTaps: BathTap[] = [];
+for (const tap of BATH_TAPS) {
+  const offer = reviewedOffer(tap);
+  if (offer) {
     activeBathTaps.push({ ...tap, value: offer.value, fetchedAt: offer.fetchedAt });
     continue;
   }

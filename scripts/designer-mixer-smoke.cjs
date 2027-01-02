@@ -56,6 +56,11 @@ module.exports = async function run(page, shot) {
       await check('pair', 'mixer-order');
       assert.match(await el('mixer-courier-saving').innerText(), /O 14,99\szł mniej/);
       assert.match(await readOrder(), /1 paczka .*133,98 zł.*14,99 zł.*148,97 zł.*0,99 kg/);
+      await click('tap-order-expand');
+      await check('store-items', 'tap-order-lines');
+      assert.match(await el('tap-order-lines').innerText(), /48,99/);
+      assert.match(await el('tap-order-lines').innerText(), /84,99/);
+      await click('tap-order-expand');
       await click('mixer-inputs');
       await el('mixer-own-price').fill('49');
       await check('edited', 'mixer-order');

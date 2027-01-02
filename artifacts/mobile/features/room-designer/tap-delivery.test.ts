@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { RETAIL_TAP_OFFERS } from '@/data/designer-tap-offers';
 import { bathTap, bathTapId, bathTapPurchase, type BathTap } from './bath-tap-products';
 import { tapOffers, tapReference } from './reviewed-bath-taps';
+import { kitchenTap } from './tap-products';
 import { createRoomDesign, createPlacedItem } from './factory';
 import { groupDelivery } from './designer-delivery';
 import { priceModels, quoteModel } from './fixture-delivery';
@@ -33,6 +34,7 @@ describe('Bathroom mixer prices and single-product delivery', () => {
     expect(tapOffers.size).toBeGreaterThanOrEqual(290);
     expect(RETAIL_TAP_OFFERS.filter((r) => r.value != null).length).toBeGreaterThanOrEqual(288);
     for (const r of RETAIL_TAP_OFFERS) {
+      if (kitchenTap(bathTapId(r))) continue;
       const t = bathTap(bathTapId(r))!;
       expect(t.sourceUrl).toBe(r.sourceUrl);
       expect(t.value).toBe(r.value);
@@ -48,6 +50,9 @@ describe('Bathroom mixer prices and single-product delivery', () => {
       if (r.state === 'verify' || r.state === 'package') {
         expect(order.delivery.reason).toBe('stock');
         expect(quoteModel(t, r.value ?? 100, city).shipping).toBeUndefined();
+      } else if (r.state === 'regional') {
+        expect(quoteModel(t, r.value, dest).shipping).toBeUndefined();
+        expect(quoteModel(t, r.value, city).shipping).toBe(45);
       } else if (r.store === 'merkurymarket') {
         const q = quoteModel(t, r.value, dest);
         expect(q.shipping).toBe(r.singlePLN);

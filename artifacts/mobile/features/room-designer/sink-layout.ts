@@ -249,7 +249,7 @@ export function installedSink(room: RoomDesign, item: PlacedItem) {
   const problem=fit.problem??tap?.problem;
   return { spec, card, ...fit, tap, problem, valid:!problem };
 }
-export function fitSink(room: RoomDesign, id: string, choice?: FittedSink): Partial<RoomDesign> | undefined {
+export function fitSink(room: RoomDesign, id: string, choice?: FittedSink, tapPrice?: number): Partial<RoomDesign> | undefined {
   const item = room.items.find((v) => v.id === id);
   if (!item || !isSinkBase(item)) return;
   const spec = restoreSink(choice),
@@ -262,6 +262,8 @@ export function fitSink(room: RoomDesign, id: string, choice?: FittedSink): Part
   if (choice?.tapKey != null && (!spec?.tapKey || spec.tapKey!==choice.tapKey || !card ||
       tapClearance(room,item,card,spec.topDepthCm,spec.side,spec)?.problem)) return;
   if (!spec && !item.fittedSink) return;
+  if (tapPrice != null && (!spec?.tapKey || room.ownedItemIds?.includes(spec.tapKey) ||
+      !Number.isFinite(tapPrice) || tapPrice <= 0 || tapPrice > 999999.99 || Number(tapPrice.toFixed(2)) !== tapPrice)) return;
   let goods = room.goods;
   let priceOverrides = room.priceOverrides;
   function movePurchase(nextKey?:string,priorKey?:string,value?:number) {
@@ -277,6 +279,7 @@ export function fitSink(room: RoomDesign, id: string, choice?: FittedSink): Part
   }
   movePurchase(spec?.shopKey,item.fittedSink?.shopKey,card?.value);
   movePurchase(spec?.tapKey,item.fittedSink?.tapKey,kitchenTap(spec?.tapKey)?.value);
+  if (tapPrice != null && spec?.tapKey) priceOverrides = { ...priceOverrides, [spec.tapKey]: tapPrice };
   return {
     items: room.items.map((v) => (v.id === item.id ? { ...v, fittedSink: spec } : v)),
     goods,

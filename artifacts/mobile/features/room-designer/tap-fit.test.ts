@@ -36,7 +36,7 @@ describe('Product selection for a kitchen mixer', () => {
   it('uses the same product, price and picture in the department and picker', () => {
     const offers = new Map(localDepartment(undefined, 'kuchnia').map((c) => [c.good.id, c]));
     expect(tapCards.size).toBe(KITCHEN_TAPS.length);
-    for (const p of KITCHEN_TAPS) {
+    for (const p of tapCards.values()) {
       const key = sinkKey(p);
       expect(kitchenTap(key)).toBe(p);
       expect(parseProductLink(p.sourceUrl)).toMatchObject({ store: p.store, sku: p.sku });

@@ -59,7 +59,8 @@ import {
   type ProductFacts,
 } from '@/features/room-designer/product-facts';
 import { formatPln, formatPlDate } from '@/features/room-designer/room-cost';
-import { tapOffers } from '@/features/room-designer/reviewed-bath-taps';
+import { tapOffers, tapReference } from '@/features/room-designer/reviewed-bath-taps';
+import { kitchenTap } from '@/features/room-designer/tap-products';
 
 export const endpoint =
   process.env.EXPO_PUBLIC_DESIGNER_URL ||
@@ -580,6 +581,8 @@ export function GoodsCard({
         : undefined;
   const shown = saved ?? fromShop ?? good;
   const price = design.priceOverrides?.[good.id] ?? shown.price;
+  const tapRef = price == null && shown.url ? tapReference(shown.url) : undefined;
+  const article = market?.article ?? kitchenTap(good.id)?.article;
   const code = barcode(shown.url);
   const match = roomComparison(design, shown);
   const alternative =
@@ -653,8 +656,15 @@ export function GoodsCard({
           </Txt>
           <Txt style={small}>
             {shown.store ?? (good.kind === 'tool' ? 'Narzędzie' : 'Materiał')} ·{' '}
-            {price == null ? 'Brak ceny' : formatPln(price) + ' / ' + shown.unit}
+            {price != null ? formatPln(price) + ' / ' + shown.unit
+              : tapRef ? 'Brak ceny za sztukę' : 'Brak ceny'}
           </Txt>
+          {tapRef && (
+            <Txt style={small} testID={'shop-reference-' + tapRef.sku}>
+              {tapRef.state === 'partner' ? 'Oferta · ' + tapRef.seller : 'Za opakowanie'} ·{' '}
+              {formatPln(tapRef.referencePLN)} ({formatPlDate(tapRef.fetchedAt)})
+            </Txt>
+          )}
           {!refresh && <PriceChange bed={bedModels.get(good.id)??partByKey(good.id)}
             tapUrl={good.url && shown.unit === 'szt.' && price === tapOffers.get(good.url)?.value ? good.url : undefined}/>}
           {manualBedroom.has(good.id)&&<Txt style={small}>Sprawdź wymiary w sklepie. Brakuje danych do automatycznego doboru.</Txt>}
@@ -662,7 +672,7 @@ export function GoodsCard({
           {!!restricted && <Txt style={{...small,color:'#92400E'}} testID="carton-restriction">{restricted}</Txt>}
           {!!spec && <Txt testID="tile-spec" style={small}>{spec}</Txt>}
           {cartonFor(good.id)?.referenceOnly && <Txt style={{...small,color:'#92400E'}} testID="tile-reference">Parametry z wcześniejszej karty. Sprawdź etykietę i aktualną cenę.</Txt>}
-          {market?.article && <Txt style={small}>Kod sklepu {market.article}</Txt>}
+          {article && <Txt style={small}>Kod sklepu {article}</Txt>}
           {!!market?.unitsPerCarton && !!market.perPiecePLN && <Txt testID="carton-pieces" w="semibold" style={{fontSize:13,lineHeight:19,color:Colors.text}}>
             Tylko paczki · {market.unitsPerCarton} szt. × {formatPln(details?.carton?.priceEach ?? market.perPiecePLN)}
           </Txt>}

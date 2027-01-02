@@ -3,22 +3,41 @@ import { Linking, View, TextInput, StyleSheet } from 'react-native';
 import type { RoomDesign } from '@/types/room-designer';
 import { Colors as C } from '@/constants/colors';
 import { Txt } from '@/components/ui/Txt';
-import { Action, Picture } from './ShopSearch';
+import { Action, Picture, PriceChange } from './ShopSearch';
+import { TapOrderItems } from './TapOrderItems';
+import { DeliveryOptions, type DestinationForm } from './DeliveryDestination';
 import { sinkKey, sinkNumber } from '@/features/room-designer/sink-products';
-import { searchTaps, tapDims, type TapCard } from '@/features/room-designer/tap-products';
+import { tapDims, type TapCard } from '@/features/room-designer/tap-products';
+import { tapPrice, selectKitchenTaps, parseTapPrice } from '@/features/room-designer/kitchen-tap-selection';
+import { quoteModel, type ModelQuote } from '@/features/room-designer/fixture-delivery';
+import { storeCondition, productCondition } from '@/features/room-designer/cartons';
+import { tapReference } from '@/features/room-designer/reviewed-bath-taps';
+import type { previewKitchenTapOrder } from '@/features/room-designer/tap-order-preview';
 import type { tapClearance } from '@/features/room-designer/tap-fit';
 import { stores, type Store } from '@/features/room-designer/store-finishes';
 import { formatPln } from '@/features/room-designer/room-cost';
 
-export function tapPrice(design: RoomDesign, p: TapCard) {
-  const id = sinkKey(p);
-  return design.ownedItemIds?.includes(id)
-    ? 0
-    : (design.priceOverrides?.[id] ?? design.goods?.find((g) => g.id === id)?.price ?? p.value);
-}
-function Details({ design, tap, manual }: { design: RoomDesign; tap: TapCard; manual?: number }) {
-  const value = tapPrice(design, tap);
+function Details({
+  design,
+  tap,
+  manual,
+  quote,
+  ownPrice,
+}: {
+  design: RoomDesign;
+  tap: TapCard;
+  manual?: number;
+  quote?: ModelQuote;
+  ownPrice?: number;
+}) {
+  const value = ownPrice ?? tapPrice(design, tap);
   const id = sinkKey(tap);
+  const owned = design.ownedItemIds?.includes(id);
+  const own = ownPrice != null || design.priceOverrides?.[id] != null || value !== tap.value;
+  const ref = !owned && value == null && tapReference(tap.sourceUrl);
+  const restriction = productCondition(tap.sourceUrl);
+  const condition = !owned && storeCondition(tap.sourceUrl, quote?.destination?.now);
+  const mode = quote?.parcels?.[0]?.fee.reason;
   return (
     <>
       <View style={s.line}>
@@ -28,17 +47,52 @@ function Details({ design, tap, manual }: { design: RoomDesign; tap: TapCard; ma
             {tap.name}
           </Txt>
           <Txt style={s.small}>
-            {stores[tap.store]} · {tap.fetchedAt.split('-').reverse().join('.')}
+            {stores[tap.store]}
+            {tap.article ? ' · ' + tap.article : ''}
           </Txt>
           <Txt w="semibold" style={s.main}>
-            {design.ownedItemIds?.includes(id)
+            {owned
               ? 'Mam już'
-              : value == null
-                ? 'Brak ceny'
-                : formatPln(value) + (design.priceOverrides?.[id] != null ? ' · Twoja cena' : '')}
+              : Number.isNaN(value)
+                ? 'Sprawdź cenę'
+                : value != null
+                  ? formatPln(value) + (own ? ' · Twoja cena' : '')
+                  : ref
+                    ? 'Oferta · ' + formatPln(ref.referencePLN)
+                    : tap.store === 'bricomarche'
+                      ? 'Sprawdź cenę w swoim sklepie'
+                      : 'Brak ceny'}
           </Txt>
+          {!!ref && (
+            <Txt testID={'tap-ref-' + tap.sku} style={s.small}>
+              Potwierdź cenę za sztukę
+            </Txt>
+          )}
+          {!owned && !own && (value != null || ref) && (
+            <Txt style={s.small}>Cena z {tap.fetchedAt.split('-').reverse().join('.')}</Txt>
+          )}
+          {!owned && !own && value != null && <PriceChange tapUrl={tap.sourceUrl} />}
+          {!!condition && <Txt style={s.small}>{condition}</Txt>}
         </View>
       </View>
+      {quote?.destination && !owned && (
+        <View testID={'tap-delivery-' + tap.sku} style={{ gap: 3 }}>
+          {quote.deliveredTotal != null ? (
+            <>
+              <Txt style={s.small}>
+                {mode === 'courier' ? 'Kurier' : mode === 'bulky' ? 'Kurier wielkogabarytowy' : 'Dostawa'}
+                {' · '}
+                {quote.destination.postcode} · {formatPln(quote.shipping!)}
+              </Txt>
+              <Txt w="bold" style={[s.main, { color: C.primaryDark }]}>
+                Bateria z dostawą · {formatPln(quote.deliveredTotal)}
+              </Txt>
+            </>
+          ) : (
+            !restriction && <Txt style={s.small}>Koszt dostawy do potwierdzenia</Txt>
+          )}
+        </View>
+      )}
       <Txt style={s.small}>
         {tapDims(tap, manual)}
         {tap.spout ? ' · ' + tap.spout.toLowerCase() : ''}
@@ -50,10 +104,14 @@ export function TapPicker({
   design,
   choose,
   selected,
+  delivery,
+  fits,
 }: {
   design: RoomDesign;
   choose: (id: string) => void;
   selected?: string;
+  delivery: DestinationForm;
+  fits: (tap: TapCard) => boolean;
 }) {
   const [query, search] = useState('');
   const [store, setStore] = useState<Store>();
@@ -61,17 +119,20 @@ export function TapPicker({
   const [priced, onlyPriced] = useState(false);
   const [limit, show] = useState(10);
   const maximum = /^\d{1,2}([,.]\d)?$/.test(max.trim()) ? Number(max.trim().replace(',', '.')) * 10 : 0;
-  const options = searchTaps(query, store)
-    .filter(
-      (p) =>
-        (!priced || tapPrice(design, p) != null) && (!max.trim() || (!!p.heightMm && p.heightMm <= maximum))
-    )
-    .sort(
-      (a, b) =>
-        Number(!a.heightMm) - Number(!b.heightMm) ||
-        (tapPrice(design, a) ?? Infinity) - (tapPrice(design, b) ?? Infinity) ||
-        a.name.localeCompare(b.name, 'pl')
-    );
+  const [fitOnly, setFitOnly] = useState(false);
+  const { destination } = delivery;
+  const {
+    sorted: options,
+    quotes,
+    complete,
+  } = selectKitchenTaps(design, {
+    query,
+    store,
+    maxMm: max.trim() ? maximum : undefined,
+    priced,
+    fits: fitOnly ? fits : undefined,
+    destination,
+  });
   return (
     <>
       <TextInput
@@ -126,13 +187,30 @@ export function TapPicker({
             show(10);
           }}
         />
-        <Txt testID="tap-count" style={s.small}>
-          Wyniki · {options.length}
-        </Txt>
+        <Action
+          id="tap-fit"
+          label="Pasuje wysokością"
+          active={fitOnly}
+          press={() => {
+            setFitOnly(!fitOnly);
+            show(10);
+          }}
+        />
       </View>
       {max.trim() && !maximum ? <Txt style={s.warn}>Podaj wysokość w cm, np. 42,5.</Txt> : null}
+      <DeliveryOptions form={delivery} prefix="tap" />
+      <Txt testID="tap-count" w="semibold" style={s.main}>
+        {destination
+          ? 'Z wyceną dostawy · ' + complete + ' z ' + options.length
+          : 'Wyniki · ' + options.length}
+      </Txt>
       <Txt style={s.small}>
-        Najpierw modele o znanej wysokości, od najniższej ceny. Sprawdź sposób montażu i średnicę otworu.
+        {destination
+          ? complete
+            ? 'Najpierw najniższe ceny z dostawą jednej baterii.'
+            : 'Brak pełnych wycen dostawy. Pokazujemy ceny baterii.'
+          : 'Najpierw modele o znanej wysokości, od najniższej ceny.'}
+        {fitOnly ? ' Sprawdź jeszcze otwieranie okna i sposób montażu.' : ''}
       </Txt>
       {!options.length && (
         <View style={s.card}>
@@ -145,6 +223,7 @@ export function TapPicker({
               search('');
               setStore(undefined);
               onlyPriced(false);
+              setFitOnly(false);
               show(10);
             }}
           />
@@ -152,7 +231,7 @@ export function TapPicker({
       )}
       {options.slice(0, limit).map((tap) => (
         <View key={sinkKey(tap)} style={s.card}>
-          <Details design={design} tap={tap} />
+          <Details design={design} tap={tap} quote={quotes.get(tap.sourceUrl)} />
           <View style={s.wrap}>
             <Action
               id={'tap-pick-' + tap.sku}
@@ -180,6 +259,10 @@ type SummaryProps = {
   browse: () => void;
   remove: () => void;
   fromList: boolean;
+  destination: DestinationForm['destination'];
+  order: ReturnType<typeof previewKitchenTapOrder>;
+  unit: string;
+  setUnit: (value: string) => void;
 };
 export function TapSummary({
   design,
@@ -190,8 +273,19 @@ export function TapSummary({
   browse,
   remove,
   fromList,
+  order,
+  destination,
+  unit,
+  setUnit,
 }: SummaryProps) {
   const tap = result?.card;
+  const owned = tap && design.ownedItemIds?.includes(sinkKey(tap));
+  const ownPrice = !owned && !included ? parseTapPrice(unit) : undefined;
+  const value = tap && (ownPrice ?? tapPrice(design, tap));
+  const quote =
+    tap && !owned && !included && value != null && Number.isFinite(value)
+      ? quoteModel(tap, value, destination)
+      : undefined;
   return (
     <View style={s.card} testID="tap-section">
       <Txt w="semibold" style={s.main}>
@@ -204,7 +298,61 @@ export function TapSummary({
       )}
       {tap && result && (
         <>
-          <Details design={design} tap={tap} manual={result.height} />
+          <Details
+            design={design}
+            tap={tap}
+            manual={result.height}
+            quote={order ? undefined : quote}
+            ownPrice={ownPrice}
+          />
+          {!included && !owned && (
+            <View style={[s.line, { alignItems: 'center' }]}>
+              <Txt style={[s.small, { flex: 1 }]}>Twoja cena (zł/szt.){'\n'}Opcjonalnie</Txt>
+              <TextInput
+                testID="tap-unit"
+                accessibilityLabel="Twoja cena baterii w złotych za sztukę"
+                keyboardType="decimal-pad"
+                style={[s.input, { width: 106 }]}
+                value={unit}
+                placeholder={tapPrice(design, tap)?.toFixed(2).replace('.', ',') ?? 'Brak ceny'}
+                placeholderTextColor={C.textSecondary}
+                onChangeText={setUnit}
+              />
+            </View>
+          )}
+          {order && destination && (
+            <View
+              testID="tap-order"
+              style={{ backgroundColor: C.primaryBg, borderRadius: 10, gap: 4, padding: 10 }}
+            >
+              <Txt style={s.main} w="semibold">
+                Zakupy do pomieszczenia · {order.shop}
+              </Txt>
+              <Txt style={s.small}>
+                {order.missing ? 'Produkty z ceną' : 'Produkty'} · {formatPln(order.subtotal / 100)}
+              </Txt>
+              {order.total != null && order.shipping != null ? (
+                <>
+                  <Txt style={s.small}>
+                    Dostawa do {destination.postcode} · {formatPln(order.shipping / 100)}
+                  </Txt>
+                  <Txt style={[s.main, { color: C.primaryDark }]} w="bold">
+                    Razem z dostawą · {formatPln(order.total / 100)}
+                  </Txt>
+                </>
+              ) : (
+                <Txt style={s.small}>
+                  {order.missing
+                    ? 'Uzupełnij brakujące ceny w zakupach.'
+                    : 'Dostawa całego zamówienia do potwierdzenia.'}
+                </Txt>
+              )}
+              {!!order.saving && (
+                <Txt style={s.small}>Wspólna paczka obniża koszt o {formatPln(order.saving / 100)}.</Txt>
+              )}
+              <TapOrderItems lines={order.lines} />
+            </View>
+          )}
           {!tap.heightMm && !included && (
             <>
               <Txt style={s.small}>Podaj wysokość całkowitą z karty produktu (cm)</Txt>

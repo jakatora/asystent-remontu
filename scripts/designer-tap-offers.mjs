@@ -10,7 +10,16 @@ const records = (file) =>
     .split(/\r?\n/)
     .filter((l) => /^  \{".*\},$/.test(l))
     .map((l) => JSON.parse(l.trim().slice(0, -1)));
-const catalog = new Map(records(data('designer-bath-taps')).map((t) => [t.sourceUrl, t]));
+const kitchen = records(data('designer-taps'));
+const catalog = new Map([...records(data('designer-bath-taps')), ...kitchen].map((t) => [t.sourceUrl, t]));
+const kitchenUrls = new Set(kitchen.map((t) => t.sourceUrl));
+// A marketplace listing must match its previously reviewed seller, including after a refresh.
+const partners = new Map([
+  ['Hydrotermo', ['87897457']],
+  ['Invena', ['45544121', '73498049', '74958105', '74958254', '74977291', '84799952', '89178972']],
+  ['Kuchinox', ['79436701', '89441178', '95433835', '95433847', '95442263', '96632288']],
+  ['Adeo Positive Home PL', ['82006963', '87474743', '91048960', '95015076']],
+]);
 const money = (s) => Number(s.replaceAll(' ', '').replace(',', '.'));
 const valid = (n) => Number.isFinite(n) && n > 0 && n < 100000;
 // Use only the "Opakowania" block on the exact product page. Its measurements
@@ -40,6 +49,8 @@ export function readParcel(p, parcel) {
 }
 function readMarket(p, row, base) {
   const { article, price, total, cart, status, time, shipping } = row;
+  if ((row.regional || row.emptyTransport) && (shipping !== null || (row.regional && row.emptyTransport)))
+    return;
   if (!p.article || article !== 'Kod produktu: ' + p.article || !p.sourceUrl.endsWith(',' + p.sku + '.html'))
     return;
   const unit = price?.match(/^(\d+,\d\d) ZŁ \/ szt(?: Cena jednostkowa: (\d+,\d\d) zł \/ op\.)?$/);
@@ -63,6 +74,8 @@ function readMarket(p, row, base) {
   // An explicitly empty transport list must also suppress guessed regional rates.
   if (shipping === null && row.emptyTransport === true)
     return { ...base, state: 'verify', value, noTransport: true };
+  if (shipping === null && row.regional === true && !row.emptyTransport)
+    return { ...base, state: 'regional', value };
   const fee = shipping?.match(/^\* Transport kurierem \(dostawa na terenie Polski\) - (14\.99|0) zł$/);
   const bulky = shipping === '* Kurier wielkogabarytowy (dostawa na terenie Polski) - 99 zł';
   if ((!fee && !bulky) || (fee?.[1] === '0' && value <= 6500)) return;
@@ -93,22 +106,25 @@ function readLeroy(p, row, base) {
   if (unit !== label) return;
   if (cart === 'Sprawdź dostępność w sklepie' && direct && !shipping)
     return { ...base, state: 'verify', value };
-  const from = shipping?.match(/^W \d+ dni robocz(?:e|ych) do domu od (\d+,\d\d) zł$/);
-  if (!from || cart !== 'Dodaj do koszyka' || !valid(money(from[1]))) return;
-  const fromPLN = money(from[1]);
-  // One marketplace listing has neither the unit of sale nor a price per piece.
+  const from = shipping?.match(/^W [1-9]\d? dni robocz(?:e|ych) do domu od (?:(\d+,\d\d) zł|bezpłatnie)$/);
+  if (!from || cart !== 'Dodaj do koszyka' || (from[1] && !valid(money(from[1])))) return;
+  const fromPLN = from[1] ? money(from[1]) : 0;
+  // A partner price without an explicit unit is a reference, never a line total.
   if (!direct) {
-    if (p.sku !== '87897457' || seller !== 'Hydrotermo') return;
+    if (!partners.get(seller)?.includes(p.sku)) return;
+    if (seller === 'Kuchinox' && / 1\.? szt\.$/.test(p.name))
+      return { ...base, state: 'cart', value, fromPLN, seller };
     return { ...base, state: 'partner', seller, fromPLN, referencePLN: value };
   }
   return { ...base, state: 'cart', value, fromPLN };
 }
-export function readOffer(row) {
+export function readOffer(row, p = catalog.get(row?.sourceUrl)) {
   const { sourceUrl, sku, fetchedAt, title } = row ?? {};
-  const p = catalog.get(sourceUrl);
   if (
     !p ||
-    (p.value != null && (p.store !== 'merkurymarket' || fetchedAt <= p.fetchedAt)) ||
+    p.sourceUrl !== sourceUrl ||
+    (p.value != null &&
+      ((!kitchenUrls.has(sourceUrl) && p.store !== 'merkurymarket') || fetchedAt <= p.fetchedAt)) ||
     sku !== p.sku ||
     title !== '# ' + p.name ||
     row.redirected ||
