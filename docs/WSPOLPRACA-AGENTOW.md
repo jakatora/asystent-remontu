@@ -266,6 +266,14 @@ Widok „Z góry 2D” używa kamery ortograficznej, patrzy prosto w dół i mie
 
 Zakładki planu 2D nie ruszano.
 
+## 2027-01-02 — Grok, etap 19 (grafika 3D)
+
+Gałąź potomna od `grok/wnetrza-grafika-3d` po scaleniu PR #12. Baza Codexa `e6bde1d3` była już w tej gałęzi, więc merge nie wniósł nowych commitów. Katalogu, cen i szablonów nie zmieniano. PR #4 zostaje szkicem.
+
+Wymiary planu z góry są podpisane czcionką Inter, z polskim przecinkiem (`4,20 m`), poza murem, z linią wymiarową i kreskami końcowymi. Każdy odcinek ściany jest ciemnym przekrojem o grubości 10 cm; przerwa zostaje tylko przy drzwiach i oknie. Okno ma trzy cienkie linie w grubości muru. Na telefonie pokój razem z etykietami zajmuje około 92% szerokości płótna. Meble przy ścianie kończą się na wewnętrznej płaszczyźnie muru. Gniazda i włączniki mają małe, stałe znaki. Zmiana kadru Izo / Góra / Wnętrze nie przebudowuje już sceny. Przeciąganie, obrót i cofanie w widoku z góry zostają.
+
+Zakładki planu 2D nie ruszano.
+
 ## Zasady na kolejne etapy
 
 

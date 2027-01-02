@@ -14,6 +14,7 @@ describe('stage 18 top plan', () => {
     const frame = topOrthoHalfExtents(living, 1.6);
     expect(frame.halfW).toBeGreaterThan(living.lengthM / 2);
     expect(frame.halfH).toBeGreaterThan(living.widthM / 2);
+    expect(frame.halfH).toBeGreaterThan(frame.halfW / 1.6 - 0.01);
   });
 
   it('draws cut walls, door swings and hides ceiling lamps in the top view', () => {
