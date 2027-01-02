@@ -88,6 +88,15 @@ function appearance(fact: TileFact) {
     }),
   };
 }
+// Castorama uses a product code in its canonical URL. Only a valid GTIN-13
+// can match a barcode explicitly listed in another retailer's specification.
+function tileEan(fact: TileFact) {
+  const code = fact.ean ?? (fact.store === 'castorama' ? fact.sku : undefined);
+  if (!code || !/^\d{13}$/.test(code) || /^0+$/.test(code)) return;
+  const sum = Array.from(code).reduce((n, d, i) => n + Number(d) * (i % 2 ? 3 : 1), 0);
+  return sum % 10 === 0 ? code : undefined;
+}
+
 function asTile(fact: TileFact, previous?: FinishProduct): FinishProduct {
   const w = Math.min(fact.widthCm, fact.lengthCm);
   const h = Math.max(fact.widthCm, fact.lengthCm);
@@ -150,6 +159,7 @@ function asTile(fact: TileFact, previous?: FinishProduct): FinishProduct {
     soldByPiece: fact.soldByPiece,
     packageM2: fact.pack,
     piecesPerPack: fact.count ?? undefined,
+    tileEan: tileEan(fact),
     packagePricePLN: fact.value ?? undefined,
     pricePerM2: fact.listedPriceM2 ?? fact.priceM2 ?? undefined,
     priceKind: fact.value == null ? 'sprawdz' : fact.calculated ? 'orientacyjna' : 'zweryfikowana',

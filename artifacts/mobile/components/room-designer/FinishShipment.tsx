@@ -54,12 +54,18 @@ export function FinishShippingLine({
   );
 }
 
-export function SampleBudget({ order }: { order: ReturnType<typeof compareSampleOrders>[number] }) {
+export function SampleBudget({
+  order,
+  prefix,
+}: {
+  order: ReturnType<typeof compareSampleOrders>[number];
+  prefix?: string;
+}) {
   const { cart } = order;
   const [expanded, setExpanded] = useState(false);
   return (
     <View
-      testID="compare-budget"
+      testID={prefix ? prefix + '-budget' : 'compare-budget'}
       style={{ padding: 12, borderRadius: 12, backgroundColor: '#F1F5F9', gap: 5 }}
     >
       <Txt w="semibold" style={small}>
@@ -68,8 +74,8 @@ export function SampleBudget({ order }: { order: ReturnType<typeof compareSample
       <Txt w="bold" style={{ fontSize: 21, lineHeight: 26, color: C.text }}>
         {money((cart.final ?? cart.total + cart.shipping) / 100)}
       </Txt>
-      <Txt style={small}>Produkty z ceną · {money(cart.total / 100)}</Txt>
-      {cart.orders.some((o) => o.pending > 0 && o.delivery.grosze != null) && (
+      {(!prefix || expanded) && <Txt style={small}>Produkty z ceną · {money(cart.total / 100)}</Txt>}
+      {(!prefix || expanded) && cart.orders.some((o) => o.pending > 0 && o.delivery.grosze != null) && (
         <Txt style={small}>Wycenione dostawy · {money(cart.shipping / 100)}</Txt>
       )}
       {cart.missing > 0 && <Txt style={small}>Pozycje bez ceny · {cart.missing}</Txt>}
@@ -79,15 +85,23 @@ export function SampleBudget({ order }: { order: ReturnType<typeof compareSample
       {cart.remaining > 0 && (
         <View style={{ alignItems: 'flex-start' }}>
           <Action
-            id="sample-parcels"
+            id={(prefix ?? 'sample') + '-parcels'}
             active={expanded}
-            label={expanded ? 'Ukryj dostawy' : 'Pokaż dostawy'}
+            label={
+              prefix
+                ? expanded
+                  ? 'Ukryj szczegóły'
+                  : 'Szczegóły koszyka'
+                : expanded
+                  ? 'Ukryj dostawy'
+                  : 'Pokaż dostawy'
+            }
             press={() => setExpanded(!expanded)}
           />
         </View>
       )}
       {expanded && (
-        <View testID="sample-sellers" style={{ gap: 6 }}>
+        <View testID={(prefix ?? 'sample') + '-sellers'} style={{ gap: 6 }}>
           {cart.orders
             .filter((o) => o.pending > 0)
             .map((o, i) => (
@@ -114,9 +128,11 @@ export function SampleBudget({ order }: { order: ReturnType<typeof compareSample
             ))}
         </View>
       )}
-      <Txt style={small}>
-        Łączymy zakupy u tego samego sprzedawcy w tym pokoju. Bez robocizny i wniesienia.
-      </Txt>
+      {(!prefix || expanded) && (
+        <Txt style={small}>
+          Łączymy zakupy u tego samego sprzedawcy w tym pokoju. Bez robocizny i wniesienia.
+        </Txt>
+      )}
     </View>
   );
 }

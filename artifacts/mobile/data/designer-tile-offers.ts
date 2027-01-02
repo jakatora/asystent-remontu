@@ -307,6 +307,22 @@ export const TILE_STORE_ONLY = [
   // source: https://www.castorama.pl/gres-milestone-60-x-120-cm-grey-stone/5063022515681_CAPL.prd
   'https://www.castorama.pl/gres-milestone-60-x-120-cm-grey-stone/5063022515681_CAPL.prd',
 ];
+// Castorama Polska, primary full-carton quote. Promotional vouchers excluded.
+export const TILE_PRICE_CHECKS: readonly TileOffer[] = [
+  // source: https://www.castorama.pl/gres-mrozoodporny-london-egen-60-x-60-cm-gold-black-carving-1-44-m2/5901750727344_CAPL.prd
+  {"sourceUrl":"https://www.castorama.pl/gres-mrozoodporny-london-egen-60-x-60-cm-gold-black-carving-1-44-m2/5901750727344_CAPL.prd","fetchedAt":"2027-01-02","store":"castorama","sku":"5901750727344","currency":"PLN","unit":"opak.","pack":1.44,"count":4,"value":155.52,"priceM2":108},
+  // source: https://www.castorama.pl/gres-mrozoodporny-szkliwiony-marton-egen-60-x-60-cm-gris-lapatto-1-44-m2/5901750723216_CAPL.prd
+  {"sourceUrl":"https://www.castorama.pl/gres-mrozoodporny-szkliwiony-marton-egen-60-x-60-cm-gris-lapatto-1-44-m2/5901750723216_CAPL.prd","fetchedAt":"2027-01-02","store":"castorama","sku":"5901750723216","currency":"PLN","unit":"opak.","pack":1.44,"count":4,"value":141.09,"priceM2":97.98},
+  // source: https://www.castorama.pl/gres-morenci-cersanit-29-8-x-59-8-cm-jasnoszary-1-25-m2/5901771027775_CAPL.prd
+  {"sourceUrl":"https://www.castorama.pl/gres-morenci-cersanit-29-8-x-59-8-cm-jasnoszary-1-25-m2/5901771027775_CAPL.prd","fetchedAt":"2027-01-02","store":"castorama","sku":"5901771027775","currency":"PLN","unit":"opak.","pack":1.25,"count":7,"value":81.23,"priceM2":64.98},
+  // source: https://www.castorama.pl/gres-mrozoodporny-szkliwiony-royal-60-x-60-cm-natural-1-8-m2/5901503226292_CAPL.prd
+  {"sourceUrl":"https://www.castorama.pl/gres-mrozoodporny-szkliwiony-royal-60-x-60-cm-natural-1-8-m2/5901503226292_CAPL.prd","fetchedAt":"2027-01-02","store":"castorama","sku":"5901503226292","currency":"PLN","unit":"opak.","pack":1.8,"count":5,"value":143.96,"priceM2":79.98},
+  // source: https://www.castorama.pl/gres-mrozoodporny-szkliwiony-sigurd-29-5-x-119-5-cm-wood-honey-1-44-m2/5901503230862_CAPL.prd
+  {"sourceUrl":"https://www.castorama.pl/gres-mrozoodporny-szkliwiony-sigurd-29-5-x-119-5-cm-wood-honey-1-44-m2/5901503230862_CAPL.prd","fetchedAt":"2027-01-02","store":"castorama","sku":"5901503230862","currency":"PLN","unit":"opak.","pack":1.44,"count":4,"value":169.92,"priceM2":118},
+  // source: https://www.castorama.pl/glazura-30-x-60-cm-biala-blyszczaca-1-8-m2/5903943500512_CAPL.prd
+  {"sourceUrl":"https://www.castorama.pl/glazura-30-x-60-cm-biala-blyszczaca-1-8-m2/5903943500512_CAPL.prd","fetchedAt":"2027-01-02","store":"castorama","sku":"5903943500512","currency":"PLN","unit":"opak.","pack":1.8,"count":10,"value":138.56,"priceM2":76.98},
+];
+
 export const TILE_WITHDRAWN = [
   // source: https://www.castorama.pl/glazura-goodhome-alvaro-30-x-60-cm-white-gold-0-9-m2/5063022022509_CAPL.prd
   'https://www.castorama.pl/glazura-goodhome-alvaro-30-x-60-cm-white-gold-0-9-m2/5063022022509_CAPL.prd',
