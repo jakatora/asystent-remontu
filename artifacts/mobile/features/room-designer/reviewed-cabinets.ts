@@ -1,3 +1,4 @@
+import { cabinetRetail } from './retail-cabinets';
 import { CABINET_OFFERS, CABINET_BASKETS } from '@/data/designer-cabinet-offers';
 import { FIXTURES } from '@/data/designer-models';
 import type { FixtureCard } from './fixture-products';
@@ -39,7 +40,11 @@ export function cabinetCurrent(row: Evidence, now: number) {
 // Only enrich the original product. Placed models and manually entered prices
 // in saved rooms remain untouched.
 export const reviewedFixtures: readonly FixtureCard[] = FIXTURES.map((c) => {
-  if (!c.cabinet || c.store !== 'merkurymarket' || c.kitUnit) return c;
+  if (!c.cabinet || c.kitUnit) return c;
+  if (c.store !== 'merkurymarket') {
+    const offer = cabinetRetail(c.sourceUrl);
+    return offer ? { ...c, value: offer.value, fetchedAt: offer.fetchedAt } : c;
+  }
   const row = observed.get(c.sourceUrl);
   if (!row || row.sku !== c.sku || row.fetchedAt < c.fetchedAt || row.unit !== 'szt.') return c;
   cabinetOffers.set(c.sourceUrl, row);

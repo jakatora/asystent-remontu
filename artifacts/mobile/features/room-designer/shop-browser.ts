@@ -2,6 +2,8 @@ import { heatTerms } from './radiators';
 import {manualBedroom,partByKey,bedTerms} from './bed-products';
 import {muralCards} from './mural-catalog';
 import type { DesignerRoomType, RoomGood } from '@/types/room-designer';
+import { handleByUrl, handleTerms } from './handle-index';
+import { cabinetKeywords } from './retail-cabinets';
 import { cartonFor, cartonIssue, marketInfo, tileDetails } from './cartons';
 import { lightKeywords } from './search';
 import { onlineKinds } from './online-kinds';
@@ -53,7 +55,7 @@ function entries() {
     const mixer=bathTap(sinkKey(hit));
     const part=partByKey(sinkKey(hit));
     const [group, section] =manualBedroom.has(sinkKey(hit))?['furniture','Sprawdź wymiary'] as const: part ? ['furniture',part.kind==='support'?'Stelaże łóżek':'Materace'] as const : muralCards.has(sinkKey(hit)) ? ['walls','Fototapety'] as const : bathManual.has(sinkKey(hit)) ? ['bath','Sprawdź wymiary'] as const :
-      mixer ? ['bath',tapSections[mixer.target]] as const : trayProduct(sinkKey(hit)) ? ['bath','Brodziki'] as const : kitchenTap(sinkKey(hit)) ? ['kitchen','Baterie kuchenne'] as const : cartonFor(sinkKey(hit)) ? ['tiles','Sprawdź parametry'] as const : sinkProduct(sinkKey(hit)) ? ['kitchen','Zlewy'] as const : accessory ? [accessory.group,accessory.section] as const : opening
+      mixer ? ['bath',tapSections[mixer.target]] as const : trayProduct(sinkKey(hit)) ? ['bath','Brodziki'] as const : handleByUrl(url) ? ['kitchen','Uchwyty i gałki'] as const : kitchenTap(sinkKey(hit)) ? ['kitchen','Baterie kuchenne'] as const : cartonFor(sinkKey(hit)) ? ['tiles','Sprawdź parametry'] as const : sinkProduct(sinkKey(hit)) ? ['kitchen','Zlewy'] as const : accessory ? [accessory.group,accessory.section] as const : opening
       ? ['joinery' as const, opening.kind === 'door' ? 'Drzwi' : 'Okna']
       : sectionFor(category, finish, model);
     const good = asShopGood({ ...hit, url }, group === 'tools');
@@ -179,6 +181,8 @@ function matchCard(entry: Entry, tokens: string[]) {
           deviceAliases(good.name),
           good.id.split(':').pop(),
           marketInfo(good.id)?.article,
+          handleTerms(handleByUrl(good.url)),
+          cabinetKeywords(good.url),
           tileDetails(good.id)?.brand,
           tileDetails(good.id)?.series,
           tileDetails(good.id)?.onlineSeller,

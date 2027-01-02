@@ -75,10 +75,10 @@ Zestawienie działów z 2027-01-02, po odjęciu powtórzeń w obrębie sklepu or
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
 | Castorama | 2 465 | 2 202 | 2 330 | 0 |
-| Leroy Merlin | 5 101 | 4 805 | 5 090 | 313 |
-| Merkury Market | 13 373 | 13 338 | 13 369 | 0 |
+| Leroy Merlin | 5 130 | 4 834 | 5 119 | 313 |
+| Merkury Market | 13 504 | 13 469 | 13 500 | 0 |
 | Bricomarché | 2 993 | 1 356 | 2 808 | 0 |
-| Łącznie | 23 932 | 21 701 | 23 597 | 313 |
+| Łącznie | 24 092 | 21 861 | 23 757 | 313 |
 
 W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 313 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
@@ -698,7 +698,7 @@ Spisy [Castoramy](https://www.castorama.pl/static/sitemap_products2.xml) i [Bric
 API z 2027-01-01 zawiera 2 402 928 kart. Na bazę v10 nałożono 118 dodatkowych kart Castoramy i 1 182 brakujące adresy zdjęć (1 176 w Castoramie, 6 w Bricomarché), w tym 130 adresów z kart grzejników. Warstwa w pamięci serwera zachowuje kolejność i numery wierszy tak jak pełne scalenie. Działa tylko przy zgodnej dacie, licznikach źródeł i ostatnim numerze wiersza v10. Nie zmienia danych na wolumenie. Po pełnej wymianie pliku na v11 lub nowszy nie doda tych kart po raz drugi.
 
 1. Przy następnym imporcie użyj pełnego pliku `catalog-20270101-v11-heat.sqlite` do walidacji. Jeżeli serwer nadal ma fizyczny plik v10, generuj dla niego jedną zbiorczą różnicę względem v10.
-2. Zbuduj `pack`, `delta` i `merge` według instrukcji powyżej. Zweryfikuj, że kolejny przebieg `delta` na scalonej bazie nie wykazuje braków. Po rozszerzeniu działu baterii kuchennych 2027-01-02 katalog lokalny ma 23 940 kart. Po odjęciu dwóch wycofanych płytek i sześciu baterii Castoramy w działach widać 23 932 karty. Nowe pozycje Merkury Market pochodziły z istniejącego indeksu.
+2. Zbuduj `pack`, `delta` i `merge` według instrukcji powyżej. Zweryfikuj, że kolejny przebieg `delta` na scalonej bazie nie wykazuje braków. Po dodaniu uchwytów i gałek 2027-01-02 katalog lokalny ma 24 100 kart. Po odjęciu dwóch wycofanych płytek i sześciu baterii Castoramy w działach widać 24 092 karty. Katalog lokalny częściowo pokrywa się z indeksem.
 3. Po sprawdzeniu zastąp pakiet w backendzie w `src/services/remont-designer-v11.json.gz`. Przy zmianie wersji bazowej dostosuj kontrolę w `remont-designer-additions.cjs`. Testy serwera porównują numery produktów, stronicowanie i adresy zdjęć. Dla tej wersji porównano też 196 stron wyników z kopią po scaleniu.
 4. Po wdrożeniu sprawdź wersję API przez wyszukiwarkę. Test `QA_ONLINE=1` z `QA_INDEX_V11=1` sprawdza m.in. kod łóżka 5903855109148, materac 5903631115776 i zdjęcie gresu 0718472888872.
 
@@ -747,13 +747,35 @@ Sprzeczne oznaczenia sposobu montażu produktów 156076 i 62400 wykluczają je z
 
 ### Weryfikacja dostawy szafek kuchennych
 
-2027-01-02 sprawdzono 535 kart Merkury Market powiązanych z modelami kuchennymi. Na 532 kartach są stawki krajowe i lokalne. Przy modelach 157100, 62378 i 62383 znaleziono jedynie odbiór. Dla pozostałych 81 modeli z trzech innych sieci brakuje porównywalnej stawki w tym widoku.
+2027-01-02 sprawdzono 535 kart Merkury Market powiązanych z modelami kuchennymi. Na 532 kartach są stawki krajowe i lokalne. Przy modelach 157100, 62378 i 62383 znaleziono jedynie odbiór.
 
 W [koszyku Merkury Market](https://www.merkurymarket.pl/koszyk/) odczytano 14 wycen dla 10 składów zamówienia. Są to sumy brutto z transportem, przy zwykłym przelewie, bez zatwierdzania zamówień. Wspólna opłata jest stosowana wyłącznie przy zgodności kodów, ilości, jednostek i cen. Zmiana zawartości albo ceny wymaga ponownego obliczenia. [Ogólny cennik](https://www.merkurymarket.pl/koszty-dostawy/) nie wystarcza do wyznaczenia jednej stawki dla dowolnej kombinacji. Ważność danych o przewozie wynosi maksymalnie 30 dni.
 
 1. Zapisz listę identyfikatorów modeli w JSON i pobierz karty poleceniem `node scripts/designer-merkury.mjs KATALOG 535 BAZA.sqlite --delivery KODY.json`. Użyj nowego katalogu dla każdej aktualizacji.
 2. Dla sprawdzonych zestawów zapisz tablicę obserwacji w `KOSZYKI.json`. Każdy wpis zawiera `store`, `sourceUrl`, `currency`, `fetchedAt`, pary kodu i liczby sztuk w `items`, wybraną opcję transportu w `chosen` oraz tekst od pierwszego produktu do kwoty z VAT w `lines`. Pomiń identyfikatory sesji i dane osobowe.
 3. Uruchom `node scripts/designer-cabinet-offers.mjs KATALOG KOSZYKI.json`. Import sprawdza także wymiary, kod handlowy, dostępność oraz kwoty poszczególnych pozycji. Do aplikacji trafiają wyłącznie dane ofert i wyniki porównania. Ponów testy importu i koszyka po każdej aktualizacji.
+
+### Co obejmuje cena szafek
+
+Stan na 2027-01-02. W **Meble → Zabudowa kuchenna** wyszukaj szafkę po nazwie, kodzie handlowym lub numerze części. Przy wybranej szafce możesz wpisać cenę ze sklepu za sztukę. Po zmianie kolejności, zapisaniu i kolejnym otwarciu cena zostaje przy tym samym egzemplarzu. Wyczyść ją, aby wrócić do ceny katalogowej lub oznaczenia braku ceny.
+
+- W 60 zestawach Delinia iD z Leroy Merlin suma części odpowiada cenie szafki. Zestawy zawierają 90 różnych artykułów. W widoku rzędu i na liście zakupów widać zawartość, liczbę sztuk i numery. Do kosztorysu wchodzi cena szafki tylko raz. Przy 57 modelach widać termin dostawy. W jednej ofercie terminy się różniły, w dwóch widać było tylko odbiór. Koszt wymaga sprawdzenia w koszyku sklepu.
+- Wśród ośmiu modeli Castoramy pięć ma darmową dostawę według oferty sprzedawcy, w tym trzy od MIRJAN24 i dwa od TYLETEGOTU. Aplikacja rozdziela zamówienia partnerów i sprawdza kod pocztowy, datę, sprzedawcę, produkt, cenę i liczbę sztuk. Dla pozostałych trzech koszt jest nieznany. Przy jednej z tych szafek trzeba też potwierdzić cenę i sprzedawcę.
+- Dla 13 modeli Bricomarché rozpoznajemy 19 kodów EAN. Cena zależy od wybranej placówki. Informacja o darmowym odbiorze nie pozwala obliczyć kosztu dostawy.
+
+### Jak dobrać uchwyty i gałki
+
+Po zapisaniu rzędu otwórz **Meble → Zabudowa kuchenna → Dobierz uchwyty i gałki**. Każdy z 60 zestawów Delinia iD wymaga osobnego zakupu uchwytów. Aplikacja proponuje jeden na front, pomija szafki oznaczone jako posiadane i uwzględnia uchwyty z katalogu na liście pomieszczenia. Zmień liczbę, jeśli masz inne plany. Sprawdź rozstaw otworów, wymiary, grubość frontu i wkręty.
+
+Dla trzech [szafek Chester](https://www.leroymerlin.pl/produkty/szafka-kuchenna-kompletna-chester-80-cm-jasne-drewno-3-szuflady-delinia-id-98352710.html) po 80 cm potrzeba przy tym założeniu 9 uchwytów. Dla [modelu Sara 128 mm](https://www.leroymerlin.pl/produkty/uchwyt-meblowy-sara-128-mm-4-szt-srebrny-inspire-84335822.html) wychodzą trzy opakowania po 4 sztuki za 107,97 zł. Zostaną 3 sztuki. Z szafkami za 3956,97 zł daje to 4064,94 zł przed dostawą.
+
+Porównanie uwzględnia koszt pełnych opakowań. W 160 ofertach z ceną i zdjęciem jest 131 produktów Merkury Market i 29 Leroy Merlin, w tym 12 wielopaków. Filtr rozstawu korzysta z 89 potwierdzonych specyfikacji. Pominięto osiem kart z niepotwierdzoną jednostką sprzedaży, ceną, liczbą sztuk lub rozstawem. Dostawę sprawdź w **Zakupach**. Stawka 14,99 zł dotyczy jednej sztuki w 130 wskazanych ofertach Merkury Market. Dla kilku sztuk lub zamówień mieszanych koszt może wymagać potwierdzenia, jeśli nie ma taryfy lokalnej.
+
+### Jak odświeżyć karty sklepowe
+
+1. Zapisz obserwacje 81 kart w pliku JSON. Każda zawiera sklep, adres, identyfikator, datę, nazwę oraz wiersze głównej oferty i specyfikacji. Dla zestawów dołącz zawartość wraz z cenami. Uruchom `node scripts/designer-retail-cabinets.mjs KARTY.json`. Import sprawdza wymiary, sprzedawcę, zgodność części i ceny oraz zachowuje poprzednią różną cenę.
+2. Pobierz karty Merkury Market skryptem `designer-merkury.mjs` z opcją `--delivery`. Przygotuj listę tych produktów oraz osobno dane z kart Leroy Merlin z datą sprawdzenia. Uruchom `node scripts/designer-handles.mjs PRODUKTY_MM.json KATALOG_KART_MM OFERTY_LM.json RRRR-MM-DD`. Sprawdź odrzucone karty i porównaj liczebność katalogu przed zapisaniem zmian.
+3. Uruchom `node --test scripts/designer-retail-cabinets.test.mjs` oraz testy aplikacji. Powtórz odbiór w kreatorze i na liście zakupów.
 
 ### Zlewozmywaki do projektowania
 
@@ -1061,6 +1083,8 @@ Ustawienie `QA_FURNITURE=1` dla testu przeglądarkowego włącza scenariusz kuch
 - Scenariusz `QA_SINK=1` sprawdza wybór szafek pod zlew, głębokość blatu, podparcie ociekacza, zmianę sklepu, obie drogi wyboru modelu, ponowne otwarcie projektu i wydruk. Z `QA_SINK_SINGLE=1` sprawdza też brak podparcia obok pojedynczej szafki.
 - Scenariusz `QA_SINK=1` z `QA_SINK_DELIVERY=1` porównuje zlew i zestaw z szafkami dla 30-001 oraz 00-002. Sprawdza wspólną i oddzielną dostawę, brak wyceny przy BW6020, wyposażenie zestawu, zmianę ceny za sztukę i komplet oraz zapis własnej ceny po ponownym otwarciu.
 - Scenariusz `QA_TAPS=1` z `QA_TAPS_BASKET=1` sprawdza zamówienie Valorous ze zlewem Pico 2 i osobną wysyłką baterii Kongo. Dla 00-002 szacunek to **1 417,99 zł**. Scenariusz sprawdza też listę produktów i ich ilości.
+- Scenariusz `QA_ROW=1` z `QA_ROW_RETAIL=1` sprawdza skład zestawu, darmową dostawę partnera, nieznaną stawkę, własną cenę, zmianę kolejności, zapis i usunięcie ceny.
+- Scenariusz `QA_ROW=1` z `QA_ROW_HANDLES=1` obejmuje dobór uchwytów do dziewięciu frontów, wielopaki, zmianę sklepu, kod produktu, nieprawidłowy rozstaw i ponowne otwarcie.
 - Scenariusz `QA_ROW=1` z `QA_ROW_DELIVERY=1` porównuje zamówienia Langen i Valorous, zmienia kod, wyszukuje zamiennik po kodzie 7327940 i po ponownym otwarciu sprawdza cenę rzędu i zapamiętany kod.
 - Scenariusz `QA_ROW=1` sprawdza zastąpienie przykładowej zabudowy, zmianę długości, zamianę za szerokiej szafki, przestawienie elementów, kolizję z oknem, widok 3D, ponowną edycję, wydruk, dodanie szafki Bricomarché bez ceny oraz zachowanie własnej ceny po ponownym zapisie.
 - Scenariusz `QA_TILE_SIZE=1` sprawdza zamianę jednostek i kolejności boków, wybór i usunięcie formatu, wymiar z karty, filtr dokładny, brak wyników oraz zapis wybranej płytki.

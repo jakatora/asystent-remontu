@@ -1,3 +1,5 @@
+import { handleById } from './handle-index';
+import { retailBySku, retailCurrent } from './retail-cabinets';
 import { HEAT_CARDS } from '@/data/designer-radiators';
 import { currentTapOffer, marketTap } from './reviewed-bath-taps';
 import { currentSinkOffer, sinkOffer } from './reviewed-sinks';
@@ -157,6 +159,18 @@ export function groupDelivery(
       store === 'castorama' &&
       complete &&
       pending.every((p) => {
+        const cabinet = retailBySku(store, p.sku);
+        if (cabinet)
+          return (
+            !missing &&
+            Number.isSafeInteger(subtotal) &&
+            subtotal > 0 &&
+            cabinet.seller === seller &&
+            cabinet.freeShipping &&
+            retailCurrent(cabinet, now) &&
+            cabinet.value != null &&
+            p.amount === Math.round(cabinet.value * 100) * p.quantity
+          );
         const card = rates.get(store + ':' + p.sku);
         return card?.seller === seller && card.freeShipping && card.fetchedAt === tariffChecked;
       })
@@ -168,6 +182,37 @@ export function groupDelivery(
   }
   let local = estimateDelivery(store, subtotal, missing, postcode, area, pickup, now);
   if (pickup || store !== 'merkurymarket' || !zone || !pending.length) return local;
+  const hardware = pending.flatMap((p) => {
+    const c = handleById('store:merkurymarket:' + p.sku);
+    return c ? [{ p, c }] : [];
+  });
+  if (hardware.length) {
+    if (
+      !tariffValid(now) ||
+      hardware.some(({ c }) => {
+        const age = now - Date.parse(c.fetchedAt + 'T00:00:00+01:00');
+        return !(age >= 0 && age < 30 * 86400000);
+      })
+    )
+      return { reason: 'expired' };
+    if (missing || !Number.isSafeInteger(subtotal) || subtotal <= 0) return { reason: 'missing' };
+    if (hardware.some(({ p, c }) => p.unit !== c.unit || !Number.isSafeInteger(p.quantity) || p.quantity < 1))
+      return { reason: 'unknown' };
+    if (
+      hardware.some(({ c }) => !c.regional) ||
+      !(servedCities.has(zone) || regions.has(zone) || zone === 'Zamość')
+    )
+      local = { reason: 'unknown' };
+    const { p, c } = hardware[0];
+    if (
+      pending.length === 1 &&
+      p.quantity === 1 &&
+      c.singlePLN &&
+      p.amount === subtotal &&
+      subtotal === Math.round(c.value * 100)
+    )
+      return preferShipping(local, { reason: 'courier', grosze: Math.round(c.singlePLN * 100) });
+  }
   const cabinets = pending.filter((l) => marketCabinet(l.sku));
   if (cabinets.length) {
     if (!tariffValid(now) || cabinets.some((l) => !cabinetCurrent(marketCabinet(l.sku)!, now)))

@@ -39,7 +39,15 @@ import { cmText, mountSegments } from '@/features/room-designer/wall-mount';
 import { formatPln } from '@/features/room-designer/room-cost';
 import { stores, type Store } from '@/features/room-designer/store-finishes';
 import { Action, Picture, PriceChange } from './ShopSearch';
+import { HandlePicker } from './HandlePicker';
+import { handleNeeds } from '@/features/room-designer/handle-products';
 import { DeliveryOptions, useDestination } from './DeliveryDestination';
+import {
+  cabinetRetail,
+  cabinetKit,
+  missingHandles,
+  type CabinetKit,
+} from '@/features/room-designer/retail-cabinets';
 import { cabinetOffers } from '@/features/room-designer/reviewed-cabinets';
 import { storeCondition } from '@/features/room-designer/cartons';
 import { kitchenDelivery, priceCabinets } from '@/features/room-designer/kitchen-delivery';
@@ -194,9 +202,14 @@ function Field({
 export function KitchenPlanner({ design, dispatch, done }: Props) {
   const [open, show] = useState(false);
   const [draft, setDraft] = useState<KitchenDraft>();
+  const [handles, chooseHandles] = useState(false);
+  const [added, setAdded] = useState('');
+  const needs = useMemo(() => (open ? handleNeeds(design) : undefined), [open, design]);
   const insets = useSafeAreaInsets();
   const close = () => {
     setDraft(undefined);
+    chooseHandles(false);
+    setAdded('');
     show(false);
   };
   const rows = useMemo(() => (open ? kitchenRows(design) : []), [open, design]);
@@ -222,7 +235,7 @@ export function KitchenPlanner({ design, dispatch, done }: Props) {
         <Modal
           transparent
           visible
-          onRequestClose={() => (draft ? setDraft(undefined) : close())}
+          onRequestClose={() => (handles ? chooseHandles(false) : draft ? setDraft(undefined) : close())}
           animationType="fade"
         >
           <KeyboardAvoidingView
@@ -231,20 +244,33 @@ export function KitchenPlanner({ design, dispatch, done }: Props) {
           >
             <View style={s.modal} accessibilityViewIsModal>
               <View style={[s.row, { paddingHorizontal: 6 }]}>
-                {!!draft && (
+                {(!!draft || handles) && (
                   <Arrow
                     name="chevron-left"
                     id="row-back"
                     label="Wróć do rzędów"
-                    press={() => setDraft(undefined)}
+                    press={() => (handles ? chooseHandles(false) : setDraft(undefined))}
                   />
                 )}
-                <Txt w="bold" style={[s.header, s.flex, { paddingLeft: draft ? 0 : 10 }]}>
-                  {draft ? levelName(draft.level) + ' szafki' : 'Zabudowa kuchenna'}
+                <Txt w="bold" style={[s.header, s.flex, { paddingLeft: draft || handles ? 0 : 10 }]}>
+                  {handles
+                    ? 'Uchwyty i gałki'
+                    : draft
+                      ? levelName(draft.level) + ' szafki'
+                      : 'Zabudowa kuchenna'}
                 </Txt>
                 <Arrow name="x" id="row-close" label="Zamknij kreator" press={close} />
               </View>
-              {draft ? (
+              {handles ? (
+                <HandlePicker
+                  design={design}
+                  add={(good) => {
+                    dispatch({ type: 'setGood', good });
+                    setAdded(good.name + ' · na liście ' + good.quantity + ' ' + good.unit);
+                    chooseHandles(false);
+                  }}
+                />
+              ) : draft ? (
                 <Builder
                   design={design}
                   initial={draft}
@@ -287,6 +313,28 @@ export function KitchenPlanner({ design, dispatch, done }: Props) {
                       </TouchableOpacity>
                     );
                   })}
+                  <View style={s.card}>
+                    {!!added && (
+                      <Txt
+                        testID="handles-added"
+                        accessibilityLiveRegion="polite"
+                        w="semibold"
+                        style={s.name}
+                      >
+                        {added}
+                      </Txt>
+                    )}
+                    {!!needs?.fronts && (
+                      <Txt style={s.small}>
+                        Fronty Delinia iD bez uchwytów · {needs.fronts}. Na liście masz {needs.listed} szt.
+                      </Txt>
+                    )}
+                    <Action
+                      id="open-handles"
+                      label="Dobierz uchwyty i gałki"
+                      press={() => chooseHandles(true)}
+                    />
+                  </View>
                   <Txt w="semibold" style={s.name}>
                     Zacznij nowy rząd
                   </Txt>
@@ -343,7 +391,7 @@ function CabinetQuote({
           <Txt style={s.small}>
             Dostawa · {quote.postcode} · {money(quote.delivery)}
           </Txt>
-          {!!quote.label && <Txt style={s.small}>{quote.label}</Txt>}
+          {!!quote.label && !(single && quote.delivery === 0) && <Txt style={s.small}>{quote.label}</Txt>}
           <Txt w="bold" style={[s.name, { color: C.primaryDark }]}>
             {single ? 'Szafka z dostawą' : 'Szafki z dostawą'} · {money(quote.total)}
           </Txt>
@@ -361,18 +409,146 @@ function CabinetQuote({
   );
 }
 
-function CabinetFacts({ url, manual = false }: { url: string; manual?: boolean }) {
+function KitDetails({ kit, id }: { kit?: CabinetKit; id: string }) {
+  const [open, expand] = useState(false);
+  if (!kit) return null;
+  return (
+    <View style={{ gap: 6 }}>
+      {!!kit.frontsWithoutHandles && (
+        <Txt w="semibold" style={s.name}>
+          {missingHandles(kit.frontsWithoutHandles)}
+        </Txt>
+      )}
+      <TouchableOpacity
+        testID={id + '-toggle'}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        onPress={() => expand(!open)}
+        style={[
+          s.row,
+          { minHeight: 40, paddingHorizontal: 9, borderRadius: 10, backgroundColor: C.primaryBg },
+        ]}
+      >
+        <Txt w="semibold" style={[s.link, { flex: 1 }]}>
+          {open ? 'Ukryj skład' : 'Co jest w cenie?'} · {kit.parts.length} poz.
+        </Txt>
+        <Feather name={open ? 'chevron-up' : 'chevron-down'} size={17} color={C.primaryDark} />
+      </TouchableOpacity>
+      {open && (
+        <View testID={id + '-list'} style={{ gap: 8 }}>
+          <Txt style={s.small}>Delinia iD · liczba szafek {kit.cabinets}. Te części są już w cenie.</Txt>
+          {kit.parts.map((p) => (
+            <View key={p.article} style={{ gap: 2 }}>
+              <Txt style={s.name}>{p.name}</Txt>
+              <Txt style={s.small} w="semibold">
+                {p.quantity} szt. · nr {p.article}
+              </Txt>
+            </View>
+          ))}
+        </View>
+      )}
+    </View>
+  );
+}
+
+function CabinetFacts({
+  url,
+  manual = false,
+  detailsId,
+}: {
+  url: string;
+  manual?: boolean;
+  detailsId?: string;
+}) {
   const c = cabinetOffers.get(url);
-  if (!c) return null;
+  const retail = cabinetRetail(url);
+  if (!c && !retail) return null;
   const note = storeCondition(url);
+  const codes = retail?.codes;
   return (
     <>
-      <Txt style={s.small}>
-        Kod sklepu {c.article}
-        {note ? ' · ' + note : ''}
-      </Txt>
+      {c && (
+        <Txt style={s.small}>
+          Kod sklepu {c.article}
+          {note ? ' · ' + note : ''}
+        </Txt>
+      )}
+      {retail && (
+        <>
+          {codes ? (
+            <Txt style={s.small}>EAN · {codes.join(' · ')}</Txt>
+          ) : (
+            <Txt style={s.small}>
+              {retail.store === 'castorama' ? 'EAN' : 'Nr produktu'} · {retail.sku}
+            </Txt>
+          )}
+          {retail.softClose && <Txt style={s.small}>Cichy domyk</Txt>}
+          {!!note && (
+            <Txt style={s.small}>{detailsId && codes ? 'Cena zależy od wybranego sklepu' : note}</Txt>
+          )}
+          {detailsId && <KitDetails id={detailsId} kit={cabinetKit([{ url, quantity: 1 }])} />}
+        </>
+      )}
       {!manual && <PriceChange cabinetUrl={url} />}
     </>
+  );
+}
+
+function UnitPrice({
+  index,
+  part,
+  manual,
+  base,
+  onChange,
+}: {
+  index: number;
+  part: RowChoice;
+  manual?: number;
+  base?: number;
+  onChange: (price: string) => void;
+}) {
+  const value = part.unitPrice ?? manual?.toFixed(2).replace('.', ',') ?? '';
+  if (base != null && part.unitPrice === undefined && manual == null) {
+    return (
+      <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel={'Zmień cenę szafki ' + (index + 1)}
+        testID={'row-edit-price-' + index}
+        style={{ minHeight: 40, justifyContent: 'center' }}
+        onPress={() => onChange('')}
+      >
+        <Txt w="semibold" style={s.link}>
+          Wpisz własną cenę
+        </Txt>
+      </TouchableOpacity>
+    );
+  }
+  return (
+    <View style={{ gap: 4 }}>
+      <View style={s.wrap}>
+        <Txt style={[s.name, { flex: 1, minWidth: 106 }]}>Twoja cena (zł/szt.)</Txt>
+        <TextInput
+          testID={'row-unit-' + index}
+          accessibilityLabel={'Cena szafki ' + (index + 1) + ' w złotych za sztukę'}
+          keyboardType="decimal-pad"
+          style={[s.input, { width: 111 }]}
+          value={value}
+          placeholder={base == null ? 'Opcjonalnie' : base.toFixed(2).replace('.', ',')}
+          placeholderTextColor={C.textMuted}
+          onChangeText={onChange}
+        />
+      </View>
+      {!!value && (
+        <TouchableOpacity
+          testID={'row-reset-price-' + index}
+          accessibilityRole="button"
+          onPress={() => onChange('')}
+          style={{ minHeight: 40, justifyContent: 'center' }}
+        >
+          <Txt style={s.link}>{base == null ? 'Usuń wpisaną cenę' : 'Przywróć ' + formatPln(base)}</Txt>
+        </TouchableOpacity>
+      )}
+    </View>
   );
 }
 function Builder({
@@ -405,6 +581,13 @@ function Builder({
     [cards, mode, destination]
   );
   const chosen = plan.valid && !plan.conflicts.length ? kitchenDelivery(plan.units, destination) : undefined;
+  const kit = useMemo(
+    () =>
+      plan.valid
+        ? cabinetKit(plan.units.filter((u) => !u.owned).map((u) => ({ url: u.card.sourceUrl, quantity: 1 })))
+        : undefined,
+    [plan]
+  );
   const list = useMemo(() => modulesFor(draft.level), [draft.level]);
   const [limit, filter] = useState(true);
   const room = plan.valid
@@ -555,6 +738,11 @@ function Builder({
               )}
             </View>
             {plan.valid && <Elevation p={plan} />}
+            {kit && (
+              <View style={s.card}>
+                <KitDetails kit={kit} id="row-kit" />
+              </View>
+            )}
             <Txt w="semibold" style={s.name}>
               Wolne odcinki
             </Txt>
@@ -586,6 +774,11 @@ function Builder({
         {mode === 'order' && (
           <>
             {plan.valid && <Elevation p={plan} />}
+            {kit && (
+              <View style={s.card}>
+                <KitDetails kit={kit} id="row-kit" />
+              </View>
+            )}
             <DeliveryOptions form={delivery} prefix="row" />
             {destination && plan.valid && !plan.conflicts.length && plan.units.some((u) => !u.owned) && (
               <View style={s.card}>
@@ -613,7 +806,7 @@ function Builder({
               </Txt>
             )}
             {plan.valid &&
-              plan.units.map(({ card: c, price, owned, problem, manual }, i) => (
+              plan.units.map(({ card: c, price, owned, problem, manual, item }, i) => (
                 <View key={i} style={[s.card, !!problem && { borderColor: danger }]}>
                   <View style={s.row}>
                     <Picture uri={c.image} title={c.name} id={'row-item-' + i} />
@@ -641,7 +834,9 @@ function Builder({
                     <Txt style={s.small}>
                       {manual != null
                         ? 'Twoja cena'
-                        : 'Cena z dnia ' + c.fetchedAt.split('-').reverse().join('.')}
+                        : item.model?.fetchedAt
+                          ? 'Cena z dnia ' + item.model.fetchedAt.split('-').reverse().join('.')
+                          : 'Cena zapisana w projekcie'}
                     </Txt>
                   )}
                   {problem && (
@@ -649,7 +844,22 @@ function Builder({
                       {problem}
                     </Txt>
                   )}
-                  {!owned && <CabinetFacts url={c.sourceUrl} manual={manual != null} />}
+                  {!owned && (
+                    <>
+                      <CabinetFacts url={c.sourceUrl} manual={manual != null || price !== c.value} />
+                      <UnitPrice
+                        index={i}
+                        part={draft.parts[i]}
+                        base={item.model?.price}
+                        manual={manual}
+                        onChange={(unitPrice) => {
+                          const parts = [...draft.parts];
+                          parts[i] = { ...parts[i], unitPrice };
+                          edit({ parts });
+                        }}
+                      />
+                    </>
+                  )}
                   <View style={s.wrap}>
                     {i > 0 && (
                       <Arrow
@@ -728,7 +938,7 @@ function Builder({
                 search(text);
                 show(8);
               }}
-              placeholder="Seria, kod, kolor lub szerokość"
+              placeholder="Seria, kod części, EAN lub kolor"
               placeholderTextColor={C.textMuted}
               accessibilityLabel="Wyszukaj szafki"
             />
@@ -788,6 +998,10 @@ function Builder({
                           ? ' · wolne ' + cmText(plan.span - o.width) + ' cm'
                           : ' · cały odcinek'}
                       </Txt>
+                      <KitDetails
+                        id={'proposal-kit-' + i}
+                        kit={cabinetKit(parts.map((p) => ({ url: p.url, quantity: 1 })))}
+                      />
                       {destination && <CabinetQuote id={'row-delivery-' + i} quote={o.quote} />}
                       <Action
                         id={'row-suggest-' + i}
@@ -806,7 +1020,7 @@ function Builder({
                     </Txt>
                     <Txt style={s.small}>
                       {cards.length && cards.every((c) => c.value == null)
-                        ? 'Brakuje cen do porównania zestawów. Wybierz szafki pojedynczo, a ceny uzupełnij w kosztorysie.'
+                        ? 'Wybierz szafki pojedynczo. W zakładce Rząd możesz wpisać ceny ze swojego sklepu.'
                         : 'Sprawdź położenie okna, drzwi i mebli albo zmień filtr. Szafki specjalne wybierasz pojedynczo.'}
                     </Txt>
                     <Action label="Wybierz pojedyncze szafki" press={() => tab('add')} />
@@ -853,7 +1067,7 @@ function Builder({
                         <Txt style={s.link}>Produkt ↗</Txt>
                       </TouchableOpacity>
                     </View>
-                    <CabinetFacts url={c.sourceUrl} />
+                    <CabinetFacts url={c.sourceUrl} detailsId={'choice-kit-' + c.sku} />
                     {destination && (
                       <CabinetQuote
                         id={'cabinet-delivery-' + c.sku}
@@ -922,7 +1136,9 @@ function Builder({
                 : mode !== 'order'
                   ? 'Pokaż wybrane szafki'
                   : !ready
-                    ? 'Sprawdź układ'
+                    ? errors?.includes('Wpisz cenę')
+                      ? 'Popraw cenę'
+                      : 'Sprawdź układ'
                     : initial.edit.length
                       ? initial.parts.length
                         ? 'Zapisz zmiany'

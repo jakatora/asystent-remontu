@@ -263,7 +263,7 @@ for (const [, sku, , url, image] of targets) {
     )) {
       const field = text(label).replace(/:+$/, '');
       // Delivery snapshots also need the exact dimensions and mounting parameters of bulky items.
-      if (keys.has(field) || (process.argv[5]==='--delivery' && /(?:wysokość|głębokość|szerokość|długość|odległość|wymiary|rodzaj|moc|zasilanie|montaż|przyłącz|podłącze|rozstaw|kolor|marka|orientac|profil|przeznaczenie|grzejnika|^typ|szafk|bateri|syfon|ociekac|kom[oó]r|kształt|średnic|zestawie)/iu.test(field))) {
+      if (keys.has(field) || (process.argv[5]==='--delivery' && /(?:wysokość|głębokość|szerokość|długość|odległość|wymiary|rodzaj|moc|zasilanie|montaż|przyłącz|podłącze|rozstaw|kolor|marka|orientac|profil|przeznaczenie|grzejnika|^typ|szafk|bateri|syfon|ociekac|kom[oó]r|kształt|średnic|zestawie|ilość|liczba|opakowan|wkręt|materiał|wykończenie)/iu.test(field))) {
         const value=text(raw);
         if (Object.hasOwn(details,field) && details[field]!==value && process.argv[5]==='--delivery') details[field]=null;
         else details[field]=value;
@@ -297,6 +297,9 @@ for (const [, sku, , url, image] of targets) {
     }
     if (process.argv[5] === '--delivery' && /^Zlew(?:ozmywak)? /i.test(name)) {
       data.sinkOffer = marketSinkObservation(s, data);
+    }
+    if (process.argv[5] === '--delivery' && /^(?:Uchwyt|Gałka) meblow[ay] /i.test(name)) {
+      data.handleOffer = marketTapObservation(s, data);
     }
     if (process.argv[5] === '--delivery' && /^Szafka /i.test(name)) {
       data.cabinetOffer = marketCabinetObservation(s, data);

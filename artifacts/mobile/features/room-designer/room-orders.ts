@@ -13,6 +13,7 @@ import { pieceCredits } from './piece-credits';
 import { purchaseKey } from './cost-export';
 import { groupDelivery, type DeliveryEstimate } from './designer-delivery';
 import { sinkOffer } from './reviewed-sinks';
+import { cabinetKit, cabinetPackingList, retailBySku } from './retail-cabinets';
 import { deliveryLabel } from './cabinet-delivery';
 
 export function pickRooms(rooms: readonly RoomDesign[], ids: readonly string[]) {
@@ -339,7 +340,7 @@ export function buildOrders(
     // The marketplace hosts multiple sellers. Their packages cannot be
     // pooled into the chain's own shipment or assumed eligible for pickup.
     const seller=sellerFor(line.url);
-    const verifySeller = !seller && (sinkOffer(store,sku)?.verifySeller || checkPaintSeller(store,sku) || checkRugSeller(store,sku,line.name) || (store==='leroymerlin' && (isMuralName(line.name)||/\btapeta\b/i.test(line.name))));
+    const verifySeller = !seller && (retailBySku(store,sku)?.verifySeller || sinkOffer(store,sku)?.verifySeller || checkPaintSeller(store,sku) || checkRugSeller(store,sku,line.name) || (store==='leroymerlin' && (isMuralName(line.name)||/\btapeta\b/i.test(line.name))));
     const groupKey=JSON.stringify([store,seller,verifySeller]);
     const order: ShopOrder = storesMap.get(groupKey) ?? {
       store,seller,verifySeller,
@@ -451,6 +452,8 @@ export function shoppingText(basket: RoomOrders, settings: OrderSettings) {
       if (condition) text.push(condition+'.');
       if (line.url && !isWithdrawn(line.url)) text.push(line.url);
     }
+    const kit = cabinetKit(order.lines.filter(l=>!l.done && l.unit==='szt.'));
+    if(kit)text.push(...cabinetPackingList(kit));
     if (order.withdrawn) {
       if (!settings.pickup) text.push('Koszt transportu będzie można ustalić po zmianie produktu.');
     } else if(order.verifySeller) text.push('Potwierdź sprzedawcę, możliwość odbioru i koszt wysyłki dla każdej oferty.');
