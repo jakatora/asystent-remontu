@@ -27,6 +27,7 @@ import { toolKit } from '@/features/room-designer/tool-kit';
 import { Picture, Action } from './ShopSearch';
 import { EstimateGaps } from './EstimateGaps';
 import { BasketComparison } from './BasketComparison';
+import { TileKitQuote } from './TileKitQuote';
 import { changeGroups } from '@/features/room-designer/basket-options';
 
 export type PlannerTab = SupplyFamily | 'tools' | 'basket' | 'estimate';
@@ -76,7 +77,9 @@ export function InstallationPlanner({ design, lines, dispatch, tab, initialLine,
         >
           <Feather name="tag" size={20} color="#9A3412" />
           <View style={s.flex}>
-            <Txt w="semibold" style={s.name}>Uzupełnij wycenę</Txt>
+            <Txt w="semibold" style={s.name}>
+              Uzupełnij wycenę
+            </Txt>
             <Txt style={s.small}>Dobierz produkty lub wpisz własne ceny</Txt>
           </View>
           <Feather name="chevron-right" size={18} color={C.textSecondary} />
@@ -95,7 +98,9 @@ export function InstallationPlanner({ design, lines, dispatch, tab, initialLine,
               Porównaj koszyki
             </Txt>
             <Txt style={s.small}>
-              {otherRoom ? 'Porównaj ceny i dostawę dla kilku pokoi' : 'Ceny produktów i dostawa dla tego pokoju'}
+              {otherRoom
+                ? 'Porównaj ceny i dostawę dla kilku pokoi'
+                : 'Ceny produktów i dostawa dla tego pokoju'}
             </Txt>
           </View>
           <Feather name="chevron-right" size={18} color={C.textSecondary} />
@@ -143,7 +148,13 @@ export function InstallationPlanner({ design, lines, dispatch, tab, initialLine,
             >
               <View style={[s.row, { paddingHorizontal: 14 }]}>
                 <Txt w="bold" accessibilityRole="header" style={[s.heading, s.flex]}>
-                  {tab === 'estimate' ? 'Uzupełnij wycenę' : current ? 'Dobór opakowań' : tab === 'basket' ? 'Porównaj koszyki' : 'Narzędzia do pracy'}
+                  {tab === 'estimate'
+                    ? 'Uzupełnij wycenę'
+                    : current
+                      ? 'Dobór opakowań'
+                      : tab === 'basket'
+                        ? 'Porównaj koszyki'
+                        : 'Narzędzia do pracy'}
                 </Txt>
                 <TouchableOpacity
                   accessibilityLabel="Zamknij"
@@ -210,6 +221,7 @@ function Packs({
   const demand = glue?.kg ?? line.demand!;
   const { standard, choices } = supplySets(design, f, demand);
   const selected = choices.find((x) => x.store === shop) ?? standard;
+  const market = glue && !owned ? choices.find((x) => x.store === 'merkurymarket') : undefined;
   const starting = saved?.owned ? 0 : supplySets(design, f, line.demand!).active.cost;
   const manual = design.goods?.filter((g) => supplyOffer(g.url)?.family === f) ?? [];
   const total = owned ? 0 : selected.cost;
@@ -293,6 +305,17 @@ function Packs({
         </View>
         {!invalid && (
           <>
+            {market && !manual.length && (
+              <TileKitQuote
+                design={design}
+                pack={market}
+                bags={title}
+                choices={choices}
+                kgPerM2={kgPerM2}
+                shop={shop}
+                select={setShop}
+              />
+            )}
             <Txt w="semibold" style={s.name}>
               Koszt potrzebnej ilości
             </Txt>
@@ -330,7 +353,7 @@ function Packs({
                       </Txt>
                       {i === 0 && choices.length > 1 && p.cost < choices[1].cost && (
                         <Txt w="semibold" style={[s.small, { color: green }]}>
-                          Najtaniej
+                          Najtaniej bez dostawy
                         </Txt>
                       )}
                     </View>
@@ -418,7 +441,9 @@ function Packs({
               ? 'Potwierdź zamianę na dole listy'
               : owned
                 ? 'Mam już · 0 zł'
-                : (shop ? stores[shop] : 'Stały rozmiar') + ' · ' + title(selected)}
+                : (shop ? stores[shop] : stores[standard.store] + ' · stały rozmiar') +
+                  ' · ' +
+                  title(selected)}
         </Txt>
         {!manual.length && !invalid && starting > total && !owned && (
           <Txt style={[s.small, { color: green }]} w="semibold">
@@ -433,7 +458,9 @@ function Packs({
           testID="pack-apply"
         >
           <Txt w="semibold" style={s.white}>
-            {owned ? 'Oznacz jako posiadane' : 'Zastosuj' + (invalid ? '' : ' · ' + cash(total))}
+            {owned
+              ? 'Oznacz jako posiadane'
+              : (glue ? 'Zastosuj klej' : 'Zastosuj') + (invalid ? '' : ' · ' + cash(total))}
           </Txt>
         </TouchableOpacity>
       </View>

@@ -8,7 +8,6 @@ import { pathToFileURL } from 'node:url';
 
 const read = (file) => readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
 const directory = new URL('../artifacts/mobile/data/', import.meta.url);
-const target = new URL('designer-tile-delivery.ts', directory);
 const cart = 'https://www.merkurymarket.pl/koszyk/';
 const number = (s) => Number(s.replace(',', '.'));
 const cents = (v) => Math.round(v * 100);
@@ -92,7 +91,50 @@ function tileLine(item, catalog, fetchedAt) {
     product: { sku, quantity, subtotalPLN: amount / 100 },
   };
 }
-export function reviewTileDeliveries(observations, catalog) {
+// source: https://www.merkurymarket.pl/produkt/klej-do-plytek-atlas-plus-s1-20kg,59114.html
+// source: https://www.merkurymarket.pl/produkt/atlas-plus-klej-odksztalcalny-c2te-s1-5kg,59115.html
+const glue = new Map([
+  ['59114', { article: '1615002', kg: 20 }],
+  ['59115', { article: '1646000', kg: 5 }],
+]);
+
+function adhesiveLine(item, offers, when) {
+  const { sku, quantity } = item;
+  const c = offers.get(sku);
+  const model = glue.get(sku);
+  assert(model && c && c.store === 'merkurymarket' && c.currency === 'PLN' && c.sku === sku);
+  assert(
+    c.unit === 'szt.' && c.group === 'supplies' && c.value > 0 && c.name.endsWith(' ' + model.kg + 'kg')
+  );
+  assert(validDate(c.fetchedAt) && c.fetchedAt <= when);
+  assert(
+    item.card === c.sourceUrl &&
+      item.card.startsWith('https://www.merkurymarket.pl/produkt/') &&
+      item.card.endsWith(',' + sku + '.html')
+  );
+  assert.equal(item.code, 'Kod produktu: ' + model.article);
+  assert.equal(item.stock, 'Dostępność: Produkt dostępny');
+  assert.match(item.lead, /^Czas realizacji: do ([1-9]\d?) dni roboczych$/);
+  assert(
+    Number.isSafeInteger(item.max) &&
+      item.max <= 180 &&
+      Number.isSafeInteger(quantity) &&
+      quantity > 0 &&
+      quantity <= item.max
+  );
+  assert.equal(item.shown, quantity + ' SZT');
+  assert(!('pack' in item || 'qty' in item || 'per' in item));
+  const price = money(item.price, /^(\d+,\d\d) ZŁ \/ szt$/i);
+  assert.equal(price, cents(c.value));
+  const title = c.name.trim().replace(/\s+/g, ' ').toLocaleUpperCase('pl-PL') + ' ';
+  assert(item.row.startsWith(title));
+  assert.equal(money(item.row.slice(title.length), /^(\d+,\d\d)zł$/), price);
+  const amount = money(item.line, /^(\d+,\d\d)zł$/);
+  assert.equal(amount, quantity * price);
+  return { sku, quantity, subtotalPLN: amount / 100 };
+}
+
+export function reviewTileDeliveries(observations, catalog, adhesives) {
   const seen = new Set(),
     bySku = new Map(),
     baskets = [];
@@ -102,9 +144,13 @@ export function reviewTileDeliveries(observations, catalog) {
     assert(store === 'merkurymarket' && sourceUrl === cart && currency === 'PLN' && validDate(fetchedAt));
     assert.equal(fetchedAt, observations[0].fetchedAt);
     const items = ob.items ?? [ob];
-    assert(Array.isArray(items) && items.length >= 1 && items.length <= 2);
+    assert(Array.isArray(items));
+    const bags = items.filter((i) => glue.has(i.sku)).length;
+    assert(adhesives ? bags > 0 && bags <= 2 : bags === 0);
+    assert(items.length - bags >= 1 && items.length - bags <= 2);
     const products = items
       .map((item) => {
+        if (glue.has(item.sku)) return adhesiveLine(item, adhesives, fetchedAt);
         const { card, product } = tileLine(item, catalog, fetchedAt);
         if (bySku.has(card.sku)) assert.deepEqual(bySku.get(card.sku), card);
         bySku.set(card.sku, card);
@@ -154,8 +200,28 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   );
   const catalog = new Map(tiles.map((c) => [c.sku, c]));
   const args = process.argv.slice(2);
-  const obs = args.filter((f) => f !== '--preview').flatMap((f) => JSON.parse(read(f)));
-  const { cards, baskets } = reviewTileDeliveries(obs, catalog);
+  const mixed = args.includes('--with-adhesive');
+  const target = new URL(mixed ? 'designer-tile-adhesive.ts' : 'designer-tile-delivery.ts', directory);
+  const obs = args
+    .filter((f) => f !== '--preview' && f !== '--with-adhesive')
+    .flatMap((f) => JSON.parse(read(f)));
+  const adhesives = mixed
+    ? new Map(
+        lines(read(new URL('designer-supplies.ts', directory)))
+          .filter((c) => c.store === 'merkurymarket' && glue.has(c.sku))
+          .map((c) => [c.sku, c])
+      )
+    : undefined;
+  const { cards, baskets } = reviewTileDeliveries(obs, catalog, adhesives);
+  if (mixed) {
+    const current = new Map(
+      lines(read(new URL('designer-tile-delivery.ts', directory)))
+        .filter((c) => c.sku)
+        .map((c) => [c.sku, c])
+    );
+    for (const card of cards)
+      assert.deepEqual(card, current.get(card.sku), 'Zaktualizuj najpierw kartę płytki ' + card.sku);
+  }
   if (existsSync(target)) {
     const keys = new Set(baskets.map(byKey));
     for (const prior of lines(read(target))) {
@@ -165,13 +231,23 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   }
   const file = [
     '// Generated by scripts/designer-tile-delivery.mjs. National courier, traditional bank transfer.',
-    "import type { TileBasket, TileRate } from '@/features/room-designer/tile-delivery';",
-    'export const TILE_RATES: readonly TileRate[] = [',
-    ...cards.flatMap((c) => ['  // source: ' + c.sourceUrl, '  ' + JSON.stringify(c) + ',']),
-    '];',
-    'export const TILE_BASKETS: readonly TileBasket[] = [',
+    ...(mixed
+      ? [
+          "import type { TileBasket } from '@/features/room-designer/tile-delivery';",
+          'export const TILE_ADHESIVE: readonly TileBasket[] = [',
+        ]
+      : [
+          "import type { TileBasket, TileRate } from '@/features/room-designer/tile-delivery';",
+          'export const TILE_RATES: readonly TileRate[] = [',
+          ...cards.flatMap((c) => ['  // source: ' + c.sourceUrl, '  ' + JSON.stringify(c) + ',']),
+          '];',
+          'export const TILE_BASKETS: readonly TileBasket[] = [',
+        ]),
     ...baskets.flatMap((c) => [
-      '  // source: ' + c.sourceUrl + ' ' + c.products.map((p) => catalog.get(p.sku).sourceUrl).join(' '),
+      '  // source: ' +
+        c.sourceUrl +
+        ' ' +
+        c.products.map((p) => (adhesives?.get(p.sku) ?? catalog.get(p.sku)).sourceUrl).join(' '),
       '  ' + JSON.stringify(c) + ',',
     ]),
     '];',

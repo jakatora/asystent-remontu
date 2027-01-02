@@ -33,6 +33,142 @@ module.exports = async function run(page, shot) {
     await page.waitForTimeout(300);
     await tap('Pomiń');
     await click('designer-banner');
+    if (process.env.QA_TILE_KIT) {
+      const mode = process.env.QA_TILE_KIT;
+      const split = mode === 'split';
+      const otherStore = mode === 'other';
+      const patch = mode === 'patch';
+      const wall = mode === 'walls';
+      await click('start-lazienka');
+      await click('designer-create-submit');
+      await tap('Materiały');
+      if (mode === 'free') {
+        const id = 'finish-tile:store:merkurymarket:113663';
+        await input.fill('113663');
+        await click(id);
+        await tap('Ściany');
+        await input.fill('113663');
+        await click(id);
+        await tap('Zakupy');
+        await click('plan-packs');
+        await click('packs-adhesive');
+        await click('tile-kit-ship');
+        const zip = el('tile-kit-zip');
+        await zip.fill('00002');
+        await check('free', 'tile-kit-amount');
+        assert.match(
+          await read('tile-kit-amount'),
+          /Z dostawą · 6960,05 zł[\s\S]+Dostawa bez opłaty[\s\S]+tańsza o 238,00 zł/
+        );
+        await click('tile-kit-compare');
+        await check('national', 'tile-kit-other-castorama');
+        assert.match(await read('tile-kit-other-castorama'), /tańszy o 30,94/);
+        await zip.fill('30001');
+        await check('local', 'tile-kit-other-castorama');
+        assert.match(await read('tile-kit-other-castorama'), /poniżej 88,06/);
+        assert.match(await read('tile-kit-amount'), /transport lokalny[\s\S]+tańsza o 45,00/);
+        return;
+      }
+      await input.fill(patch ? '69448' : '151995');
+      await click('finish-' + (patch ? 'tile:store:merkurymarket:69448' : first));
+      if (wall) {
+        await tap('Ściany');
+        await input.fill('108329');
+        await click('finish-tile:store:merkurymarket:108329');
+      }
+      await tap('Zakupy');
+      await click('plan-packs');
+      await click('packs-adhesive');
+      await check('start', 'tile-kit-ship');
+      const amount = () => read('tile-kit-amount');
+      assert.match(await amount(), /Bez dostawy/);
+      await click('tile-kit-ship');
+      const zip = el('tile-kit-zip');
+      await zip.fill('30020');
+      await check('ambiguous', 'tile-kit-area-Kraków');
+      assert.match(await amount(), /Bez dostawy/);
+      await click('tile-kit-area-Kraków');
+      await check('local', 'tile-kit-amount');
+      const local = patch ? '622,12' : wall ? '3369,49' : '957,78';
+      assert.ok((await amount()).includes(local + ' zł'));
+      assert.match(await amount(), /transport lokalny[\s\S]+tańsza o 45,00/);
+      await zip.fill('00002');
+      const price = patch ? '696,12' : wall ? '3488,49' : '1031,78';
+      await check('joint', 'tile-kit-amount');
+      assert.ok((await amount()).includes(price + ' zł'));
+      assert.match(await amount(), /Dostawa · 119,00 zł[\s\S]+Przelew tradycyjny[\s\S]+tańsza o 119,00 zł/);
+      await click('tile-kit-compare');
+      await check('compare', 'tile-kit-other-castorama');
+      const other = await read('tile-kit-other-castorama');
+      assert.ok(other.includes((patch ? '661,12' : wall ? '3424,45' : '1007,76') + ' zł'));
+      assert.ok(other.includes('poniżej ' + (patch ? '35,00' : wall ? '64,04' : '24,02') + ' zł'));
+      assert.match(await read('tile-kit-other-bricomarche'), /tańszy o/);
+      await click('tile-kit-pick-castorama');
+      assert.match(await read('pack-summary'), /Castorama/);
+      await click('tile-kit-compare');
+      if (mode === 'floor' || split) {
+        await click('pack-details');
+        await el('pack-rate').fill('0,2');
+        await check('separate', 'tile-kit-amount');
+        assert.match(
+          await amount(),
+          /Dwa zamówienia · 953,78 zł[\s\S]+133,99[\s\S]+14,99[\s\S]+do potwierdzenia/
+        );
+        if (split) {
+          await click('pack-details');
+        } else {
+          await el('pack-rate').fill('1234');
+          assert.equal(await el('tile-kit-amount').count(), 0);
+          assert.ok(await el('pack-apply').isDisabled());
+          await el('pack-rate').fill('');
+          await click('pack-details');
+          await check('reset', 'tile-kit-amount');
+          assert.match(await amount(), /1031,78 zł/);
+        }
+      }
+      if (!otherStore) {
+        await click('tile-kit-select');
+        await check('chosen', 'tile-kit-chosen');
+        assert.match(await read('pack-summary'), /Merkury Market/);
+        if (patch) assert.match(await read('pack-summary'), /1 × 20 kg \+ 1 × 5 kg|1 × 5 kg \+ 1 × 20 kg/);
+      } else {
+        await check('other-chosen', 'pack-summary');
+        assert.match(await read('pack-summary'), /Castorama.+1 × 25 kg \+ 1 × 5 kg/);
+        assert.match(await read('pack-apply'), /103,96/);
+      }
+      await click('pack-apply');
+      await page.waitForTimeout(1000);
+      await page.reload();
+      await tap('Zakupy');
+      await click('room-orders');
+      const body = async () => (await page.locator('body').innerText()).replace(/\s+/g, ' ');
+      await check('cart', patch ? 'mark-69448' : 'mark-151995');
+      assert.equal(await el('orders-zip').inputValue(), '00-002');
+      if (otherStore) {
+        assert.doesNotMatch(await body(), /Płytki i klej z dostawą/);
+        assert.ok((await body()).includes('Razem z dostawą · 903,80 zł'));
+        assert.equal(await el('mark-59114').count(), 0);
+        await check('glue', 'mark-5905400488555');
+        return;
+      }
+      if (split) {
+        assert.match(
+          await body(),
+          /2 osobne zamówienia.+Płytki i klej z dostawą · 953,78 zł.+Dostawa płytek 119,00 zł, kleju 14,99 zł.+do potwierdzenia/
+        );
+      } else assert.ok((await body()).includes('Płytki i klej z dostawą · ' + price + ' zł'));
+      await check('cart-total', 'orders-total');
+      if (!split) await click('mark-59114');
+      if (patch || split) await click('mark-59115');
+      await check('remaining', patch ? 'mark-69448' : 'mark-151995');
+      assert.doesNotMatch(await body(), /Płytki i klej z dostawą/);
+      assert.ok(
+        (await body()).includes(
+          'Razem z dostawą · ' + (patch ? '597,14' : wall ? '3104,55' : '903,80') + ' zł'
+        )
+      );
+      return;
+    }
     if (process.env.QA_TILE_GOODS === '1') {
       await click('start-lazienka');
       await click('designer-create-submit');

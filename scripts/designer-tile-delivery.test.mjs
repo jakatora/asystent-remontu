@@ -112,6 +112,120 @@ test('Rejects partial, free, non-selected, stale or double-counted checkouts', (
     assert.throws(() => check(patch));
   assert.throws(() => reviewTileDeliveries([example, example], cm));
 });
+test('Checks both adhesive sizes against independent cards in a tile cart', () => {
+  const [big, small] = [
+    {
+      sku: '59114',
+      card: 'https://www.merkurymarket.pl/produkt/klej-do-plytek-atlas-plus-s1-20kg,59114.html',
+      code: 'Kod produktu: 1615002',
+      price: '63,99 ZŁ / szt',
+      stock: 'Dostępność: Produkt dostępny',
+      lead: 'Czas realizacji: do 5 dni roboczych',
+      max: 180,
+      shown: '1 SZT',
+      line: '63,99zł',
+      quantity: 1,
+      row: 'KLEJ DO PŁYTEK ATLAS PLUS S1 20KG 63,99zł',
+    },
+    {
+      sku: '59115',
+      card: 'https://www.merkurymarket.pl/produkt/atlas-plus-klej-odksztalcalny-c2te-s1-5kg,59115.html',
+      code: 'Kod produktu: 1646000',
+      price: '34,99 ZŁ / szt',
+      stock: 'Dostępność: Produkt dostępny',
+      lead: 'Czas realizacji: do 5 dni roboczych',
+      max: 180,
+      shown: '1 SZT',
+      line: '34,99zł',
+      quantity: 1,
+      row: 'ATLAS PLUS KLEJ ODKSZTAŁCALNY C2TE S1 5KG 34,99zł',
+    },
+  ];
+  const cards = new Map([
+    [
+      big.sku,
+      {
+        store,
+        currency,
+        fetchedAt,
+        group: 'supplies',
+        unit: 'szt.',
+        sku: big.sku,
+        sourceUrl: big.card,
+        name: 'Klej do płytek Atlas PLUS S1 20kg',
+        value: 63.99,
+      },
+    ],
+    [
+      small.sku,
+      {
+        store,
+        currency,
+        fetchedAt,
+        group: 'supplies',
+        unit: 'szt.',
+        sku: small.sku,
+        sourceUrl: small.card,
+        name: 'Atlas PLUS klej odkształcalny C2TE S1 5kg',
+        value: 34.99,
+      },
+    ],
+  ]);
+  const receipt = { ...example, items: [big, item, small], total: 'Razem do zapłaty (z VAT): 696,12zł' };
+  const { cards: tiles, baskets } = reviewTileDeliveries([receipt], cm, cards);
+  assert.deepEqual(
+    tiles.map((t) => t.sku),
+    [card.sku]
+  );
+  assert.deepEqual(
+    baskets[0].products.map((p) => [p.sku, p.quantity, p.subtotalPLN]),
+    [
+      [big.sku, 1, 63.99],
+      [small.sku, 1, 34.99],
+      [card.sku, 5, 478.14],
+    ]
+  );
+  assert.equal(baskets[0].value, 119);
+  assert.throws(() => reviewTileDeliveries([receipt], cm));
+  assert.throws(() => reviewTileDeliveries([example], cm, cards));
+  assert.throws(() =>
+    reviewTileDeliveries(
+      [{ ...receipt, items: [big, small], total: 'Razem do zapłaty (z VAT): 217,98zł' }],
+      cm,
+      cards
+    )
+  );
+  assert.throws(() => reviewTileDeliveries([{ ...receipt, items: [big, small, item, small] }], cm, cards));
+  for (const change of [
+    { stock: 'Dostępność: Niedostępny' },
+    { qty: '1' },
+    { max: 0 },
+    { card: small.card },
+    { line: '63,98zł' },
+    { quantity: 2 },
+    { quantity: 0.5 },
+    { shown: '1 op. = 1.0 M2' },
+    { row: big.row.replace('20KG', '5KG') },
+    { price: '63,99 ZŁ / m2' },
+    { code: small.code },
+  ]) {
+    assert.throws(() =>
+      reviewTileDeliveries([{ ...receipt, items: [{ ...big, ...change }, small, item] }], cm, cards)
+    );
+  }
+  for (const change of [
+    { name: 'Atlas PLUS 25kg' },
+    { store: 'castorama' },
+    { value: 34.98 },
+    { fetchedAt: '2027-01-03' },
+    { unit: 'm²' },
+  ]) {
+    const altered = new Map(cards);
+    altered.set(small.sku, { ...cards.get(small.sku), ...change });
+    assert.throws(() => reviewTileDeliveries([receipt], cm, altered));
+  }
+});
+
 test('Mixed lines are checked separately and can appear in either order', () => {
   const second = {
     ...card,

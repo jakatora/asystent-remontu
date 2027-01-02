@@ -185,6 +185,23 @@ export function tileShippingNote(tile: TileShipment) {
     .join('\n');
 }
 
+export function verifiedTileLine(p: Parcel, now: number) {
+  const c = tileRate(p.sku);
+  if (
+    !c ||
+    !cabinetCurrent(c, now) ||
+    p.unit !== 'opak.' ||
+    p.tileCharge?.sku !== c.sku ||
+    p.tileCharge.pack !== c.pack ||
+    p.tileCharge.priceM2 !== c.priceM2 ||
+    p.amount == null ||
+    p.amount !== p.tileCharge.amount
+  )
+    return;
+  const charge = tileCharge(c.sourceUrl, c.pack, c.value, p.quantity);
+  if (charge && charge.amount === p.amount && charge.area === p.tileCharge.area) return c;
+}
+
 // Compare the local truck with actual checkouts only. Never extrapolate
 // a pallet tariff from approximate weight, or assume shipping is free.
 export function tileDelivery(
@@ -199,20 +216,8 @@ export function tileDelivery(
   let amount = 0,
     packs = 0;
   for (const p of lines) {
-    const c = tileRate(p.sku);
-    if (
-      !c ||
-      ids.has(c.sku) ||
-      !cabinetCurrent(c, now) ||
-      p.unit !== 'opak.' ||
-      p.tileCharge?.sku !== c.sku ||
-      p.tileCharge.pack !== c.pack ||
-      p.tileCharge.priceM2 !== c.priceM2 ||
-      p.amount == null ||
-      p.amount !== p.tileCharge.amount ||
-      tileCharge(c.sourceUrl, c.pack, c.value, p.quantity)?.amount !== p.amount
-    )
-      return local;
+    const c = verifiedTileLine(p, now);
+    if (!c || ids.has(c.sku) || p.amount == null) return local;
     amount += p.amount;
     packs += p.quantity;
     ids.add(c.sku);

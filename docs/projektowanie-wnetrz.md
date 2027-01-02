@@ -618,12 +618,34 @@ W scenariuszu `QA_BASKET_GOODS=1` dwie młotowiertarki DeWalt (EAN 5035048546925
 
 ### Dostawa kleju Atlas Plus
 
-Dnia 2027-01-02 sprawdziliśmy w [koszyku Merkury Market](https://www.merkurymarket.pl/koszyk/) 18 zestawów worków [20 kg](https://www.merkurymarket.pl/produkt/klej-do-plytek-atlas-plus-s1-20kg,59114.html) i [5 kg](https://www.merkurymarket.pl/produkt/atlas-plus-klej-odksztalcalny-c2te-s1-5kg,59115.html) z dostawą kurierską na terenie Polski przy płatności przelewem. Odczyty obejmują 1–8 dużych worków, 1–4 małe oraz 1–6 dużych z jednym małym. Po podaniu kodu pocztowego aplikacja wybiera niższą z dostępnych kwot transportu krajowego i lokalnego.
+Dnia 2027-01-02 sprawdziliśmy w [koszyku Merkury Market](https://www.merkurymarket.pl/koszyk/) 19 zestawów worków [20 kg](https://www.merkurymarket.pl/produkt/klej-do-plytek-atlas-plus-s1-20kg,59114.html) i [5 kg](https://www.merkurymarket.pl/produkt/atlas-plus-klej-odksztalcalny-c2te-s1-5kg,59115.html) z dostawą kurierską na terenie Polski przy płatności przelewem. Odczyty obejmują 1–8 dużych worków, 1–4 małe oraz 1–7 dużych z jednym małym. Po podaniu kodu pocztowego aplikacja wybiera niższą z dostępnych kwot transportu krajowego i lokalnego.
 
 - Dla jednego dużego i jednego małego worka w przykładzie z kodem 00-002 produkty kosztują 98,98 zł, a dostawa 119 zł. W Krakowie przy kodzie 30-001 lokalna dostawa kosztuje 45 zł. Daje to odpowiednio 217,98 zł i 143,98 zł.
 - Przy zapotrzebowaniu na 9,44 kg i kodzie 00-002 dwa małe worki z dostawą kosztują 84,97 zł, o 98,02 zł mniej niż duży worek z dostawą. Podpowiedź wskazuje produkt w sklepie. Decyzja o zamianie przy zakupie pozostaje po stronie użytkownika, a zapisany obmiar i liczba worków w kosztorysie pozostają bez zmian.
 
 Stawki krajowe dotyczą dokładnego składu zamówienia, ilości i cen. Dodatkowy produkt w tej samej przesyłce wymaga nowej wyceny. Aplikacja sprawdza ważność odczytów i taryfy lokalnej przez maksymalnie 30 dni. Dostępność i cenę końcową potwierdź w sklepie. Importer `scripts/designer-handle-delivery.mjs --adhesives` weryfikuje pozycje, wybraną metodę transportu i sumę brutto. Podpowiedź sprawdza scenariusz `QA_BASKET=1` z `QA_SMALL_BAGS=1`.
+
+#### Jak zamówić płytki z klejem?
+
+1. Wybierz płytki na podłogę lub ściany. Wejdź w **Zakupy → Dobierz opakowania → Klej**. W sekcji **Płytki i klej · Merkury Market** włącz **Z dostawą**. Wpisz kod pocztowy i w razie potrzeby wskaż miejscowość.
+2. Sprawdź liczbę opakowań, koszt kleju Atlas Plus i transportu. Kwota u góry obejmuje płytki z tego sklepu i klej do pokoju. Zielony tekst pokazuje, ile zaoszczędzisz względem dwóch osobnych zamówień tych produktów z Merkury Market.
+3. Rozwiń **Klej z innego sklepu?**. Zobaczysz, kiedy oddzielny zakup kleju w innym sklepie się opłaci. Koszt płytek wraz z ich dostawą jest już wliczony.
+4. Użyj **Wybierz klej do zestawu** albo wybierz inny sklep. Przycisk **Zastosuj klej** pokazuje cenę wybranych worków. Po zapisaniu sprawdź w koszyku pozostałe produkty i odhacz to, co już masz.
+
+**Przykłady z 2027-01-02.** Ceny brutto dla łazienki 2,2 × 2,6 m o wysokości 2,6 m. W dwóch ostatnich przykładach wykończono także ściany.
+
+| Płytki | Klej | Towar | Z dostawą 00-002 | Z dostawą 30-001 |
+| --- | --- | ---: | ---: | ---: |
+| 5 opak. [Vertigo](https://www.merkurymarket.pl/produkt/gres-patchwork-vertigo-black-29-829-8,69448.html) | 20 kg + 5 kg | 577,12 zł | 696,12 zł | 622,12 zł |
+| 5 opak. [Solace](https://www.merkurymarket.pl/produkt/gres-solace-black-high-glossy-rekt-6060,151995.html) | 2 × 20 kg | 912,78 zł | 1031,78 zł | 957,78 zł |
+| 5 opak. Solace i 17 opak. [Maxigen](https://www.merkurymarket.pl/produkt/gres-maxigen-black-high-glossy-rekt-6060,108329.html) | 6 × 20 kg | 3369,49 zł | 3488,49 zł | 3369,49 zł |
+| 12 opak. [Kenya](https://www.merkurymarket.pl/produkt/gres-kenya-negro-grande-pol-rekt-80160,113663.html) | 8 × 20 kg | 6960,05 zł | 6960,05 zł | 6960,05 zł |
+
+**Przykład z Castoramą.** Dla kodu 00-002 płytki Vertigo z dostawą kosztują 597,14 zł. Po doliczeniu 63,98 zł za [worek 25 kg](https://www.castorama.pl/klej-wysokoelastyczny-atlas-plus-odksztalcalny-25-kg/5905400658866_CAPL.prd) według ceny z 2027-01-01 suma wynosi 661,12 zł przed dostawą kleju. Zakup w dwóch sklepach będzie tańszy, jeśli za transport kleju zapłacisz mniej niż 35 zł. Przy 35 zł koszty się zrównają.
+
+**Zakres danych.** Dnia 2027-01-02 w [koszyku Merkury Market](https://www.merkurymarket.pl/koszyk/) sprawdzono 122 zestawy obejmujące 34 modele płytek i worki Atlas Plus przy przelewie tradycyjnym. Aplikacja porównuje koszt przesyłki krajowej z [transportem lokalnym](https://www.merkurymarket.pl/koszty-dostawy/) i osobnymi dostawami. Odczyty obowiązują maksymalnie 30 dni. Dostawa krajowa wymaga zgodności produktów, liczby opakowań i cen. Gdy znamy wyłącznie koszt dwóch przesyłek, zobaczysz **Dwa zamówienia**. Własne ceny i ręcznie dodane worki mogą wyłączyć podpowiedź. Brak wyceny oznacza konieczność potwierdzenia kwoty w sklepie.
+
+Dane można sprawdzić poleceniem `node scripts/designer-tile-delivery.mjs --with-adhesive obserwacje.json --preview`. Import wymaga aktualnych kart płytek z tej samej daty i potwierdzonych cen obu rozmiarów kleju. Testy interfejsu korzystają z `QA_FINISH_DELIVERY=1` i zmiennej `QA_TILE_KIT` z wartością `floor`, `patch`, `walls`, `other`, `split` lub `free`.
 
 ### Gotowe układy
 

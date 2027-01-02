@@ -37,4 +37,6 @@ export const ADHESIVE_BASKETS: readonly RetailBasket[] = [
   {"store":"merkurymarket","sourceUrl":"https://www.merkurymarket.pl/koszyk/","currency":"PLN","fetchedAt":"2027-01-02","products":[{"sku":"59114","quantity":5,"unitPLN":63.99},{"sku":"59115","quantity":1,"unitPLN":34.99}],"value":119,"totalPLN":473.94,"mode":"courier"},
   // source: https://www.merkurymarket.pl/koszyk/ https://www.merkurymarket.pl/produkt/klej-do-plytek-atlas-plus-s1-20kg,59114.html https://www.merkurymarket.pl/produkt/atlas-plus-klej-odksztalcalny-c2te-s1-5kg,59115.html
   {"store":"merkurymarket","sourceUrl":"https://www.merkurymarket.pl/koszyk/","currency":"PLN","fetchedAt":"2027-01-02","products":[{"sku":"59114","quantity":6,"unitPLN":63.99},{"sku":"59115","quantity":1,"unitPLN":34.99}],"value":119,"totalPLN":537.93,"mode":"courier"},
+  // source: https://www.merkurymarket.pl/koszyk/ https://www.merkurymarket.pl/produkt/klej-do-plytek-atlas-plus-s1-20kg,59114.html https://www.merkurymarket.pl/produkt/atlas-plus-klej-odksztalcalny-c2te-s1-5kg,59115.html
+  {"store":"merkurymarket","sourceUrl":"https://www.merkurymarket.pl/koszyk/","currency":"PLN","fetchedAt":"2027-01-02","products":[{"sku":"59114","quantity":7,"unitPLN":63.99},{"sku":"59115","quantity":1,"unitPLN":34.99}],"value":119,"totalPLN":601.92,"mode":"courier"},
 ];

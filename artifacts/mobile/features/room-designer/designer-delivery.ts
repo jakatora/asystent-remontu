@@ -1,3 +1,4 @@
+import { kitDelivery, marketBag, type TileKit } from './tile-adhesive';
 import { tileRate, tileDelivery, type TileCharge, type TileShipment } from './tile-delivery';
 import { TRIM_BASKETS } from '@/data/designer-trim-delivery';
 import { marketTrim } from '@/data/designer-linerio';
@@ -62,6 +63,7 @@ export type DeliveryEstimate = {
   checkoutAt?: string;
   checkoutMode?: 'courier' | 'bulky' | 'panel';
   tile?: TileShipment;
+  tileKit?: TileKit;
   panelQuantity?: number;
   trimBasket?: boolean;
   panelOrders?: { sku: string; quantity: number; grosze: number }[];
@@ -118,7 +120,7 @@ export function estimateDelivery(
 }
 
 export type Destination = { postcode: string; area?: string; now: number };
-type Parcel = { sku?: string; quantity: number; unit: string; amount?: number; tileCharge?: TileCharge };
+type Parcel = { sku?: string; quantity: number; unit: string; amount?: number; tileCharge?: TileCharge; catalogBag?: boolean };
 const rates = new Map<
   string,
   {
@@ -286,6 +288,13 @@ export function groupDelivery(
 
   if (pending.length && pending.every((p) => tileRate(p.sku)))
     return tileDelivery(best, pending, subtotal, now);
+
+  if (pending.some((p) => tileRate(p.sku)) && pending.some((p) => marketBag(p.sku)) &&
+      pending.every((p) => tileRate(p.sku) || marketBag(p.sku))) {
+    // Recursion is only over the two strictly smaller, disjoint groups.
+    return kitDelivery(best, pending, subtotal, now, (lines, amount) =>
+      groupDelivery(store, amount, false, settings, lines, now));
+  }
 
   if (pending.some((p) => marketTrim(p.sku))) {
     // A single end piece is sold with its own courier tariff. A pair, or

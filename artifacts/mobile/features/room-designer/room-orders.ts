@@ -1,3 +1,4 @@
+import { kitNote, marketBag } from './tile-adhesive';
 import { billedArea, tileCharge, tileShippingNote, type TileCharge } from './tile-delivery';
 import { marketPanel } from './panel-availability';
 import { clinkerMix } from './clinker';
@@ -44,6 +45,7 @@ interface Part {
 }
 export interface OrderLine {
   tileCharge?: TileCharge;
+  catalogBag?: boolean;
   pool?: string;
   finishId?: string;
   observedPrice?: boolean;
@@ -346,6 +348,10 @@ export function buildOrders(
         : Math.max(0, Math.round(effective * separate) - Math.round(effective * quantity));
     // Don't print "5 × 95,63" next to a 478,14 total billed as 6,65 m² at 71,90.
     const byArea = charge && effective != null && charge.amount !== effective * quantity;
+    const bag = store === 'merkurymarket' ? marketBag(sku) : undefined;
+    const catalogBag = bag && fixedTotal == null && !entered &&
+      entries.every(e => e.source.url === bag.sourceUrl && e.source.priceKind === 'zweryfikowana' &&
+        e.source.supply?.family === 'adhesive' && !e.part.projectEdit);
     const { pool, poolSavings } = entries[0];
     if (pool) pooledSavings.set(pool, poolSavings!);
     const finishId = measuredFinish(source);
@@ -359,6 +365,7 @@ export function buildOrders(
       name: source.name.replace(/ · (?:podłoga i ściany|ściany i sufit|sufit)$/, '') +
         (byArea ? ' · ' + billedArea(charge) : ''),
       ...(charge ? { tileCharge: charge } : {}),
+      ...(catalogBag ? {catalogBag:true} : {}),
       url: store ? source.url : undefined,
       image: source.image,
       price: byArea ? undefined : effective,
@@ -435,7 +442,15 @@ export function buildOrders(
     if (order.delivery.combined) order.label += ' · 1 paczka (szacunek)';
     const deliveryNote=deliveryLabel(order.delivery);
     if(deliveryNote) order.label+=' · '+deliveryNote;
-    if (order.delivery.tile) {
+    if (order.delivery.tileKit) {
+      const kit = order.delivery.tileKit;
+      if (kit.splitAt) order.label += ' · ' + kit.splitAt.split('-').reverse().join('.');
+      if (order.delivery.checkoutAt || kit.splitAt) order.label += ' · przelew tradycyjny';
+      order.label += '\nPłytki i klej z dostawą · ' + asMoney(order.subtotal + order.delivery.grosze!).replace(' ', '\u00a0');
+      const note = kitNote(kit);
+      if (note) order.label += '\n' + note;
+      if (kit.split && order.delivery.comparedCheckout == null) order.label += ' Wspólna wysyłka do potwierdzenia.';
+    } else if (order.delivery.tile) {
       const note = tileShippingNote(order.delivery.tile);
       if (order.delivery.tile.split && order.delivery.checkoutAt)
         order.label += ' · ' + order.delivery.checkoutAt.split('-').reverse().join('.');
@@ -563,7 +578,7 @@ export function shoppingText(basket: RoomOrders, settings: OrderSettings) {
       );
     if (order.delivery.comparedCheckout!=null) text.push('O '+asMoney(order.delivery.comparedCheckout-order.delivery.grosze!)+' mniej niż przy jednym zamówieniu.');
     if (order.missing) text.push('Brak ceny w tej grupie · ' + order.missing + ' poz.');
-    if (order.pending > order.missing && !order.delivery.tile) {
+    if (order.pending > order.missing && !order.delivery.tile && !order.delivery.tileKit) {
       const known = !order.withdrawn && !order.missing && order.delivery.grosze != null;
       const title = known ? (settings.pickup ? 'Do odbioru' : 'Razem z dostawą') :
         order.withdrawn ? 'Wartość przed zamianą' : 'Wycenione produkty';
