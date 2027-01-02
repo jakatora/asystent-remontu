@@ -40,7 +40,7 @@ export function quoteModel(
   // Merkury Market is the direct seller. The local index already contains
   // validated store and SKU pairs, so don't reparse thousands of product URLs.
   const seller = card.store === 'merkurymarket' ? undefined : sellerFor(card.sourceUrl);
-  const parcel = { sku: card.sku, quantity: 1, unit: card.kitUnit ? 'kpl.' : 'szt.' };
+  const parcel = { sku: card.sku, quantity: 1, amount: subtotal, unit: card.kitUnit ? 'kpl.' : 'szt.' };
   const fee = groupDelivery(card.store, subtotal, false, destination, [parcel], destination.now, seller);
   if (fee.grosze != null) {
     quote.parcels = [{ label: stores[card.store] + (seller ? ' · ' + seller : ''), fee }];

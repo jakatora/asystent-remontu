@@ -61,6 +61,7 @@ import {
 import { formatPln, formatPlDate } from '@/features/room-designer/room-cost';
 import { tapOffers, tapReference } from '@/features/room-designer/reviewed-bath-taps';
 import { sinkOffers } from '@/features/room-designer/reviewed-sinks';
+import { cabinetRetail } from '@/features/room-designer/retail-cabinets';
 import { cabinetOffers } from '@/features/room-designer/reviewed-cabinets';
 import { kitchenTap } from '@/features/room-designer/tap-products';
 
@@ -521,7 +522,7 @@ function toolIdentity(good: RoomGood) {
 }
 
 export function PriceChange({ bed, tapUrl, sinkUrl, cabinetUrl }: { bed?: BedModel | BedPart; tapUrl?: string; sinkUrl?: string; cabinetUrl?: string }) {
-  const observed = tapUrl ? tapOffers.get(tapUrl) : sinkUrl ? sinkOffers.get(sinkUrl) : cabinetUrl ? cabinetOffers.get(cabinetUrl) : undefined;
+  const observed = tapUrl ? tapOffers.get(tapUrl) : sinkUrl ? sinkOffers.get(sinkUrl) : cabinetUrl ? cabinetOffers.get(cabinetUrl) ?? cabinetRetail(cabinetUrl) : undefined;
   const offer = observed ?? bed;
   if (!offer?.priorValue || !offer.value || offer.priorValue === offer.value) return null;
   const delta = Math.round(offer.value*100) - Math.round(offer.priorValue*100);
@@ -670,7 +671,7 @@ export function GoodsCard({
           )}
           {!refresh && <PriceChange bed={bedModels.get(good.id)??partByKey(good.id)}
             sinkUrl={sink && price === sink.value && shown.unit === sink.unit ? good.url : undefined}
-            cabinetUrl={good.url && price === cabinetOffers.get(good.url)?.value && shown.unit === 'szt.' ? good.url : undefined}
+            cabinetUrl={good.url && price === (cabinetOffers.get(good.url) ?? cabinetRetail(good.url))?.value && shown.unit === 'szt.' ? good.url : undefined}
             tapUrl={good.url && shown.unit === 'szt.' && price === tapOffers.get(good.url)?.value ? good.url : undefined}/>}
           {manualBedroom.has(good.id)&&<Txt style={small}>Sprawdź wymiary w sklepie. Brakuje danych do automatycznego doboru.</Txt>}
           {code && <Txt style={small}>EAN {code}</Txt>}

@@ -1,3 +1,4 @@
+import { cabinetKeywords } from './retail-cabinets';
 import { sinkBaseKind } from './sink-products';
 import type { FixtureCard } from './fixture-products';
 import { reviewedFixtures as FIXTURES, cabinetOffers } from './reviewed-cabinets';
@@ -8,7 +9,9 @@ import { parseProductLink } from './product-link';
 import { isWithdrawn } from './local-shop';
 
 export type RowLevel = 'lower' | 'upper';
-export type RowChoice = { url: string; id?: string };
+// A draft retains exactly what the user typed. Only a validated amount goes
+// to the existing priceOverrides record when the row is saved.
+export type RowChoice = { url: string; id?: string; unitPrice?: string };
 export type KitchenDraft = {
   level: RowLevel;
   segment: string;
@@ -53,6 +56,7 @@ const searchable = cabinetModules.map((c) => ({
       c.name,
       c.sku,
       cabinetOffers.get(c.sourceUrl)?.article,
+      cabinetKeywords(c.sourceUrl,true),
       seriesName(c),
       c.cabinet==='lower' && sinkBaseKind(c.name) ? 'pod zlew zlewozmywak' : '',
       c.colour,
@@ -86,7 +90,7 @@ export function reuseRowParts(initial: KitchenDraft, parts: RowChoice[]) {
   const updated = parts.map((part) => {
     if (part.id) return part;
     const idx = pool.findIndex((o) => o.url === part.url);
-    return idx >= 0 ? pool.splice(idx, 1)[0] : part;
+    return idx >= 0 ? { ...pool.splice(idx, 1)[0], ...part } : part;
   });
   return updated;
 }

@@ -194,6 +194,14 @@ export function shopQuery(query: string, store?: Store, original = false) {
   return { tokens, store: store ?? named };
 }
 
+export function parsePurchasePrice(input: string) {
+  if(typeof input!=='string')return NaN;
+  const raw = input.trim();
+  if (!raw) return;
+  const price = /^\d{1,6}(?:[.,]\d{1,2})?$/.test(raw) ? Number(raw.replace(',', '.')) : NaN;
+  return price > 0 ? price : NaN;
+}
+
 export function parseDecimal(value: string, min: number, max: number) {
   const normalized = value.trim().replace(',', '.');
   if (!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(normalized)) return undefined;

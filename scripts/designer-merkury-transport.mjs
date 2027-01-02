@@ -13,6 +13,10 @@ export function deliveryLines(html, text) {
 export function marketTapObservation(html, product) {
   return marketCheckout(html, product, 'szt');
 }
+export function marketWorktopObservation(html, product) {
+  if (!/^Blat /i.test(product.name)) return;
+  return marketCheckout(html, product, 'szt', true);
+}
 export function marketCabinetObservation(html, product) {
   if (!/^Szafka /i.test(product.name)) return;
   return marketCheckout(html, product, 'szt', true);
