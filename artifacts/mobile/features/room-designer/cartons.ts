@@ -1,3 +1,4 @@
+import { INSTALLATION_CARDS } from '@/data/designer-supplies';
 import { SLAT_CARDS } from '@/data/designer-slat-panels';
 import { tileCondition } from './tile-delivery';
 import { panelCondition } from './panel-availability';
@@ -164,6 +165,13 @@ for (const c of [...STEGU_WALLS, ...STEGU_SUPPLIES]) {
   homeRates.set(c.sourceUrl, {
     sourceUrl:c.sourceUrl, store:c.store, sku:c.sku, fetchedAt:c.fetchedAt,
     seller:c.seller, value:c.fromPLN, currency:'PLN', mode:'from',
+  });
+}
+for (const offer of INSTALLATION_CARDS) {
+  if (offer.store !== 'leroymerlin' || offer.fromPLN == null) continue;
+  homeRates.set(offer.sourceUrl, {
+    sourceUrl: offer.sourceUrl, store: offer.store, sku: offer.sku, fetchedAt: offer.fetchedAt,
+    seller:'LEROY MERLIN', value: offer.fromPLN, currency: 'PLN', mode: 'from',
   });
 }
 for (const offer of sinkOffers.values()) {

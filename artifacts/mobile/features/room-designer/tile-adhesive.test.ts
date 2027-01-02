@@ -171,6 +171,7 @@ describe('Ceramic tiles and Atlas Plus in one delivery', () => {
     const compare = compareKitGlue(preview, pack, choices, d, now);
     expect(compare.map((c) => [c.other.store, c.deliveredTiles, c.minimum, c.difference])).toEqual([
       ['castorama', 59714, 66112, 3500],
+      ['leroymerlin', 59714, 66213, 3399],
       ['bricomarche', 59714, 72708, -3096],
     ]);
     expect(compareKitGlue(preview, pack, choices, d, now + 31 * 86400000)).toEqual([]);
@@ -178,11 +179,12 @@ describe('Ceramic tiles and Atlas Plus in one delivery', () => {
     const changed = { ...d, priceOverrides: { 'supply-adhesive': 63.98 } };
     const edited = options(changed);
     expect(compareKitGlue(preview, pack, edited.choices, changed, now).map((c) => c.other.store)).toEqual([
+      'leroymerlin',
       'bricomarche',
     ]);
     expect(
       compareKitGlue(preview, pack, choices, { ...d, ownedItemIds: ['supply-adhesive'] }, now).length
-    ).toBe(1);
+    ).toBe(2);
     const unknown = previewTileKit(d, pack, undefined, { ...dest, postcode: '30-020' });
     expect(unknown?.total).toBeUndefined();
     expect(compareKitGlue(unknown, pack, choices, d, now)).toEqual([]);

@@ -69,7 +69,7 @@ function exhaustive(offers: PackOffer[], need: number) {
 
 describe('Measured installation products', () => {
   it('verifies offer identity, source card, unit, date, photo and exact portfolio cost', () => {
-    expect(packOffers).toHaveLength(16);
+    expect(packOffers).toHaveLength(19);
     for (const p of packOffers) {
       expect(supplyOffer(p.sourceUrl)).toBe(p);
       expect(p.image).toMatch(/^https:/);

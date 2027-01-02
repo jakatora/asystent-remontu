@@ -1,5 +1,8 @@
 import type { RoomDesign } from '@/types/room-designer';
-import { getFinishProduct } from './finish-catalog';
+import { inStoreOnly, needsStockCheck, sellerFor } from './cartons';
+import { parseProductLink } from './product-link';
+import { isWithdrawn } from './withdrawn-products';
+import { getFinishProduct, isDecorativeTile, saleUnit, type FinishProduct } from './finish-catalog';
 import { packOffers, supplyOffer } from './supply-range';
 import { previousPurchase, surfaceArea } from './surface-measure';
 import { finishTileCharge } from './tile-delivery';
@@ -45,4 +48,53 @@ export function canApplyTilePair(room: RoomDesign, floorId: string, wallId: stri
       !previousPurchase(room, p) &&
       !room.tiles?.some((t) => t.id === p.id)
   );
+}
+
+// One pattern in a single retail chain. An out-of-stock, partner, piece,
+// or dry-only card must never be treated as an ordinary carton from that chain.
+export function patternStore(product?: FinishProduct) {
+  if (
+    !product ||
+    product.dryOnly ||
+    product.appliesTo !== 'both' ||
+    product.floorFinish !== 'tiles' ||
+    product.wallFinish !== 'tiles' ||
+    !product.image ||
+    !Number.isFinite(product.packageM2) ||
+    product.packageM2 <= 0 ||
+    isDecorativeTile(product) ||
+    saleUnit(product) !== 'opak.' ||
+    (product.packagePricePLN != null &&
+      (product.priceKind !== 'zweryfikowana' || !(product.packagePricePLN > 0))) ||
+    isWithdrawn(product.sourceUrl) ||
+    inStoreOnly(product.sourceUrl) ||
+    needsStockCheck(product.sourceUrl) ||
+    sellerFor(product.sourceUrl)
+  )
+    return;
+  const store = parseProductLink(product.sourceUrl)?.store;
+  if (store && glue.some((o) => o.store === store)) return store;
+}
+
+// A local quote may fill a missing price. Existing prices (including
+// manually entered prices) require the dedicated price editor.
+export function patternShop(room: RoomDesign, materialId: string, pricePLN?: number) {
+  const product = getFinishProduct(materialId);
+  if (
+    !product ||
+    room.roomType !== 'lazienka' ||
+    !canSelectKit(room) ||
+    surfaceArea(room, 'all', true) <= 0 ||
+    previousPurchase(room, product) ||
+    room.tiles?.some((t) => t.id === materialId) ||
+    (pricePLN !== undefined &&
+      (product.packagePricePLN != null ||
+        room.priceOverrides?.[materialId] != null ||
+        !Number.isFinite(pricePLN) ||
+        pricePLN <= 0 ||
+        pricePLN > 999999.99 ||
+        Math.round(pricePLN * 100) / 100 !== pricePLN))
+  )
+    return;
+  return patternStore(product);
 }

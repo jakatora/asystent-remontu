@@ -33,6 +33,8 @@ module.exports = async function run(page, shot) {
     await page.waitForTimeout(300);
     await tap('Pomiń');
     await click('designer-banner');
+    if (process.env.QA_PATTERN_SHOP)
+      return await require('./designer-pattern-smoke.cjs')({ page, shot, tap, click, el, read, check });
     if (process.env.QA_KIT_RANK)
       return await require('./designer-kits-smoke.cjs')({ page, shot, tap, click, el, read, check, input });
     if (process.env.QA_TILE_KIT) {

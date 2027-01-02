@@ -91,10 +91,10 @@ Zestawienie działów z 2027-01-02, po odjęciu powtórzeń w obrębie sklepu or
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
 | Castorama | 2 651 | 2 388 | 2 516 | 0 |
-| Leroy Merlin | 5 187 | 4 891 | 5 176 | 313 |
+| Leroy Merlin | 5 190 | 4 894 | 5 179 | 313 |
 | Merkury Market | 13 746 | 13 711 | 13 742 | 0 |
 | Bricomarché | 3 016 | 1 385 | 2 831 | 0 |
-| Łącznie | 24 600 | 22 375 | 24 265 | 313 |
+| Łącznie | 24 603 | 22 378 | 24 268 | 313 |
 
 W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 313 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
@@ -643,13 +643,13 @@ Stawki krajowe dotyczą dokładnego składu zamówienia, ilości i cen. Dodatkow
 
 **Przykład z Castoramą.** Dla kodu 00-002 płytki Vertigo z dostawą kosztują 597,14 zł. Po doliczeniu 63,98 zł za [worek 25 kg](https://www.castorama.pl/klej-wysokoelastyczny-atlas-plus-odksztalcalny-25-kg/5905400658866_CAPL.prd) według ceny z 2027-01-01 suma wynosi 661,12 zł przed dostawą kleju. Zakup w dwóch sklepach będzie tańszy, jeśli za transport kleju zapłacisz mniej niż 35 zł. Przy 35 zł koszty się zrównają.
 
-**Zakres danych.** Dnia 2027-01-02 w [koszyku Merkury Market](https://www.merkurymarket.pl/koszyk/) sprawdzono 161 zestawów obejmujących 34 modele płytek i worki Atlas Plus przy przelewie tradycyjnym. Aplikacja porównuje koszt przesyłki krajowej z [transportem lokalnym](https://www.merkurymarket.pl/koszty-dostawy/) i osobnymi dostawami. Odczyty obowiązują maksymalnie 30 dni. Dostawa krajowa wymaga zgodności produktów, liczby opakowań i cen. Gdy znamy wyłącznie koszt dwóch przesyłek, zobaczysz **Dwa zamówienia**. Własne ceny i ręcznie dodane worki mogą wyłączyć podpowiedź. Brak wyceny oznacza konieczność potwierdzenia kwoty w sklepie.
+**Zakres danych.** Dnia 2027-01-02 w [koszyku Merkury Market](https://www.merkurymarket.pl/koszyk/) sprawdzono 203 zestawy obejmujące 34 modele płytek i worki Atlas Plus przy przelewie tradycyjnym. Aplikacja porównuje koszt przesyłki krajowej z [transportem lokalnym](https://www.merkurymarket.pl/koszty-dostawy/) i osobnymi dostawami. Odczyty obowiązują maksymalnie 30 dni. Dostawa krajowa wymaga zgodności produktów, liczby opakowań i cen. Gdy znamy wyłącznie koszt dwóch przesyłek, zobaczysz **Dwa zamówienia**. Własne ceny i ręcznie dodane worki mogą wyłączyć podpowiedź. Brak wyceny oznacza konieczność potwierdzenia kwoty w sklepie.
 
 Dane można sprawdzić poleceniem `node scripts/designer-tile-delivery.mjs --with-adhesive obserwacje.json --preview`. Import wymaga aktualnych kart płytek z tej samej daty i potwierdzonych cen obu rozmiarów kleju. Testy interfejsu korzystają z `QA_FINISH_DELIVERY=1` i zmiennej `QA_TILE_KIT` z wartością `floor`, `patch`, `walls`, `other`, `split` lub `free`.
 
 #### Jak porównać płytki na podłogę i ściany?
 
-1. Otwórz łazienkę i wejdź w **Materiały → Porównaj płytki z klejem**. Jeśli masz już wybrane płytki z tego porównania, użyj **Porównaj podłogę i ściany**. Możesz obejrzeć propozycje bez zmiany projektu.
+1. Otwórz łazienkę i wejdź w **Materiały → Łącz wzory · Merkury Market**. Możesz obejrzeć propozycje bez zmiany projektu.
 2. Włącz **Z dostawą**. Wpisz kod pocztowy. Jeżeli kod obejmuje kilka miejscowości, wybierz właściwą. Do czasu wskazania strefy zobaczysz tylko cenę produktów.
 3. Porównaj **Wszystkie** albo wybierz **Jeden wzór**. Użyj opcji **Zachowaj podłogę** lub **Zachowaj ściany**, jeżeli wybrany wzór ma pozostać. Ta druga opcja wymaga jednego wzoru na ścianach.
 4. Szukaj po nazwie, formacie lub numerze sklepu. Wpisz np. „Vertigo Carmen”, „60 × 60” albo „69448 12586”. Jeśli zestaw z nieznanym kosztem przewozu może być tańszy, użyj **Porównaj bez wyceny dostawy**.
@@ -662,11 +662,34 @@ Dane można sprawdzić poleceniem `node scripts/designer-tile-delivery.mjs --wit
 | 5 opak. [Vertigo](https://www.merkurymarket.pl/produkt/gres-patchwork-vertigo-black-29-829-8,69448.html) i 15 opak. [Carmen](https://www.merkurymarket.pl/produkt/glazura-carmen-nero-2550,12586.html) | 2055,21 zł | 2439,15 zł | 2558,15 zł | 2439,15 zł |
 | 20 opak. [Terakota Carmen](https://www.merkurymarket.pl/produkt/terakota-carmen-nero-29-529-5,12590.html) | 2097,00 zł | 2480,94 zł | 2599,94 zł | 2480,94 zł |
 
-Różnica wynosi **41,79 zł**. Tyle samo co Vertigo kosztuje tu [Naomi](https://www.merkurymarket.pl/produkt/gres-patchwork-naomi-black-29-829-8,69449.html). Dla kodu 00-002 mamy pełne kwoty dla 79 z 816 kombinacji. Najtańszy z pozostałych 737 zestawów kosztuje 2629,48 zł jeszcze przed doliczeniem dostawy. Dla 30-001 [taryfa lokalna](https://www.merkurymarket.pl/koszty-dostawy/) pozwala porównać wszystkie 816. Po zmianie wymiarów, otworów, zużycia kleju lub zasięgu płytek liczba wycen może się zmienić.
+Różnica wynosi **41,79 zł**. Tyle samo co Vertigo kosztuje tu [Naomi](https://www.merkurymarket.pl/produkt/gres-patchwork-naomi-black-29-829-8,69449.html). Dla kodu 00-002 mamy pełne kwoty dla 121 z 816 kombinacji. Najtańszy z pozostałych 695 zestawów kosztuje 2629,48 zł jeszcze przed doliczeniem dostawy. Dla każdego z 24 zachowanych wzorów podłogi da się wskazać najtańszy zestaw z dostawą. Na przykład [Kenya 80 × 160](https://www.merkurymarket.pl/produkt/gres-kenya-negro-grande-pol-rekt-80160,113663.html) na podłodze i glazura Carmen na ścianach kosztują wraz z klejem i przewozem 3692,04 zł. Dla 30-001 [taryfa lokalna](https://www.merkurymarket.pl/koszty-dostawy/) pozwala porównać wszystkie 816. Po zmianie wymiarów, otworów, zużycia kleju lub zasięgu płytek liczba wycen może się zmienić.
 
 Porównanie obejmuje 24 wzory podłogowe i 34 ścienne spośród czarnych płytek w Merkury Market. Nie obejmuje innych sklepów, fug, robocizny ani pozostałego wyposażenia. Jeśli kupujesz płytki na jedną powierzchnię, wpisz „czarna płytka” w katalogu i wybierz **Płytki z klejem**. Zmianę sklepu dla kleju potwierdzisz osobno. Własne ceny, posiadany klej lub produkty już dodane do zakupów mogą ograniczyć wybór.
 
 Testy w przeglądarce uruchamia się z `QA_FINISH_DELIVERY=1` i zmienną `QA_KIT_RANK` o wartości `direct`, `pair`, `same`, `keep`, `floor`, `walls`, `shared` albo `accent`.
+
+#### Jak porównać jeden wzór w czterech sklepach?
+
+1. Otwórz łazienkę i wybierz **Materiały → Jeden wzór · 4 sklepy**. Porównanie obejmuje płytki na podłogę i wszystkie ściany oraz klej z tej samej sieci. Fuga, pozostałe zakupy i robocizna są poza tą kwotą.
+2. Wpisz „czarna płytka”, nazwę, format lub numer produktu. **Wyczyść** pokazuje wszystkie pasujące wzory. Dotknij sklepu, żeby zawęzić wyniki. Wybierz **Sprawdź płytki i klej**, aby zobaczyć zdjęcia, wielkości worków, ceny i daty odczytu.
+3. Włącz **Z dostawą** i wpisz kod. Gdy strefa jest niejednoznaczna, wskaż miejscowość. Kwoty przy sklepach to najniższe ceny produktów. Osobno widać najniższą potwierdzoną kwotę za produkty z dostawą i próg, poniżej którego może wygrać inny zestaw.
+4. Wybierz **Sprawdź, co zmieści się w budżecie** i wpisz kwotę. Pod podsumowaniem możesz wyświetlić tylko zestawy **W budżecie z dostawą** lub **Do sprawdzenia**. Te drugie wymagają potwierdzenia ceny albo kosztu przewozu. Limit działa do zamknięcia porównania.
+5. Przy braku ceny wpisz kwotę za całe opakowanie i wybierz **Przelicz z tą ceną**. Zapiszesz ją dopiero po wybraniu wzoru i potwierdzeniu zmiany w łazience. **Cofnij** przywraca poprzedni projekt wraz z cenami.
+
+**Przykład z 2027-01-02.** W tej samej łazience dla kodu 00-002 hasło „czarna płytka” daje 61 propozycji. W 56 znamy cenę materiałów, w 24 także dostawę. Porównujemy koszty pokrycia tych samych powierzchni różnymi produktami.
+
+| Sklep i płytki | Opakowania | Klej Atlas Plus | Razem bez dostawy |
+| --- | ---: | --- | ---: |
+| Castorama [Atlet](https://www.castorama.pl/gres-mrozoodporny-szkliwiony-atlet-goodhome-60-x-60-cm-black-1-78-m2/5063022738295_CAPL.prd) | 17 | [5 × 25 kg](https://www.castorama.pl/klej-wysokoelastyczny-atlas-plus-odksztalcalny-25-kg/5905400658866_CAPL.prd) | 1681,60 zł |
+| Merkury Market [Carmen](https://www.merkurymarket.pl/produkt/terakota-carmen-nero-29-529-5,12590.html) | 20 | 6 × 20 kg | 2480,94 zł |
+| Leroy Merlin [Blush](https://www.leroymerlin.pl/produkty/gres-szkliwiony-blush-black-59-7x59-7-86273195.html) | 21 | [2 × 25 kg](https://www.leroymerlin.pl/produkty/zaprawa-klejowa-plus-25-kg-atlas-45634631.html) i [3 × 20 kg](https://www.leroymerlin.pl/produkty/zaprawa-klejowa-plus-s1-20-kg-atlas-45884272.html) | 2723,78 zł |
+| Bricomarché [Toronto](https://www.bricomarche.pl/gres-szkliwiony-toronto-super-black-60-x-60-cm-egen) | 21 | [6 × 20 kg](https://www.bricomarche.pl/klej-plus-nowy-20-kg-atlas) | 389,82 zł za sam klej, brak ceny płytek |
+
+Z dostawą **Carmen kosztuje 2599,94 zł**. Atlet będzie tańszy, jeśli dostawa kosztuje mniej niż 918,34 zł. Przy limicie 2000 zł na przewóz zestawu Atlet zostaje 318,40 zł. Dla Toronto limit to 76,67 zł za opakowanie przed doliczeniem dostawy. Przy 76,68 zł za opakowanie całość przekroczy limit o 10 gr jeszcze przed wysyłką. Przy nietypowym formacie sprawdź orientacyjne zużycie w szczegółach.
+
+**Zakres i luki.** Bez wpisanego hasła w tym przykładzie jest 740 ofert z czterech sieci, w tym 651 z cenami produktów. Do wyboru kwalifikują się opakowania ze zdjęciem i metrażem dopuszczone na obie powierzchnie w łazience. Pomijamy m.in. wycofane modele i oferty sprzedawców zewnętrznych. Dla 00-002 mamy 24 pełne wyceny, dla 30-001 mamy ich 305. Pozostałe wymagają weryfikacji. Nie doliczamy cen wysyłki „od” podanych dla pojedynczej paczki. Szczegóły przewozu podają [Castorama](https://www.castorama.pl/informacje/faq/transport), [Bricomarché](https://www.bricomarche.pl/dostawa) i [Leroy Merlin](https://www.leroymerlin.pl/pomoc/w-trakcie-zakupow/). W zakładce **Zakupy** koszt przewozu jest wyliczany ponownie dla całego zamówienia.
+
+Dla [Atlas Plus](https://www.atlas.com.pl/produkt/atlas-plus/) w Leroy Merlin odczytano 64,99 zł za worek 25 lub 20 kg i 40,99 zł za [5 kg](https://www.leroymerlin.pl/produkty/zaprawa-klejowa-plus-s1-5-kg-atlas-45884286.html). Wyszukiwarka obejmuje zapytania „klej do płytek Atlas Plus” i „klej do gresu”. Test interfejsu korzysta z `QA_SEARCH_PANELS=1` i `QA_SEARCH_ATLAS=1`. Porównanie sprawdzają `QA_FINISH_DELIVERY=1` i `QA_PATTERN_SHOP` o wartości `castorama`, `leroy`, `brico`, `unknown`, `market`, `budget` lub `expired`. Ten ostatni wariant sprawdza utratę ważności kosztów dostawy dla daty 2027-02-03. Dla zdjęć kleju włącz `QA_TILE_PHOTOS=1`.
 
 ### Gotowe układy
 

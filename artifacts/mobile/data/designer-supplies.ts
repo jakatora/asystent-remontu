@@ -1,10 +1,17 @@
 import type { Store } from '@/features/room-designer/store-finishes';
 
 export interface InstallationCard {
+  fromPLN?:number;
   store:Store; sku:string; sourceUrl:string; name:string; image:string; fetchedAt:string; currency:'PLN'; unit:'szt.'|'opak.'; value:number; group:'tools'|'supplies'|'floors'; section:string;
 }
 
 export const INSTALLATION_CARDS: readonly InstallationCard[] = [
+  // source: https://www.leroymerlin.pl/produkty/zaprawa-klejowa-plus-25-kg-atlas-45634631.html
+  {"store":"leroymerlin","sku":"45634631","sourceUrl":"https://www.leroymerlin.pl/produkty/zaprawa-klejowa-plus-25-kg-atlas-45634631.html","name":"Zaprawa klejowa PLUS 25 kg ATLAS","image":"https://media.adeo.com/media/4073180/media.png","value":64.99,"unit":"szt.","fetchedAt":"2027-01-02","currency":"PLN","group":"supplies","section":"Kleje, fugi i kliny","fromPLN":14.99},
+  // source: https://www.leroymerlin.pl/produkty/zaprawa-klejowa-plus-s1-5-kg-atlas-45884286.html
+  {"store":"leroymerlin","sku":"45884286","sourceUrl":"https://www.leroymerlin.pl/produkty/zaprawa-klejowa-plus-s1-5-kg-atlas-45884286.html","name":"Zaprawa klejowa PLUS S1 5 KG ATLAS","image":"https://media.adeo.com/media/2763803/media.png","value":40.99,"unit":"szt.","fetchedAt":"2027-01-02","currency":"PLN","group":"supplies","section":"Kleje, fugi i kliny","fromPLN":8.99},
+  // source: https://www.leroymerlin.pl/produkty/zaprawa-klejowa-plus-s1-20-kg-atlas-45884272.html
+  {"store":"leroymerlin","sku":"45884272","sourceUrl":"https://www.leroymerlin.pl/produkty/zaprawa-klejowa-plus-s1-20-kg-atlas-45884272.html","name":"Zaprawa klejowa PLUS S1 20 KG ATLAS","image":"https://media.adeo.com/media/2760174/media.png","value":64.99,"unit":"szt.","fetchedAt":"2027-01-02","currency":"PLN","group":"supplies","section":"Kleje, fugi i kliny","fromPLN":14.99},
   // source: https://www.castorama.pl/klej-wysokoelastyczny-atlas-plus-odksztalcalny-25-kg/5905400658866_CAPL.prd
   {"store":"castorama","sku":"5905400658866","sourceUrl":"https://www.castorama.pl/klej-wysokoelastyczny-atlas-plus-odksztalcalny-25-kg/5905400658866_CAPL.prd","name":"Klej wysokoelastyczny Atlas Plus odkształcalny 25 kg","image":"https://media2.castorama.pl/is/image/CastoramaPL/klej-wysokoelastyczny-atlas-plus-odksztalcalny-25-kg~5905400658866_22c_PL_CP?%24MOB_PREV%24=&%24height=600&%24width=600","value":63.98,"unit":"szt.","fetchedAt":"2027-01-01","currency":"PLN","group":"supplies","section":"Kleje, fugi i kliny"},
   // source: https://www.castorama.pl/fuga-ceramiczna-atlas-202-popielaty-2-kg/5905400572674_CAPL.prd

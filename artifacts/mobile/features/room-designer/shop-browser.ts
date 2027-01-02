@@ -15,7 +15,7 @@ import { lightKeywords } from './search';
 import { onlineKinds } from './online-kinds';
 import { bathTap,bathTapTerms,tapSections } from './bath-tap-products';
 import { bathSearch, trayProduct } from './shower-trays';
-import { barcode, bathManual, supplementalIndex } from './local-shop';
+import { barcode, bathManual, matchesProduct, supplementalIndex } from './local-shop';
 import { kitchenTap, tapTerms } from './tap-products';
 import { sinkProduct, sinkTerms, sinkKey } from './sink-products';
 import { openingProduct, openingTerms } from './opening-products';
@@ -29,7 +29,7 @@ import { parseProductLink } from './product-link';
 import { isWithdrawnCard } from './withdrawn-products';
 import { isLinerioPanel } from './linerio-placement';
 import { shopQuery, tileCandidates, toGood, type Hit } from './products';
-import { ceramicCandidate, matchesTerms, productTerms, isTileTitle } from './search';
+import { ceramicCandidate, productTerms, isTileTitle } from './search';
 import type { Store } from './store-finishes';
 import type { PartialFixtureCard } from './fixture-products';
 
@@ -297,7 +297,7 @@ export function prepareLocalSearch(products: boolean, done: () => void) {
 
 function matchCard(entry: Entry, tokens: string[], matchesFinish: ReturnType<typeof finishQuery>) {
   const terms = entryTerms(entry);
-  return entry.finish ? matchesFinish(entry.finish, terms) : matchesTerms(terms, tokens);
+  return entry.finish ? matchesFinish(entry.finish, terms) : matchesProduct(terms, tokens, entry.good.url);
 }
 
 export function filterDepartment(

@@ -28,6 +28,21 @@ module.exports = async function searchPanels(page, shot) {
     await click('designer-create-submit');
     await tap('Materiały');
     await tap('Produkty');
+    if (process.env.QA_SEARCH_ATLAS === '1') {
+      await input.fill('Leroy Merlin klej do płytek Atlas Plus');
+      for (const [sku, size, price] of [
+        ['45634631', '25 kg', '64,99'],
+        ['45884272', '20 KG', '64,99'],
+        ['45884286', '5 KG', '40,99'],
+      ]) {
+        const card = await see('shop-card-store:leroymerlin:' + sku, 'glue-' + sku);
+        assert.ok(card.includes(size) && card.includes(price), card);
+      }
+      await input.fill('klej do gresu 25 kg Leroy Merlin');
+      await see('shop-card-store:leroymerlin:45634631', 'gres');
+      assert.equal(await el('shop-card-store:leroymerlin:45884286').count(), 0);
+      return;
+    }
     if (process.env.QA_SEARCH_BRICO === '1') {
       const brico = 'store:bricomarche:panel-lamelowy-linerio-s-line-2650-x-122-x-12-mm-black-vox';
       if (process.env.QA_SEARCH_DEPT === '1') {

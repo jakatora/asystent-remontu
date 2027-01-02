@@ -283,7 +283,7 @@ describe('Wspólny koszyk wybranych pomieszczeń', () => {
       .map((l) => l.key);
     const history = { items: [], prices: {}, checked };
     const q = compareBaskets(x, settings, now, history, [y]);
-    expect(q).toMatchObject({ known: 1, count: 9, limited: false });
+    expect(q).toMatchObject({ known: 1, count: 16, limited: false });
     expect(q.delivered?.cart).toMatchObject({
       total: 16297,
       shipping: 4500,
@@ -303,7 +303,7 @@ describe('Wspólny koszyk wybranych pomieszczeń', () => {
       .map((l) => l.key);
     const q = compareBaskets(rooms[0], settings, now, { items: [], prices: {}, checked }, rooms.slice(1));
     expect(q.limited).toBe(false);
-    expect(q.count).toBe(27);
+    expect(q.count).toBe(64);
     expect(q.products.cart.completed).toBe(checked.length);
   });
   it('oznacza zakres ograniczony przy dużej liczbie wariantów', () => {

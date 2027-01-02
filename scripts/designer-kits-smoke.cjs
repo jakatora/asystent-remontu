@@ -113,9 +113,12 @@ module.exports = async function rank({ page, shot, tap, click, el, read, check, 
       assert.match(await summary(), /2655,29.+Pozostałe zestawy/);
       await query.fill('Solace');
       await check('single-unknown', 'pair-summary');
-      assert.match(await summary(), /z 112.+2864,81.+Jeden zestaw może być tańszy/);
+      assert.match(await summary(), /z 112.+2864,81.+Pozostałe zestawy/);
       await query.fill('płytka 160 × 80');
-      await check('large', 'pair-unknown');
+      await check('large', 'pair-summary');
+      assert.match(await summary(), /z 57.+3692,04.+Pozostałe zestawy/);
+      await query.fill('13631');
+      await check('some-unknown', 'pair-unknown');
       await click('pair-unknown');
       await check('check-freight', 'pair-choice-0');
       assert.match(await value('pair-price-0'), /bez dostawy.+do potwierdzenia/);
@@ -187,7 +190,7 @@ module.exports = async function rank({ page, shot, tap, click, el, read, check, 
     if (accent) await tap('Północ');
     await input.fill('czarna płytka');
     await check('mixed', 'surface-kits-count');
-    if (!accent) assert.match(await value('surface-kits-count'), /5 z 34/);
+    if (!accent) assert.match(await value('surface-kits-count'), /6 z 34/);
     await input.fill(mode === 'shared' ? '151995' : '108329');
     const id = mode === 'shared' ? floor : wall;
     price = mode === 'shared' ? '3799,10' : accent ? '1613,59' : '3488,49';

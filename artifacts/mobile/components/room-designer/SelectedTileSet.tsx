@@ -12,6 +12,8 @@ import { canSelectKit } from '@/features/room-designer/tile-kit-selection';
 import { surfaceArea } from '@/features/room-designer/surface-measure';
 import { roomTileKit } from '@/features/room-designer/tile-kit-ranking';
 import { finishTileCharge } from '@/features/room-designer/tile-delivery';
+import { currentPattern } from '@/features/room-designer/room-pattern';
+import { RoomPatternPanel, PatternPrice } from './RoomPatternPanel';
 import { TilePairPanel } from './TilePairPanel';
 import { TileSetAmount } from './TileSetAmount';
 import { Action } from './ShopSearch';
@@ -36,19 +38,52 @@ function CurrentSet({ design, product, dispatch }: AppliedProps) {
   const form = useDestination();
   const { destination } = form;
   const [pairs, show] = React.useState(false);
+  const [pattern, compare] = React.useState(false);
   const kit = useMemo(
     () => (product ? roomTileKit(design, product, destination) : undefined),
     [design, product, destination]
   );
-  if (!product)
-    return (
-      <View style={{ gap: 4 }}>
-        <Action id="pair-start" label="Porównaj płytki z klejem" press={() => show(true)} />
-        <Txt style={s.hint}>Podłoga i ściany łazienki · czarne płytki z Merkury Market</Txt>
+  const matched = useMemo(
+    () => (!kit ? currentPattern(design, destination) : undefined),
+    [kit, design, destination]
+  );
+  const actions =
+    design.roomType === 'lazienka' && canSelectKit(design) && surfaceArea(design, 'all', true) > 0 ? (
+      <>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+          <Action id="pattern-open" label="Jeden wzór · 4 sklepy" press={() => compare(true)} />
+          <Action
+            id={kit ? 'pair-open' : 'pair-start'}
+            label="Łącz wzory · Merkury Market"
+            press={() => show(true)}
+          />
+        </View>
         {pairs && <TilePairPanel form={form} design={design} dispatch={dispatch} close={() => show(false)} />}
-      </View>
+        {pattern && (
+          <RoomPatternPanel form={form} design={design} dispatch={dispatch} close={() => compare(false)} />
+        )}
+      </>
+    ) : null;
+  if (!kit)
+    return (
+      actions && (
+        <View style={{ gap: 6 }}>
+          {matched && (
+            <View style={s.panel} testID="pattern-chosen">
+              <Txt w="semibold" style={s.best}>
+                Wybrano płytki i klej do łazienki
+              </Txt>
+              <Txt style={s.head}>{matched.product.namePl}</Txt>
+              <PatternPrice row={matched} address={!!destination} />
+            </View>
+          )}
+          <Txt w="semibold" style={s.head}>
+            Porównaj płytki z klejem
+          </Txt>
+          {actions}
+        </View>
+      )
     );
-  if (!kit) return null;
   const delta = kit.pack.cost - kit.current.cost;
   return (
     <View style={s.panel} testID="room-tile-set">
@@ -84,10 +119,7 @@ function CurrentSet({ design, product, dispatch }: AppliedProps) {
       <Txt style={s.hint}>
         Klej na cały pokój · ok. {decimal(kit.kg)} kg z zapasem. Pozostałe zakupy sprawdzisz w koszyku.
       </Txt>
-      {design.roomType === 'lazienka' && (
-        <Action id="pair-open" label="Porównaj podłogę i ściany" press={() => show(true)} />
-      )}
-      {pairs && <TilePairPanel form={form} design={design} dispatch={dispatch} close={() => show(false)} />}
+      {actions}
     </View>
   );
 }

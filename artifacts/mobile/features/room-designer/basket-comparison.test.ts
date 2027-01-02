@@ -45,8 +45,8 @@ describe('Comparison of a complete room shopping basket', () => {
   it('compares each available packing combination by the actual order and keeps partial tariffs separate', () => {
     const result = compare(bath);
     const variants = basketOptions(bath);
-    expect(new Set(variants.map((v) => v.key)).size).toBe(36);
-    expect(result.count).toBe(36);
+    expect(new Set(variants.map((v) => v.key)).size).toBe(48);
+    expect(result.count).toBe(48);
     const actual = variants.map((v) => summary(v.design));
     expect(result.products.cart.total).toBe(Math.min(...actual.map((c) => c.total)));
     expect(result.base.cart.total - result.products.cart.total).toBe(4001);

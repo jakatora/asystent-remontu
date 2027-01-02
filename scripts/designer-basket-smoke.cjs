@@ -114,7 +114,7 @@ module.exports = async function basket(page, shot) {
     if (!(await el('plan-basket').isVisible())) await tap('Zakupy');
     await click('plan-basket');
     await frame('basket-baseline', 'one-fee');
-    assert.match(await read('basket-baseline'), /Pełna wycena z dostawą · 1 z 3/);
+    assert.match(await read('basket-baseline'), /Pełna wycena z dostawą · 1 z 4/);
     assert.match(await read('basket-option-0'), /Jedyny wariant z wycenioną dostawą.*Z dostawą · 143,98 zł/);
     assert.doesNotMatch(await read('basket-saving-0'), /mniej/);
     await click('basket-stores-0');

@@ -13,7 +13,7 @@ import { chooseWorktop } from './worktops';
 import { fitSink, type FittedSink } from './sink-layout';
 import { installRow } from './kitchen-rows';
 import type { KitchenDraft } from './kitchen-modules';
-import { canApplyTilePair } from './tile-kit-selection';
+import { canApplyTilePair, patternShop } from './tile-kit-selection';
 import { fillEstimate, type GapChoice } from './estimate-gaps';
 import { basketByKey } from './basket-options';
 import {families,readSupplyPlans,supplyOffer} from './supply-range';
@@ -126,6 +126,7 @@ export type EditorAction =
   | { type: 'setFloorMaterial'; materialId: string; checked?:RoomGood }
   | { type: 'toggleSample'; target: 'floor'|'wall'; materialId: string; replaceId?: string }
   | { type: 'setWallMaterial'; materialId: string; wall?: WallId; checked?:RoomGood }
+  | { type: 'applyRoomPattern'; base: RoomDesign; materialId: string; pricePLN?: number }
   | { type: 'applyTilePair'; base: RoomDesign; floorId: string; wallId: string }
   | { type: 'fillEstimate'; base: RoomDesign; choices: readonly GapChoice[] }
   | { type: 'chooseBasket'; base: RoomDesign; key: string }
@@ -594,21 +595,31 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
         })
       );
 
+    case 'applyRoomPattern':
     case 'applyTilePair': {
-      const { floorId, wallId } = action;
-      if (action.base !== design || !canApplyTilePair(design, floorId, wallId)) return state;
+      if (action.base !== design) return state;
+      const single = action.type === 'applyRoomPattern';
+      const floorId = single ? action.materialId : action.floorId;
+      const wallId = single ? action.materialId : action.wallId;
+      const shop = single
+        ? patternShop(design, action.materialId, action.pricePLN)
+        : canApplyTilePair(design, floorId, wallId) ? 'merkurymarket' : undefined;
+      if (!shop) return state;
       // Use the ordinary finish commands so wall zones, material rules and
       // existing glue consumption match the preview. Commit just once.
       const floor = reduceEditor(state, { type: 'setFloorMaterial', materialId: floorId });
       if (floor === state) return state;
       const walls = reduceEditor(floor, { type: 'setWallMaterial', materialId: wallId });
       if (walls === floor) return state;
-      const kit = reduceEditor(walls, {
+      const priced = single && action.pricePLN != null
+        ? reduceEditor(walls, { type: 'setPriceOverride', key: floorId, pricePLN: action.pricePLN })
+        : walls;
+      const kit = reduceEditor(priced, {
         type: 'chooseSupply',
         family: 'adhesive',
-        plan: { shop: 'merkurymarket', kgPerM2: design.supplyPlans?.adhesive?.kgPerM2 },
+        plan: { shop, kgPerM2: design.supplyPlans?.adhesive?.kgPerM2 },
       });
-      if (kit === walls) return state;
+      if (kit === priced) return state;
       return commit(state, currentDesign(kit));
     }
     case 'fillEstimate': {

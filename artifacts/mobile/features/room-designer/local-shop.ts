@@ -39,6 +39,7 @@ import { brickKeywords, ceilingPaint, saleUnit, FINISH_CATALOG, resolveFloorMate
 import { WALL_IDS } from './walls';
 import { tiledSides, zoneArea, zonePaint, zoneSettings } from './wall-zones';
 import { productTerms, matchesTerms, isTileTitle } from './search';
+import { packOffers } from './supply-range';
 import { toGood, shopQuery, type Hit } from './products';
 import { stores, type Store } from './store-finishes';
 
@@ -334,6 +335,18 @@ export function linkedHit(hit: Hit): Hit | undefined {
   const model = models.get(hit.url);
   if (model) return { ...hit, name: model.name, image: model.image };
 }
+// Some stores call Atlas Plus a mortar ("zaprawa klejowa"), others a glue.
+// Restrict aliases to the reviewed bag and size, without rewriting store titles.
+const glueTerms = new Map(
+  packOffers.filter(p => p.family === 'adhesive')
+    .map(p => [p.sourceUrl, productTerms('klej do płytek do gresu do glazury zaprawa klejowa Atlas Plus '+p.size+' kg')])
+);
+export function matchesProduct(terms: string[], query: string[], url?: string) {
+  if (matchesTerms(terms, query)) return true;
+  const aliases = url && glueTerms.get(url);
+  return !!aliases && query.some(t => t.startsWith('klej') || t.startsWith('zapraw')) &&
+    matchesTerms([...terms, ...aliases], query);
+}
 // Preserve the final title and photograph when several feeds list one URL.
 export const supplementalIndex = stagedIndex(function* buildSupplemental() {
   const indexed = new Map<string, Hit>();
@@ -385,7 +398,7 @@ export function supplementalHits(query: string, store?: Store) {
     (!tilesOnly || !!gypsumCard(finishes.get(hit.url)) || isTileTitle(hit.name));
   for (const { hit, terms: words } of cached) {
     if (found.has(hit.url)) continue;
-    if (!matchesTerms(words, terms)) continue;
+    if (!matchesProduct(words, terms, hit.url)) continue;
     const candidate = finishes.get(hit.url);
     if (candidate && !matchesGypsumJoint(candidate, query)) continue;
     const code = barcode(hit.url);

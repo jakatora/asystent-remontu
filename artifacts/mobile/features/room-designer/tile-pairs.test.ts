@@ -95,7 +95,12 @@ describe('Wybór płytek z klejem', () => {
   it('Wyszukuje oba wzory, format i numer sklepu. Odróżnia brak wyceny od zera', () => {
     const result = pairs();
     expect(result.listing).toHaveLength(816);
-    expect(result.complete).toBeGreaterThanOrEqual(79);
+    expect(result.complete).toBeGreaterThanOrEqual(121);
+    for (const id of new Set(result.listing.map((p) => p.floor.id))) {
+      const fixed = rankPairs(result.listing.filter((p) => p.floor.id === id));
+      expect(fixed.contenders).toBe(0);
+      expect(fixed.complete).toBeGreaterThan(0);
+    }
     expect(result.listing.filter((p) => p.floor.id === vertigo.id && p.kit.total != null)).toHaveLength(34);
     expect(result).toMatchObject({ best: 255815, contenders: 0 });
     const find = (text: string) => filterTilePairs(result.listing, text);
@@ -105,6 +110,7 @@ describe('Wybór płytek z klejem', () => {
     expect(find('czarne płytki 60x60 cm')).toHaveLength(357);
     expect(rankPairs(find('czarne płytki 60x60 cm'))).toMatchObject({ best: 265529, contenders: 0 });
     expect(find('płytka 160 × 80')).toHaveLength(57);
+    expect(rankPairs(find('płytka 160 × 80'))).toMatchObject({ best: 369204, contenders: 0 });
     expect(find('5900000000000')).toEqual([]);
     const top = result.listing[0]!;
     expect(top.kit).toMatchObject({
