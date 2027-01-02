@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
+import { collectStoreHandles } from './designer-handle-stores.mjs';
 import { hasLocalTransport } from './designer-sink-offers.mjs';
 const read = (file) => JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
 const money = (s) => {
@@ -114,7 +115,7 @@ export function handleObservation(c, r, day) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const [mm, dir, lm, day] = process.argv.slice(2);
+  const [mm, dir, lm, day, cast, images, brico] = process.argv.slice(2);
   const models = [...read(mm), ...read(lm)];
   const rows = [];
   for (const c of models) {
@@ -126,6 +127,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       console.log(c.sku, e.message.slice(0, 95));
     }
   }
+  if (cast || images || brico) rows.push(...collectStoreHandles(cast, images, brico, day));
   assert(rows.length && new Set(rows.map((c) => c.store + ':' + c.sku)).size === rows.length);
   const target = new URL('../artifacts/mobile/data/designer-handles.ts', import.meta.url);
   if (existsSync(target)) {
@@ -156,6 +158,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   console.log({
     total: rows.length,
     mm: rows.filter((c) => c.store === 'merkurymarket').length,
+    castorama: rows.filter((c) => c.store === 'castorama').length,
+    brico: rows.filter((c) => c.store === 'bricomarche').length,
     packages: rows.filter((c) => c.pieces > 1).length,
     spacing: rows.filter((c) => c.spacing).length,
   });

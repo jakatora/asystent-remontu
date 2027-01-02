@@ -1,6 +1,6 @@
 import { HANDLES } from '@/data/designer-handles';
 export type HandleCard = {
-  store: 'merkurymarket' | 'leroymerlin';
+  store: 'merkurymarket' | 'leroymerlin' | 'castorama' | 'bricomarche';
   sku: string;
   name: string;
   image: string;
@@ -12,6 +12,7 @@ export type HandleCard = {
   pieces: number;
   unit: 'szt.' | 'opak.';
   spacing?: readonly number[];
+  frontMm?: readonly [number, number];
   singlePLN?: number;
   regional?: boolean;
 };
@@ -23,7 +24,7 @@ export const handleByUrl = (url?: string) => (url ? urls.get(url) : undefined);
 export function handleTerms(c?: HandleCard) {
   if (!c) return '';
   return [
-    c.name.startsWith('Gałka') ? 'gałki meblowe' : 'uchwyty meblowe',
+    /gałka/i.test(c.name) ? 'gałki meblowe' : 'uchwyty meblowe',
     c.article,
     c.spacing?.map((n) => n + ' mm').join(' '),
   ].join(' ');

@@ -74,11 +74,11 @@ Zestawienie działów z 2027-01-02, po odjęciu powtórzeń w obrębie sklepu or
 
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
-| Castorama | 2 465 | 2 202 | 2 330 | 0 |
+| Castorama | 2 552 | 2 289 | 2 417 | 0 |
 | Leroy Merlin | 5 130 | 4 834 | 5 119 | 313 |
 | Merkury Market | 13 504 | 13 469 | 13 500 | 0 |
-| Bricomarché | 2 993 | 1 356 | 2 808 | 0 |
-| Łącznie | 24 092 | 21 861 | 23 757 | 313 |
+| Bricomarché | 3 009 | 1 372 | 2 824 | 0 |
+| Łącznie | 24 195 | 21 964 | 23 860 | 313 |
 
 W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 313 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
@@ -698,7 +698,7 @@ Spisy [Castoramy](https://www.castorama.pl/static/sitemap_products2.xml) i [Bric
 API z 2027-01-01 zawiera 2 402 928 kart. Na bazę v10 nałożono 118 dodatkowych kart Castoramy i 1 182 brakujące adresy zdjęć (1 176 w Castoramie, 6 w Bricomarché), w tym 130 adresów z kart grzejników. Warstwa w pamięci serwera zachowuje kolejność i numery wierszy tak jak pełne scalenie. Działa tylko przy zgodnej dacie, licznikach źródeł i ostatnim numerze wiersza v10. Nie zmienia danych na wolumenie. Po pełnej wymianie pliku na v11 lub nowszy nie doda tych kart po raz drugi.
 
 1. Przy następnym imporcie użyj pełnego pliku `catalog-20270101-v11-heat.sqlite` do walidacji. Jeżeli serwer nadal ma fizyczny plik v10, generuj dla niego jedną zbiorczą różnicę względem v10.
-2. Zbuduj `pack`, `delta` i `merge` według instrukcji powyżej. Zweryfikuj, że kolejny przebieg `delta` na scalonej bazie nie wykazuje braków. Po dodaniu uchwytów i gałek 2027-01-02 katalog lokalny ma 24 100 kart. Po odjęciu dwóch wycofanych płytek i sześciu baterii Castoramy w działach widać 24 092 karty. Katalog lokalny częściowo pokrywa się z indeksem.
+2. Zbuduj `pack`, `delta` i `merge` według instrukcji powyżej. Zweryfikuj, że kolejny przebieg `delta` na scalonej bazie nie wykazuje braków. Po dodaniu uchwytów i gałek 2027-01-02 katalog lokalny ma 24 203 karty. Po odjęciu dwóch wycofanych płytek i sześciu baterii Castoramy w działach widać 24 195 kart. Katalog lokalny częściowo pokrywa się z indeksem.
 3. Po sprawdzeniu zastąp pakiet w backendzie w `src/services/remont-designer-v11.json.gz`. Przy zmianie wersji bazowej dostosuj kontrolę w `remont-designer-additions.cjs`. Testy serwera porównują numery produktów, stronicowanie i adresy zdjęć. Dla tej wersji porównano też 196 stron wyników z kopią po scaleniu.
 4. Po wdrożeniu sprawdź wersję API przez wyszukiwarkę. Test `QA_ONLINE=1` z `QA_INDEX_V11=1` sprawdza m.in. kod łóżka 5903855109148, materac 5903631115776 i zdjęcie gresu 0718472888872.
 
@@ -769,13 +769,37 @@ Po zapisaniu rzędu otwórz **Meble → Zabudowa kuchenna → Dobierz uchwyty i 
 
 Dla trzech [szafek Chester](https://www.leroymerlin.pl/produkty/szafka-kuchenna-kompletna-chester-80-cm-jasne-drewno-3-szuflady-delinia-id-98352710.html) po 80 cm potrzeba przy tym założeniu 9 uchwytów. Dla [modelu Sara 128 mm](https://www.leroymerlin.pl/produkty/uchwyt-meblowy-sara-128-mm-4-szt-srebrny-inspire-84335822.html) wychodzą trzy opakowania po 4 sztuki za 107,97 zł. Zostaną 3 sztuki. Z szafkami za 3956,97 zł daje to 4064,94 zł przed dostawą.
 
-Porównanie uwzględnia koszt pełnych opakowań. W 160 ofertach z ceną i zdjęciem jest 131 produktów Merkury Market i 29 Leroy Merlin, w tym 12 wielopaków. Filtr rozstawu korzysta z 89 potwierdzonych specyfikacji. Pominięto osiem kart z niepotwierdzoną jednostką sprzedaży, ceną, liczbą sztuk lub rozstawem. Dostawę sprawdź w **Zakupach**. Stawka 14,99 zł dotyczy jednej sztuki w 130 wskazanych ofertach Merkury Market. Dla kilku sztuk lub zamówień mieszanych koszt może wymagać potwierdzenia, jeśli nie ma taryfy lokalnej.
+Porównanie uwzględnia koszt pełnych opakowań. Zestawienie obejmuje 263 sprawdzone oferty z ceną i zdjęciem na 2027-01-02. Wyszukiwarka przyjmuje nazwę, kod lub EAN. Rozstaw oznacza odległość między środkami otworów.
+
+| Sklep | Oferty | Wielopaki | Potwierdzony rozstaw |
+| --- | ---: | ---: | ---: |
+| Merkury Market | 131 | 0 | 75 |
+| Castorama | 87 | 69 | 72 |
+| Leroy Merlin | 29 | 12 | 14 |
+| Bricomarché | 16 | 0 | 0 |
+| Łącznie | 263 | 81 | 161 |
+
+Przy 29 produktach Castoramy podano również dopuszczalną grubość frontu. Dla [GoodHome Dukkah](https://www.castorama.pl/uchwyt-meblowy-goodhome-dukkah-257-mm-czarny/5059340482002_CAPL.prd) długość to 257 mm, rozstaw 192 mm, a grubość frontu od 16 do 20 mm. Dla [Domino w Bricomarché](https://www.bricomarche.pl/uchwyt-meblowy-u-d-u3756-128-czarny) liczba 128 w nazwie nie wystarcza do potwierdzenia rozstawu. Cena 10,79 zł za sztukę wymaga potwierdzenia w placówce.
+
+Pominięto 24 ze 111 kart Castoramy. W 12 przypadkach cena za sztukę była niejednoznaczna przy opakowaniu dwóch uchwytów, w 10 brakowało przycisku zakupu, a dwa zdjęcia zawierały inny kod produktu. Spośród 29 sprawdzanych adresów Bricomarché tylko 16 miało potwierdzoną pełną ofertę. Dla Merkury Market i Leroy Merlin pominięto osiem niespójnych kart. Pozostały asortyment sklepów wymaga osobnej weryfikacji.
+
+### Porównanie dostawy uchwytów
+
+Włącz **Z dostawą** i wpisz kod pocztowy. Tryb **Tylko dodawane** porównuje koszt nowych sztuk wraz z osobną dostawą. Gdy w pokoju są już zakupy, tryb **Z listą pokoju** pokazuje, o ile zmieni się łączna kwota do zapłaty w danym sklepie. Wybierz **Pokaż obecną listę**, aby sprawdzić, które pozycje wchodzą do porównania. Inne sklepy pozostają bez zmian. Wspólny koszyk kilku pomieszczeń sprawdź w **Zakupach**.
+
+- Dziewięć [uchwytów 96 mm](https://www.merkurymarket.pl/produkt/uchwyt-meblowy-1-162-96-chrom-mat,78328.html) kosztuje 26,91 zł. Dla kodu 00-002 samodzielny zakup z dostawą to 41,90 zł. Przy dodaniu do rzędu Valorous z jedną szafką 238042 i dwiema 238043 koszyk rośnie z 866,00 do 892,91 zł. Opłata za dostawę pozostaje na poziomie 99 zł.
+- Dziewięć sztuk modelu 215332 ma tę samą cenę produktu. Dla tego zestawu można oszacować osobną wysyłkę uchwytów za 14,99 zł i szafek za 99 zł. To 907,90 zł łącznie. Dla kodu 30-001 wspólna dostawa lokalna kosztuje 45 zł, a razem z produktami 838,91 zł.
+- Jeśli koszyk zawiera też zlew N-140 i dziewięć uchwytów 78328, dostawa krajowa w dwóch zamówieniach kosztuje 123,99 zł. Przy jednej przesyłce ze sklepu byłoby 129 zł. Różnica wynosi 5,01 zł.
+
+Źródłem stawek jest [koszyk Merkury Market](https://www.merkurymarket.pl/koszyk/) oraz [cennik sklepu](https://www.merkurymarket.pl/koszty-dostawy/). Zebrano 95 wycen dla 90 składów koszyka. Dla ośmiu modeli sprawdzono 82 kombinacje liczby sztuk, a 13 wycen obejmuje różne produkty. Kurier za 14,99 zł przy jednej sztuce dotyczy 130 kart. Stawki dotyczą konkretnego składu, ceny i daty. Nie przenosimy ich na inną liczbę sztuk. Gdy brakuje kwoty, oferta pozostaje widoczna poza porównaniem pełnych kosztów.
 
 ### Jak odświeżyć karty sklepowe
 
 1. Zapisz obserwacje 81 kart w pliku JSON. Każda zawiera sklep, adres, identyfikator, datę, nazwę oraz wiersze głównej oferty i specyfikacji. Dla zestawów dołącz zawartość wraz z cenami. Uruchom `node scripts/designer-retail-cabinets.mjs KARTY.json`. Import sprawdza wymiary, sprzedawcę, zgodność części i ceny oraz zachowuje poprzednią różną cenę.
-2. Pobierz karty Merkury Market skryptem `designer-merkury.mjs` z opcją `--delivery`. Przygotuj listę tych produktów oraz osobno dane z kart Leroy Merlin z datą sprawdzenia. Uruchom `node scripts/designer-handles.mjs PRODUKTY_MM.json KATALOG_KART_MM OFERTY_LM.json RRRR-MM-DD`. Sprawdź odrzucone karty i porównaj liczebność katalogu przed zapisaniem zmian.
-3. Uruchom `node --test scripts/designer-retail-cabinets.test.mjs` oraz testy aplikacji. Powtórz odbiór w kreatorze i na liście zakupów.
+2. Pobierz karty Merkury Market skryptem `designer-merkury.mjs` z opcją `--delivery`. Dla Leroy Merlin i Bricomarché zapisz pozycje z głównej oferty, cenę z jednostką, specyfikację i potwierdzony adres zdjęcia. Dla Castoramy przygotuj plik JSON dla każdego EAN z tytułem, sprzedawcą, widoczną ceną, tabelą specyfikacji i ofertami z danych strukturalnych. Odrzuć zdjęcia bez potwierdzenia kodu produktu lub poprawnej odpowiedzi serwera.
+3. Uruchom `node scripts/designer-handles.mjs PRODUKTY_MM.json KARTY_MM OFERTY_LM.json RRRR-MM-DD KARTY_CAST ZDJECIA.json OFERTY_BRICO.json`. Plik zdjęć jest mapą adresów do wyników sprawdzenia. Porównaj liczebność katalogu i sprawdź odrzucone oferty.
+4. Uruchom `node scripts/designer-handle-delivery.mjs KOSZYKI.json`. Można podać kilka plików w formacie obserwacji koszyka opisanym przy szafkach. Wybierz zwykły przelew i krajową opcję transportu. Wystarczy podgląd całkowitej kwoty brutto w anonimowym koszyku bez składania zamówienia. Import sprawdza każdą kwotę i odrzuca utratę wcześniejszych wycen.
+5. Uruchom `node --test scripts/designer-retail-cabinets.test.mjs scripts/designer-handle-delivery.test.mjs` oraz testy aplikacji. Powtórz odbiór w kreatorze i na liście zakupów.
 
 ### Zlewozmywaki do projektowania
 
@@ -1084,6 +1108,8 @@ Ustawienie `QA_FURNITURE=1` dla testu przeglądarkowego włącza scenariusz kuch
 - Scenariusz `QA_SINK=1` z `QA_SINK_DELIVERY=1` porównuje zlew i zestaw z szafkami dla 30-001 oraz 00-002. Sprawdza wspólną i oddzielną dostawę, brak wyceny przy BW6020, wyposażenie zestawu, zmianę ceny za sztukę i komplet oraz zapis własnej ceny po ponownym otwarciu.
 - Scenariusz `QA_TAPS=1` z `QA_TAPS_BASKET=1` sprawdza zamówienie Valorous ze zlewem Pico 2 i osobną wysyłką baterii Kongo. Dla 00-002 szacunek to **1 417,99 zł**. Scenariusz sprawdza też listę produktów i ich ilości.
 - Scenariusz `QA_ROW=1` z `QA_ROW_RETAIL=1` sprawdza skład zestawu, darmową dostawę partnera, nieznaną stawkę, własną cenę, zmianę kolejności, zapis i usunięcie ceny.
+- Scenariusz `QA_ROW=1` z `QA_ROW_HARDWARE=1` porównuje zakup osobno, z szafkami, z dostawą lokalną oraz po zmianie liczby sztuk w zapisanym pokoju.
+- Scenariusz `QA_ROW=1` z `QA_ROW_STORES=1` sprawdza wymiary, cenę i liczbę opakowań Castoramy, wyszukiwanie Bricomarché po EAN, nieznaną dostawę i zapis ceny.
 - Scenariusz `QA_ROW=1` z `QA_ROW_HANDLES=1` obejmuje dobór uchwytów do dziewięciu frontów, wielopaki, zmianę sklepu, kod produktu, nieprawidłowy rozstaw i ponowne otwarcie.
 - Scenariusz `QA_ROW=1` z `QA_ROW_DELIVERY=1` porównuje zamówienia Langen i Valorous, zmienia kod, wyszukuje zamiennik po kodzie 7327940 i po ponownym otwarciu sprawdza cenę rzędu i zapamiętany kod.
 - Scenariusz `QA_ROW=1` sprawdza zastąpienie przykładowej zabudowy, zmianę długości, zamianę za szerokiej szafki, przestawienie elementów, kolizję z oknem, widok 3D, ponowną edycję, wydruk, dodanie szafki Bricomarché bez ceny oraz zachowanie własnej ceny po ponownym zapisie.

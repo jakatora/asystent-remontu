@@ -27,7 +27,7 @@ const black = handleById('store:merkurymarket:193905')!;
 describe('Furniture handles and knobs', () => {
   it('exposes all verified cards in the shopping catalog with correct unit, price, URL and photo', () => {
     const all = localDepartment().filter((c) => c.section === 'Uchwyty i gałki');
-    expect(all).toHaveLength(160);
+    expect(HANDLES.filter((c) => c.store === 'merkurymarket' || c.store === 'leroymerlin')).toHaveLength(160);
     expect(all).toHaveLength(HANDLES.length);
     for (const c of HANDLES) {
       expect(handleByUrl(c.sourceUrl)).toBe(c);
@@ -83,7 +83,7 @@ describe('Furniture handles and knobs', () => {
     for (const n of [0, 1.5, NaN, -1, 10000]) expect(handleQuote(room, pack, n)).toBeUndefined();
     expect(handleQuote(room, { ...pack, pieces: 100 }, 1)).toBeUndefined();
   });
-  it('quotes only a verified single courier or a confirmed local rate and refuses expired offers', () => {
+  it('uses single and verified multi-item shipping, leaves other quantities open and refuses expired offers', () => {
     const { good } = handleQuote(room, black, 1)!;
     const basket = buildOrders([{ ...room, goods: [good] }], settings, [], [], now);
     expect(basket.orders.find((o) => o.store === 'merkurymarket')?.delivery).toMatchObject({
@@ -94,8 +94,11 @@ describe('Furniture handles and knobs', () => {
     const two = { ...one, quantity: 2, amount: 2698 };
     const cost = (p: typeof one, time = now, postcode = settings.postcode) =>
       groupDelivery('merkurymarket', p.amount, false, { postcode }, [p], time).grosze;
-    expect(cost(two)).toBeUndefined();
-    expect(cost(two, now, '30-001')).toBe(4500);
+    expect(cost(two)).toBe(1499);
+    expect(cost(two, now, '30-001')).toBe(1499);
+    const unknown = { ...one, quantity: 47, amount: 1349 * 47 };
+    expect(cost(unknown)).toBeUndefined();
+    expect(cost(unknown, now, '30-001')).toBe(4500);
     expect(cost({ ...one, amount: 1348 })).toBeUndefined();
     expect(cost({ ...one, unit: 'opak.' })).toBeUndefined();
     expect(cost(one, now, '00-')).toBeUndefined();

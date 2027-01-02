@@ -160,7 +160,7 @@ export function homeDeliveryFrom(url: string, seller: string | undefined, now: n
 }
 export function storeCondition(url?: string, now = Date.now()) {
   const handle = handleByUrl(url);
-  if (handle) return [handle.pieces > 1 ? handle.pieces + ' szt. w opakowaniu' : '', handle.spacing ? 'Rozstaw otworów ' + handle.spacing.join(' lub ') + ' mm' : ''].filter(Boolean).join(' · ') || undefined;
+  if (handle) return [handle.pieces > 1 ? handle.pieces + ' szt. w opakowaniu' : '', handle.spacing ? 'Rozstaw otworów ' + handle.spacing.join(' lub ') + ' mm' : '', handle.frontMm ? 'Grubość frontu ' + handle.frontMm.join('–') + ' mm' : ''].filter(Boolean).join(' · ') || undefined;
   const retailNote = url && cabinetNote(url,now);
   if(retailNote && !isWithdrawn(url))return retailNote;
   const condition = productCondition(url);

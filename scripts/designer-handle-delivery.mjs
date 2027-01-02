@@ -1,0 +1,102 @@
+// Public basket observations with a selected national rate and a final VAT-inclusive amount.
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import assert from 'node:assert/strict';
+import { checkedRetailBasket } from './designer-cabinet-offers.mjs';
+
+const read = (file) => readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
+const data = (key) => new URL('../artifacts/mobile/data/designer-' + key + '.ts', import.meta.url);
+const cards = (key) =>
+  read(data(key))
+    .split(/\r?\n/)
+    .map((s) => s.trim())
+    .filter((s) => s.startsWith('{"'))
+    .map((s) => JSON.parse(s.replace(/,$/, '')));
+const key = (o) => JSON.stringify([o.products.map((p) => [p.sku, p.quantity]), o.mode]);
+
+export function checkedHandleBasket(observation, byCode) {
+  const { items, lines } = observation;
+  assert(items.some(([sku]) => byCode.get(sku)?.hardware));
+  assert(items.length > 1 || items[0][1] > 1);
+  assert(
+    items.every(
+      ([sku]) =>
+        /^[1-9]\d*$/.test(sku) &&
+        byCode.get(sku)?.sourceUrl.startsWith('https://www.merkurymarket.pl/produkt/') &&
+        byCode.get(sku).sourceUrl.endsWith(',' + sku + '.html')
+    )
+  );
+  // Chrome exposes the complete list of possible quantities in the select.
+  // The chosen quantity is checked against the line total, never inferred from the options.
+  const pay = lines.indexOf('Sposób płatności');
+  const cleaned = lines.filter(
+    (s, i) => i >= pay || (s !== 'Merkury cena' && !/^[1-9]\d* (?:SZT|OP\. = [1-9]\d* SZT)$/i.test(s))
+  );
+  return checkedRetailBasket({ ...observation, lines: cleaned }, byCode);
+}
+
+export function reviewHandleBaskets(observations, byCode, previous = []) {
+  const next = observations.map((ob, i) => {
+    try {
+      return checkedHandleBasket(ob, byCode);
+    } catch (err) {
+      throw new Error(
+        'Koszyk ' + (i + 1) + ' · ' + JSON.stringify(ob.items) + ' · ' + err.message.slice(0, 250),
+        { cause: err }
+      );
+    }
+  });
+  const byKey = new Map(next.map((o) => [key(o), o]));
+  assert(next.length && byKey.size === next.length, 'Pusta lub powtórzona wycena');
+  for (const entry of previous) {
+    const row = byKey.get(key(entry));
+    assert(row && row.fetchedAt >= entry.fetchedAt, 'Brak lub starsza obserwacja ' + key(entry));
+  }
+  return next.sort(
+    (a, b) => a.products.length - b.products.length || key(a).localeCompare(key(b), 'en', { numeric: true })
+  );
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const products = new Map(
+    cards('handles')
+      .filter((c) => c.store === 'merkurymarket')
+      .map((c) => [c.sku, { ...c, hardware: true }])
+  );
+  for (const [source, offers] of [
+    ['models', 'cabinet-offers'],
+    ['sinks', 'sink-offers'],
+  ]) {
+    const names = new Map(cards(source).map((c) => [c.sourceUrl, c.name]));
+    for (const c of cards(offers)) {
+      if (!c.sku || c.store !== 'merkurymarket' || !names.has(c.sourceUrl)) continue;
+      assert(!products.has(c.sku));
+      products.set(c.sku, { ...c, name: names.get(c.sourceUrl) });
+    }
+  }
+  const id = 'handle-delivery';
+  const baskets = reviewHandleBaskets(
+    process.argv.slice(2).flatMap((f) => JSON.parse(read(f))),
+    products,
+    existsSync(data(id)) ? cards(id) : []
+  );
+  const file = [
+    '// Generated from public basket totals by scripts/designer-handle-delivery.mjs.',
+    "import type { RetailBasket } from '@/features/room-designer/reviewed-cabinets';",
+    'export const HANDLE_BASKETS: readonly RetailBasket[] = [',
+    ...baskets.flatMap((c) => [
+      '  // source: ' + c.sourceUrl + ' ' + c.products.map((p) => products.get(p.sku).sourceUrl).join(' '),
+      '  ' + JSON.stringify(c) + ',',
+    ]),
+    '];',
+    '',
+  ];
+  writeFileSync(data(id), file.join('\n'));
+  console.log({
+    quotes: baskets.length,
+    mixed: baskets.filter((o) => o.products.length > 1).length,
+    sku: new Set(
+      baskets.flatMap((b) => b.products.filter((p) => products.get(p.sku).hardware).map((p) => p.sku))
+    ).size,
+  });
+}

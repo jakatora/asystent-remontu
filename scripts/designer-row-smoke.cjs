@@ -36,6 +36,138 @@ module.exports = async function row(page, shot) {
     await click('kitchen-plan');
     await check('start');
     await click('row-edit-0');
+    if (process.env.QA_ROW_STORES === '1') {
+      await click('row-back');
+      await click('open-handles');
+      await el('handle-count').fill('9');
+      await click('handle-shop-castorama');
+      await el('handle-spacing').fill('192');
+      await el('handle-search').fill('czarny Dukkah');
+      const d = '5059340482002';
+      await focus('handle-card-' + d, 'cast');
+      assert.match(await el('handle-card-' + d).innerText(), /16–20 mm/);
+      assert.match(await el('handle-card-' + d).innerText(), /344,90/);
+      await el('handle-spacing').fill('257');
+      assert.equal(await el('handle-card-' + d).count(), 0);
+      await focus('handle-results', 'no-match');
+      await el('handle-spacing').fill('');
+      await click('handle-shop-bricomarche');
+      await el('handle-search').fill('5908211484761');
+      const br = 'uchwyt-meblowy-u-d-u3756-128-czarny';
+      await focus('handle-card-' + br, 'brico');
+      assert.match(await el('handle-card-' + br).innerText(), /97,11/);
+      await click('handle-ship');
+      await el('handle-zip').fill('30001');
+      await focus('handle-quote-' + br, 'local');
+      assert.match(await el('handle-quote-' + br).innerText(), /97,11/);
+      assert.match(await el('handle-quote-' + br).innerText(), /do potwierdzenia/);
+      await click('handle-add-' + br);
+      await focus('handles-added', 'confirmed');
+      await click('row-close');
+      await wait(1000);
+      await page.reload();
+      await open();
+      await click('open-handles');
+      await el('handle-count').fill('1');
+      await el('handle-search').fill('5908211484761');
+      await click('handle-room');
+      await focus('handle-quote-' + br, 'restored');
+      assert.match(await el('handle-quote-' + br).innerText(), /107,90/);
+      return;
+    }
+    if (process.env.QA_ROW_HARDWARE === '1') {
+      const shown = async (id, re) => {
+        await page.waitForFunction(
+          ([key, part]) =>
+            new RegExp(part, 'i').test(
+              (document.querySelector('[data-testid="' + key + '"]')?.textContent ?? '').replace(
+                /\u00a0/g,
+                ' '
+              )
+            ),
+          [id, re.source],
+          { timeout: 9500 }
+        );
+      };
+      // Already on the plan: three cabinets eligible for one shared delivery.
+      await click('row-ship');
+      await el('row-zip').fill('00002');
+      await el('row-search').fill('Valorous');
+      await shown('row-delivery-0', /906,00/);
+      await click('row-suggest-0');
+      await click('row-swap-0');
+      await el('row-search').fill('7327940');
+      await shown('cabinet-delivery-238042', /243,99/);
+      await click('row-pick-238042');
+      await shown('row-total-delivered', /866,00/);
+      await click('row-save');
+      await wait(970);
+      await open();
+      await click('open-handles');
+      await el('handle-count').fill('9');
+      await shown('handle-results', /8 z \d+/);
+      await focus('handle-results', 'by-price');
+      await shown('handle-quote-78328', /41,90/);
+      await focus('handle-card-78328', 'courier');
+      await click('handle-room');
+      await el('handle-search').fill('2744439');
+      await shown('handle-quote-78328', /892,91/);
+      await shown('handle-quote-78328', /Dopłacisz 26,91/);
+      await focus('handle-quote-78328', 'joint');
+      await click('handle-details-78328');
+      await shown('handle-lines-78328', /538,00/);
+      await focus('handle-lines-78328', 'lines');
+      await el('handle-search').fill('2726015');
+      await shown('handle-quote-215332', /907,90/);
+      await shown('handle-quote-215332', /2 osobne/);
+      await focus('handle-quote-215332', 'separate');
+      await el('handle-zip').fill('30001');
+      await shown('handle-quote-215332', /838,91/);
+      await focus('handle-quote-215332', 'regional');
+      await el('handle-zip').fill('00002');
+      await el('handle-search').fill('84335822');
+      await shown('handle-quote-84335822', /do potwierdzenia/);
+      await focus('handle-card-84335822', 'unknown');
+      await el('handle-search').fill('2744439');
+      await el('handle-zip').fill('00');
+      await shown('handle-results', /bez dostawy/);
+      assert.equal(await el('handle-quote-78328').count(), 0);
+      await el('handle-zip').fill('00002');
+      await shown('handle-quote-78328', /892,91/);
+      await click('handle-add-78328');
+      await shown('handles-added', /9 szt/);
+      await click('row-close');
+      await wait(1000);
+      await page.reload();
+      await open();
+      await click('open-handles');
+      await el('handle-count').fill('3');
+      await el('handle-search').fill('2744439');
+      await shown('handle-quote-78328', /23,96/);
+      assert.equal(await el('handle-zip').inputValue(), '00-002');
+      await click('handle-room');
+      await shown('handle-quote-78328', /892,91/);
+      await shown('handle-quote-78328', /916,87/);
+      await focus('handle-quote-78328', 'extra');
+      await click('row-close');
+      await tap('Zakupy');
+      await click('room-orders');
+      await el('orders-zip').fill('00002');
+      await focus('orders-total', 'checkout');
+      // The room total includes other stores and materials. Check the MM group and the change in total.
+      const total = async () => Number((await el('orders-total').innerText()).replace(/\D/g, ''));
+      const before = await total();
+      const courier = /Dostawa wg cennika · 99,00/;
+      await page.getByText(courier).first().waitFor({ timeout: 5000 });
+      await page.getByText(/^793,91 zł$/).first().waitFor({ timeout: 5000 });
+      await focus('mark-78328', 'group');
+      await click('mark-78328');
+      await page.getByText(/^767,00 zł$/).first().waitFor({ timeout: 5000 });
+      await page.getByText(courier).first().waitFor({ timeout: 5000 });
+      await focus('mark-238042', 'bought');
+      assert.equal(before - (await total()), 2691);
+      return;
+    }
     if (process.env.QA_ROW_HANDLES === '1') {
       await el('row-search').fill('96187497');
       await wait(430);

@@ -395,6 +395,10 @@ export function buildOrders(
     if (order.delivery.combined) order.label += ' · 1 paczka (szacunek)';
     const deliveryNote=deliveryLabel(order.delivery);
     if(deliveryNote) order.label+=' · '+deliveryNote;
+    const { handleFee, grosze } = order.delivery;
+    if (handleFee != null && grosze != null) {
+      order.label += ' · wysyłka uchwytów i gałek ' + asMoney(handleFee) + ', pozostałych zakupów ' + asMoney(grosze-handleFee);
+    }
     if (order.delivery.grosze == null) unknown++;
     else shipping += order.delivery.grosze;
   }

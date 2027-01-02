@@ -1,4 +1,4 @@
-import { cabinetBaskets, cabinetCurrent, marketCabinet } from './reviewed-cabinets';
+import { cabinetBaskets, cabinetCurrent, marketCabinet, type RetailBasket } from './reviewed-cabinets';
 import { currentTapOffer, marketTap } from './reviewed-bath-taps';
 import type { DeliveryEstimate } from './designer-delivery';
 
@@ -8,13 +8,14 @@ const cost = (n: number) => Math.round(n * 100);
 // Keep the product codes, gross prices, sale units and quantities of each
 // observed checkout together. Order lines can be combined by the room basket
 // or may still be separate while editing the row.
-function checkedCheckout(
+export function checkedCheckout(
   lines: readonly Parcel[],
   subtotal: number,
-  now: number
+  now: number,
+  observations: readonly RetailBasket[] = cabinetBaskets
 ): DeliveryEstimate | undefined {
   let best: DeliveryEstimate | undefined;
-  for (const entry of cabinetBaskets) {
+  for (const entry of observations) {
     const fee = cost(entry.value);
     if (
       !cabinetCurrent(entry, now) ||
@@ -39,7 +40,9 @@ function checkedCheckout(
       return true;
     });
     if (ok && [...counts.values()].every((n) => n === 0))
-      best = { reason: entry.mode, grosze: fee, checkoutAt: entry.fetchedAt };
+      // 'bulky' is used for per-piece rates elsewhere. Here the seller
+      // confirmed one fee for the entire order, even with multiple units.
+      best = { reason: 'courier', grosze: fee, checkoutAt: entry.fetchedAt, checkoutMode: entry.mode };
   }
   return best;
 }
@@ -117,5 +120,10 @@ export function deliveryLabel(fee: DeliveryEstimate) {
       ' (szacunek)'
     );
   }
-  if (fee.checkoutAt) return 'Wycena koszyka z ' + fee.checkoutAt.split('-').reverse().join('.');
+  if (fee.checkoutAt)
+    return (
+      (fee.checkoutMode === 'bulky' ? 'Kurier wielkogabarytowy · ' : '') +
+      'Wycena koszyka z ' +
+      fee.checkoutAt.split('-').reverse().join('.')
+    );
 }

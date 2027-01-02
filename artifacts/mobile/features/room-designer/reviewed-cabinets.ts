@@ -22,18 +22,19 @@ export type CabinetOffer = Evidence & {
   priorValue?: number;
   priorAt?: string;
 };
-export type CabinetBasket = Evidence & {
+export type RetailBasket = Evidence & {
   products: readonly { sku: string; quantity: number; unitPLN: number }[];
   mode: 'courier' | 'bulky';
   totalPLN: number;
 };
+export type CabinetBasket = RetailBasket;
 const observed = new Map(CABINET_OFFERS.map((o) => [o.sourceUrl, o]));
 export const cabinetOffers = new Map<string, CabinetOffer>();
 const bySku = new Map<string, CabinetOffer>();
 export function marketCabinet(sku?: string) {
   return sku ? bySku.get(sku) : undefined;
 }
-export function cabinetCurrent(row: Evidence, now: number) {
+export function cabinetCurrent(row: Pick<Evidence, 'fetchedAt'>, now: number) {
   const age = now - Date.parse(row.fetchedAt + 'T00:00:00+01:00');
   return age >= 0 && age < 30 * 86400000;
 }
