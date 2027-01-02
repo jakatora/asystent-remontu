@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { reviewTileDeliveries } from './designer-tile-delivery.mjs';
+import { kitCards, reviewTileDeliveries } from './designer-tile-delivery.mjs';
 
 const store = 'merkurymarket',
   currency = 'PLN',
@@ -18,6 +18,14 @@ const card = {
   priceM2: 71.9,
   value: 95.63,
 };
+test('Kit-only cartons require the same terms when a separate quote exists', () => {
+  const extra = { ...card, sku: '155950' };
+  assert.deepEqual(kitCards([card, extra], [{ ...card }]), [extra]);
+  assert.throws(() => kitCards([card], [{ ...card, value: card.value + 0.01 }]));
+  assert.throws(() => kitCards([card], [{ ...card, fetchedAt: '2026-12-30' }]));
+  assert.throws(() => kitCards([card], [{ ...card, pack: 2 }]));
+});
+
 const item = {
   sku: card.sku,
   card: card.sourceUrl,

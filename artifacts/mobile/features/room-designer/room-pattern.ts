@@ -7,7 +7,7 @@ import { createEditorState, currentDesign, reduceEditor, type EditorAction } fro
 import { buildOrders } from './room-orders';
 import type { Store } from './store-finishes';
 import { supplySets } from './supply-range';
-import { patternStore, canSelectKit } from './tile-kit-selection';
+import { patternStore, canSelectKit, type PatternFloor } from './tile-kit-selection';
 
 type Apply = Extract<EditorAction, { type: 'applyRoomPattern' }>;
 export const patternStores: readonly Store[] = ['castorama', 'leroymerlin', 'merkurymarket', 'bricomarche'];
@@ -16,7 +16,7 @@ export const patternStores: readonly Store[] = ['castorama', 'leroymerlin', 'mer
 // is sized once for the room. A tap or grout in the same store is outside
 // this comparison, including for the purpose of free shipping thresholds.
 function quote(design: RoomDesign, product: FinishProduct, action: Apply, address?: Destination) {
-  const store = patternStore(product);
+  const store = patternStore(product, action.floor ? 'wall' : 'both');
   if (!store || store !== design.supplyPlans?.adhesive?.shop) return;
   const need = adhesiveNeed(design);
   if (!Number.isFinite(need.kg) || need.kg <= 0) return;
@@ -37,12 +37,45 @@ function quote(design: RoomDesign, product: FinishProduct, action: Apply, addres
     tile.unit !== 'opak.' ||
     tile.quantity < 1 ||
     tile.parts.length !== 1 ||
-    tile.parts[0].lineId !== 'floor-' + product.id ||
+    tile.parts[0].lineId !== (action.floor ? 'wall-' : 'floor-') + product.id ||
     tile.conflict ||
     tile.entered
   )
     return;
   const lines = [tile];
+  let fixed:
+    | {
+        product: FinishProduct;
+        packages: number;
+        cost?: number;
+        manual?: number;
+        charge?: typeof tile.tileCharge;
+      }
+    | undefined;
+  if (action.floor) {
+    const floor = getFinishProduct(action.floor.materialId);
+    if (!floor || patternStore(floor, 'floor') !== store || floor.id === product.id) return;
+    const line = order.lines.find((l) => l.url === floor.sourceUrl);
+    if (
+      !line ||
+      (line.amount != null && line.amount < 0) ||
+      line.unit !== 'opak.' ||
+      line.quantity < 1 ||
+      line.parts.length !== 1 ||
+      line.parts[0].lineId !== 'floor-' + floor.id ||
+      line.conflict ||
+      line.entered
+    )
+      return;
+    lines.unshift(line);
+    fixed = {
+      product: floor,
+      packages: line.quantity,
+      cost: line.amount,
+      charge: line.tileCharge,
+      manual: design.priceOverrides?.[floor.id],
+    };
+  }
   for (const { offer, quantity } of pack.choices) {
     const bag = order.lines.find((l) => l.sku === offer.sku && l.url === offer.sourceUrl);
     if (
@@ -58,15 +91,18 @@ function quote(design: RoomDesign, product: FinishProduct, action: Apply, addres
   }
   const manual = design.priceOverrides?.[product.id];
   const tiles = tile.amount;
-  const subtotal = tiles == null ? undefined : tiles + pack.cost;
+  const subtotal =
+    tiles == null || (fixed && fixed.cost == null) ? undefined : tiles + pack.cost + (fixed?.cost ?? 0);
   const fee =
-    address && subtotal != null && manual == null
+    address && subtotal != null && manual == null && fixed?.manual == null
       ? groupDelivery(store, subtotal, false, settings, lines, address.now)
       : undefined;
   const total = fee?.grosze == null || subtotal == null ? undefined : subtotal + fee.grosze;
   return {
     product,
     store,
+    address,
+    fixed,
     manual,
     tiles,
     pack,
@@ -75,6 +111,7 @@ function quote(design: RoomDesign, product: FinishProduct, action: Apply, addres
     total,
     action,
     packages: tile.quantity,
+    charge: tile.tileCharge,
     kg: need.kg,
     estimated: need.parts.some((p) => p.fallback),
   };
@@ -82,19 +119,20 @@ function quote(design: RoomDesign, product: FinishProduct, action: Apply, addres
 export type RoomPattern = NonNullable<ReturnType<typeof quote>>;
 
 export function currentPattern(design: RoomDesign, address?: Destination) {
-  const id = design.floorMaterialId;
+  const id = design.wallMaterialId;
   if (
     !id ||
     design.roomType !== 'lazienka' ||
-    id !== design.wallMaterialId ||
+    !design.floorMaterialId ||
     Object.keys(design.wallOverrides ?? {}).length ||
     Object.keys(design.wallMaterialOverrides ?? {}).length ||
     !canSelectKit(design)
   )
     return;
   const p = getFinishProduct(id);
+  const floor = design.floorMaterialId === id ? undefined : { materialId: design.floorMaterialId };
   return p
-    ? quote(design, p, { type: 'applyRoomPattern', base: design, materialId: id }, address)
+    ? quote(design, p, { type: 'applyRoomPattern', base: design, materialId: id, floor }, address)
     : undefined;
 }
 
@@ -102,25 +140,54 @@ export function previewPattern(
   base: RoomDesign,
   product: FinishProduct,
   address?: Destination,
-  pricePLN?: number
+  pricePLN?: number,
+  floor?: PatternFloor
 ) {
   if (getFinishProduct(product.id) !== product) return;
-  const action: Apply = { type: 'applyRoomPattern', base, materialId: product.id, pricePLN };
+  const action: Apply = { type: 'applyRoomPattern', base, materialId: product.id, pricePLN, floor };
   const state = createEditorState(base);
   const next = reduceEditor(state, action);
   if (next !== state) return quote(currentDesign(next), product, action, address);
 }
 
-export function* patternSearch(room: RoomDesign, query: string, address?: Destination) {
+export function* patternSearch(room: RoomDesign, query: string, address?: Destination, floor?: PatternFloor) {
   if (room.roomType !== 'lazienka' || !canSelectKit(room)) return;
+  const selected = floor ? patternStore(getFinishProduct(floor.materialId), 'floor') : undefined;
+  if (floor && !selected) return;
   const q = query.trim();
   const number = /^\d{4,14}$/.test(q);
-  const cards = filterFinishCatalog({ roomType: 'lazienka', appliesTo: 'floor', query: number ? '' : q });
+  const cards = filterFinishCatalog({
+    roomType: 'lazienka',
+    appliesTo: floor ? 'wall' : 'floor',
+    query: number ? '' : q,
+  });
   for (const p of cards) {
     if (number && ![p.tileEan, p.packEan, p.tileArticle, parseProductLink(p.sourceUrl)?.sku].includes(q))
       continue;
-    if (patternStore(p)) yield previewPattern(room, p, address);
+    if (p.id === floor?.materialId) continue;
+    const chain = patternStore(p, floor ? 'wall' : 'both');
+    if (chain && (!selected || selected === chain)) yield previewPattern(room, p, address, undefined, floor);
   }
+}
+
+// A delivery saving needs two complete quotes for the same destination.
+// Both previews are regenerated by the caller when that destination changes.
+export function patternDifference(reference: RoomPattern, variant: RoomPattern) {
+  if (
+    reference.fixed ||
+    variant.fixed?.product.id !== reference.product.id ||
+    reference.action.base !== variant.action.base ||
+    reference.store !== variant.store ||
+    reference.manual !== variant.fixed.manual ||
+    reference.address?.postcode !== variant.address?.postcode ||
+    reference.address?.area !== variant.address?.area ||
+    reference.subtotal == null ||
+    variant.subtotal == null
+  )
+    return;
+  if (reference.total != null && variant.total != null)
+    return { delivery: true, delta: variant.total - reference.total };
+  return { delivery: false, delta: variant.subtotal - reference.subtotal };
 }
 
 // Missing prices always sort last. Never use a starting courier fee or a
@@ -156,7 +223,9 @@ export function enteredCartonPrice(text: string) {
 // A user's limit is a planning aid. It is never a courier rate or a new price.
 // Round DOWN when dividing a budget into equal carton prices, in whole grosze.
 export function patternBudget(
-  p: Pick<RoomPattern, 'pack' | 'packages' | 'subtotal' | 'total'>,
+  p: Pick<RoomPattern, 'pack' | 'packages' | 'subtotal' | 'total' | 'tiles'> & {
+    fixed?: { cost?: number; packages: number };
+  },
   limit: number
 ) {
   if (!Number.isSafeInteger(limit) || limit <= 0 || !Number.isSafeInteger(p.packages) || p.packages < 1)
@@ -166,7 +235,18 @@ export function patternBudget(
     return value >= 0 ? { kind: 'delivered' as const, value } : { kind: 'over' as const, value: -value };
   }
   if (p.subtotal == null) {
-    const value = Math.floor((limit - p.pack.cost) / p.packages);
+    if (p.fixed && p.fixed.cost == null) {
+      // Two unknown prices cannot be reduced to the same per-carton price.
+      // Even at 0.01 PLN per unpriced package the limit must be respected.
+      const fixed = p.fixed.packages;
+      if (!Number.isSafeInteger(fixed) || fixed < 1) return;
+      const available = limit - p.pack.cost - (p.tiles ?? 0);
+      if (available < fixed + (p.tiles == null ? p.packages : 0))
+        return { kind: 'insufficient' as const, value: 0 };
+      if (p.tiles == null) return { kind: 'both' as const, value: available };
+      return { kind: 'floor' as const, value: Math.floor(available / fixed) };
+    }
+    const value = Math.floor((limit - p.pack.cost - (p.fixed?.cost ?? 0)) / p.packages);
     return value > 0 ? { kind: 'carton' as const, value } : { kind: 'insufficient' as const, value: 0 };
   }
   const value = limit - p.subtotal;
@@ -181,7 +261,13 @@ export function budgetSummary(rows: readonly RoomPattern[], limit: number) {
     const budget = patternBudget(row, limit);
     if (!budget) continue;
     if (budget.kind === 'delivered') confirmed.push(row);
-    else if (budget.kind === 'freight' || budget.kind === 'carton') verify.push(row);
+    else if (
+      budget.kind === 'freight' ||
+      budget.kind === 'carton' ||
+      budget.kind === 'floor' ||
+      budget.kind === 'both'
+    )
+      verify.push(row);
     else over++;
   }
   return { confirmed, verify, over };

@@ -8,7 +8,7 @@ import type { FinishProduct } from '@/features/room-designer/finish-catalog';
 import { decimal } from '@/features/room-designer/adhesive';
 import { stores } from '@/features/room-designer/store-finishes';
 import type { EditorAction } from '@/features/room-designer/reducer';
-import { canSelectKit } from '@/features/room-designer/tile-kit-selection';
+import { canSelectKit, selectedPatternFloor } from '@/features/room-designer/tile-kit-selection';
 import { surfaceArea } from '@/features/room-designer/surface-measure';
 import { roomTileKit } from '@/features/room-designer/tile-kit-ranking';
 import { finishTileCharge } from '@/features/room-designer/tile-delivery';
@@ -38,7 +38,8 @@ function CurrentSet({ design, product, dispatch }: AppliedProps) {
   const form = useDestination();
   const { destination } = form;
   const [pairs, show] = React.useState(false);
-  const [pattern, compare] = React.useState(false);
+  const [pattern, compare] = React.useState<'single' | 'floor'>();
+  const existing = useMemo(() => selectedPatternFloor(design), [design]);
   const kit = useMemo(
     () => (product ? roomTileKit(design, product, destination) : undefined),
     [design, product, destination]
@@ -51,7 +52,10 @@ function CurrentSet({ design, product, dispatch }: AppliedProps) {
     design.roomType === 'lazienka' && canSelectKit(design) && surfaceArea(design, 'all', true) > 0 ? (
       <>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-          <Action id="pattern-open" label="Jeden wzór · 4 sklepy" press={() => compare(true)} />
+          <Action id="pattern-open" label="Jeden wzór · 4 sklepy" press={() => compare('single')} />
+          {existing && (
+            <Action id="pattern-existing" label="Dobierz ściany do podłogi" press={() => compare('floor')} />
+          )}
           <Action
             id={kit ? 'pair-open' : 'pair-start'}
             label="Łącz wzory · Merkury Market"
@@ -60,7 +64,13 @@ function CurrentSet({ design, product, dispatch }: AppliedProps) {
         </View>
         {pairs && <TilePairPanel form={form} design={design} dispatch={dispatch} close={() => show(false)} />}
         {pattern && (
-          <RoomPatternPanel form={form} design={design} dispatch={dispatch} close={() => compare(false)} />
+          <RoomPatternPanel
+            form={form}
+            design={design}
+            dispatch={dispatch}
+            initialFloor={pattern === 'floor' ? existing : undefined}
+            close={() => compare(undefined)}
+          />
         )}
       </>
     ) : null;
@@ -73,7 +83,11 @@ function CurrentSet({ design, product, dispatch }: AppliedProps) {
               <Txt w="semibold" style={s.best}>
                 Wybrano płytki i klej do łazienki
               </Txt>
-              <Txt style={s.head}>{matched.product.namePl}</Txt>
+              {matched.fixed && <Txt style={s.head}>Podłoga · {matched.fixed.product.namePl}</Txt>}
+              <Txt style={s.head}>
+                {matched.fixed ? 'Ściany · ' : ''}
+                {matched.product.namePl}
+              </Txt>
               <PatternPrice row={matched} address={!!destination} />
             </View>
           )}

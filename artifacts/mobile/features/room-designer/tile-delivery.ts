@@ -1,4 +1,5 @@
 import type { RoomGood } from '@/types/room-designer';
+import { TILE_KIT_RATES } from '@/data/designer-tile-adhesive';
 import { TILE_BASKETS, TILE_RATES } from '@/data/designer-tile-delivery';
 import { MK_TILES } from '@/data/designer-merkury-tiles';
 import type { DeliveryEstimate } from './designer-delivery';
@@ -32,7 +33,8 @@ const cents = (v: number) => Math.round(v * 100);
 const bySku = new Map<string, TileRate>();
 const byUrl = new Map<string, TileRate>();
 const tiles = new Map(MK_TILES.map((c) => [c.sourceUrl, c]));
-for (const c of TILE_RATES) {
+for (const c of [...TILE_RATES, ...TILE_KIT_RATES]) {
+  if (bySku.has(c.sku) || byUrl.has(c.sourceUrl)) continue;
   const card = tiles.get(c.sourceUrl);
   if (
     !card ||
@@ -149,6 +151,12 @@ for (const row of TILE_BASKETS) {
     options.push(row);
     single.set(sku, options);
   }
+}
+
+// Only tiles priced independently are used for the automatic cross-product.
+// Larger catalogues are searched for one floor at a time.
+export function hasSingleTileBasket(sku: string) {
+  return single.has(sku);
 }
 
 export type TileShipment = {

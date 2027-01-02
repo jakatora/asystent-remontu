@@ -13,7 +13,7 @@ import { chooseWorktop } from './worktops';
 import { fitSink, type FittedSink } from './sink-layout';
 import { installRow } from './kitchen-rows';
 import type { KitchenDraft } from './kitchen-modules';
-import { canApplyTilePair, patternShop } from './tile-kit-selection';
+import { canApplyTilePair, patternShop, type PatternFloor } from './tile-kit-selection';
 import { fillEstimate, type GapChoice } from './estimate-gaps';
 import { basketByKey } from './basket-options';
 import {families,readSupplyPlans,supplyOffer} from './supply-range';
@@ -126,7 +126,7 @@ export type EditorAction =
   | { type: 'setFloorMaterial'; materialId: string; checked?:RoomGood }
   | { type: 'toggleSample'; target: 'floor'|'wall'; materialId: string; replaceId?: string }
   | { type: 'setWallMaterial'; materialId: string; wall?: WallId; checked?:RoomGood }
-  | { type: 'applyRoomPattern'; base: RoomDesign; materialId: string; pricePLN?: number }
+  | { type: 'applyRoomPattern'; base: RoomDesign; materialId: string; pricePLN?: number; floor?: PatternFloor }
   | { type: 'applyTilePair'; base: RoomDesign; floorId: string; wallId: string }
   | { type: 'fillEstimate'; base: RoomDesign; choices: readonly GapChoice[] }
   | { type: 'chooseBasket'; base: RoomDesign; key: string }
@@ -598,22 +598,26 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
     case 'applyRoomPattern':
     case 'applyTilePair': {
       if (action.base !== design) return state;
-      const single = action.type === 'applyRoomPattern';
-      const floorId = single ? action.materialId : action.floorId;
-      const wallId = single ? action.materialId : action.wallId;
-      const shop = single
-        ? patternShop(design, action.materialId, action.pricePLN)
+      const pattern = action.type === 'applyRoomPattern';
+      const floorId = pattern ? action.floor?.materialId ?? action.materialId : action.floorId;
+      const wallId = pattern ? action.materialId : action.wallId;
+      const shop = pattern
+        ? patternShop(design, action.materialId, action.pricePLN, action.floor)
         : canApplyTilePair(design, floorId, wallId) ? 'merkurymarket' : undefined;
       if (!shop) return state;
       // Use the ordinary finish commands so wall zones, material rules and
       // existing glue consumption match the preview. Commit just once.
-      const floor = reduceEditor(state, { type: 'setFloorMaterial', materialId: floorId });
-      if (floor === state) return state;
+      // Keeping the existing floor must not reset a wood pattern's custom offset or colour.
+      const keepFloor = design.floorMaterialId === floorId && design.floorFinish === 'tiles';
+      const floor = keepFloor ? state : reduceEditor(state, { type: 'setFloorMaterial', materialId: floorId });
+      if (!keepFloor && floor === state) return state;
       const walls = reduceEditor(floor, { type: 'setWallMaterial', materialId: wallId });
       if (walls === floor) return state;
-      const priced = single && action.pricePLN != null
-        ? reduceEditor(walls, { type: 'setPriceOverride', key: floorId, pricePLN: action.pricePLN })
-        : walls;
+      let priced = walls;
+      if (pattern && action.floor?.pricePLN != null)
+        priced = reduceEditor(priced, { type: 'setPriceOverride', key: floorId, pricePLN: action.floor.pricePLN });
+      if (pattern && action.pricePLN != null)
+        priced = reduceEditor(priced, { type: 'setPriceOverride', key: wallId, pricePLN: action.pricePLN });
       const kit = reduceEditor(priced, {
         type: 'chooseSupply',
         family: 'adhesive',

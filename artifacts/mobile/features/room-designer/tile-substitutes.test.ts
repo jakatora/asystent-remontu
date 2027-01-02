@@ -7,6 +7,7 @@ import { createEditorState, currentDesign, reduceEditor } from './reducer';
 import { parseDesign, serializeDesign } from './serialize';
 import { searchLocalGoods } from './shop-browser';
 import { compareTileChange, finishAreas } from './surface-measure';
+import { tileRate } from './tile-delivery';
 import { tileSizeOf } from './tile-query';
 import type { Destination } from './designer-delivery';
 import { buildOrders } from './room-orders';
@@ -37,7 +38,12 @@ describe('Replacing a discontinued or unpriced tile', () => {
       expect(choice.size).toBe('30x60');
       expect(p.namePl).not.toMatch(/glazura|ścienn/i);
       expect(choice.packages).toBe(Math.ceil((7.04 * (1 + p.wasteRatio)) / p.packageM2 - 1e-9));
-      expect(choice.extraCost).toBeCloseTo(choice.packages * p.packagePricePLN!, 2);
+      // In checked Merkury Market orders the cashier rounds after multiplying the entire area.
+      const rate = tileRate(p.sourceUrl.match(/,(\d+)\.html$/)?.[1]);
+      const amount = rate && rate.sourceUrl === p.sourceUrl
+        ? Math.round(choice.packages * Math.round(p.packageM2 * 10000) * Math.round(rate.priceM2 * 100) / 10000) / 100
+        : choice.packages * p.packagePricePLN!;
+      expect(choice.extraCost).toBeCloseTo(amount, 2);
       const next = reduceEditor(createEditorState(r), { type: 'setFloorMaterial', materialId: p.id });
       const undo = reduceEditor(next, { type: 'undo' });
       expect(currentDesign(undo).floorMaterialId).toBe(alvaro.id);

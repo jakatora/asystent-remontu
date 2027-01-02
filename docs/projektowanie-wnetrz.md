@@ -643,9 +643,9 @@ Stawki krajowe dotyczą dokładnego składu zamówienia, ilości i cen. Dodatkow
 
 **Przykład z Castoramą.** Dla kodu 00-002 płytki Vertigo z dostawą kosztują 597,14 zł. Po doliczeniu 63,98 zł za [worek 25 kg](https://www.castorama.pl/klej-wysokoelastyczny-atlas-plus-odksztalcalny-25-kg/5905400658866_CAPL.prd) według ceny z 2027-01-01 suma wynosi 661,12 zł przed dostawą kleju. Zakup w dwóch sklepach będzie tańszy, jeśli za transport kleju zapłacisz mniej niż 35 zł. Przy 35 zł koszty się zrównają.
 
-**Zakres danych.** Dnia 2027-01-02 w [koszyku Merkury Market](https://www.merkurymarket.pl/koszyk/) sprawdzono 203 zestawy obejmujące 34 modele płytek i worki Atlas Plus przy przelewie tradycyjnym. Aplikacja porównuje koszt przesyłki krajowej z [transportem lokalnym](https://www.merkurymarket.pl/koszty-dostawy/) i osobnymi dostawami. Odczyty obowiązują maksymalnie 30 dni. Dostawa krajowa wymaga zgodności produktów, liczby opakowań i cen. Gdy znamy wyłącznie koszt dwóch przesyłek, zobaczysz **Dwa zamówienia**. Własne ceny i ręcznie dodane worki mogą wyłączyć podpowiedź. Brak wyceny oznacza konieczność potwierdzenia kwoty w sklepie.
+**Zakres danych.** Dnia 2027-01-02 w [koszyku Merkury Market](https://www.merkurymarket.pl/koszyk/) sprawdzono 261 zestawów obejmujących 77 modeli płytek i worki Atlas Plus przy przelewie tradycyjnym. Aplikacja porównuje koszt przesyłki krajowej z [transportem lokalnym](https://www.merkurymarket.pl/koszty-dostawy/) i osobnymi dostawami. Odczyty obowiązują maksymalnie 30 dni. Dostawa krajowa wymaga zgodności produktów, liczby opakowań i cen. Gdy znamy wyłącznie koszt dwóch przesyłek, zobaczysz **Dwa zamówienia**. Własne ceny i ręcznie dodane worki mogą wyłączyć podpowiedź. Brak wyceny oznacza konieczność potwierdzenia kwoty w sklepie.
 
-Dane można sprawdzić poleceniem `node scripts/designer-tile-delivery.mjs --with-adhesive obserwacje.json --preview`. Import wymaga aktualnych kart płytek z tej samej daty i potwierdzonych cen obu rozmiarów kleju. Testy interfejsu korzystają z `QA_FINISH_DELIVERY=1` i zmiennej `QA_TILE_KIT` z wartością `floor`, `patch`, `walls`, `other`, `split` lub `free`.
+Dane można sprawdzić poleceniem `node scripts/designer-tile-delivery.mjs --with-adhesive obserwacje.json --preview`. Import sprawdza ceny kleju, numery produktów, liczbę opakowań i sumę brutto. Jeśli istnieje też osobna wycena płytek, obie karty muszą mieć zgodne ceny i daty. Kosztu wysyłki zestawu z klejem nie przenosimy na same płytki. Testy interfejsu korzystają z `QA_FINISH_DELIVERY=1` i zmiennej `QA_TILE_KIT` z wartością `floor`, `patch`, `walls`, `other`, `split` lub `free`.
 
 #### Jak porównać płytki na podłogę i ściany?
 
@@ -687,9 +687,30 @@ Testy w przeglądarce uruchamia się z `QA_FINISH_DELIVERY=1` i zmienną `QA_KIT
 
 Z dostawą **Carmen kosztuje 2599,94 zł**. Atlet będzie tańszy, jeśli dostawa kosztuje mniej niż 918,34 zł. Przy limicie 2000 zł na przewóz zestawu Atlet zostaje 318,40 zł. Dla Toronto limit to 76,67 zł za opakowanie przed doliczeniem dostawy. Przy 76,68 zł za opakowanie całość przekroczy limit o 10 gr jeszcze przed wysyłką. Przy nietypowym formacie sprawdź orientacyjne zużycie w szczegółach.
 
-**Zakres i luki.** Bez wpisanego hasła w tym przykładzie jest 740 ofert z czterech sieci, w tym 651 z cenami produktów. Do wyboru kwalifikują się opakowania ze zdjęciem i metrażem dopuszczone na obie powierzchnie w łazience. Pomijamy m.in. wycofane modele i oferty sprzedawców zewnętrznych. Dla 00-002 mamy 24 pełne wyceny, dla 30-001 mamy ich 305. Pozostałe wymagają weryfikacji. Nie doliczamy cen wysyłki „od” podanych dla pojedynczej paczki. Szczegóły przewozu podają [Castorama](https://www.castorama.pl/informacje/faq/transport), [Bricomarché](https://www.bricomarche.pl/dostawa) i [Leroy Merlin](https://www.leroymerlin.pl/pomoc/w-trakcie-zakupow/). W zakładce **Zakupy** koszt przewozu jest wyliczany ponownie dla całego zamówienia.
+**Zakres i luki.** Bez wpisanego hasła w tym przykładzie jest 740 ofert z czterech sieci, w tym 651 z cenami produktów. Do wyboru kwalifikują się opakowania ze zdjęciem i metrażem dopuszczone na obie powierzchnie w łazience. Pomijamy m.in. wycofane modele i oferty sprzedawców zewnętrznych. Dla 00-002 mamy 66 pełnych wycen, dla 30-001 mamy ich 305. Pozostałe wymagają weryfikacji. Nie doliczamy cen wysyłki „od” podanych dla pojedynczej paczki. Szczegóły przewozu podają [Castorama](https://www.castorama.pl/informacje/faq/transport), [Bricomarché](https://www.bricomarche.pl/dostawa) i [Leroy Merlin](https://www.leroymerlin.pl/pomoc/w-trakcie-zakupow/). W zakładce **Zakupy** koszt przewozu jest wyliczany ponownie dla całego zamówienia.
 
 Dla [Atlas Plus](https://www.atlas.com.pl/produkt/atlas-plus/) w Leroy Merlin odczytano 64,99 zł za worek 25 lub 20 kg i 40,99 zł za [5 kg](https://www.leroymerlin.pl/produkty/zaprawa-klejowa-plus-s1-5-kg-atlas-45884286.html). Wyszukiwarka obejmuje zapytania „klej do płytek Atlas Plus” i „klej do gresu”. Test interfejsu korzysta z `QA_SEARCH_PANELS=1` i `QA_SEARCH_ATLAS=1`. Porównanie sprawdzają `QA_FINISH_DELIVERY=1` i `QA_PATTERN_SHOP` o wartości `castorama`, `leroy`, `brico`, `unknown`, `market`, `budget` lub `expired`. Ten ostatni wariant sprawdza utratę ważności kosztów dostawy dla daty 2027-02-03. Dla zdjęć kleju włącz `QA_TILE_PHOTOS=1`.
+
+#### Jak dobrać inne płytki na ściany?
+
+1. W łazience przejdź do **Materiały → Jeden wzór · 4 sklepy**. Znajdź podłogę, np. po numerze `5063022738295`, i wybierz **Dobierz inne płytki na ściany**. Jeśli masz już wybraną podłogę, użyj od razu **Dobierz ściany do podłogi**. Ten skrót działa też dla płytek wyłącznie podłogowych, np. Toronto z Leroy Merlin (`82800797`).
+2. Wyszukaj drugi wzór w tej samej sieci. **Sprawdź płytki i klej** pokazuje oba produkty, powierzchnie po zaokrągleniu do pełnych opakowań i liczbę worków. Różnicę względem jednego wzoru liczymy z transportem, gdy znamy obie wyceny dostawy. Dla płytek wyłącznie podłogowych nie ma takiego porównania.
+3. Jeśli brakuje obu cen, budżet pokazuje kwotę na wszystkie płytki po odjęciu kleju. Wpisz cenę opakowania podłogi u góry lub cenę opakowania na ściany przy wyniku i wybierz **Przelicz z tą ceną**. Zobaczysz, ile może kosztować opakowanie drugiego wzoru. Zostaw też środki na nieznaną dostawę.
+4. Sprawdź podsumowanie i potwierdź zmianę. Drugi wzór pokryje wszystkie ściany. **Cofnij** przywraca poprzedni wybór płytek, kleju i własne ceny. Po ponownym otwarciu łazienki sprawdź oba wzory w **Zakupach**.
+
+Przykłady z 2027-01-02 dla domyślnej łazienki 2,2 × 2,6 m o wysokości 2,6 m i kodu 00-002. Kwoty obejmują płytki i klej. Różnica odnosi się do ułożenia wzoru podłogowego również na ścianach.
+
+| Sieć | Podłoga | Ściany | Koszt zestawu | Różnica |
+|---|---|---|---:|---:|
+| Castorama | 4 × [Atlet](https://www.castorama.pl/gres-mrozoodporny-szkliwiony-atlet-goodhome-60-x-60-cm-black-1-78-m2/5063022738295_CAPL.prd) | 16 × [Tallia](https://www.castorama.pl/glazura-tallia-25-x-40-cm-bezowa-1-5-m2/5902627437120_CAPL.prd) | 1032,00 zł bez dostawy | 649,60 zł mniej |
+| Leroy Merlin | 5 × [Blush Black](https://www.leroymerlin.pl/produkty/gres-szkliwiony-blush-black-59-7x59-7-86273195.html) | 22 × [Glazura Biała](https://www.leroymerlin.pl/produkty/glazura-biala-matowa-20x50-ceramika-color-96989539.html) | 1653,34 zł bez dostawy | 1070,44 zł mniej |
+| Merkury Market | 4 × [Sigurd Wood Brown](https://www.merkurymarket.pl/produkt/gres-sigurd-wood-brown-3060,155950.html) | 18 × [Homme white](https://www.merkurymarket.pl/produkt/glazura-homme-white-2536,18208.html) | 1779,66 zł z dostawą | 112,59 zł więcej |
+
+Sam Sigurd Wood Brown na obie powierzchnie wymaga 19 opakowań. Sklep rozlicza 30,78 m² po 39,90 zł, czyli 1228,12 zł. Z pięcioma workami po 20 kg i przewozem za 119 zł daje to 1667,07 zł. Przy dwóch wzorach z tabeli trzeba sześciu worków. Koszt przewozu dotyczy dokładnego składu zamówienia. Zmiana wymiarów, cen lub dodanie sprzętu może wymagać nowej wyceny.
+
+**Zakres sprawdzenia.** Dostępne są 1193 modele na podłogę i 1536 na ściany. W obu grupach występuje 740 tych samych modeli. Sprawdzono zapis i odczyt 2722 par, obejmując każdy produkt co najmniej raz, oraz 740 pojedynczych wzorów dla dwóch kodów. Część produktów wymaga podania lokalnej ceny, m.in. oba wzory przy połączeniu Toronto i Marton Gris z Bricomarché.
+
+Z katalogu `artifacts/mobile` uruchom `pnpm exec tsx --tsconfig tsconfig.json scripts/check-designer-tiles.ts`. W teście interfejsu ustaw `QA_FINISH_DELIVERY=1` i wybierz dla `QA_PATTERN_WALL` jeden z wariantów `castorama`, `leroy`, `market`, `wood`, `brico` lub `existing`.
 
 ### Gotowe układy
 

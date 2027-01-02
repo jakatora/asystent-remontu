@@ -52,13 +52,13 @@ export function canApplyTilePair(room: RoomDesign, floorId: string, wallId: stri
 
 // One pattern in a single retail chain. An out-of-stock, partner, piece,
 // or dry-only card must never be treated as an ordinary carton from that chain.
-export function patternStore(product?: FinishProduct) {
+type Use = 'both' | 'wall' | 'floor';
+export function patternStore(product?: FinishProduct, use: Use = 'both') {
   if (
     !product ||
     product.dryOnly ||
-    product.appliesTo !== 'both' ||
-    product.floorFinish !== 'tiles' ||
-    product.wallFinish !== 'tiles' ||
+    (use !== 'floor' && (product.appliesTo === 'floor' || product.wallFinish !== 'tiles')) ||
+    (use !== 'wall' && (product.appliesTo === 'wall' || product.floorFinish !== 'tiles')) ||
     !product.image ||
     !Number.isFinite(product.packageM2) ||
     product.packageM2 <= 0 ||
@@ -78,23 +78,39 @@ export function patternStore(product?: FinishProduct) {
 
 // A local quote may fill a missing price. Existing prices (including
 // manually entered prices) require the dedicated price editor.
-export function patternShop(room: RoomDesign, materialId: string, pricePLN?: number) {
-  const product = getFinishProduct(materialId);
+export type PatternFloor = { materialId: string; pricePLN?: number };
+
+function selectable(room: RoomDesign, id: string, price: number | undefined, use: Use) {
+  const product = getFinishProduct(id);
+  if (!product || previousPurchase(room, product) || room.tiles?.some((t) => t.id === id)) return;
   if (
-    !product ||
-    room.roomType !== 'lazienka' ||
-    !canSelectKit(room) ||
-    surfaceArea(room, 'all', true) <= 0 ||
-    previousPurchase(room, product) ||
-    room.tiles?.some((t) => t.id === materialId) ||
-    (pricePLN !== undefined &&
-      (product.packagePricePLN != null ||
-        room.priceOverrides?.[materialId] != null ||
-        !Number.isFinite(pricePLN) ||
-        pricePLN <= 0 ||
-        pricePLN > 999999.99 ||
-        Math.round(pricePLN * 100) / 100 !== pricePLN))
+    price !== undefined &&
+    (product.packagePricePLN != null ||
+      room.priceOverrides?.[id] != null ||
+      !Number.isFinite(price) ||
+      price <= 0 ||
+      price > 999999.99 ||
+      Math.round(price * 100) / 100 !== price)
   )
     return;
-  return patternStore(product);
+  return patternStore(product, use);
+}
+
+export function selectedPatternFloor(room: RoomDesign) {
+  const id = room.floorMaterialId;
+  if (!id || room.roomType !== 'lazienka' || room.floorFinish !== 'tiles' || !canSelectKit(room)) return;
+  const store = selectable(room, id, undefined, 'floor');
+  const product = getFinishProduct(id);
+  if (store && product) return { product, store, manual: room.priceOverrides?.[id] };
+}
+
+export function patternShop(room: RoomDesign, materialId: string, pricePLN?: number, floor?: PatternFloor) {
+  if (room.roomType !== 'lazienka' || !canSelectKit(room) || surfaceArea(room, 'all', true) <= 0) return;
+  const chosen = selectable(room, materialId, pricePLN, floor ? 'wall' : 'both');
+  if (!chosen) return;
+  if (floor) {
+    if (!floor.materialId || floor.materialId === materialId) return;
+    if (selectable(room, floor.materialId, floor.pricePLN, 'floor') !== chosen) return;
+  }
+  return chosen;
 }

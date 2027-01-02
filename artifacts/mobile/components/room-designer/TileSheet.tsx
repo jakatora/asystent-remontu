@@ -35,14 +35,19 @@ export function useTileSearch<S extends string, T extends object>(
   const code = destination?.postcode,
     area = destination?.area;
   const request = useMemo(
-    () => ({ design, scope, address: day != null && code ? { postcode: code, area, now: day } : undefined }),
-    [design, scope, day, code, area]
+    () => ({
+      design,
+      scope,
+      search,
+      address: day != null && code ? { postcode: code, area, now: day } : undefined,
+    }),
+    [design, scope, day, code, area, search]
   );
   const [result, save] = useState<{ request: typeof request; answer: T[] }>();
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
     const rows: T[] = [];
-    const job = search(request.design, request.scope, request.address);
+    const job = request.search(request.design, request.scope, request.address);
     // Yield between small batches, including on slower phones. A postcode
     // edit, a different selection or closing the sheet cancels outstanding work.
     function batch() {
@@ -59,7 +64,7 @@ export function useTileSearch<S extends string, T extends object>(
     }
     timer = setTimeout(batch, 80);
     return () => clearTimeout(timer);
-  }, [request, search]);
+  }, [request]);
   return result?.request === request ? result.answer : undefined;
 }
 export function TileSheet({

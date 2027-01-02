@@ -5,7 +5,7 @@ import { createEditorState, currentDesign, reduceEditor, type EditorAction } fro
 import { roomTileKit, type RoomTileKit } from './tile-kit-ranking';
 import { matchesTerms, productTerms, searchTerms } from './search';
 import { tileRequest, tileSizeOf } from './tile-query';
-import { finishTileCharge } from './tile-delivery';
+import { finishTileCharge, hasSingleTileBasket } from './tile-delivery';
 
 export type PairScope = 'all' | 'same' | 'floor' | 'wall';
 export type TilePair = {
@@ -16,7 +16,11 @@ export type TilePair = {
 };
 let catalogue: FinishProduct[] | undefined;
 export function pairTiles(): readonly FinishProduct[] {
-  if (!catalogue) catalogue = FINISH_CATALOG.filter((p) => !p.dryOnly && !!finishTileCharge(p, 1));
+  if (!catalogue)
+    catalogue = FINISH_CATALOG.filter((p) => {
+      const charge = !p.dryOnly && finishTileCharge(p, 1);
+      return charge && hasSingleTileBasket(charge.sku);
+    });
   return catalogue;
 }
 

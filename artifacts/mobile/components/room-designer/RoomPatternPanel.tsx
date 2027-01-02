@@ -2,11 +2,13 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Linking, ScrollView, TextInput, TouchableOpacity, View } from 'react-native';
 import { Colors as C } from '@/constants/colors';
 import { Txt } from '@/components/ui/Txt';
+import { billedArea } from '@/features/room-designer/tile-delivery';
 import { decimal } from '@/features/room-designer/adhesive';
 import { formatPlDate, formatPln } from '@/features/room-designer/room-cost';
 import { stores, type Store } from '@/features/room-designer/store-finishes';
 import {
   patternSearch,
+  patternDifference,
   patternBudget,
   budgetSummary,
   previewPattern,
@@ -21,7 +23,8 @@ import { TileSheet, type TileSheetProps, useTileSearch, SearchPending, s } from 
 
 const money = (n: number) => formatPln(n / 100).replace(' ', '\u00a0');
 const green = { color: '#166534' };
-const byStore = (p: RoomPattern) => stores[p.store];
+type Anchor = Pick<RoomPattern, 'product' | 'store' | 'manual'> & { pricePLN?: number };
+const byStore = (p: Pick<RoomPattern, 'store'>) => stores[p.store];
 const bags = (p: RoomPattern) =>
   p.pack.choices.map(({ quantity, offer }) => quantity + ' × ' + offer.size + ' kg').join(' + ');
 
@@ -35,15 +38,34 @@ export function PatternPrice({ row: p, address }: { row: RoomPattern; address: b
           ? money(p.total) + ' z dostawą'
           : p.subtotal != null
             ? money(p.subtotal) + ' bez dostawy'
-            : 'Brak ceny płytek'}
+            : p.fixed
+              ? p.fixed.cost != null
+                ? 'Brak ceny płytek na ściany'
+                : p.tiles != null
+                  ? 'Brak ceny płytek na podłogę'
+                  : 'Brak cen obu wzorów'
+              : 'Brak ceny płytek'}
       </Txt>
+      {p.fixed && (
+        <Txt style={s.hint}>
+          Podłoga · {p.fixed.packages} opak. · {p.fixed.cost != null ? money(p.fixed.cost) : 'cena w sklepie'}
+          {p.fixed.manual != null
+            ? ' · cena własna ' + money(Math.round(p.fixed.manual * 100)) + '/opak.'
+            : ''}
+        </Txt>
+      )}
       <Txt style={s.hint}>
-        Płytki · {p.packages} opak.{p.tiles != null ? ' · ' + money(p.tiles) : ' · cena w sklepie'}
+        {p.fixed ? 'Ściany' : 'Płytki'} · {p.packages} opak.
+        {p.tiles != null ? ' · ' + money(p.tiles) : ' · cena w sklepie'}
       </Txt>
       <Txt style={s.hint}>
         Klej Atlas Plus · {bags(p)} · {money(p.pack.cost)}
       </Txt>
-      {p.manual != null && <Txt style={s.hint}>Własna cena · {formatPln(p.manual)} za opakowanie</Txt>}
+      {p.manual != null && (
+        <Txt style={s.hint}>
+          {p.fixed ? 'Ściany · ' : ''}Własna cena · {formatPln(p.manual)} za opakowanie
+        </Txt>
+      )}
       {address && (
         <Txt style={p.total == null ? s.notice : s.hint}>
           {p.total == null
@@ -76,10 +98,22 @@ function allowance(row: RoomPattern, limit?: number) {
       return budget.value === 0
         ? 'Produkty wyczerpują budżet. Zmieścisz się tylko przy bezpłatnej dostawie.'
         : 'Na dostawę możesz przeznaczyć do ' + value + '.';
+    case 'both':
+      return 'Po odjęciu kleju na oba wzory i dostawę zostaje łącznie ' + value + '.';
+    case 'floor':
+      return (
+        'Po odjęciu ścian i kleju zostaje do ' +
+        value +
+        ' za opakowanie płytek na podłogę, przed doliczeniem dostawy.'
+      );
     case 'carton':
-      return 'Po odjęciu kleju zostaje do ' + value + ' na opakowanie płytek, przed doliczeniem dostawy.';
+      return (
+        (row.fixed ? 'Po odjęciu podłogi i kleju zostaje do ' : 'Po odjęciu kleju zostaje do ') +
+        value +
+        ' na opakowanie płytek, przed doliczeniem dostawy.'
+      );
     case 'insufficient':
-      return 'Po odjęciu kleju brakuje środków na płytki.';
+      return 'Po odjęciu znanych kosztów brakuje środków na płytki.';
   }
 }
 
@@ -91,7 +125,104 @@ function patternCount(n: number) {
   );
 }
 
+function PatternChange({
+  row,
+  reference,
+  index,
+}: {
+  row: RoomPattern;
+  reference: RoomPattern;
+  index: number;
+}) {
+  const change = patternDifference(reference, row);
+  if (!change) return null;
+  const { delta, delivery } = change;
+  return (
+    <Txt testID={'pattern-delta-' + index} style={[s.copy, delta < 0 && green]} w="semibold">
+      {delta === 0 ? 'Tyle samo' : money(Math.abs(delta)) + (delta < 0 ? ' mniej' : ' więcej')}
+      {delivery ? ' z dostawą' : ' bez dostawy'}
+      {delta === 0 ? ' jak przy jednym wzorze.' : ' niż przy jednym wzorze.'}
+    </Txt>
+  );
+}
+
+function TileBreakdown({ row, index, floor = false }: { row: RoomPattern; index: number; floor?: boolean }) {
+  const part = floor ? row.fixed : row;
+  if (!part) return null;
+  const { product, packages, manual, charge } = part;
+  const name = floor ? 'Podłoga' : row.fixed ? 'Ściany' : 'Płytki';
+  const unit = manual ?? product.packagePricePLN;
+  return (
+    <View style={{ gap: 5 }} testID={'pattern-breakdown-' + (floor ? 'floor-' : '') + index}>
+      <Txt w="semibold" style={s.copy}>
+        {name} · {decimal(packages * product.packageM2, 4)} m² w {packages} opak.
+      </Txt>
+      {floor && <Txt style={s.copy}>{product.namePl}</Txt>}
+      {charge ? (
+        <Txt style={s.hint}>Sklep rozlicza metraż · {billedArea(charge)}</Txt>
+      ) : (
+        unit != null && (
+          <Txt style={s.hint}>
+            {packages} × {formatPln(unit)} za opakowanie
+          </Txt>
+        )
+      )}
+      {floor && manual == null && unit != null && <Txt style={s.hint}>{formatPlDate(product.fetchedAt)}</Txt>}
+      <Action
+        id={(floor ? 'pattern-floor-tile-' : 'pattern-tile-') + index}
+        label={
+          floor
+            ? 'Płytki na podłogę w sklepie ↗'
+            : row.fixed
+              ? 'Płytki na ściany w sklepie ↗'
+              : 'Płytki w sklepie ↗'
+        }
+        press={() => void Linking.openURL(product.sourceUrl)}
+      />
+    </View>
+  );
+}
+
+function CartonInput({
+  id,
+  label,
+  text,
+  change,
+  accept,
+}: {
+  id: string | number;
+  label: string;
+  text: string;
+  change: (value: string) => void;
+  accept: (price: number) => void;
+}) {
+  const price = enteredCartonPrice(text);
+  return (
+    <View style={{ gap: 6 }}>
+      <Txt style={s.copy}>{label}</Txt>
+      <TextInput
+        testID={'pattern-price-' + id}
+        accessibilityLabel={label.startsWith('Znasz') ? 'Cena za opakowanie w złotych' : label + ' w złotych'}
+        placeholder="zł za opakowanie"
+        placeholderTextColor={C.textSecondary}
+        style={s.input}
+        value={text}
+        keyboardType="decimal-pad"
+        maxLength={10}
+        onChangeText={change}
+      />
+      {!!text.trim() && price == null && <Txt style={s.notice}>Wpisz kwotę większą od zera, np. 79,90.</Txt>}
+      {price != null && (
+        <Action id={'pattern-calc-' + id} label="Przelicz z tą ceną" active press={() => accept(price)} />
+      )}
+    </View>
+  );
+}
+
 type ChoiceProps = {
+  pendingFloor: boolean;
+  pin: (row: RoomPattern) => void;
+  reference?: RoomPattern;
   limit?: number;
   row: RoomPattern;
   index: number;
@@ -99,15 +230,23 @@ type ChoiceProps = {
   apply: (row: RoomPattern) => void;
   updatePrice: (value?: number) => void;
 };
-function PatternOption({ row, index, address, apply, updatePrice, limit }: ChoiceProps) {
+function PatternOption({
+  row,
+  index,
+  address,
+  apply,
+  updatePrice,
+  limit,
+  pin,
+  reference,
+  pendingFloor,
+}: ChoiceProps) {
   const advice = allowance(row, limit);
   const p = row.product;
   const [details, expand] = useState(false);
   const [confirm, review] = useState(false);
   const [text, change] = useState('');
-  const price = enteredCartonPrice(text);
   const editable = p.packagePricePLN == null && row.manual == null;
-  const invalid = editable && text.trim() !== '' && price == null;
   return (
     <View testID={'pattern-card-' + index} style={s.box}>
       <View style={s.row}>
@@ -125,6 +264,7 @@ function PatternOption({ row, index, address, apply, updatePrice, limit }: Choic
         </View>
       </View>
       <PatternPrice row={row} address={address} />
+      {reference && <PatternChange row={row} reference={reference} index={index} />}
       {advice && (
         <Txt
           testID={'pattern-allowance-' + index}
@@ -135,32 +275,16 @@ function PatternOption({ row, index, address, apply, updatePrice, limit }: Choic
         </Txt>
       )}
       {editable && (
-        <View style={{ gap: 6 }}>
-          <Txt style={s.copy}>Znasz cenę za opakowanie?</Txt>
-          <TextInput
-            testID={'pattern-price-' + index}
-            accessibilityLabel="Cena za opakowanie w złotych"
-            placeholder="zł za opakowanie"
-            placeholderTextColor={C.textSecondary}
-            style={s.input}
-            value={text}
-            keyboardType="decimal-pad"
-            maxLength={10}
-            onChangeText={(value) => {
-              review(false);
-              change(value);
-            }}
-          />
-          {invalid && <Txt style={s.notice}>Wpisz kwotę większą od zera, np. 79,90.</Txt>}
-          {price != null && (
-            <Action
-              id={'pattern-calc-' + index}
-              label="Przelicz z tą ceną"
-              active
-              press={() => updatePrice(price)}
-            />
-          )}
-        </View>
+        <CartonInput
+          id={index}
+          label={row.fixed ? 'Cena za opakowanie płytek na ściany' : 'Znasz cenę za opakowanie?'}
+          text={text}
+          change={(v) => {
+            review(false);
+            change(v);
+          }}
+          accept={updatePrice}
+        />
       )}
       {row.action.pricePLN != null && (
         <>
@@ -179,11 +303,8 @@ function PatternOption({ row, index, address, apply, updatePrice, limit }: Choic
       />
       {details && (
         <>
-          <Action
-            id={'pattern-tile-' + index}
-            label="Płytki w sklepie ↗"
-            press={() => void Linking.openURL(p.sourceUrl)}
-          />
+          {row.fixed && <TileBreakdown row={row} index={index} floor />}
+          <TileBreakdown row={row} index={index} />
           <Txt style={s.copy}>Klej z zapasem 10% · ok. {decimal(row.kg)} kg</Txt>
           {row.estimated && (
             <Txt style={s.notice}>
@@ -209,10 +330,19 @@ function PatternOption({ row, index, address, apply, updatePrice, limit }: Choic
           ))}
         </>
       )}
-      {confirm ? (
+      {!row.fixed && !confirm && !text.trim() && (
+        <Action id={'pattern-walls-' + index} label="Dobierz inne płytki na ściany" press={() => pin(row)} />
+      )}
+      {pendingFloor ? (
+        <Txt style={s.notice}>Przelicz lub wyczyść wpisaną cenę podłogi przed wyborem zestawu.</Txt>
+      ) : confirm ? (
         <>
           <Txt style={s.notice}>
-            Zmienisz podłogę, wykończenie wszystkich ścian i sklep z klejem.{' '}
+            {row.fixed
+              ? 'Podłoga · ' +
+                row.fixed.product.namePl +
+                '. Zastosujesz drugi wzór na wszystkich ścianach i dobierzesz klej z tego samego sklepu. '
+              : 'Zastosujesz wzór na podłodze i wszystkich ścianach wraz z klejem z tego sklepu. '}
             {row.subtotal == null ? 'Kosztorys będzie niepełny. ' : ''}Możesz cofnąć całą zmianę.
           </Txt>
           <Action
@@ -225,15 +355,26 @@ function PatternOption({ row, index, address, apply, updatePrice, limit }: Choic
         </>
       ) : (
         (!editable || !text.trim()) && (
-          <Action id={'pattern-review-' + index} active label="Wybierz ten wzór" press={() => review(true)} />
+          <Action
+            id={'pattern-review-' + index}
+            active
+            label={row.fixed ? 'Wybierz ten zestaw' : 'Wybierz ten wzór'}
+            press={() => review(true)}
+          />
         )
       )}
     </View>
   );
 }
 
-export function RoomPatternPanel({ design, form, dispatch, close }: TileSheetProps) {
-  const [query, change] = useState('czarna płytka');
+export function RoomPatternPanel({
+  design,
+  form,
+  dispatch,
+  close,
+  initialFloor,
+}: TileSheetProps & { initialFloor?: Anchor }) {
+  const [query, change] = useState(initialFloor ? '' : 'czarna płytka');
   const [store, select] = useState<Store>();
   const [budget, setBudget] = useState<string>();
   const amount = budget ? enteredCartonPrice(budget) : undefined;
@@ -244,14 +385,61 @@ export function RoomPatternPanel({ design, form, dispatch, close }: TileSheetPro
   const scroll = useRef<ScrollView>(null);
   const resultsTop = useRef(0);
   const size = 5;
-  const rows = useTileSearch(design, query, form.destination, patternSearch);
+  const [pinned, setPinned] = useState<{ row: Anchor; query: string; store?: Store } | undefined>(
+    initialFloor ? { row: initialFloor, query: '' } : undefined
+  );
+  const [floorText, setFloorText] = useState('');
+  function priceFloor(value?: number) {
+    if (!pinned) return;
+    const product = pinned.row.product;
+    setPrices((old) => ({ ...old, [product.id]: value }));
+    setPinned({ ...pinned, row: { ...pinned.row, pricePLN: value, manual: value } });
+    setFloorText('');
+  }
+  const anchor = useMemo(
+    () => (pinned ? { materialId: pinned.row.product.id, pricePLN: pinned.row.pricePLN } : undefined),
+    [pinned]
+  );
+  const reference = useMemo(
+    () => pinned && previewPattern(design, pinned.row.product, form.destination, anchor?.pricePLN),
+    [pinned, design, anchor, form.destination]
+  );
+  const find = useMemo<typeof patternSearch>(
+    () => (anchor ? (room, text, address) => patternSearch(room, text, address, anchor) : patternSearch),
+    [anchor]
+  );
+  const rows = useTileSearch(design, query, form.destination, find);
+  function chooseFloor(row?: RoomPattern) {
+    setFloorText('');
+    setPinned(
+      row
+        ? {
+            row: {
+              product: row.product,
+              store: row.store,
+              manual: row.manual,
+              pricePLN: row.action.pricePLN,
+            },
+            query,
+            store,
+          }
+        : undefined
+    );
+    change(row ? '' : (pinned?.query ?? ''));
+    select(row ? undefined : pinned?.store);
+    page(0);
+    filter(undefined);
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  }
   const offers = useMemo(
     () =>
       rows?.map((row) => {
         const price = prices[row.product.id];
-        return price == null ? row : (previewPattern(design, row.product, form.destination, price) ?? row);
+        return price == null
+          ? row
+          : (previewPattern(design, row.product, form.destination, price, anchor) ?? row);
       }),
-    [rows, prices, design, form.destination]
+    [rows, prices, design, form.destination, anchor]
   );
   const summary = useMemo(() => offers && comparePatterns(offers, store), [offers, store]);
   const storesList = useMemo(
@@ -281,18 +469,80 @@ export function RoomPatternPanel({ design, form, dispatch, close }: TileSheetPro
   const lowest = summary?.lowest,
     rival = summary?.contender;
   return (
-    <TileSheet prefix="pattern" scroll={scroll} title="Jeden wzór" close={close}>
-      <Txt style={s.copy}>
-        Te same płytki na podłogę i ściany oraz klej z tego samego sklepu. Uwzględniamy otwory, zapas i pełne
-        opakowania. Bez fugi i robocizny.
-      </Txt>
+    <TileSheet
+      prefix="pattern"
+      scroll={scroll}
+      title={pinned ? 'Dobierz ściany' : 'Jeden wzór'}
+      close={close}
+    >
+      {pinned ? (
+        <View testID="pattern-floor" style={s.box}>
+          <View style={s.row}>
+            <Picture id="fixed-floor" title={pinned.row.product.namePl} uri={pinned.row.product.image} />
+            <View style={s.flex}>
+              <Txt w="semibold" style={s.copy}>
+                Podłoga · {byStore(pinned.row)}
+              </Txt>
+              <Txt style={s.copy}>{pinned.row.product.namePl}</Txt>
+              {pinned.row.manual != null && (
+                <Txt style={s.hint}>Cena własna · {formatPln(pinned.row.manual)}/opak.</Txt>
+              )}
+            </View>
+          </View>
+          <Txt style={s.hint}>
+            Każda kwota obejmuje tę podłogę, wszystkie ściany i klej z tego sklepu. Bez fugi i robocizny.
+          </Txt>
+          {pinned.row.product.appliesTo === 'floor' ? (
+            <Txt style={s.hint}>
+              Ten model jest tylko na podłogę.
+              {pinned.row.product.packagePricePLN != null &&
+                pinned.row.manual == null &&
+                ' Cena za opakowanie · ' + formatPln(pinned.row.product.packagePricePLN)}
+            </Txt>
+          ) : reference?.subtotal != null ? (
+            <Txt style={s.copy}>
+              Jeden wzór na obu powierzchniach · {money(reference.subtotal)} bez dostawy
+              {reference.total != null ? ', ' + money(reference.total) + ' z dostawą' : ''}
+            </Txt>
+          ) : null}
+          {pinned.row.product.packagePricePLN == null && pinned.row.manual == null && (
+            <CartonInput
+              id="floor"
+              label="Cena za opakowanie płytek na podłogę"
+              text={floorText}
+              change={setFloorText}
+              accept={priceFloor}
+            />
+          )}
+          {pinned.row.pricePLN != null && (
+            <>
+              <Txt style={s.hint}>Ta cena zapisze się tylko po zastosowaniu zestawu.</Txt>
+              <Action
+                id="pattern-revert-floor"
+                label="Usuń cenę podłogi z porównania"
+                press={() => priceFloor()}
+              />
+            </>
+          )}
+          <Action
+            id="pattern-unpin"
+            label={initialFloor ? 'Porównaj jeden wzór' : 'Wróć do jednego wzoru'}
+            press={() => chooseFloor()}
+          />
+        </View>
+      ) : (
+        <Txt style={s.copy}>
+          Te same płytki na podłogę i ściany oraz klej z tego samego sklepu. Uwzględniamy otwory, zapas i
+          pełne opakowania. Bez fugi i robocizny.
+        </Txt>
+      )}
       <View style={s.row}>
         <TextInput
           testID="pattern-query"
           value={query}
           onChangeText={search}
           accessibilityLabel="Wzór, format lub numer"
-          placeholder="Wzór, format lub numer"
+          placeholder={pinned ? 'Szukaj płytek na ściany' : 'Wzór, format lub numer'}
           placeholderTextColor={C.textSecondary}
           maxLength={120}
           autoCorrect={false}
@@ -346,49 +596,54 @@ export function RoomPatternPanel({ design, form, dispatch, close }: TileSheetPro
         <SearchPending />
       ) : !storesList.length ? (
         <Txt testID="pattern-empty" style={s.copy}>
-          Brak pasujących płytek w opakowaniach do obu powierzchni. Spróbuj np. „60 × 60”.
+          {pinned
+            ? 'Brak innych pasujących płytek na ściany w tym sklepie. Wyczyść wyszukiwanie lub wróć do wyboru wzoru.'
+            : 'Brak pasujących płytek w opakowaniach do obu powierzchni. Spróbuj np. „60 × 60”.'}
         </Txt>
       ) : (
         <>
-          <View testID="pattern-stores" style={{ gap: 6 }}>
-            <Txt w="semibold" style={s.copy}>
-              Najniższe ceny produktów bez dostawy
-            </Txt>
-            {storesList.map(({ chain, cheapest, listing }) => (
-              <TouchableOpacity
-                key={chain}
-                accessibilityRole="button"
-                accessibilityState={{ selected: chain === store }}
-                testID={'pattern-store-' + chain}
-                style={{
-                  padding: 10,
-                  borderRadius: 10,
-                  backgroundColor: chain === store ? C.primary : C.primaryBg,
-                  minHeight: 44,
-                  justifyContent: 'center',
-                }}
-                onPress={() => {
-                  select(store === chain ? undefined : chain);
-                  page(0);
-                }}
-              >
-                <View style={[s.wrap, { justifyContent: 'space-between' }]}>
-                  <Txt w="semibold" style={[s.copy, { color: chain === store ? '#fff' : C.primaryDark }]}>
-                    {stores[chain]} · {patternCount(listing.length)}
-                  </Txt>
-                  <Txt style={[s.copy, { color: chain === store ? '#fff' : C.text }]}>
-                    {cheapest
-                      ? money(cheapest.subtotal!) + (cheapest.manual != null ? ' · własna cena' : '')
-                      : 'Sprawdź cenę'}
-                  </Txt>
-                </View>
-              </TouchableOpacity>
-            ))}
-            {store && <Action id="pattern-all" label="Wszystkie sklepy" press={() => select(undefined)} />}
-          </View>
+          {!pinned && (
+            <View testID="pattern-stores" style={{ gap: 6 }}>
+              <Txt w="semibold" style={s.copy}>
+                Najniższe ceny produktów bez dostawy
+              </Txt>
+              {storesList.map(({ chain, cheapest, listing }) => (
+                <TouchableOpacity
+                  key={chain}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: chain === store }}
+                  testID={'pattern-store-' + chain}
+                  style={{
+                    padding: 10,
+                    borderRadius: 10,
+                    backgroundColor: chain === store ? C.primary : C.primaryBg,
+                    minHeight: 44,
+                    justifyContent: 'center',
+                  }}
+                  onPress={() => {
+                    select(store === chain ? undefined : chain);
+                    page(0);
+                  }}
+                >
+                  <View style={[s.wrap, { justifyContent: 'space-between' }]}>
+                    <Txt w="semibold" style={[s.copy, { color: chain === store ? '#fff' : C.primaryDark }]}>
+                      {stores[chain]} · {patternCount(listing.length)}
+                    </Txt>
+                    <Txt style={[s.copy, { color: chain === store ? '#fff' : C.text }]}>
+                      {cheapest
+                        ? money(cheapest.subtotal!) + (cheapest.manual != null ? ' · własna cena' : '')
+                        : 'Sprawdź cenę'}
+                    </Txt>
+                  </View>
+                </TouchableOpacity>
+              ))}
+              {store && <Action id="pattern-all" label="Wszystkie sklepy" press={() => select(undefined)} />}
+            </View>
+          )}
           <View testID="pattern-summary" accessibilityLiveRegion="polite" style={s.summary}>
             <Txt w="semibold" style={s.copy}>
-              {store ? stores[store] : 'Wszystkie sklepy'} · {summary.listing.length}
+              {pinned ? byStore(pinned.row) + ' · ściany' : store ? stores[store] : 'Wszystkie sklepy'} ·{' '}
+              {summary.listing.length}
             </Txt>
             <Txt style={s.hint}>
               Z ceną produktów · {summary.priced} z {summary.listing.length}
@@ -488,10 +743,13 @@ export function RoomPatternPanel({ design, form, dispatch, close }: TileSheetPro
               row={row}
               address={!!form.destination}
               limit={limit}
+              reference={reference}
+              pin={chooseFloor}
+              pendingFloor={!!floorText.trim()}
               updatePrice={(value) => {
                 const next = { ...prices, [row.product.id]: value };
                 setPrices(next);
-                select(row.store);
+                select(pinned ? undefined : row.store);
                 page(0);
                 scroll.current?.scrollTo({ y: 0, animated: false });
               }}
