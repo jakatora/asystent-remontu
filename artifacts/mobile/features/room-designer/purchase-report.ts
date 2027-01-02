@@ -1,5 +1,9 @@
 import { cartonContents, checkPaintSeller, productCondition, sellerFor } from './cartons';
 import { getFinishProduct, saleUnit } from './finish-catalog';
+import { handleByUrl } from './handle-index';
+import { worktopByUrl } from './worktop-index';
+import { barcode } from './local-shop';
+import { checkPackCodes } from './pack-labels';
 import { isMuralName } from './paper-size';
 import { parseProductLink } from './product-link';
 import { retailBySku } from './retail-cabinets';
@@ -61,14 +65,21 @@ export function purchaseFacts({ url, unit, quantity, finishId, observedPLN }: Se
   const retired = isWithdrawn(url);
   const finish = getFinishProduct(finishId);
   const pack = finish && finish.sourceUrl === url && saleUnit(finish) === unit ? finish : undefined;
-  const ean = !retired && pack?.tileEan;
+  const matched = !retired && !!card && (!finishId || !!pack);
+  const codes = matched ? checkPackCodes(card.url) : undefined;
+  const ean = matched && !codes ? (pack?.tileEan ?? pack?.packEan ?? barcode(card.url)) : undefined;
+  const article =
+    pack?.tileArticle ??
+    (matched && card.store === 'merkurymarket'
+      ? (handleByUrl(card.url)?.article ?? worktopByUrl(card.url)?.article)
+      : undefined);
   const code = [
-    pack?.tileArticle
-      ? 'Kod ' + pack.tileArticle
+    article
+      ? 'Kod ' + article
       : card && /^\d+$/.test(card.sku) && card.sku !== ean
         ? 'Nr karty ' + card.sku
         : '',
-    ean ? 'EAN ' + ean : '',
+    codes ?? (ean ? (ean.length === 13 || ean.length === 8 ? 'EAN ' : 'GTIN ') + ean : ''),
   ]
     .filter(Boolean)
     .join(' · ');
@@ -138,7 +149,7 @@ export function purchaseFacts({ url, unit, quantity, finishId, observedPLN }: Se
 export function withoutRepeatedCode(note: string, code?: string) {
   if (!code) return note;
   const labels = code.split(' · ');
-  const bare = labels.map((l) => l.replace(/^(EAN|Kod|Nr karty) /, ''));
+  const bare = labels.map((l) => l.replace(/^(EAN|GTIN|Kod|Nr karty) /, ''));
   return note
     .split(' · ')
     .filter((s) => !labels.includes(s) && !bare.includes(s))

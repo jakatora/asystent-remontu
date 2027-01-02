@@ -76,17 +76,17 @@ W **Materiały → Produkty** pozostaw wyszukiwarkę pustą. Wybierz **Przegląd
 
 Po wybraniu **Do zakupów** naciśnij **Ilość** i wpisz liczbę całkowitą od 1 do 9999. Na karcie zobaczysz wartość pozycji przed zapisem. Narzędzia możesz współdzielić przy łączeniu kilku pokoi. Taśmy, folie, kleje i pozostałe materiały zużywalne są sumowane.
 
-Po wskazaniu sklepu **Katalog online** pokazuje do 20 produktów na stronie. Jeżeli w polu filtra podasz sam numer produktu (od 6 do 14 cyfr), aplikacja sprawdzi wszystkie działy w wybranym sklepie. Nazwa, kolor i rozmiar zawężają wyniki w wybranym dziale. Wyniki w obu widokach częściowo się pokrywają. Dla Bricomarché indeks online v11 i lokalne działy mają po 2 993 karty przed filtrowaniem według pomieszczenia. Wyszukiwanie tekstowe łączy oba źródła według pary sklep i SKU. Brak internetu nie usuwa projektu, a zdjęcia spoza pamięci podręcznej wymagają połączenia. Wybierz **Spróbuj ponownie**, aby wrócić do przerwanej strony.
+Po wskazaniu sklepu **Katalog online** pokazuje do 20 produktów na stronie. Jeżeli w polu filtra podasz sam numer produktu (od 6 do 14 cyfr), aplikacja sprawdzi wszystkie działy w wybranym sklepie. Nazwa, kolor i rozmiar zawężają wyniki w wybranym dziale. Wyniki w obu widokach częściowo się pokrywają. W Bricomarché indeks online v11 zawiera 2 993 karty, a lokalne działy 3 018 przed filtrowaniem według pomieszczenia. Wyszukiwanie tekstowe łączy oba źródła według pary sklep i SKU. Brak internetu nie usuwa projektu, a zdjęcia spoza pamięci podręcznej wymagają połączenia. Wybierz **Spróbuj ponownie**, aby wrócić do przerwanej strony.
 
 Zestawienie działów z 2027-01-02, po odjęciu powtórzeń w obrębie sklepu oraz pozycji oznaczonych jako wycofane. To osobne podsumowanie lokalnego katalogu. Nie dodawaj go do wielkości indeksu.
 
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
-| Castorama | 2 609 | 2 346 | 2 474 | 0 |
+| Castorama | 2 614 | 2 351 | 2 479 | 0 |
 | Leroy Merlin | 5 150 | 4 854 | 5 139 | 313 |
 | Merkury Market | 13 677 | 13 642 | 13 673 | 0 |
 | Bricomarché | 3 018 | 1 381 | 2 833 | 0 |
-| Łącznie | 24 454 | 22 223 | 24 119 | 313 |
+| Łącznie | 24 459 | 22 228 | 24 124 | 313 |
 
 W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 313 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
@@ -378,6 +378,17 @@ Zgodność rozmiaru nie gwarantuje dopasowania okuć, mocowania i nośności. St
 - Nowe karty wykończeń bez potwierdzonego zastosowania w łazience są dostępne jako gotowe materiały w pozostałych pomieszczeniach. Przy ręcznym wpisie sprawdź przeznaczenie samodzielnie.
 - Jeśli ten sam produkt ze sklepu był wcześniej dodany ręcznie, wybór **Zastąp ilość obmiarem** na gotowej karcie zastępuje wpis automatycznym wyliczeniem. Ręczna cena przechodzi przy zgodnych jednostkach, o ile nie ma już ceny przypisanej do wykończenia. Można cofnąć całą operację.
 
+### Ten sam produkt w innym sklepie
+
+W **Materiałach** wybierz podłogę albo ściany. Wpisz numer z etykiety, np. `4 003992 570830`, lub wklej `EAN: 4003992570830`. Wybierz ofertę, a potem rozwiń **Ten sam EAN**. Zobaczysz drugą cenę, ilość i datę odczytu. Przycisk **Wybierz** zmienia sklep dla wskazanej powierzchni. Ręczna cena pozostaje przypisana do swojej oferty.
+
+- Dla podłogi 3,60 × 3,00 m z zapasem 10% potrzeba siedmiu paczek [Dąb Lugano w Bricomarché](https://www.bricomarche.pl/panel-podlogowy-dab-lugano-ac5-8mm) lub [tego samego panelu w Castoramie](https://www.castorama.pl/panele-podlogowe-laminowane-wodoodporne-classen-dab-lugano-ac5-1-973-m2/4003992570830_CAPL.prd). Każda zawiera 8 sztuk i wystarcza na 1,973 m². W Bricomarché przeliczenie z ceny za m² z 2027-01-01 daje około 759,50 zł. W Castoramie 7 × 98,61 zł z 2027-01-02 daje 690,27 zł. Szacowana różnica za materiały wynosi 69,23 zł.
+- Wybierz **Z dostawą** i wpisz kod pocztowy. Rozwiń **Szczegóły koszyka**, żeby sprawdzić, których dostaw lub cen brakuje. Porównanie całych kwot z dostawą wymaga obu kompletnych wycen.
+- Dla [Beckers Light Grey 2,5 l w Bricomarché](https://www.bricomarche.pl/farba-lateksowa-beckers-designer-colour-light-grey-2-5-l) brakuje potwierdzonej ceny. Aplikacja pokazuje oddzielnie [ofertę Castoramy](https://www.castorama.pl/farba-kolorowa-beckers-designer-light-grey-2-5-l/5902829026870_CAPL.prd) bez deklarowania oszczędności.
+- Dla [gresu Sigurd Wood Brown](https://www.bricomarche.pl/gres-szkliwiony-rektyfikowany-sigurd-wood-brown-30-x-120-cm) sklep wymienia dwa kody. Możesz wyszukać oba. Porównaj je z etykietą, bo aplikacja nie wybierze za Ciebie jednego kodu do druku.
+
+Weryfikacja z 2027-01-02 objęła 28 kart Bricomarché. Dla sześciu farb i jednego modelu paneli znaleźliśmy drugą ofertę zgodną z kodem i parametrami opakowania. W `designer-pack-labels.ts` są odnośniki do źródeł. Przed aktualizacją sprawdź pojemność, wydajność i warstwy albo wymiary, liczbę sztuk i pokrycie. Scenariusz `QA_PACK_LABELS=1` sprawdza zamianę, dostawę, ponowne otwarcie pokoju i listę do druku.
+
 ## Jak czytać koszty
 
 **Najniższy koszt** porównuje nakład na aktualnie wybraną powierzchnię, z zapasem i zaokrągleniem do pełnych opakowań. Wyniki bez ceny trafiają na koniec. Po zastosowaniu produktu sekcja **W całym pokoju** łączy powierzchnie pokryte tym samym materiałem i zaokrągla liczbę opakowań dopiero po zsumowaniu. Dlatego liczba paczek może być niższa od sumy oddzielnych wycen.
@@ -392,7 +403,7 @@ W **Zakupy → Drukuj listę do sklepu** dostaniesz listę z kosztorysu jednego 
 - **Na telefonie** przycisk wydruku listy korzysta z systemowej obsługi drukowania. Jeśli wydruk się nie otworzy, możesz udostępnić tekst listy.
 - **Do zamiany** zbiera wycofane oferty ze starszych projektów. Ich zapisane kwoty nadal wchodzą do kosztorysu. Nie pokazujemy do nich linku ani kodu kreskowego. Brakujące ceny pomijamy w sumie częściowej.
 
-Na wydruku porównaj kod i zawartość paczki z etykietą. W katalogu wykończeń z 2027-01-02 kod kreskowy EAN-13 ma 820 kart płytek (684 z Castoramy i 136 z Bricomarché, 814 różnych kodów). Numer karty sklepu i kod artykułu to oddzielne identyfikatory. Przykładowo [Solace Black](https://www.merkurymarket.pl/produkt/gres-solace-black-high-glossy-rekt-6060,151995.html) ma kod artykułu 3513539 i numer karty 151995. Ten sam EAN w dwóch sklepach nie wystarczy do potwierdzenia tych samych wymiarów i zawartości paczki.
+Na wydruku porównaj kod i zawartość paczki z etykietą. W lokalnym katalogu z 2027-01-02 można wydrukować kod EAN-13 dla 3 697 kart, w tym 954 z Castoramy i 2 743 z Bricomarché. Po pominięciu powtórzeń zostaje 3 565 kodów. Obejmują m.in. narzędzia, meble, blaty i 854 wykończenia z obmiarem. Numer karty sklepu i kod artykułu to oddzielne identyfikatory. Przykładowo [Solace Black](https://www.merkurymarket.pl/produkt/gres-solace-black-high-glossy-rekt-6060,151995.html) ma kod artykułu 3513539 i numer karty 151995. Ten sam EAN w dwóch sklepach nie wystarczy do potwierdzenia tych samych wymiarów i zawartości paczki.
 
 **Zakupy z pokoi i dostawa** służą do wyliczenia wydatków, które jeszcze Cię czekają. Po wybraniu pokoi skopiuj lub udostępnij listę. Znajdziesz w niej ilości, ceny, koszt dostawy według grup sprzedawców oraz oszczędność na wspólnych opakowaniach. Kod pocztowy pozostaje poza treścią. Brak wyceny dostawy wymaga potwierdzenia w sklepie.
 
@@ -451,7 +462,7 @@ Każdy rekord dotyczy karty jednego sklepu. Różne sklepy mogą oferować ten s
 
 | Zestaw | Pozycje | Z ceną | Z adresem zdjęcia |
 | --- | ---: | ---: | ---: |
-| Wykończenia po połączeniu danych według karty | 5 233 | 5 058 | 5 216 |
+| Wykończenia po połączeniu danych według karty | 5 238 | 5 063 | 5 221 |
 | Fototapety w kompletach | 181 | 180 | 181 |
 | Płytki z częściowymi danymi o jednostce zakupu | 1 055 | 800 | 1 055 |
 | Wyposażenie z trzema wymiarami, 24 typy | 3 161 | 3 019 | 3 129 |
@@ -733,7 +744,7 @@ Spisy [Castoramy](https://www.castorama.pl/static/sitemap_products2.xml) i [Bric
 API z 2027-01-01 zawiera 2 402 928 kart. Na bazę v10 nałożono 118 dodatkowych kart Castoramy i 1 182 brakujące adresy zdjęć (1 176 w Castoramie, 6 w Bricomarché), w tym 130 adresów z kart grzejników. Warstwa w pamięci serwera zachowuje kolejność i numery wierszy tak jak pełne scalenie. Działa tylko przy zgodnej dacie, licznikach źródeł i ostatnim numerze wiersza v10. Nie zmienia danych na wolumenie. Po pełnej wymianie pliku na v11 lub nowszy nie doda tych kart po raz drugi.
 
 1. Przy następnym imporcie użyj pełnego pliku `catalog-20270101-v11-heat.sqlite` do walidacji. Jeżeli serwer nadal ma fizyczny plik v10, generuj dla niego jedną zbiorczą różnicę względem v10.
-2. Zbuduj `pack`, `delta` i `merge` według instrukcji powyżej. Zweryfikuj, że kolejny przebieg `delta` na scalonej bazie nie wykazuje braków. Po dodaniu blatów 2027-01-02 katalog lokalny ma 24 462 karty. Po odjęciu dwóch wycofanych płytek i sześciu baterii Castoramy w działach widać 24 454 karty. Katalog lokalny częściowo pokrywa się z indeksem.
+2. Zbuduj `pack`, `delta` i `merge` według instrukcji powyżej. Zweryfikuj, że kolejny przebieg `delta` na scalonej bazie nie wykazuje braków. Po dodaniu ofert z 2027-01-02 pakiet ma 24 467 kart. Po odjęciu dwóch wycofanych płytek i sześciu baterii Castoramy w działach widać 24 459 kart. Próbne połączenie z kopią v11 dodaje 25 kart Bricomarché i uzupełnia 279 adresów zdjęć. Daje to 2 402 953 karty w kopii testowej. Katalog lokalny częściowo pokrywa się z indeksem.
 3. Po sprawdzeniu zastąp pakiet w backendzie w `src/services/remont-designer-v11.json.gz`. Przy zmianie wersji bazowej dostosuj kontrolę w `remont-designer-additions.cjs`. Testy serwera porównują numery produktów, stronicowanie i adresy zdjęć. Dla tej wersji porównano też 196 stron wyników z kopią po scaleniu.
 4. Po wdrożeniu sprawdź wersję API przez wyszukiwarkę. Test `QA_ONLINE=1` z `QA_INDEX_V11=1` sprawdza m.in. kod łóżka 5903855109148, materac 5903631115776 i zdjęcie gresu 0718472888872.
 
@@ -939,12 +950,12 @@ W 28 kartach Leroy Merlin pola szerokości i głębokości dotyczą misy. Znaczn
 
 ### Źródła wzorów i wykończeń
 
-Stan z 2027-01-02. W katalogu 5 233 wykończeń z obmiarem są też 74 tapety. Poniższe liczby dotyczą trzech pozostałych grup.
+Stan z 2027-01-02. W katalogu 5 238 wykończeń z obmiarem są też 74 tapety. Poniższe liczby dotyczą trzech pozostałych grup.
 
 | Grupa | Dane do wyboru | Luki |
 | --- | --- | --- |
-| 940 farb | 939 matowych i 1 półmatowa | Kolor może zawierać nazwę materiału. Farba zachowuje jednolite tło. |
-| 457 paneli | 453 ze sklasyfikowanym wzorem, w tym 38 betonowych i 3 kamienne | Dla 438 brakuje potwierdzenia wykończenia. Sam wzór drewna nie przesądza o połysku. |
+| 944 farby | 943 matowe i jedna półmatowa | Kolor może zawierać nazwę materiału. Farba zachowuje jednolite tło. |
+| 458 paneli | 454 ze sklasyfikowanym wzorem, w tym 38 betonowych i 3 kamienne | Dla 438 brakuje potwierdzenia wykończenia. Sam wzór drewna nie przesądza o połysku. |
 | 3 762 płytki | 3 709 w głównych grupach wykończenia, 27 z matem i połyskiem, 8 z innym opisem sklepu | 18 bez rozpoznanego wykończenia. Dla 1 050 brak jednego z sześciu wzorów, m.in. dla patchworku i lastryka. |
 
 Uzupełnienie obejmuje 56 kart z osobnymi źródłami w `designer-finish-evidence.ts`. W tym 31 z Castoramy, po 11 z Leroy Merlin i Bricomarché oraz 3 z Merkury Market. Przykładowe karty to [półmat Jeger](https://www.leroymerlin.pl/produkty/farba-jeger-extra-white-paint-bialy-10-l-82164716.html), [mat Dulux](https://www.bricomarche.pl/farba-dulux-idealny-sufit-9-l), [Camilia z efektem marmuru](https://www.castorama.pl/glazura-camilia-arte-30-8-x-60-8-cm-white-1-12-m2/5900199163058_CAPL.prd) i [panel Bradford](https://www.merkurymarket.pl/produkt/panel-podlogowy-fornirowany-dab-bradford-8-5mm-veneer-parquet-aqua-o273,107661.html). Dla zidentyfikowanej serii [Śnieżka Barwy Natury](https://www.sniezka.pl/produkt/sniezka-barwy-natury/160-gorska-sciezka) wykorzystujemy dane producenta. W pozostałych przypadkach korzystamy z opisów w katalogu, w tym określenia „Głęboki Mat” w nazwach Q-Cover.

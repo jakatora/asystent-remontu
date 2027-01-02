@@ -5,6 +5,7 @@ import { tileRequest } from './tile-query';
 import type { FloorFinish, RoomDesign, WallFinish, WallId } from '@/types/room-designer';
 import type { ShopPrice } from '@/types/domain';
 import { withRetailTiles, priorTileVersions } from './retail-tiles';
+import { labelFinish } from './pack-labels';
 import { retailSurfaces } from './retail-surfaces';
 import { EXTRA_FINISH_CATALOG } from './finish-catalog-extra';
 
@@ -34,6 +35,8 @@ export interface FinishProduct {
   readonly packageM2: number;
   readonly piecesPerPack?: number;
   readonly tileEan?: string;
+  readonly packEan?: string;
+  readonly otherEan?: string;
   /** Product code printed by the merchant, independent of the card's URL. */
   readonly tileArticle?: string;
   readonly packagePricePLN?: number;
@@ -625,7 +628,7 @@ const BUILT_IN = withRetailTiles([
   ...BASE_FINISH_CATALOG,
   ...EXTRA_FINISH_CATALOG,
 ]);
-export const FINISH_CATALOG: readonly FinishProduct[] = retailSurfaces(BUILT_IN);
+export const FINISH_CATALOG: readonly FinishProduct[] = retailSurfaces(BUILT_IN).map(labelFinish);
 
 const BY_ID = new Map([...priorTileVersions(), ...FINISH_CATALOG].map((item) => [item.id, item]));
 
@@ -686,6 +689,7 @@ export function filterFinishCatalog(filter: FinishFilter = {}): FinishProduct[] 
       item.formatLabel,
       item.tileWM && item.tileHM ? [item.tileHM, item.tileWM].map(v => round2(100 * v)).join('x') : '',
       item.searchKeywords,
+      item.tileEan,
       item.look === 'gladka' ? '' : item.look,
       item.surfaceDetail ?? (item.surface === 'inna' ? '' : item.surface),
       item.colorFamily,
