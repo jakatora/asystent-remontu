@@ -7,6 +7,7 @@ import { Txt } from '@/components/ui/Txt';
 import { Colors } from '@/constants/colors';
 import type { RoomDesign, WallId, TileDirection, TileOffset, TileGrid } from '@/types/room-designer';
 import type { EditorAction } from '@/features/room-designer/reducer';
+import { fixedJointNote } from '@/features/room-designer/gypsum';
 import { resolveFloorMaterial, resolveWallMaterial } from '@/features/room-designer/finish-catalog';
 import { WALL_IDS, WALL_LABELS_PL } from '@/features/room-designer/walls';
 import { DEFAULT_DEPTH_MM, groutKg, groutOffers, labelRate } from '@/features/room-designer/grout';
@@ -101,9 +102,8 @@ export function TileCutPlanner(props: Props) {
     : WALL_IDS.filter((w) => resolveWallMaterial(design, w)?.wallFinish === 'tiles');
   if (!sides.length || (!floor && wall !== 'all' && !sides.includes(wall))) return null;
   const initial = !floor && wall !== 'all' ? wall : sides[0];
-  const mosaic =
-    (initial === 'floor' ? resolveFloorMaterial(design) : resolveWallMaterial(design, initial))?.look ===
-    'mozaika';
+  const product = initial === 'floor' ? resolveFloorMaterial(design) : resolveWallMaterial(design, initial);
+  const mosaic = product?.look === 'mozaika';
   return (
     <>
       <TouchableOpacity
@@ -118,7 +118,7 @@ export function TileCutPlanner(props: Props) {
             Układ i docinki płytek
           </Txt>
           <Txt style={body}>
-            {(floor ? design.floorTileGrid : design.wallTileGrid)
+            {fixedJointNote(product) || (floor ? design.floorTileGrid : design.wallTileGrid)
               ? layoutLabel(design, initial)
               : mosaic
                 ? 'Arkusze mozaiki · uzupełnij zużycie fugi'
@@ -178,6 +178,7 @@ function Planner({
     return [current, other] as const;
   }, [design, side, floor, direction, offset, grid]);
   const [inputs, setInputs] = useState<Record<string, string>>({});
+  const fixedJoint = fixedJointNote(plan?.product);
   const mosaicId = plan?.product.look === 'mozaika' ? plan.product.id : undefined;
   const raw = mosaicId
     ? (inputs[mosaicId] ?? String(grid.mosaicRates?.[mosaicId] ?? '').replace('.', ','))
@@ -503,83 +504,95 @@ function Planner({
                   ))}
                 </View>
                 <View style={{ height: 1, backgroundColor: '#E2E8F0' }} />
-                <Txt w="bold" style={{ ...title, fontSize: 17 }}>
-                  {mosaicId ? 'Fuga między arkuszami' : 'Fuga'}
-                </Txt>
-                {!!mosaicId && (
-                  <Txt style={body}>Odstęp zmienia układ arkuszy. Do obliczeń służy zużycie z etykiety.</Txt>
-                )}
-                <SizeControl grid={grid} edit={edit} />
-                {grid.jointMm || mosaicId ? (
+                {fixedJoint ? (
+                  <Txt style={body} testID="cut-fixed-joint">
+                    {fixedJoint}
+                  </Txt>
+                ) : (
                   <>
-                    {!mosaicId && (
-                      <>
-                        <SizeControl depth grid={grid} edit={edit} />
-                        <Txt style={body}>
-                          Głębokość do wyceny jest przykładowa. Ustaw ją zgodnie z projektem.
-                        </Txt>
-                      </>
-                    )}
-                    <View style={wrap}>
-                      {(Object.keys(GROUT) as TileGrid['grout'][]).map((g) => (
-                        <TouchableOpacity
-                          testID={'cut-grout-' + g}
-                          key={g}
-                          accessibilityRole="button"
-                          accessibilityState={{ selected: g === grid.grout }}
-                          onPress={() => edit({ grout: g })}
-                          style={{
-                            ...row,
-                            borderRadius: 12,
-                            width: width < 470 ? '48%' : undefined,
-                            paddingHorizontal: 8,
-                            paddingVertical: 11,
-                            borderWidth: 1.5,
-                            borderColor: g === grid.grout ? Colors.primary : '#CBD5E1',
-                          }}
-                        >
-                          <View
-                            style={{
-                              borderRadius: 10,
-                              width: 17,
-                              height: 17,
-                              backgroundColor: GROUT[g].color,
-                              borderWidth: 1,
-                              borderColor: '#94A3B8',
-                            }}
-                          />
-                          <Txt w="semibold" style={{ ...body, flexShrink: 1, color: Colors.text }}>
-                            {GROUT[g].label}
-                          </Txt>
-                        </TouchableOpacity>
-                      ))}
-                    </View>
-                    <View
-                      style={{ padding: 12, borderRadius: 12, backgroundColor: '#F1F5F9', gap: 4 }}
-                      testID="cut-grout-product"
-                    >
-                      <Txt w="semibold" style={title}>
-                        {groutOffers[grid.grout].name}
-                      </Txt>
+                    <Txt w="bold" style={{ ...title, fontSize: 17 }}>
+                      {mosaicId ? 'Fuga między arkuszami' : 'Fuga'}
+                    </Txt>
+                    {!!mosaicId && (
                       <Txt style={body}>
-                        {mosaicId ? (
-                          'Zakupy sumują wpisane zużycie według koloru i zaokrąglają do pełnych paczek.'
-                        ) : (
+                        Odstęp zmienia układ arkuszy. Do obliczeń służy zużycie z etykiety.
+                      </Txt>
+                    )}
+                    <SizeControl grid={grid} edit={edit} />
+                    {grid.jointMm || mosaicId ? (
+                      <>
+                        {!mosaicId && (
                           <>
-                            Na tej powierzchni ok.{' '}
-                            {String(
-                              Math.ceil(groutKg(plan.net, plan.width, plan.height, grid) * 100) / 100
-                            ).replace('.', ',')}{' '}
-                            kg. Koszyk sumuje zużycie dla tego samego koloru przed zaokrągleniem do paczek.
+                            <SizeControl depth grid={grid} edit={edit} />
+                            <Txt style={body}>
+                              Głębokość do wyceny jest przykładowa. Ustaw ją zgodnie z projektem.
+                            </Txt>
                           </>
                         )}
+                        <View style={wrap}>
+                          {(Object.keys(GROUT) as TileGrid['grout'][]).map((g) => (
+                            <TouchableOpacity
+                              testID={'cut-grout-' + g}
+                              key={g}
+                              accessibilityRole="button"
+                              accessibilityState={{ selected: g === grid.grout }}
+                              onPress={() => edit({ grout: g })}
+                              style={{
+                                ...row,
+                                borderRadius: 12,
+                                width: width < 470 ? '48%' : undefined,
+                                paddingHorizontal: 8,
+                                paddingVertical: 11,
+                                borderWidth: 1.5,
+                                borderColor: g === grid.grout ? Colors.primary : '#CBD5E1',
+                              }}
+                            >
+                              <View
+                                style={{
+                                  borderRadius: 10,
+                                  width: 17,
+                                  height: 17,
+                                  backgroundColor: GROUT[g].color,
+                                  borderWidth: 1,
+                                  borderColor: '#94A3B8',
+                                }}
+                              />
+                              <Txt w="semibold" style={{ ...body, flexShrink: 1, color: Colors.text }}>
+                                {GROUT[g].label}
+                              </Txt>
+                            </TouchableOpacity>
+                          ))}
+                        </View>
+                        <View
+                          style={{ padding: 12, borderRadius: 12, backgroundColor: '#F1F5F9', gap: 4 }}
+                          testID="cut-grout-product"
+                        >
+                          <Txt w="semibold" style={title}>
+                            {groutOffers[grid.grout].name}
+                          </Txt>
+                          <Txt style={body}>
+                            {mosaicId ? (
+                              'Zakupy sumują wpisane zużycie według koloru i zaokrąglają do pełnych paczek.'
+                            ) : (
+                              <>
+                                Na tej powierzchni ok.{' '}
+                                {String(
+                                  Math.ceil(groutKg(plan.net, plan.width, plan.height, grid) * 100) / 100
+                                ).replace('.', ',')}{' '}
+                                kg. Koszyk sumuje zużycie dla tego samego koloru przed zaokrągleniem do
+                                paczek.
+                              </>
+                            )}
+                          </Txt>
+                        </View>
+                      </>
+                    ) : (
+                      <Txt style={body}>
+                        Przy 0 mm rysunek pomija szerokość spoin. Koszyk przyjmuje szacunkowe zużycie 0,4
+                        kg/m².
                       </Txt>
-                    </View>
+                    )}
                   </>
-                ) : (
-                  <Txt style={body}>
-                    Przy 0 mm rysunek pomija szerokość spoin. Koszyk przyjmuje szacunkowe zużycie 0,4 kg/m².
-                  </Txt>
                 )}
                 {plan.groups.length > 0 && (
                   <>
@@ -626,7 +639,11 @@ function Planner({
               gap: 6,
             }}
           >
-            {!floor && <Txt style={body}>Układ i fuga dotyczą wszystkich ścian z płytkami.</Txt>}
+            {!floor && (
+              <Txt style={body}>
+                Układ dotyczy wszystkich ścian z płytkami. Fuga dotyczy tylko płytek wymagających spoinowania.
+              </Txt>
+            )}
             {invalid && (
               <Txt style={{ ...body, color: '#92400E' }}>Popraw zużycie fugi lub wyczyść pole.</Txt>
             )}

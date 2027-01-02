@@ -1,4 +1,5 @@
 import type { RoomDesign, WallId } from '@/types/room-designer';
+import { gypsumCard } from './gypsum';
 import { DEFAULT_DEPTH_MM } from './grout';
 import { resolveFloorMaterial, resolveWallMaterial, type FinishProduct } from './finish-catalog';
 import { GROUT, layoutTiles, orientedTileSize, type TileRect } from './tile-layout';
@@ -120,12 +121,18 @@ function panels(d: RoomDesign, side: CutSurface): Panel[] {
   });
 }
 
+function cutGrid(d:RoomDesign,floor:boolean,product?:FinishProduct) {
+  // For a built-in joint or a butt joint the entire face is in the box size.
+  if (floor) return d.floorTileGrid;
+  return gypsumCard(product) && d.wallTileGrid ? {...d.wallTileGrid, jointMm:0} : d.wallTileGrid;
+}
+
 export function cutPlan(d: RoomDesign, side: CutSurface): CutPlan | undefined {
   const floor = side === 'floor';
   const product = floor ? resolveFloorMaterial(d) : resolveWallMaterial(d, side);
   if (!product || (floor ? product.floorFinish : product.wallFinish) !== 'tiles') return;
   const { w, h } = orientedTileSize(product, floor ? d.floorTileDirection : d.wallTileDirection);
-  const grid = floor ? d.floorTileGrid : d.wallTileGrid;
+  const grid = cutGrid(d, floor, product);
   const offset = floor ? d.floorTileOffset : d.wallTileOffset;
   const surfaces = panels(d, side);
   if (!surfaces.length || !(w > 0 && h > 0)) return;
@@ -260,15 +267,16 @@ export function cutDrawing(panel: CutPanel, active?: string) {
   };
 }
 export function layoutLabel(d: RoomDesign, side: CutSurface) {
-  const floor = side === 'floor',
-    g = floor ? d.floorTileGrid : d.wallTileGrid;
+  const floor = side === 'floor';
   const shift = floor ? d.floorTileOffset : d.wallTileOffset;
   const product = floor ? resolveFloorMaterial(d) : resolveWallMaterial(d,side);
+  const g = cutGrid(d, floor, product);
+  const gypsum = gypsumCard(product);
   const rate = product && g?.mosaicRates?.[product.id];
   return [
     g?.centered ? 'Od środka' : 'Od krawędzi',
     shift && shift !== 'brak' ? 'Przesunięcie ' + shift : 'Prosto',
-    product?.look==='mozaika'
+    gypsum ? (gypsum.kind === 'joint' ? 'Gotowa fuga' : 'Bez fugowania') : product?.look==='mozaika'
       ? 'Odstęp między arkuszami ' + (g?.jointMm ?? 0) + ' mm'
       : g?.jointMm ? 'Fuga ' + g.jointMm + ' mm · ' + GROUT[g.grout].label.toLowerCase() : 'Bez szerokości fugi',
     ...(product?.look==='mozaika' ? [rate ? 'Fuga '+GROUT[g?.grout ?? 'grey'].label.toLowerCase()+' · '+String(rate).replace('.',',')+' kg/m²' : 'Sprawdź zużycie fugi do mozaiki'] : g?.jointMm

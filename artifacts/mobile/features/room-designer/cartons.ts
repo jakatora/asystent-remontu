@@ -1,3 +1,4 @@
+import { STEGU_SUPPLIES, STEGU_WALLS } from '@/data/designer-stegu';
 import { worktopByUrl, topSize } from './worktop-index';
 import { handleByUrl } from './handle-index';
 import { cabinetRetail, cabinetNote, retailBySku } from './retail-cabinets';
@@ -132,6 +133,13 @@ export function needsStockCheck(url?: string) {
 }
 // Keep time-sensitive starting rates out of saved product and search metadata.
 const homeRates = new Map(LM_HOME_DELIVERY.map((p) => [p.sourceUrl, p]));
+for (const c of [...STEGU_WALLS, ...STEGU_SUPPLIES]) {
+  sellers.set(c.sku, c.seller);
+  homeRates.set(c.sourceUrl, {
+    sourceUrl:c.sourceUrl, store:c.store, sku:c.sku, fetchedAt:c.fetchedAt,
+    seller:c.seller, value:c.fromPLN, currency:'PLN', mode:'from',
+  });
+}
 for (const offer of sinkOffers.values()) {
   if (offer.store !== 'leroymerlin' || offer.fromPLN == null) continue;
   homeRates.set(offer.sourceUrl, {

@@ -1,12 +1,13 @@
 import { wetZoneM2 } from './wet-zones';
 export { wetZoneM2 } from './wet-zones';
+import { steguSupplies } from './wall-supplies';
 import { linerioSupply } from './linerio-glue';
 import { adhesiveNeed, decimal } from './adhesive';
 import { packPicture, supplySets, type PackSet } from './supply-range';
 import { stores, type Store } from './store-finishes';
 import type { SupplyFamily } from '@/types/room-designer';
 import { computeRoomAreas } from './geometry';
-import { resolveFloorMaterial, resolveWallMaterial, isBrickTile } from './finish-catalog';
+import { resolveFloorMaterial, resolveWallMaterial, isDecorativeTile } from './finish-catalog';
 import { finishAreas } from './surface-measure';
 import { DEFAULT_DEPTH_MM, groutKg, groutOffers } from './grout';
 import type { TileGrid, RoomDesign } from '@/types/room-designer';
@@ -130,7 +131,7 @@ export function estimateSupplies(design: RoomDesign): SupplyLine[] {
         groups.set(grid.grout, entry);
       };
       if (tiledFloor) addGrout(floor, design.floorTileGrid);
-      if (!isBrickTile(product) && (product?.wallFinish === 'tiles' || (!product && finish === 'tiles')))
+      if (!isDecorativeTile(product) && (product?.wallFinish === 'tiles' || (!product && finish === 'tiles')))
         addGrout(wall, design.wallTileGrid);
     }
     for (const [color, { kg, details }] of groups) {
@@ -272,6 +273,7 @@ export function estimateSupplies(design: RoomDesign): SupplyLine[] {
 
   const glue = linerioSupply(design, surfaces);
   if (glue) lines.push(glue);
+  lines.push(...steguSupplies(design, surfaces));
   return lines;
 }
 
@@ -293,7 +295,7 @@ export function supplyAreas(design: RoomDesign): {
 export function tiledWallProductAreaM2(design: RoomDesign): number {
   const sum = finishAreas(design)
     // Decorative brick has no confirmed ceramic adhesive or joint system.
-    .filter((g) => !isBrickTile(g.product) && (g.product?.wallFinish === 'tiles' || (!g.product && g.finish === 'tiles')))
+    .filter((g) => !isDecorativeTile(g.product) && (g.product?.wallFinish === 'tiles' || (!g.product && g.finish === 'tiles')))
     .reduce((n, g) => n + g.wall, 0);
   return Math.round(sum * 100) / 100;
 }

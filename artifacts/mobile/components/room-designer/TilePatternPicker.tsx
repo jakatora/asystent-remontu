@@ -9,6 +9,7 @@ import {
   Platform,
   useWindowDimensions,
 } from 'react-native';
+import { fixedJointNote } from '@/features/room-designer/gypsum';
 import Svg, { G, Path, Rect, ClipPath, Defs, Use, Image as PatternImage } from 'react-native-svg';
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -115,6 +116,7 @@ export function TilePatternPicker({ design, request: { product: p, target, wall 
     url = tileSource(p)!;
   const insets = useSafeAreaInsets(),
     { height } = useWindowDimensions();
+  const fixedJoint = fixedJointNote(p);
   const initial = photoFor(design, p),
     checked = checkedPhoto(p);
   const [photo, changePhoto] = useState<TilePhoto>(initial);
@@ -357,46 +359,54 @@ export function TilePatternPicker({ design, request: { product: p, target, wall 
                 press={() => changeGrid({ ...grid, centered: !grid.centered })}
               />
             </View>
-            <Txt w="semibold" style={s.name}>
-              Fuga
-            </Txt>
-            <View style={s.row}>
-              {[...new Set([0, 2, 3, 5, grid.jointMm])]
-                .sort((a, b) => a - b)
-                .map((n) => (
-                  <Action
-                    key={n}
-                    id={'pattern-mm-' + n}
-                    label={n + ' mm'}
-                    active={grid.jointMm === n}
-                    press={() => changeGrid({ ...grid, jointMm: n })}
-                  />
-                ))}
-            </View>
-            {!!grid.jointMm && (
-              <View style={s.row}>
-                {(Object.keys(GROUT) as (keyof typeof GROUT)[]).map((g) => (
-                  <TouchableOpacity
-                    key={g}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: grid.grout === g }}
-                    accessibilityLabel={GROUT[g].label}
-                    testID={'pattern-grout-' + g}
-                    onPress={() => changeGrid({ ...grid, grout: g })}
-                    style={[
-                      s.swatch,
-                      grid.grout === g && { borderColor: C.primary, backgroundColor: C.primaryBg },
-                    ]}
-                  >
-                    <View style={[s.dot, { backgroundColor: GROUT[g].color }]} />
-                    <Txt style={s.small}>{GROUT[g].label}</Txt>
-                  </TouchableOpacity>
-                ))}
-              </View>
+            {fixedJoint ? (
+              <Txt style={s.small} testID="pattern-fixed-joint">
+                {fixedJoint}
+              </Txt>
+            ) : (
+              <>
+                <Txt w="semibold" style={s.name}>
+                  Fuga
+                </Txt>
+                <View style={s.row}>
+                  {[...new Set([0, 2, 3, 5, grid.jointMm])]
+                    .sort((a, b) => a - b)
+                    .map((n) => (
+                      <Action
+                        key={n}
+                        id={'pattern-mm-' + n}
+                        label={n + ' mm'}
+                        active={grid.jointMm === n}
+                        press={() => changeGrid({ ...grid, jointMm: n })}
+                      />
+                    ))}
+                </View>
+                {!!grid.jointMm && (
+                  <View style={s.row}>
+                    {(Object.keys(GROUT) as (keyof typeof GROUT)[]).map((g) => (
+                      <TouchableOpacity
+                        key={g}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: grid.grout === g }}
+                        accessibilityLabel={GROUT[g].label}
+                        testID={'pattern-grout-' + g}
+                        onPress={() => changeGrid({ ...grid, grout: g })}
+                        style={[
+                          s.swatch,
+                          grid.grout === g && { borderColor: C.primary, backgroundColor: C.primaryBg },
+                        ]}
+                      >
+                        <View style={[s.dot, { backgroundColor: GROUT[g].color }]} />
+                        <Txt style={s.small}>{GROUT[g].label}</Txt>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                )}
+                <Txt style={s.small}>
+                  Więcej ustawień znajdziesz w planie docinek. Grubość fugi dobierz według zaleceń producenta.
+                </Txt>
+              </>
             )}
-            <Txt style={s.small}>
-              Więcej ustawień znajdziesz w planie docinek. Grubość fugi dobierz według zaleceń producenta.
-            </Txt>
             {!!previous && (
               <Txt style={s.warning}>
                 Na liście masz {previous.quantity} {previous.unit} Po zastosowaniu obmiar zastąpi tę ilość.
@@ -409,7 +419,10 @@ export function TilePatternPicker({ design, request: { product: p, target, wall 
                     ? 'Twoja cena'
                     : p.priceKind === 'orientacyjna'
                       ? 'Cena orientacyjna'
-                      : 'Cena z katalogu') + ' · z zapasem, bez dostawy i fugi'}
+                      : 'Cena z katalogu') +
+                  (fixedJoint
+                    ? ' · z zapasem, bez dostawy i materiałów do montażu'
+                    : ' · z zapasem, bez dostawy i fugi')}
             </Txt>
           </ScrollView>
           <View style={s.footer} testID="pattern-summary">

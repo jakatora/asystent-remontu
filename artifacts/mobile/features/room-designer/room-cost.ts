@@ -15,8 +15,10 @@ import { getLaborRate } from '@/data/prices/labor-rates';
 import { fixtureMissing } from './fixture-products';
 import { storeLabel } from './store-finishes';
 import { computeRoomAreas } from './geometry';
-import { linerioEligible, linerioGlueId } from './linerio-glue';
-import { saleUnit, resolveFloorMaterial, isBrickTile } from './finish-catalog';
+import { linerioEligible } from './linerio-glue';
+import { fixedGoodId, steguEligible } from './wall-supplies';
+import { gypsumCard } from './gypsum';
+import { saleUnit, resolveFloorMaterial, isDecorativeTile } from './finish-catalog';
 import { getFixturePrice, tierPrice } from './fixture-prices';
 import { basinCard, basinDetails } from './basin';
 import { estimateSupplies, type SupplyLine } from './supplies';
@@ -103,18 +105,19 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
     });
     // Keep an explicit rate per net m² when the fastening system is
     // unconfirmed or the owner already supplied a rate for this SKU.
-    if (wall > 0 && (product.wallFinish === 'slats' || isBrickTile(product)) && !linerioEligible(design, product)) {
+    if (wall > 0 && (product.wallFinish === 'slats' || isDecorativeTile(product)) &&
+        !linerioEligible(design, product) && !steguEligible(design, product)) {
       const key = 'wall-mount-' + product.id;
       const price = overrides[key];
       const quantity = round2(wall);
       const slats = product.wallFinish === 'slats';
       lines.push({
         id: key, editableKey: key, category: 'wykonczenie',
-        name: (slats ? 'Mocowanie lameli' : 'Materiały do montażu cegiełek') + ' · ' + product.namePl,
+        name: (slats ? 'Mocowanie lameli' : gypsumCard(product) ? 'Materiały do płytek gipsowych' : 'Materiały do montażu cegiełek') + ' · ' + product.namePl,
         quantity, unit: 'm²', priceUnit: 'zł/m²', unitPricePLN: price ?? 0,
         totalPLN: round2(quantity * (price ?? 0)), missing: price == null,
         priceKind: price == null ? 'sprawdz' : 'orientacyjna',
-        note: (slats ? 'Sprawdź, czy potrzebujesz kleju lub uchwytów.' : 'Sprawdź rodzaj kleju i sposób spoinowania u producenta.') +
+        note: (slats ? 'Sprawdź, czy potrzebujesz kleju lub uchwytów.' : gypsumCard(product) ? 'Sprawdź klej, grunt i impregnat do swojego podłoża.' : 'Sprawdź rodzaj kleju i sposób spoinowania u producenta.') +
           ' Podaj koszt materiałów na m² ściany po odjęciu otworów. Robociznę wyceń osobno.',
       });
     }
@@ -199,7 +202,7 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
     // When a previously added pack becomes measured, never charge it twice.
     // Keep an explicit larger quantity until the user accepts the measurement.
     const extra=design.goods?.find(g=>g.url===supply.sourceUrl);
-    const catalogPrice = supply.id === linerioGlueId && extra?.price === supply.unitPricePLN;
+    const catalogPrice = fixedGoodId(supply.id) && extra?.price === supply.unitPricePLN;
     const savedPrice = extra && (overrides[extra.id] ?? (catalogPrice ? undefined : extra.price));
     const override = overrides[supply.id] ?? savedPrice;
     const unit = override ?? supply.unitPricePLN;
@@ -220,7 +223,7 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
       priceKind: override != null ? 'orientacyjna' : supply.priceKind,
       editableKey: supply.id,
       note: supply.note +
-        (supply.id === linerioGlueId && override != null ? ' Własna cena za opakowanie.' : '') +
+        (fixedGoodId(supply.id) && override != null ? ' Własna cena za opakowanie.' : '') +
         (extra ? ' Produkt z dodatkowej listy uwzględniono raz. Obmiar · ' + supply.quantity + ' ' + supply.unit + ', wpisano · ' + extra.quantity + ' ' + supply.unit : ''),
     });
   }
@@ -330,7 +333,7 @@ function laborLines(design: RoomDesign, floorM2: number): CostLine[] {
     ['paint', 'paint-walls'],
   ] as const) {
     const area = finishAreas(design)
-      .filter((g) => g.finish === finish && !isBrickTile(g.product))
+      .filter((g) => g.finish === finish && !isDecorativeTile(g.product))
       .reduce((sum, g) => sum + g.wall + (g.ceiling ?? 0), 0);
     const rate = getLaborRate(key, 'average');
     if (area > 0 && rate)
@@ -384,6 +387,11 @@ function midpoint(min: number, max: number): number {
 
 function round2(value: number): number {
   return Math.round(value * 100) / 100;
+}
+
+// Prevent narrow product cards from wrapping a unit onto a line of its own.
+export function keepUnits(label: string) {
+  return label.replace(/(\d) (kg|ml|l|mm|cm|m²|m)(?=\s|[.,]|$)/g, '$1\u00a0$2');
 }
 
 export function formatPln(value: number): string {

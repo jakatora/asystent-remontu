@@ -8,6 +8,7 @@ import {
   fillEstimate,
   gapProducts,
   mountingPreview,
+  gypsumPreview,
   gapSurface,
   parseGapPrice,
   wallOptionForQuery,
@@ -27,7 +28,9 @@ import { linerioGlueId } from '@/features/room-designer/linerio-glue';
 import { usageLabel } from '@/features/room-designer/surface-measure';
 import { useBasketHistory } from './BasketComparison';
 import { FinishPhoto } from './FinishPhoto';
-import { isBrickTile, saleUnit } from '@/features/room-designer/finish-catalog';
+import { GypsumBudget } from './GypsumBudget';
+import { isSteguSupply } from '@/features/room-designer/wall-supplies';
+import { isDecorativeTile, saleUnit } from '@/features/room-designer/finish-catalog';
 import { sortFinishDelivery } from '@/features/room-designer/finish-delivery';
 import { storeLabel, stores, type Store } from '@/features/room-designer/store-finishes';
 import { productCondition } from '@/features/room-designer/cartons';
@@ -193,8 +196,8 @@ export function EstimateGaps({ design, initialLine, dispatch, close }: Props) {
         ))}
         <Txt style={s.small}>
           Ceny orientacyjne bez dostawy.{' '}
-          {glue || cost.lines.some((l) => l.id.startsWith('wall-mount-'))
-            ? 'Robociznę przy lamelach lub cegiełkach wyceń osobno.'
+          {glue || cost.lines.some((l) => isSteguSupply(l.id) || l.id.startsWith('wall-mount-'))
+            ? 'Robociznę przy okładzinach dekoracyjnych wyceń osobno.'
             : 'Uwzględniamy też materiały montażowe.'}
         </Txt>
       </View>
@@ -292,6 +295,7 @@ export function EstimateGaps({ design, initialLine, dispatch, close }: Props) {
               <Txt style={s.small}>{glue.note}</Txt>
             </View>
           )}
+          <GypsumBudget lines={cost.lines} prefix="estimate" />
           <PreviewDelivery design={plan.design} form={form} />
           <Txt style={s.small}>
             {changes.some((c) => c.product) ? 'Wybrane produkty zmienią wygląd projektu. ' : ''}Zamknięcie
@@ -464,15 +468,17 @@ function Catalog({
         placeholder={
           effective === 'slats' || (!effective && finish === 'slats')
             ? 'Np. czarne lamele'
-            : effective === 'brick'
-              ? 'Np. cegiełka'
-              : isFloor && filter === 'oak-panels'
-                ? 'Np. panele dąb'
-                : isFloor || finish === 'tiles'
-                  ? 'Np. czarna płytka'
-                  : finish === 'paint'
-                    ? 'Np. biała farba'
-                    : 'Nazwa produktu'
+            : effective === 'gypsum'
+              ? 'Np. kamień gipsowy'
+              : effective === 'brick'
+                ? 'Np. cegiełka'
+                : isFloor && filter === 'oak-panels'
+                  ? 'Np. panele dąb'
+                  : isFloor || finish === 'tiles'
+                    ? 'Np. czarna płytka'
+                    : finish === 'paint'
+                      ? 'Np. biała farba'
+                      : 'Nazwa produktu'
         }
         placeholderTextColor={C.textSecondary}
         style={s.input}
@@ -481,11 +487,13 @@ function Catalog({
       />
       {surface.canChange && (
         <View style={s.wrap}>
-          {(['paint', 'slats', 'brick'] as const).map((f) => (
+          {(['paint', 'slats', 'brick', 'gypsum'] as const).map((f) => (
             <Action
               key={f}
               id={'estimate-wall-' + f}
-              label={f === 'paint' ? 'Farby' : f === 'slats' ? 'Lamele' : 'Cegiełki'}
+              label={
+                f === 'paint' ? 'Farby' : f === 'slats' ? 'Lamele' : f === 'gypsum' ? 'Gipsowe' : 'Cegiełki'
+              }
               active={effective === f}
               press={() => {
                 setWall(f);
@@ -501,9 +509,9 @@ function Catalog({
           Porównujesz ceny paneli. Dla wybranych modeli doliczymy klej. Pozostałe mocowania wycenisz osobno.
         </Txt>
       )}
-      {effective === 'brick' && (
+      {(effective === 'brick' || effective === 'gypsum') && (
         <Txt style={s.small}>
-          Płytki imitujące cegłę. Materiały do montażu wycenisz osobno w podsumowaniu.
+          Porównujesz ceny płytek. Dla gipsowych Stegu szacujemy też materiały do montażu na suchej ścianie.
         </Txt>
       )}
       {isFloor && design.roomType !== 'lazienka' && (
@@ -577,6 +585,7 @@ function Catalog({
             const fee = shipping?.fees.get(p.id);
             const note = productCondition(p.sourceUrl);
             const mount = mountingPreview(design, surface, p);
+            const kit = gypsumPreview(design, surface, p);
             const rate = design.priceOverrides?.['wall-mount-' + p.id];
             return (
               <View style={s.box} key={p.id} testID={'estimate-row-' + i}>
@@ -623,7 +632,26 @@ function Catalog({
                     {fee && <Txt style={s.small}>Dostawę kleju sprawdzisz w podsumowaniu.</Txt>}
                   </View>
                 )}
-                {!mount && (qty.slats || isBrickTile(p)) && (
+                {kit && (
+                  <View style={s.summary} testID={'estimate-gypsum-' + i}>
+                    <Txt style={s.small}>{p.formatNote}</Txt>
+                    <Txt style={s.text}>
+                      Klej, grunt i impregnat ·{' '}
+                      {kit.delta === 0 ? 'już uwzględnione' : (kit.delta > 0 ? '+' : '') + cash(kit.delta)}
+                    </Txt>
+                    {!shared && surface.canChange && (
+                      <Txt w="semibold" style={s.text}>
+                        {kit.lines.every((l) => !l.owned) &&
+                        Math.round(kit.delta * 100) ===
+                          kit.lines.reduce((sum, l) => sum + Math.round(l.totalPLN * 100), 0)
+                          ? 'Płytki z materiałami'
+                          : 'Zmiana kosztu'}{' '}
+                        · {cash(qty.totalPLN! + kit.delta)}
+                      </Txt>
+                    )}
+                  </View>
+                )}
+                {!kit && !mount && (qty.slats || isDecorativeTile(p)) && (
                   <Txt style={s.small} testID={'estimate-manual-mount-' + i}>
                     {rate == null
                       ? 'Mocowanie · do wyceny w zł/m²'
@@ -660,7 +688,8 @@ function Catalog({
                     p.namePl +
                     ' za ' +
                     cash(qty.totalPLN!) +
-                    (mount?.delta ? ' i dolicz klej za ' + cash(mount.delta) : '')
+                    (mount?.delta ? ' i dolicz klej za ' + cash(mount.delta) : '') +
+                    (kit?.delta ? ' i materiały montażowe za ' + cash(kit.delta) : '')
                   }
                   press={() => add({ lineId: line.id, materialId: p.id })}
                 />

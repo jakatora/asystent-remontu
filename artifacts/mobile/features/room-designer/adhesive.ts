@@ -1,5 +1,5 @@
 import type { RoomDesign } from '@/types/room-designer';
-import { isBrickTile } from './finish-catalog';
+import { isDecorativeTile } from './finish-catalog';
 import { finishAreas } from './surface-measure';
 
 // source: https://www.atlas.com.pl/produkt/atlas-plus/ (Zużycie, 2027-01-01)
@@ -64,7 +64,7 @@ export function adhesiveNeed(d: RoomDesign, custom = d.supplyPlans?.adhesive?.kg
       });
     }
     if (d.floorFinish === 'tiles' || product?.floorFinish === 'tiles') add(floor, true);
-    if (!isBrickTile(product) && (product?.wallFinish === 'tiles' || (!product && finish === 'tiles'))) add(wall, false);
+    if (!isDecorativeTile(product) && (product?.wallFinish === 'tiles' || (!product && finish === 'tiles'))) add(wall, false);
   }
   const kg = parts.reduce((sum, p) => sum + p.area * p.rate, 0) * 1.1;
   const note =

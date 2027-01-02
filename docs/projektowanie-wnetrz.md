@@ -90,11 +90,11 @@ Zestawienie działów z 2027-01-02, po odjęciu powtórzeń w obrębie sklepu or
 
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
-| Castorama | 2 643 | 2 380 | 2 508 | 0 |
-| Leroy Merlin | 5 167 | 4 871 | 5 156 | 313 |
+| Castorama | 2 645 | 2 382 | 2 510 | 0 |
+| Leroy Merlin | 5 177 | 4 881 | 5 166 | 313 |
 | Merkury Market | 13 706 | 13 671 | 13 702 | 0 |
 | Bricomarché | 3 016 | 1 385 | 2 831 | 0 |
-| Łącznie | 24 532 | 22 307 | 24 197 | 313 |
+| Łącznie | 24 544 | 22 319 | 24 209 | 313 |
 
 W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 313 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
@@ -436,14 +436,14 @@ Scenariusze `QA_ESTIMATE=lazienka` i `QA_ESTIMATE=pokoj` sprawdzają oba sposoby
 
 ### Lamele i płytki imitujące cegłę
 
-W pokoju z jednakowymi ścianami bez wybranego produktu naciśnij **Wszystkie ściany**. Możesz przejść między **Farbami**, **Lamelami** i **Cegiełkami**. Wpisz „czarne lamele”, „lamele dębowe”, „Linerio”, „cegiełka” lub numer produktu, np. 98733932. Dla jednej ściany użyj **Materiały → Ściany** i wybierz kierunek. Szybka zmiana rodzaju wykończenia omija łazienki, osobne kolory ścian, fototapety i strefy płytek.
+W pokoju z jednakowymi ścianami bez wybranego produktu naciśnij **Wszystkie ściany**. Możesz przejść między **Farbami**, **Lamelami**, **Cegiełkami** i zakładką **Gipsowe**. Wpisz „czarne lamele”, „lamele dębowe”, „Linerio”, „cegiełka” lub numer produktu, np. 98733932. Dla jednej ściany użyj **Materiały → Ściany** i wybierz kierunek. Szybka zmiana rodzaju wykończenia omija łazienki, osobne kolory ścian, fototapety i strefy płytek.
 
 W katalogu są 82 panele lamelowe z ceną za sztukę i zdjęciem. Wśród nich znajdziesz [dąb na filcu z Leroy Merlin](https://www.leroymerlin.pl/produkty/panele-scienne-3d-lamel-na-filcu-slim-270x30-cm-dab-6-lameli-98733932.html), [czarny panel z Castoramy](https://www.castorama.pl/panel-lamelowy-scienny-na-filcu-mdf-40-x-260-cm-czarny/5906295190073_CAPL.prd), [Stegu Linea Slim z Bricomarché](https://www.bricomarche.pl/lamele-scienne-stegu-linea-slim-265-x-15-cm-granatowo-czarny) i [czarny mat z Merkury Market](https://www.merkurymarket.pl/produkt/panel-lamelowy-3d-mdfhdf-czarny-mat-41x190x2750,150634.html). Źródła i daty odczytu zapisano w `designer-slat-panels.ts`. Ceny i dostępność mogą się zmienić.
 
 - Do pokoju o wymiarach 380 × 320 cm i wysokości 270 cm potrzeba 48 paneli o wymiarach 30 × 270 cm (13 + 11 + 13 + 11). Obmiar zaokrągla każdy odcinek osobno, również przy wnękach. Nie odejmuje okien i drzwi ani nie dodaje kolejnych 10% zapasu.
 - Gdy panel jest za krótki, aplikacja pokazuje konieczność łączenia, długość docinek i liczbę dodatkowych paneli. Na cięcie przyjmuje 3 mm. Przed zakupem sprawdź szerokość krycia i dopuszczalność łączenia u producenta.
-- **Cegiełki** obejmują 31 płytek dekoracyjnych, w tym [Loft Brick Chili](https://www.merkurymarket.pl/produkt/plytka-ceglopodobna-loft-brick-chili-245658,9963.html). Wybór przypisuje płytkę i przelicza całe opakowania. Nie ma tu cegły do murowania.
-- Dla cegiełek i 49 paneli bez sprawdzonego sposobu montażu aplikacja prosi o koszt mocowania w zł/m² ściany po odjęciu otworów. Wpisz 0, jeśli masz już komplet. Nie doliczamy automatycznie kleju i fugi do ceramiki. Robociznę dla tych okładzin wyceń osobno.
+- **Cegiełki** obejmują 35 płytek dekoracyjnych, w tym cztery gipsowe i [Loft Brick Chili](https://www.merkurymarket.pl/produkt/plytka-ceglopodobna-loft-brick-chili-245658,9963.html). Wybór przypisuje płytkę i przelicza całe opakowania. Nie ma tu cegły do murowania.
+- Dla pozostałych 31 cegiełek i 49 paneli bez sprawdzonego sposobu montażu aplikacja prosi o koszt mocowania w zł/m² ściany po odjęciu otworów. Wpisz 0, jeśli masz już komplet. Nie doliczamy automatycznie kleju i fugi do ceramiki. Robociznę dla tych okładzin wyceń osobno.
 
 #### Ile kleju potrzeba do lameli Linerio?
 
@@ -460,19 +460,35 @@ To szacunek na podstawie [rysunku 2 w instrukcji VOX](https://api-bw.vox.pl/file
 
 Do testów użyj `QA_SLATS=1` z `QA_ESTIMATE=pokoj` dla całego pomieszczenia lub z `QA_SAMPLES=1` dla porównania na jednej ścianie. Dodaj `QA_VOX=1`, aby sprawdzić klej.
 
+#### Płytki gipsowe Stegu
+
+W zakładce **Gipsowe** wpisz „kamień dekoracyjny”, „Parma” lub 63167394. Możesz też szukać „biała cegiełka z fugą” i „cegła bez fugi”. Są trzy modele z gotową fugą (Panama 1, Parma 1 i Villa Verde 1) i cztery układane na styk (Brickal 1, City 1, Hampton 1 i Savona 1). Plan docinek i kosztorys pomijają dodatkową fugę. Przy różnych okładzinach na ścianach podgląd zdjęcia lub 3D może jeszcze pokazywać odstęp z ustawień ceramiki. Te produkty są do suchych ścian wewnętrznych. Aplikacja pomija je na podłodze i w łazience.
+
+Przykład z 2027-01-02 dla pokoju 380 × 320 × 270 cm z oknem i drzwiami
+
+- Ściany mają 34,28 m² po zaokrągleniu. Do płytek doliczamy 10% zapasu. Dla [Parmy 1](https://www.leroymerlin.pl/produkty/cegla-dekoracyjna-gipsowa-na-sciane-stegu-parma-1-plytki-z-fuga-opakowanie-0-5-m2-30-szt-bialy-z-biala-fuga-63167394.html) wychodzi 76 opakowań po 0,5 m² w cenie 56,21 zł za paczkę. Same płytki kosztują 4 271,96 zł. Obmiar korzysta z powierzchni opakowania zadeklarowanej na karcie. Sprawdź liczbę docinek, zanim kupisz materiał.
+- Na tę powierzchnię bez zapasu szacujemy 23 opakowania [kleju Powerelastik 5 kg](https://www.leroymerlin.pl/produkty/klej-do-plytek-i-kamienia-dekoracyjnego-stegu-powerelastik-gotowy-do-uzycia-wewnatrz-i-na-zewnatrz-5-kg-63438208.html), jedno opakowanie [gruntu 5 l](https://www.leroymerlin.pl/produkty/grunt-uniwersalny-stegu-pod-plytki-kamien-dekoracyjny-tapety-i-farby-wewnatrz-i-na-zewnatrz-5-l-63073879.html) i pięć opakowań [impregnatu Żywy Kolor 2 l](https://www.leroymerlin.pl/produkty/impregnat-do-kamienia-i-cegly-stegu-zywy-kolor-uniwersalny-plytki-betonowe-klinkier-dachowki-2-l-63431857.html). Kosztują łącznie 1 653,47 zł. **Płytki z materiałami do montażu kosztują 5 925,43 zł**, bez robocizny, narzędzi i dostawy. Dla [kamienia City 1](https://www.leroymerlin.pl/produkty/kamien-dekoracyjny-gipsowy-na-sciane-stegu-city-1-plytki-do-wnetrz-opakowanie-0-4-m2-8-szt-bialy-64809311.html) te same ściany kosztują 4 471,17 zł na tych samych warunkach.
+- W **Porównaj w pokoju** zobaczysz, ile materiałów potrzeba po zmianie jednej ściany. Dla północnej ściany z oknem wychodzi 19 opakowań Parmy 1 za 1 067,99 zł i materiały do montażu za 484,54 zł. Przycisk **Jak liczymy zużycie?** pokazuje założenia. Wspólny koszyk łączy zapotrzebowanie na te same produkty przed zaokrągleniem.
+- W **Narzędziach do pracy** znajdziesz pędzel i dwie piły płatnice z Castoramy, [400 mm](https://www.castorama.pl/pila-platnica-16-400-mm/3663602820000_CAPL.prd) i [450 mm](https://www.castorama.pl/pila-platnica-magnusson-11tpi-18-450-mm/3663602494331_CAPL.prd). Dodaj tylko potrzebne narzędzia. Do wyceny nie trafiają automatycznie.
+- W sklepie Leroy Merlin sprzedawcą i nadawcą dziesięciu produktów jest Stegu. Wysyłka od 99,90 zł dla pojedynczej oferty nie określa dostawy całego zamówienia. Po podaniu kodu pocztowego sprawdź status w podsumowaniu. Dopóki sklep nie potwierdzi opłaty, pozostaje suma częściowa.
+
+Szacunek dotyczy przygotowanego, suchego podłoża mineralnego. Przyjęto ok. 1,5 m² z opakowania według [producenta kleju](https://stegu.pl/produkt/klej-powerelastik/). Sklep podaje do 2,5 m². [Grunt](https://stegu.pl/produkt/grunt/) wystarcza do 50 m², a [impregnat](https://stegu.pl/produkt/zywy-kolor-do-kamienia/) na 8–10 m² z opakowania przy jednej warstwie. Przyjęto 8 m². Sprawdź chłonność, etykiety, zmianę koloru na próbce oraz [instrukcję dla gotowej fugi](https://stegu.pl/porady/instrukcje-montazu/instrukcja-montazu-plytek-gipsowych-ceglopodobnych-z-gotowa-fuga/) lub [montażu na styk](https://stegu.pl/porady/instrukcje-montazu/instrukcja-montazu-plytek-gipsowych-bez-fugowania/). Własne ceny i opcja **Mam już** są w **Zakupy → Materiały montażowe i inne**.
+
+Karty o zmiennej długości elementów lub sprzecznych danych o paczce pozostają poza automatycznym obmiarem, m.in. Istria 66632912 i Montreal 64808942. Nie łączymy ofert innych sklepów na podstawie podobnej nazwy. Dane i źródła są w `designer-stegu.ts`. W testach użyj `QA_GYPSUM=1` z `QA_ESTIMATE=pokoj` albo `QA_SAMPLES=1`.
+
 ### Pokrycie wyceny powierzchni na 2027-01-02
 
 | Sklep | Produkty z obmiarem | Wycenione i sprawdzone w projekcie | Z adresem zdjęcia wśród wycenionych |
 |---|---:|---:|---:|
 | Castorama | 771 | 760 | 755 |
-| Leroy Merlin | 3 121 | 3 120 | 3 109 |
+| Leroy Merlin | 3 128 | 3 127 | 3 116 |
 | Merkury Market | 1 260 | 1 259 | 1 258 |
 | Bricomarché | 165 | 9 | 9 |
-| **Razem** | **5 317** | **5 148** | **5 131** |
+| **Razem** | **5 324** | **5 155** | **5 138** |
 
 Zestawienie obejmuje lokalny katalog wykończeń. W Bricomarché 156 produktów z obmiarem nadal wymaga potwierdzenia ceny. Podczas kontroli 2027-01-02 na 154 dostępnych kartach nie było widocznej ceny produktu, a dwóch kart nie udało się odczytać. Darmowy odbiór nie określa ceny towaru. Do łazienki nadal brakuje m.in. sprawdzonych lameli i tapet. Jeśli brakuje odpowiedniej oferty, można podać własną stawkę.
 
-W katalogu `artifacts/mobile` polecenie `pnpm exec tsx --tsconfig tsconfig.json scripts/check-designer-estimate.ts` porównuje ilości, ceny i karty produktów przed zapisem i po otwarciu projektu. Test objął 10 028 kombinacji produktu, powierzchni i rodzaju pomieszczenia. Osobno sprawdzono 1 230 wariantów obmiaru lameli i kwot w koszyku dla pięciu wysokości i trzech kształtów pomieszczeń. Test działa na zapisanych danych. Bieżące stany magazynowe, działanie linków do zdjęć i pełny asortyment sklepów wymagają oddzielnej weryfikacji.
+W katalogu `artifacts/mobile` polecenie `pnpm exec tsx --tsconfig tsconfig.json scripts/check-designer-estimate.ts` porównuje ilości, ceny i karty produktów przed zapisem i po otwarciu projektu. Test objął 10 039 kombinacji produktu, powierzchni i rodzaju pomieszczenia. Osobno sprawdzono 1 230 wariantów obmiaru lameli i kwot w koszyku dla pięciu wysokości i trzech kształtów pomieszczeń. Dodatkowe 63 warianty sprawdzają płytki gipsowe, materiały do montażu i osobne zamówienie u sprzedawcy. Test działa na zapisanych danych. Bieżące stany magazynowe, działanie linków do zdjęć i pełny asortyment sklepów wymagają oddzielnej weryfikacji.
 
 ## Porównanie koszyków w jednym pomieszczeniu
 
@@ -561,7 +577,7 @@ Każdy rekord dotyczy karty jednego sklepu. Różne sklepy mogą oferować ten s
 
 | Zestaw | Pozycje | Z ceną | Z adresem zdjęcia |
 | --- | ---: | ---: | ---: |
-| Wykończenia po połączeniu danych według karty | 5 317 | 5 148 | 5 300 |
+| Wykończenia po połączeniu danych według karty | 5 324 | 5 155 | 5 307 |
 | Fototapety w kompletach | 181 | 180 | 181 |
 | Płytki z częściowymi danymi o jednostce zakupu | 1 055 | 800 | 1 055 |
 | Wyposażenie z trzema wymiarami, 24 typy | 3 161 | 3 019 | 3 129 |
@@ -1053,7 +1069,7 @@ W 28 kartach Leroy Merlin pola szerokości i głębokości dotyczą misy. Znaczn
 
 ### Źródła wzorów i wykończeń
 
-Stan z 2027-01-02. W katalogu 5 317 wykończeń z obmiarem są też 74 tapety i 82 panele lamelowe. Poniższe liczby dotyczą trzech pozostałych grup.
+Stan z 2027-01-02. W katalogu 5 324 wykończeń z obmiarem są też 74 tapety, 82 panele lamelowe i 7 dekoracyjnych płytek gipsowych. Poniższe liczby dotyczą trzech pozostałych grup.
 
 | Grupa | Dane do wyboru | Luki |
 | --- | --- | --- |

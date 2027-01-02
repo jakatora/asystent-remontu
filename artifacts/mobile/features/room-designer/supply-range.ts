@@ -1,4 +1,5 @@
 import type { RoomDesign, SupplyFamily, SupplyPlan } from '@/types/room-designer';
+import { STEGU_SUPPLIES } from '@/data/designer-stegu';
 import { LINERIO_GLUE } from '@/data/designer-linerio';
 import { INSTALLATION_CARDS } from '@/data/designer-supplies';
 import { MATCHED_CARDS } from '@/data/designer-compared';
@@ -93,7 +94,7 @@ export const packOffers: PackOffer[] = codes.flatMap(([family, store, code, size
   ];
 });
 export const packByGood = new Map(packOffers.map((o) => [o.goodId, o]));
-const pictures = new Map([...MATCHED_CARDS, ...INSTALLATION_CARDS, LINERIO_GLUE].map((p) => [p.sourceUrl, p.image]));
+const pictures = new Map([...MATCHED_CARDS, ...INSTALLATION_CARDS, LINERIO_GLUE, ...STEGU_SUPPLIES].map((p) => [p.sourceUrl, p.image]));
 export const packPicture = (url: string) => pictures.get(url);
 export function supplyOffer(url?: string) {
   const ref = url && parseProductLink(url);

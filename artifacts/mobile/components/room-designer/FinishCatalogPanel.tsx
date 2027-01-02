@@ -5,6 +5,7 @@ import {canPlaceMural} from '@/features/room-designer/mural-layout';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Linking, TextInput, TouchableOpacity, View } from 'react-native';
 import { Txt } from '@/components/ui/Txt';
+import { steguEligible } from '@/features/room-designer/wall-supplies';
 import { linerioEligible } from '@/features/room-designer/linerio-glue';
 import { TilePriceChange } from './TilePriceChange';
 import { Colors } from '@/constants/colors';
@@ -1097,6 +1098,11 @@ export function FinishCatalogPanel({
                           Po zmianie · {change.combinedPacks} {saleUnit(item)} za {formatPln(change.combinedCostPLN).replace(/ zł$/, '\u00a0zł')}
                         </Txt>}
                       </View>
+                    )}
+                    {steguEligible(design, item) && (
+                      <Txt style={{ fontSize: 13, lineHeight: 18, color: Colors.textSecondary }}>
+                        W kosztorysie osobno obliczamy klej, grunt i impregnat.
+                      </Txt>
                     )}
                     {offer.slats && (
                       <Txt testID={'slats-' + item.id}

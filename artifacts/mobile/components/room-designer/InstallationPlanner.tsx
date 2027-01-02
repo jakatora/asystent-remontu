@@ -17,7 +17,7 @@ import { Colors as C } from '@/constants/colors';
 import type { RoomDesign, SupplyFamily, SupplyPlan } from '@/types/room-designer';
 import type { EditorAction } from '@/features/room-designer/reducer';
 import { stores } from '@/features/room-designer/store-finishes';
-import { formatPln, type CostLine } from '@/features/room-designer/room-cost';
+import { formatPln, keepUnits, type CostLine } from '@/features/room-designer/room-cost';
 import { adhesiveNeed, decimal, atlasPage, cl51Page } from '@/features/room-designer/adhesive';
 import { productName, type SupplyLine } from '@/features/room-designer/supplies';
 import { families, supplySets, supplyOffer, type PackSet } from '@/features/room-designer/supply-range';
@@ -485,7 +485,7 @@ function Tools({ design, dispatch }: Common) {
                       <View style={s.row}>
                         <Picture uri={p.image} title={p.name} id={id + '-photo'} />
                         <View style={s.flex}>
-                          <Txt style={s.name}>{p.name}</Txt>
+                          <Txt style={s.name}>{keepUnits(p.name)}</Txt>
                           <Txt style={s.small}>{p.store}</Txt>
                         </View>
                       </View>

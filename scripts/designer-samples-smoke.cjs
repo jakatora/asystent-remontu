@@ -22,6 +22,49 @@ module.exports = async function samples(page, shot) {
     await page.waitForTimeout(300);
     await tap('Pomiń');
     await click('designer-banner');
+    if (process.env.QA_GYPSUM === '1') {
+      await click('start-pokoj');
+      await click('designer-create-submit');
+      await tap('Materiały');
+      await tap('Ściany');
+      await tap('Północ');
+      const key = 'tile:store:leroymerlin:63167394';
+      async function capture(id, name) {
+        const node = el(id).first();
+        await node.waitFor({ timeout: 8000 });
+        await node.evaluate((n) => n.scrollIntoView({ block: 'center' }));
+        await page.waitForTimeout(380);
+        await shot(name);
+        assert.ok(await node.evaluate((n) => n.scrollWidth <= n.clientWidth + 1), name);
+      }
+      await input.fill('63167394');
+      await capture('try-photo-' + key, 'parma');
+      await click('try-photo-' + key);
+      await page.waitForTimeout(1000);
+      await capture('pattern-fixed-joint', 'pattern');
+      assert.equal(await el('pattern-mm-2').count(), 0);
+      assert.match(await el('pattern-fixed-joint').innerText(), /Gotowa fuga/);
+      await click('pattern-close');
+      await choose(key);
+      await capture('sample-gypsum', 'sample-gypsum');
+      assert.match(await el('sample-gypsum').first().innerText(), /484,54\s+zł/);
+      await click('sample-gypsum-toggle');
+      await capture('sample-gypsum-details', 'details');
+      await click('sample-gypsum-toggle');
+      await click('compare-apply');
+      await capture('selected-surface-quantity', 'selected');
+      assert.match(await el('selected-surface-quantity').innerText(), /19 opak/);
+      assert.match(await el('open-cut-plan').innerText(), /Gotowa fuga/);
+      await click('open-cut-plan');
+      await capture('cut-fixed-joint', 'cut');
+      assert.equal(await el('cut-joint').count(), 0);
+      assert.equal(await el('cut-grout-product').count(), 0);
+      await click('cut-close');
+      await tap('Zakupy');
+      await click('cost-group-sciany');
+      await capture('cost-line-wall-' + key, 'north');
+      return;
+    }
     if (process.env.QA_SLATS === '1') {
       await click('start-pokoj');
       await click('designer-create-submit');

@@ -22,6 +22,8 @@ import { tapCards, kitchenTap, tapTerms } from './tap-products';
 import { activeSinks as SINKS } from './reviewed-sinks';
 import { sinkProduct, sinkTerms, sinkKey } from './sink-products';
 import { OPENING_MODELS } from '@/data/designer-openings';
+import { GYPSUM_SAWS, STEGU_SUPPLIES, steguTerms } from '@/data/designer-stegu';
+import { gypsumCard, matchesGypsumJoint } from './gypsum';
 import { LINERIO_GLUE, linerioTerms } from '@/data/designer-linerio';
 import { INSTALLATION_CARDS } from '@/data/designer-supplies';
 import { SHOP_PRICES } from '@/data/designer-shop-prices';
@@ -150,7 +152,7 @@ for (const p of OPENING_MODELS) {
   cards[p.sourceUrl]={...prior,name:p.name,image:p.image??prior?.image,ean:p.ean??prior?.ean};
   if(p.value!=null)observations.set(p.sourceUrl,{value:p.value,unit:'szt.',fetchedAt:p.fetchedAt});
 }
-const accessories = [...INSTALLATION_CARDS, LINERIO_GLUE];
+const accessories = [...INSTALLATION_CARDS, LINERIO_GLUE, ...STEGU_SUPPLIES, ...GYPSUM_SAWS];
 export const installationCards = new Map(accessories.map(p => [p.sourceUrl, p]));
 for (const p of accessories) {
   cards[p.sourceUrl] = {name:p.name, image:p.image, ean:'ean' in p ? p.ean : undefined};
@@ -160,7 +162,7 @@ const pairs = new Map<string, string[]>();
 for (const m of muralCards.values()) cards[m.sourceUrl]={...cards[m.sourceUrl],name:m.name,image:m.image};
 for (const p of RUG_CARDS) cards[p.sourceUrl]={...cards[p.sourceUrl],name:p.name,image:p.image,ean:p.rug?.ean??cards[p.sourceUrl]?.ean};
 for (const p of FINISH_CATALOG) {
-  if (!p.packEan && p.wallFinish !== 'slats') continue;
+  if (!p.packEan && p.wallFinish !== 'slats' && !gypsumCard(p)) continue;
   const prior = cards[p.sourceUrl];
   cards[p.sourceUrl] = {
     ...prior, name: p.namePl, image: p.image ?? prior?.image,
@@ -287,7 +289,7 @@ export function supplementalHits(query: string, store?: Store) {
       const opening=openingProduct('store:'+hit.store+':'+hit.sku);
       return {
         hit,
-        terms: kitchenTap(sinkKey(hit)) ? tapTerms(kitchenTap(sinkKey(hit))!) : sinkProduct(sinkKey(hit)) ? sinkTerms(sinkProduct(sinkKey(hit))!) : opening?openingTerms(opening):productTerms([hit.name,linerioTerms(hit.url),heatTerms(hit.url),models.get(hit.url)?.kind==='bed'||bedParts.has(sinkKey(hit))?bedTerms(hit.url):'',rugTerms(models.get(hit.url)),models.get(hit.url)?.colour, hit.sku, marketInfo(sinkKey(hit))?.article, barcode(hit.url), finish?.packEan, finish?.otherEan, finish?.wallFinish === 'slats' ? finish.searchKeywords : '', handleTerms(handleByUrl(hit.url)), worktopTerms(worktopByUrl(hit.url)), cabinetKeywords(hit.url), deviceAliases(hit.name)].join(' ')),
+        terms: kitchenTap(sinkKey(hit)) ? tapTerms(kitchenTap(sinkKey(hit))!) : sinkProduct(sinkKey(hit)) ? sinkTerms(sinkProduct(sinkKey(hit))!) : opening?openingTerms(opening):productTerms([hit.name,linerioTerms(hit.url),steguTerms(hit.url),heatTerms(hit.url),models.get(hit.url)?.kind==='bed'||bedParts.has(sinkKey(hit))?bedTerms(hit.url):'',rugTerms(models.get(hit.url)),models.get(hit.url)?.colour, hit.sku, marketInfo(sinkKey(hit))?.article, barcode(hit.url), finish?.packEan, finish?.otherEan, finish && (finish.wallFinish === 'slats' || gypsumCard(finish)) ? finish.searchKeywords : '', handleTerms(handleByUrl(hit.url)), worktopTerms(worktopByUrl(hit.url)), cabinetKeywords(hit.url), deviceAliases(hit.name)].join(' ')),
       };
     });
     for (const { hit, terms } of cached) {
@@ -300,10 +302,13 @@ export function supplementalHits(query: string, store?: Store) {
   const tilesOnly = terms.includes('plytka') && isTileTitle(query);
   const found = new Map<string, Hit>();
   const accept = (hit: Hit) =>
-    (!parsed.store || parsed.store === hit.store) && (!tilesOnly || isTileTitle(hit.name));
+    (!parsed.store || parsed.store === hit.store) &&
+    (!tilesOnly || !!gypsumCard(finishes.get(hit.url)) || isTileTitle(hit.name));
   for (const { hit, terms: words } of cached) {
     if (found.has(hit.url)) continue;
     if (!matchesTerms(words, terms)) continue;
+    const candidate = finishes.get(hit.url);
+    if (candidate && !matchesGypsumJoint(candidate, query)) continue;
     const code = barcode(hit.url);
     const matches = code ? pairs.get(code) : undefined;
     if (!matches || matches.length < 2) {

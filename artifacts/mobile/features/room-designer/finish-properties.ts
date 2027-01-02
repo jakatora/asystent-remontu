@@ -1,3 +1,4 @@
+import { matchesGypsumJoint } from './gypsum';
 import { FINISH_EVIDENCE } from '@/data/designer-finish-evidence';
 import type { FinishLook, FinishProduct, FinishSurface } from './finish-catalog';
 import { matchesTerms } from './search';
@@ -238,6 +239,6 @@ export function finishQuery(tokens: readonly string[], raw: string) {
     else words.push(/^debow(?:e|y|a|ych)$/.test(token) ? 'dab' : token);
   }
   return (item: FinishProduct, terms: readonly string[]) =>
-    (checks.every((check) => check(item)) && matchesTerms(terms, words)) ||
+    (checks.every((check) => check(item)) && matchesTerms(terms, words) && matchesGypsumJoint(item,raw)) ||
     (title.length > 0 && titleKey(item) === title);
 }

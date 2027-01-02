@@ -9,7 +9,9 @@ import {
   type FinishProduct,
   type FinishQuantity,
 } from './finish-catalog';
-import { linerioEligible, linerioGlueId, linerioGoodId } from './linerio-glue';
+import { linerioEligible, linerioGlueId } from './linerio-glue';
+import { fixedGoodId, isSteguSupply, steguEligible } from './wall-supplies';
+import { gypsumCard } from './gypsum';
 import { estimateRoomCost, type CostLine } from './room-cost';
 import { finishAreas, finishScope, previousPurchase, quantityOnSurfaces } from './surface-measure';
 import { storeFor, type Store } from './store-finishes';
@@ -17,17 +19,18 @@ import { isWithdrawn } from './withdrawn-products';
 import { resolveWallSurface } from './walls';
 import { zoneSettings } from './wall-zones';
 
-export type WallOption = 'paint' | 'slats' | 'brick';
-const wallKind = (p: FinishProduct) => (isBrickTile(p) ? 'brick' : p.wallFinish);
+export type WallOption = 'paint' | 'slats' | 'brick' | 'gypsum';
+const wallKind = (p: FinishProduct) => (isBrickTile(p) ? 'brick' : gypsumCard(p) ? 'gypsum' : p.wallFinish);
 function switchable(finish: string | undefined): finish is WallOption {
-  return finish === 'paint' || finish === 'slats' || finish === 'brick';
+  return finish === 'paint' || finish === 'slats' || finish === 'brick' || finish === 'gypsum';
 }
 
 // Preserve the current tab for ambiguous names and partial codes. A complete
 // store number or EAN can refer to a different finish than the starter room.
 export function wallOptionForQuery(query: string, store?: Store): WallOption | undefined {
-  if (/lamel|linerio/i.test(query)) return 'slats';
-  if (/ceg[łli]|brick/i.test(query)) return 'brick';
+  if (/lamel|linerio|\blinea\b/i.test(query)) return 'slats';
+  if (/kamie[ńn]|hampton|savona|\bcity\b|gips|stegu/i.test(query)) return 'gypsum';
+  if (/ceg[łli]|brick|panama|parma|villa verde/i.test(query)) return 'brick';
   if (/farb/i.test(query)) return 'paint';
   const code = query.trim();
   if (!/^\d{4,14}$/.test(code)) return;
@@ -198,7 +201,8 @@ export function gapProducts(
   const items = filterFinishCatalog({ roomType: d.roomType, appliesTo: s.side, query, store });
   for (const p of items) {
     if (s.side === 'floor' && floor && p.floorFinish !== floor) continue;
-    if (s.canChange && wallKind(p) !== (wall ?? s.target.finish)) continue;
+    if (s.canChange && (wall === 'gypsum' ? !gypsumCard(p) : wallKind(p) !== (wall ?? s.target.finish)))
+      continue;
     if (!allowed(d, s, p)) continue;
     const result = measure(d, s, p);
     if (result) found.push(result);
@@ -240,6 +244,23 @@ export function mountingPreview(d: RoomDesign, s: Surface, p: FinishProduct) {
   const prior = estimateRoomCost(d).lines.find((l) => l.url === line.url);
   const delta = Math.round((line.totalPLN - (prior?.totalPLN ?? 0)) * 100) / 100;
   return { line, delta };
+}
+
+// Compare net changes to the room, not three separate per-wall pack counts.
+export function gypsumPreview(d: RoomDesign, s: Surface, p: FinishProduct) {
+  if (!steguEligible(d, p)) return;
+  const lines = estimateRoomCost(install(d, s, p)).lines.filter((l) => isSteguSupply(l.id));
+  if (!lines.length) return;
+  const before = estimateRoomCost(d).lines;
+  const delta =
+    lines.reduce(
+      (sum, l) =>
+        sum +
+        Math.round(l.totalPLN * 100) -
+        Math.round((before.find((old) => old.url === l.url)?.totalPLN ?? 0) * 100),
+      0
+    ) / 100;
+  return { lines, delta };
 }
 
 // The reducer replays the same decisions as the preview. Neither a stale ID
@@ -307,8 +328,8 @@ export function fillEstimate(base: RoomDesign, choices: readonly GapChoice[]) {
     });
   }
   // Report changes to dependent supplies and labour separately from selected packs.
-  // A loose cartridge can become a measured supply. Show just the net change.
-  const keyOf = (l: CostLine) => (l.id === linerioGlueId ? linerioGoodId : l.editableKey);
+  // A loose pack can become a measured supply. Show just the net change.
+  const keyOf = (l: CostLine) => fixedGoodId(l.id) ?? l.editableKey;
   const before = new Map(initial.lines.map((l) => [keyOf(l), l]));
   const after = new Map(cost.lines.map((l) => [keyOf(l), l]));
   const related = [];

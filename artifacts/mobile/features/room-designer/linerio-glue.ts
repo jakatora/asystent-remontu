@@ -5,10 +5,8 @@ import type { FinishProduct } from './finish-catalog';
 import { slatQuantity } from './slat-panels';
 import type { SupplyLine } from './supplies';
 import type { finishAreas } from './surface-measure';
-import { isWithdrawn } from './withdrawn-products';
-
-export const linerioGlueId = 'supply-vox-linerio-290';
-export const linerioGoodId = 'store:' + glue.store + ':' + glue.sku;
+import { acceptsPack, linerioGlueId } from './wall-supplies';
+export { linerioGlueId };
 
 // source: https://media2.castorama.pl/is/content/CastoramaPL/5905952290439_SDS_PL_CPpdf
 // Only the confirmed profiles, not lookalike panels. XS uses a different pattern.
@@ -31,18 +29,10 @@ export function linerioEligible(d: RoomDesign, p?: FinishProduct) {
     p.tileWM !== 0.122 ||
     p.tileHM !== 2.65 ||
     d.priceOverrides?.['wall-mount-' + p.id] != null ||
-    isWithdrawn(glue.sourceUrl)
+    !acceptsPack(d, glue)
   )
     return false;
-  // Do not infer the contents of a differently labelled older manual purchase.
-  const prior = d.goods?.find((g) => g.id === linerioGoodId || g.url === glue.sourceUrl);
-  return (
-    !prior ||
-    (prior.id === linerioGoodId &&
-      prior.url === glue.sourceUrl &&
-      prior.unit === glue.unit &&
-      !d.ownedItemIds?.includes(prior.id))
-  );
+  return true;
 }
 
 // source: https://api-bw.vox.pl/file/product/category/instruction/VOX-Instrukcja-monta%C5%BCu-Linerio-52024.pdf#page=6

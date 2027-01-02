@@ -2,6 +2,7 @@ import type { RoomDesign, RoomGood } from '@/types/room-designer';
 import { asShopGood, linkedCards, installationCards, isWithdrawn } from './local-shop';
 import { parseProductLink } from './product-link';
 import { adhesiveNeed } from './adhesive';
+import { isSteguSupply } from './wall-supplies';
 import { linerioGlueId } from './linerio-glue';
 import { estimateSupplies } from './supplies';
 import { finishAreas } from './surface-measure';
@@ -53,6 +54,7 @@ export function toolKit(design: RoomDesign) {
     if (products.length) groups.push({ id, title, help, products });
   }
   const supplies = estimateSupplies(design);
+  const gypsum = supplies.some((s) => isSteguSupply(s.id));
   const tiling = supplies.some((s) => s.family === 'adhesive');
   const paint = finishAreas(design).some((s) => s.finish === 'paint' && s.wall + (s.ceiling ?? 0) > 0);
   const waterproof = supplies.some((s) => s.family === 'waterproofing');
@@ -107,14 +109,24 @@ export function toolKit(design: RoomDesign) {
       '5902143118657'
     );
   else if (silicone) group('seal', 'Silikonowanie', 'Do kartuszy z silikonem.', '5905061085728');
-  if (paint || waterproof)
+  // source: https://stegu.pl/porady/instrukcje-montazu/instrukcja-montazu-plytek-gipsowych-ceglopodobnych-z-gotowa-fuga/
+  if (gypsum)
+    group(
+      'gypsum',
+      'Docinanie płytek gipsowych',
+      'Stegu zaleca piłkę do drewna. Wybierz jedną i sprawdź cięcie na próbce. Do wyrównania krawędzi przyda się tarka do gipsu.',
+      '3663602820000',
+      '3663602494331'
+    );
+  if (paint || waterproof || gypsum)
     group(
       'roll',
       paint ? 'Malowanie i gruntowanie' : 'Gruntowanie',
-      'Dobierz wałek i pędzel do podłoża oraz stosowanego preparatu.',
+      gypsum && !paint && !waterproof
+        ? 'Dobierz pędzel do podłoża i gruntu. Sprawdź zalecenia na opakowaniu.'
+        : 'Dobierz wałek i pędzel do podłoża oraz stosowanego preparatu.',
       '82798174',
-      '82799950',
-      '72102'
+      ...(paint || waterproof ? ['82799950', '72102'] : [])
     );
   if (supplies.some((s) => s.id.includes('underlay') || s.id === linerioGlueId))
     group('cut', 'Docinanie paneli', 'Dobierz brzeszczot do materiału.', '4006825619720');

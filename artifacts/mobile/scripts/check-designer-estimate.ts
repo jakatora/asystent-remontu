@@ -4,6 +4,7 @@ import { strict as assert } from 'node:assert';
 import type { RoomDesign, WallFinish } from '@/types/room-designer';
 import { createRoomDesign } from '@/features/room-designer/factory';
 import { fillEstimate, gapProducts, gapSurface } from '@/features/room-designer/estimate-gaps';
+import { STEGU_SUPPLIES, STEGU_WALLS } from '@/data/designer-stegu';
 import { LINERIO_GLUE } from '@/data/designer-linerio';
 import { SLAT_CARDS } from '@/data/designer-slat-panels';
 import { buildOrders } from '@/features/room-designer/room-orders';
@@ -137,3 +138,50 @@ for (const c of SLAT_CARDS) {
   }
 }
 console.log('Warianty wysokości i kształtu z lamelami', count);
+
+// Independent check from the wall perimeter and the actual openings, without
+// sharing the measurement, rounding or pooling code used by the shopping list.
+let gypsum = 0;
+for (const c of STEGU_WALLS) {
+  const product = getFinishProduct('tile:store:' + c.store + ':' + c.sku)!;
+  for (const shape of ['rect', 'l', 'niche'] as const) {
+    for (const heightM of [2.4, 2.7, 3.2]) {
+      const room = createRoomDesign({
+        roomType: 'pokoj',
+        heightM,
+        lengthM: 4.27,
+        widthM: 3.88,
+        shape,
+        withStarterLayout: true,
+      });
+      const saved = parseDesign(
+        serializeDesign({
+          ...room,
+          wallFinish: 'tiles',
+          wallMaterialId: product.id,
+          wallColor: product.color,
+        })
+      )!;
+      const outline = wallSegments(saved).reduce((a, r) => a + Math.hypot(r.x2 - r.x1, r.y2 - r.y1), 0);
+      const area = outline * saved.heightM - saved.openings.reduce((a, o) => a + o.widthM * o.heightM, 0);
+      const cost = estimateRoomCost(saved);
+      const packs = Math.ceil((area * 1.1) / c.pack - 1e-8);
+      assert.equal(cost.lines.find((l) => l.url === c.sourceUrl)?.quantity, packs, c.sku);
+      let subtotal = Math.round(c.value * 100) * packs;
+      for (const supply of STEGU_SUPPLIES) {
+        const quantity = Math.ceil(area / { glue: 1.5, primer: 50, seal: 8 }[supply.part] - 1e-8);
+        const line = cost.lines.filter((l) => l.url === supply.sourceUrl);
+        assert.equal(line.length, 1, c.sku);
+        assert.equal(line[0].quantity, quantity, c.sku);
+        subtotal += Math.round(supply.value * 100) * quantity;
+      }
+      const cart = buildOrders([saved], { pickup: false, postcode: '30-001', shareTools: false });
+      const seller = cart.orders.find((o) => o.seller === 'Stegu');
+      assert.equal(seller?.subtotal, subtotal, c.sku);
+      assert.equal(seller?.delivery.reason, 'marketplace', c.sku);
+      assert.equal(cart.final, undefined, c.sku);
+      gypsum++;
+    }
+  }
+}
+console.log('Warianty z płytkami gipsowymi, montażem i dostawą', gypsum);

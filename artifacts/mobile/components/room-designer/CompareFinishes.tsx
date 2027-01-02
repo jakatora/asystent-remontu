@@ -1,3 +1,5 @@
+import { GypsumBudget } from './GypsumBudget';
+import { steguEligible } from '@/features/room-designer/wall-supplies';
 import { linerioEligible, linerioGlueId } from '@/features/room-designer/linerio-glue';
 import { usageLabel } from '@/features/room-designer/surface-measure';
 import React, { useMemo, useState } from 'react';
@@ -343,6 +345,7 @@ export function CompareFinishes({
           Klej VOX na pokój · {glue.quantity} opak. · {glue.owned ? 'Mam już' : formatPln(glue.totalPLN).replace(' ', '\u00a0')}
         </Txt>
       )}
+      {steguEligible(preview, product) && <GypsumBudget lines={budget.lines} prefix="sample" />}
       {manualMount && (
         <Txt testID="sample-mount" w="semibold" style={small}>
           {manualMount.missing
