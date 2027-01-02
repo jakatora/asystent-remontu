@@ -92,6 +92,20 @@ Dotknięte pliki: `app/designer/[id].tsx` (wysokość widoku 3D na wąskim telef
 - Sofa i fotel mają splot tkaniny.
 - Płytki podłogi są scalone w jedną siatkę. Tekstury tkaniny są współdzielone i nie są zwalniane przy zmianie pokoju.
 
+## 2027-01-02 — Grok, etap 6 (grafika 3D)
+
+Gałąź: `grok/wnetrza-grafika-3d`. Scalono `codex/remont-wnetrza-20270101` (`f3219fac`). Reducera, schematu i szablonów nie zmieniano.
+
+Dotknięte pliki: `camera.ts`, `useOrbitCamera.ts`, `RoomView3D.tsx`, `RoomView3D.web.tsx`, `three-builder.ts`, `furniture-models.ts`, `textures.ts`, `app/designer/[id].tsx`, `stage6-graphics.test.ts`.
+
+- Wieczorem abażur lampy podłogowej ma jedną bryłę z wewnętrzną poświatą. Tylna ścianka przezroczystego klosza nie rysuje drugiego cienia.
+- Widok „Z wnętrza” stoi na wysokości oczu około 1,6 m w wolnej podłodze i patrzy na główną ścianę. Płaszczyzna bliska kamery to 0,08 m.
+- Fartuch kuchenny idzie ciągłym pasem nad blatem: do spodu szafki wiszącej albo około 60 cm tam, gdzie szafki nie ma.
+- Blaty stołu i stolika mają drobny rysunek drewna, inny niż deski podłogi.
+- Na wąskim telefonie pokój w izometrii wypełnia około 90% szerokości płótna, a wysokość płótna jest przycięta do rzutu pokoju.
+
+Sofa przesunęła się z `2.700, 3.600` na `2.900, 3.750`. Jedno cofnięcie przywróciło start. „Obróć 90°” i cofnięcie obrotu też działają.
+
 ## Zasady na kolejne etapy
 
 - Grok scala bazę Codexa przez merge, bez rebase i bez pushowania na gałąź Codexa.

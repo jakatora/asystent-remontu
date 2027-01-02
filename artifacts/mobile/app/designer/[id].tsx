@@ -55,7 +55,7 @@ import { deviceFor, isDevice } from '@/features/room-designer/electric-kind';
 import { countInstallations, formatInstallationSummary, isInstallationKind, canAdjustMount, itemBaseYM } from '@/features/room-designer/placement';
 import { findVariantSiblings } from '@/features/room-designer/variants';
 import { isTypingTarget, shortcutFromKeyboardEvent } from '@/features/room-designer/shortcuts';
-import { CAMERA_PRESETS } from '@/features/room-designer/camera';
+import { CAMERA_PRESETS, phoneIsoCanvasHeight } from '@/features/room-designer/camera';
 import { FLOOR_FINISHES, STYLE_PRESETS, WALL_COLORS, WALL_FINISHES } from '@/features/room-designer/presets';
 import { layoutIssues } from '@/features/room-designer/opening-products';
 import { computeRoomAreas } from '@/features/room-designer/geometry';
@@ -587,7 +587,11 @@ export default function DesignerEditorScreen() {
                   minHeight: 0,
                   overflow: 'hidden',
                   width: '100%',
-                  height: phonePortrait && !showPlan ? Math.round((width - 20) * 1.25) : undefined,
+                  height: phonePortrait && !showPlan
+                    ? editor.cameraPreset === 'isometric' && !detail
+                      ? phoneIsoCanvasHeight(design, width - 20)
+                      : Math.round((width - 20) * 1.05)
+                    : undefined,
                 }}
               >
                 <View style={{ flex: 1, minHeight: 0 }}>

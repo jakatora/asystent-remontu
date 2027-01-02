@@ -6,7 +6,7 @@ import { sinkDrawing } from './sink-drawing';
 import { visualTopThickness, sinkOutline } from './sink-tops';
 import { sinkFinish, sinkProduct, type SinkCard } from './sink-products';
 import { sinkLocal } from './sink-layout';
-import { createFloorTexture } from './textures';
+import { createFurnitureWoodTexture } from './textures';
 import { upholsteryTexture } from './fabric-textures';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -466,7 +466,7 @@ export function buildFurnitureModel(item: PlacedItem, variant: 'cook' | 'prep' |
   }
 
   if (item.kind === 'dining-table' || item.kind === 'coffee-table') {
-    const wood = createFloorTexture('oak-panels', item.kind === 'dining-table' ? '#C4A574' : tone.body, w, d);
+    const wood = createFurnitureWoodTexture(item.kind === 'dining-table' ? '#C4A574' : tone.body);
     const top = new THREE.Mesh(
       new RoundedBoxGeometry(w, 0.042, d, 3, 0.012),
       new THREE.MeshStandardMaterial({ color: '#FFFFFF', map: wood, roughness: 0.48, metalness: 0.04 })

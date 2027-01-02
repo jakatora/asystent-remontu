@@ -22,11 +22,11 @@ export function useOrbitCamera(
   const focused = detail ? item : undefined;
   const pose = useMemo(
     () => (focused ? detailCamera(focused, design.heightM) : cameraFacingWall(preset, design, wall, aspect)),
-    [preset, design.lengthM, design.widthM, design.heightM, design.shape, design.cutout, wall, focused, aspect]
+    [preset, design.lengthM, design.widthM, design.heightM, design.shape, design.cutout, design.niche, design.items, wall, focused, aspect]
   );
   const spherical = useMemo(
-    () => cartesianToSpherical(pose.position, pose.target, detail ? 0.12 : 0.8),
-    [pose, detail]
+    () => cartesianToSpherical(pose.position, pose.target, detail ? 0.12 : preset === 'interior' ? 0.35 : 0.8),
+    [pose, detail, preset]
   );
 
   const [theta, setTheta] = useState(spherical.theta);
@@ -42,6 +42,7 @@ export function useOrbitCamera(
     design.widthM,
     design.heightM,
     wall,
+    aspect.toFixed(3),
   ].join('/');
   const lastPreset = useRef(poseKey);
 
@@ -54,25 +55,26 @@ export function useOrbitCamera(
   }
 
   const allowUp = preset === 'ceiling' && !detail;
+  const maxPhi = allowUp ? Math.PI - 0.08 : preset === 'interior' && !detail ? Math.PI / 2 + 0.32 : Math.PI / 2 - 0.08;
   const position = useMemo(
-    () => sphericalToCartesian(target, radius, theta, phi, allowUp),
-    [target, radius, theta, phi, allowUp]
+    () => sphericalToCartesian(target, radius, theta, phi, allowUp, maxPhi),
+    [target, radius, theta, phi, allowUp, maxPhi]
   );
 
   const orbit = useCallback((dx: number, dy: number) => {
     setTheta((value) => value - dx * 0.008);
-    setPhi((value) => Math.min((allowUp ? Math.PI : Math.PI / 2) - 0.08, Math.max(0.08, value + dy * 0.008)));
-  }, [allowUp]);
+    setPhi((value) => Math.min(maxPhi, Math.max(0.08, value + dy * 0.008)));
+  }, [maxPhi]);
 
   const zoom = useCallback(
     (delta: number) => {
       setRadius((value) =>
         detail
           ? Math.max(0.12, Math.min(60, value * Math.exp(delta * 0.16)))
-          : Math.min(60, Math.max(1.4, value + delta))
+          : Math.min(60, Math.max(preset === 'interior' ? 0.4 : 1.4, value + delta))
       );
     },
-    [detail]
+    [detail, preset]
   );
 
   const pan = useCallback((dx: number, dy: number) => {
@@ -80,12 +82,12 @@ export function useOrbitCamera(
   }, []);
 
   const reset = useCallback(() => {
-    const next = cartesianToSpherical(pose.position, pose.target, detail ? 0.12 : 0.8);
+    const next = cartesianToSpherical(pose.position, pose.target, detail ? 0.12 : preset === 'interior' ? 0.35 : 0.8);
     setTheta(next.theta);
     setPhi(next.phi);
     setRadius(next.radius);
     setTarget([...pose.target]);
-  }, [pose, detail]);
+  }, [pose, detail, preset]);
 
   return { detail: !!focused, position, target, fov: pose.fov, orbit, zoom, pan, reset };
 }

@@ -284,6 +284,28 @@ export function createFloorTexture(
   return textureFromPixels(canvas, Math.max(1, lengthM / 1.6), Math.max(1, widthM / 1.6), key);
 }
 
+/** Fine furniture grain, distinct from the wide floor-plank pattern. */
+export function createFurnitureWoodTexture(color: string): THREE.DataTexture {
+  const key = cacheKey(['furniture-wood', color]);
+  const cached = textureCache.get(key);
+  if (cached) return cached;
+  const canvas = new PixelCanvas(256, 256);
+  canvas.fill(color);
+  const grain = rgbCss(shadeRgb(color, -36));
+  const light = rgbCss(shadeRgb(color, 22));
+  for (let i = 0; i < 64; i++) {
+    const y = 2 + i * 4;
+    canvas.strokeCubic(0, y, 64, y + (i % 2 === 0 ? 1.3 : -1.1), 150, y + ((i % 3) - 1) * 0.7, 256, y + 0.4, i % 3 === 0 ? light : grain, 1.4);
+  }
+  for (let i = 0; i < 140; i++) {
+    canvas.fillRect((i * 37) % 256, (i * 53) % 256, 1, 2, shadeRgb(color, (i % 5) - 2));
+  }
+  // Low repeat keeps the grain fine on a table top; floor planks stay on the larger floor texture.
+  const texture = textureFromPixels(canvas, 1.8, 1.3, key, false);
+  texture.userData.furnitureWood = true;
+  return texture;
+}
+
 export function createWallTexture(finish: WallFinish, color: string, visual?: FinishVisual): THREE.DataTexture {
   const surfaceWM = visual?.surfaceWM && visual.surfaceWM > 0 ? visual.surfaceWM : 2.4;
   const surfaceHM = visual?.surfaceHM && visual.surfaceHM > 0 ? visual.surfaceHM : 2.6;

@@ -124,7 +124,7 @@ export function RoomView3D({
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#D6DEE8');
     applyRoomEnvironment(renderer, scene, compact);
-    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 80);
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.08, 80);
     let root = buildThreeRoom(designRef.current, presetRef.current);
     scene.add(root);
     let builtKey = '';

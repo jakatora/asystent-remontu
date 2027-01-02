@@ -186,8 +186,9 @@ function addLampShade(
     emissive: spec.lightOff ? '#000000' : spec.evening ? '#FFD7A1' : spec.dayColor,
     emissiveIntensity: spec.lightOff ? 0 : spec.evening ? spec.eveningIntensity : spec.dayIntensity,
     transparent: lit,
-    opacity: lit ? 0.74 : 1,
-    side: lit ? THREE.DoubleSide : THREE.FrontSide,
+    opacity: lit ? 0.78 : 1,
+    // Front faces only: the far side of a transparent shade otherwise reads as a second shade.
+    side: THREE.FrontSide,
     depthWrite: !lit,
     roughness: 0.62,
   });
@@ -195,9 +196,9 @@ function addLampShade(
   root.add(shade);
   if (!lit) return;
   const glow = cyl(
-    spec.radiusTop * 0.72,
-    spec.radiusBottom * 0.72,
-    spec.height * 0.78,
+    spec.radiusTop * 0.62,
+    spec.radiusBottom * 0.62,
+    spec.height * 0.7,
     '#FFE8C4',
     0,
     spec.y,
@@ -1171,6 +1172,13 @@ function addFixtureGapShadow(group: THREE.Group, design: RoomDesign): void {
   group.add(shadow);
 }
 
+function counterSpanOnWall(item: PlacedItem, wall: WallId): number {
+  const swapped = Math.abs(Math.round(item.rotationDeg / 90)) % 2 === 1;
+  const alongX = wall === 'north' || wall === 'south';
+  if (alongX) return swapped ? item.depthM : item.widthM;
+  return swapped ? item.widthM : item.depthM;
+}
+
 function addBacksplashes(group: THREE.Group, design: RoomDesign, hidden: readonly WallId[]): void {
   const counters = visiblePlanItems(design).filter((item) => item.kind === 'kitchen-counter' || item.kind === 'sink');
   if (!counters.length) return;
@@ -1181,42 +1189,64 @@ function addBacksplashes(group: THREE.Group, design: RoomDesign, hidden: readonl
     look: 'plytka',
     surface: 'mat',
   });
+  const cabinets = visiblePlanItems(design).filter((item) => item.kind === 'wall-cabinet');
   for (const item of counters) {
     const wall = wallForAttachedItem(item) ?? nearestWall(design, item.x, item.y);
     const alongX = wall === 'north' || wall === 'south';
-    const span = alongX ? item.widthM : item.depthM;
-    const cabinet = visiblePlanItems(design).find((entry) => {
-      if (entry.kind !== 'wall-cabinet') return false;
-      const cabinetWall = wallForAttachedItem(entry) ?? nearestWall(design, entry.x, entry.y);
-      if (cabinetWall !== wall) return false;
-      const gap = alongX ? Math.abs(entry.x - item.x) : Math.abs(entry.y - item.y);
-      return gap < (alongX ? item.widthM : item.depthM) / 2 + entry.widthM / 2;
-    });
-    const top = cabinet ? itemBaseYM(cabinet, design.heightM) - 0.01 : item.heightM + 0.54;
-    const height = Math.max(0.42, top - item.heightM - 0.02);
-    const y = item.heightM + 0.02 + height / 2;
-    const splash = new THREE.Mesh(
-      new THREE.PlaneGeometry(span * 0.98, height),
-      mat('#FFFFFF', { map, roughness: 0.32, metalness: 0.04 })
-    );
-    if (wall === 'north') splash.position.set(item.x, y, WALL_T / 2 + 0.008);
-    if (wall === 'south') {
-      splash.position.set(item.x, y, design.widthM - WALL_T / 2 - 0.008);
-      splash.rotation.y = Math.PI;
+    const span = counterSpanOnWall(item, wall);
+    const center = alongX ? item.x : item.y;
+    const start = center - span / 2;
+    const end = center + span / 2;
+    const cuts = [start, end];
+    const covers: Array<{ from: number; to: number; top: number }> = [];
+    for (const cabinet of cabinets) {
+      const cabinetWall = wallForAttachedItem(cabinet) ?? nearestWall(design, cabinet.x, cabinet.y);
+      if (cabinetWall !== wall) continue;
+      const cabinetSpan = counterSpanOnWall(cabinet, wall);
+      const cabinetCenter = alongX ? cabinet.x : cabinet.y;
+      const from = Math.max(start, cabinetCenter - cabinetSpan / 2);
+      const to = Math.min(end, cabinetCenter + cabinetSpan / 2);
+      if (to - from < 0.04) continue;
+      covers.push({ from, to, top: itemBaseYM(cabinet, design.heightM) - 0.01 });
+      cuts.push(from, to);
     }
-    if (wall === 'west') {
-      splash.position.set(WALL_T / 2 + 0.008, y, item.y);
-      splash.rotation.y = Math.PI / 2;
+    cuts.sort((a, b) => a - b);
+    const unique = cuts.filter((value, index) => index === 0 || value - cuts[index - 1] > 0.02);
+    const bottom = item.heightM + 0.02;
+    const openTop = bottom + 0.6;
+    for (let i = 0; i < unique.length - 1; i++) {
+      const from = unique[i];
+      const to = unique[i + 1];
+      const mid = (from + to) / 2;
+      const cover = covers.find((entry) => mid >= entry.from - 0.001 && mid <= entry.to + 0.001);
+      const top = cover ? Math.max(bottom + 0.28, cover.top) : openTop;
+      const height = Math.max(0.28, top - bottom);
+      const splash = new THREE.Mesh(
+        new THREE.PlaneGeometry(Math.max(0.08, to - from - 0.01), height),
+        mat('#FFFFFF', { map, roughness: 0.32, metalness: 0.04 })
+      );
+      const along = (from + to) / 2;
+      const y = bottom + height / 2;
+      if (wall === 'north') splash.position.set(along, y, WALL_T / 2 + 0.008);
+      if (wall === 'south') {
+        splash.position.set(along, y, design.widthM - WALL_T / 2 - 0.008);
+        splash.rotation.y = Math.PI;
+      }
+      if (wall === 'west') {
+        splash.position.set(WALL_T / 2 + 0.008, y, along);
+        splash.rotation.y = Math.PI / 2;
+      }
+      if (wall === 'east') {
+        splash.position.set(design.lengthM - WALL_T / 2 - 0.008, y, along);
+        splash.rotation.y = -Math.PI / 2;
+      }
+      splash.name = `backsplash-${wall}-${item.id}-${i}`;
+      splash.userData.wall = wall;
+      splash.userData.spanM = to - from;
+      splash.visible = !hidden.includes(wall);
+      splash.receiveShadow = true;
+      group.add(splash);
     }
-    if (wall === 'east') {
-      splash.position.set(design.lengthM - WALL_T / 2 - 0.008, y, item.y);
-      splash.rotation.y = -Math.PI / 2;
-    }
-    splash.name = `backsplash-${wall}-${item.id}`;
-    splash.userData.wall = wall;
-    splash.visible = !hidden.includes(wall);
-    splash.receiveShadow = true;
-    group.add(splash);
   }
 }
 

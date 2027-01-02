@@ -1,4 +1,23 @@
-import type { CameraPose, CameraPresetId, RoomDesign, WallId } from '@/types/room-designer';
+import { collisionLayer, itemAabb } from './geometry';
+import { pointInRoom, roomOutline } from './room-shape';
+import type { CameraPose, CameraPresetId, FurnitureKind, PlacedItem, RoomDesign, WallId } from '@/types/room-designer';
+
+type CameraDesign = Pick<RoomDesign, 'lengthM' | 'widthM' | 'heightM'> &
+  Partial<Pick<RoomDesign, 'shape' | 'cutout' | 'niche' | 'items'>>;
+
+const FEATURE_WALL_SCORE: Partial<Record<FurnitureKind, number>> = {
+  'wall-tv': 6,
+  'range-hood': 6,
+  shower: 5,
+  bed: 5,
+  bathtub: 4,
+  'kitchen-counter': 3,
+  'wall-cabinet': 2,
+  mirror: 2,
+  wardrobe: 2,
+  washbasin: 2,
+  'tv-stand': 2,
+};
 
 export const CAMERA_PRESETS: readonly { id: CameraPresetId; labelPl: string }[] = [
   { id: 'isometric', labelPl: 'Izometryczny 3D' },
@@ -49,8 +68,9 @@ export function roomFov(
           const vy = Math.abs(dx * up[0] + dy * up[1] + dz * up[2]);
           tangent = Math.max(tangent, vy / depth, hx / (aspect * depth));
         }
-    // Small margin so the cutaway stays inside the viewport on desktop and phone.
-    return Math.min(140, (Math.atan(tangent * (aspect < 1 ? 1.05 : 1.08)) * 360) / Math.PI);
+    // Phone canvases are closer to square, so a tighter margin lets the room fill about 90% of the width.
+    const margin = aspect < 1.7 ? 1.05 : 1.08;
+    return Math.min(140, (Math.atan(tangent * margin) * 360) / Math.PI);
   }
   const min = preset === 'top' ? 42 : 57;
   return Math.min(
@@ -61,7 +81,7 @@ export function roomFov(
 
 export function cameraForPreset(
   preset: CameraPresetId,
-  design: Pick<RoomDesign, 'lengthM' | 'widthM' | 'heightM' | 'shape' | 'cutout'>,
+  design: CameraDesign,
   aspect = 1.45
 ): CameraPose {
   const cx = design.lengthM / 2;
@@ -93,11 +113,7 @@ export function cameraForPreset(
       };
     }
     case 'interior':
-      return {
-        position: [cx, 1.62, Math.max(0.55, design.widthM * 0.2)],
-        target: [cx, 1.05, design.widthM * 0.72],
-        fov: 58,
-      };
+      return interiorCamera(design);
     default:
       const diag = Math.hypot(design.lengthM, design.widthM);
       const wide = aspect >= 0.9;
@@ -113,8 +129,244 @@ export function cameraForPreset(
   }
 }
 
+function nearestWallOf(design: Pick<RoomDesign, 'lengthM' | 'widthM'>, x: number, y: number): WallId {
+  const distances: Array<{ wall: WallId; dist: number }> = [
+    { wall: 'north', dist: y },
+    { wall: 'south', dist: design.widthM - y },
+    { wall: 'west', dist: x },
+    { wall: 'east', dist: design.lengthM - x },
+  ];
+  distances.sort((a, b) => a.dist - b.dist);
+  return distances[0].wall;
+}
+
+function featureWall(design: CameraDesign): WallId {
+  const scores: Record<WallId, number> = { north: 0, south: 0, east: 0, west: 0 };
+  for (const item of design.items ?? []) {
+    const weight = FEATURE_WALL_SCORE[item.kind] ?? 0;
+    if (!weight) continue;
+    scores[nearestWallOf(design, item.x, item.y)] += weight;
+  }
+  const ranked = (Object.entries(scores) as Array<[WallId, number]>).sort((a, b) => b[1] - a[1]);
+  return ranked[0][1] > 0 ? ranked[0][0] : 'north';
+}
+
+function featureTarget(design: CameraDesign, wall: WallId): [number, number, number] {
+  const y = Math.min(1.46, design.heightM * 0.54);
+  if (wall === 'north') return [design.lengthM / 2, y, 0.18];
+  if (wall === 'south') return [design.lengthM / 2, y, design.widthM - 0.18];
+  if (wall === 'west') return [0.18, y, design.widthM / 2];
+  return [design.lengthM - 0.18, y, design.widthM / 2];
+}
+
+function floorClearance(design: CameraDesign, x: number, z: number, boxes: ReturnType<typeof itemAabb>[]): number {
+  const outline = roomOutline({
+    lengthM: design.lengthM,
+    widthM: design.widthM,
+    shape: design.shape,
+    cutout: design.cutout,
+    niche: design.niche,
+  });
+  if (!pointInRoom(x, z, outline, 0)) return -1;
+  let clear = Math.min(x, z, design.lengthM - x, design.widthM - z);
+  for (const box of boxes) {
+    const dx = x < box.minX ? box.minX - x : x > box.maxX ? x - box.maxX : 0;
+    const dz = z < box.minY ? box.minY - z : z > box.maxY ? z - box.maxY : 0;
+    if (dx === 0 && dz === 0) return -1;
+    clear = Math.min(clear, Math.hypot(dx, dz));
+  }
+  return clear;
+}
+
+function sightBlocked(
+  design: CameraDesign,
+  x: number,
+  z: number,
+  focus: readonly [number, number, number],
+  wall: WallId
+): boolean {
+  for (const item of design.items ?? []) {
+    if (collisionLayer(item.kind) !== 'floor') continue;
+    if (item.heightM < 0.55) continue;
+    if ((FEATURE_WALL_SCORE[item.kind] ?? 0) >= 3) continue;
+    const box = itemAabb(item);
+    const pad = 0.16;
+    if (segmentHitsBox(x, z, focus[0], focus[2], box.minX - pad, box.maxX + pad, box.minY - pad, box.maxY + pad)) return true;
+    const nearEdge =
+      wall === 'north' ? box.minY : wall === 'south' ? design.widthM - box.maxY : wall === 'west' ? box.minX : design.lengthM - box.maxX;
+    const camAhead = wallDistance(design, wall, x, z);
+    const lateralGap =
+      wall === 'north' || wall === 'south'
+        ? x < box.minX ? box.minX - x : x > box.maxX ? x - box.maxX : 0
+        : z < box.minY ? box.minY - z : z > box.maxY ? z - box.maxY : 0;
+    // Stay on the feature side of loose furniture so a table or chair does not sit in front of the lens.
+    if (camAhead > nearEdge + 0.04 && lateralGap < 1.15) return true;
+  }
+  return false;
+}
+
+function segmentHitsBox(
+  x0: number,
+  z0: number,
+  x1: number,
+  z1: number,
+  minX: number,
+  maxX: number,
+  minZ: number,
+  maxZ: number
+): boolean {
+  const dx = x1 - x0;
+  const dz = z1 - z0;
+  let t0 = 0;
+  let t1 = 1;
+  const clip = (p: number, q: number) => {
+    if (Math.abs(p) < 1e-8) return q >= 0;
+    const t = q / p;
+    if (p < 0) {
+      if (t > t1) return false;
+      if (t > t0) t0 = t;
+    } else {
+      if (t < t0) return false;
+      if (t < t1) t1 = t;
+    }
+    return true;
+  };
+  return clip(-dx, x0 - minX) && clip(dx, maxX - x0) && clip(-dz, z0 - minZ) && clip(dz, maxZ - z0) && t1 - t0 > 0.04;
+}
+
+function wallDistance(design: CameraDesign, wall: WallId, x: number, z: number): number {
+  if (wall === 'north') return z;
+  if (wall === 'south') return design.widthM - z;
+  if (wall === 'west') return x;
+  return design.lengthM - x;
+}
+
+function featureFocus(design: CameraDesign, wall: WallId): [number, number, number] {
+  const base = featureTarget(design, wall);
+  const features = (design.items ?? []).filter((item) => (FEATURE_WALL_SCORE[item.kind] ?? 0) >= 3);
+  const onWall = features.filter((item) => nearestWallOf(design, item.x, item.y) === wall);
+  if (!onWall.length) return base;
+  const along = onWall.reduce((sum, item) => sum + (wall === 'north' || wall === 'south' ? item.x : item.y), 0) / onWall.length;
+  // Pull the look point toward an adjoining counter run so an L-shaped splash stays in frame.
+  const adjoining = (design.items ?? []).filter((item) => item.kind === 'kitchen-counter' && nearestWallOf(design, item.x, item.y) !== wall);
+  let focus = along;
+  if (adjoining.length && (wall === 'north' || wall === 'south')) {
+    const side = adjoining.reduce((sum, item) => sum + item.x, 0) / adjoining.length;
+    focus = along * 0.62 + side * 0.38;
+  }
+  if (wall === 'north' || wall === 'south') return [focus, base[1], base[2]];
+  return [base[0], base[1], along];
+}
+
+/** Stand at eye height in the freest floor patch and look at the main feature wall. */
+function interiorCamera(design: CameraDesign): CameraPose {
+  const eye = Math.min(1.6, Math.max(1.35, design.heightM - 0.45));
+  const wall = featureWall(design);
+  const focus = featureFocus(design, wall);
+  const boxes = (design.items ?? [])
+    .filter((item: PlacedItem) => collisionLayer(item.kind) === 'floor')
+    .map((item) => itemAabb(item));
+  const step = Math.max(0.07, Math.min(design.lengthM, design.widthM) / 32);
+
+  const pick = (minAhead: number, minClear: number) => {
+    let best = { x: design.lengthM / 2, z: design.widthM / 2, score: -1, clear: -1 };
+    for (let x = 0.32; x <= design.lengthM - 0.32; x += step) {
+      for (let z = 0.32; z <= design.widthM - 0.32; z += step) {
+        const clear = floorClearance(design, x, z, boxes);
+        if (clear < minClear) continue;
+        const ahead = wallDistance(design, wall, x, z);
+        if (ahead < minAhead) continue;
+        if (sightBlocked(design, x, z, focus, wall)) continue;
+        const lateral =
+          wall === 'north' || wall === 'south'
+            ? Math.abs(x - focus[0]) / Math.max(design.lengthM, 0.1)
+            : Math.abs(z - focus[2]) / Math.max(design.widthM, 0.1);
+        // Stay in free floor, and stand far enough back that a nearby counter or tub does not fill the frame.
+        const score = clear * 3.2 + Math.min(ahead, 2.1) * 2.4 - lateral * 0.9;
+        if (score > best.score) best = { x, z, score, clear };
+      }
+    }
+    return best;
+  };
+
+  let best = pick(1.2, 0.4);
+  if (best.score < 0) best = pick(0.95, 0.32);
+  if (best.score < 0) best = pick(0.7, 0.24);
+  if (best.score < 0) best = pick(0.5, 0.16);
+  if (best.score < 0) best = { x: design.lengthM * 0.5, z: design.widthM * 0.55, score: 0, clear: 0 };
+
+  // Look at the feature from the chosen stance, slightly below eye height.
+  const target: [number, number, number] = [focus[0], Math.min(1.42, design.heightM * 0.52), focus[2]];
+  const compact = Math.min(design.lengthM, design.widthM) < 3.4;
+  return {
+    position: [best.x, eye, best.z],
+    target,
+    fov: compact ? 78 : 68,
+  };
+}
+
+function isoBasis(design: CameraDesign, aspect: number) {
+  const { position, target } = cameraForPreset('isometric', design, aspect);
+  const forward = [target[0] - position[0], target[1] - position[1], target[2] - position[2]];
+  const fl = Math.hypot(...forward) || 1;
+  const f = forward.map((v) => v / fl);
+  let right = [-f[2], 0, f[0]];
+  const rl = Math.hypot(...right) || 1;
+  right = right.map((v) => v / rl);
+  const up = [
+    right[1] * f[2] - right[2] * f[1],
+    right[2] * f[0] - right[0] * f[2],
+    right[0] * f[1] - right[1] * f[0],
+  ];
+  return { position, f, right, up };
+}
+
+function projectIsoBounds(design: CameraDesign, aspect: number): { widthFrac: number; heightFrac: number } {
+  const { position, f, right, up } = isoBasis(design, aspect);
+  const fitted = roomFov(cameraForPreset('isometric', design, aspect).fov, aspect, 'isometric', design);
+  const tan = Math.tan((fitted * Math.PI) / 360);
+  let minX = 1, maxX = -1, minY = 1, maxY = -1;
+  for (const x of [0, design.lengthM])
+    for (const y of [0, design.heightM])
+      for (const z of [0, design.widthM]) {
+        const dx = x - position[0], dy = y - position[1], dz = z - position[2];
+        const depth = dx * f[0] + dy * f[1] + dz * f[2];
+        if (depth <= 0.05) continue;
+        const ndcX = (dx * right[0] + dy * right[1] + dz * right[2]) / (depth * tan * aspect);
+        const ndcY = (dx * up[0] + dy * up[1] + dz * up[2]) / (depth * tan);
+        minX = Math.min(minX, ndcX);
+        maxX = Math.max(maxX, ndcX);
+        minY = Math.min(minY, ndcY);
+        maxY = Math.max(maxY, ndcY);
+      }
+  return { widthFrac: (maxX - minX) / 2, heightFrac: (maxY - minY) / 2 };
+}
+
+/** Phone portrait canvas height that hugs the projected isometric room. */
+export function phoneIsoCanvasHeight(design: CameraDesign, canvasWidth: number): number {
+  const width = Math.max(160, canvasWidth);
+  let height = Math.round(width * 0.74);
+  for (let i = 0; i < 8; i++) {
+    const bounds = projectIsoBounds(design, width / Math.max(height, 1));
+    // A shorter canvas widens the lens fit and shrinks the room on screen, so only trim while width stays filled.
+    if (bounds.widthFrac < 0.9) {
+      height = Math.round(height * 1.035);
+    } else if (bounds.heightFrac < 0.9) {
+      height = Math.round(height * (bounds.heightFrac / 0.93));
+    } else {
+      break;
+    }
+    height = Math.max(Math.round(width * 0.5), Math.min(height, Math.round(width * 0.92)));
+  }
+  return height;
+}
+
+export function isometricWidthFill(design: CameraDesign, aspect: number): number {
+  return projectIsoBounds(design, aspect).widthFrac;
+}
+
 /** Rotate the initial cutaway around the room, so it never hides the selected wall. */
-export function cameraFacingWall(preset:CameraPresetId,design:Pick<RoomDesign,'lengthM'|'widthM'|'heightM'>,wall?:WallId|null,aspect=1.45):CameraPose{
+export function cameraFacingWall(preset:CameraPresetId,design:CameraDesign,wall?:WallId|null,aspect=1.45):CameraPose{
   const pose=cameraForPreset(preset,design,aspect);
   if(preset!=='isometric'||!wall)return pose;
   const [x,y,z]=pose.position;
@@ -152,9 +404,10 @@ export function sphericalToCartesian(
   radius: number,
   theta: number,
   phi: number,
-  allowUp = false
+  allowUp = false,
+  maxPhi = (allowUp ? Math.PI : Math.PI / 2) - 0.08
 ): [number, number, number] {
-  const clampedPhi = Math.min((allowUp ? Math.PI : Math.PI / 2) - 0.08, Math.max(0.08, phi));
+  const clampedPhi = Math.min(maxPhi, Math.max(0.08, phi));
   return [
     target[0] + radius * Math.sin(clampedPhi) * Math.sin(theta),
     target[1] + radius * Math.cos(clampedPhi),

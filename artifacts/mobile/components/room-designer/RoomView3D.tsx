@@ -356,7 +356,7 @@ export function RoomView3D({
         const camera = new THREE.PerspectiveCamera(
           42,
           gl.drawingBufferWidth / Math.max(gl.drawingBufferHeight, 1),
-          0.1,
+          0.08,
           80
         );
         const root = buildThreeRoom(designRef.current, presetRef.current);
