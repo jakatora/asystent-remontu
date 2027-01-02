@@ -1365,7 +1365,29 @@ W trybie `--delivery` skrypt sprawdza główną ofertę, dostępność, minimaln
 
 ### Dostawy materiałów i porównanie próbek
 
-W kontroli z 2027-01-02 dla „czarna płytka” w łazience i kodu 30-001 obliczono dostawę dla 24 ze 156 wyników podłogi i 34 ze 130 wyników ściany. [Merkury Market](https://www.merkurymarket.pl/koszty-dostawy/) podaje stawki miejskie. Na [karcie Solace Black](https://www.merkurymarket.pl/produkt/gres-solace-black-high-glossy-rekt-6060,151995.html) nie potwierdzono kosztu krajowej przesyłki paletowej. Poza rozpoznaną strefą zostaje on do sprawdzenia.
+#### Jak porównać czarne płytki z dostawą?
+
+1. Otwórz **Materiały** w projekcie łazienki. Wybierz podłogę albo ściany, wpisz „czarna płytka”, włącz **Z dostawą** i podaj swój kod pocztowy. Jeśli pod kodem jest kilka stref, wybierz miejscowość.
+2. Porównaj kwoty za całe opakowania z zapasem. Dla płytek z wycenioną dostawą widzisz koszt osobnego zamówienia. W **Zakupach** sprawdź, ile zapłacisz za wspólne zamówienie do wszystkich wybranych pomieszczeń.
+3. Odhacz to, co już masz. Aplikacja przeliczy dostawę pozostałych pozycji. Jeśli nie zna stawki dla nowego zestawu, pokaże sumę częściową.
+
+Przykłady z 2027-01-02 dla łazienki 2,6 × 2,2 × 2,6 m z domyślnymi otworami. Dla kodów 00-002 i 30-001 udało się policzyć 24 ze 156 wyników na podłogę i 34 ze 130 na ściany. Poniższe ceny dotyczą wyłącznie płytek, bez kleju, wniesienia i montażu.
+
+| Wybór | Płytki | Z dostawą 00-002 | Z dostawą 30-001 |
+| --- | ---: | ---: | ---: |
+| 5 opak. [Vertigo Black](https://www.merkurymarket.pl/produkt/gres-patchwork-vertigo-black-29-829-8,69448.html) | 478,14 zł | 597,14 zł | 523,14 zł |
+| 5 opak. [Solace Black](https://www.merkurymarket.pl/produkt/gres-solace-black-high-glossy-rekt-6060,151995.html) | 784,80 zł | 903,80 zł | 829,80 zł |
+| 5 opak. Solace i 17 opak. [Maxigen](https://www.merkurymarket.pl/produkt/gres-maxigen-black-high-glossy-rekt-6060,108329.html) | 2985,55 zł | 3104,55 zł | 2985,55 zł |
+
+**Skąd różnica jednego grosza?** Pięć opakowań Vertigo pokrywa 6,65 m². Sklep mnoży 6,65 m² przez 71,90 zł/m² i zaokrągla całą pozycję do 478,14 zł. Mnożenie wyświetlanej ceny opakowania 95,63 zł przez pięć dałoby 478,15 zł. Własną cenę aplikacja liczy za opakowanie.
+
+**Kiedy warto dokupić paczkę?** Dla podłogi 9 × 5,9 m potrzeba 41 opakowań Solace z zapasem. Przy kodzie 00-002 jedno zamówienie kosztowało 6684,36 zł. Dwa mniejsze z osobnymi dostawami kosztowały 6673,36 zł. Za 42 opakowania z bezpłatną dostawą sklep podał 6592,32 zł, czyli o 81,04 zł mniej. To podpowiedź. W projekcie zostaje 41 opakowań.
+
+#### Źródła i ograniczenia
+
+Dla 34 produktów sprawdzono 338 wycen w [koszyku Merkury Market](https://www.merkurymarket.pl/koszyk/) przy płatności przelewem tradycyjnym. Wśród nich 39 obejmuje dwa różne modele. Aplikacja porównuje kuriera krajowego z [transportem lokalnym](https://www.merkurymarket.pl/koszty-dostawy/). Kurier wymaga zgodności produktów, liczby opakowań, metrażu i kwot. Własna cena wyłącza tę wycenę. Poza sprawdzonymi zestawami pozostaje wycena lokalna, o ile obejmuje daną strefę. Dane tracą ważność po 30 dniach. Przed zakupem sprawdź aktualną cenę i dostępność.
+
+Polecenie `node scripts/designer-tile-delivery.mjs obserwacje.json --preview` sprawdza dane z kart i sumy z koszyka. Format jest w `scripts/designer-tile-delivery.test.mjs`. Do testu interfejsu ustaw `QA_FINISH_DELIVERY=1` i wybierz jeden wariant. `QA_TILE_CHECKOUT=1` sprawdza zamówienie do łazienki, `QA_TILE_SPARE=1` dużą podłogę, a `QA_TILE_GOODS=1` kosztorys i samodzielny wybór liczby paczek.
 
 Na 124 odrębnych kartach Leroy Merlin potwierdzono stawki początkowe dostawy do domu. Wśród nich 63 dotyczą partnerów, w tym 23 wcześniej bez oznaczenia sprzedawcy. Dla 13 możliwa jest bezpłatna wysyłka. Przykładami są [Mexen Blaze](https://www.leroymerlin.pl/produkty/mexen-blaze-nero-gres-szkliwiony-rekt-g1-plytka-podlogowo-scienna-120-x-60-cm-carving-tl420-120-060-01-97094202.html) z dostawą od 119,99 zł i [Georgia Black](https://www.leroymerlin.pl/produkty/gres-szkliwiony-georgia-black-high-glossy-60x120-keros-92719971.html) z możliwą dostawą bez opłaty. Kwota zależy od [warunków konkretnego zamówienia](https://www.leroymerlin.pl/pomoc/w-trakcie-zakupow/). Stawki „od” wygasają po 30 dniach i nigdy nie trafiają do sumy ani do rankingu z dostawą.
 

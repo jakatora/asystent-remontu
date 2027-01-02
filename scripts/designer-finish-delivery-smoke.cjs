@@ -8,6 +8,19 @@ module.exports = async function run(page, shot) {
   const read = async (id) => (await el(id).innerText({ timeout: 7500 })).replace(/\u00a0/g, ' ');
   const check = async (name, id) => {
     await el(id).evaluate((node) => node.scrollIntoView({ block: 'center' }), undefined, { timeout: 8500 });
+    if (process.env.QA_TILE_PHOTOS === '1' && (name === 'basket' || name === 'advice')) {
+      const expected = name === 'basket' ? ['151995', '108329'] : ['151995'];
+      await page.waitForFunction(
+        (ids) =>
+          ids.every((id) =>
+            Array.from(document.images).some(
+              (img) => img.src.includes('/sklep_oferta/' + id + '/') && img.complete && img.naturalWidth > 0
+            )
+          ),
+        expected,
+        { timeout: 12000 }
+      );
+    }
     await page.waitForTimeout(380);
     await shot(name);
     assert(await page.evaluate(() => document.body.scrollWidth <= window.innerWidth + 1), 'width overflow');
@@ -20,6 +33,65 @@ module.exports = async function run(page, shot) {
     await page.waitForTimeout(300);
     await tap('Pomiń');
     await click('designer-banner');
+    if (process.env.QA_TILE_GOODS === '1') {
+      await click('start-lazienka');
+      await click('designer-create-submit');
+      await tap('Zakupy');
+      await click('plan-estimate');
+      await click('gap-legacy-podloga-tiles');
+      await el('estimate-search').fill('69448');
+      await check('estimate', 'estimate-row-0');
+      assert.match(await read('estimate-row-0'), /6,65 m² × 71,90 zł\/m²[\s\S]+478,14/);
+      await click('estimate-pick-0');
+      await check('price', 'estimate-change-legacy-podloga-tiles');
+      assert.match(await read('estimate-change-legacy-podloga-tiles'), /6,65 m² × 71,90 zł\/m²[\s\S]+478,14/);
+      await click('estimate-undo');
+      await click('close-planner');
+      await tap('Materiały');
+      await tap('Produkty');
+      const good = 'store:merkurymarket:69448';
+      await input.fill(
+        'https://www.merkurymarket.pl/produkt/gres-patchwork-vertigo-black-29-829-8,69448.html'
+      );
+      await el('shop-card-' + good)
+        .getByText('Do zakupów', { exact: true })
+        .click({ timeout: 8000 });
+      await check('lead', 'panel-info-' + good);
+      assert.match(await read('panel-info-' + good), /Na zamówienie · do 7 dni/);
+      await click('edit-quantity-' + good);
+      await el('quantity-' + good).fill('5');
+      await check('quantity', 'save-quantity-' + good);
+      assert.match(await read('shop-card-' + good), /6,65 m² × 71,90 zł\/m² = 478,14 zł/);
+      await click('save-quantity-' + good);
+      await check('saved', 'purchase-calculation-' + good);
+      assert.match(
+        await read('purchase-calculation-' + good),
+        /5 opak. · 6,65 m² × 71,90 zł\/m² = 478,14 zł/
+      );
+      return;
+    }
+    if (process.env.QA_TILE_SPARE === '1') {
+      await click('start-pokoj');
+      await page.locator('input[value="3.8"]').first().fill('9');
+      await page.locator('input[value="3.2"]').first().fill('5.9');
+      await click('designer-create-submit');
+      await tap('Materiały');
+      await input.fill('151995');
+      await click('surface-ship');
+      const zip = el('surface-zip');
+      await zip.fill('00002');
+      const id = 'surface-fee-' + first;
+      await check('advice', id + '-option');
+      assert.match(
+        await read(id),
+        /6673,36[\s\S]+238,00[\s\S]+41 opak.[\s\S]+42 opak.[\s\S]+6592,32[\s\S]+81,04/
+      );
+      await zip.fill('30001');
+      await check('no-advice', id);
+      assert.match(await read(id), /6435,36 zł[\s\S]+Dostawa bez opłaty/);
+      assert.equal(await el(id + '-option').count(), 0);
+      return;
+    }
     if (process.env.QA_PANEL === '1') {
       await click('start-pokoj');
       const split = process.env.QA_PANEL_SPLIT === '1';
@@ -79,6 +151,43 @@ module.exports = async function run(page, shot) {
     await input.fill('czarna płytka');
     await click('surface-ship');
     const zip = el('surface-zip');
+    if (process.env.QA_TILE_CHECKOUT === '1') {
+      await zip.fill('00002');
+      await check('rank-pl', 'surface-delivery-count');
+      assert.match(await read('surface-delivery-count'), /24 z 156/);
+      const tile = 'tile:store:merkurymarket:69448';
+      await input.fill('69448');
+      await check('area-charge', 'surface-fee-' + tile + '-tiles');
+      assert.match(await read('tile-charge-' + tile), /6,65 m² × 71,90 zł\/m²/);
+      assert.match(
+        await read('surface-fee-' + tile),
+        /597,14 zł[\s\S]+119,00 zł[\s\S]+przelewem tradycyjnym/
+      );
+      await input.fill('151995');
+      await click('finish-' + first);
+      await tap('Ściany');
+      await input.fill('108329');
+      await click('finish-tile:store:merkurymarket:108329');
+      await page.waitForTimeout(950);
+      await page.reload();
+      await tap('Zakupy');
+      await click('room-orders');
+      await check('basket', 'mark-151995');
+      assert.equal(await el('orders-zip').inputValue(), '00-002');
+      const body = async () => (await page.locator('body').innerText()).replace(/\s+/g, ' ');
+      assert.match(
+        await body(),
+        /Wycena koszyka z .+przelew tradycyjny.+Razem z dostawą · 3104,55 zł.+2985,55 zł.+119,00 zł/
+      );
+      await click('mark-108329');
+      await check('remaining', 'mark-151995');
+      assert.match(
+        await body(),
+        /Wycena koszyka z .+przelew tradycyjny.+Razem z dostawą · 903,80 zł.+784,80 zł.+119,00 zł/
+      );
+      assert.equal(await el('mark-108329').count(), 0);
+      return;
+    }
     await zip.fill('30020');
     await check('ambiguous', 'surface-area-Kraków');
     assert.equal(await el('surface-delivery-count').count(), 0);
@@ -160,7 +269,7 @@ module.exports = async function run(page, shot) {
     await click('sample-ship');
     await el('sample-zip').fill('00002');
     await check('national', 'sample-fee-0');
-    assert.match(await read('sample-fee-0'), /potwierdzenia/);
+    assert.match(await read('sample-fee-0'), /903,80 zł[\s\S]+119,00 zł/);
     await el('sample-zip').fill('30001');
     await click('sample-0');
     await click('sample-parcels');

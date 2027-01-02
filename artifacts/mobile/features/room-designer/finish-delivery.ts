@@ -1,3 +1,4 @@
+import { finishTileCharge } from './tile-delivery';
 import { homeDeliveryFrom, inStoreOnly, needsCardStockCheck, sellerFor } from './cartons';
 import type { compareFinishes } from './compare-finishes';
 import { groupDelivery, localZone, type DeliveryEstimate, type Destination } from './designer-delivery';
@@ -35,7 +36,8 @@ export function quoteFinishShipment(
   product: FinishProduct,
   quantity: number,
   materialPLN: number | null,
-  destination: Destination
+  destination: Destination,
+  manual = false
 ): FinishShipment {
   if (!localZone(destination.postcode, destination.area)) return { delivery: { reason: 'unknown' } };
   if (!identity.has(product)) identity.set(product, identify(product));
@@ -56,7 +58,15 @@ export function quoteFinishShipment(
     subtotal,
     false,
     destination,
-    [{ sku, quantity, unit: saleUnit(product), amount: subtotal }],
+    [
+      {
+        sku,
+        quantity,
+        unit: saleUnit(product),
+        amount: subtotal,
+        tileCharge: manual ? undefined : finishTileCharge(product, quantity),
+      },
+    ],
     destination.now,
     seller
   );
@@ -73,7 +83,7 @@ export function sortFinishDelivery<T extends FinishQuote>(quotes: readonly T[], 
   let complete = 0;
   const ranked = quotes.map((quote) => {
     const { product, qty } = quote;
-    const fee = quoteFinishShipment(product, qty.packages, qty.totalPLN, destination);
+    const fee = quoteFinishShipment(product, qty.packages, qty.totalPLN, destination, quote.manual);
     if (fee.total != null) complete++;
     fees.set(product.id, fee);
     const price = qty.packages > 0 && qty.totalPLN != null ? qty.totalPLN : Infinity;
@@ -97,7 +107,7 @@ export function compareSampleOrders(choices: readonly Sample[], destination: Des
     const line = choice.line;
     const shipment =
       choice.priced && line
-        ? quoteFinishShipment(choice.product, line.quantity, line.totalPLN, destination)
+        ? quoteFinishShipment(choice.product, line.quantity, line.totalPLN, destination, !line.tileCharge)
         : undefined;
     return { cart, shipment };
   });

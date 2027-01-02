@@ -116,7 +116,7 @@ function shortlist(candidates: Candidate[], destination?: Destination): TileSubs
   // Avoid rebuilding the entire room for thousands of tiles on every postcode edit.
   const amounts = new Map<Candidate, number>();
   for (const c of candidates) {
-    const { total } = quoteFinishShipment(c.product, c.packages, c.total, destination);
+    const { total } = quoteFinishShipment(c.product, c.packages, c.total, destination, c.manual);
     if (total != null) amounts.set(c, total);
   }
   if (!amounts.size) return candidates.slice(0, 3).sort(byCost);

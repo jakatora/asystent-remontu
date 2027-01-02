@@ -9,6 +9,7 @@ import { Linking, TextInput, TouchableOpacity, View } from 'react-native';
 import { Txt } from '@/components/ui/Txt';
 import { clinkerCard, clinkerEligible } from '@/features/room-designer/clinker';
 import { steguEligible } from '@/features/room-designer/wall-supplies';
+import { billedArea, tileCondition } from '@/features/room-designer/tile-delivery';
 import { LinerioTrims } from './LinerioTrims';
 import { linerioEligible } from '@/features/room-designer/linerio-glue';
 import { TilePriceChange } from './TilePriceChange';
@@ -1093,6 +1094,7 @@ export function FinishCatalogPanel({
             const fee = ranked?.fees.get(item.id);
             const change = changes.get(item.id);
             const pack = offer.unitPricePLN;
+            const tileNote = offer.tileCharge && tileCondition(item.sourceUrl);
             const rate = surfaceRate(item, manual ? pack : undefined);
             const reference = pack == null ? tilePriceReference(item) : undefined;
             const previous = previousPurchase(design, item);
@@ -1175,6 +1177,12 @@ export function FinishCatalogPanel({
                         {item.ceiling && design.ceilingPaintId===item.id ? (accentWall==='all'?'Ściany · ':'Ta ściana · ') : ''}
                         {formatPlNumber(offer.areaM2)} m² · {offer.packages} {saleUnit(item)}
                         {offer.totalPLN != null ? ' · ' + formatPln(offer.totalPLN).replace(' ', '\u00a0') : ''}
+                      </Txt>
+                    )}
+                    {offer.tileCharge && !(filterSavings && change?.shared) && (
+                      <Txt testID={'tile-charge-' + item.id} style={{ color: Colors.textSecondary, fontSize: 13, lineHeight: 18 }}>
+                        Zakup · {billedArea(offer.tileCharge)}
+                        {tileNote ? ' · ' + tileNote : ''}
                       </Txt>
                     )}
                     {fee && offer.packages>0 && offer.totalPLN!=null && (

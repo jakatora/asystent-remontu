@@ -1,3 +1,4 @@
+import { billedArea, tileCharge, tileShippingNote, type TileCharge } from './tile-delivery';
 import { marketPanel } from './panel-availability';
 import { clinkerMix } from './clinker';
 import { isWithdrawn } from './withdrawn-products';
@@ -42,6 +43,7 @@ interface Part {
   adjusted?: boolean;
 }
 export interface OrderLine {
+  tileCharge?: TileCharge;
   pool?: string;
   finishId?: string;
   observedPrice?: boolean;
@@ -330,11 +332,20 @@ export function buildOrders(
       manual >= 0 &&
       manual < 1e10;
     const effective = entered ? manual : price;
-    const amount = fixedTotal ?? (effective == null ? undefined : Math.round(effective * quantity));
-    const saved =
-      effective != null
-        ? Math.max(0, Math.round(effective * separate) - Math.round(effective * quantity))
-        : 0;
+    // Pool packs first. A square-metre rate is rounded once per SKU in the store.
+    const charge = fixedTotal == null && effective != null && !entered &&
+      entries.every(e => e.source.tileCharge && e.source.url === source.url)
+      ? tileCharge(source.url, source.tileCharge?.pack, effective / 100, quantity)
+      : undefined;
+    const amount = fixedTotal ?? charge?.amount ?? (effective == null ? undefined : Math.round(effective * quantity));
+    const saved = effective == null || separate <= quantity
+      ? 0
+      : charge
+        ? Math.max(0, parts.reduce((sum, p) => sum +
+            (tileCharge(source.url, charge.pack, effective / 100, p.quantity)?.amount ?? 0), 0) - charge.amount)
+        : Math.max(0, Math.round(effective * separate) - Math.round(effective * quantity));
+    // Don't print "5 × 95,63" next to a 478,14 total billed as 6,65 m² at 71,90.
+    const byArea = charge && effective != null && charge.amount !== effective * quantity;
     const { pool, poolSavings } = entries[0];
     if (pool) pooledSavings.set(pool, poolSavings!);
     const finishId = measuredFinish(source);
@@ -345,10 +356,12 @@ export function buildOrders(
       pool,
       store,
       sku,
-      name: source.name.replace(/ · (?:podłoga i ściany|ściany i sufit|sufit)$/, ''),
+      name: source.name.replace(/ · (?:podłoga i ściany|ściany i sufit|sufit)$/, '') +
+        (byArea ? ' · ' + billedArea(charge) : ''),
+      ...(charge ? { tileCharge: charge } : {}),
       url: store ? source.url : undefined,
       image: source.image,
-      price: effective,
+      price: byArea ? undefined : effective,
       amount,
       entered,
       quantity,
@@ -422,7 +435,13 @@ export function buildOrders(
     if (order.delivery.combined) order.label += ' · 1 paczka (szacunek)';
     const deliveryNote=deliveryLabel(order.delivery);
     if(deliveryNote) order.label+=' · '+deliveryNote;
-    if (order.delivery.panelOrders) {
+    if (order.delivery.tile) {
+      const note = tileShippingNote(order.delivery.tile);
+      if (order.delivery.tile.split && order.delivery.checkoutAt)
+        order.label += ' · ' + order.delivery.checkoutAt.split('-').reverse().join('.');
+      order.label += ' · przelew tradycyjny\nRazem z dostawą · ' +
+        asMoney(order.subtotal + order.delivery.grosze!).replace(' ', '\u00a0') + (note ? '\n' + note : '');
+    } else if (order.delivery.panelOrders) {
       const parts = order.delivery.panelOrders;
       const oneModel = parts.every((p) => p.sku === parts[0].sku);
       const code = (sku: string) => {
@@ -544,7 +563,7 @@ export function shoppingText(basket: RoomOrders, settings: OrderSettings) {
       );
     if (order.delivery.comparedCheckout!=null) text.push('O '+asMoney(order.delivery.comparedCheckout-order.delivery.grosze!)+' mniej niż przy jednym zamówieniu.');
     if (order.missing) text.push('Brak ceny w tej grupie · ' + order.missing + ' poz.');
-    if (order.pending > order.missing) {
+    if (order.pending > order.missing && !order.delivery.tile) {
       const known = !order.withdrawn && !order.missing && order.delivery.grosze != null;
       const title = known ? (settings.pickup ? 'Do odbioru' : 'Razem z dostawą') :
         order.withdrawn ? 'Wartość przed zamianą' : 'Wycenione produkty';

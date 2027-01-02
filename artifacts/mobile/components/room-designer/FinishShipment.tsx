@@ -4,6 +4,7 @@ import { Txt } from '@/components/ui/Txt';
 import { Colors as C } from '@/constants/colors';
 import type { FinishShipment, compareSampleOrders } from '@/features/room-designer/finish-delivery';
 import { formatPlDate, formatPln } from '@/features/room-designer/room-cost';
+import { tileShippingNote } from '@/features/room-designer/tile-delivery';
 import { Action } from './ShopSearch';
 
 const small = { fontSize: 13, lineHeight: 18, color: C.textSecondary };
@@ -31,6 +32,24 @@ export function FinishShippingLine({
           <Txt style={small}>
             {delivery.grosze === 0 ? 'Dostawa bez opłaty' : 'W tym dostawa ' + money(delivery.grosze! / 100)}
           </Txt>
+          {delivery.tile && delivery.checkoutAt && (
+            <View testID={id + '-tiles'} style={{ gap: 3 }}>
+              <Txt style={small}>
+                {delivery.tile.split
+                  ? 'Dwa zamówienia'
+                  : delivery.checkoutMode === 'bulky'
+                    ? 'Kurier wielkogabarytowy'
+                    : 'Kurier'}{' '}
+                · {delivery.tile.packs} opak. · {formatPlDate(delivery.checkoutAt)}
+              </Txt>
+              <Txt style={small}>Przy płatności przelewem tradycyjnym</Txt>
+              {(delivery.tile.split || delivery.tile.spare) && (
+                <Txt testID={id + '-option'} style={{ ...small, color: C.text }}>
+                  {tileShippingNote(delivery.tile)}
+                </Txt>
+              )}
+            </View>
+          )}
           {delivery.panelOrders ? (
             <Txt style={small} testID={id + '-panel'}>
               Dwa zamówienia · {delivery.panelOrders.map((p) => p.quantity + ' szt.').join(' + ')}
@@ -152,9 +171,7 @@ export function SampleBudget({
         </View>
       )}
       {(!prefix || expanded) && (
-        <Txt style={small}>
-          Sprawdzamy wspólną dostawę u każdego sprzedawcy. Bez robocizny i wniesienia.
-        </Txt>
+        <Txt style={small}>Sprawdzamy wspólną dostawę u każdego sprzedawcy. Bez robocizny i wniesienia.</Txt>
       )}
     </View>
   );

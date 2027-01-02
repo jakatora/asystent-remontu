@@ -1,3 +1,4 @@
+import { goodTileCharge, type TileCharge } from './tile-delivery';
 import { worktopNotes } from './worktops';
 import { worktopById } from './worktop-index';
 import {extraKey,partByKey,partLabel,bedDescription,bedFor,bedSides,purchasesWithBedding,sleepDimensions} from './bed-products';
@@ -32,6 +33,7 @@ import type { FurnitureKind, PlacedItem, RoomDesign } from '@/types/room-designe
 export type CostCategory = 'podloga' | 'sciany' | 'wykonczenie' | 'wyposazenie' | 'instalacje' | 'robocizna';
 
 export interface CostLine {
+  readonly tileCharge?: TileCharge;
   readonly id: string;
   readonly category: CostCategory;
   readonly name: string;
@@ -96,6 +98,7 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
       priceUnit: 'zł/' + saleUnit(product),
       unitPricePLN: qty.unitPricePLN ?? 0,
       totalPLN: qty.totalPLN ?? 0,
+      ...(qty.tileCharge ? { tileCharge: qty.tileCharge } : {}),
       missing: qty.totalPLN == null,
       priceKind: override != null ? 'orientacyjna' : product.priceKind,
       editableKey: product.id,
@@ -168,6 +171,7 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
     const sinks = sink ? design.items.filter(i=>i.fittedSink?.shopKey===good.id || i.fittedSink?.tapKey===good.id) : [];
     const placementIssue = sinks.map(i=>installedSink(design,i)?.problem).find(Boolean);
     const price = overrides[good.id] ?? good.price;
+    const billed = goodTileCharge(good, overrides[good.id]);
     lines.push({
       id: good.id,
       editableKey: good.id,
@@ -177,7 +181,8 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
       unit: pictures.length?'kpl.':good.unit,
       priceUnit: pictures.length?'zł/kpl.':'zł/' + good.unit,
       unitPricePLN: price ?? 0,
-      owned, totalPLN: owned ? 0 : round2((price ?? 0) * good.quantity),
+      ...(billed ? { tileCharge: billed } : {}),
+      owned, totalPLN: owned ? 0 : billed ? billed.amount / 100 : round2((price ?? 0) * good.quantity),
       missing: !owned && price == null,
       priceKind: price == null ? 'sprawdz' : 'orientacyjna',
       note: [good.store ?? 'Dodano z katalogu',

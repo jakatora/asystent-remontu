@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { billedArea, tileCondition } from '@/features/room-designer/tile-delivery';
 import { Txt } from '@/components/ui/Txt';
 import { Colors as C } from '@/constants/colors';
 import type { RoomDesign } from '@/types/room-designer';
@@ -282,13 +283,13 @@ export function EstimateGaps({ design, initialLine, dispatch, close }: Props) {
                 </Txt>
               )}
               <Txt style={s.text}>
-                {count(line)} × {cash(line.unitPricePLN)}
+                {count(line)}{line.tileCharge ? ' · ' + billedArea(line.tileCharge) : ' × ' + cash(line.unitPricePLN)}
               </Txt>
               <Txt w="bold" style={s.name}>
                 {cash(line.totalPLN)}
               </Txt>
               {product?.wallFinish === 'slats' && <Txt style={s.small}>{line.note}</Txt>}
-              {!!(productCondition(line.url) || panelCondition(line.url)) && <Txt style={s.warning}>{productCondition(line.url) || panelCondition(line.url)}</Txt>}
+              {!!(productCondition(line.url) || panelCondition(line.url) || tileCondition(line.url)) && <Txt style={s.warning}>{productCondition(line.url) || panelCondition(line.url) || tileCondition(line.url)}</Txt>}
             </View>
           ))}
           {glue && (
@@ -604,7 +605,7 @@ function Catalog({
           </Txt>
           {list.slice(0, limit).map(({ product: p, qty, manual, shared, additionalPLN }, i) => {
             const fee = shipping?.fees.get(p.id);
-            const note = productCondition(p.sourceUrl) || panelCondition(p.sourceUrl);
+            const note = productCondition(p.sourceUrl) || panelCondition(p.sourceUrl) || tileCondition(p.sourceUrl);
             const mount = mountingPreview(design, surface, p);
             const kit = gypsumPreview(design, surface, p);
             const ready = clinkerPreview(design, surface, p);
@@ -630,7 +631,7 @@ function Catalog({
                   {usageLabel(qty)}
                 </Txt>
                 <Txt style={s.text}>
-                  {qty.packages} {saleUnit(p)} × {cash(qty.unitPricePLN!)}
+                  {qty.packages} {saleUnit(p)}{qty.tileCharge ? '' : ' × ' + cash(qty.unitPricePLN!)}
                 </Txt>
                 <Txt w="bold" style={s.name}>
                   {shared ? 'Łącznie' : 'Materiał'} · {cash(qty.totalPLN!)}

@@ -1,3 +1,4 @@
+import { finishTileCharge, type TileCharge } from './tile-delivery';
 import { asFinish, STORE_FINISHES, storeLabel, storeFor, type Store } from './store-finishes';
 import { productTerms, searchTerms } from './search';
 import { finishQuery } from './finish-properties';
@@ -755,6 +756,7 @@ export function interleaveByColor(items: readonly FinishProduct[]): FinishProduc
 }
 
 export interface FinishQuantity {
+  readonly tileCharge?: TileCharge;
   readonly slats?: SlatPlan;
   readonly packDemand:number;
   readonly areaM2: number;
@@ -791,13 +793,16 @@ export function quantityForFinish(product: FinishProduct, areaM2: number, unitPr
   const withWaste = area * (1 + product.wasteRatio);
   const packages = area <= 0 ? 0 : Math.ceil(withWaste / product.packageM2 - 1e-9);
   const unit = unitPriceOverride ?? product.packagePricePLN ?? null;
+  const charge = unitPriceOverride == null && saleUnit(product) === 'opak.'
+    ? finishTileCharge(product, packages) : undefined;
   return {
+    ...(charge ? { tileCharge: charge } : {}),
     areaM2: round2(area),
     withWasteM2: round2(withWaste),
     packDemand: withWaste / product.packageM2,
     packages,
     unitPricePLN: unit,
-    totalPLN: unit == null ? null : round2(packages * unit),
+    totalPLN: charge ? charge.amount / 100 : unit == null ? null : round2(packages * unit),
   };
 }
 

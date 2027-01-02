@@ -327,12 +327,15 @@ describe('The same carton and a delivered substitute', () => {
   it('requires an unambiguous destination and current tariff, and clears stale savings', () => {
     for (const to of [
       mixed,
-      { ...city, postcode: '00-002' },
+      { ...city, postcode: '00-002', now: Date.parse('2027-01-01T10:00:00Z') },
       { ...city, now: Date.parse('2027-02-02T00:00:00Z') },
     ]) {
       const choices = shipping(withWalls(), to);
       expect(choices.every((c) => c.order?.shipment?.total == null && c.order?.extra == null)).toBe(true);
     }
+    const nationwide = shipping(withWalls(), { ...city, postcode: '00-002' });
+    expect(nationwide[0].order?.shipment?.delivery).toMatchObject({ reason: 'courier', grosze: 11900 });
+    for (const c of nationwide) if (c.order?.cart.final == null) expect(c.order?.extra).toBeUndefined();
     expect(shipping(withWalls(), { ...mixed, area: 'małopolskie' })[0].order?.cart.shipping).toBe(9900);
     expect(shipping(withWalls(), { ...mixed, area: 'Kraków' })[0].order?.cart.shipping).toBe(0);
   });

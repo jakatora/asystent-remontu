@@ -1,3 +1,4 @@
+import { billedArea } from './tile-delivery';
 import { allowsLinerio } from './linerio-placement';
 import { slatQuantity, slatLabel } from './slat-panels';
 import { muralLayout } from './mural-layout';
@@ -213,6 +214,7 @@ export function usageLabel(qty: FinishQuantity) {
   return (
     String(qty.withWasteM2).replace('.', ',') +
     ' m² z zapasem' +
+    (qty.tileCharge ? ' · zakup ' + billedArea(qty.tileCharge) : '') +
     (qty.liters ? ' · ' + String(qty.liters).replace('.', ',') + ' l' : '')
   );
 }
@@ -263,7 +265,7 @@ export function compareTileChange(design: RoomDesign, target: 'floor' | 'wall', 
     const before = quantityOnSurfaces(design, product, total, g.sides);
     if (before.totalPLN == null) return;
     const after =
-      rest > 1e-8 ? quantityForFinish(product, rest, before.unitPricePLN ?? undefined).totalPLN : 0;
+      rest > 1e-8 ? quantityForFinish(product, rest, priceForFinish(design, product)).totalPLN : 0;
     if (after == null) return;
     removedCents += Math.round(before.totalPLN * 100) - Math.round(after * 100);
     area += selected;

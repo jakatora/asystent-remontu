@@ -38,7 +38,10 @@ describe('Finish catalog by shipping destination', () => {
     expect(prices).toEqual([...prices].sort((a, b) => a - b));
     expect(input.map((r) => r.product.id)).toEqual(original);
     const unknown = sortFinishDelivery(input, national);
-    expect(unknown.fees.get(dark)?.total).toBeUndefined();
+    expect(unknown.fees.get(dark)).toMatchObject({
+      total: 90380,
+      delivery: { reason: 'courier', grosze: 11900, tile: { packs: 5 } },
+    });
     expect(unknown.listing.at(-1)?.qty.totalPLN).toBeNull();
     expect(unknown.fees.get('brico-toronto-60')?.total).toBeUndefined();
   });
@@ -137,7 +140,11 @@ describe('Delivery across room samples', () => {
     expect(a.extra).toBe(0);
     expect(b.extra).toBe(b.cart.final! - a.cart.final!);
     expect(b.extra).toBeGreaterThan(0);
-    expect(compareSampleOrders(samples, national).every((o) => o.extra == null)).toBe(true);
+    const [same, mixed] = compareSampleOrders(samples, national);
+    expect(same.cart.final).toBe(341516);
+    expect(same.extra).toBe(0);
+    expect(mixed.cart.final).toBe(343460);
+    expect(mixed.extra).toBe(1944);
     expect(serializeDesign(r)).toBe(before);
   });
 

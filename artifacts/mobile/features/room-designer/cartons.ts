@@ -1,4 +1,5 @@
 import { SLAT_CARDS } from '@/data/designer-slat-panels';
+import { tileCondition } from './tile-delivery';
 import { panelCondition } from './panel-availability';
 import { CLINKER_PACKS } from '@/data/designer-clinker';
 import { STEGU_SUPPLIES, STEGU_WALLS } from '@/data/designer-stegu';
@@ -195,7 +196,7 @@ export function homeDeliveryFrom(url: string, seller: string | undefined, now: n
   return age >= 0 && age < 30 * 86400000 ? offer : undefined;
 }
 export function storeCondition(url?: string, now = Date.now()) {
-  const panel=panelCondition(url,now);
+  const panel=panelCondition(url,now) ?? tileCondition(url,now);
   if(panel && !isWithdrawn(url))return panel;
   const top=worktopByUrl(url);
   if(top)return [topSize(top), 'grubość '+top.thickness+' mm',top.onRequest?'na zamówienie':'',top.leadDays?'do '+top.leadDays+' dni roboczych':''].filter(Boolean).join(' · ');

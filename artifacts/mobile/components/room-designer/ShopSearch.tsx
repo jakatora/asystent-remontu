@@ -22,6 +22,7 @@ import { Txt } from '@/components/ui/Txt';
 import { TilePriceChange } from './TilePriceChange';
 import { Colors } from '@/constants/colors';
 import { tileHint, coverageFromSize, priceForArea } from '@/features/room-designer/tile-hints';
+import { billedArea, goodTileCharge, tileCondition } from '@/features/room-designer/tile-delivery';
 import { panelCondition } from '@/features/room-designer/panel-availability';
 import { cartonFor, cartonIssue, cartonNotice, marketInfo, tileDetails } from '@/features/room-designer/cartons';
 import { purchaseSurface, type MeasureRequest } from '@/features/room-designer/plan-purchase';
@@ -591,7 +592,13 @@ export function GoodsCard({
   const price = design.priceOverrides?.[good.id] ?? shown.price;
   const tapRef = price == null && shown.url ? tapReference(shown.url) : undefined;
   const sink = good.url ? sinkOffers.get(good.url) : undefined;
-  const panelNote = panelCondition(shown.url);
+  const panelNote = panelCondition(shown.url) ?? tileCondition(shown.url);
+  const calculation = (n: number, unitPrice: number) => {
+    const charge = goodTileCharge(shown, design.priceOverrides?.[good.id], n);
+    return charge
+      ? n + ' opak. · ' + billedArea(charge) + ' = ' + formatPln(charge.amount / 100).replace(' ', '\u00a0')
+      : n + ' × ' + formatPln(unitPrice) + ' = ' + formatPln(n * unitPrice);
+  };
   const article = storeArticle(shown.url) ?? (shown.url === good.url ? market?.article ?? kitchenTap(good.id)?.article ?? sink?.article : undefined);
   const twoCodes = checkPackCodes(shown.url);
   const code = barcode(shown.url);
@@ -874,7 +881,7 @@ export function GoodsCard({
             <Txt style={small}>
               {price == null
                 ? 'Brak ceny w katalogu'
-                : validAmount + ' × ' + formatPln(price) + ' = ' + formatPln(validAmount * price)}
+                : calculation(validAmount, price)}
             </Txt>
           ) : (
             <Txt accessibilityLiveRegion="polite" style={{ ...small, color: '#991B1B', lineHeight: 19 }}>
@@ -898,8 +905,8 @@ export function GoodsCard({
         </View>
       )}
       {amount == null && number > 0 && !chooseModel && price != null && (
-        <Txt w="semibold" style={small}>
-          W zakupach · {number} × {formatPln(price)} = {formatPln(number * price)}
+        <Txt w="semibold" style={small} testID={'purchase-calculation-' + good.id}>
+          W zakupach · {calculation(number, price)}
         </Txt>
       )}
       {edit && canMeasure && onTile && !number && (

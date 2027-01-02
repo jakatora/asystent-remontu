@@ -1,3 +1,4 @@
+import { tileRate, tileDelivery, type TileCharge, type TileShipment } from './tile-delivery';
 import { TRIM_BASKETS } from '@/data/designer-trim-delivery';
 import { marketTrim } from '@/data/designer-linerio';
 import { PANEL_BASKETS } from '@/data/designer-panel-delivery';
@@ -60,6 +61,7 @@ export type DeliveryEstimate = {
   orders?: number;
   checkoutAt?: string;
   checkoutMode?: 'courier' | 'bulky' | 'panel';
+  tile?: TileShipment;
   panelQuantity?: number;
   trimBasket?: boolean;
   panelOrders?: { sku: string; quantity: number; grosze: number }[];
@@ -116,7 +118,7 @@ export function estimateDelivery(
 }
 
 export type Destination = { postcode: string; area?: string; now: number };
-type Parcel = { sku?: string; quantity: number; unit: string; amount?: number };
+type Parcel = { sku?: string; quantity: number; unit: string; amount?: number; tileCharge?: TileCharge };
 const rates = new Map<
   string,
   {
@@ -282,6 +284,9 @@ export function groupDelivery(
   )
     return best;
 
+  if (pending.length && pending.every((p) => tileRate(p.sku)))
+    return tileDelivery(best, pending, subtotal, now);
+
   if (pending.some((p) => marketTrim(p.sku))) {
     // A single end piece is sold with its own courier tariff. A pair, or
     // trims shipped with panels, needs an exact whole-cart observation.
@@ -402,6 +407,18 @@ function quoteGroup(
   if (pickup || store !== 'merkurymarket' || !zone || !pending.length) return local;
   const quantities = new Map<string, number>();
   for (const p of pending) {
+    const tile = tileRate(p.sku);
+    if (tile) {
+      // The national observation has its own date. A valid local truck
+      // tariff can still apply outside the observation's validity period.
+      if (!tariffValid(now)) return { reason: 'expired' };
+      if (p.unit !== 'opak.' || !Number.isSafeInteger(p.quantity) || p.quantity < 1)
+        return { reason: 'unknown' };
+      const count = (quantities.get(tile.sku) ?? 0) + p.quantity;
+      if (count > tile.maxOrder) return { reason: 'stock' };
+      quantities.set(tile.sku, count);
+      continue;
+    }
     const trim = marketTrim(p.sku);
     const c = trim ?? marketPanel(p.sku);
     if (!c) continue;
