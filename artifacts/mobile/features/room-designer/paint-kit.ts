@@ -1,3 +1,4 @@
+import { whiteTarget, whiteChoices, paintSurface, type WhiteCan } from './white-kit';
 import { PAINT_CARDS, type PaintCard } from '@/data/designer-paint-tools';
 import type { RoomDesign, RoomGood } from '@/types/room-designer';
 import { spendingLimit } from './basket-budget';
@@ -7,6 +8,7 @@ import { outlineBounds, roomOutline, roomPerimeterM, shapedWallLength } from './
 import { stores, type Store } from './store-finishes';
 
 export type PaintScope = {
+  white?: boolean;
   primer: boolean;
   ceilingOnly: boolean;
   tools: boolean;
@@ -136,7 +138,15 @@ function purchase(d: RoomDesign, p: PaintCard, n: number, prices: PaintPrices, e
   };
 }
 
-function singleShop(d: RoomDesign, shop: Store, need: Stock, prices: PaintPrices, where?: Destination) {
+function singleShop(
+  d: RoomDesign,
+  shop: Store,
+  need: Stock,
+  prices: PaintPrices,
+  where?: Destination,
+  paint?: WhiteCan,
+  choices?: WhiteCan[]
+) {
   const existing = lines(d);
   const cards = PAINT_CARDS.filter((p) => {
     if (p.store !== shop || isWithdrawn(p.sourceUrl) || d.ownedItemIds?.includes(id(p))) return false;
@@ -165,37 +175,40 @@ function singleShop(d: RoomDesign, shop: Store, need: Stock, prices: PaintPrices
     if (!more(cm(need.tape) - cm(roller?.tape ?? 0), (p) => cm(p.tape ?? 0))) continue;
     if (!more(need.sheets - (roller?.sheets ?? 0), (p) => p.sheets ?? 0)) continue;
     if (
-      !chosen.length ||
+      (!chosen.length && !paint) ||
       chosen.some((l) => l.good.quantity + (existing.get(l.good.id)?.quantity ?? 0) > 9999)
     )
       continue;
     const missing = chosen.filter((l) => l.amount == null).length;
-    const products = chosen.reduce((sum, l) => sum + (l.amount ?? 0), 0);
+    const products = chosen.reduce((sum, l) => sum + (l.amount ?? 0), paint?.amount ?? 0);
+    const parcels = chosen.map((l) => ({
+      url: l.card.sourceUrl,
+      sku: l.card.sku,
+      unit: l.card.unit as string,
+      quantity: l.good.quantity,
+      amount: l.amount,
+      entered: l.manual != null,
+    }));
+    if (paint)
+      parcels.push({
+        url: paint.product.sourceUrl,
+        sku: paint.sku,
+        unit: 'pusz.',
+        quantity: paint.count,
+        amount: paint.amount,
+        entered: false,
+      });
     const delivery =
-      where && !missing
-        ? groupDelivery(
-            shop,
-            products,
-            false,
-            where,
-            chosen.map((l) => ({
-              url: l.card.sourceUrl,
-              sku: l.card.sku,
-              unit: l.card.unit,
-              quantity: l.good.quantity,
-              amount: l.amount,
-              entered: l.manual != null,
-            })),
-            where.now
-          )
-        : undefined;
+      where && !missing ? groupDelivery(shop, products, false, where, parcels, where.now) : undefined;
     const total = delivery?.grosze == null ? undefined : products + delivery.grosze;
-    variants.push({ shop, chosen, products, delivery, missing, total });
+    variants.push({ shop, chosen, products, delivery, missing, total, paint, choices });
   }
   return variants.sort(byCost)[0];
 }
 
 export type PaintOffer = {
+  paint?: WhiteCan;
+  choices?: WhiteCan[];
   shop: Store;
   chosen: Line[];
   products: number;
@@ -215,31 +228,47 @@ export function paintOffers(
   d: RoomDesign,
   scope: PaintScope = wholeRoom,
   prices: PaintPrices = {},
-  where?: Destination
+  where?: Destination,
+  choice: Partial<Record<Store, string>> = {}
 ) {
+  const target = whiteTarget(d, scope.ceilingOnly);
   const measure = paintMeasure(d, scope);
   const offers: PaintOffer[] = [];
   for (const shop of Object.keys(stores) as Store[]) {
-    const offer = singleShop(d, shop, measure.need, prices, where);
+    const options = scope.white ? whiteChoices(d, shop, target) : undefined;
+    const paint = options?.find((p) => p.product.id === choice[shop]) ?? options?.[0];
+    if (scope.white && !paint) continue;
+    const offer = singleShop(d, shop, measure.need, prices, where, paint, options);
     if (offer) offers.push(offer);
   }
-  return { ...measure, offers: offers.sort(byCost) };
+  return { ...measure, target, offers: offers.sort(byCost) };
 }
 
 export type PaintSelection = {
   scope: PaintScope;
+  paintId?: string;
   shop: Store;
   prices: PaintPrices;
   where?: Destination;
   key: string;
 };
 export function paintKey(offer: PaintOffer) {
-  return JSON.stringify(offer.chosen.map((l) => [l.good.id, l.good.quantity, l.amount]));
+  const paint = offer.paint;
+  return JSON.stringify([
+    offer.chosen.map((l) => [l.good.id, l.good.quantity, l.amount]),
+    paint && [paint.product.id, paint.count, paint.amount, paint.target.wall, paint.target.ceiling],
+  ]);
 }
 // Rebuild from the approved cards. Stale picks, incomplete prices or a
 // repeated tap cannot insert an unreviewed line into a different design.
 export function addPaintKit(d: RoomDesign, pick: PaintSelection) {
-  const offer = singleShop(d, pick.shop, paintMeasure(d, pick.scope).need, pick.prices, pick.where);
+  const paint = pick.scope.white
+    ? whiteChoices(d, pick.shop, whiteTarget(d, pick.scope.ceilingOnly)).find(
+        (p) => p.product.id === pick.paintId
+      )
+    : undefined;
+  if (!!pick.scope.white !== !!paint || (!paint && pick.paintId)) return;
+  const offer = singleShop(d, pick.shop, paintMeasure(d, pick.scope).need, pick.prices, pick.where, paint);
   if (!offer || offer.missing || paintKey(offer) !== pick.key) return;
   const goods = lines(d);
   let priceOverrides = d.priceOverrides;
@@ -249,5 +278,5 @@ export function addPaintKit(d: RoomDesign, pick: PaintSelection) {
     if (manual != null && priceOverrides?.[good.id] == null)
       priceOverrides = { ...priceOverrides, [good.id]: manual / 100 };
   }
-  return { goods: [...goods.values()], priceOverrides };
+  return { ...(paint ? paintSurface(paint) : {}), goods: [...goods.values()], priceOverrides };
 }

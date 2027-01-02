@@ -16,6 +16,9 @@ import { formatPlDate, formatPln, keepUnits } from '@/features/room-designer/roo
 import { stores, type Store } from '@/features/room-designer/store-finishes';
 import type { RoomDesign } from '@/types/room-designer';
 import type { EditorAction } from '@/features/room-designer/reducer';
+import type { WhiteCan, WhiteTarget } from '@/features/room-designer/white-kit';
+import { purchaseFacts } from '@/features/room-designer/purchase-report';
+import { searchTerms, productTerms } from '@/features/room-designer/search';
 import { Action, Picture } from './ShopSearch';
 import { DeliveryOptions, useDestination } from './DeliveryDestination';
 
@@ -33,6 +36,177 @@ function included({ card: c }: PaintOffer['chosen'][number]) {
     .filter(Boolean)
     .join(', ');
 }
+const targetTitle = (target: WhiteTarget) =>
+  target.wall > 0 ? (target.ceiling > 0 ? 'ściany i sufit' : 'ściany') : 'sufit';
+const areaText = (m: number) => quantityText(Math.round(m * 100) / 100) + ' m²';
+const volumeText = (l: number) => quantityText(l) + ' l';
+
+function CanPhoto({ product, id }: { product: WhiteCan['product']; id: string }) {
+  if (product.image) return <Picture uri={product.image} title={product.namePl} id={id} />;
+  return (
+    <View
+      style={[s.swatch, { backgroundColor: product.color }]}
+      testID={id + '-swatch'}
+      accessible
+      accessibilityLabel="Poglądowa próbka bieli. Sklep nie udostępnia zdjęcia."
+    >
+      <Txt style={s.small} w="semibold">
+        Biel
+      </Txt>
+    </View>
+  );
+}
+
+function CanPicker({
+  can,
+  options,
+  choose,
+  id,
+}: {
+  can: WhiteCan;
+  options: WhiteCan[];
+  choose: (code: string) => void;
+  id: string;
+}) {
+  const [open, show] = useState(false);
+  const [query, search] = useState('');
+  const [count, expand] = useState(4);
+  const p = can.product;
+  const terms = searchTerms(query);
+  const matches = options.filter(({ product: c, sku }) => {
+    const all = productTerms([c.namePl, c.searchKeywords, c.formatLabel, sku].join(' '));
+    return terms.every((t) => all.some((a) => a.startsWith(t)));
+  });
+  const history = purchaseFacts({
+    url: p.sourceUrl,
+    unit: 'pusz.',
+    quantity: can.count,
+    observedPLN: can.unit / 100,
+    finishId: p.id,
+  });
+  return (
+    <View style={s.product} testID={id}>
+      <View style={s.row}>
+        <CanPhoto product={p} id={id + '-photo'} />
+        <View style={s.flex}>
+          <Txt w="semibold" style={s.text}>
+            {keepUnits(p.namePl)}
+          </Txt>
+          <Txt style={s.small}>{history.date}</Txt>
+          {!p.image && <Txt style={s.small}>Biel poglądowa. Sklep nie udostępnia zdjęcia.</Txt>}
+        </View>
+      </View>
+      <Txt style={s.text} w="semibold">
+        {can.count} × {volumeText(p.canLiters!)} po {money(can.unit)} · {money(can.amount)}
+      </Txt>
+      {!!history.history && (
+        <Txt style={s.small} testID={id + '-history'}>
+          {history.history}
+        </Txt>
+      )}
+      <View style={s.note}>
+        <Txt style={s.text} w="semibold">
+          Potrzeba {volumeText(can.liters)} · kupujesz {volumeText(can.count * p.canLiters!)}
+        </Txt>
+        <Txt style={s.small}>
+          {areaText(can.target.area)} × {p.coats} warstwy przy wydajności do{' '}
+          {quantityText(p.coverageM2PerLiter!)} m²/l. Wliczamy 10% zapasu.
+        </Txt>
+        {p.notesPl.includes('trzecia warstwa') && (
+          <Txt style={s.small}>Chłonne podłoże może wymagać trzeciej warstwy.</Txt>
+        )}
+      </View>
+      <View style={s.wrap}>
+        {options.length > 1 && (
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityState={{ expanded: open }}
+            style={s.toggle}
+            testID={id + '-switch'}
+            onPress={() => {
+              show(!open);
+              search('');
+              expand(4);
+            }}
+          >
+            <Txt style={s.link} w="semibold">
+              {open ? 'Zwiń listę' : 'Zmień farbę · ' + options.length}
+            </Txt>
+            <Feather name={open ? 'chevron-up' : 'chevron-down'} size={17} color={C.primaryDark} />
+          </TouchableOpacity>
+        )}
+        <TouchableOpacity
+          accessibilityRole="link"
+          style={s.toggle}
+          onPress={() => void Linking.openURL(p.sourceUrl)}
+        >
+          <Txt w="semibold" style={s.link}>
+            Produkt ↗
+          </Txt>
+        </TouchableOpacity>
+      </View>
+      {open && (
+        <View style={{ gap: 9 }} testID={id + '-choices'}>
+          {options.length > 4 && (
+            <TextInput
+              accessibilityLabel="Znajdź białą farbę"
+              style={s.input}
+              placeholder="Nazwa lub numer produktu"
+              placeholderTextColor={C.textSecondary}
+              value={query}
+              testID={id + '-query'}
+              onChangeText={(t) => {
+                search(t);
+                expand(4);
+              }}
+            />
+          )}
+          <Txt style={s.small}>
+            {matches.length
+              ? 'Ceny za wszystkie puszki, bez akcesoriów i dostawy.'
+              : 'Brak pasujących farb w tym sklepie.'}
+          </Txt>
+          {matches.slice(0, count).map((row) => {
+            const item = row.product,
+              active = p.id === item.id;
+            return (
+              <View style={[s.box, active && s.highlight]} key={item.id}>
+                <View style={s.row}>
+                  <CanPhoto product={item} id={id + '-photo-' + row.sku} />
+                  <View style={s.flex}>
+                    <Txt style={s.text}>{keepUnits(item.namePl)}</Txt>
+                    <Txt style={s.small}>
+                      {row.count} × {volumeText(item.canLiters!)} · {formatPlDate(item.fetchedAt)}
+                    </Txt>
+                  </View>
+                </View>
+                <Action
+                  id={id + '-pick-' + row.sku}
+                  label={(active ? 'Wybrano' : 'Wybierz') + ' · ' + money(row.amount)}
+                  active={active}
+                  press={() => {
+                    choose(item.id);
+                    show(false);
+                    search('');
+                    expand(4);
+                  }}
+                />
+              </View>
+            );
+          })}
+          {matches.length > count && (
+            <Action
+              id={id + '-more'}
+              label={'Pokaż więcej · pozostało ' + (matches.length - count)}
+              press={() => expand(count + 6)}
+            />
+          )}
+        </View>
+      )}
+    </View>
+  );
+}
+
 function heading(offer: PaintOffer, shipping: boolean) {
   if (offer.missing) return 'Uzupełnij ceny · ' + offer.missing;
   if (offer.total != null) return money(offer.total) + ' z dostawą';
@@ -49,13 +223,20 @@ export function PaintKitView({ design, dispatch, back, scope, setScope }: Props)
   const [showMeasure, explain] = useState(false);
   const [selected, select] = useState<Store | null>(null);
   const [prices, setPrices] = useState<Record<string, string>>({});
+  const [choices, setChoices] = useState<Partial<Record<Store, string>>>({});
   const form = useDestination();
-  const { offers, grid, need, have, frames, perimeter, tapeCm } = paintOffers(
+  const { offers, grid, need, have, frames, perimeter, tapeCm, target } = paintOffers(
     design,
     scope,
     prices,
-    form.destination
+    form.destination,
+    choices
   );
+  function mode(ceilingOnly: boolean) {
+    setScope({ ...scope, ceilingOnly, white: !!scope.white && (!design.ceilingPaintId || !ceilingOnly) });
+    select(null);
+    setChoices({});
+  }
   const best = offers.find((o) => o.total != null);
   const list = design.goods?.filter((g) => isPaintItem(g.id)) ?? [];
   function toggle(key: keyof PaintScope, label: string) {
@@ -63,7 +244,7 @@ export function PaintKitView({ design, dispatch, back, scope, setScope }: Props)
       <TouchableOpacity
         testID={'painting-' + key}
         accessibilityRole="checkbox"
-        accessibilityState={{ checked: scope[key] }}
+        accessibilityState={{ checked: !!scope[key] }}
         onPress={() => {
           setScope({ ...scope, [key]: !scope[key] });
           select(null);
@@ -97,16 +278,34 @@ export function PaintKitView({ design, dispatch, back, scope, setScope }: Props)
             id="painting-room"
             active={!scope.ceilingOnly}
             label="Cały pokój"
-            press={() => setScope({ ...scope, ceilingOnly: false })}
+            press={() => mode(false)}
           />
-          <Action
-            id="painting-top"
-            active={scope.ceilingOnly}
-            label="Tylko sufit"
-            press={() => setScope({ ...scope, ceilingOnly: true })}
-          />
+          <Action id="painting-top" active={scope.ceilingOnly} label="Tylko sufit" press={() => mode(true)} />
         </View>
         <View style={s.box} testID="painting-scope">
+          {target.area > 0 ? (
+            <>
+              {toggle('white', 'Biała farba na ' + targetTitle(target) + ' · ' + areaText(target.area))}
+              {scope.white && (
+                <View style={s.note} testID="painting-white-area">
+                  <Txt style={s.text} w="semibold">
+                    {[
+                      target.wall > 0 && 'Ściany ' + areaText(target.wall),
+                      target.ceiling > 0 && 'Sufit ' + areaText(target.ceiling),
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </Txt>
+                  <Txt style={s.small}>
+                    {target.wall > 0 ? 'Odjęliśmy okna i drzwi. ' : ''}Farbę dodamy tylko tam, gdzie brakuje
+                    produktu.{!target.wall && !scope.ceilingOnly ? ' Ściany zostaną bez zmian.' : ''}
+                  </Txt>
+                </View>
+              )}
+            </>
+          ) : (
+            <Txt style={s.small}>Aby zmienić wybrane wykończenie, przejdź do Materiałów.</Txt>
+          )}
           {toggle('tools', 'Wałek, kuweta i pędzel')}
           {toggle('sheets', 'Folia na podłogę · ' + sheets(grid.count))}
           {toggle('tape', 'Taśma · ' + metres(tapeCm / 100))}
@@ -169,13 +368,14 @@ export function PaintKitView({ design, dispatch, back, scope, setScope }: Props)
               {best ? 'Najpierw zestawy z wycenioną dostawą' : 'Porównaj zestawy według ceny produktów'}
             </Txt>
             <Txt style={s.small}>
-              Porównujemy brakujące akcesoria, bez farby. Zestawy różnią się zawartością. Sprawdź zgodność z
-              farbą i podłożem.
+              {scope.white
+                ? 'Na początek pokazujemy najtańszą białą farbę z porównywanych ofert każdego sklepu. Rozwiń ofertę, aby wybrać inną. Sprawdź odcień i zgodność z podłożem.'
+                : 'Porównujemy brakujące akcesoria, bez farby. Zestawy różnią się zawartością. Sprawdź zgodność z farbą i podłożem.'}
             </Txt>
             {form.active && form.destination && (
               <Txt testID="painting-coverage" style={s.small}>
                 Wycena z dostawą · {offers.filter((o) => o.total != null).length} z {offers.length}. Dotyczy
-                zakupu samych akcesoriów. Wspólna wysyłka może kosztować inaczej.
+                tylko tego zestawu. Wspólna wysyłka może kosztować inaczej.
               </Txt>
             )}
             {offers.map((o) => {
@@ -186,13 +386,16 @@ export function PaintKitView({ design, dispatch, back, scope, setScope }: Props)
               return (
                 <View style={[s.box, open && s.highlight]} key={o.shop}>
                   <View style={s.row}>
-                    {!open && (
-                      <Picture
-                        uri={o.chosen[0].card.image}
-                        title={o.chosen[0].card.name}
-                        id={test + '-thumb'}
-                      />
-                    )}
+                    {!open &&
+                      (o.paint ? (
+                        <CanPhoto product={o.paint.product} id={test + '-thumb'} />
+                      ) : (
+                        <Picture
+                          uri={o.chosen[0].card.image}
+                          title={o.chosen[0].card.name}
+                          id={test + '-thumb'}
+                        />
+                      ))}
                     <TouchableOpacity
                       accessibilityRole="button"
                       accessibilityState={{ expanded: open }}
@@ -211,6 +414,11 @@ export function PaintKitView({ design, dispatch, back, scope, setScope }: Props)
                       <Feather name={open ? 'chevron-up' : 'chevron-down'} size={20} color={C.primary} />
                     </TouchableOpacity>
                   </View>
+                  {!open && o.paint && (
+                    <Txt style={s.small}>
+                      {o.paint.count} × {keepUnits(o.paint.product.namePl)}
+                    </Txt>
+                  )}
                   {limit != null && limit > 0 && (
                     <Txt style={s.small} testID={test + '-threshold'}>
                       Taniej niż w {stores[best!.shop]}, jeśli dostawa wyniesie mniej niż {money(limit)}.
@@ -218,6 +426,14 @@ export function PaintKitView({ design, dispatch, back, scope, setScope }: Props)
                   )}
                   {open && (
                     <View style={{ gap: 9 }} testID={test + '-detail'}>
+                      {o.paint && o.choices && (
+                        <CanPicker
+                          id={test + '-can'}
+                          can={o.paint}
+                          options={o.choices}
+                          choose={(id) => setChoices({ ...choices, [o.shop]: id })}
+                        />
+                      )}
                       {o.chosen.map((line, i) => {
                         const { good: g, card: p, amount } = line;
                         const key = test + '-' + i;
@@ -290,6 +506,12 @@ export function PaintKitView({ design, dispatch, back, scope, setScope }: Props)
                           <Txt style={s.text}>
                             Produkty {money(o.products)} + dostawa {money(o.total - o.products)}
                           </Txt>
+                          {o.delivery?.paintCityAt && (
+                            <Txt style={s.small}>
+                              Transport miejski · {o.delivery.area} · przelew tradycyjny · koszyk z{' '}
+                              {formatPlDate(o.delivery.paintCityAt)}
+                            </Txt>
+                          )}
                           {o.delivery?.checkoutAt && (
                             <Txt style={s.small}>
                               Kurier · przelew tradycyjny · koszyk z {formatPlDate(o.delivery.checkoutAt)}
@@ -297,30 +519,52 @@ export function PaintKitView({ design, dispatch, back, scope, setScope }: Props)
                           )}
                         </View>
                       )}
-                      {form.active && o.total == null && <Txt style={s.warn}>Dostawa do potwierdzenia</Txt>}
+                      {form.active && o.total == null && (
+                        <>
+                          <Txt style={s.warn}>Dostawa do potwierdzenia</Txt>
+                          {o.shop === 'merkurymarket' && o.paint && (
+                            <Txt style={s.small}>
+                              {o.paint.sku === '68948'
+                                ? 'Dla Ultra Biel 1 l sklep w sprawdzonych koszykach proponował tylko odbiór osobisty.'
+                                : 'Transport farby sprawdziliśmy dla wybranych miast i konkretnych ilości. Potwierdź dostępność w sklepie.'}
+                            </Txt>
+                          )}
+                        </>
+                      )}
                       {!o.missing ? (
                         <>
                           <Txt style={s.small}>
-                            Do kosztorysu trafią produkty. Dostawę przeliczymy dla całego zamówienia.
+                            {o.paint
+                              ? 'Białą farbę na ' +
+                                targetTitle(o.paint.target) +
+                                ' dodamy do kosztorysu powierzchni.'
+                              : 'Do kosztorysu trafią produkty.'}{' '}
+                            Dostawę przeliczymy dla całego zamówienia.
                           </Txt>
                           <Action
                             id={test + '-apply'}
                             active
-                            label={'Dodaj do zakupów · ' + money(o.products)}
+                            label={(o.paint ? 'Zastosuj · ' : 'Dodaj do zakupów · ') + money(o.products)}
                             press={() => {
                               dispatch({
                                 type: 'addPaintKit',
                                 base: design,
                                 pick: {
                                   scope,
+                                  paintId: o.paint?.product.id,
                                   shop: o.shop,
                                   prices,
                                   where: form.destination,
                                   key: paintKey(o),
                                 },
                               });
+                              if (o.paint) setScope({ ...scope, white: false });
                               back(
-                                'Dodano akcesoria · ' +
+                                (o.paint
+                                  ? o.chosen.length
+                                    ? 'Dodano farbę i akcesoria · '
+                                    : 'Dodano farbę · '
+                                  : 'Dodano akcesoria · ') +
                                   stores[o.shop] +
                                   ' · ' +
                                   money(o.products) +
@@ -342,9 +586,9 @@ export function PaintKitView({ design, dispatch, back, scope, setScope }: Props)
           </>
         ) : (
           <Txt testID="painting-covered" style={s.text} w="semibold">
-            {!scope.tools && !scope.tape && !scope.sheets && !scope.primer
+            {!scope.tools && !scope.tape && !scope.sheets && !scope.primer && !scope.white
               ? 'Zaznacz, czego potrzebujesz.'
-              : need.roller || need.brush || need.tape || need.sheets || need.primer
+              : need.roller || need.brush || need.tape || need.sheets || need.primer || scope.white
                 ? 'Nie ma pełnego zestawu dla tych ilości. Sprawdź produkty osobno.'
                 : 'Masz już wszystko z zaznaczonej listy.'}
           </Txt>
@@ -380,7 +624,7 @@ export function PaintKitView({ design, dispatch, back, scope, setScope }: Props)
           </View>
         )}
         <Txt style={s.small}>
-          Zapisujemy wybrane ilości. Po zmianie wymiarów wróć tutaj, aby sprawdzić, czy czegoś brakuje.
+          Po zmianie wymiarów farbę przeliczymy automatycznie. Wróć tutaj, aby sprawdzić ilości akcesoriów.
         </Txt>
       </ScrollView>
     </>
@@ -390,6 +634,15 @@ const s = StyleSheet.create({
   list: { padding: 14, paddingTop: 3, gap: 11, paddingBottom: 24 },
   flex: { flex: 1, minWidth: 0 },
   title: { fontSize: 18, lineHeight: 24, color: C.text },
+  swatch: {
+    width: 52,
+    minHeight: 52,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: C.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 9 },
   text: { fontSize: 14, lineHeight: 20, color: C.text },

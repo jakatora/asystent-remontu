@@ -1,3 +1,4 @@
+import { WHITE_PAINTS } from '@/data/designer-white-paints';
 import { PAINT_CARDS } from '@/data/designer-paint-tools';
 import { cabinetLabels, bricoLabel, storeArticle } from './catalog-references';
 import { applianceTerms, stoveMeasures } from './appliance-products';
@@ -162,6 +163,7 @@ for (const p of OPENING_MODELS) {
   cards[p.sourceUrl]={...prior,name:p.name,image:p.image??prior?.image,ean:p.ean??prior?.ean};
   if(p.value!=null)observations.set(p.sourceUrl,{value:p.value,unit:'szt.',fetchedAt:p.fetchedAt});
 }
+const whiteLabels = new Map(WHITE_PAINTS.map(p=>[p.sourceUrl, [p.detail,p.colour,p.article,'farba sufit ściany'].filter(Boolean).join(' ')]));
 const painting = new Map(PAINT_CARDS.map(p => [p.sourceUrl, p]));
 const accessories = [...INSTALLATION_CARDS, ...PAINT_CARDS, LINERIO_GLUE, ...linerioTrims, ...STEGU_SUPPLIES, ...GYPSUM_SAWS, ...CLINKER_PACKS];
 export const installationCards = new Map(accessories.map(p => [p.sourceUrl, p]));
@@ -359,6 +361,7 @@ export function matchesProduct(terms: string[], query: string[], url?: string) {
     matchesTerms([...terms, ...aliases], query);
 }
 export function paintTerms(url?: string) {
+  if (url && whiteLabels.has(url)) return whiteLabels.get(url)!;
   const p = url && painting.get(url);
   if (!p) return '';
   return [p.roller && 'zestaw malarski wałek malarski z rączką kuweta malarska',

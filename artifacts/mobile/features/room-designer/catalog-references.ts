@@ -1,3 +1,4 @@
+import { WHITE_PAINTS } from '@/data/designer-white-paints';
 import { PAINT_CARDS } from '@/data/designer-paint-tools';
 import { PRICED_TRIMS } from '@/data/designer-linerio-trims';
 import { SLAT_CARDS } from '@/data/designer-slat-panels';
@@ -42,6 +43,7 @@ export function reviewedReferences(groups: readonly (readonly Card[])[]) {
 }
 
 const reference = reviewedReferences([
+  WHITE_PAINTS,
   PAINT_CARDS,
   BATH_MANUAL,
   BATH_TAPS,

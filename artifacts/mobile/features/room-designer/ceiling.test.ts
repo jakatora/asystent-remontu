@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { WHITE_PAINTS } from '@/data/designer-white-paints';
 import { CEILING_PAINTS } from '@/data/designer-ceiling-paints';
 import { createRoomDesign } from './factory';
 import { createEditorState, currentDesign, reduceEditor } from './reducer';
@@ -33,7 +34,9 @@ const on = (d: RoomDesign, materialId: string) =>
 describe('ceiling paint coverage', () => {
   it('traces every imported can, limits application in bathrooms, preserves shade and price per pack', () => {
     const found = new Set<string>();
-    for (const card of CEILING_PAINTS) {
+    const updated = new Map(WHITE_PAINTS.map((p) => [p.sourceUrl, p]));
+    for (const first of CEILING_PAINTS) {
+      const card = updated.get(first.sourceUrl) ?? first;
       const r = parseProductLink(card.sourceUrl)!;
       expect(r).toMatchObject({ store: card.store, sku: card.sku });
       const key = 'finish:store:' + r.store + ':' + r.sku;

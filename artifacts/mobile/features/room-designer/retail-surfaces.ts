@@ -1,4 +1,5 @@
 import { finishFacts, finishProperties } from './finish-properties';
+import { WHITE_PAINTS } from '@/data/designer-white-paints';
 import {CEILING_PAINTS} from '@/data/designer-ceiling-paints';
 import {PAPER_ROLLS} from '@/data/designer-murals';
 import type { ColorFamily, FinishProduct } from './finish-catalog';
@@ -99,7 +100,7 @@ function toSurface(f: SurfaceFact, original?: FinishProduct): FinishProduct {
       ceiling, dryOnly:!bath,
       paintSeries:f.series,paintShade:f.shade,
       color:f.hex??common.color,
-      searchKeywords:[common.searchKeywords,ceiling?'sufit sufity sufitowa':'',f.shade].filter(Boolean).join(' '),
+      searchKeywords:[common.searchKeywords,'article' in f?f.article:'',ceiling?'sufit sufity sufitowa':'',f.shade].filter(Boolean).join(' '),
       category: 'farby',
       appliesTo: 'wall',
       wallFinish: 'paint',
@@ -116,6 +117,8 @@ function toSurface(f: SurfaceFact, original?: FinishProduct): FinishProduct {
         ...labels,
         'do ' + pl(f.coverage) + ' m²/l na warstwę',
         'warstwy: ' + f.coats,
+        f.series === 'jedynka-snieznobiala' || f.series === 'tikkurila-super-white'
+          ? 'Zależnie od podłoża może być potrzebna trzecia warstwa.' : '',
         f.familySpec ? 'Założenia dla serii Śnieżka Barwy Natury' : '',
       ]
         .filter(Boolean)
@@ -168,7 +171,7 @@ function key(url: string) {
   return ref ? ref.store + ':' + ref.sku : url;
 }
 export function retailSurfaces(base: readonly FinishProduct[]): FinishProduct[] {
-  const facts = new Map([...MATCHED_SURFACES,...SURFACE_FACTS,...PAPER_ROLLS,...CEILING_PAINTS].map((f) => [key(f.sourceUrl), f]));
+  const facts = new Map([...MATCHED_SURFACES,...SURFACE_FACTS,...PAPER_ROLLS,...CEILING_PAINTS,...WHITE_PAINTS].map((f) => [key(f.sourceUrl), f]));
   const existing = base.map((row) => {
     const id = key(row.sourceUrl),
       f = facts.get(id);

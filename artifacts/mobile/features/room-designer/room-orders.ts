@@ -453,6 +453,11 @@ export function buildOrders(
     if(deliveryNote) order.label+=' · '+deliveryNote;
     if (order.delivery.freeSingleOnly) order.label += '\nDarmowa wysyłka dotyczy 1 szt. osobno. Sprawdź koszt wspólnej dostawy.';
     if (order.delivery.freeOfferAt) order.label += '\nDarmowa wysyłka wg oferty z ' + order.delivery.freeOfferAt.split('-').reverse().join('.');
+    if (order.delivery.paintCityAt) {
+      order.label += ' · ' + order.delivery.area + ' · transport miejski' +
+        '\nWycena koszyka z ' + order.delivery.paintCityAt.split('-').reverse().join('.') +
+        ' · przelew tradycyjny';
+    }
     const cast = order.delivery.cast;
     if (cast?.rate) {
       const rate = cast.rate;

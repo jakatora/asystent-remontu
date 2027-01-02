@@ -497,7 +497,7 @@ function Tools({ design, dispatch }: Common) {
     <>
       <View style={[s.row, { paddingHorizontal: 14, paddingBottom: 8 }]}>
         <Txt w="semibold" style={[s.name, { color: green }]} testID="kit-total">
-          Wybrano {selected.length} · {formatPln(cost)}
+          Wybrano {selected.length} · {formatPln(cost)}{design.ceilingPaintId || design.wallMaterialId && design.wallFinish==='paint' ? ' bez farby' : ''}
           {selected.some(p=>p.price==null&&design.priceOverrides?.[p.id]==null)?' · suma częściowa':''}
         </Txt>
       </View>
@@ -511,7 +511,7 @@ function Tools({ design, dispatch }: Common) {
           <Feather name="droplet" size={20} color={C.primary} />
           <View style={s.flex}>
             <Txt w="semibold" style={s.name}>Zestaw do malowania</Txt>
-            <Txt style={s.small}>Policz taśmę i folię, porównaj 4 sklepy</Txt>
+            <Txt style={s.small}>Dobierz farbę, wałek, taśmę i folię</Txt>
           </View>
           <Feather name="chevron-right" size={18} color={C.primary} />
         </TouchableOpacity>

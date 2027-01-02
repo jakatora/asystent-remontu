@@ -17,6 +17,7 @@ import { HEAT_CARDS } from '@/data/designer-radiators';
 import { currentTapOffer, marketTap } from './reviewed-bath-taps';
 import { currentSinkOffer, sinkOffer } from './reviewed-sinks';
 import { marketCabinet, cabinetCurrent } from './reviewed-cabinets';
+import { cityPaintDelivery,containsWhitePaint } from './white-delivery';
 import { PAINT_BASKETS } from '@/data/designer-paint-delivery';
 import { PAINT_CARDS } from '@/data/designer-paint-tools';
 import { checkedCheckout, nationalCabinets, preferShipping, separateMixer } from './cabinet-delivery';
@@ -74,6 +75,7 @@ export type DeliveryEstimate = {
   panelQuantity?: number;
   trimBasket?: boolean;
   paintBasket?: boolean;
+  paintCityAt?: string;
   panelOrders?: { sku: string; quantity: number; grosze: number }[];
   comparedCheckout?: number;
   mixerFee?: number;
@@ -280,6 +282,14 @@ export function groupDelivery(
   now: number,
   seller?: string
 ): DeliveryEstimate {
+  if (store === 'merkurymarket' && !settings.pickup && containsWhitePaint(pending)) {
+    if (seller) return { reason: 'marketplace' };
+    const zone = localZone(settings.postcode, settings.area);
+    if (!zone) return { reason: postcodeAreas(settings.postcode).length>1 ? 'choose' : 'unknown' };
+    if (missing) return { reason:'missing' };
+    if (!tariffValid(now)) return { reason:'expired' };
+    return cityPaintDelivery(pending,subtotal,zone,now);
+  }
   let best = quoteGroup(store, subtotal, missing, settings, pending, now, seller);
   if (
     store !== 'merkurymarket' ||

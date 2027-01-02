@@ -10,6 +10,7 @@ import { sinkOffer } from './reviewed-sinks';
 import { formatPlDate, formatPln, type CostLine } from './room-cost';
 import { checkRugSeller } from './rug-cards';
 import { stores, type Store } from './store-finishes';
+import { paintPriceChange } from './paint-price';
 import { tilePriceChange } from './tile-offers';
 import { isWithdrawn } from './withdrawn-products';
 
@@ -105,21 +106,21 @@ export function purchaseFacts({ url, unit, quantity, finishId, observedPLN }: Se
     observedPLN === pack.packagePricePLN
       ? pack.fetchedAt
       : undefined;
-  const change = dated && tilePriceChange(url, unit, observedPLN, quantity);
+  const change = dated && (tilePriceChange(url, unit, observedPLN, quantity) ?? paintPriceChange(url, unit, observedPLN, quantity));
   let history = '';
   if (change) {
     const more = change.delta > 0;
     history =
       (more ? 'Drożej o ' : 'Taniej o ') +
       formatPln(Math.abs(change.delta) / 100) +
-      ' / opak.' +
+      ' / ' + unit +
       (quantity > 1
         ? ' · ' +
           formatPln(Math.abs(change.total) / 100) +
           (more ? ' więcej' : ' mniej') +
           ' za ' +
           quantity +
-          ' opak.'
+          ' ' + unit
         : '') +
       ' · było ' +
       formatPln(change.priorValue) +
