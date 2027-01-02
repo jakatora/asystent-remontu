@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Modal, ScrollView, StyleSheet, View } from 'react-native';
 import { Txt } from '@/components/ui/Txt';
 import { Colors } from '@/constants/colors';
-import { storeCondition } from '@/features/room-designer/cartons';
+import { productCondition } from '@/features/room-designer/cartons';
 import { saleUnit, type FinishProduct } from '@/features/room-designer/finish-catalog';
 import { formatPlDate, formatPln, formatPlNumber } from '@/features/room-designer/room-cost';
 import { storeLabel } from '@/features/room-designer/store-finishes';
@@ -136,7 +136,7 @@ function ChoiceCard({
   const surface = { mat: 'mat', polysk: 'połysk', satyna: 'satyna', struktura: 'struktura', inna: '' }[
     item.surface
   ];
-  const seller = storeCondition(item.sourceUrl);
+  const seller = productCondition(item.sourceUrl);
   return (
     <View style={styles.card} testID={'substitute-' + i}>
       <View style={{ flexDirection: 'row', gap: 10 }}>

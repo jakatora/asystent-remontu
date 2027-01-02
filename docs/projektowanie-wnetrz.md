@@ -97,10 +97,14 @@ W **Materiały → Produkty → Katalog online** wybierz dział lub wpisz rodzaj
 
 ## Porównanie wykończeń przed zakupem
 
+W **Materiałach** wybierz **Podłoga** lub **Ściany**, wpisz nazwę i wybierz **Z dostawą**. Po podaniu kodu i ewentualnym wyborze miejscowości na początku listy zobaczysz najniższe sumy za potrzebne opakowania i transport. Lista dotyczy zakupu jednego materiału z zapasem na wskazaną powierzchnię. Oferty z nieznanym kosztem wysyłki są niżej. Przycisk **Najniższy koszt** porównuje same materiały.
+
+W **Porównaj w pokoju** możesz przełączyć wycenę dostawy. Przy każdej próbce widać koszt oddzielnego zakupu tego materiału na cały pokój. Niżej **Pokaż dostawy** rozbija zakupy do pokoju według sprzedawców. Aplikacja łączy paczki, pomija rzeczy już posiadane i sprawdza progi bezpłatnej dostawy. Wskaże najtańszy wariant z transportem dopiero po uzyskaniu pełnych wycen. Brakujące kwoty pozostają opisane przy sumie częściowej.
+
 1. Wybierz **Materiały → Podłoga** lub **Ściany** i na karcie dotknij **Porównaj w pokoju**. Można zachować po trzy próbki dla podłogi i dla ścian. Zmiana filtra sklepu ani ponowne otwarcie pokoju nie usuwa zapisanych próbek.
 2. **Dodaj próbkę** wraca do listy, gdzie możesz wskazać następny materiał. Przy czwartej propozycji wybierasz kartę A, B lub C do zastąpienia. Wymiana lub usunięcie próbki nie zmienia zastosowanego materiału.
 3. Przełączaj próbki i **Przed zmianą**, obracaj pokój lub wybierz **Z góry**. Dla ścian możesz zobaczyć rysunek od frontu z zakresem płytek i otworami. Przy nieregularnym obrysie rysunek pokazuje najdłuższy odcinek. Kolor i wzór w 3D są poglądowe. Dotknij zdjęcia wybranej karty, by obejrzeć fotografię ze sklepu.
-4. Koszt samego materiału uwzględnia wszystkie jego zastosowania w pokoju, a opis przy zdjęciu wskazuje zapotrzebowanie dla wybranej powierzchni. Różnice kwot odnoszą się do kosztorysu całego pokoju, z uwzględnieniem wspólnych paczek, materiałów pomocniczych oraz ręcznych cen. Transport i robocizna są pominięte. Porównanie jest dostępne, gdy każda próbka ma cenę i dodatni obmiar, a ewentualne inne pozycje bez ceny są identyczne we wszystkich wariantach.
+4. Koszt materiału uwzględnia wszystkie jego zastosowania w pokoju. Opis przy zdjęciu podaje ilość dla wybranej powierzchni. Różnice kwot dotyczą całego pokoju, w tym wspólnych paczek, materiałów pomocniczych i własnych cen. Bez włączonej dostawy można porównać warianty, jeśli każda próbka ma cenę i dodatni obmiar, a pozostałe pozycje bez ceny są identyczne. Po włączeniu dostawy potrzebne są pełne wyceny zakupów i transportu. Oba tryby pomijają robociznę.
 5. Dopiero **Zastosuj** przenosi wybraną opcję na plan i do zakupów. Wspólny koszt z transportem sprawdź w **Zakupach z pokoi**.
 
 ## Układ i docinki płytek
@@ -874,6 +878,14 @@ Generatory zachowują poprzednie rekordy z plików `designer-finishes.ts`, `desi
 `node scripts/designer-openings.mjs openings-lcb.json openings-mk.json` przetwarza tablice odczytów z kart produktów o strukturze `OpeningProduct`. Dołącz obok każdego pliku mapę `checked-<nazwa pliku>` z wynikiem kontroli odnośnika do zdjęcia według adresu karty (`ok` przy potwierdzonym obrazie). Dane wejściowe pozostają poza repozytorium. Parametry i źródła są zachowane w `artifacts/mobile/data/designer-openings.ts`. Import wymaga poprawnych identyfikatorów, źródeł i wymiarów produktu w mm. Minimalny otwór pochodzi z osobnej pozycji specyfikacji. Wykryte sprzeczności cen z tego samego dnia lub powtórzone modele przerywają import. Odczyt z 2027-01-01 zawiera 112 kart Castoramy, 127 Leroy Merlin, 276 Merkury Market i 17 Bricomarché. Dla 15 kart Bricomarché cena pozostaje nieznana.
 
 ## Konfiguracja i testy
+
+### Dostawy materiałów i porównanie próbek
+
+W kontroli z 2027-01-02 dla „czarna płytka” w łazience i kodu 30-001 obliczono dostawę dla 24 ze 156 wyników podłogi i 34 ze 130 wyników ściany. [Merkury Market](https://www.merkurymarket.pl/koszty-dostawy/) podaje stawki miejskie. Na [karcie Solace Black](https://www.merkurymarket.pl/produkt/gres-solace-black-high-glossy-rekt-6060,151995.html) nie potwierdzono kosztu krajowej przesyłki paletowej. Poza rozpoznaną strefą zostaje on do sprawdzenia.
+
+Na 124 odrębnych kartach Leroy Merlin potwierdzono stawki początkowe dostawy do domu. Wśród nich 63 dotyczą partnerów, w tym 23 wcześniej bez oznaczenia sprzedawcy. Dla 13 możliwa jest bezpłatna wysyłka. Przykładami są [Mexen Blaze](https://www.leroymerlin.pl/produkty/mexen-blaze-nero-gres-szkliwiony-rekt-g1-plytka-podlogowo-scienna-120-x-60-cm-carving-tl420-120-060-01-97094202.html) z dostawą od 119,99 zł i [Georgia Black](https://www.leroymerlin.pl/produkty/gres-szkliwiony-georgia-black-high-glossy-60x120-keros-92719971.html) z możliwą dostawą bez opłaty. Kwota zależy od [warunków konkretnego zamówienia](https://www.leroymerlin.pl/pomoc/w-trakcie-zakupow/). Stawki „od” wygasają po 30 dniach i nigdy nie trafiają do sumy ani do rankingu z dostawą.
+
+Importer `node scripts/designer-lm-delivery.mjs obserwacje.json --preview` wymaga tablicy kart z adresem, SKU, tytułem, datą i wierszami głównej oferty. Przykład zawiera `scripts/designer-lm-delivery.test.mjs`. Usuń opcję podglądu po weryfikacji. W `scripts/designer-smoke.cjs` ustaw `QA_FINISH_DELIVERY=1`. Dodatkowe warianty to `QA_FINISH_WALL=1` i `QA_FINISH_PARTNER=1`.
 
 ### Wycena wyposażenia z dostawą
 

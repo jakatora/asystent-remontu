@@ -10,7 +10,7 @@ import { deviceAliases } from './electric-kind';
 import { openingTerms, openingProduct } from './opening-products';
 import { SHOWER_TRAYS } from '@/data/designer-trays';
 import { BATH_MANUAL } from '@/data/designer-bath-manual';
-import { ALL_CARTONS, cartonFor, marketInfo, storeCondition } from './cartons';
+import { ALL_CARTONS, cartonFor, marketInfo, productCondition } from './cartons';
 import { tapCards, kitchenTap, tapTerms } from './tap-products';
 import { SINKS } from '@/data/designer-sinks';
 import { sinkProduct, sinkTerms, sinkKey } from './sink-products';
@@ -39,7 +39,7 @@ export function asShopGood(hit: Hit, tool = false): RoomGood {
   const model = sinkProduct(sinkKey(hit)) ? undefined : models.get(hit.url);
   const good = toGood(linkedHit(hit) ?? hit);
   const partial = cartonFor(good.id);
-  const condition = storeCondition(hit.url);
+  const condition = productCondition(hit.url);
   const storeNote = condition ? ' · '+condition[0].toLowerCase()+condition.slice(1) : '';
   const mural=muralCards.get(good.id);
   if(mural)return {...good,name:mural.name,url:mural.sourceUrl,image:mural.image,price:mural.value,

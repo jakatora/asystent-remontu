@@ -1,0 +1,122 @@
+import React, { useState } from 'react';
+import { View } from 'react-native';
+import { Txt } from '@/components/ui/Txt';
+import { Colors as C } from '@/constants/colors';
+import type { FinishShipment, compareSampleOrders } from '@/features/room-designer/finish-delivery';
+import { formatPlDate, formatPln } from '@/features/room-designer/room-cost';
+import { Action } from './ShopSearch';
+
+const small = { fontSize: 13, lineHeight: 18, color: C.textSecondary };
+const money = (value: number) => formatPln(value).replace(' ', '\u00a0');
+export function FinishShippingLine({
+  fee,
+  id,
+  separate = false,
+  note,
+}: {
+  fee: FinishShipment;
+  id: string;
+  separate?: boolean;
+  note?: string;
+}) {
+  const { delivery, from, total, seller } = fee;
+  return (
+    <View style={{ gap: 2 }} testID={id}>
+      {seller && !note?.includes(seller) && <Txt style={small}>Sprzedaje {seller}</Txt>}
+      {total != null ? (
+        <>
+          <Txt w="semibold" style={{ ...small, color: C.primaryDark }}>
+            {separate ? 'Osobno z dostawą' : 'Z dostawą'} · {money(total / 100)}
+          </Txt>
+          <Txt style={small}>
+            {delivery.grosze === 0 ? 'Dostawa bez opłaty' : 'W tym dostawa ' + money(delivery.grosze! / 100)}
+          </Txt>
+        </>
+      ) : from ? (
+        <>
+          <Txt w="semibold" style={{ ...small, color: C.text }}>
+            {from.value > 0 ? 'Dostawa od ' + money(from.value) : 'Możliwa bezpłatna dostawa'}
+          </Txt>
+          <Txt style={small}>Potwierdź kwotę w sklepie · {formatPlDate(from.fetchedAt)}</Txt>
+        </>
+      ) : (
+        <Txt style={small}>
+          {delivery.reason === 'stationary'
+            ? 'Tylko w sklepie stacjonarnym'
+            : delivery.reason === 'stock'
+              ? 'Sprawdź dostępność w sklepie'
+              : delivery.reason === 'expired'
+                ? 'Cennik dostawy wygasł'
+                : 'Dostawa do potwierdzenia'}
+        </Txt>
+      )}
+    </View>
+  );
+}
+
+export function SampleBudget({ order }: { order: ReturnType<typeof compareSampleOrders>[number] }) {
+  const { cart } = order;
+  const [expanded, setExpanded] = useState(false);
+  return (
+    <View
+      testID="compare-budget"
+      style={{ padding: 12, borderRadius: 12, backgroundColor: '#F1F5F9', gap: 5 }}
+    >
+      <Txt w="semibold" style={small}>
+        {cart.final != null ? 'Zakupy do pokoju z dostawą' : 'Zakupy do pokoju · suma częściowa'}
+      </Txt>
+      <Txt w="bold" style={{ fontSize: 21, lineHeight: 26, color: C.text }}>
+        {money((cart.final ?? cart.total + cart.shipping) / 100)}
+      </Txt>
+      <Txt style={small}>Produkty z ceną · {money(cart.total / 100)}</Txt>
+      {cart.orders.some((o) => o.pending > 0 && o.delivery.grosze != null) && (
+        <Txt style={small}>Wycenione dostawy · {money(cart.shipping / 100)}</Txt>
+      )}
+      {cart.missing > 0 && <Txt style={small}>Pozycje bez ceny · {cart.missing}</Txt>}
+      {cart.unknown > 0 && (
+        <Txt style={{ ...small, color: '#854D0E' }}>Dostawy do potwierdzenia · {cart.unknown}</Txt>
+      )}
+      {cart.remaining > 0 && (
+        <View style={{ alignItems: 'flex-start' }}>
+          <Action
+            id="sample-parcels"
+            active={expanded}
+            label={expanded ? 'Ukryj dostawy' : 'Pokaż dostawy'}
+            press={() => setExpanded(!expanded)}
+          />
+        </View>
+      )}
+      {expanded && (
+        <View testID="sample-sellers" style={{ gap: 6 }}>
+          {cart.orders
+            .filter((o) => o.pending > 0)
+            .map((o, i) => (
+              <View key={i}>
+                <Txt w="semibold" style={{ ...small, color: C.text }}>
+                  {o.label}
+                </Txt>
+                <Txt style={small}>
+                  {!o.store
+                    ? 'Wybierz sklep do wyceny dostawy'
+                    : o.delivery.grosze == null
+                      ? 'Dostawa do potwierdzenia'
+                      : 'Dostawa · ' + money(o.delivery.grosze / 100)}
+                </Txt>
+                {o.lines
+                  .filter((l) => !l.done && (l.amount == null || !o.store))
+                  .map((l) => (
+                    <Txt key={l.key} style={small}>
+                      {l.name}
+                      {l.amount == null ? ' · brak ceny' : ''}
+                    </Txt>
+                  ))}
+              </View>
+            ))}
+        </View>
+      )}
+      <Txt style={small}>
+        Łączymy zakupy u tego samego sprzedawcy w tym pokoju. Bez robocizny i wniesienia.
+      </Txt>
+    </View>
+  );
+}

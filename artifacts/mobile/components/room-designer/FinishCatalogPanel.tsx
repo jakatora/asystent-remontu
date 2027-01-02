@@ -11,6 +11,9 @@ import { canLookup, fetchProductFacts, comparablePrice, type ProductFacts } from
 import { Action, GoodsCard, Picture, ShopSearch, SurfaceFields, endpoint } from './ShopSearch';
 import { ShopBrowser } from './ShopBrowser';
 import { CompareFinishes } from './CompareFinishes';
+import { DeliveryOptions, useDestination } from './DeliveryDestination';
+import { FinishShippingLine } from './FinishShipment';
+import { sortFinishDelivery } from '@/features/room-designer/finish-delivery';
 import { TileSubstitutes } from './TileSubstitutes';
 import { SAMPLE_LIMIT, sampleIds } from '@/features/room-designer/samples';
 import { deviceFor } from '@/features/room-designer/electric-kind';
@@ -202,6 +205,7 @@ export function FinishCatalogPanel({
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [limit, setLimit] = useState(0);
   const [moreFormats, setMoreFormats] = useState(false);
+  const delivery = useDestination();
   const [cheapestFirst, setCheapestFirst] = useState(false);
   const [onlyCheaper, setOnlyCheaper] = useState(false);
   const selected = extras
@@ -301,7 +305,7 @@ export function FinishCatalogPanel({
   );
   useEffect(() => setOnlyCheaper(false), [priceChange]);
   const filterSavings = onlyCheaper && !!priceChange;
-  const { listing, changes, hasCheaper } = useMemo(() => {
+  const { listing: standard, changes, hasCheaper } = useMemo(() => {
     const quotes = quoteSelection(design, target, accentWall, items, cheapestFirst && !filterSavings);
     const changes = new Map<string, TileChange>();
     const cheaper = [];
@@ -318,6 +322,10 @@ export function FinishCatalogPanel({
       : quotes;
     return { listing, changes, hasCheaper: cheaper.length > 0 };
   }, [design, target, accentWall, items, cheapestFirst, filterSavings, priceChange]);
+  const ship = !extras && !linkMode && cheapestFirst && !filterSavings && delivery.active;
+  const destination = ship ? delivery.destination : undefined;
+  const ranked = useMemo(() => destination ? sortFinishDelivery(standard, destination) : undefined, [standard, destination]);
+  const listing = ranked?.listing ?? standard;
   const visibleItems = listing.slice(0, limit || previewCount);
   const measured = selected && finishAreas(design).find((g) => g.product?.id === selected.id);
   const qty =
@@ -509,7 +517,7 @@ export function FinishCatalogPanel({
         <View style={{gap:6}}>
           <Action id="open-samples" label={'Porównaj w pokoju · '+samples.length+'/'+SAMPLE_LIMIT} press={()=>compare(samples[0])}/>
           {!!dialog && (
-            <CompareFinishes design={design} target={target} wall={accentWall}
+            <CompareFinishes design={design} target={target} wall={accentWall} delivery={delivery}
               initialId={dialog.id} pending={dialog.full ? FINISH_CATALOG.find(p=>p.id===dialog.id):undefined}
               replace={previous=>{
                 onSample(dialog.id,previous);
@@ -874,28 +882,39 @@ export function FinishCatalogPanel({
                 W łazience pomijamy produkty bez potwierdzonego zastosowania w pomieszczeniach mokrych.
               </Txt>
             )}
-          {(items.length > 1 || filterSavings) && (
+          {(items.length > 0 || filterSavings) && (
             <View style={{ gap: 6 }}>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                 <Chip label="Domyślnie" active={!filterSavings && !cheapestFirst}
                   onPress={() => {setOnlyCheaper(false);setCheapestFirst(false);}} />
-                <Chip label="Najniższy koszt" active={!filterSavings && cheapestFirst}
-                  onPress={() => {setOnlyCheaper(false);setCheapestFirst(true);}} />
+                <Chip label="Najniższy koszt" active={!filterSavings && cheapestFirst && !ship}
+                  onPress={() => {setOnlyCheaper(false);setCheapestFirst(true);delivery.enable(false);}} />
+                <Chip label="Z dostawą" id="surface-ship" active={ship}
+                  onPress={() => {setOnlyCheaper(false);setCheapestFirst(true);delivery.enable(true);}} />
                 {(filterSavings || hasCheaper) && (
                   <Chip label="Tylko tańsze" id="cheaper-tiles" active={filterSavings}
                     onPress={()=>setOnlyCheaper(!filterSavings)} />
                 )}
               </View>
+              {ship && <DeliveryOptions form={delivery} prefix="surface" hideMode/>}
               <Txt style={{ color: Colors.textSecondary, fontSize: 12, lineHeight:17 }}>
                 {filterSavings
                   ? listing.length ? 'Od największej oszczędności na płytkach w pokoju. Uwzględniamy wspólne paczki i zapas. Bez dostawy i montażu.'
                     : 'Brak tańszych płytek przy tych filtrach. Wybierz inny sposób sortowania.'
-                  : (target === 'floor' ? 'Na podłogę' : accentWall === 'all' ? 'Na wszystkie ściany' : 'Na wybraną ścianę')+' z zapasem, bez dostawy'}
+                  : (target === 'floor' ? 'Na podłogę' : accentWall === 'all' ? 'Na wszystkie ściany' : 'Na wybraną ścianę') +
+                    (ranked ? ' z zapasem. Każdy materiał liczymy jako osobne zamówienie.' : ' z zapasem, bez dostawy')}
               </Txt>
+              {ranked && <Txt testID="surface-delivery-count" style={{color:Colors.textSecondary,fontSize:13,lineHeight:18}}>
+                {ranked.complete === 0
+                  ? 'Brak pełnych wycen. Kolejność według ceny materiału bez dostawy.'
+                  : 'Z wyceną dostawy · '+ranked.complete+' z '+listing.length+'. Od najniższej sumy.'+
+                    (ranked.complete < listing.length ? ' Pozostałe oferty są na końcu.' : '')}
+              </Txt>}
             </View>
           )}
           {visibleItems.map(({ product: item, qty: offer, manual }) => {
             const active = selected?.id === item.id;
+            const fee = ranked?.fees.get(item.id);
             const change = changes.get(item.id);
             const pack = offer.unitPricePLN;
             const previous = previousPurchase(design, item);
@@ -967,12 +986,15 @@ export function FinishCatalogPanel({
                         {offer.totalPLN != null ? ' · ' + formatPln(offer.totalPLN) : ''}
                       </Txt>
                     )}
+                    {fee && offer.packages>0 && offer.totalPLN!=null && (
+                      <FinishShippingLine fee={fee} note={item.formatNote} id={'surface-fee-'+item.id}/>
+                    )}
                     {active && qty && !!measured?.ceiling && measured.wall>0 && (
                       <Txt testID={'ceiling-shared-'+item.id} w="semibold" style={{ fontSize: 13, lineHeight:18, color: Colors.primaryDark }}>
                         Razem z sufitem · {qty.packages} {saleUnit(item)}{qty.totalPLN == null ? '' : ' · '+formatPln(qty.totalPLN)}
                       </Txt>
                     )}
-                    {change && !active && (filterSavings || change.deltaPLN!==0) && (
+                    {!ship && change && !active && (filterSavings || change.deltaPLN!==0) && (
                       <View testID={'tile-delta-'+item.id} style={{padding:7,borderRadius:8,gap:3,
                         backgroundColor:change.deltaPLN<0?'#E7F6EF':'#F1F4F8'}}>
                         <Txt w="semibold" style={{fontSize:13,lineHeight:18,color:change.deltaPLN<0?'#13573B':Colors.text}}>
