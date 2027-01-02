@@ -1,3 +1,4 @@
+import { washerDescription } from '@/features/room-designer/washer-products';
 import {heatDescription} from '@/features/room-designer/radiators';
 import { priceModels } from '@/features/room-designer/fixture-delivery';
 import {DeliverySummary,DeliveryOptions,PriceChange,type DestinationForm} from './DeliveryDestination';
@@ -316,6 +317,7 @@ export function StoreFurniture({ form, design, query, onChoose, onQuery }: Brows
               {card.minHeight && !card.maxHeightCm ? ' · wys. min.' : ''}
             </Txt>
             {card.kind==='bed' && !!bedFor(card.sourceUrl) && <Txt style={small}>{bedDescription(bedFor(card.sourceUrl))}</Txt>}
+            {card.washer && <Txt style={small}>{washerDescription(card.sourceUrl)}</Txt>}
             {card.heat&&!!heatDescription(card.heat)&&<Txt style={small}>{heatDescription(card.heat)}</Txt>}
             {!!lightLabel(card.light)&&<Txt style={small}>{lightLabel(card.light)}</Txt>}
             {card.table && <Txt style={small}>Po rozłożeniu · {cm(card.table.openCm)} cm</Txt>}

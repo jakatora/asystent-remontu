@@ -334,7 +334,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
         if (isDevice(current.kind) && (!action.mount || deviceKind(model.name)!==current.kind)) return state;
         const previous = alreadyOnList(design, model.url);
         if (previous && model.url !== current.model?.url) {
-          if(current.kind==='rug' && (previous.unit!=='szt.'||!Number.isInteger(previous.quantity)||previous.quantity<1))return state;
+          if((current.kind==='rug'||current.kind==='washer') && (previous.unit!=='szt.'||!Number.isInteger(previous.quantity)||previous.quantity<1))return state;
           goods = design.goods?.map(g => g.id === previous.id ? { ...g, quantity: g.quantity - 1 } : g)
             .filter(g => g.quantity > 0);
           const manual = current.kind==='rug' && action.rugPosition ? previous.price : priceOverrides[previous.id] ?? previous.price;
@@ -375,7 +375,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       const items = draft && replaceId === undefined ? [...design.items, next] :
         design.items.map(i => i.id === (replaceId ?? current.id) ? next : i);
       let ownedItemIds = replaceId === undefined ? design.ownedItemIds : design.ownedItemIds?.filter(id => id !== replaceId);
-      if ((isDevice(next.kind) || next.kind==='bed' || (next.kind==='rug'&&next.model)) && next.model?.url !== current.model?.url) {
+      if ((isDevice(next.kind) || next.kind==='bed' || ((next.kind==='rug'||next.kind==='washer')&&next.model)) && next.model?.url !== current.model?.url) {
         const previous = next.model && alreadyOnList(design,next.model.url);
         const owned=new Set(ownedItemIds);
         // Ownership belongs to the unit moved from the shopping list, never a new SKU.

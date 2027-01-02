@@ -11,6 +11,7 @@ export type FixtureCard = {
   name: string;
   kind: FurnitureKind;
   colour?: string;
+  washer?: { kg: number; rpm: number; fromPLN?: number };
   heat?: import('./radiators').HeatSpec;
   rug?: import('./rug-size').RugInfo;
   bath?: import('./shower-trays').BathSpec;

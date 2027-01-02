@@ -289,6 +289,7 @@ async function scenario(page, shot, destination) {
     else if(process.env.QA_TILE_OFFERS==='1') await require('./designer-tile-offers-smoke.cjs')(page,shot);
     else if(process.env.QA_HEAT==='1') await require('./designer-radiator-smoke.cjs')(page,shot);
     else if(process.env.QA_BEDROOM==='1') await require('./designer-bedroom-smoke.cjs')(page, shot);
+    else if(process.env.QA_WASHER==='1') await require('./designer-washer-smoke.cjs')(page,shot);
     else if(process.env.QA_MODEL_DELIVERY==='1') await require('./designer-fixture-delivery-smoke.cjs')(page,shot);
     else if(process.env.QA_CEILING==='1') await require('./designer-ceiling-smoke.cjs')(page, shot);
     else if(process.env.QA_TILE_PHOTO==='1') await require('./designer-tile-photo-smoke.cjs')(page, shot);

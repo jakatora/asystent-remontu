@@ -21,6 +21,7 @@ import { sinkProduct, sinkTerms, sinkKey } from './sink-products';
 import { openingProduct, openingTerms } from './opening-products';
 import { RUG_CARDS,rugTerms } from './rug-cards';
 import { roomFixtures as FIXTURES, incompleteFixtures } from './all-fixtures';
+import { washerTerms } from './washer-products';
 import { basinTerms } from './basin';
 import { FINISH_CATALOG, brickKeywords, type FinishProduct } from './finish-catalog';
 import { deviceAliases } from './electric-kind';
@@ -258,6 +259,7 @@ function cardTerms(entry: Entry) {
           bathSearch(model,trayProduct(good.id)),
           bathManual.get(good.id)?.article,
           basinTerms(model),
+          washerTerms(model),
           model?.colour,
           lightKeywords(model?.light),
           linkedCards[good.url!]?.ean,

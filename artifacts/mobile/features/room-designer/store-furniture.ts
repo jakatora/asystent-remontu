@@ -5,6 +5,7 @@ import {bedTerms} from './bed-products';
 import { bathSearch } from './shower-trays';
 import { RUG_CARDS, rugTerms } from './rug-cards';
 import { roomFixtures as FIXTURES, incompleteFixtures } from './all-fixtures';
+import { washerTerms } from './washer-products';
 import { basinTerms } from './basin';
 import type { FixtureCard, PartialFixtureCard } from './fixture-products';
 import { getCatalogItem } from './catalog';
@@ -69,7 +70,7 @@ const index = cards.map((card) => {
         : '';
   return {
     card,
-    tokens: productTerms([card.name, label, variants,heatTerms(card.sourceUrl),rugTerms(card), bathSearch(card), basinTerms(card), card.kind==='bed'?bedTerms(card.sourceUrl):'',card.colour, card.series, card.sku,cabinetOffers.get(card.sourceUrl)?.article,cabinetKeywords(card.sourceUrl),lightKeywords(card.light)].join(' ')),
+    tokens: productTerms([card.name, label, variants,heatTerms(card.sourceUrl),rugTerms(card), bathSearch(card), basinTerms(card), washerTerms(card), card.kind==='bed'?bedTerms(card.sourceUrl):'',card.colour, card.series, card.sku,cabinetOffers.get(card.sourceUrl)?.article,cabinetKeywords(card.sourceUrl),lightKeywords(card.light)].join(' ')),
   };
 });
 export function sizeLimits(fields: readonly string[]) {

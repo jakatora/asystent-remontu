@@ -90,11 +90,11 @@ Zestawienie działów z 2027-01-02, po odjęciu powtórzeń w obrębie sklepu or
 
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
-| Castorama | 2 645 | 2 382 | 2 510 | 0 |
-| Leroy Merlin | 5 190 | 4 894 | 5 179 | 313 |
+| Castorama | 2 647 | 2 384 | 2 512 | 0 |
+| Leroy Merlin | 5 212 | 4 916 | 5 201 | 313 |
 | Merkury Market | 13 746 | 13 711 | 13 742 | 0 |
 | Bricomarché | 3 016 | 1 385 | 2 831 | 0 |
-| Łącznie | 24 597 | 22 372 | 24 262 | 313 |
+| Łącznie | 24 621 | 22 396 | 24 286 | 313 |
 
 W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 313 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
@@ -251,6 +251,17 @@ Przykład z 2027-01-01. Do zestawu szafek i zlewu za 1 466,99 zł dodano [bate
 2. Ustaw stronę i sposób montażu. Dane wprowadzaj w centymetrach, a przy montażu ściennym mierz wysokość osi od podłogi. Przy brakach możesz wpisać własny pomiar i cenę. Program ostrzega o kolizjach i zatrzymuje zapis przy wykrytej niezgodności. Sprawdź instrukcję, rozstaw otworów, zasięg i przyłącza przed zakupem.
 3. Naciśnij **Zbliż w 3D**, aby obejrzeć zaznaczony element. Przeciąganie obraca widok. **Cały pokój** przywraca poprzedni tryb. Obrys, kolor i bryła są poglądowe. Zdjęcie i szczegóły oferty otworzysz z karty produktu.
 4. **Edytuj baterię** pozwala zmienić model lub położenie. Jeżeli bateria była już na liście zakupów, program przenosi jedną sztukę na plan. Cena własna uwzględnia wszystkie sztuki tego samego produktu w pokoju.
+
+## Dobór pralki do łazienki
+
+1. Na planie **2D** dotknij pralki i wybierz **Wybierz model**. Jeśli masz już przypisany produkt, użyj **Zmień model**. Możesz też zacząć od **Meble → Modele ze sklepów**.
+2. Wpisz „pralka slim 7 kg” albo „czarna pralka 8kg”. Przy wymianie możesz wybrać załadunek od 6 do 9 kg i włączyć **Tylko bez przesuwania**. Lista pokazuje ceny za sztukę bez transportu, od najniższej.
+3. Filtr sprawdza obrys w obecnym miejscu i zachowuje obrót. Porównaj wymiary z miejscem na węże i otwieranie drzwiczek. Przy wymianie zobaczysz, o ile zmieni się koszt pokoju bez dostawy. Własną cenę możesz wpisać przed zatwierdzeniem.
+4. Wybierz **Zastosuj na planie**. Jeśli wybrany model jest już na liście zakupów, jedna sztuka przechodzi z listy na plan. Oznaczenie **Mam już** dotyczy tej sztuki. Zmiana modelu na inny, którego nie masz, uwzględni jego zakup.
+
+W dniu 2027-01-02 sprawdzono 22 modele z Leroy Merlin i 2 z Castoramy. Są to pralki wolnostojące ładowane od przodu. Przykładami są [Kernau 8 kg](https://www.leroymerlin.pl/produkty/pralka-wolnostojaca-kfwm-8423-1-ir-d-steam-kernau-98729130.html) oraz [Beko Slim 7 kg](https://www.castorama.pl/pralka-beko-slim-bm1wfu37225ww-7-kg/8690842670428_CAPL.prd). Ceny i zdjęcia pochodzą z kart sklepów. Data oznacza odczyt, część kart Leroy Merlin pochodziła z pamięci podręcznej. Sprawdź bieżącą cenę i dostępność przed zakupem.
+
+Leroy Merlin podawał dla tych pralek dostawę od 99 zł. To stawka początkowa. Aplikacja wyświetla ją przez 30 dni od odczytu i pomija przy podliczaniu dostawy do konkretnego kodu. Dla obu pralek Castoramy koszt wymaga potwierdzenia. W tej grupie brakuje zweryfikowanych modeli Bricomarché i Merkury Market.
 
 ## Wanna i wolne miejsce w łazience
 

@@ -13,6 +13,7 @@ import { installedSink, purchasesWithSinks } from './sink-layout';
 import { sinkProduct } from './sink-products';
 import { openingFit,purchasesWithOpenings } from './opening-products';
 import { getLaborRate } from '@/data/prices/labor-rates';
+import { washerDescription } from './washer-products';
 import { fixtureMissing } from './fixture-products';
 import { storeLabel } from './store-finishes';
 import { computeRoomAreas } from './geometry';
@@ -303,7 +304,7 @@ function itemCostLine(item: PlacedItem, design: RoomDesign, overrides: Readonly<
       tiered.priceKind === 'orientacyjna' ? 'orientacyjna' : ref.priceKind,
     editableKey: item.id,
     note: owned ? 'Mam już' : item.model
-      ? [storeLabel(item.model.url), manual ? 'Twoja cena' : item.model.fetchedAt ? formatPlDate(item.model.fetchedAt) : '', missing ? 'Brak ceny' : '',rugMeasurement(item),item.kind==='bed'&&bedDescription(bedFor(item.model.url)),bathInfo(bathFor(item)),basin?.line,basin?.note].filter(Boolean).join(' · ')
+      ? [storeLabel(item.model.url), manual ? 'Twoja cena' : item.model.fetchedAt ? formatPlDate(item.model.fetchedAt) : '', missing ? 'Brak ceny' : '',rugMeasurement(item),item.kind==='washer'&&washerDescription(item.model.url),item.kind==='bed'&&bedDescription(bedFor(item.model.url)),bathInfo(bathFor(item)),basin?.line,basin?.note].filter(Boolean).join(' · ')
       : edited ? 'Cena poprawiona przez użytkownika' : tiered.note,
   };
 }

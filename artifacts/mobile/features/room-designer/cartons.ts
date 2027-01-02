@@ -12,6 +12,7 @@ import { isWithdrawn, isWithdrawnCard } from './withdrawn-products';
 import { currentSinkOffer, sinkOffers, sinkOffer } from './reviewed-sinks';
 import { cabinetCurrent, cabinetOffers } from './reviewed-cabinets';
 import { checkTapIds, shopOnlyTapIds, tapOffers, currentTapOffer } from './reviewed-bath-taps';
+import { WASHERS } from '@/data/designer-washers';
 import { LM_HOME_DELIVERY } from '@/data/designer-lm-delivery';
 import { checkCastStock, reviewedTiles, storeOnlyTiles } from './tile-offers';
 import { radiatorBySku } from './radiators';
@@ -149,6 +150,13 @@ export function needsStockCheck(url?: string) {
 }
 // Keep time-sensitive starting rates out of saved product and search metadata.
 const homeRates = new Map(LM_HOME_DELIVERY.map((p) => [p.sourceUrl, p]));
+for (const c of WASHERS) {
+  if (c.store !== 'leroymerlin' || c.washer.fromPLN == null) continue;
+  homeRates.set(c.sourceUrl, {
+    sourceUrl: c.sourceUrl, store: c.store, sku: c.sku, fetchedAt: c.fetchedAt,
+    seller: 'LEROY MERLIN', value: c.washer.fromPLN, currency: 'PLN', mode: 'from',
+  });
+}
 for (const c of SLAT_CARDS) {
   if(c.store!=='leroymerlin'||c.fromPLN==null) continue;
   homeRates.set(c.sourceUrl, {
