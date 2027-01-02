@@ -274,7 +274,16 @@ Wymiary planu z góry są podpisane czcionką Inter, z polskim przecinkiem (`4,2
 
 Zakładki planu 2D nie ruszano.
 
+## 2027-01-02 — Grok, etap 20 (grafika 3D)
+
+Gałąź potomna od `grok/wnetrza-grafika-3d` po scaleniu PR #13. Najpierw scalono `codex/remont-wnetrza-20270101` (`5507daed`). Katalogu, cen i szablonów nie zmieniano. PR #4 zostaje szkicem.
+
+W widoku z góry światła nie rzucają już cieni w bok. Zostają tylko cienie kontaktowe pod meblami, więc znikają duchy krzeseł. Cienkie kreski przez kuchnię to boki płytek 60 cm w szczelinie fugi: krzesła stoją na spoinach 1,80 m i 2,40 m. W planie bryły płytek są schowane, a podłoga ma kolor pomieszczenia, więc kreski nie biegną przez stół i krzesła. Blaty mają wypełnienie i obrys, zlew i płyta zostają. Lodówka jest bryłą z łukiem drzwi i podpisem LOD. Etykiety wymiarów mają glify co najmniej 12 px na niskim płótnie, a linie wymiarowe grubieją razem z nimi. Gniazda, włączniki i punkty świetlne stoją tuż wewnątrz lica ściany. Płótno 3D dopasowuje bufor do układu przy przełączaniu 2D / 3D / Oba. Przeciąganie, obrót i cofanie w widoku z góry zostają.
+
+Zakładki planu 2D nie ruszano.
+
 ## Zasady na kolejne etapy
+
 
 
 - Grok scala bazę Codexa przez merge, bez rebase i bez pushowania na gałąź Codexa.
