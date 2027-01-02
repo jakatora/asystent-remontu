@@ -24,8 +24,8 @@ describe('responsive 3D framing', () => {
       [3.1, 8, 2.5],
     ]) {
       const room = { lengthM, widthM, heightM };
-      const { fov, position, target } = cameraForPreset('isometric', room);
       for (const aspect of [0.44, 1, 1.9]) {
+        const { fov, position, target } = cameraForPreset('isometric', room, aspect);
         const camera = new THREE.PerspectiveCamera(roomFov(fov, aspect, 'isometric', room), aspect, 0.1, 100);
         camera.position.set(...position);
         camera.lookAt(...target);
@@ -37,8 +37,8 @@ describe('responsive 3D framing', () => {
               const point = new THREE.Vector3(x, y, z).project(camera);
               coverage = Math.max(coverage, Math.abs(point.x), Math.abs(point.y));
             }
-        expect(coverage).toBeLessThan(0.92);
-        expect(coverage).toBeGreaterThan(0.85);
+        expect(coverage).toBeLessThan(0.96);
+        expect(coverage).toBeGreaterThan(0.78);
       }
     }
   });

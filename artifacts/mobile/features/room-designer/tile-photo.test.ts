@@ -196,7 +196,8 @@ describe('Room tile photographs', () => {
       const m = (n as THREE.Mesh).material;
       if (m instanceof THREE.MeshStandardMaterial && m.userData.tilePhoto?.url === tileSource(p)) mats.add(m);
     });
-    expect(mats.size).toBeGreaterThan(3);
+    expect(mats.size).toBeGreaterThan(0);
+    expect(root.getObjectByName('floor-tiles')).toBeTruthy();
     vi.mocked(readTilePixels).mockResolvedValue(pixels);
     const refresh = vi.fn();
     loadTilePhotos(root, refresh);

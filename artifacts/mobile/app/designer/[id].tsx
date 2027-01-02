@@ -52,10 +52,10 @@ import {WallMountDialog} from '@/components/room-designer/WallMountPanel';
 import { initialMount } from '@/features/room-designer/wall-mount';
 import { ElectricPicker, type ElectricRequest } from '@/components/room-designer/ElectricPicker';
 import { deviceFor, isDevice } from '@/features/room-designer/electric-kind';
-import { countInstallations, formatInstallationSummary, isInstallationKind, canAdjustMount } from '@/features/room-designer/placement';
+import { countInstallations, formatInstallationSummary, isInstallationKind, canAdjustMount, itemBaseYM } from '@/features/room-designer/placement';
 import { findVariantSiblings } from '@/features/room-designer/variants';
 import { isTypingTarget, shortcutFromKeyboardEvent } from '@/features/room-designer/shortcuts';
-import { CAMERA_PRESETS } from '@/features/room-designer/camera';
+import { CAMERA_PRESETS, phoneIsoCanvasHeight } from '@/features/room-designer/camera';
 import { FLOOR_FINISHES, STYLE_PRESETS, WALL_COLORS, WALL_FINISHES } from '@/features/room-designer/presets';
 import { layoutIssues } from '@/features/room-designer/opening-products';
 import { computeRoomAreas } from '@/features/room-designer/geometry';
@@ -280,6 +280,7 @@ export default function DesignerEditorScreen() {
     compact && (panel !== 'none' || sceneOptions) ? null : (design.items.find((item) => item.id === editor.selectedItemId) ?? null);
   const stacked=selected?stackedWith(design.items,selected):[];
   const phonePanel = compact && panel !== 'none';
+  const phonePortrait = compact && height > width && !phonePanel;
   const detail = !!detailId && detailId===editor.selectedItemId && panel==='none' && design.items.some(i=>i.id===detailId);
   const showPlan = !detail && (editor.viewMode === 'plan' || (editor.viewMode === 'split' && !phonePanel));
   const problems = issues.filter((issue, i) => issues.findIndex(other => other.itemId === issue.itemId) === i);
@@ -544,6 +545,9 @@ export default function DesignerEditorScreen() {
           <View
             style={{
               flex: phonePanel ? 0 : 1,
+              flexGrow: phonePortrait && show3d && !showPlan ? 0 : undefined,
+              flexShrink: phonePortrait && show3d && !showPlan ? 0 : undefined,
+              flexBasis: phonePortrait && show3d && !showPlan ? 'auto' : undefined,
               minHeight: phonePanel ? 180 : 0,
               height: phonePanel ? 180 : undefined,
               overflow: 'hidden',
@@ -575,7 +579,21 @@ export default function DesignerEditorScreen() {
               </View>
             )}
             {show3d && (
-              <View style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
+              <View
+                style={{
+                  flex: phonePortrait && !showPlan ? undefined : 1,
+                  flexGrow: phonePortrait && !showPlan ? 0 : undefined,
+                  flexShrink: 0,
+                  minHeight: 0,
+                  overflow: 'hidden',
+                  width: '100%',
+                  height: phonePortrait && !showPlan
+                    ? editor.cameraPreset === 'isometric' && !detail
+                      ? phoneIsoCanvasHeight(design, width - 20)
+                      : Math.round((width - 20) * 1.05)
+                    : undefined,
+                }}
+              >
                 <View style={{ flex: 1, minHeight: 0 }}>
                   <RoomView3D
                     focusWall={focusWall&&design.murals?.[focusWall]?focusWall:undefined}
@@ -587,9 +605,26 @@ export default function DesignerEditorScreen() {
                       dispatch({ type: 'selectItem', id: itemId });
                       if (itemId && compact) {setPanel('none');setSceneOptions(false);}
                     }}
-                    onMoveItem={(itemId, x, y, recordHistory) =>
-                      dispatch({ type: 'moveItem', id: itemId, x, y, recordHistory })
+                    onMoveItem={(itemId, x, y, recordHistory, baseM) =>
+                      dispatch({
+                        type: 'moveItem',
+                        id: itemId,
+                        x,
+                        y,
+                        recordHistory,
+                        ...(baseM !== undefined ? { baseM } : {}),
+                      })
                     }
+                    onRotateItem={(itemId, stepDeg, direction = 1, recordHistory = true) =>
+                      dispatch({ type: 'rotateItem', id: itemId, stepDeg, direction, recordHistory })
+                    }
+                    onLiftItem={(itemId, baseM) => {
+                      const item = design.items.find((entry) => entry.id === itemId);
+                      if (!item || !canAdjustMount(item)) return;
+                      dispatch({ type: 'liftItem', id: itemId, baseM });
+                    }}
+                    onFinishItemGesture={(itemId) => dispatch({ type: 'finishItemGesture', id: itemId })}
+                    onCancelItemGesture={(itemId) => dispatch({ type: 'cancelItemGesture', id: itemId })}
                     captureRef={captureRef}
                   />
                   {detail && <TouchableOpacity accessibilityRole="button" testID="back-from-detail" onPress={()=>setDetailId(null)}
@@ -698,18 +733,46 @@ export default function DesignerEditorScreen() {
               {!isInstallationKind(selected.kind) && selected.kind !== 'partition' && (
                 <Tool label={selected.model ? 'Zmień model' : 'Wybierz model'} onPress={() => selected.kind==='rug'?setRugRequest({id:selected.id}):setPickingModel(true)} />
               )}
-              <Tool
-                label={t('designer.toolbar.rotate15')}
-                onPress={() => dispatch({ type: 'rotateItem', id: selected.id, stepDeg: 15 })}
-              />
-              <Tool
-                label={t('designer.toolbar.rotate')}
-                onPress={() => dispatch({ type: 'rotateItem', id: selected.id, stepDeg: 90 })}
-              />
-              <Tool label="←" onPress={() => dispatch({ type: 'nudgeItem', id: selected.id, dx: -0.1, dy: 0 })} />
-              <Tool label="→" onPress={() => dispatch({ type: 'nudgeItem', id: selected.id, dx: 0.1, dy: 0 })} />
-              <Tool label="↑" onPress={() => dispatch({ type: 'nudgeItem', id: selected.id, dx: 0, dy: -0.1 })} />
-              <Tool label="↓" onPress={() => dispatch({ type: 'nudgeItem', id: selected.id, dx: 0, dy: 0.1 })} />
+              {!show3d && (
+                <>
+                  <Tool
+                    label={t('designer.toolbar.rotate15')}
+                    onPress={() => dispatch({ type: 'rotateItem', id: selected.id, stepDeg: 15 })}
+                  />
+                  <Tool
+                    label={t('designer.toolbar.rotate')}
+                    onPress={() => dispatch({ type: 'rotateItem', id: selected.id, stepDeg: 90 })}
+                  />
+                  {canAdjustMount(selected) && (
+                    <>
+                      <Tool
+                        label="Wyżej"
+                        onPress={() =>
+                          dispatch({
+                            type: 'liftItem',
+                            id: selected.id,
+                            baseM: itemBaseYM(selected, design.heightM) + 0.05,
+                          })
+                        }
+                      />
+                      <Tool
+                        label="Niżej"
+                        onPress={() =>
+                          dispatch({
+                            type: 'liftItem',
+                            id: selected.id,
+                            baseM: Math.max(0.04, itemBaseYM(selected, design.heightM) - 0.05),
+                          })
+                        }
+                      />
+                    </>
+                  )}
+                  <Tool label="←" onPress={() => dispatch({ type: 'nudgeItem', id: selected.id, dx: -0.1, dy: 0 })} />
+                  <Tool label="→" onPress={() => dispatch({ type: 'nudgeItem', id: selected.id, dx: 0.1, dy: 0 })} />
+                  <Tool label="↑" onPress={() => dispatch({ type: 'nudgeItem', id: selected.id, dx: 0, dy: -0.1 })} />
+                  <Tool label="↓" onPress={() => dispatch({ type: 'nudgeItem', id: selected.id, dx: 0, dy: 0.1 })} />
+                </>
+              )}
               {!selected.model&&!isDevice(selected.kind)&&<>{(!selected.bedding||selected.bedding.width<=selected.widthM*100-9.99)&&<Tool
                 label="Węziej"
                 onPress={() =>

@@ -33,8 +33,10 @@ export function loadTilePhotos(root: THREE.Object3D, refresh?: () => void) {
         tex.repeat.set(repeatX, repeatY);
         tex.offset.set(offsetX, offsetY);
         tex.magFilter = THREE.LinearFilter;
+        // Mipmaps soften the thin joint so a dark tile grid does not shimmer in iso.
         tex.minFilter = THREE.LinearMipmapLinearFilter;
         tex.generateMipmaps = true;
+        tex.anisotropy = 8;
         tex.needsUpdate = true;
         for (const mat of materials) {
           mat.map = tex;
