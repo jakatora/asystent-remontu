@@ -16,8 +16,10 @@ export interface SwatchRequest {
 
 function swatchSurface(product: FinishProduct | undefined): { w: number; h: number } {
   if (!product || product.tileWM <= 0 || product.tileHM <= 0) return { w: 1.2, h: 1.2 };
-  const cols = Math.max(2, Math.round(0.9 / product.tileWM));
-  const rows = Math.max(2, Math.round(0.9 / product.tileHM));
+  // Large square formats show 3 tiles so the grout stays visible without letterboxing a 30×60 sample.
+  const largeSquare = product.tileWM >= 0.45 && product.tileHM >= 0.45;
+  const cols = largeSquare ? 3 : Math.max(2, Math.min(3, Math.round(0.9 / product.tileWM)));
+  const rows = largeSquare ? 3 : Math.max(2, Math.min(4, Math.round(1.2 / product.tileHM)));
   return { w: cols * product.tileWM, h: rows * product.tileHM };
 }
 
@@ -83,11 +85,22 @@ function bytesToBase64(bytes: Uint8Array): string {
   return out;
 }
 
+interface SwatchCrop {
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
+}
+
 /** PNG data URL from the same DataTexture the 3D view uses. */
-export function textureSwatchDataUrl(texture: THREE.DataTexture, size = 96, aspect = 1): string {
+export function textureSwatchDataUrl(texture: THREE.DataTexture, size = 96, aspect = 1, crop?: SwatchCrop): string {
   const source = texture.image.data as Uint8Array;
   const srcW = texture.image.width;
   const srcH = texture.image.height;
+  const cropX = crop ? Math.max(0, Math.min(srcW - 1, Math.floor(crop.x))) : 0;
+  const cropY = crop ? Math.max(0, Math.min(srcH - 1, Math.floor(crop.y))) : 0;
+  const cropW = crop ? Math.max(1, Math.min(srcW - cropX, Math.floor(crop.w))) : srcW;
+  const cropH = crop ? Math.max(1, Math.min(srcH - cropY, Math.floor(crop.h))) : srcH;
   const raw = new Uint8Array((size * 4 + 1) * size);
   const fitW = aspect >= 1 ? size : Math.max(1, Math.round(size * aspect));
   const fitH = aspect >= 1 ? Math.max(1, Math.round(size / aspect)) : size;
@@ -97,7 +110,7 @@ export function textureSwatchDataUrl(texture: THREE.DataTexture, size = 96, aspe
     const row = y * (size * 4 + 1);
     raw[row] = 0;
     const localY = y - padY;
-    const sy = Math.min(srcH - 1, Math.max(0, Math.floor(((fitH - 1 - localY) / fitH) * srcH)));
+    const sy = Math.min(srcH - 1, Math.max(0, cropY + Math.floor(((fitH - localY - 0.5) / fitH) * cropH)));
     for (let x = 0; x < size; x++) {
       const localX = x - padX;
       if (localX < 0 || localY < 0 || localX >= fitW || localY >= fitH) {
@@ -108,15 +121,29 @@ export function textureSwatchDataUrl(texture: THREE.DataTexture, size = 96, aspe
         raw[di + 3] = 255;
         continue;
       }
-      const sx = Math.min(srcW - 1, Math.floor((localX / fitW) * srcW));
-      const si = (sy * srcW + sx) * 4;
+      // Keep a grout pixel if the source footprint contains one, otherwise take the nearest texel.
+      const sx = Math.min(srcW - 1, cropX + Math.floor(((localX + 0.5) / fitW) * cropW));
+      const x0 = Math.min(srcW - 1, cropX + Math.floor((localX / fitW) * cropW));
+      const x1 = Math.min(srcW - 1, cropX + Math.max(0, Math.floor(((localX + 1) / fitW) * cropW) - 1));
+      const y0 = Math.min(srcH - 1, cropY + Math.floor(((fitH - localY - 1) / fitH) * cropH));
+      const y1 = Math.min(srcH - 1, cropY + Math.max(0, Math.floor(((fitH - localY) / fitH) * cropH) - 1));
+      let si = (sy * srcW + sx) * 4;
+      let darkest = source[si] + source[si + 1] + source[si + 2];
+      for (let py = y0; py <= y1; py++) {
+        for (let px = x0; px <= x1; px++) {
+          const pi = (py * srcW + px) * 4;
+          const sum = source[pi] + source[pi + 1] + source[pi + 2];
+          if (sum + 18 < darkest) {
+            darkest = sum;
+            si = pi;
+          }
+        }
+      }
       const di = row + 1 + x * 4;
       const u = x / Math.max(1, size - 1);
       const v = y / Math.max(1, size - 1);
       const edge = Math.min(u, v, 1 - u, 1 - v);
-      const vignette = 0.9 + 0.1 * Math.min(1, edge / 0.24);
-      const lamp = 0.97 + 0.05 * (1 - v) * (0.45 + 0.55 * (1 - u));
-      const light = vignette * lamp;
+      const light = edge < 0.045 ? 0.96 : 1;
       raw[di] = Math.max(0, Math.min(255, Math.round(source[si] * light)));
       raw[di + 1] = Math.max(0, Math.min(255, Math.round(source[si + 1] * light)));
       raw[di + 2] = Math.max(0, Math.min(255, Math.round(source[si + 2] * light)));
@@ -165,7 +192,12 @@ export function renderFinishSwatch(request: SwatchRequest): string {
     request.target === 'floor'
       ? createFloorTexture(request.finish as FloorFinish, request.color, surface.w, surface.h, visualOf(request.product, surface))
       : createWallTexture(request.finish as WallFinish, request.color, visualOf(request.product, surface));
-  const url = textureSwatchDataUrl(texture, size, surface.w / surface.h);
+  // Generic floor tiles repeat eight times across 512 px. Crop to three tiles so grout stays sharp.
+  const crop =
+    request.target === 'floor' && request.finish === 'tiles' && !request.product
+      ? { x: 160, y: 160, w: 192, h: 192 }
+      : undefined;
+  const url = textureSwatchDataUrl(texture, size, crop ? 1 : surface.w / surface.h, crop);
   if (cache.size >= CACHE_LIMIT) {
     const oldest = cache.keys().next().value;
     if (oldest) cache.delete(oldest);

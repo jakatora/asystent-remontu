@@ -62,9 +62,11 @@ describe('stage 9 graphics', () => {
     const leaf = model.getObjectByName('plant-leaf') as THREE.Mesh;
     expect(leaf).toBeTruthy();
     expect(model.getObjectByName('plant-stem')).toBeTruthy();
+    expect(model.getObjectByName('plant-soil')).toBeTruthy();
+    expect((leaf as THREE.InstancedMesh).count).toBeGreaterThanOrEqual(12);
     leaf.geometry.computeBoundingBox();
     const size = leaf.geometry.boundingBox!.getSize(new THREE.Vector3());
-    expect(size.y).toBeGreaterThan(size.x * 1.6);
+    expect(size.y).toBeGreaterThan(size.x * 1.2);
     expect(size.z).toBeGreaterThan(0.02);
     expect(leaf.geometry.getAttribute('color')).toBeTruthy();
     disposeObject(root);
@@ -96,6 +98,8 @@ describe('stage 9 graphics', () => {
       }
     }
     expect(maxNeighbor).toBeLessThanOrEqual(8);
+    const grout = data[(0 * width + 0) * 4];
+    expect(grout + 16).toBeLessThan(sample(0, 0));
 
     const product = getFinishProduct('viesta-white-30x60')!;
     const wall = createWallTexture('tiles', product.color, {

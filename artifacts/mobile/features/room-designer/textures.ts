@@ -126,14 +126,16 @@ class PixelCanvas {
   strokeLine(x0: number, y0: number, x1: number, y1: number, color: string, width: number, alpha = 255): void {
     const rgb = parseColor(color);
     const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0)));
+    // Width 1 used to step from -0.5 by 1, so every sample missed the 0.5 px disc and grout never landed.
     const radius = Math.max(0.5, width / 2);
+    const extent = Math.ceil(radius);
     for (let i = 0; i <= steps; i++) {
       const t = i / steps;
       const x = x0 + (x1 - x0) * t;
       const y = y0 + (y1 - y0) * t;
-      for (let oy = -radius; oy <= radius; oy++) {
-        for (let ox = -radius; ox <= radius; ox++) {
-          if (ox * ox + oy * oy <= radius * radius) this.setPixel(x + ox, y + oy, rgb.r, rgb.g, rgb.b, alpha);
+      for (let oy = -extent; oy <= extent; oy++) {
+        for (let ox = -extent; ox <= extent; ox++) {
+          if (ox * ox + oy * oy <= radius * radius + 0.01) this.setPixel(x + ox, y + oy, rgb.r, rgb.g, rgb.b, alpha);
         }
       }
     }
