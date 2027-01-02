@@ -179,22 +179,27 @@ function addLampShade(
     dayColor: string;
     dayIntensity: number;
     eveningIntensity: number;
+    rim?: boolean;
+    glow?: boolean;
   }
 ): void {
   const lit = !spec.lightOff && spec.evening;
+  // A see-through shade shows the bottom cap as a second, offset outline.
+  const sheer = lit && spec.glow !== false;
   const shade = cyl(spec.radiusTop, spec.radiusBottom, spec.height, spec.lightOff ? '#78716C' : spec.color, 0, spec.y, 0, {
     emissive: spec.lightOff ? '#000000' : spec.evening ? '#FFD7A1' : spec.dayColor,
     emissiveIntensity: spec.lightOff ? 0 : spec.evening ? spec.eveningIntensity : spec.dayIntensity,
-    transparent: lit,
-    opacity: lit ? 0.78 : 1,
+    transparent: sheer,
+    opacity: sheer ? 0.78 : 1,
     // Front faces only: the far side of a transparent shade otherwise reads as a second shade.
     side: THREE.FrontSide,
-    depthWrite: !lit,
+    depthWrite: !sheer,
     roughness: 0.62,
   });
   shade.name = 'lamp-shade';
   root.add(shade);
   if (!lit) return;
+  if (spec.glow === false) return;
   const glow = cyl(
     spec.radiusTop * 0.62,
     spec.radiusBottom * 0.62,
@@ -208,16 +213,49 @@ function addLampShade(
   glow.name = 'lamp-shade-glow';
   glow.castShadow = false;
   root.add(glow);
+  if (spec.rim === false) return;
   const rimRadius = Math.max(spec.radiusTop, spec.radiusBottom) * 0.98;
   const rim = new THREE.Mesh(
     new THREE.TorusGeometry(rimRadius, 0.011, 8, 28),
     mat('#FFF6E4', { emissive: '#FFE2B0', emissiveIntensity: 3.8, roughness: 0.22 })
   );
   rim.rotation.x = Math.PI / 2;
-  rim.position.y = spec.y - spec.height * 0.42;
+  // Sit the rim on the shade lip. An inset ring reads as a second, offset shade.
+  rim.position.y = spec.y - spec.height / 2;
   rim.name = 'lamp-shade-rim';
   rim.castShadow = false;
   root.add(rim);
+}
+
+function plantLeafGeometry(length: number): THREE.BufferGeometry {
+  const geometry = new THREE.PlaneGeometry(length * 0.38, length, 1, 6);
+  const position = geometry.getAttribute('position');
+  const colors = new Float32Array(position.count * 3);
+  for (let i = 0; i < position.count; i++) {
+    const y = position.getY(i);
+    const t = (y + length / 2) / length;
+    const bend = Math.sin(t * Math.PI) * length * 0.16;
+    position.setZ(i, bend);
+    position.setX(i, position.getX(i) * (0.35 + 0.65 * Math.sin(t * Math.PI)));
+    const edge = Math.min(1, Math.abs(position.getX(i)) / (length * 0.16));
+    colors[i * 3] = 0.72 + edge * 0.28;
+    colors[i * 3 + 1] = 0.78 + edge * 0.18;
+    colors[i * 3 + 2] = 0.55 + edge * 0.2;
+  }
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+function hideCoveredLightPoints(group: THREE.Group, design: RoomDesign): void {
+  const lamps = design.items.filter((item) => item.kind === 'ceiling-lamp');
+  design.items
+    .filter((item) => item.kind === 'ceiling-light-point')
+    .forEach((point) => {
+      const covered = lamps.some((lamp) => Math.hypot(lamp.x - point.x, lamp.y - point.y) < 0.28);
+      const root = group.getObjectByName(`item-${point.id}`);
+      if (root && covered) root.visible = false;
+    });
 }
 
 function fitHoodOverHobAndClearCabinets(group: THREE.Group, design: RoomDesign): void {
@@ -585,6 +623,8 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
           dayColor: beam.color,
           dayIntensity: 0.2,
           eveningIntensity: 1.45,
+          rim: false,
+          glow: false,
         });
       }else{
         addLampShade(root, {
@@ -598,6 +638,8 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
           dayColor: beam.color,
           dayIntensity: 0.2,
           eveningIntensity: 1.45,
+          rim: false,
+          glow: false,
         });
       }
       break;
@@ -605,21 +647,24 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
     case 'plant': {
       root.add(cyl(0.13, 0.1, 0.22, '#B45309', 0, 0.11, 0));
       root.add(cyl(0.016, 0.02, h * 0.42, '#3F6212', 0, h * 0.4, 0));
-      const leaves: Array<[number, number, number, number, number]> = [
-        [0.02, 0.62, 0.0, 0.2, 0.4],
-        [0.14, 0.7, 0.05, -0.5, 0.8],
-        [-0.13, 0.68, -0.04, 0.6, -0.7],
-        [0.06, 0.82, -0.1, 0.3, 1.4],
-        [-0.05, 0.86, 0.08, -0.4, -1.2],
-        [0.16, 0.58, -0.08, 0.8, 0.3],
-        [-0.15, 0.56, 0.07, -0.7, 0.2],
-        [0.0, 0.94, 0.02, 0.1, 0.1],
+      const leaves: Array<[number, number, number, number, number, number]> = [
+        [0.02, 0.62, 0.0, 0.55, 0.4, 0.34],
+        [0.14, 0.7, 0.05, 0.85, 0.8, 0.3],
+        [-0.13, 0.68, -0.04, 0.95, -0.7, 0.32],
+        [0.06, 0.82, -0.1, 0.7, 1.4, 0.28],
+        [-0.05, 0.86, 0.08, 0.65, -1.2, 0.3],
+        [0.16, 0.58, -0.08, 1.05, 0.3, 0.26],
+        [-0.15, 0.56, 0.07, 1.0, 0.2, 0.27],
+        [0.0, 0.94, 0.02, 0.45, 0.1, 0.24],
       ];
-      leaves.forEach(([x, y, z, tilt, yaw], index) => {
-        const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), mat(index % 2 ? lighten(c) : c, { roughness: 0.72 }));
-        leaf.scale.set(0.55, 1.35, 0.18);
+      leaves.forEach(([x, y, z, tilt, yaw, length], index) => {
+        const stem = cyl(0.004, 0.005, length * 0.42, '#3F6212', x * 0.45, y * h - length * 0.12, z * 0.45);
+        stem.name = 'plant-stem';
+        stem.rotation.z = x >= 0 ? -0.7 : 0.7;
+        root.add(stem);
+        const leaf = new THREE.Mesh(plantLeafGeometry(length), mat(index % 2 ? '#4D7C0F' : c, { roughness: 0.68, vertexColors: true }));
         leaf.position.set(x, y * h, z);
-        leaf.rotation.set(tilt, yaw, tilt * 0.4);
+        leaf.rotation.set(tilt, yaw, tilt * 0.35);
         leaf.castShadow = true;
         leaf.name = 'plant-leaf';
         root.add(leaf);
@@ -786,12 +831,16 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
       break;
     }
     case 'ceiling-light-point': {
-      const drop = Math.min(0.55, Math.max(0.28, roomHeight * 0.16));
-      root.add(cyl(0.055, 0.055, 0.02, '#F8FAFC', 0, -0.01, 0));
-      const cord = cyl(0.005, 0.005, drop, '#78716C', 0, -drop / 2, 0);
-      cord.name = 'lamp-cord';
-      root.add(cord);
-      root.add(cyl(0.07, 0.09, 0.06, '#FDE68A', 0, -drop - 0.03, 0, { emissive: '#FDE68A', emissiveIntensity: 0.4 }));
+      // A bare installation point is the ceiling rose only. A pendant belongs to a lamp item.
+      const rose = cyl(0.045, 0.055, 0.018, '#F8FAFC', 0, -0.012, 0, { roughness: 0.4, metalness: 0.08 });
+      rose.name = 'light-point-rose';
+      root.add(rose);
+      const cap = cyl(0.018, 0.018, 0.01, design.lightingMood === 'evening' ? '#FDE68A' : '#E7E5E4', 0, -0.024, 0, {
+        emissive: design.lightingMood === 'evening' ? '#FDE68A' : '#000000',
+        emissiveIntensity: design.lightingMood === 'evening' ? 0.35 : 0,
+      });
+      cap.name = 'light-point-cap';
+      root.add(cap);
       break;
     }
     case 'wall-light-point': {
@@ -1187,6 +1236,7 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
   addBacksplashes(group, design, hidden);
   for(const counter of buildSinkTops(design))group.add(counter);
   applyCutawayVisibility(group, design, hidden);
+  hideCoveredLightPoints(group, design);
 
   addLighting(group, design);
   addWindowFalloff(group, design);

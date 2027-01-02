@@ -14,12 +14,19 @@ export interface SwatchRequest {
   readonly size?: number;
 }
 
-function visualOf(product: FinishProduct | undefined, surfaceM: number): FinishVisual | undefined {
+function swatchSurface(product: FinishProduct | undefined): { w: number; h: number } {
+  if (!product || product.tileWM <= 0 || product.tileHM <= 0) return { w: 1.2, h: 1.2 };
+  const cols = Math.max(2, Math.round(0.9 / product.tileWM));
+  const rows = Math.max(2, Math.round(0.9 / product.tileHM));
+  return { w: cols * product.tileWM, h: rows * product.tileHM };
+}
+
+function visualOf(product: FinishProduct | undefined, surface: { w: number; h: number }): FinishVisual | undefined {
   if (!product) return undefined;
   return {
     ...product,
-    surfaceWM: surfaceM,
-    surfaceHM: surfaceM,
+    surfaceWM: surface.w,
+    surfaceHM: surface.h,
   };
 }
 
@@ -77,22 +84,42 @@ function bytesToBase64(bytes: Uint8Array): string {
 }
 
 /** PNG data URL from the same DataTexture the 3D view uses. */
-export function textureSwatchDataUrl(texture: THREE.DataTexture, size = 96): string {
+export function textureSwatchDataUrl(texture: THREE.DataTexture, size = 96, aspect = 1): string {
   const source = texture.image.data as Uint8Array;
   const srcW = texture.image.width;
   const srcH = texture.image.height;
   const raw = new Uint8Array((size * 4 + 1) * size);
+  const fitW = aspect >= 1 ? size : Math.max(1, Math.round(size * aspect));
+  const fitH = aspect >= 1 ? Math.max(1, Math.round(size / aspect)) : size;
+  const padX = Math.floor((size - fitW) / 2);
+  const padY = Math.floor((size - fitH) / 2);
   for (let y = 0; y < size; y++) {
     const row = y * (size * 4 + 1);
     raw[row] = 0;
-    const sy = Math.min(srcH - 1, Math.floor(((size - 1 - y) / size) * srcH));
+    const localY = y - padY;
+    const sy = Math.min(srcH - 1, Math.max(0, Math.floor(((fitH - 1 - localY) / fitH) * srcH)));
     for (let x = 0; x < size; x++) {
-      const sx = Math.min(srcW - 1, Math.floor((x / size) * srcW));
+      const localX = x - padX;
+      if (localX < 0 || localY < 0 || localX >= fitW || localY >= fitH) {
+        const di = row + 1 + x * 4;
+        raw[di] = 214;
+        raw[di + 1] = 211;
+        raw[di + 2] = 206;
+        raw[di + 3] = 255;
+        continue;
+      }
+      const sx = Math.min(srcW - 1, Math.floor((localX / fitW) * srcW));
       const si = (sy * srcW + sx) * 4;
       const di = row + 1 + x * 4;
-      raw[di] = source[si];
-      raw[di + 1] = source[si + 1];
-      raw[di + 2] = source[si + 2];
+      const u = x / Math.max(1, size - 1);
+      const v = y / Math.max(1, size - 1);
+      const edge = Math.min(u, v, 1 - u, 1 - v);
+      const vignette = 0.9 + 0.1 * Math.min(1, edge / 0.24);
+      const lamp = 0.97 + 0.05 * (1 - v) * (0.45 + 0.55 * (1 - u));
+      const light = vignette * lamp;
+      raw[di] = Math.max(0, Math.min(255, Math.round(source[si] * light)));
+      raw[di + 1] = Math.max(0, Math.min(255, Math.round(source[si + 1] * light)));
+      raw[di + 2] = Math.max(0, Math.min(255, Math.round(source[si + 2] * light)));
       raw[di + 3] = 255;
     }
   }
@@ -133,11 +160,12 @@ export function renderFinishSwatch(request: SwatchRequest): string {
   ].join('|');
   const cached = cache.get(key);
   if (cached) return cached;
+  const surface = swatchSurface(request.product);
   const texture =
     request.target === 'floor'
-      ? createFloorTexture(request.finish as FloorFinish, request.color, 1.2, 1.2, visualOf(request.product, 1.2))
-      : createWallTexture(request.finish as WallFinish, request.color, visualOf(request.product, 1.2));
-  const url = textureSwatchDataUrl(texture, size);
+      ? createFloorTexture(request.finish as FloorFinish, request.color, surface.w, surface.h, visualOf(request.product, surface))
+      : createWallTexture(request.finish as WallFinish, request.color, visualOf(request.product, surface));
+  const url = textureSwatchDataUrl(texture, size, surface.w / surface.h);
   if (cache.size >= CACHE_LIMIT) {
     const oldest = cache.keys().next().value;
     if (oldest) cache.delete(oldest);

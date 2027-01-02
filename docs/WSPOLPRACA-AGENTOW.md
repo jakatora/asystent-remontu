@@ -141,6 +141,15 @@ Grzejnik drabinkowy stoi na `(2.74, 1.40)` przy tej samej ścianie. Widok pilnuj
 
 `renderFinishSwatch` w `features/room-designer/material-swatch.ts` zwraca zapisany `data:image/png` z tej samej tekstury co widok 3D. Panel `FinishCatalogPanel.tsx` zostaje po stronie Codexa. Miniatura `PatternThumb` może pokazać `<Image source={{ uri: renderFinishSwatch({ target, finish, color, product }) }} />` zamiast płaskiego koloru. Katalogu i cen nie ruszano.
 
+## 2027-01-02 — Grok, etap 9 (grafika 3D)
+
+Gałąź: `grok/wnetrza-grafika-3d`. Scalono `codex/remont-wnetrza-20270101` (`9c29575a`, zawiera `06df1649`). Reducera, schematu, szablonów, katalogu i cen nie zmieniano.
+
+- Lampa sufitowa zostaje jedynym zwisem. Punkt świetlny z instalacji to mała rozeta na suficie, bez przewodu i abażura. Gdy lampa stoi na tym punkcie, rozeta jest schowana.
+- Liście rośliny są wydłużone, lekko wygięte, dwubarwne i mają łodyżkę.
+- Podgląd materiału używa prawdziwego wymiaru płytki, cienkiej fugi i słabej różnicy tonu. Na próbce jest miękkie światło.
+- Ścieżka Android (`expo-gl`) ogranicza anizotropię do możliwości kontekstu. Gdy nie ma sRGB, tekstura zostaje w przestrzeni liniowej. Cienie zostają na PCF. Na WebGL1 tekstura o boku innym niż potęga dwójki traci mipmapy, a bez `OES_texture_npot` także powtarzanie. Zdjęcia płytek i murali przechodzą przez ten sam filtr po wczytaniu.
+
 ## Zasady na kolejne etapy
 
 - Grok scala bazę Codexa przez merge, bez rebase i bez pushowania na gałąź Codexa.

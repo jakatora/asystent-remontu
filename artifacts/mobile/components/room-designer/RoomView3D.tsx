@@ -26,7 +26,7 @@ import {
 } from '@/features/room-designer/drag-math';
 import { collidingIds } from '@/features/room-designer/geometry';
 import { canAdjustMount, itemBaseYM } from '@/features/room-designer/placement';
-import { applyRoomEnvironment, environmentLevel } from '@/features/room-designer/render-quality';
+import { applyRoomEnvironment, environmentLevel, fitTexturesToRenderer } from '@/features/room-designer/render-quality';
 import { detailFov } from '@/features/room-designer/detail-camera';
 import { useOrbitCamera } from './useOrbitCamera';
 import { SvgRoomFallback } from './SvgRoomFallback';
@@ -360,9 +360,10 @@ export function RoomView3D({
           80
         );
         const root = buildThreeRoom(designRef.current, presetRef.current);
+        fitTexturesToRenderer(root, renderer);
         scene.add(root);
-        loadMuralPhotos(root);
-        loadTilePhotos(root);
+        loadMuralPhotos(root, () => fitTexturesToRenderer(root, renderer));
+        loadTilePhotos(root, () => fitTexturesToRenderer(root, renderer));
         stateRef.current = {
           renderer,
           scene,
@@ -438,9 +439,10 @@ export function RoomView3D({
             current.scene.remove(current.root);
             disposeObject(current.root);
             current.root = buildThreeRoom(designNow, presetRef.current);
+            fitTexturesToRenderer(current.root, current.renderer);
             current.scene.add(current.root);
-            loadMuralPhotos(current.root);
-            loadTilePhotos(current.root);
+            loadMuralPhotos(current.root, () => fitTexturesToRenderer(current.root, current.renderer));
+            loadTilePhotos(current.root, () => fitTexturesToRenderer(current.root, current.renderer));
             current.builtKey = nextKey;
           }
           if (current.gl.drawingBufferWidth > 0 && current.gl.drawingBufferHeight > 0) {

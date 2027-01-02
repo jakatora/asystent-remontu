@@ -23,7 +23,7 @@ import {
 } from '@/features/room-designer/drag-math';
 import { collidingIds } from '@/features/room-designer/geometry';
 import { canAdjustMount, itemBaseYM } from '@/features/room-designer/placement';
-import { applyRoomEnvironment, environmentLevel } from '@/features/room-designer/render-quality';
+import { applyRoomEnvironment, environmentLevel, fitTexturesToRenderer } from '@/features/room-designer/render-quality';
 import { detailFov } from '@/features/room-designer/detail-camera';
 import { useOrbitCamera } from './useOrbitCamera';
 import { Item3DHud } from './Item3DHud';
@@ -126,6 +126,7 @@ export function RoomView3D({
     applyRoomEnvironment(renderer, scene, compact);
     const camera = new THREE.PerspectiveCamera(42, 1, 0.08, 80);
     let root = buildThreeRoom(designRef.current, presetRef.current);
+    fitTexturesToRenderer(root, renderer);
     scene.add(root);
     let builtKey = '';
 
@@ -142,7 +143,7 @@ export function RoomView3D({
     let frame = 0;
     let lastDesign: RoomDesign | undefined;
     let lastPose = '';
-    const refresh = () => { lastPose=''; };
+    const refresh = () => { lastPose=''; fitTexturesToRenderer(root, renderer); };
     loadMuralPhotos(root,refresh);
     loadTilePhotos(root,refresh);
     let lastW = 0;
@@ -210,6 +211,7 @@ export function RoomView3D({
         scene.remove(root);
         disposeObject(root);
         root = buildThreeRoom(current, presetRef.current);
+        fitTexturesToRenderer(root, renderer);
         scene.add(root);
         loadMuralPhotos(root,refresh);
         loadTilePhotos(root,refresh);

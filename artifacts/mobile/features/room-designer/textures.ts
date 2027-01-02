@@ -31,6 +31,36 @@ function shadeRgb(hex: string, delta: number): { r: number; g: number; b: number
   return { r: clamp(r), g: clamp(g), b: clamp(b) };
 }
 
+function tileHash(col: number, row: number): number {
+  const n = Math.sin(col * 127.1 + row * 311.7) * 43758.5453123;
+  return n - Math.floor(n);
+}
+
+function smoothTileNoise(col: number, row: number): number {
+  const x = col * 0.34;
+  const y = row * 0.38;
+  const x0 = Math.floor(x);
+  const y0 = Math.floor(y);
+  const fx = x - x0;
+  const fy = y - y0;
+  const sx = fx * fx * (3 - 2 * fx);
+  const sy = fy * fy * (3 - 2 * fy);
+  const n00 = tileHash(x0, y0);
+  const n10 = tileHash(x0 + 1, y0);
+  const n01 = tileHash(x0, y0 + 1);
+  const n11 = tileHash(x0 + 1, y0 + 1);
+  const nx0 = n00 + (n10 - n00) * sx;
+  const nx1 = n01 + (n11 - n01) * sx;
+  return nx0 + (nx1 - nx0) * sy;
+}
+
+/** Per-tile lightness stays within about 3%, and neighbouring tiles stay close instead of alternating. */
+function tileTone(col: number, row: number, color: string): number {
+  const { r, g, b } = hexToRgb(color);
+  const limit = Math.max(1, Math.round(((r + g + b) / 3) * 0.03));
+  return Math.round((smoothTileNoise(col, row) * 2 - 1) * limit);
+}
+
 function isDark(hex: string): boolean {
   const { r, g, b } = hexToRgb(hex);
   return (r * 299 + g * 587 + b * 114) / 1000 < 90;
@@ -257,13 +287,15 @@ export function createFloorTexture(
     const tile = 64;
     for (let y = 0; y < 512; y += tile) {
       for (let x = 0; x < 512; x += tile) {
-        canvas.fillRect(x + 3, y + 3, tile - 6, tile - 6, shadeRgb(color, ((x + y) / tile) % 2 === 0 ? 8 : -4));
+        const col = x / tile;
+        const row = y / tile;
+        canvas.fillRect(x + 1, y + 1, tile - 2, tile - 2, shadeRgb(color, tileTone(col, row, color)));
       }
     }
-    const grout = rgbCss(shadeRgb(color, -36));
+    const grout = rgbCss(shadeRgb(color, -28));
     for (let i = 0; i <= 512; i += tile) {
-      canvas.strokeLine(i, 0, i, 512, grout, 3);
-      canvas.strokeLine(0, i, 512, i, grout, 3);
+      canvas.strokeLine(i, 0, i, 512, grout, 1);
+      canvas.strokeLine(0, i, 512, i, grout, 1);
     }
   } else if (finish === 'concrete') {
     for (let i = 0; i < 1800; i++) {
@@ -358,9 +390,11 @@ export function createWallTexture(finish: WallFinish, color: string, visual?: Fi
   }
 
   if (finish === 'tiles') {
-    for (let y = 0; y < 256; y += 32) {
-      for (let x = 0; x < 256; x += 32) {
-        canvas.fillRect(x + 2, y + 2, 28, 28, shadeRgb(color, 6));
+    const tile = 32;
+    canvas.fill(rgbCss(shadeRgb(color, -28)));
+    for (let y = 0; y < 256; y += tile) {
+      for (let x = 0; x < 256; x += tile) {
+        canvas.fillRect(x + 1, y + 1, tile - 2, tile - 2, shadeRgb(color, tileTone(x / tile, y / tile, color)));
       }
     }
     return textureFromPixels(canvas, 2, 2, key, true);
@@ -464,15 +498,15 @@ function drawSurfaceTiles(
         continue;
       }
       const tone = visual.look === 'marmur'
-          ? ((col + row) % 3) * 10 - 8
-          : ((col + row) % 2 === 0 ? (dark ? 8 : 6) : (dark ? -6 : -5));
+          ? tileTone(col, row, color)
+          : tileTone(col, row, color);
       const top = Math.max(y, canvasH - bandPx);
       // Round both edges to the same grid and keep thin joints visible even
       // when the texture has fewer pixels than the surface has millimetres.
-      const left = gap ? Math.round(x+shift) : x + shift + groutPx;
-      const startY = gap ? Math.round(top) : top + groutPx;
-      const endX = gap ? Math.round(x+shift+pxW+gapX)-Math.max(1,Math.round(gapX)) : left+Math.max(2,pxW-groutPx*2);
-      const endY = gap ? Math.round(y+pxH+gapY)-Math.max(1,Math.round(gapY)) : Math.min(y+pxH,canvasH)-groutPx;
+      const left = gap ? Math.round(x+shift) : Math.round(x + shift) + groutPx;
+      const startY = gap ? Math.round(top) : Math.round(top) + groutPx;
+      const endX = gap ? Math.round(x+shift+pxW+gapX)-Math.max(1,Math.round(gapX)) : Math.round(x + shift + pxW) - groutPx;
+      const endY = gap ? Math.round(y+pxH+gapY)-Math.max(1,Math.round(gapY)) : Math.round(Math.min(y+pxH, canvasH)) - groutPx;
       canvas.fillRect(
         left, startY, Math.max(0,endX-left), Math.max(0,endY-startY),
         shadeRgb(color, tone)
