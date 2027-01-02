@@ -514,12 +514,12 @@ export function buildFurnitureModel(item: PlacedItem, variant: 'cook' | 'prep' |
   if (item.kind === 'towel-radiator' && !item.model) {
     const rail = '#F8FAFC';
     const chromeRail = { metalness: 0.98, roughness: 0.1, envMapIntensity: 1.4 };
-    root.add(rounded(0.028, h, 0.028, rail, -w / 2 + 0.02, h / 2, 0, 0.006, chromeRail));
-    root.add(rounded(0.028, h, 0.028, rail, w / 2 - 0.02, h / 2, 0, 0.006, chromeRail));
+    root.add(rounded(0.016, h, 0.016, rail, -w / 2 + 0.02, h / 2, 0, 0.004, chromeRail));
+    root.add(rounded(0.016, h, 0.016, rail, w / 2 - 0.02, h / 2, 0, 0.004, chromeRail));
     const bars = 7;
     for (let i = 0; i < bars; i++) {
       const y = 0.1 + (i * (h - 0.2)) / (bars - 1);
-      const bar = mesh(new THREE.CylinderGeometry(0.012, 0.012, w - 0.05, 12), rail, 0, y, 0.012, chromeRail);
+      const bar = mesh(new THREE.CylinderGeometry(0.007, 0.007, w - 0.05, 12), rail, 0, y, 0.012, chromeRail);
       bar.rotation.z = Math.PI / 2;
       bar.name = 'towel-bar';
       root.add(bar);

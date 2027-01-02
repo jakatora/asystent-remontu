@@ -43,7 +43,7 @@ describe('stage 16 graphics', () => {
     const map = (floor.material as THREE.MeshStandardMaterial).map;
     expect(map?.userData.woodFloor).toBe(true);
     const restore = prepareRoomStill(root);
-    expect(map!.anisotropy).toBe(2);
+    expect(map!.anisotropy).toBe(4);
     const sun = root.getObjectByName('sun') as THREE.DirectionalLight;
     expect(sun.shadow.mapSize.x).toBe(ROOM_STILL_SHADOW_MAP);
     expect(sun.shadow.radius).toBe(ROOM_STILL_SHADOW_RADIUS);

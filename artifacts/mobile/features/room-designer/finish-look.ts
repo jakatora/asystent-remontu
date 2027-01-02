@@ -107,7 +107,8 @@ function groutFor(color: string, look: FinishLook): string {
   // A white joint on a dark tile reads as graph paper. Keep a grey about 30% lighter than the face.
   if (luminance(color) < 90) return darkGroutColor(color);
   if (look === 'mozaika') return '#94A3B8';
-  return '#B7B1A8';
+  // White wall tile reads as a window grid when the joint is a mid grey. Keep a light grey near the face.
+  return '#D5D1CB';
 }
 
 /** Rendering-only finish. Catalog rows stay read-only; missing sheen or pattern is read from the product name. */

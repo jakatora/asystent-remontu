@@ -10,12 +10,19 @@ export function radiatorMesh(p: PlacedItem) {
     radiatorFor(p.model?.url)?.heat.profile ?? (p.kind === 'towel-radiator' ? 'ladder' : 'panel');
   const group = new THREE.Group();
   group.name = 'heat-' + profile;
-  const paint = new THREE.Color(p.color);
-  const metal = new THREE.MeshStandardMaterial({ color: paint, roughness: 0.36, metalness: 0.27 });
+  const towel = p.kind === 'towel-radiator';
+  const paint = new THREE.Color(towel ? '#F4F7FA' : p.color);
+  const metal = new THREE.MeshStandardMaterial({
+    color: paint,
+    roughness: towel ? 0.12 : 0.36,
+    metalness: towel ? 0.94 : 0.27,
+    envMapIntensity: towel ? 1.4 : 1,
+  });
   const shadow = new THREE.MeshStandardMaterial({
-    color: paint.clone().multiplyScalar(0.5),
-    roughness: 0.53,
-    metalness: 0.31,
+    color: towel ? new THREE.Color('#D6DEE6') : paint.clone().multiplyScalar(0.5),
+    roughness: towel ? 0.22 : 0.53,
+    metalness: towel ? 0.82 : 0.31,
+    envMapIntensity: towel ? 1.2 : 1,
   });
   const geometry = new THREE.BoxGeometry(1, 1, 1);
   const light: THREE.Matrix4[] = [],
@@ -31,7 +38,7 @@ export function radiatorMesh(p: PlacedItem) {
   ) => (shade ? dark : light).push(new THREE.Matrix4().makeScale(width, height, depth).setPosition(x, y, z));
   const face = d * 0.5;
   const body = Math.min(d * 0.82, profile === 'panel' ? 0.16 : 0.085);
-  const rail = Math.min(w * 0.09, 0.035);
+  const rail = Math.min(w * 0.09, towel ? 0.016 : 0.035);
   for (const side of [-1, 1])
     for (const y of [0.14, 0.86]) {
       bar(
@@ -51,7 +58,7 @@ export function radiatorMesh(p: PlacedItem) {
       if (i % 8 === 6 && i + 1 < n) continue;
       bar(
         w - rail,
-        Math.min((h / n) * 0.55, 0.025),
+        Math.min((h / n) * 0.42, towel ? 0.012 : 0.025),
         body * 0.53,
         0,
         ((i + 0.5) * h) / n,
