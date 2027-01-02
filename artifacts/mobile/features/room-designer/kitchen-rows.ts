@@ -330,6 +330,11 @@ export type KitchenPreview = Extract<ReturnType<typeof kitchenPreview>, { valid:
 export function installRow(design: RoomDesign, draft: KitchenDraft) {
   const plan = kitchenPreview(design, draft);
   if (!plan.valid || !plan.units.length || plan.conflicts.length) return;
+  return applyKitchenPlan(design, draft, plan, false);
+}
+// Preview and commit use the same list transfers, ownership and price overrides.
+// Preview IDs remain stable until the reducer performs the actual installation.
+export function applyKitchenPlan(design: RoomDesign, draft: KitchenDraft, plan: KitchenPreview, preview: boolean) {
   const prices = { ...design.priceOverrides };
   const removed = draft.edit.filter((id) => !plan.kept.has(id));
   const owned = new Set(design.ownedItemIds);
@@ -338,7 +343,7 @@ export function installRow(design: RoomDesign, draft: KitchenDraft) {
     owned.delete(id);
   }
   const kitchenRow = {
-    group: generateId('run'),
+    group: preview ? 'preview-row' : generateId('run'),
     segment: draft.segment,
     leftM: plan.left,
     spanM: plan.span,
@@ -346,7 +351,7 @@ export function installRow(design: RoomDesign, draft: KitchenDraft) {
   };
   const placed = plan.units.map((u) => {
     if (plan.kept.has(u.item.id)) return { ...u.item, kitchenRow };
-    const id = generateId('itm');
+    const id = preview ? u.item.id : generateId('itm');
     if (u.manual != null) prices[id] = u.manual;
     if (u.owned) owned.add(id);
     return { ...u.item, id, kitchenRow };

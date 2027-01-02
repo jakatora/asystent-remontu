@@ -1,5 +1,5 @@
 import type { PlacedItem, RoomGood } from '@/types/room-designer';
-import { SINKS } from '@/data/designer-sinks';
+import { activeSinks as SINKS, sinkOffers } from './reviewed-sinks';
 import { parseProductLink } from './product-link';
 import { matchesTerms, productTerms } from './search';
 import { shopQuery, toGood } from './products';
@@ -39,6 +39,8 @@ export const sinkTerms = (c: SinkCard) =>
     [
       c.name,
       c.sku,
+      sinkOffers.get(c.sourceUrl)?.article,
+      sinkOffers.get(c.sourceUrl)?.includedTap,
       c.material,
       c.colour,
       c.form,
@@ -53,8 +55,8 @@ export const sinkTerms = (c: SinkCard) =>
             ? 'półtorakomorowy'
             : '',
       c.minCm ? 'szafka do szafki od ' + c.minCm + ' cm' : '',
-      c.siphon ? 'syfon' : '',
-      c.tap ? 'bateria' : '',
+      c.siphon ? 'z syfonem syfon' : '',
+      c.tap ? 'z baterią bateria zestaw' : '',
       sinkDims(c),
       c.widthCm,
       c.depthCm,
@@ -105,7 +107,7 @@ export function sinkExtras(p: SinkCard) {
     p.bowlDepthCm ? 'komora gł. ' + sinkNumber(p.bowlDepthCm) + ' cm' : '',
     p.drainer === true ? 'z ociekaczem' : p.drainer === false ? 'bez ociekacza' : '',
     line('syfon', p.siphon),
-    line('bateria', p.tap),
+    sinkOffers.get(p.sourceUrl)?.includedTap ?? line('bateria', p.tap),
   ]
     .filter(Boolean)
     .join(' · ');

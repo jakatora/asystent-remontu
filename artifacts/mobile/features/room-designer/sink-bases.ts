@@ -1,6 +1,6 @@
 import type { PlacedItem, RoomDesign } from '@/types/room-designer';
 import { isSinkBase, sinkBaseKind } from './sink-products';
-import { kitchenPreview, kitchenRows, rowSpaces } from './kitchen-rows';
+import { applyKitchenPlan, kitchenPreview, kitchenRows, rowSpaces } from './kitchen-rows';
 import { modulesFor, suggestRows, type KitchenDraft } from './kitchen-modules';
 import { cmText, initialMount, mountSegments } from './wall-mount';
 import { findClearanceIssues } from './geometry';
@@ -20,6 +20,7 @@ export type SinkBase = {
   warning?: string;
   issues?: number;
   parts?: string[];
+  cabinets?: { sku: string; amount: number; unit: string; quantity: number }[];
 };
 export function sinkBases(design: RoomDesign) {
   const walls = mountSegments(design);
@@ -45,7 +46,7 @@ function preview(
 ): SinkBase | undefined {
   const plan = kitchenPreview(d, create);
   if (!plan.valid || plan.conflicts.length) return;
-  const room = { ...plan.room, items: [...plan.room.items, ...plan.units.map((u) => u.item)] };
+  const room = { ...d, ...applyKitchenPlan(d, create, plan, true) };
   const pre = new Set(
     findClearanceIssues(d)
       .filter((i) => i.reason === 'front')
@@ -66,6 +67,11 @@ function preview(
     warning: tight.length ? 'Mniej miejsca przed meblami. Sprawdź przejścia.' : undefined,
     issues: tight.length,
     parts: plan.units.map((u) => u.card.name),
+    cabinets: plan.units.every((u) => u.card.store === 'merkurymarket' && u.price != null)
+      ? plan.units
+          .filter((u) => !u.owned)
+          .map((u) => ({ sku: u.card.sku, amount: Math.round(u.price! * 100), quantity: 1, unit: 'szt.' }))
+      : undefined,
   };
 }
 export function newSinkBases(d: RoomDesign) {

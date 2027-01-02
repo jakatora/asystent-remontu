@@ -1,5 +1,6 @@
 import { HEAT_CARDS } from '@/data/designer-radiators';
 import { currentTapOffer, marketTap } from './reviewed-bath-taps';
+import { currentSinkOffer, sinkOffer } from './reviewed-sinks';
 import { sharedTapCourier, type TapParcel } from './tap-parcel';
 import { FIXTURE_DELIVERY } from '@/data/designer-fixture-delivery';
 import { BED_MANUAL, BED_MODELS, BED_PARTS } from '@/data/designer-bedroom';
@@ -42,6 +43,7 @@ export function localZone(code: string, choice?: string) {
 export type DeliveryEstimate = {
   grosze?: number;
   combined?: TapParcel;
+  split?: { sink: number; rest: number };
   courierSaving?: number;
   area?: string;
   reason:
@@ -91,7 +93,7 @@ export function estimateDelivery(
 }
 
 export type Destination = { postcode: string; area?: string; now: number };
-type Parcel = { sku?: string; quantity: number; unit: string };
+type Parcel = { sku?: string; quantity: number; unit: string; amount?: number };
 const rates = new Map<
   string,
   {
@@ -158,8 +160,58 @@ export function groupDelivery(
     }
     return { reason: 'marketplace' };
   }
-  const local = estimateDelivery(store, subtotal, missing, postcode, area, pickup, now);
+  let local = estimateDelivery(store, subtotal, missing, postcode, area, pickup, now);
   if (pickup || store !== 'merkurymarket' || !zone || !pending.length) return local;
+  const sinks = pending.flatMap((line) => {
+    const offer = sinkOffer(store, line.sku);
+    return offer ? [{ line, offer }] : [];
+  });
+  if (sinks.length) {
+    if (!tariffValid(now) || sinks.some(({ offer }) => !currentSinkOffer(offer, now)))
+      return { reason: 'expired' };
+    if (missing || subtotal <= 0 || !Number.isSafeInteger(subtotal)) return { reason: 'missing' };
+    if (
+      sinks.some(
+        ({ line, offer }) =>
+          line.unit !== offer.unit ||
+          !Number.isSafeInteger(line.quantity) ||
+          line.quantity < 1 ||
+          !offer.singlePLN ||
+          offer.verifyStock
+      )
+    )
+      return { reason: 'unknown' };
+    // Not all basins support the store's regional truck. A national-only
+    // basin must not grant the whole kitchen a cheap city delivery.
+    if (
+      sinks.some(({ offer }) => !offer.regional) ||
+      !(servedCities.has(zone) || regions.has(zone) || zone === 'Zamość')
+    )
+      local = { reason: 'unknown' };
+    const { line, offer } = sinks[0];
+    if (sinks.length === 1 && line.quantity === 1) {
+      const bulky = (offer.bulkyPLN ?? Infinity) < offer.singlePLN!;
+      const sink = Math.round((bulky ? offer.bulkyPLN! : offer.singlePLN!) * 100);
+      if (pending.length === 1 && sink < (local.grosze ?? Infinity))
+        return { reason: bulky ? 'bulky' : 'courier', grosze: sink };
+      // When the shop does not quote a combined parcel, compare one shared
+      // truck against two explicitly separate checkouts, never a guessed box.
+      if (
+        pending.length > 1 &&
+        sink < (local.grosze ?? Infinity) &&
+        line.amount != null &&
+        Number.isSafeInteger(line.amount) &&
+        line.amount > 0 &&
+        line.amount < subtotal
+      ) {
+        const remaining = pending.filter((p) => p !== line);
+        const second = groupDelivery(store, subtotal - line.amount, false, settings, remaining, now);
+        const rest = second.grosze;
+        if (rest != null && !second.combined && sink + rest < (local.grosze ?? Infinity))
+          return { reason: 'courier', grosze: sink + rest, split: { sink, rest } };
+      }
+    }
+  }
   // Use the separate parcel tariff only when we can fit the entire order.
   // Otherwise keep the single-item rule or the local quote.
   if (complete && !missing && (pending.length > 1 || pending[0].quantity > 1) && tariffValid(now)) {
@@ -179,7 +231,10 @@ export function groupDelivery(
   if (!tariffValid(now)) return { reason: 'expired' };
   if (
     local.reason === 'area' &&
-    (servedCities.has(zone) || regions.has(zone) || (zone === 'Zamość' && cards.every((c) => c?.zamosc))) &&
+    (servedCities.has(zone) ||
+      regions.has(zone) ||
+      (zone === 'Zamość' &&
+        cards.every((c, i) => c?.zamosc || sinkOffer(store, pending[i].sku)?.regional))) &&
     cards.every((c) => !c || (c.regional && c.fetchedAt === tariffChecked))
   )
     return local;

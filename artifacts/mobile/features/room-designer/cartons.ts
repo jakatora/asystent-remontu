@@ -1,4 +1,5 @@
 import { isWithdrawn } from './withdrawn-products';
+import { currentSinkOffer, sinkOffers, sinkOffer } from './reviewed-sinks';
 import { checkTapIds, shopOnlyTapIds, tapOffers, currentTapOffer } from './reviewed-bath-taps';
 import { LM_HOME_DELIVERY } from '@/data/designer-lm-delivery';
 import { reviewedTiles, storeOnlyTiles } from './tile-offers';
@@ -74,12 +75,14 @@ export function checkPaintSeller(store?:string,sku?:string){
   return store==='leroymerlin' && !!sku && unconfirmedPaintSellers.has(sku);
 }
 export function sellerFor(url?: string) {
+  const sinkSeller = url && sinkOffers.get(url)?.seller;
+  if (sinkSeller) return sinkSeller;
   const bed=bedSeller(url);
   if(bed)return bed;
   const seller=radiatorFor(url)?.seller;
   if(seller)return seller;
   const ref = url && parseProductLink(url);
-  return ref && ref.store === 'leroymerlin' ? sellers.get(ref.sku) : undefined;
+  return ref ? sinkOffer(ref.store, ref.sku)?.seller ?? (ref.store === 'leroymerlin' ? sellers.get(ref.sku) : undefined) : undefined;
 }
 const market = new Map<string, { article?: string; unitsPerCarton?: number; perPiecePLN?: number }>(
   [...MK_TILES, ...MK_PARTIAL].map((c) => ['store:merkurymarket:' + c.sku, c])
@@ -106,6 +109,7 @@ const byKey = new Map(ALL_CARTONS.map((c) => ['store:' + c.store + ':' + c.sku, 
 const uncertain = new Set([...checkTapIds, ...CAST_CHECK.map((url) => parseProductLink(url)!.sku)]);
 export function needsCardStockCheck(ref: { store: Store; sku: string }) {
   return (
+    !!sinkOffer(ref.store, ref.sku)?.verifyStock ||
     (ref.store === 'merkurymarket' && toConfirm.has(ref.sku)) ||
     (ref.store === 'leroymerlin' && unconfirmed.has(ref.sku)) ||
     (ref.store === 'castorama' && uncertain.has(ref.sku))
@@ -117,6 +121,13 @@ export function needsStockCheck(url?: string) {
 }
 // Keep time-sensitive starting rates out of saved product and search metadata.
 const homeRates = new Map(LM_HOME_DELIVERY.map((p) => [p.sourceUrl, p]));
+for (const offer of sinkOffers.values()) {
+  if (offer.store !== 'leroymerlin' || offer.fromPLN == null) continue;
+  homeRates.set(offer.sourceUrl, {
+    sourceUrl: offer.sourceUrl, store: offer.store, sku: offer.sku, fetchedAt: offer.fetchedAt,
+    seller: offer.seller ?? 'LEROY MERLIN', value: offer.fromPLN, currency: 'PLN', mode: 'from',
+  });
+}
 for (const offer of tapOffers.values()) {
   if (offer.store === 'merkurymarket') {
     if (offer.state !== 'cart' && offer.state !== 'regional') toConfirm.add(offer.sku);
@@ -141,6 +152,9 @@ export function homeDeliveryFrom(url: string, seller: string | undefined, now: n
 }
 export function storeCondition(url?: string, now = Date.now()) {
   const condition = productCondition(url);
+  const sink = url && sinkOffers.get(url);
+  if (sink && sink.store === 'merkurymarket' && sink.leadDays && currentSinkOffer(sink, now) && !condition)
+    return (sink.onRequest ? 'Na zamówienie' : 'Realizacja') + ' · do ' + sink.leadDays + ' dni roboczych';
   const tap = url && tapOffers.get(url);
   if (tap && tap.store === 'merkurymarket' && tap.state === 'cart' && tap.leadDays && currentTapOffer(tap, now) && !condition) {
     return (tap.onRequest ? 'Na zamówienie' : 'Realizacja') + ' · do ' + tap.leadDays + ' dni roboczych';
@@ -151,7 +165,8 @@ export function storeCondition(url?: string, now = Date.now()) {
   const note = from.value
     ? 'Wysyłka od ' + from.value.toFixed(2).replace('.', ',') + ' zł'
     : 'Możliwa bezpłatna wysyłka';
-  return (condition ? condition + '. ' : '') + note + ' wg karty z ' + from.fetchedAt.split('-').reverse().join('.');
+  const days = sink && sink.leadDays ? ' · ' + sink.leadDays + ' dni roboczych' : '';
+  return (condition ? condition + '. ' : '') + note + days + ' wg karty z ' + from.fetchedAt.split('-').reverse().join('.');
 }
 export function productCondition(url?: string) {
   if (isWithdrawn(url)) return 'Oferta wycofana. Wybierz zamiennik w projekcie';
