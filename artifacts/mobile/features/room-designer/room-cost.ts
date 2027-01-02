@@ -16,6 +16,7 @@ import { fixtureMissing } from './fixture-products';
 import { storeLabel } from './store-finishes';
 import { computeRoomAreas } from './geometry';
 import { linerioEligible } from './linerio-glue';
+import { clinkerCard, clinkerEligible } from './clinker';
 import { fixedGoodId, steguEligible } from './wall-supplies';
 import { gypsumCard } from './gypsum';
 import { saleUnit, resolveFloorMaterial, isDecorativeTile } from './finish-catalog';
@@ -106,7 +107,7 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
     // Keep an explicit rate per net m² when the fastening system is
     // unconfirmed or the owner already supplied a rate for this SKU.
     if (wall > 0 && (product.wallFinish === 'slats' || isDecorativeTile(product)) &&
-        !linerioEligible(design, product) && !steguEligible(design, product)) {
+        !linerioEligible(design, product) && !steguEligible(design, product) && !clinkerEligible(design, product)) {
       const key = 'wall-mount-' + product.id;
       const price = overrides[key];
       const quantity = round2(wall);
@@ -117,7 +118,7 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
         quantity, unit: 'm²', priceUnit: 'zł/m²', unitPricePLN: price ?? 0,
         totalPLN: round2(quantity * (price ?? 0)), missing: price == null,
         priceKind: price == null ? 'sprawdz' : 'orientacyjna',
-        note: (slats ? 'Sprawdź, czy potrzebujesz kleju lub uchwytów.' : gypsumCard(product) ? 'Sprawdź klej, grunt i impregnat do swojego podłoża.' : 'Sprawdź rodzaj kleju i sposób spoinowania u producenta.') +
+        note: (slats ? 'Sprawdź, czy potrzebujesz kleju lub uchwytów.' : gypsumCard(product) ? 'Sprawdź klej, grunt i impregnat do swojego podłoża.' : clinkerCard(product) ? 'W planie docinek ustaw szerokość i głębokość spoiny lub wpisz koszt montażu za m².' : 'Sprawdź rodzaj kleju i sposób spoinowania u producenta.') +
           ' Podaj koszt materiałów na m² ściany po odjęciu otworów. Robociznę wyceń osobno.',
       });
     }

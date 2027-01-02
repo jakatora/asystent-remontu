@@ -1,3 +1,4 @@
+import { clinkerMix } from './clinker';
 import { isWithdrawn } from './withdrawn-products';
 import { inStoreOnly, needsStockCheck, storeCondition } from './cartons';
 import { measuredFinish, orderSeller, purchaseFacts, verifiedPrice } from './purchase-report';
@@ -118,15 +119,16 @@ function combinePacks(entries: Candidate[], blocked: Set<string>) {
   const buckets = new Map<string, Candidate[]>();
   for (const e of entries) {
     const s = e.source.supply;
+    const key = s?.clinker ? 'clinker:' + s.clinker.tone : s?.family;
     if (
-      !s?.family ||
-      !s.shop ||
+      !key ||
+      !s?.shop ||
       !s.demand ||
       s.shop !== e.store ||
-      blocked.has(e.part.roomId + ':' + s.family)
+      blocked.has(e.part.roomId + ':' + key)
     )
       continue;
-    const k = s.shop + ':' + s.family;
+    const k = s.shop + ':' + key;
     const group = buckets.get(k) ?? [];
     group.push(e);
     buckets.set(k, group);
@@ -136,10 +138,10 @@ function combinePacks(entries: Candidate[], blocked: Set<string>) {
   for (const [pool, group] of buckets) {
     const reps = [...new Map(group.map((e) => [e.part.roomId, e])).values()];
     if (reps.length < 2) continue;
-    const { shop, family } = reps[0].source.supply!;
+    const { shop, family, clinker } = reps[0].source.supply!;
     const demand = reps.reduce((t, e) => t + e.source.supply!.demand!, 0);
     const previous = group.reduce((t, e) => t + e.part.quantity * e.price!, 0);
-    const pack = bestPacks(
+    const pack = clinker ? clinkerMix(demand, clinker.tone) : bestPacks(
       packOffers.filter((o) => o.store === shop && o.family === family),
       demand
     );
@@ -159,7 +161,7 @@ function combinePacks(entries: Candidate[], blocked: Set<string>) {
           source: {
             ...source,
             id: offer.id,
-            name: packName(offer.family, offer.size),
+            name: 'family' in offer ? packName(offer.family, offer.size) : offer.name,
             unit: offer.unit,
             url: offer.sourceUrl,
             image: offer.image,
@@ -186,6 +188,8 @@ function prepare(rooms: readonly RoomDesign[], projectRows: readonly ShoppingIte
       : undefined;
     for (const line of costLines) {
       if (line.category === 'robocizna' || line.quantity <= 0) continue;
+      const tone = line.supply?.clinker?.tone;
+      if (tone && (line.owned || line.missing)) blocked.add(room.id + ':clinker:' + tone);
       if (line.owned) {
         covered++;
         continue;
@@ -197,6 +201,7 @@ function prepare(rooms: readonly RoomDesign[], projectRows: readonly ShoppingIte
         0
       );
       const edit = !!linked && (linked.customPrice != null || linked.customQuantity != null);
+      if (tone && (edit || consumed)) blocked.add(room.id + ':clinker:' + tone);
       const projectQuantity = edit ? linked?.customQuantity : undefined;
       const family = line.supply?.family;
       if (

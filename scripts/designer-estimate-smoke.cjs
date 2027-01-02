@@ -8,6 +8,7 @@ module.exports = async function estimate(page, shot, room) {
   const read = async (id) => (await el(id).innerText({ timeout: 8000 })).replace(/\s+/g, ' ');
   const bath = room === 'lazienka';
   const slats = !bath && process.env.QA_SLATS === '1';
+  const clinker = !bath && process.env.QA_CLINKER === '1';
   const gypsum = !bath && process.env.QA_GYPSUM === '1';
   const vox = slats && process.env.QA_VOX === '1';
   const floor = 'legacy-podloga-' + (bath ? 'tiles' : 'oak-panels');
@@ -95,6 +96,11 @@ module.exports = async function estimate(page, shot, room) {
     if (bath) assert.equal(await el('estimate-wall-slats').count(), 0);
     if (bath) assert.equal(await el('estimate-wall-gypsum').count(), 0);
     await click('estimate-no-ship');
+    if (clinker) {
+      await el('estimate-search').fill('płytka klinkierowa');
+      await frame('estimate-wall-brick', 'clinker-search');
+      await el('estimate-search').fill('loft brick chili');
+    }
     if (gypsum) {
       await el('estimate-search').fill('Stegu Linea');
       await frame('estimate-wall-slats', 'stegu-slats');
@@ -140,8 +146,8 @@ module.exports = async function estimate(page, shot, room) {
       await el('estimate-search').fill(vox ? '91044206' : '98733932');
     }
     await click('estimate-filter');
-    await click('estimate-store-leroymerlin');
-    await frame('estimate-row-0', gypsum ? 'parma' : slats ? 'panel' : 'paint');
+    await click(clinker ? 'estimate-store-merkurymarket' : 'estimate-store-leroymerlin');
+    await frame('estimate-row-0', clinker ? 'brick' : gypsum ? 'parma' : slats ? 'panel' : 'paint');
     if (gypsum) {
       assert.match(await read('estimate-row-0'), /76 opak\. × 56,21 zł/);
       assert.match(await read('estimate-gypsum-0'), /Płytki z materiałami · 5925,43 zł/);
@@ -157,7 +163,18 @@ module.exports = async function estimate(page, shot, room) {
       assert.equal(await el('estimate-manual-mount-0').count(), 0);
     } else if (slats) assert.match(await read('estimate-row-0'), /48 szt\. × 72,99 zł/);
     console.log('wall', await read('estimate-row-0'));
-    await click('estimate-pick-0');
+    if (clinker) {
+      assert.match(await read('estimate-clinker-0'), /Płytki z materiałami · 4253,12 zł/);
+      await frame('estimate-clinker-0', 'preset');
+      await click('estimate-clinker-pick-0');
+      await frame('estimate-clinker', 'kit');
+      assert.match(await read('estimate-clinker'), /1116,35 zł/);
+      assert.match(await read('estimate-clinker'), /9 szt\. × 81,49 zł/);
+      await click('estimate-clinker-toggle');
+      await frame('estimate-clinker-details', 'details');
+      assert.match(await read('estimate-clinker-details'), /8 × 5 mm/);
+      await click('estimate-clinker-toggle');
+    } else await click('estimate-pick-0');
     if (gypsum) {
       await frame('estimate-gypsum', 'kit');
       assert.match(await read('estimate-gypsum'), /1653,47 zł/);
@@ -192,6 +209,7 @@ module.exports = async function estimate(page, shot, room) {
     await frame('estimate-sellers', 'sellers');
     assert.match(await read('estimate-sellers'), bath ? /Merkury Market/ : /Bricomarché/);
     assert.match(await read('estimate-sellers'), /Leroy Merlin/);
+    if (clinker) assert.match(await read('estimate-sellers'), /Merkury Market/);
     if (gypsum) assert.match(await read('estimate-sellers'), /Stegu/);
     if (bath) assert.match(await read('estimate-budget'), /Wycenione dostawy · 45,00 zł/);
     const orderTotal = (await read('estimate-budget')).match(/[0-9]+,[0-9]{2} zł/)[0];
@@ -241,9 +259,12 @@ module.exports = async function estimate(page, shot, room) {
         assert.match(await page.locator('body').innerText(), /Condor/i);
         await click('close-planner');
       }
-    } else if (gypsum) {
-      await frame('cost-line-wall-tile:store:leroymerlin:63167394', 'plaster');
-      const id = 'supply-stegu-glue';
+    } else if (gypsum || clinker) {
+      await frame(
+        'cost-line-wall-tile:store:' + (clinker ? 'merkurymarket:9963' : 'leroymerlin:63167394'),
+        clinker ? 'clinker' : 'plaster'
+      );
+      const id = clinker ? 'supply-clinker-43954400' : 'supply-stegu-glue';
       await click('cost-group-wykonczenie');
       await click('cost-line-' + id);
       await frame('price-' + id, 'glue-edit');
@@ -251,18 +272,23 @@ module.exports = async function estimate(page, shot, room) {
       await frame('own-cost-' + id, 'owned');
       assert.match(await read('own-cost-' + id), /Uwzględnij w koszcie/);
       await click('own-cost-' + id);
-      assert.match(await read('cost-line-' + id), /1402,54 zł/);
+      assert.match(await read('cost-line-' + id), clinker ? /297,96 zł/ : /1402,54 zł/);
       await click('plan-tools');
-      await click('kit-gypsum');
-      await page.waitForTimeout(600);
-      await frame('kit-gypsum-0-add', 'saws');
-      assert.match(await page.locator('body').innerText(), /Magnusson/);
-      const initial = await read('kit-total');
-      await click('kit-gypsum-0-add');
-      await frame('kit-gypsum-0-add', 'saw-added');
-      assert.notEqual(await read('kit-total'), initial);
-      await click('kit-gypsum-0-add');
-      assert.equal(await read('kit-total'), initial);
+      if (clinker) {
+        await click('kit-grout');
+        await frame('kit-grout-0-add', 'sponge');
+      } else {
+        await click('kit-gypsum');
+        await page.waitForTimeout(600);
+        await frame('kit-gypsum-0-add', 'saws');
+        assert.match(await page.locator('body').innerText(), /Magnusson/);
+        const initial = await read('kit-total');
+        await click('kit-gypsum-0-add');
+        await frame('kit-gypsum-0-add', 'saw-added');
+        assert.notEqual(await read('kit-total'), initial);
+        await click('kit-gypsum-0-add');
+        assert.equal(await read('kit-total'), initial);
+      }
       await click('kit-roll');
       await frame('kit-roll-0-add', 'brush');
       await click('close-planner');

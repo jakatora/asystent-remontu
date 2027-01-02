@@ -1,4 +1,5 @@
 import type { RoomDesign } from '@/types/room-designer';
+import { CLINKER_PACKS } from '@/data/designer-clinker';
 import { STEGU_SUPPLIES } from '@/data/designer-stegu';
 import { LINERIO_GLUE } from '@/data/designer-linerio';
 import type { FinishProduct } from './finish-catalog';
@@ -9,6 +10,9 @@ import { isWithdrawn } from './withdrawn-products';
 
 type FixedPack = { store: string; sku: string; sourceUrl: string; unit: string };
 const goodId = (p: FixedPack) => 'store:' + p.store + ':' + p.sku;
+export const clinkerId = (c: { sku: string }) => 'supply-clinker-' + c.sku;
+const clinkerGoods = new Map(CLINKER_PACKS.map((c) => [clinkerId(c), goodId(c)]));
+export const isClinkerSupply = (id: string) => clinkerGoods.has(id);
 const steguId = (part: string) => 'supply-stegu-' + part;
 export const linerioGlueId = 'supply-vox-linerio-290';
 const byId = new Map(STEGU_SUPPLIES.map((p) => [steguId(p.part), goodId(p)]));
@@ -16,7 +20,7 @@ export const isSteguSupply = (id: string) => byId.has(id);
 
 // Keep shopping, edited rates and credits tied to the same SKU even after Undo.
 export function fixedGoodId(id: string) {
-  return id === linerioGlueId ? goodId(LINERIO_GLUE) : byId.get(id);
+  return id === linerioGlueId ? goodId(LINERIO_GLUE) : (byId.get(id) ?? clinkerGoods.get(id));
 }
 
 export function acceptsPack(d: RoomDesign, card: FixedPack) {

@@ -2,7 +2,7 @@ import type { RoomDesign, RoomGood } from '@/types/room-designer';
 import { asShopGood, linkedCards, installationCards, isWithdrawn } from './local-shop';
 import { parseProductLink } from './product-link';
 import { adhesiveNeed } from './adhesive';
-import { isSteguSupply } from './wall-supplies';
+import { isClinkerSupply, isSteguSupply } from './wall-supplies';
 import { linerioGlueId } from './linerio-glue';
 import { estimateSupplies } from './supplies';
 import { finishAreas } from './surface-measure';
@@ -54,6 +54,7 @@ export function toolKit(design: RoomDesign) {
     if (products.length) groups.push({ id, title, help, products });
   }
   const supplies = estimateSupplies(design);
+  const clinker = supplies.some(s=>isClinkerSupply(s.id));
   const gypsum = supplies.some((s) => isSteguSupply(s.id));
   const tiling = supplies.some((s) => s.family === 'adhesive');
   const paint = finishAreas(design).some((s) => s.finish === 'paint' && s.wall + (s.ceiling ?? 0) > 0);
@@ -67,10 +68,10 @@ export function toolKit(design: RoomDesign) {
     '156607',
     '5907776919527'
   );
-  if (tiling) {
+  if (tiling || clinker) {
     const parts = adhesiveNeed(design).parts;
     const sizes = [...new Set(parts.flatMap((p) => (p.notch ? [p.notch] : [])))].sort((a, b) => a - b);
-    const other = parts.some((p) => !p.notch);
+    const other = clinker || parts.some((p) => !p.notch);
     const hints = sizes.map(
       (n) =>
         n +
@@ -80,6 +81,7 @@ export function toolKit(design: RoomDesign) {
           .map((p) => p.label)
           .join(', ')
     );
+    if (clinker) hints.push('Do klinkieru dobierz ząb pacy zgodnie z kartą kleju i podłożem.');
     if (parts.some((p) => p.combined))
       hints.push('Dla wielkiego formatu przyjęto metodę kombinowaną. Dobierz pacę do konkretnej okładziny.');
     if (parts.some((p) => !p.notch && !p.combined))
@@ -118,11 +120,11 @@ export function toolKit(design: RoomDesign) {
       '3663602820000',
       '3663602494331'
     );
-  if (paint || waterproof || gypsum)
+  if (paint || waterproof || gypsum || clinker)
     group(
       'roll',
       paint ? 'Malowanie i gruntowanie' : 'Gruntowanie',
-      gypsum && !paint && !waterproof
+      (gypsum || clinker) && !paint && !waterproof
         ? 'Dobierz pędzel do podłoża i gruntu. Sprawdź zalecenia na opakowaniu.'
         : 'Dobierz wałek i pędzel do podłoża oraz stosowanego preparatu.',
       '82798174',

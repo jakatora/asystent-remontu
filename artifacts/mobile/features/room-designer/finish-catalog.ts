@@ -9,6 +9,7 @@ import { BRICO_ARCHIVED } from '@/data/designer-brico-review';
 import { labelFinish, reviewFinish } from './pack-labels';
 import { retailSurfaces } from './retail-surfaces';
 import { SLAT_PANELS, type SlatPlan } from './slat-panels';
+import { clinkerCard } from './clinker';
 import { gypsumCard, GYPSUM_TILES } from './gypsum';
 import { EXTRA_FINISH_CATALOG } from './finish-catalog-extra';
 
@@ -667,7 +668,7 @@ function matchesCategory(item: FinishProduct, category: FinishCategory): boolean
 }
 
 export function brickKeywords(p?: FinishProduct) {
-  return p && isBrickTile(p) ? 'cegła cegiełka cegiełki brick ' + p.id.split(':').pop() : '';
+  return p && isBrickTile(p) ? 'cegła cegiełka cegiełki brick ' + (clinkerCard(p) ? 'klinkier płytka klinkierowa ' : '') + p.id.split(':').pop() : '';
 }
 
 export function isBrickTile(p?: FinishProduct) {

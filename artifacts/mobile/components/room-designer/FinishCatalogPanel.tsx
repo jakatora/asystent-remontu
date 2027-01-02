@@ -5,6 +5,7 @@ import {canPlaceMural} from '@/features/room-designer/mural-layout';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Linking, TextInput, TouchableOpacity, View } from 'react-native';
 import { Txt } from '@/components/ui/Txt';
+import { clinkerCard, clinkerEligible } from '@/features/room-designer/clinker';
 import { steguEligible } from '@/features/room-designer/wall-supplies';
 import { linerioEligible } from '@/features/room-designer/linerio-glue';
 import { TilePriceChange } from './TilePriceChange';
@@ -1098,6 +1099,13 @@ export function FinishCatalogPanel({
                           Po zmianie · {change.combinedPacks} {saleUnit(item)} za {formatPln(change.combinedCostPLN).replace(/ zł$/, '\u00a0zł')}
                         </Txt>}
                       </View>
+                    )}
+                    {clinkerCard(item) && (
+                      <Txt style={{ fontSize: 13, lineHeight: 18, color: Colors.textSecondary }}>
+                        {clinkerEligible(design,item) ? 'W kosztorysie osobno obliczamy klej, grunt i fugę.' :
+                          design.priceOverrides?.['wall-mount-'+item.id]!=null ? 'Montaż według Twojej stawki.' :
+                          'W planie docinek ustaw spoinę, aby wycenić klej, grunt i fugę.'}
+                      </Txt>
                     )}
                     {steguEligible(design, item) && (
                       <Txt style={{ fontSize: 13, lineHeight: 18, color: Colors.textSecondary }}>

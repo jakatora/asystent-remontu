@@ -1,5 +1,6 @@
 import { wetZoneM2 } from './wet-zones';
 export { wetZoneM2 } from './wet-zones';
+import { clinkerSupplies } from './clinker';
 import { steguSupplies } from './wall-supplies';
 import { linerioSupply } from './linerio-glue';
 import { adhesiveNeed, decimal } from './adhesive';
@@ -15,6 +16,7 @@ import type { TileGrid, RoomDesign } from '@/types/room-designer';
 export interface SupplyLine {
   readonly image?: string;
   readonly family?: SupplyFamily;
+  readonly clinker?: { readonly tone: TileGrid['grout'] };
   readonly demand?: number;
   readonly owned?: boolean;
   readonly shop?: Store;
@@ -273,7 +275,7 @@ export function estimateSupplies(design: RoomDesign): SupplyLine[] {
 
   const glue = linerioSupply(design, surfaces);
   if (glue) lines.push(glue);
-  lines.push(...steguSupplies(design, surfaces));
+  lines.push(...steguSupplies(design, surfaces), ...clinkerSupplies(design, surfaces));
   return lines;
 }
 

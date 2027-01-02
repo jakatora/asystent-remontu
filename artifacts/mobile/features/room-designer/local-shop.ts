@@ -22,6 +22,7 @@ import { tapCards, kitchenTap, tapTerms } from './tap-products';
 import { activeSinks as SINKS } from './reviewed-sinks';
 import { sinkProduct, sinkTerms, sinkKey } from './sink-products';
 import { OPENING_MODELS } from '@/data/designer-openings';
+import { CLINKER_PACKS } from '@/data/designer-clinker';
 import { GYPSUM_SAWS, STEGU_SUPPLIES, steguTerms } from '@/data/designer-stegu';
 import { gypsumCard, matchesGypsumJoint } from './gypsum';
 import { LINERIO_GLUE, linerioTerms } from '@/data/designer-linerio';
@@ -31,7 +32,7 @@ import { MATCHED_CARDS } from '@/data/designer-compared';
 import { RUG_CARDS, rugTerms } from './rug-cards';
 import { roomFixtures as FIXTURES, incompleteFixtures } from './all-fixtures';
 import { parseProductLink } from './product-link';
-import { ceilingPaint, saleUnit, FINISH_CATALOG, resolveFloorMaterial, resolveWallMaterial } from './finish-catalog';
+import { brickKeywords, ceilingPaint, saleUnit, FINISH_CATALOG, resolveFloorMaterial, resolveWallMaterial } from './finish-catalog';
 import { WALL_IDS } from './walls';
 import { tiledSides, zoneArea, zonePaint, zoneSettings } from './wall-zones';
 import { productTerms, matchesTerms, isTileTitle } from './search';
@@ -152,7 +153,7 @@ for (const p of OPENING_MODELS) {
   cards[p.sourceUrl]={...prior,name:p.name,image:p.image??prior?.image,ean:p.ean??prior?.ean};
   if(p.value!=null)observations.set(p.sourceUrl,{value:p.value,unit:'szt.',fetchedAt:p.fetchedAt});
 }
-const accessories = [...INSTALLATION_CARDS, LINERIO_GLUE, ...STEGU_SUPPLIES, ...GYPSUM_SAWS];
+const accessories = [...INSTALLATION_CARDS, LINERIO_GLUE, ...STEGU_SUPPLIES, ...GYPSUM_SAWS, ...CLINKER_PACKS];
 export const installationCards = new Map(accessories.map(p => [p.sourceUrl, p]));
 for (const p of accessories) {
   cards[p.sourceUrl] = {name:p.name, image:p.image, ean:'ean' in p ? p.ean : undefined};
@@ -162,7 +163,7 @@ const pairs = new Map<string, string[]>();
 for (const m of muralCards.values()) cards[m.sourceUrl]={...cards[m.sourceUrl],name:m.name,image:m.image};
 for (const p of RUG_CARDS) cards[p.sourceUrl]={...cards[p.sourceUrl],name:p.name,image:p.image,ean:p.rug?.ean??cards[p.sourceUrl]?.ean};
 for (const p of FINISH_CATALOG) {
-  if (!p.packEan && p.wallFinish !== 'slats' && !gypsumCard(p)) continue;
+  if (!p.packEan && !brickKeywords(p) && p.wallFinish !== 'slats' && !gypsumCard(p)) continue;
   const prior = cards[p.sourceUrl];
   cards[p.sourceUrl] = {
     ...prior, name: p.namePl, image: p.image ?? prior?.image,
@@ -289,7 +290,7 @@ export function supplementalHits(query: string, store?: Store) {
       const opening=openingProduct('store:'+hit.store+':'+hit.sku);
       return {
         hit,
-        terms: kitchenTap(sinkKey(hit)) ? tapTerms(kitchenTap(sinkKey(hit))!) : sinkProduct(sinkKey(hit)) ? sinkTerms(sinkProduct(sinkKey(hit))!) : opening?openingTerms(opening):productTerms([hit.name,linerioTerms(hit.url),steguTerms(hit.url),heatTerms(hit.url),models.get(hit.url)?.kind==='bed'||bedParts.has(sinkKey(hit))?bedTerms(hit.url):'',rugTerms(models.get(hit.url)),models.get(hit.url)?.colour, hit.sku, marketInfo(sinkKey(hit))?.article, barcode(hit.url), finish?.packEan, finish?.otherEan, finish && (finish.wallFinish === 'slats' || gypsumCard(finish)) ? finish.searchKeywords : '', handleTerms(handleByUrl(hit.url)), worktopTerms(worktopByUrl(hit.url)), cabinetKeywords(hit.url), deviceAliases(hit.name)].join(' ')),
+        terms: kitchenTap(sinkKey(hit)) ? tapTerms(kitchenTap(sinkKey(hit))!) : sinkProduct(sinkKey(hit)) ? sinkTerms(sinkProduct(sinkKey(hit))!) : opening?openingTerms(opening):productTerms([hit.name,brickKeywords(finish),linerioTerms(hit.url),steguTerms(hit.url),heatTerms(hit.url),models.get(hit.url)?.kind==='bed'||bedParts.has(sinkKey(hit))?bedTerms(hit.url):'',rugTerms(models.get(hit.url)),models.get(hit.url)?.colour, hit.sku, marketInfo(sinkKey(hit))?.article, barcode(hit.url), finish?.packEan, finish?.otherEan, finish && (finish.wallFinish === 'slats' || gypsumCard(finish)) ? finish.searchKeywords : '', handleTerms(handleByUrl(hit.url)), worktopTerms(worktopByUrl(hit.url)), cabinetKeywords(hit.url), deviceAliases(hit.name)].join(' ')),
       };
     });
     for (const { hit, terms } of cached) {

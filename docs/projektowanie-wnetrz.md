@@ -91,10 +91,10 @@ Zestawienie działów z 2027-01-02, po odjęciu powtórzeń w obrębie sklepu or
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
 | Castorama | 2 645 | 2 382 | 2 510 | 0 |
-| Leroy Merlin | 5 177 | 4 881 | 5 166 | 313 |
+| Leroy Merlin | 5 187 | 4 891 | 5 176 | 313 |
 | Merkury Market | 13 706 | 13 671 | 13 702 | 0 |
 | Bricomarché | 3 016 | 1 385 | 2 831 | 0 |
-| Łącznie | 24 544 | 22 319 | 24 209 | 313 |
+| Łącznie | 24 554 | 22 329 | 24 219 | 313 |
 
 W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 313 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
@@ -443,7 +443,7 @@ W katalogu są 82 panele lamelowe z ceną za sztukę i zdjęciem. Wśród nich z
 - Do pokoju o wymiarach 380 × 320 cm i wysokości 270 cm potrzeba 48 paneli o wymiarach 30 × 270 cm (13 + 11 + 13 + 11). Obmiar zaokrągla każdy odcinek osobno, również przy wnękach. Nie odejmuje okien i drzwi ani nie dodaje kolejnych 10% zapasu.
 - Gdy panel jest za krótki, aplikacja pokazuje konieczność łączenia, długość docinek i liczbę dodatkowych paneli. Na cięcie przyjmuje 3 mm. Przed zakupem sprawdź szerokość krycia i dopuszczalność łączenia u producenta.
 - **Cegiełki** obejmują 35 płytek dekoracyjnych, w tym cztery gipsowe i [Loft Brick Chili](https://www.merkurymarket.pl/produkt/plytka-ceglopodobna-loft-brick-chili-245658,9963.html). Wybór przypisuje płytkę i przelicza całe opakowania. Nie ma tu cegły do murowania.
-- Dla pozostałych 31 cegiełek i 49 paneli bez sprawdzonego sposobu montażu aplikacja prosi o koszt mocowania w zł/m² ściany po odjęciu otworów. Wpisz 0, jeśli masz już komplet. Nie doliczamy automatycznie kleju i fugi do ceramiki. Robociznę dla tych okładzin wyceń osobno.
+- Dla 49 paneli bez sprawdzonego sposobu montażu aplikacja prosi o koszt mocowania w zł/m² ściany po odjęciu otworów. Wpisz 0, jeśli masz już komplet. Robociznę dla okładzin dekoracyjnych wyceń osobno.
 
 #### Ile kleju potrzeba do lameli Linerio?
 
@@ -476,6 +476,29 @@ Szacunek dotyczy przygotowanego, suchego podłoża mineralnego. Przyjęto ok. 1,
 
 Karty o zmiennej długości elementów lub sprzecznych danych o paczce pozostają poza automatycznym obmiarem, m.in. Istria 66632912 i Montreal 64808942. Nie łączymy ofert innych sklepów na podstawie podobnej nazwy. Dane i źródła są w `designer-stegu.ts`. W testach użyj `QA_GYPSUM=1` z `QA_ESTIMATE=pokoj` albo `QA_SAMPLES=1`.
 
+#### Jak wycenić klinkier z fugą?
+
+Wpisz „płytka klinkierowa” w zakładce **Cegiełki**. Znajdziesz 31 modeli ściennych z Merkury Market o wymiarach 245 × 65 mm. Wymiary i ceny opakowań sprawdzono 2027-01-02. Dla 19 modeli o grubości 6,5 mm paczka zawiera 32 sztuki na 0,5 m². Dla 12 modeli o grubości 8 mm paczka zawiera 38 sztuk na 0,6 m².
+
+1. Przy jednakowych ścianach w suchym pokoju znajdź [Loft Brick Chili](https://www.merkurymarket.pl/produkt/plytka-ceglopodobna-loft-brick-chili-245658,9963.html) po numerze **9963**. W **Uzupełnij wycenę** zobaczysz dwa warianty. **Tylko płytki** pozostawia do wpisania koszt materiałów montażowych za m². **Wybierz z fugą 8 mm** wpisuje przykładową spoinę o szerokości 8 mm i głębokości 5 mm. Własna stawka, również zerowa, ma pierwszeństwo.
+2. Przy wyborze jednej ściany otwórz **Materiały → Ściany**, wskaż ścianę i zastosuj płytkę. W planie docinek możesz obrócić płytkę o 90° i ustawić spoinę. Zmiany dotyczą wszystkich ścian z fugą. Dobierz parametry do zaleceń producenta. Przy zerowej szerokości lub głębokości większej niż grubość płytki koszt montażu wymaga wpisania stawki. Przed fugowaniem sprawdź na próbce, czy fuga nie przebarwia płytki.
+3. Naciśnij **Jak liczymy zużycie?**, aby sprawdzić ilości dla całego pokoju. W przykładzie ściany po odjęciu okien i drzwi mają 34,275 m². Po dodaniu 10% zapasu na płytki potrzeba 63 paczek po 49,79 zł. Płytki kosztują 3 136,77 zł.
+
+| Materiały z Leroy Merlin | Zakup dla przykładowej spoiny | Kwota |
+| --- | ---: | ---: |
+| [Flexo Ultrament 25 kg](https://www.leroymerlin.pl/produkty/klej-do-klinkieru-flexo-25-kg-ultrament-43954400.html) | 4 × 74,49 zł | 297,96 zł |
+| [Atlas Uni-Grunt 5 l](https://www.leroymerlin.pl/produkty/grunt-gleboko-penetrujacy-uni-grunt-5l-atlas-40515811.html) | 2 × 42,49 zł | 84,98 zł |
+| [Atlas Szary 035 5 kg](https://www.leroymerlin.pl/produkty/fuga-ceramiczna-atlas-szary-035-5-kg-82616792.html) | 9 × 81,49 zł | 733,41 zł |
+| **Klej, grunt i fuga razem** | | **1 116,35 zł** |
+
+**Płytki i materiały kosztują 4 253,12 zł** przed doliczeniem dostawy, narzędzi i robocizny. Ceny pochodzą z kart produktów z 2027-01-01 i 2027-01-02. Dostępność i cenę potwierdź w sklepie. Kwoty dostawy „od” przy pojedynczych produktach nie określają opłaty za całe zamówienie pod dany kod. Bez potwierdzenia aplikacja pokazuje sumę częściową.
+
+Przyjęto suchą, chłonną ścianę mineralną. [Producent kleju](https://ultrament.pl/produkty/flexo-klej/) podaje około 0,41 m² na kilogram. Dla gruntu przyjęto dolną granicę wydajności z karty sklepu, czyli 25 m² z 5 l. Sprawdź podłoże i potrzebę gruntowania. Masa fugi wynika ze [wzoru Atlas na stronie 6](https://www.atlas.com.pl/wp-content/uploads/2026/08/atlas_fuga_ceramiczna_plik_karta-techniczna.pdf#page=6), z uwzględnieniem wymiarów płytki i spoiny.
+
+Do wyboru są cztery kolory. Koszyk dobiera najtańszą kombinację [2 kg](https://www.leroymerlin.pl/produkty/fuga-ceramiczna-atlas-szary-035-2-kg-82616759.html) i 5 kg w danym kolorze u tego sprzedawcy, przed dostawą. Sumuje zużycie między pokojami, zachowując zakupy, własne ceny i ręczne ilości.
+
+Źródła i grubości płytek znajdują się w `designer-clinker.ts`. W testach użyj `QA_CLINKER=1` z `QA_ESTIMATE=pokoj` albo `QA_SAMPLES=1`.
+
 ### Pokrycie wyceny powierzchni na 2027-01-02
 
 | Sklep | Produkty z obmiarem | Wycenione i sprawdzone w projekcie | Z adresem zdjęcia wśród wycenionych |
@@ -488,7 +511,7 @@ Karty o zmiennej długości elementów lub sprzecznych danych o paczce pozostaj�
 
 Zestawienie obejmuje lokalny katalog wykończeń. W Bricomarché 156 produktów z obmiarem nadal wymaga potwierdzenia ceny. Podczas kontroli 2027-01-02 na 154 dostępnych kartach nie było widocznej ceny produktu, a dwóch kart nie udało się odczytać. Darmowy odbiór nie określa ceny towaru. Do łazienki nadal brakuje m.in. sprawdzonych lameli i tapet. Jeśli brakuje odpowiedniej oferty, można podać własną stawkę.
 
-W katalogu `artifacts/mobile` polecenie `pnpm exec tsx --tsconfig tsconfig.json scripts/check-designer-estimate.ts` porównuje ilości, ceny i karty produktów przed zapisem i po otwarciu projektu. Test objął 10 039 kombinacji produktu, powierzchni i rodzaju pomieszczenia. Osobno sprawdzono 1 230 wariantów obmiaru lameli i kwot w koszyku dla pięciu wysokości i trzech kształtów pomieszczeń. Dodatkowe 63 warianty sprawdzają płytki gipsowe, materiały do montażu i osobne zamówienie u sprzedawcy. Test działa na zapisanych danych. Bieżące stany magazynowe, działanie linków do zdjęć i pełny asortyment sklepów wymagają oddzielnej weryfikacji.
+W katalogu `artifacts/mobile` polecenie `pnpm exec tsx --tsconfig tsconfig.json scripts/check-designer-estimate.ts` porównuje ilości, ceny i karty produktów przed zapisem i po otwarciu projektu. Test objął 10 039 kombinacji produktu, powierzchni i rodzaju pomieszczenia. Osobno sprawdzono 1 230 wariantów obmiaru lameli i kwot w koszyku dla pięciu wysokości i trzech kształtów pomieszczeń. Dodatkowe 63 warianty sprawdzają płytki gipsowe, materiały do montażu i osobne zamówienie u sprzedawcy. Kolejne 372 warianty obejmują 31 płytek klinkierowych, trzy kształty pomieszczeń i cztery ustawienia spoiny. Test niezależnie porównuje koszt kombinacji opakowań po ponownym otwarciu projektu. Test działa na zapisanych danych. Bieżące stany magazynowe, działanie linków do zdjęć i pełny asortyment sklepów wymagają oddzielnej weryfikacji.
 
 ## Porównanie koszyków w jednym pomieszczeniu
 

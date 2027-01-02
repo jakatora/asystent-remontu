@@ -22,7 +22,8 @@ module.exports = async function samples(page, shot) {
     await page.waitForTimeout(300);
     await tap('Pomiń');
     await click('designer-banner');
-    if (process.env.QA_GYPSUM === '1') {
+    const clinker = process.env.QA_CLINKER === '1';
+    if (clinker || process.env.QA_GYPSUM === '1') {
       await click('start-pokoj');
       await click('designer-create-submit');
       await tap('Materiały');
@@ -36,6 +37,42 @@ module.exports = async function samples(page, shot) {
         await page.waitForTimeout(380);
         await shot(name);
         assert.ok(await node.evaluate((n) => n.scrollWidth <= n.clientWidth + 1), name);
+      }
+      if (clinker) {
+        const id = 'tile:store:merkurymarket:';
+        await input.fill('9963');
+        await capture('compare-' + id + '9963', 'chili');
+        await choose(id + '9963');
+        assert.equal(await el('sample-clinker').count(), 0);
+        await click('compare-apply');
+        await capture('selected-surface-quantity', 'selected');
+        await click('open-cut-plan');
+        await capture('cut-clinker', 'cut');
+        await click('cut-clinker');
+        await capture('cut-clinker', 'preset');
+        await capture('cut-grout-product', 'grout');
+        assert.match(await el('cut-grout-product').innerText(), /11,03\s+kg/);
+        for (let i = 0; i < 7; i++) await click('depth-more');
+        await capture('cut-grout-product', 'too-deep');
+        assert.match(await el('cut-grout-product').innerText(), /Przekracza zakres/);
+        await click('cut-clinker');
+        await click('cut-grout-graphite');
+        await capture('cut-grout-graphite', 'graphite');
+        await click('cut-save');
+        await input.fill('9962');
+        await choose(id + '9962');
+        await capture('sample-clinker', 'sample-clinker');
+        assert.match(await el('sample-clinker').first().innerText(), /Grafitowy/);
+        await click('sample-clinker-toggle');
+        await capture('sample-clinker-details', 'details');
+        const details = await el('sample-clinker-details').first().innerText();
+        assert.equal(details.match(/11,03\s+kg/g)?.length, 1);
+        await click('sample-clinker-toggle');
+        await click('compare-apply');
+        await tap('Zakupy');
+        await click('cost-group-sciany');
+        await capture('cost-line-wall-' + id + '9962', 'north');
+        return;
       }
       await input.fill('63167394');
       await capture('try-photo-' + key, 'parma');

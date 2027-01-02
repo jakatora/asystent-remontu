@@ -10,7 +10,9 @@ import {
   type FinishQuantity,
 } from './finish-catalog';
 import { linerioEligible, linerioGlueId } from './linerio-glue';
-import { fixedGoodId, isSteguSupply, steguEligible } from './wall-supplies';
+import { clinkerEligible } from './clinker';
+import { INITIAL_GRID } from './tile-layout';
+import { fixedGoodId, isClinkerSupply, isSteguSupply, steguEligible } from './wall-supplies';
 import { gypsumCard } from './gypsum';
 import { estimateRoomCost, type CostLine } from './room-cost';
 import { finishAreas, finishScope, previousPurchase, quantityOnSurfaces } from './surface-measure';
@@ -30,7 +32,7 @@ function switchable(finish: string | undefined): finish is WallOption {
 export function wallOptionForQuery(query: string, store?: Store): WallOption | undefined {
   if (/lamel|linerio|\blinea\b/i.test(query)) return 'slats';
   if (/kamie[ńn]|hampton|savona|\bcity\b|gips|stegu/i.test(query)) return 'gypsum';
-  if (/ceg[łli]|brick|panama|parma|villa verde/i.test(query)) return 'brick';
+  if (/klinkier|ceg[łli]|brick|panama|parma|villa verde/i.test(query)) return 'brick';
   if (/farb/i.test(query)) return 'paint';
   const code = query.trim();
   if (!/^\d{4,14}$/.test(code)) return;
@@ -54,7 +56,10 @@ export function wallOptionForQuery(query: string, store?: Store): WallOption | u
 }
 
 type Area = ReturnType<typeof finishAreas>[number];
-export type GapChoice = { lineId: string } & ({ materialId: string } | { pricePLN: number });
+export type GapChoice = { lineId: string } & (
+  | { materialId: string; clinkerJoint?: 8 }
+  | { pricePLN: number }
+);
 export type GapProduct = {
   product: FinishProduct;
   qty: FinishQuantity;
@@ -246,21 +251,31 @@ export function mountingPreview(d: RoomDesign, s: Surface, p: FinishProduct) {
   return { line, delta };
 }
 
-// Compare net changes to the room, not three separate per-wall pack counts.
-export function gypsumPreview(d: RoomDesign, s: Surface, p: FinishProduct) {
-  if (!steguEligible(d, p)) return;
-  const lines = estimateRoomCost(install(d, s, p)).lines.filter((l) => isSteguSupply(l.id));
+// Compare net changes for the whole wall, including any pack that drops out of the mix.
+function wallDelta(d: RoomDesign, next: RoomDesign, match: (id: string) => boolean) {
+  const prior = estimateRoomCost(d).lines;
+  const after = estimateRoomCost(next).lines;
+  const lines = after.filter((l) => match(l.id));
   if (!lines.length) return;
-  const before = estimateRoomCost(d).lines;
-  const delta =
-    lines.reduce(
-      (sum, l) =>
-        sum +
-        Math.round(l.totalPLN * 100) -
-        Math.round((before.find((old) => old.url === l.url)?.totalPLN ?? 0) * 100),
-      0
-    ) / 100;
-  return { lines, delta };
+  const urls = new Set([...prior, ...after].filter((l) => match(l.id)).map((l) => l.url));
+  const sum = (rows: readonly CostLine[]) =>
+    rows.reduce((n, l) => n + (l.url && urls.has(l.url) ? Math.round(l.totalPLN * 100) : 0), 0);
+  return { lines, delta: (sum(after) - sum(prior)) / 100 };
+}
+
+export function gypsumPreview(d: RoomDesign, s: Surface, p: FinishProduct) {
+  if (steguEligible(d, p)) return wallDelta(d, install(d, s, p), isSteguSupply);
+}
+
+function preset(d: RoomDesign, s: Surface, p: FinishProduct, width: 8) {
+  if (width !== 8 || !s.canChange || d.wallTileGrid?.jointMm || d.wallTileGrid?.depthMm != null) return;
+  const next = { ...d, wallTileGrid: { ...INITIAL_GRID, ...d.wallTileGrid, jointMm: width, depthMm: 5 } };
+  if (clinkerEligible(next, p)) return next;
+}
+
+export function clinkerPreview(d: RoomDesign, s: Surface, p: FinishProduct, width?: 8) {
+  const next = width != null ? preset(d, s, p, width) : d;
+  if (next && clinkerEligible(next, p)) return wallDelta(d, install(next, s, p), isClinkerSupply);
 }
 
 // The reducer replays the same decisions as the preview. Neither a stale ID
@@ -294,6 +309,11 @@ export function fillEstimate(base: RoomDesign, choices: readonly GapChoice[]) {
       product = getFinishProduct(step.materialId);
       if (!s || !product || !allowed(design, s, product) || !measure(design, s, product)) return;
       scope = s.scope;
+      if (step.clinkerJoint != null) {
+        const next = preset(design, s, product, step.clinkerJoint);
+        if (!next) return;
+        design = next;
+      }
       design = install(design, s, product);
     } else {
       const n = step.pricePLN;

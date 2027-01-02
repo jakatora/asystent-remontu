@@ -8,6 +8,7 @@ import {
   fillEstimate,
   gapProducts,
   mountingPreview,
+  clinkerPreview,
   gypsumPreview,
   gapSurface,
   parseGapPrice,
@@ -28,8 +29,9 @@ import { linerioGlueId } from '@/features/room-designer/linerio-glue';
 import { usageLabel } from '@/features/room-designer/surface-measure';
 import { useBasketHistory } from './BasketComparison';
 import { FinishPhoto } from './FinishPhoto';
-import { GypsumBudget } from './GypsumBudget';
-import { isSteguSupply } from '@/features/room-designer/wall-supplies';
+import { GROUT } from '@/features/room-designer/tile-layout';
+import { ClinkerBudget, GypsumBudget } from './GypsumBudget';
+import { isClinkerSupply, isSteguSupply } from '@/features/room-designer/wall-supplies';
 import { isDecorativeTile, saleUnit } from '@/features/room-designer/finish-catalog';
 import { sortFinishDelivery } from '@/features/room-designer/finish-delivery';
 import { storeLabel, stores, type Store } from '@/features/room-designer/store-finishes';
@@ -57,16 +59,28 @@ const title = (l: CostLine, s?: Surface) =>
   s ? s.scope + ' · ' + l.name.replace(/^Wykończenie: /, '') : l.name;
 const area = (s: Surface) => formatPlNumber(Math.round(s.area * 100) / 100) + ' m²';
 
-function Button({ label, press, id, hint }: { label: string; press: () => void; id: string; hint?: string }) {
+function Button({
+  label,
+  press,
+  id,
+  hint,
+  secondary,
+}: {
+  label: string;
+  press: () => void;
+  id: string;
+  hint?: string;
+  secondary?: boolean;
+}) {
   return (
     <TouchableOpacity
       testID={id}
       accessibilityRole="button"
       accessibilityLabel={hint ?? label}
       onPress={press}
-      style={s.button}
+      style={[s.button, secondary && s.secondary]}
     >
-      <Txt w="semibold" style={s.white}>
+      <Txt w="semibold" style={[s.white, secondary && { color: C.primaryDark }]}>
         {label}
       </Txt>
     </TouchableOpacity>
@@ -196,7 +210,10 @@ export function EstimateGaps({ design, initialLine, dispatch, close }: Props) {
         ))}
         <Txt style={s.small}>
           Ceny orientacyjne bez dostawy.{' '}
-          {glue || cost.lines.some((l) => isSteguSupply(l.id) || l.id.startsWith('wall-mount-'))
+          {glue ||
+          cost.lines.some(
+            (l) => isClinkerSupply(l.id) || isSteguSupply(l.id) || l.id.startsWith('wall-mount-')
+          )
             ? 'Robociznę przy okładzinach dekoracyjnych wyceń osobno.'
             : 'Uwzględniamy też materiały montażowe.'}
         </Txt>
@@ -295,6 +312,7 @@ export function EstimateGaps({ design, initialLine, dispatch, close }: Props) {
               <Txt style={s.small}>{glue.note}</Txt>
             </View>
           )}
+          <ClinkerBudget lines={cost.lines} prefix="estimate" />
           <GypsumBudget lines={cost.lines} prefix="estimate" />
           <PreviewDelivery design={plan.design} form={form} />
           <Txt style={s.small}>
@@ -511,7 +529,9 @@ function Catalog({
       )}
       {(effective === 'brick' || effective === 'gypsum') && (
         <Txt style={s.small}>
-          Porównujesz ceny płytek. Dla gipsowych Stegu szacujemy też materiały do montażu na suchej ścianie.
+          {effective === 'gypsum'
+            ? 'Porównujesz ceny płytek. Dla gipsowych Stegu szacujemy też materiały do montażu na suchej ścianie.'
+            : 'Porównujesz ceny płytek. Do klinkieru możesz doliczyć klej, grunt i fugę.'}
         </Txt>
       )}
       {isFloor && design.roomType !== 'lazienka' && (
@@ -586,6 +606,9 @@ function Catalog({
             const note = productCondition(p.sourceUrl);
             const mount = mountingPreview(design, surface, p);
             const kit = gypsumPreview(design, surface, p);
+            const ready = clinkerPreview(design, surface, p);
+            const sample = !ready && clinkerPreview(design, surface, p, 8);
+            const mounting = kit || ready || sample;
             const rate = design.priceOverrides?.['wall-mount-' + p.id];
             return (
               <View style={s.box} key={p.id} testID={'estimate-row-' + i}>
@@ -632,29 +655,52 @@ function Catalog({
                     {fee && <Txt style={s.small}>Dostawę kleju sprawdzisz w podsumowaniu.</Txt>}
                   </View>
                 )}
-                {kit && (
-                  <View style={s.summary} testID={'estimate-gypsum-' + i}>
-                    <Txt style={s.small}>{p.formatNote}</Txt>
+                {mounting && (
+                  <View style={s.summary} testID={(kit ? 'estimate-gypsum-' : 'estimate-clinker-') + i}>
+                    <Txt style={s.small}>
+                      {kit
+                        ? p.formatNote
+                        : (sample ? 'Przykład · fuga 8 × 5 mm' : 'Fuga z planu docinek') +
+                          ' · ' +
+                          GROUT[design.wallTileGrid?.grout ?? 'grey'].label}
+                    </Txt>
                     <Txt style={s.text}>
-                      Klej, grunt i impregnat ·{' '}
-                      {kit.delta === 0 ? 'już uwzględnione' : (kit.delta > 0 ? '+' : '') + cash(kit.delta)}
+                      {kit ? 'Klej, grunt i impregnat' : 'Klej, grunt i fuga'} ·{' '}
+                      {mounting.delta === 0
+                        ? 'już uwzględnione'
+                        : (mounting.delta > 0 ? '+' : '') + cash(mounting.delta)}
                     </Txt>
                     {!shared && surface.canChange && (
                       <Txt w="semibold" style={s.text}>
-                        {kit.lines.every((l) => !l.owned) &&
-                        Math.round(kit.delta * 100) ===
-                          kit.lines.reduce((sum, l) => sum + Math.round(l.totalPLN * 100), 0)
+                        {mounting.lines.every((l) => !l.owned) &&
+                        Math.round(mounting.delta * 100) ===
+                          mounting.lines.reduce((sum, l) => sum + Math.round(l.totalPLN * 100), 0)
                           ? 'Płytki z materiałami'
                           : 'Zmiana kosztu'}{' '}
-                        · {cash(qty.totalPLN! + kit.delta)}
+                        · {cash(qty.totalPLN! + mounting.delta)}
                       </Txt>
+                    )}
+                    {!kit && (
+                      <Txt style={s.small}>
+                        Bez dostawy i robocizny. Dopasuj spoinę do płytki w planie docinek.
+                      </Txt>
+                    )}
+                    {sample && (
+                      <Button
+                        id={'estimate-clinker-pick-' + i}
+                        label="Wybierz z fugą 8 mm"
+                        hint={'Wybierz ' + p.namePl + ' z klejem, gruntem i fugą 8 na 5 mm'}
+                        press={() => add({ lineId: line.id, materialId: p.id, clinkerJoint: 8 })}
+                      />
                     )}
                   </View>
                 )}
-                {!kit && !mount && (qty.slats || isDecorativeTile(p)) && (
+                {!kit && !mount && !ready && (qty.slats || isDecorativeTile(p)) && (
                   <Txt style={s.small} testID={'estimate-manual-mount-' + i}>
                     {rate == null
-                      ? 'Mocowanie · do wyceny w zł/m²'
+                      ? sample
+                        ? 'Same płytki · montaż do wyceny w zł/m²'
+                        : 'Mocowanie · do wyceny w zł/m²'
                       : 'Mocowanie · Twoja stawka ' + cash(rate) + '/m²'}
                   </Txt>
                 )}
@@ -682,14 +728,15 @@ function Catalog({
                 )}
                 <Button
                   id={'estimate-pick-' + i}
-                  label="Wybierz"
+                  secondary={!!sample}
+                  label={sample ? 'Tylko płytki' : 'Wybierz'}
                   hint={
-                    'Wybierz ' +
+                    (sample ? 'Wybierz tylko płytki ' : 'Wybierz ') +
                     p.namePl +
                     ' za ' +
                     cash(qty.totalPLN!) +
                     (mount?.delta ? ' i dolicz klej za ' + cash(mount.delta) : '') +
-                    (kit?.delta ? ' i materiały montażowe za ' + cash(kit.delta) : '')
+                    ((kit ?? ready)?.delta ? ' i materiały montażowe za ' + cash((kit ?? ready)!.delta) : '')
                   }
                   press={() => add({ lineId: line.id, materialId: p.id })}
                 />
@@ -744,5 +791,6 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  secondary: { backgroundColor: C.surface, borderColor: C.primaryDark, borderWidth: 1 },
   white: { color: C.white, fontSize: 15, lineHeight: 21, textAlign: 'center' },
 });

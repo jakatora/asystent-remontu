@@ -4,6 +4,7 @@ import { strict as assert } from 'node:assert';
 import type { RoomDesign, WallFinish } from '@/types/room-designer';
 import { createRoomDesign } from '@/features/room-designer/factory';
 import { fillEstimate, gapProducts, gapSurface } from '@/features/room-designer/estimate-gaps';
+import { CLINKER_PACKS, CLINKER_THICKNESS_MM } from '@/data/designer-clinker';
 import { STEGU_SUPPLIES, STEGU_WALLS } from '@/data/designer-stegu';
 import { LINERIO_GLUE } from '@/data/designer-linerio';
 import { SLAT_CARDS } from '@/data/designer-slat-panels';
@@ -185,3 +186,70 @@ for (const c of STEGU_WALLS) {
   }
 }
 console.log('Warianty z płytkami gipsowymi, montażem i dostawą', gypsum);
+
+// Independently enumerate grout combinations in cents, including an exact
+// threshold. Check the tile coverage and installation net area after reload.
+let clinker = 0;
+for (const sku of CLINKER_THICKNESS_MM.keys()) {
+  const product = getFinishProduct('tile:store:merkurymarket:' + sku)!;
+  for (const shape of ['rect', 'l', 'niche'] as const) {
+    const room = createRoomDesign({
+      roomType: 'pokoj',
+      heightM: 2.7,
+      lengthM: 4.27,
+      widthM: 3.88,
+      shape,
+      withStarterLayout: true,
+    });
+    for (const [jointMm, depthMm, grout] of [
+      [1, 3, 'light'],
+      [5, 4.5, 'sand'],
+      [8, 5, 'grey'],
+      [12, 6.5, 'graphite'],
+    ] as const) {
+      const saved = parseDesign(
+        serializeDesign({
+          ...room,
+          wallFinish: 'tiles',
+          wallMaterialId: product.id,
+          wallColor: product.color,
+          wallTileGrid: { centered: false, jointMm, depthMm, grout },
+        })
+      )!;
+      const outline = wallSegments(saved).reduce((a, r) => a + Math.hypot(r.x2 - r.x1, r.y2 - r.y1), 0);
+      const area = outline * saved.heightM - saved.openings.reduce((a, o) => a + o.widthM * o.heightM, 0);
+      const cost = estimateRoomCost(saved);
+      const packets = Math.ceil((area * 1.1) / product.packageM2! - 1e-8);
+      assert.equal(cost.lines.find((l) => l.url === product.sourceUrl)?.quantity, packets, sku);
+      const kg = ((area * (245 + 65)) / (245 * 65)) * depthMm * jointMm * 1.65;
+      const price = (size: 2 | 5) =>
+        Math.round(
+          CLINKER_PACKS.find((c) => c.part === 'grout' && c.tone === grout && c.kg === size)!.value * 100
+        );
+      let expected = Infinity;
+      for (let big = 0; big <= Math.ceil(kg / 5); big++) {
+        const small = Math.max(0, Math.ceil((kg - 5 * big) / 2 - 1e-8));
+        expected = Math.min(expected, small * price(2) + big * price(5));
+      }
+      let actual = 0,
+        nominal = 0;
+      const cart = buildOrders([saved], { pickup: false, postcode: '30-001', shareTools: false });
+      for (const pack of CLINKER_PACKS) {
+        const line = cart.lines.find((l) => l.url === pack.sourceUrl);
+        if (pack.part === 'grout') {
+          if (!line) continue;
+          assert.equal(pack.tone, grout, sku);
+          actual += line.amount!;
+          nominal += line.quantity * pack.kg;
+        } else {
+          assert.equal(line?.quantity, Math.ceil(area / (pack.part === 'primer' ? 25 : 10.25) - 1e-8), sku);
+        }
+      }
+      assert.equal(actual, expected, sku);
+      assert.ok(nominal >= kg - 1e-8, sku);
+      assert.equal(cart.final, undefined, sku);
+      clinker++;
+    }
+  }
+}
+console.log('Warianty klinkieru, zużycia i kosztu spoin', clinker);

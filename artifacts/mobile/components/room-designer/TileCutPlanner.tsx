@@ -7,6 +7,7 @@ import { Txt } from '@/components/ui/Txt';
 import { Colors } from '@/constants/colors';
 import type { RoomDesign, WallId, TileDirection, TileOffset, TileGrid } from '@/types/room-designer';
 import type { EditorAction } from '@/features/room-designer/reducer';
+import { clinkerCard, clinkerEligible } from '@/features/room-designer/clinker';
 import { fixedJointNote } from '@/features/room-designer/gypsum';
 import { resolveFloorMaterial, resolveWallMaterial } from '@/features/room-designer/finish-catalog';
 import { WALL_IDS, WALL_LABELS_PL } from '@/features/room-designer/walls';
@@ -178,6 +179,8 @@ function Planner({
     return [current, other] as const;
   }, [design, side, floor, direction, offset, grid]);
   const [inputs, setInputs] = useState<Record<string, string>>({});
+  const clinker = clinkerCard(plan?.product);
+  const automatic = clinker && clinkerEligible({ ...design, wallTileGrid: grid }, plan?.product);
   const fixedJoint = fixedJointNote(plan?.product);
   const mosaicId = plan?.product.look === 'mozaika' ? plan.product.id : undefined;
   const raw = mosaicId
@@ -518,6 +521,21 @@ function Planner({
                         Odstęp zmienia układ arkuszy. Do obliczeń służy zużycie z etykiety.
                       </Txt>
                     )}
+                    {clinker && (
+                      <>
+                        <Txt style={body}>
+                          Klinkier · grubość płytki {String(clinker.thicknessMm).replace('.', ',')} mm.
+                          Dobierz spoinę według zaleceń producenta. Ustawienie dotyczy wszystkich ścian z
+                          fugą.
+                        </Txt>
+                        <Action
+                          id="cut-clinker"
+                          label="Przykład · 8 × 5 mm"
+                          active={grid.jointMm === 8 && grid.depthMm === 5}
+                          press={() => edit({ jointMm: 8, depthMm: 5 })}
+                        />
+                      </>
+                    )}
                     <SizeControl grid={grid} edit={edit} />
                     {grid.jointMm || mosaicId ? (
                       <>
@@ -568,10 +586,26 @@ function Planner({
                           testID="cut-grout-product"
                         >
                           <Txt w="semibold" style={title}>
-                            {groutOffers[grid.grout].name}
+                            {clinker
+                              ? automatic
+                                ? 'Atlas · opakowania 2 i 5 kg'
+                                : 'Montaż według stawki za m²'
+                              : groutOffers[grid.grout].name}
                           </Txt>
                           <Txt style={body}>
-                            {mosaicId ? (
+                            {clinker ? (
+                              automatic ? (
+                                'Na tej ścianie ok. ' +
+                                String(
+                                  Math.ceil(groutKg(plan.net, plan.width, plan.height, grid) * 100) / 100
+                                ).replace('.', ',') +
+                                ' kg. Koszyk dobiera opakowania dla całej powierzchni klinkieru w tym kolorze. Sprawdź efekt na próbce.'
+                              ) : (grid.depthMm ?? DEFAULT_DEPTH_MM) > clinker.thicknessMm ? (
+                                'Sprawdź głębokość spoiny dla tej płytki. Przekracza zakres automatycznej wyceny.'
+                              ) : (
+                                'Sprawdź własną stawkę i produkty zapisane w kosztorysie.'
+                              )
+                            ) : mosaicId ? (
                               'Zakupy sumują wpisane zużycie według koloru i zaokrąglają do pełnych paczek.'
                             ) : (
                               <>
@@ -588,8 +622,9 @@ function Planner({
                       </>
                     ) : (
                       <Txt style={body}>
-                        Przy 0 mm rysunek pomija szerokość spoin. Koszyk przyjmuje szacunkowe zużycie 0,4
-                        kg/m².
+                        {clinker
+                          ? 'Bez szerokości spoiny koszt materiałów montażowych wpisujesz w zł/m².'
+                          : 'Przy 0 mm rysunek pomija szerokość spoin. Koszyk przyjmuje szacunkowe zużycie 0,4 kg/m².'}
                       </Txt>
                     )}
                   </>
