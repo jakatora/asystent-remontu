@@ -1,6 +1,7 @@
 // Import only the primary offer for the exact mixer shown on the retailer's page.
 // node scripts/designer-tap-offers.mjs observations.json [--preview]
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, statSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 const data = (name) => new URL('../artifacts/mobile/data/' + name + '.ts', import.meta.url);
 const target = data('designer-tap-offers');
@@ -12,6 +13,31 @@ const records = (file) =>
 const catalog = new Map(records(data('designer-bath-taps')).map((t) => [t.sourceUrl, t]));
 const money = (s) => Number(s.replaceAll(' ', '').replace(',', '.'));
 const valid = (n) => Number.isFinite(n) && n > 0 && n < 100000;
+// Use only the "Opakowania" block on the exact product page. Its measurements
+// describe a shipping box, not the mixer or the location of the spout.
+export function readParcel(p, parcel) {
+  if (
+    !parcel ||
+    parcel.sku !== p.sku ||
+    parcel.sourceUrl !== p.sourceUrl ||
+    !Array.isArray(parcel.lines) ||
+    parcel.lines.length !== 5 ||
+    parcel.lines[4] !== 'Ilość: 1 szt.' ||
+    !parcel.lines.every((l) => typeof l === 'string')
+  )
+    return;
+  const keys = ['Wysokość: ', 'Szerokość: ', 'Długość: ', 'Waga: '];
+  const measures = keys.map((label, i) => {
+    const raw = parcel.lines[i],
+      unit = i === 3 ? ' kg' : ' m';
+    if (!raw.startsWith(label) || !raw.endsWith(unit)) return;
+    const literal = raw.slice(label.length, -unit.length);
+    if (!/^\d{1,2}(?:\.\d{1,3})?$/.test(literal)) return;
+    return Math.round(Number(literal) * 1000);
+  });
+  if (!measures.every((v) => Number.isSafeInteger(v) && v > 0)) return;
+  return { mm: measures.slice(0, 3).sort((a, b) => a - b), grams: measures[3] };
+}
 function readMarket(p, row, base) {
   const { article, price, total, cart, status, time, shipping } = row;
   if (!p.article || article !== 'Kod produktu: ' + p.article || !p.sourceUrl.endsWith(',' + p.sku + '.html'))
@@ -26,21 +52,29 @@ function readMarket(p, row, base) {
   if (cart !== '[Button: do koszyka]' || total !== (unit[2] ?? unit[1]) + ' ZŁ') return;
   const onRequest = status === 'Dostępność: Produkt na zamówienie';
   const lead = time?.match(/^Czas realizacji: do ([1-9]\d?) dni roboczych$/);
-  if ((!onRequest && status !== 'Dostępność: Produkt dostępny') || !lead) return;
+  if ((!onRequest && status !== 'Dostępność: Produkt dostępny') || (!lead && (time !== null || onRequest)))
+    return;
   // A minimum carton in the checkout is not the price of one loose piece.
   if (unit[2]) {
     const pieces = Math.round(money(unit[2]) * 100) / Math.round(value * 100);
     if (!valid(money(unit[2])) || !Number.isSafeInteger(pieces) || pieces <= 1) return;
     return { ...base, state: 'package', pieces, referencePLN: money(unit[2]) };
   }
+  // An explicitly empty transport list must also suppress guessed regional rates.
+  if (shipping === null && row.emptyTransport === true)
+    return { ...base, state: 'verify', value, noTransport: true };
   const fee = shipping?.match(/^\* Transport kurierem \(dostawa na terenie Polski\) - (14\.99|0) zł$/);
-  if (!fee || (fee[1] === '0' && value <= 6500)) return;
+  const bulky = shipping === '* Kurier wielkogabarytowy (dostawa na terenie Polski) - 99 zł';
+  if ((!fee && !bulky) || (fee?.[1] === '0' && value <= 6500)) return;
+  const carton = readParcel(p, row.parcel);
+  if (row.parcel != null && !carton) return;
   return {
     ...base,
     state: 'cart',
     value,
-    singlePLN: Number(fee[1]),
-    leadDays: Number(lead[1]),
+    singlePLN: bulky ? 99 : Number(fee[1]),
+    ...(lead ? { leadDays: Number(lead[1]) } : {}),
+    ...(carton ? { carton } : {}),
     ...(onRequest ? { onRequest: true } : {}),
   };
 }
@@ -74,7 +108,7 @@ export function readOffer(row) {
   const p = catalog.get(sourceUrl);
   if (
     !p ||
-    p.value != null ||
+    (p.value != null && (p.store !== 'merkurymarket' || fetchedAt <= p.fetchedAt)) ||
     sku !== p.sku ||
     title !== '# ' + p.name ||
     row.redirected ||
@@ -97,15 +131,42 @@ export function mergeRows(rows, previous = []) {
     if (!row || seen.has(row.sourceUrl) || out.get(row.sourceUrl)?.fetchedAt > row.fetchedAt)
       throw Error('Invalid, duplicate or older observation ' + entry?.sku);
     seen.add(row.sourceUrl);
+    const last = out.get(row.sourceUrl) ?? catalog.get(row.sourceUrl);
+    if (row.value != null && last.value != null) {
+      if (row.value !== last.value) {
+        row.priorValue = last.value;
+        row.priorAt = last.fetchedAt;
+      } else if (row.fetchedAt === last.fetchedAt && last.priorValue != null) {
+        row.priorValue = last.priorValue;
+        row.priorAt = last.priorAt;
+      }
+    }
     out.set(row.sourceUrl, row);
   }
   return Array.from(out.values()).sort((a, b) => a.sourceUrl.localeCompare(b.sourceUrl, 'en'));
 }
+export function observations(path) {
+  if (!statSync(path).isDirectory()) return JSON.parse(readFileSync(path, 'utf8'));
+  return readdirSync(path)
+    .filter((name) => /^\d+\.json$/.test(name))
+    .map((name) => {
+      const card = JSON.parse(readFileSync(join(path, name), 'utf8'));
+      if (
+        !card.tapOffer ||
+        card.sku + '.json' !== name ||
+        card.sku !== card.tapOffer.sku ||
+        card.url !== card.tapOffer.sourceUrl ||
+        card.price !== card.tapOffer.price ||
+        '# ' + card.name !== card.tapOffer.title ||
+        'Kod produktu: ' + card.article !== card.tapOffer.article
+      ) {
+        throw Error('Review missing or inconsistent delivery snapshot ' + name);
+      }
+      return card.tapOffer;
+    });
+}
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const rows = mergeRows(
-    JSON.parse(readFileSync(process.argv[2], 'utf8')),
-    existsSync(target) ? records(target) : []
-  );
+  const rows = mergeRows(observations(process.argv[2]), existsSync(target) ? records(target) : []);
   const lines = [
     '// Generated by scripts/designer-tap-offers.mjs. Single-item courier and starting fees are separate.',
     "import type { RetailTapOffer } from '@/features/room-designer/reviewed-bath-taps';",
@@ -120,5 +181,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     priced: rows.filter((r) => r.value != null).length,
     from: rows.filter((r) => r.fromPLN != null).length,
     courier: rows.filter((r) => r.singlePLN != null).length,
+    cartons: rows.filter((r) => r.carton != null).length,
   });
 }

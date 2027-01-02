@@ -7,3 +7,71 @@ export function deliveryLines(html, text) {
     (line) => line && !/^Odbiór osobisty:/i.test(line)
   );
 }
+
+// The caller has already checked the canonical product URL. Capture just the
+// primary checkout, seller's dispatch estimate and single shipping box.
+export function marketTapObservation(html, product) {
+  const { sku, url, name, article, price, observed, currentTotal, cart, disabled, delivery, offers } =
+    product;
+  if (
+    !/^\d+$/.test(sku) ||
+    !url?.endsWith(',' + sku + '.html') ||
+    !article ||
+    !/^[0-9]+,\d\d ZŁ \/ szt$/.test(price) ||
+    !Number.isFinite(Date.parse(observed))
+  )
+    return;
+  const codes = [...html.matchAll(/<span class="value js-kod">\s*(\d+)\s*<\/span>/gi)];
+  const stock = [...html.matchAll(/<span class="value [^"]*js-dostepnosc"[^>]*>\s*([^<>]+)<\/span>/gi)];
+  const times = [...html.matchAll(/<span class="value js-czas"[^>]*>\s*([^<]*)/gi)];
+  if (codes.length !== 1 || codes[0][1] !== article || stock.length !== 1 || times.length > 1) return;
+  const status = stock[0][1].trim();
+  const base = {
+    sku,
+    sourceUrl: url,
+    title: '# ' + name,
+    article: 'Kod produktu: ' + article,
+    price,
+    status: 'Dostępność: ' + status,
+    fetchedAt: new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Warsaw' }).format(new Date(observed)),
+  };
+  if (status === 'chwilowo niedostępny' && !cart && !currentTotal && !times.length && !delivery?.length)
+    return base;
+  if (
+    !cart ||
+    disabled ||
+    !Array.isArray(delivery) ||
+    offers?.[0]?.[0] !== '1' ||
+    !/^1 szt\.?$/.test(offers[0][1]) ||
+    !/^\d+,\d\d$/.test(currentTotal) ||
+    !html.includes('rel="dodajDoKoszyka,' + sku + ',')
+  )
+    return;
+  const buttons = [
+    ...html.matchAll(/<button\b([^>]*\bclass="[^"]*\bbtn-koszyk\b[^"]*"[^>]*)>\s*do koszyka\s*<\/button>/gi),
+  ].filter(
+    (m) =>
+      m[1].includes('rel="dodajDoKoszyka,' + sku + ',') &&
+      !/disabled|aria-disabled|display\s*:\s*none/i.test(m[1])
+  );
+  if (buttons.length !== 1) return;
+  const normal = delivery.filter((l) => l.startsWith('Transport kurierem'));
+  const large = delivery.filter((l) => l.startsWith('Kurier wielkogabarytowy'));
+  if (normal.length > 1 || (!normal.length && large.length !== 1)) return;
+  const result = {
+    ...base,
+    cart: '[Button: do koszyka]',
+    total: currentTotal + ' ZŁ',
+    time: times.length ? 'Czas realizacji: ' + times[0][1].trim() : null,
+    shipping: '* ' + (normal[0] ?? large[0]),
+  };
+  const boxes = [...html.matchAll(/<div class="opakowanie">\s*([\s\S]{1,640}?)<\/div>/gi)];
+  if (boxes.length === 1 && /<a href="#tab4">\s*Opakowania \(1\)\s*<\/a>/i.test(html)) {
+    const lines = boxes[0][1]
+      .split(/<br\s*\/?>/i)
+      .map((l) => l.trim())
+      .filter(Boolean);
+    result.parcel = { sku, sourceUrl: url, lines };
+  }
+  return result;
+}

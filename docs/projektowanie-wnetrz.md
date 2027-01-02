@@ -526,11 +526,20 @@ W odczycie 129 kart Castoramy z 2027-01-02 doszły 122 ceny i 61 zdjęć. Dla 11
 
 ### Porównanie baterii z dostawą
 
-W **Meble → Dobierz baterię → Z dostawą** wpisz kod pocztowy. Dla kodu przypisanego do kilku stref wybierz miejscowość. Pierwsze wyniki pokazują koszt jednej sztuki z dostawą, potem widać pozostałe oferty według ceny produktu. Wspólny koszyk po zapisaniu projektu przelicza wysyłkę od nowa. Koszt jednej paczki nie przenosi się automatycznie na kilka sztuk ani na przesyłkę z innymi produktami.
+W **Meble → Dobierz baterię → Z dostawą** wpisz kod pocztowy. Dla kodu przypisanego do kilku stref wybierz miejscowość. Pierwsze wyniki pokazują koszt jednej sztuki z dostawą, potem widać pozostałe oferty według ceny produktu. Po wyborze baterii zobaczysz też kwotę za pozostałe zakupy do tego pokoju u tego samego sprzedawcy wraz z wybraną baterią. Dopiero wspólny koszyk obejmuje wszystkie zaznaczone pomieszczenia.
 
-W kontroli z 2027-01-02 dla kodu 00-002 i umywalki dostępnych było 105 wycen z dostawą na 797 modeli. Najniższa z tych wycen wyniosła 143,99 zł za [Sazava SA015.0](https://www.merkurymarket.pl/produkt/bateria-umywalkowa-stojaca-sazava-sa015-0,67963.html), w tym 14,99 zł za kuriera. Sklep podaje do 10 dni roboczych na realizację. Po wpisaniu własnej ceny 110,01 zł suma wynosi 125 zł. Odhaczenie zakupu usuwa koszt dostawy tej pozycji.
+W kontroli z 2027-01-02 dla kodu 00-002 było 581 wycen z dostawą do umywalki, 315 do wanny i 209 pod prysznic. Najtańsze spośród porównanych ofert przedstawia tabela.
 
-- **Merkury Market**. Wśród 247 ponownie sprawdzonych kart potwierdzono 246 cen za sztukę. Dla 210 można oszacować koszt kuriera w Polsce. W tej grupie 184 produkty są na zamówienie, a dla 26 sklep pokazał dostępność. Przy 36 chwilowo niedostępnych nie wyceniamy dostawy. Wybór między kurierem i transportem regionalnym uwzględnia tańszą z pasujących stawek. [Warunki dostawy](https://www.merkurymarket.pl/koszty-dostawy/) obowiązują dla zamówienia bez wniesienia i pobrania.
+| Zastosowanie | Produkt | Cena jednej sztuki | Z dostawą do domu |
+| --- | --- | ---: | ---: |
+| Umywalka | [Hapi 1202001](https://www.merkurymarket.pl/produkt/bateria-umywalkowa-stojaca-hapi,3790.html) | 48,99 zł | 63,98 zł |
+| Wanna | [Hapi 1202003](https://www.merkurymarket.pl/produkt/bateria-wannowa-scienna-hapi,3791.html) | 84,99 zł | 99,98 zł |
+| Prysznic | [Hapi 1202004](https://www.merkurymarket.pl/produkt/bateria-natryskowa-hapi,4327.html) | 66,99 zł | 81,98 zł |
+
+Przykładowo baterie do umywalki i wanny kosztują łącznie 133,98 zł. Ich opakowania ważą razem 0,99 kg. W jednej standardowej paczce wychodzi **148,97 zł z kurierem**, czyli o 14,99 zł mniej niż przy osobnej wysyłce. Potwierdź możliwość spakowania zamówienia razem w sklepie. Zmiana ceny baterii umywalkowej na 49 zł daje 148,98 zł. Po odhaczeniu jednej pozycji program przelicza wysyłkę pozostałych.
+
+- **Merkury Market**. Wśród 1143 sprawdzonych kart 1105 zawierało stawkę krajową dla pojedynczej baterii. Z tego 1085 miało kuriera za 14,99 zł, 19 dostawę wielkogabarytową za 99 zł i jedna wysyłkę bez opłaty. Przy 36 ofertach chwilowo niedostępnych, jednej bez transportu i jednej z ceną zbiorczą nie wyceniamy dostawy. Aplikacja porównuje dostępne stawki krajowe z regionalnymi. Koszt nie obejmuje wniesienia ani pobrania. Odbiór w punkcie nie jest dostawą do domu.
+- **Zmiana ceny**. [Neptun Black](https://www.merkurymarket.pl/produkt/bateria-umywalkowa-neptun-black,155673.html) kosztowała 89 zł 2026-12-31 i 127,90 zł 2027-01-02. Przy karcie widać wzrost o 38,90 zł. Cena wpisana ręcznie w projekcie pozostaje oddzielna.
 - **Leroy Merlin**. Potwierdzono 42 dodatkowe ceny za sztukę. Dla 41 ofert sieci i jednej oferty partnera widoczna jest stawka początkowa. Przykładowo [Avangarda Invena](https://www.leroymerlin.pl/produkty/bateria-umywalkowa-avangarda-invena-82767549.html) ma wysyłkę od 8,99 zł. Do pełnej sumy potrzebny jest koszt konkretnej przesyłki. Oferty partnerów mają osobne koszyki.
 - **39 brakujących cen za sztukę**. [Retro](https://www.merkurymarket.pl/produkt/bateria-natryskowa-scienna-retro-czarna,131161.html) ma w koszyku 12 sztuk za 2998,80 zł, a [Saga od Hydrotermo](https://www.leroymerlin.pl/produkty/bateria-umywalkowa-chrom-saga-3904f-oras-87897457.html) kosztuje 491,66 zł bez wskazanej jednostki. Obie kwoty są informacyjne. W Bricomarché 35 kart z pasującym kodem EAN nie pokazało ceny produktu, a dla dwóch nie udało się potwierdzić danych. Darmowy odbiór nie określa ceny towaru.
 
@@ -909,7 +918,18 @@ Do sprawdzania cen baterii służy `node scripts/designer-cast-tap-prices.mjs ob
 
 Uruchom `node scripts/designer-tap-offers.mjs obserwacje.json --preview`. Wzory pól dla poszczególnych sklepów są w `scripts/designer-tap-offers.test.mjs`. Z głównej oferty odczytaj identyfikator, adres, tytuł, datę, jednostkę, cenę i dostępność. Dla Merkury Market porównaj cenę z sumą przy przycisku koszyka i odczytaj stawkę krajową dla jednej sztuki. W Leroy Merlin przed listą wariantów sprawdź cenę, a w sekcji zakupu potwierdź sprzedawcę i dostawę do domu. Po sprawdzeniu podglądu zapisz dane bez opcji `--preview`.
 
-Weryfikacja obejmuje `node --test scripts/designer-tap-offers.test.mjs`, testy mobilne i scenariusz `QA_MIXER=1 QA_MIXER_SHIP=1` w `scripts/designer-smoke.cjs`. Stawki z kart i terminy realizacji wygasają po 30 dniach. Wycena wymaga również aktualnego cennika transportu.
+W 847 kartach potwierdzono wymiary i masę pojedynczego opakowania. Pole `parcel` wymaga pełnego adresu, SKU i pięciu kolejnych wierszy z sekcji opakowań. Zapisuj tylko dane dla jednej sztuki w jednym opakowaniu. Wymiary montażowe nie służą do obliczeń transportu. Na podstawie [cennika Merkury Market](https://www.merkurymarket.pl/koszty-dostawy/) program sprawdza, czy wszystkie opakowania mieszczą się w jednym rzędzie w kartonie 140 × 60 × 60 cm o masie do 19 kg. Uwzględnia obrót pudełek. Brak wymiarów, sprzeczne dane, przekroczenie limitu albo domieszka innych produktów wykluczają ten szacunek. Nadal możliwy jest transport lokalny zgodnie z cennikiem.
+
+Weryfikacja obejmuje `node --test scripts/designer-tap-offers.test.mjs`, testy mobilne i scenariusze `QA_MIXER=1 QA_MIXER_SHIP=1` oraz `QA_MIXER=1 QA_MIXER_BASKET=1` w `scripts/designer-smoke.cjs`. Stawki z kart i terminy realizacji wygasają po 30 dniach. Wycena wymaga również aktualnego cennika transportu.
+
+Do kolejnego odczytu baterii Merkury Market można wykorzystać istniejący indeks. Plik `kody.json` zawiera tablicę tekstowych SKU, np. `["3790","155673"]`. Użyj nowego folderu na każdą kontrolę. Skrypt nie nadpisuje starszych obserwacji.
+
+```sh
+node scripts/designer-merkury.mjs odczyt 2 katalog.sqlite --delivery kody.json
+node scripts/designer-tap-offers.mjs odczyt --preview
+```
+
+W trybie `--delivery` skrypt sprawdza główną ofertę, dostępność, minimalną liczbę sztuk, kuriera i opakowanie. Odbiór w punkcie nie zastępuje dostawy do domu. Przejrzyj brakujące lub niespójne dane przed ponownym importem. Odczyt jest uruchamiany osobno od aplikacji.
 
 ### Dostawy materiałów i porównanie próbek
 

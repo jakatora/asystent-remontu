@@ -15,15 +15,16 @@ type Evidence = {
 export type TapOffer = Evidence &
   ({ state: 'cart' | 'shop' | 'verify'; value: number } | { state: 'retired'; value?: never });
 
-export type RetailTapOffer = Omit<Evidence, 'store'> &
-  (
+export type TapCarton = { mm: readonly [number, number, number]; grams: number };
+export type RetailTapOffer = Omit<Evidence, 'store'> & { priorValue?: number; priorAt?: string } & (
     | {
         store: 'merkurymarket';
         state: 'cart';
         value: number;
         singlePLN: number;
         onRequest?: true;
-        leadDays: number;
+        leadDays?: number;
+        carton?: TapCarton;
       }
     | { store: 'merkurymarket'; state: 'package'; pieces: number; referencePLN: number; value?: never }
     | { store: 'leroymerlin'; state: 'cart'; value: number; fromPLN: number }
@@ -35,7 +36,7 @@ export type RetailTapOffer = Omit<Evidence, 'store'> &
         referencePLN: number;
         value?: never;
       }
-    | { store: 'leroymerlin' | 'merkurymarket'; state: 'verify'; value: number }
+    | { store: 'leroymerlin' | 'merkurymarket'; state: 'verify'; value: number; noTransport?: true }
   );
 export const tapOffers = new Map<string, RetailTapOffer>();
 const retail = new Map(RETAIL_TAP_OFFERS.map((r) => [r.sourceUrl, r]));

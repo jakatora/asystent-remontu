@@ -59,6 +59,7 @@ import {
   type ProductFacts,
 } from '@/features/room-designer/product-facts';
 import { formatPln, formatPlDate } from '@/features/room-designer/room-cost';
+import { tapOffers } from '@/features/room-designer/reviewed-bath-taps';
 
 export const endpoint =
   process.env.EXPO_PUBLIC_DESIGNER_URL ||
@@ -516,14 +517,17 @@ function toolIdentity(good: RoomGood) {
   }
 }
 
-export function PriceChange({ bed }: { bed?: BedModel | BedPart }) {
-  if (!bed?.priorValue || !bed.value || bed.priorValue === bed.value) return null;
-  const delta = bed.value - bed.priorValue;
+export function PriceChange({ bed, tapUrl }: { bed?: BedModel | BedPart; tapUrl?: string }) {
+  const tap = tapUrl ? tapOffers.get(tapUrl) : undefined;
+  const offer = tap ?? bed;
+  if (!offer?.priorValue || !offer.value || offer.priorValue === offer.value) return null;
+  const delta = Math.round(offer.value*100) - Math.round(offer.priorValue*100);
   return (
-    <Txt testID={'price-delta-' + bed.sku} style={{ ...small, color: Colors.text }} w="semibold">
+    <Txt testID={'price-delta-' + offer.sku} style={{ ...small, color: Colors.text }} w="semibold">
       {delta > 0 ? 'Podrożało o ' : 'Staniało o '}
-      {formatPln(Math.abs(delta))}
-      {'\n'}Wcześniej {formatPln(bed.priorValue)}
+      {formatPln(Math.abs(delta)/100)}
+      {'\n'}Wcześniej {formatPln(offer.priorValue)}
+      {tap?.priorAt ? ' (' + formatPlDate(tap.priorAt) + ')' : ''}
     </Txt>
   );
 }
@@ -651,7 +655,8 @@ export function GoodsCard({
             {shown.store ?? (good.kind === 'tool' ? 'Narzędzie' : 'Materiał')} ·{' '}
             {price == null ? 'Brak ceny' : formatPln(price) + ' / ' + shown.unit}
           </Txt>
-          {!refresh&&<PriceChange bed={bedModels.get(good.id)??partByKey(good.id)}/>}
+          {!refresh && <PriceChange bed={bedModels.get(good.id)??partByKey(good.id)}
+            tapUrl={good.url && shown.unit === 'szt.' && price === tapOffers.get(good.url)?.value ? good.url : undefined}/>}
           {manualBedroom.has(good.id)&&<Txt style={small}>Sprawdź wymiary w sklepie. Brakuje danych do automatycznego doboru.</Txt>}
           {code && <Txt style={small}>EAN {code}</Txt>}
           {!!restricted && <Txt style={{...small,color:'#92400E'}} testID="carton-restriction">{restricted}</Txt>}

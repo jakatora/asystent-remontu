@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { DatabaseSync } from 'node:sqlite';
-import { deliveryLines } from './designer-merkury-transport.mjs';
+import { deliveryLines, marketTapObservation } from './designer-merkury-transport.mjs';
 const out = process.argv[2];
 if (!out) throw Error('Specify a snapshot directory');
 mkdirSync(out, { recursive: true });
@@ -291,6 +291,9 @@ for (const [, sku, , url, image] of targets) {
       data.disabled = /produkt (?:jest )?(?:niedostępny|wycofany)/i.test(
         text(s.match(/<h1\b[\s\S]{1,25000}?<div class="cecha">/i)?.[0]) ?? ''
       );
+    }
+    if (process.argv[5] === '--delivery' && /^Bateria (?:umywalkowa|wannowa|natryskowa|prysznicowa)\b/i.test(name)) {
+      data.tapOffer = marketTapObservation(s, data);
     }
     writeFileSync(file, JSON.stringify(data), { flag: 'wx' });
     console.log(count, sku, Object.keys(details).length, price?.slice(0, 95));
