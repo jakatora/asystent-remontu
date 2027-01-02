@@ -34,7 +34,10 @@ describe('Product finish evidence and search', () => {
     expect(FINISH_EVIDENCE.length).toBeGreaterThanOrEqual(56);
     for (const fact of FINISH_EVIDENCE) {
       expect(parseProductLink(fact.sourceUrl)).toMatchObject({ store: fact.store, sku: fact.sku });
-      const product = active.get(fact.sourceUrl)!;
+      const product = fact.sku === 'farba-lateksowa-wewnetrzna-reflex-extra-10-l-franspol'
+        ? getFinishProduct('finish:store:bricomarche:' + fact.sku)!
+        : active.get(fact.sourceUrl)!;
+      expect(product.sourceUrl).toBe(fact.sourceUrl);
       expect(product).toBeDefined();
       expect(finishFacts({ ...fact, fetchedAt: product.fetchedAt })).toBe(fact);
       expect(finishFacts({ ...fact, sku: fact.sku + 'x' })).toBeUndefined();

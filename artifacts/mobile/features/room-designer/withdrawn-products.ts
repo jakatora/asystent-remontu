@@ -1,3 +1,4 @@
+import { BRICO_ARCHIVED } from '@/data/designer-brico-review';
 import { CAST_RETIRED } from '@/data/designer-cast-tiles';
 import { WITHDRAWN } from '@/data/designer-compared';
 import { RETIRED_RUGS } from './rug-cards';
@@ -7,6 +8,7 @@ import { parseProductLink } from './product-link';
 
 // Retired product pages may remain in an older sitemap.
 const withdrawn = new Set<string>([
+  ...BRICO_ARCHIVED,
   ...WITHDRAWN,
   ...CAST_RETIRED,
   ...withdrawnTiles,

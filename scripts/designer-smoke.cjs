@@ -275,7 +275,8 @@ async function scenario(page, shot, destination) {
     };
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 100000 });
     await page.getByText('Dalej', { exact: true }).first().waitFor({ timeout: 80000 });
-    if (process.env.QA_PACK_LABELS === '1') await require('./designer-pack-labels-smoke.cjs')(page, shot);
+    if (process.env.QA_BASKET === '1') await require('./designer-basket-smoke.cjs')(page, shot);
+    else if (process.env.QA_PACK_LABELS === '1') await require('./designer-pack-labels-smoke.cjs')(page, shot);
     else if (process.env.QA_PURCHASE_REPORT === '1') await require('./designer-purchase-report-smoke.cjs')(page, shot);
     else if(process.env.QA_WITHDRAWN==='1') await require('./designer-withdrawn-smoke.cjs')(page,shot);
     else if(process.env.QA_DINING) await require('./designer-arrangement-smoke.cjs')(page,shot,process.env.QA_DINING);

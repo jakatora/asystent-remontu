@@ -90,6 +90,19 @@ module.exports = async function online(page, shot) {
       await card(sigurd).waitFor({ timeout: 15000 });
       assert.match(await card(sigurd).innerText(), /5901503218693 lub 5901503230848/);
       await focus('shop-card-store:' + sigurd, 'double');
+      const silver = 'bricomarche:gres-szkliwiony-silver-peak-grey-matt-59-8-x-59-8-cm-gat-i';
+      const lag = '**/designer/products?terms=5901771051565&store=bricomarche*';
+      await page.route(lag, async (r) => {
+        const response = await r.fetch();
+        const json = await response.json();
+        await r.fulfill({ response, json: { ...json, items: [] } });
+      });
+      await field.fill('5901771051565 Brico');
+      await card(silver).waitFor({ timeout: 15000 });
+      assert.match(await el('online-saved-offers').innerText(), /2050003104272 lub 5901771051565/);
+      assert.equal(await el('online-not-found').count(), 0);
+      await focus('online-saved-offers', 'silver');
+      await page.unroute(lag);
       await field.fill('99999999999999');
       await focus('online-not-found', 'absent');
       await field.fill('EAN: 4 003992 570830 Brico');

@@ -75,7 +75,7 @@ describe('Room tile photographs', () => {
     }
     expect([...black].filter(checkedPhoto).length).toBeGreaterThanOrEqual(204);
     expect(hosts.size).toBe(4);
-    // Two Castorama cards are no longer sold, but saved designs still need their previews.
+    // Saved designs retain the previews of retired Castorama and Brico offers.
     const active = FINISH_CATALOG.filter(tileSource);
     const savedOnly = [...withdrawnTiles].map((url) => {
       const { store, sku } = parseProductLink(url)!;
@@ -83,7 +83,11 @@ describe('Room tile photographs', () => {
       expect(tileSource(previous)).toBeDefined();
       return previous;
     });
-    expect(active.length).toBeGreaterThanOrEqual(3756);
+    const tweed = getFinishProduct('brico-tweed-grey')!;
+    expect(tileSource(tweed)).toBeDefined();
+    expect(active).not.toContain(tweed);
+    savedOnly.push(tweed);
+    expect(active.length).toBeGreaterThanOrEqual(3755);
     expect(new Set([...active, ...savedOnly].map((t) => t.id)).size).toBeGreaterThanOrEqual(3758);
   });
   it('does not auto-apply a new gallery photo, a showroom or an unknown host', () => {

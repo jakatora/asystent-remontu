@@ -75,15 +75,18 @@ module.exports = async function packLabels(page, shot) {
       'GTIN-13 5 902829 026870',
       'finish:store:bricomarche:farba-lateksowa-beckers-designer-colour-light-grey-2-5-l'
     );
-    assert.match(await read('selected-surface-quantity'), /Brak ceny/);
+    assert.match(await read('selected-surface-quantity'), /2 pusz\. · 214,00 zł/);
     await click('other-pack');
     assert.match(await read('other-pack'), /Castorama.*124,00 zł/);
-    assert.equal(await el('pack-difference').count(), 0);
+    assert.match(await read('pack-difference'), /34,00 zł więcej/);
     await frame('other-pack', 'paint');
     await frame('use-other-pack', 'paint-budget');
     await click('use-other-pack');
     assert.match(await read('selected-surface-quantity'), /2 pusz\. · 248,00 zł/);
-    assert.equal(await el('other-pack').count(), 0);
+    assert.match(await read('other-pack'), /107,00 zł/);
+    await click('other-pack');
+    assert.match(await read('pack-difference'), /34,00 zł mniej/);
+    await frame('pack-difference', 'paint-reverse');
     await frame('pack-code', 'paint-chosen');
     await page.waitForTimeout(1200);
     await page.reload({ waitUntil: 'domcontentloaded' });
@@ -105,6 +108,16 @@ module.exports = async function packLabels(page, shot) {
     await sheet.screenshot({ path: dst('list.png'), fullPage: true });
     await sheet.pdf({ path: dst('list.pdf'), format: 'A4', printBackground: true });
     await sheet.close();
+    await click('plan-basket');
+    await el('basket-zip').waitFor({ timeout: 8000 });
+    assert.match(await read('basket-saving-0'), /34,00 zł mniej za produkty/);
+    assert.match(await read('basket-limit'), /mniej niż 34,00 zł/);
+    await frame('basket-limit', 'extra-shipping');
+    await click('basket-apply-0');
+    await click('plan-basket');
+    assert.match(await read('basket-option-0'), /Mniej sklepów.*34,00 zł więcej za produkty/);
+    await frame('basket-option-0', 'one-shop');
+    await click('close-planner');
   } catch (e) {
     await shot('failure');
     throw e;

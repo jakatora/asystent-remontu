@@ -13,6 +13,7 @@ import { chooseWorktop } from './worktops';
 import { fitSink, type FittedSink } from './sink-layout';
 import { installRow } from './kitchen-rows';
 import type { KitchenDraft } from './kitchen-modules';
+import { basketOptions } from './basket-options';
 import {families,readSupplyPlans,supplyOffer} from './supply-range';
 import type {SupplyFamily,SupplyPlan} from '@/types/room-designer';
 import { nowISO } from '@/shared/lib/date';
@@ -122,6 +123,7 @@ export type EditorAction =
   | { type: 'setFloorMaterial'; materialId: string; checked?:RoomGood }
   | { type: 'toggleSample'; target: 'floor'|'wall'; materialId: string; replaceId?: string }
   | { type: 'setWallMaterial'; materialId: string; wall?: WallId; checked?:RoomGood }
+  | { type: 'chooseBasket'; base: RoomDesign; key: string }
   | { type: 'chooseSupply'; family:SupplyFamily; plan:SupplyPlan; replaceManual?:boolean }
   | { type:'selectWorktop'; id:string; replaceId?:string }
   | { type: 'setGood'; good: RoomGood; replaceId?: string }
@@ -587,6 +589,12 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
         })
       );
 
+    case 'chooseBasket': {
+      // Rebuild from the current immutable design and commit as one undo step.
+      if (action.base !== design || !action.key) return state;
+      const selected = basketOptions(design).find((option) => option.key === action.key);
+      return selected ? commit(state, touch(design, selected.design)) : state;
+    }
     case 'chooseSupply': {
       const {family,plan}=action;
       if(!families.includes(family))return state;

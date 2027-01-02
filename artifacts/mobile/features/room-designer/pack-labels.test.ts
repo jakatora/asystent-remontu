@@ -3,15 +3,18 @@ import { PACK_LABELS, MATCHED_SURFACES } from '@/data/designer-pack-labels';
 import { HANDLES } from '@/data/designer-handles';
 import { WORKTOPS } from '@/data/designer-worktops';
 import { createRoomDesign } from './factory';
-import { FINISH_CATALOG, filterFinishCatalog, saleUnit } from './finish-catalog';
+import { BRICO_ARCHIVED, BRICO_PAINT_PRICES } from '@/data/designer-brico-review';
+import { isWithdrawn } from './withdrawn-products';
+import { needsStockCheck } from './cartons';
+import { getFinishProduct, FINISH_CATALOG, filterFinishCatalog, saleUnit } from './finish-catalog';
 import { barcode, supplementalHits, asShopGood } from './local-shop';
 import { matchingPack, packAlternative } from './pack-alternative';
-import { labelFinish } from './pack-labels';
+import { labelFinish, reviewFinish } from './pack-labels';
 import { barcodeSvg, validGtin } from './product-barcode';
 import { looksLikeLink, parseProductLink } from './product-link';
 import { purchaseFacts } from './purchase-report';
 import { buildOrders } from './room-orders';
-import { searchLocalGoods } from './shop-browser';
+import { localCodeOffers, searchLocalGoods } from './shop-browser';
 import { parseDesign, serializeDesign } from './serialize';
 import { searchTerms } from './search';
 import { estimateRoomCost } from './room-cost';
@@ -45,9 +48,13 @@ const kitchen = {
 
 describe('Reviewed pack labels and supplier comparison', () => {
   it('keeps a traceable specification separate from the price of each offer', () => {
-    expect(new Set(PACK_LABELS.map((p) => p.sourceUrl)).size).toBe(28);
+    expect(new Set(PACK_LABELS.map((p) => p.sourceUrl)).size).toBe(30);
     expect(PACK_LABELS.filter((p) => p.castUrl)).toHaveLength(7);
     for (const fact of PACK_LABELS) {
+      if (BRICO_ARCHIVED.has(fact.sourceUrl)) {
+        expect(source(fact.ean)).toBeUndefined();
+        continue;
+      }
       const p = source(fact.ean);
       expect(p.sourceUrl).toBe(fact.sourceUrl);
       expect(fact.fetchedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
@@ -77,7 +84,7 @@ describe('Reviewed pack labels and supplier comparison', () => {
       expect(twin(f.sku).packagePricePLN).toBe(f.value);
     }
     const products = FINISH_CATALOG.filter((p) => p.sourceUrl.includes('bricomarche.pl'));
-    expect(products.length).toBeGreaterThanOrEqual(164);
+    expect(products.length + BRICO_ARCHIVED.size).toBeGreaterThanOrEqual(164);
     expect(
       products.filter(
         (p) => !purchaseFacts({ url: p.sourceUrl, unit: saleUnit(p), quantity: 2, finishId: p.id }).code
@@ -117,15 +124,19 @@ describe('Reviewed pack labels and supplier comparison', () => {
     expect(searchTerms('płytki 30 x 120 cm')).toContain('30x120');
   });
 
-  it('offers both codes on the shared Sigurd page without printing or comparing a guessed barcode', () => {
-    const tile = source('5901503218693');
-    const other = '5901503230848';
-    for (const query of ['5901503218693', other]) {
+  it.each([
+    ['5901503218693', '5901503230848'],
+    ['2050003104272', '5901771051565'],
+    ['5901503230442', '5905427710493'],
+  ])('offers both codes for %s without printing or comparing a guessed barcode', (first, other) => {
+    const tile = source(first);
+    for (const query of [first, other]) {
+      expect(localCodeOffers(query, ['bricomarche']).map((g) => g.url)).toContain(tile.sourceUrl);
       expect(filterFinishCatalog({ query })).toContain(tile);
       expect(supplementalHits(query).map((h) => h.url)).toContain(tile.sourceUrl);
     }
     const facts = purchaseFacts({ url: tile.sourceUrl, quantity: 1, unit: 'opak.', finishId: tile.id });
-    expect(facts.code).toContain('5901503218693 lub 5901503230848');
+    expect(facts.code).toContain(first + ' lub ' + other);
     expect(barcodeSvg(facts.ean)).toBe('');
     expect(barcode(tile.sourceUrl)).toBeUndefined();
     expect(tile.tileEan).toBeUndefined();
@@ -191,17 +202,74 @@ describe('Reviewed pack labels and supplier comparison', () => {
     expect(back.manual).toBe(true);
   });
 
-  it('makes no savings claim for a missing price and measures the selected wall with any shared ceiling', () => {
+  it('keeps checked paint prices by pack and never transfers them to a different or newer offer', () => {
+    expect(BRICO_PAINT_PRICES.map((p) => p.value)).toEqual([107, 94.99, 167]);
+    for (const price of BRICO_PAINT_PRICES) {
+      const p = source(price.ean);
+      expect(p).toMatchObject({
+        packagePricePLN: price.value,
+        sourceUrl: price.sourceUrl,
+        priceKind: 'zweryfikowana',
+        canLiters: price.liters,
+        fetchedAt: price.fetchedAt,
+      });
+      const article = localCodeOffers(price.ean, ['bricomarche']).find((g) => g.url === price.sourceUrl);
+      expect(article).toMatchObject({ price: price.value, unit: price.unit });
+      const raw = { ...p, packagePricePLN: undefined };
+      for (const change of [
+        { otherEan: '5901503230848' },
+        { packEan: '5901503230848' },
+        { canLiters: 1 },
+        { fetchedAt: '2027-01-03' },
+        { packagePricePLN: 101 },
+        { sourceUrl: p.sourceUrl + '-other' },
+      ]) {
+        const input = { ...raw, ...change };
+        expect(reviewFinish(input)).toBe(input);
+      }
+    }
+  });
+
+  it('keeps the measurements of old rooms but blocks discontinued offers even for pickup', () => {
+    expect(BRICO_ARCHIVED.size).toBe(3);
+    for (const url of BRICO_ARCHIVED) {
+      const id = url.includes('/gres-')
+        ? 'brico-tweed-grey'
+        : 'finish:store:bricomarche:' + parseProductLink(url)!.sku;
+      const p = getFinishProduct(id)!;
+      expect(p.sourceUrl).toBe(url);
+      expect(isWithdrawn(url)).toBe(true);
+      expect(FINISH_CATALOG).not.toContain(p);
+      expect(p.formatNote).toMatch(/wycofany/);
+      const old = p.canLiters
+        ? { ...kitchen, wallMaterialId: p.id }
+        : { ...kitchen, floorMaterialId: p.id, floorFinish: p.floorFinish! };
+      const saved = parseDesign(serializeDesign(old))!;
+      const cart = buildOrders([saved], { postcode: '', pickup: true, shareTools: false }, [], [], at);
+      expect(cart.lines.some((l) => l.url === url && l.quantity > 0)).toBe(true);
+      expect(cart.orders.some((o) => o.withdrawn)).toBe(true);
+      expect(cart.final).toBeUndefined();
+    }
+    const check = 'https://www.bricomarche.pl/gres-szkliwiony-blonze-grey-60-x-60-cm-egen';
+    expect(needsStockCheck(check)).toBe(true);
+    expect(isWithdrawn(check)).toBe(false);
+  });
+
+  it('compares paint by whole cans including any shared ceiling and skips unpriced selections', () => {
     const cast = twin(paint.packEan!);
     const offer = packAlternative(kitchen, paint, 'wall', 'all')!;
-    expect(offer.delta).toBeUndefined();
+    expect(offer.delta).toBe(34);
+    const unpriced = source('5902829027709');
+    const unknown = packAlternative({ ...kitchen, wallMaterialId: unpriced.id }, unpriced, 'wall', 'all');
+    expect(unknown?.line.unitPricePLN).toBeGreaterThan(0);
+    expect(unknown?.delta).toBeUndefined();
     expect(offer.line).toMatchObject({ unitPricePLN: 124, quantity: 2, totalPLN: 248 });
-    expect(packAlternative(offer.preview, cast, 'wall', 'all')).toBeUndefined();
+    expect(packAlternative(offer.preview, cast, 'wall', 'all')?.delta).toBe(-34);
     const partial = packAlternative({ ...kitchen, ceilingPaintId: cast.id }, paint, 'wall', 'north')!;
     expect(partial.preview.wallMaterialOverrides?.north).toBe(cast.id);
     expect(partial.preview.wallMaterialId).toBe(paint.id);
     expect(partial.line.name).toContain('ściany i sufit');
-    expect(partial.delta).toBeUndefined();
+    expect(partial.delta).toBe(124);
     const result = printShoppingOnly(estimateRoomCost(partial.preview), room.name);
     expect(result).toContain('EAN 5902829026870');
     expect(result).toContain('2,5 l w puszce');

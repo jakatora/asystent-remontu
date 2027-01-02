@@ -1,3 +1,4 @@
+import { BRICO_ARCHIVED, BRICO_PAINT_PRICES } from '@/data/designer-brico-review';
 import { PACK_LABELS, type PackLabel } from '@/data/designer-pack-labels';
 import type { FinishProduct } from './finish-catalog';
 import { cabinetLabels } from './catalog-references';
@@ -40,6 +41,28 @@ export function labelFinish(p: FinishProduct): FinishProduct {
           formatNote: [p.formatNote, checkPackCodes(p.sourceUrl)].filter(Boolean).join(' · '),
         }
       : {}),
+  };
+}
+
+export function reviewFinish(p: FinishProduct): FinishProduct {
+  if (BRICO_ARCHIVED.has(p.sourceUrl)) return { ...p, formatNote: 'Produkt wycofany. Wybierz zamiennik.' };
+  if (!p.packEan || p.otherEan || p.packagePricePLN != null || p.wallFinish !== 'paint') return p;
+  const price = BRICO_PAINT_PRICES.find((row) => row.sourceUrl === p.sourceUrl);
+  if (
+    !price ||
+    price.fetchedAt < p.fetchedAt ||
+    price.ean !== p.packEan ||
+    price.liters !== p.canLiters ||
+    p.packageM2 <= 0 ||
+    parseProductLink(p.sourceUrl)?.sku !== price.sku
+  )
+    return p;
+  return {
+    ...p,
+    priceKind: 'zweryfikowana',
+    packagePricePLN: price.value,
+    pricePerM2: price.value / p.packageM2,
+    fetchedAt: price.fetchedAt,
   };
 }
 

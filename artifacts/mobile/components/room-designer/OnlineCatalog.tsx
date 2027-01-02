@@ -177,7 +177,18 @@ function ResultList({
     );
   const { failed, items, next } = data;
   const number = productNumber(query);
-  const offline = number && pages.length === 1 ? localCodeOffers(number, failed) : [];
+  // New labels can reach the app before the next server index. Only fill
+  // gaps for completed or failed shops, never for a shop with more pages.
+  const offline =
+    number && pages.length === 1
+      ? localCodeOffers(
+          number,
+          catalogStores.filter((s) => after[s] != null && (failed.includes(s) || next[s] == null))
+        ).filter(
+          (good) =>
+            !items.some((item) => item.url === good.url || 'store:' + item.store + ':' + item.sku === good.id)
+        )
+      : [];
   const cardsOnPage = items.filter((h) => !isWithdrawn(h.url)).map((h) => browseHit(h));
   // Preserve the per-shop cursors. Only reorder the cards already present on this page.
   const rank = (g: (typeof cardsOnPage)[number]) => Number(g.price != null) * 2 + Number(!!g.image);
@@ -224,7 +235,7 @@ function ResultList({
           </View>
         </View>
       )}
-      {!cardsOnPage.length && !failed.length && (
+      {!cardsOnPage.length && !failed.length && !offline.length && (
         <Txt style={small} testID="online-not-found" accessibilityLiveRegion="polite">
           {number
             ? shop

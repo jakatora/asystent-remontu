@@ -1,6 +1,7 @@
 import { worktopByUrl, topSize } from './worktop-index';
 import { handleByUrl } from './handle-index';
 import { cabinetRetail, cabinetNote, retailBySku } from './retail-cabinets';
+import { BRICO_CHECK_STOCK } from '@/data/designer-brico-review';
 import { isWithdrawn } from './withdrawn-products';
 import { currentSinkOffer, sinkOffers, sinkOffer } from './reviewed-sinks';
 import { cabinetCurrent, cabinetOffers } from './reviewed-cabinets';
@@ -119,6 +120,7 @@ export function needsCardStockCheck(ref: { store: Store; sku: string }) {
   return (
     !!retailBySku(ref.store,ref.sku)?.verifySeller ||
     !!sinkOffer(ref.store, ref.sku)?.verifyStock ||
+    (ref.store === 'bricomarche' && ref.sku === BRICO_CHECK_STOCK) ||
     (ref.store === 'merkurymarket' && toConfirm.has(ref.sku)) ||
     (ref.store === 'leroymerlin' && unconfirmed.has(ref.sku)) ||
     (ref.store === 'castorama' && uncertain.has(ref.sku))

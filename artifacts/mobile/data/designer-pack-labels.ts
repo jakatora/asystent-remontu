@@ -12,6 +12,10 @@ export type PackLabel = {
 } & ({ liters: number; ceiling: boolean } | { pack: number; count: number });
 
 export const PACK_LABELS: readonly PackLabel[] = [
+  // source: https://www.bricomarche.pl/gres-szkliwiony-silver-peak-grey-matt-59-8-x-59-8-cm-gat-i
+  {"sourceUrl":"https://www.bricomarche.pl/gres-szkliwiony-silver-peak-grey-matt-59-8-x-59-8-cm-gat-i","store":"bricomarche","fetchedAt":"2027-01-02","ean":"2050003104272","other":"5901771051565","pack":1.07,"count":3},
+  // source: https://www.bricomarche.pl/gres-szkliwiony-uranos-sgr89-1-60-x-60-cm-gat-i-antracytowy-stargres
+  {"sourceUrl":"https://www.bricomarche.pl/gres-szkliwiony-uranos-sgr89-1-60-x-60-cm-gat-i-antracytowy-stargres","store":"bricomarche","fetchedAt":"2027-01-02","ean":"5901503230442","other":"5905427710493","pack":1.8,"count":5},
   // source: https://www.bricomarche.pl/gres-szkliwiony-rektyfikowany-sigurd-wood-brown-30-x-120-cm
   {"sourceUrl":"https://www.bricomarche.pl/gres-szkliwiony-rektyfikowany-sigurd-wood-brown-30-x-120-cm","store":"bricomarche","fetchedAt":"2027-01-02","ean":"5901503218693","other":"5901503230848","pack":1.44,"count":4},
   // source: https://www.bricomarche.pl/farba-lateksowa-barwy-natury-truflowy-braz-190-2-5-l-sniezka

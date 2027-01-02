@@ -20,6 +20,9 @@ import type { BedQuote } from '@/features/room-designer/bed-products';
 import { formatPln, formatPlDate } from '@/features/room-designer/room-cost';
 import { Action } from './ShopSearch';
 let writes = Promise.resolve();
+// A room editor may keep its own delivery form mounted under a price modal.
+// Keep the postcode in sync without resetting another panel's shipping mode.
+const addressListeners = new Set<(zip: string, area?: string) => void>();
 export function useDestination() {
   const [postcode, setCode] = useState('');
   const [area, select] = useState<string>();
@@ -27,10 +30,17 @@ export function useDestination() {
   const [now, tick] = useState(Date.now);
   const [enabled, enable] = useState<boolean>();
   const seq = useRef(0);
+  const receive = useCallback((zip: string, choice?: string) => {
+    seq.current++;
+    setCode(zip);
+    select(choice);
+    warn(false);
+  }, []);
   useFocusEffect(
     useCallback(() => {
       let active = true;
       const id = ++seq.current;
+      addressListeners.add(receive);
       writes
         .then(() => AsyncStorage.getItem(DELIVERY_POSTCODE_KEY))
         .then((raw) => {
@@ -45,8 +55,9 @@ export function useDestination() {
         });
       return () => {
         active = false;
+        addressListeners.delete(receive);
       };
-    }, [])
+    }, [receive])
   );
   useEffect(() => {
     const update = () => tick(Date.now());
@@ -61,6 +72,7 @@ export function useDestination() {
     const id = ++seq.current;
     setCode(zip);
     select(choice);
+    for (const listener of addressListeners) if (listener !== receive) listener(zip, choice);
     const data = serializeSharedPostcode(postcodeAreas(zip).length ? zip : undefined)!;
     const raw = choice ? JSON.stringify({ ...JSON.parse(data), area: choice }) : data;
     writes = writes
@@ -176,11 +188,14 @@ export function DeliveryOptions({
               ? 'Do czasu wyboru miejsca pokazujemy ceny produktów.'
               : !tariffValid(destination.now)
                 ? 'Cennik dostawy wymaga aktualizacji.'
-                : zone === 'inne'
-                  ? 'W zakupach przeliczymy dostawę bez wniesienia dla całego zamówienia.'
-                  : 'Taryfa lokalna z ' +
-                    formatPlDate(tariffChecked) +
-                    '. W zakupach przeliczymy dostawę bez wniesienia dla całego zamówienia.'}
+                : prefix === 'basket'
+                  ? (zone === 'inne' ? '' : 'Taryfa lokalna z ' + formatPlDate(tariffChecked) + '. ') +
+                    'Dostawa bez wniesienia.'
+                  : zone === 'inne'
+                    ? 'W zakupach przeliczymy dostawę bez wniesienia dla całego zamówienia.'
+                    : 'Taryfa lokalna z ' +
+                      formatPlDate(tariffChecked) +
+                      '. W zakupach przeliczymy dostawę bez wniesienia dla całego zamówienia.'}
           </Txt>
           {error && <Txt style={small}>Nie udało się zapamiętać kodu na urządzeniu.</Txt>}
         </>

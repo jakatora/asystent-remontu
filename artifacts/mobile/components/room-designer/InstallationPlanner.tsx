@@ -24,8 +24,10 @@ import { families, supplySets, supplyOffer, type PackSet } from '@/features/room
 import { parseDecimal } from '@/features/room-designer/products';
 import { toolKit } from '@/features/room-designer/tool-kit';
 import { Picture, Action } from './ShopSearch';
+import { BasketComparison } from './BasketComparison';
+import { changeGroups } from '@/features/room-designer/basket-options';
 
-export type PlannerTab = SupplyFamily | 'tools';
+export type PlannerTab = SupplyFamily | 'tools' | 'basket';
 type Common = { design: RoomDesign; dispatch: (a: EditorAction) => void };
 type Props = Common & { lines: readonly CostLine[]; tab?: PlannerTab; choose: (tab?: PlannerTab) => void };
 const labels = { adhesive: 'Klej', waterproofing: 'Folia', silicone: 'Silikon' };
@@ -49,10 +51,28 @@ export function InstallationPlanner({ design, lines, dispatch, tab, choose }: Pr
     return [{ f, line, saving: extra || line.owned ? 0 : Math.max(0, active.cost - choices[0].cost) }];
   });
   const best = [...available].sort((a, b) => b.saving - a.saving)[0];
+  const compare = changeGroups(design, lines).length > 0;
   const current = available.find((o) => o.f === tab);
   const close = () => choose();
   return (
     <>
+      {compare && (
+        <TouchableOpacity
+          testID="plan-basket"
+          accessibilityRole="button"
+          onPress={() => choose('basket')}
+          style={s.launch}
+        >
+          <Feather name="shopping-cart" size={20} color={C.primary} />
+          <View style={s.flex}>
+            <Txt w="semibold" style={s.name}>
+              Porównaj koszyki
+            </Txt>
+            <Txt style={s.small}>Ceny produktów i dostawa dla tego pokoju</Txt>
+          </View>
+          <Feather name="chevron-right" size={18} color={C.textSecondary} />
+        </TouchableOpacity>
+      )}
       {!!best && (
         <TouchableOpacity
           testID="plan-packs"
@@ -86,7 +106,7 @@ export function InstallationPlanner({ design, lines, dispatch, tab, choose }: Pr
         </Txt>
         <Feather name="chevron-right" size={18} color={C.textSecondary} />
       </TouchableOpacity>
-      {(current || tab === 'tools') && (
+      {(current || tab === 'tools' || tab === 'basket') && (
         <Modal visible transparent animationType="fade" onRequestClose={close}>
           <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.overlay}>
             <View
@@ -95,7 +115,7 @@ export function InstallationPlanner({ design, lines, dispatch, tab, choose }: Pr
             >
               <View style={[s.row, { paddingHorizontal: 14 }]}>
                 <Txt w="bold" accessibilityRole="header" style={[s.heading, s.flex]}>
-                  {current ? 'Dobór opakowań' : 'Narzędzia do pracy'}
+                  {current ? 'Dobór opakowań' : tab === 'basket' ? 'Porównaj koszyki' : 'Narzędzia do pracy'}
                 </Txt>
                 <TouchableOpacity
                   accessibilityLabel="Zamknij"
@@ -129,6 +149,8 @@ export function InstallationPlanner({ design, lines, dispatch, tab, choose }: Pr
                     close={close}
                   />
                 </>
+              ) : tab === 'basket' ? (
+                <BasketComparison design={design} dispatch={dispatch} close={close} />
               ) : (
                 <Tools design={design} dispatch={dispatch} />
               )}

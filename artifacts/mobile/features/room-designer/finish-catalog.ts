@@ -5,7 +5,8 @@ import { tileRequest } from './tile-query';
 import type { FloorFinish, RoomDesign, WallFinish, WallId } from '@/types/room-designer';
 import type { ShopPrice } from '@/types/domain';
 import { withRetailTiles, priorTileVersions } from './retail-tiles';
-import { labelFinish } from './pack-labels';
+import { BRICO_ARCHIVED } from '@/data/designer-brico-review';
+import { labelFinish, reviewFinish } from './pack-labels';
 import { retailSurfaces } from './retail-surfaces';
 import { EXTRA_FINISH_CATALOG } from './finish-catalog-extra';
 
@@ -628,9 +629,10 @@ const BUILT_IN = withRetailTiles([
   ...BASE_FINISH_CATALOG,
   ...EXTRA_FINISH_CATALOG,
 ]);
-export const FINISH_CATALOG: readonly FinishProduct[] = retailSurfaces(BUILT_IN).map(labelFinish);
+const reviewed = retailSurfaces(BUILT_IN).map(labelFinish).map(reviewFinish);
+export const FINISH_CATALOG: readonly FinishProduct[] = reviewed.filter((p) => !BRICO_ARCHIVED.has(p.sourceUrl));
 
-const BY_ID = new Map([...priorTileVersions(), ...FINISH_CATALOG].map((item) => [item.id, item]));
+const BY_ID = new Map([...priorTileVersions(), ...reviewed].map((item) => [item.id, item]));
 
 export function getFinishProduct(id: string | undefined): FinishProduct | undefined {
   return id ? BY_ID.get(id) : undefined;
