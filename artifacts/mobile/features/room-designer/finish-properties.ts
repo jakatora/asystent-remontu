@@ -71,7 +71,7 @@ export function finishProperties(input: Description): Appearance {
   if (input.kind === 'wallpaper') return { surface: 'inna', look: 'gladka' };
   const listed = fold(input.finish);
   // Smoothness alone does not determine sheen. A named matt tile can also be smooth.
-  const named = panel ? '' : title;
+  const named = panel ? title.replace(/\bpolished concrete\b/g, '') : title;
   const coating =
     listed === 'gladki' && sheen(named).surface !== 'inna' ? sheen(named) : sheen(listed || named);
   if (input.kind === 'paint') return { ...coating, look: 'gladka' };

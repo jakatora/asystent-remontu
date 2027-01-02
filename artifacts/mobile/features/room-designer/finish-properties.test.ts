@@ -83,6 +83,11 @@ describe('Product finish evidence and search', () => {
       look: 'gladka',
       surface: 'inna',
     });
+    expect(floor('matowe panele dębowe').map((p) => p.id)).toContain('finish:store:merkurymarket:225754');
+    expect(getFinishProduct('finish:store:merkurymarket:187801')).toMatchObject({
+      look: 'beton',
+      surface: 'inna',
+    });
     expect(getFinishProduct(stone)).toMatchObject({ look: 'kamien', surface: 'inna' });
     expect(getFinishProduct('finish:store:merkurymarket:107661')).toMatchObject({
       surface: 'mat',
