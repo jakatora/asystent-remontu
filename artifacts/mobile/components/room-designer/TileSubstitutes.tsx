@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { Modal, ScrollView, StyleSheet, View } from 'react-native';
+import { Modal, ScrollView, StyleSheet, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { Feather } from '@expo/vector-icons';
 import { Txt } from '@/components/ui/Txt';
+import { TilePriceChange } from './TilePriceChange';
 import { Colors } from '@/constants/colors';
 import { productCondition } from '@/features/room-designer/cartons';
 import { saleUnit, type FinishProduct } from '@/features/room-designer/finish-catalog';
@@ -11,65 +13,122 @@ import { sizeLabel } from '@/features/room-designer/tile-query';
 import { tileSubstitutes, type TileSubstitute } from '@/features/room-designer/tile-substitutes';
 import { WALL_LABELS_PL } from '@/features/room-designer/walls';
 import type { RoomDesign, WallId } from '@/types/room-designer';
+import { DeliveryOptions, type DestinationForm } from './DeliveryDestination';
+import { FinishShippingLine, SampleBudget } from './FinishShipment';
 import { Action, Picture } from './ShopSearch';
 
 type Props = {
   design: RoomDesign;
+  delivery: DestinationForm;
   product: FinishProduct;
   target: 'floor' | 'wall';
   wall: WallId | 'all';
   onPick: (item: FinishProduct) => void;
 };
 
-export function TileSubstitutes({ design, product, target, wall, onPick }: Props) {
-  const [mode, setMode] = useState<'same' | 'other'>();
-  const result = useMemo(
-    () => mode && tileSubstitutes(design, product, target, wall, mode === 'other'),
-    [design, product, target, wall, mode]
+export function TileSubstitutes({ design, delivery, product, target, wall, onPick }: Props) {
+  const [mode, setMode] = useState<'same' | 'other' | 'match'>();
+  const { height, width } = useWindowDimensions();
+  const destination = mode ? delivery.destination : undefined;
+  const showSame = mode === 'match' || mode === 'same' || !!product.tileEan;
+  const sameDestination = mode === 'other' ? undefined : destination;
+  const same = useMemo(
+    () => (showSame ? tileSubstitutes(design, product, target, wall, false, sameDestination) : undefined),
+    [design, product, target, wall, showSame, sameDestination]
   );
+  const result = useMemo(
+    () => (mode === 'other' ? tileSubstitutes(design, product, target, wall, true, destination) : same),
+    [design, product, target, wall, mode, destination, same]
+  );
+  const twin = same?.choices.find((c) => c.sameEan);
+  const matchOnly = mode === 'match' && !!twin;
+  const comparable = result?.choices[0]?.order?.extra != null;
+  const difference = result?.choices.some((c) => (c.order?.extra ?? 0) > 0);
+  const hasFees = result?.choices.some((c) => c.order?.shipment?.total != null);
   const close = () => setMode(undefined);
   const scope =
     target === 'floor' ? 'Podłoga' : wall === 'all' ? 'Wszystkie ściany' : 'Ściana · ' + WALL_LABELS_PL[wall];
   return (
-    <View style={{ marginVertical: 5 }}>
+    <View style={{ marginVertical: 5, gap: 7 }}>
+      {!!twin && (
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityHint="Porównaj opakowanie i wybierz ofertę"
+          testID="same-ean-price"
+          onPress={() => setMode('match')}
+          style={[styles.header, { borderRadius: 10, padding: 10, backgroundColor: Colors.surface }]}
+        >
+          <View style={{ flex: 1, gap: 3 }}>
+            <Txt w="semibold" style={styles.title}>
+              Ten sam EAN · {storeLabel(twin.product.sourceUrl)}
+            </Txt>
+            <Txt style={styles.text}>
+              {formatPln(twin.unitPrice)} / {saleUnit(twin.product)}
+              {twin.manual ? ' · Twoja cena' : ' · ' + formatPlDate(twin.product.fetchedAt)}
+            </Txt>
+          </View>
+          <Feather name="chevron-right" size={18} color={Colors.primaryDark} />
+        </TouchableOpacity>
+      )}
       <Action id="open-substitutes" active label="Znajdź zamiennik z ceną" press={() => setMode('same')} />
       {mode && (
         <Modal visible transparent animationType="fade" onRequestClose={close}>
-          <View style={styles.overlay}>
+          <View
+            style={[
+              styles.overlay,
+              height < 710 && { paddingVertical: 14 },
+              width < 360 && { paddingHorizontal: 6 },
+            ]}
+          >
             <View style={styles.sheet} accessibilityViewIsModal testID="substitutes">
               <View style={styles.header}>
                 <Txt w="semibold" style={{ flex: 1, fontSize: 18, color: Colors.text }}>
-                  Zamienniki
+                  {matchOnly ? 'Druga oferta' : 'Zamienniki'}
                 </Txt>
                 <Action id="close-substitutes" label="Zamknij" press={close} />
               </View>
-              <ScrollView key={mode} contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled">
+              <ScrollView
+                key={mode}
+                automaticallyAdjustKeyboardInsets
+                contentContainerStyle={styles.list}
+                keyboardShouldPersistTaps="handled"
+              >
                 {!result ? (
                   <Txt>Brak powierzchni do pokrycia płytkami.</Txt>
                 ) : (
                   <>
-                    <Txt w="semibold" style={styles.title}>
-                      {scope} · {formatPlNumber(result.area)} m²
-                    </Txt>
+                    <View style={styles.header}>
+                      <Txt w="semibold" style={styles.title}>
+                        {scope} · {formatPlNumber(result.area)} m²
+                      </Txt>
+                      {matchOnly && (
+                        <Action id="same-size" label="Zamienniki" press={() => setMode('same')} />
+                      )}
+                    </View>
                     {result.usedElsewhere && (
                       <Txt style={styles.warn}>
                         Na pozostałych powierzchniach zostanie dotychczasowa płytka.
                       </Txt>
                     )}
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                      <Action
-                        id="same-size"
-                        active={mode === 'same'}
-                        label={sizeLabel(result.size) + ' cm'}
-                        press={() => setMode('same')}
-                      />
-                      <Action
-                        id="other-size"
-                        active={mode === 'other'}
-                        label="Inne wymiary"
-                        press={() => setMode('other')}
-                      />
-                    </View>
+                    {!matchOnly && (
+                      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                        {!!twin && (
+                          <Action id="matching-size" label="Ten sam EAN" press={() => setMode('match')} />
+                        )}
+                        <Action
+                          id="same-size"
+                          active={mode === 'same'}
+                          label={sizeLabel(result.size) + ' cm'}
+                          press={() => setMode('same')}
+                        />
+                        <Action
+                          id="other-size"
+                          active={mode === 'other'}
+                          label="Inne wymiary"
+                          press={() => setMode('other')}
+                        />
+                      </View>
+                    )}
                     {mode === 'other' && (
                       <Txt style={styles.warn}>Po zmianie wymiarów sprawdź układ płytek i docinki.</Txt>
                     )}
@@ -81,23 +140,40 @@ export function TileSubstitutes({ design, product, target, wall, onPick }: Props
                       </Txt>
                     ) : (
                       <>
-                        <Txt style={styles.text}>
-                          {result.similarTone ? 'Podobny kolor' : 'Różne kolory'} · od najniższego kosztu
-                          zakupu. Ceny z zapasem, bez dostawy.
-                        </Txt>
-                        {result.choices.map((choice, i) => (
+                        <DeliveryOptions form={delivery} prefix="substitute" />
+                        {matchOnly ? (
+                          <Txt style={styles.text}>
+                            Ten sam kod, format i zawartość paczki. Sprawdź odcień i partię przed zakupem.
+                          </Txt>
+                        ) : (
+                          <Txt style={styles.text} testID="substitute-ranking">
+                            {product.look === 'mozaika' ? 'Mozaiki · ' : ''}
+                            {result.similarTone ? 'Podobny kolor' : 'Różne kolory'} · z zapasem.{' '}
+                            {!destination
+                              ? 'Od najniższego kosztu zakupu bez dostawy.'
+                              : comparable
+                                ? 'Od najniższego kosztu pokoju z dostawą wśród tych propozycji.'
+                                : hasFees
+                                  ? 'Najpierw płytki z wycenioną dostawą. Część koszyków wymaga potwierdzenia.'
+                                  : 'Brakuje wyceny dostawy płytek. Pokazujemy ceny produktów.'}
+                          </Txt>
+                        )}
+                        {(matchOnly ? [twin] : result.choices).map((choice, i) => (
                           <ChoiceCard
                             key={choice.product.id}
                             choice={choice}
                             i={i}
                             scope={scope}
+                            difference={!matchOnly && difference}
                             onPick={(item) => {
                               close();
                               onPick(item);
                             }}
                           />
                         ))}
-                        <Txt style={styles.text}>Przed zakupem sprawdź odcień i dostępność w sklepie.</Txt>
+                        {!matchOnly && (
+                          <Txt style={styles.text}>Przed zakupem sprawdź odcień i dostępność w sklepie.</Txt>
+                        )}
                       </>
                     )}
                   </>
@@ -115,8 +191,10 @@ function ChoiceCard({
   choice,
   i,
   scope,
+  difference,
   onPick,
 }: {
+  difference?: boolean;
   choice: TileSubstitute;
   i: number;
   scope: string;
@@ -165,6 +243,13 @@ function ChoiceCard({
           <Txt style={styles.text}>
             {sizeLabel(size)} cm{surface ? ' · ' + surface : ''} · {storeLabel(item.sourceUrl)}
           </Txt>
+          {choice.sameEan && (
+            <Txt w="semibold" style={styles.match} testID="same-ean-offer">
+              Ten sam EAN · {choice.sameEan}
+              {'\n'}
+              {item.piecesPerPack} szt. · {formatPlNumber(item.packageM2)} m² w opakowaniu
+            </Txt>
+          )}
           {similarName && (
             <Txt style={styles.warn} testID="similar-name">
               Podobna nazwa · porównaj kod EAN
@@ -179,6 +264,9 @@ function ChoiceCard({
         {packages} {saleUnit(item)} × {formatPln(unitPrice)}
         {shared ? ' = ' + formatPln(total) : ''}
       </Txt>
+      {!manual && (
+        <TilePriceChange url={item.sourceUrl} price={unitPrice} unit={saleUnit(item)} packages={packages} />
+      )}
       {shared && (
         <Txt style={styles.text}>
           {extraPackages
@@ -186,9 +274,37 @@ function ChoiceCard({
             : 'Wystarczą opakowania ujęte w kosztorysie.'}
         </Txt>
       )}
+      {choice.order && (
+        <>
+          {choice.order.shipment && (
+            <FinishShippingLine
+              fee={choice.order.shipment}
+              id={'substitute-fee-' + i}
+              separate
+              note={seller}
+            />
+          )}
+          <SampleBudget order={choice.order} prefix={'substitute-' + i} />
+          {difference && choice.order.extra != null && (
+            <Txt
+              testID={'substitute-delta-' + i}
+              style={choice.order.extra ? styles.text : styles.match}
+              w="semibold"
+            >
+              {choice.order.extra
+                ? 'Więcej o ' + formatPln(choice.order.extra / 100)
+                : 'Najniższy koszt pokoju w porównaniu'}
+            </Txt>
+          )}
+        </>
+      )}
       <View style={styles.header}>
         <View style={{ gap: 2 }}>
-          {shared && <Txt style={styles.text}>Dodatkowy koszt</Txt>}
+          {shared ? (
+            <Txt style={styles.text}>Dodatkowy koszt</Txt>
+          ) : choice.order ? (
+            <Txt style={styles.text}>Same płytki</Txt>
+          ) : null}
           <Txt
             w="semibold"
             style={{ color: Colors.primaryDark, fontSize: 18 }}
@@ -249,5 +365,6 @@ const styles = StyleSheet.create({
   title: { fontSize: 14, lineHeight: 20, color: Colors.text },
   text: { fontSize: 13, lineHeight: 18, color: Colors.textSecondary },
   warn: { fontSize: 13, lineHeight: 18, color: '#92400E' },
+  match: { fontSize: 13, lineHeight: 18, color: '#166534' },
   noPhoto: { fontSize: 11, color: Colors.text, backgroundColor: Colors.surface, textAlign: 'center' },
 });

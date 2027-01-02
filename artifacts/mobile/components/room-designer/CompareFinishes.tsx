@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Modal, View, ScrollView, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Txt } from '@/components/ui/Txt';
+import { TilePriceChange } from './TilePriceChange';
 import { Colors } from '@/constants/colors';
 import type { RoomDesign, WallId } from '@/types/room-designer';
 import { finishDescription } from '@/features/room-designer/finish-properties';
@@ -330,6 +331,9 @@ export function CompareFinishes({
           </Txt>
         </View>
       </View>
+      {!manual && line && (
+        <TilePriceChange url={product.sourceUrl} price={line.unitPricePLN} unit={line.unit} packages={line.quantity} />
+      )}
       {order ? (
         <SampleBudget order={order} />
       ) : (

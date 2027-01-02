@@ -33,6 +33,7 @@ export interface FinishProduct {
   readonly wallFinish?: WallFinish;
   readonly packageM2: number;
   readonly piecesPerPack?: number;
+  readonly tileEan?: string;
   readonly packagePricePLN?: number;
   readonly pricePerM2?: number;
   readonly priceKind: PriceKind;
