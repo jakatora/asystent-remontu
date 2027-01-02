@@ -384,6 +384,22 @@ Zgodność rozmiaru nie gwarantuje dopasowania okuć, mocowania i nośności. St
 
 W przypadku obsługiwanych produktów Merkury Market przyciski **Sprawdź cenę paczki** i **Sprawdź dane** odczytują dane z karty. Wynik może pochodzić z pamięci podręcznej z ostatnich sześciu godzin. Dla tej samej paczki wyświetla się różnica względem kosztorysu. Nową cenę lub wymiary trzeba przyjąć. Bez potwierdzenia jednostki lub przy sprzecznych danych aplikacja nie podmienia ceny. Ceny z pozostałych sieci w katalogu wykończeń i modeli to datowane odczyty. Dla nieznanych cen można podać własne kwoty.
 
+### Lista do sklepu i wydruk kosztorysu
+
+W **Zakupy → Drukuj listę do sklepu** dostaniesz listę z kosztorysu jednego pokoju, pogrupowaną według sklepów i sprzedawców. Działa także w widoku 2D. Pomija robociznę i pozycje oznaczone w pokoju jako posiadane. Nie uwzględnia transportu, zakupów odhaczonych w innych miejscach ani zmian ilości na wspólnej liście.
+
+- **W przeglądarce** wybierz **Drukuj / PDF**. Zaznaczenia na kopii nie zmieniają kwot ani stanu projektu. Jeśli przeglądarka zablokuje nowe okno, możesz skopiować tekst. W oknie **Eksportuj kosztorys** przełączysz też widok między kosztorysem a listą **Do sklepu**. Drukuje się tylko wybrany widok.
+- **Na telefonie** przycisk wydruku listy korzysta z systemowej obsługi drukowania. Jeśli wydruk się nie otworzy, możesz udostępnić tekst listy.
+- **Do zamiany** zbiera wycofane oferty ze starszych projektów. Ich zapisane kwoty nadal wchodzą do kosztorysu. Nie pokazujemy do nich linku ani kodu kreskowego. Brakujące ceny pomijamy w sumie częściowej.
+
+Na wydruku porównaj kod i zawartość paczki z etykietą. W katalogu wykończeń z 2027-01-02 kod kreskowy EAN-13 ma 820 kart płytek (684 z Castoramy i 136 z Bricomarché, 814 różnych kodów). Numer karty sklepu i kod artykułu to oddzielne identyfikatory. Przykładowo [Solace Black](https://www.merkurymarket.pl/produkt/gres-solace-black-high-glossy-rekt-6060,151995.html) ma kod artykułu 3513539 i numer karty 151995. Ten sam EAN w dwóch sklepach nie wystarczy do potwierdzenia tych samych wymiarów i zawartości paczki.
+
+**Zakupy z pokoi i dostawa** służą do wyliczenia wydatków, które jeszcze Cię czekają. Po wybraniu pokoi skopiuj lub udostępnij listę. Znajdziesz w niej ilości, ceny, koszt dostawy według grup sprzedawców oraz oszczędność na wspólnych opakowaniach. Kod pocztowy pozostaje poza treścią. Brak wyceny dostawy wymaga potwierdzenia w sklepie.
+
+Dla porównywalnych odczytów ceny tej samej paczki różnica dotyczy ilości do kupienia. Jeśli dwa pokoje wymagają po 9 kartonów, a po połączeniu wystarczy 17, podwyżka o 12,99 zł za karton zwiększa koszt o 220,83 zł. Oszczędność na jednym kartonie widać osobno. Po wpisaniu własnej ceny, korekcie w zakupach remontu lub przy sprzecznych stawkach nie pokazujemy takiej różnicy.
+
+Test `QA_PURCHASE_REPORT=1` obejmuje eksport, odhaczanie w kopii, zablokowane okno i kopiowanie koszyka po zakupie. `QA_WITHDRAWN=1` sprawdza ofertę wycofaną w kosztorysie, na wydruku i we wspólnych zakupach.
+
 ## Opakowania i narzędzia
 
 W **Zakupy → Dobierz opakowania** wybierz materiał. Porównanie obejmuje 16 ofert trzech konkretnych produktów z 2027-01-01. Pokażemy tylko materiały wynikające z obmiaru pokoju. Kwoty dotyczą całej potrzebnej ilości przed dostawą. Na karcie sprawdzisz opakowania, cenę każdego rozmiaru, nadwyżkę i link do produktu. **Zastosuj** zapamiętuje sklep. Po zmianie wymiarów aplikacja ponownie dobierze w nim najtańszy zestaw. **Stały rozmiar** zachowuje jeden rozmiar opakowania. Możesz również oznaczyć całą ilość jako posiadaną.

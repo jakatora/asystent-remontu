@@ -1,19 +1,17 @@
 import { isWithdrawn } from './withdrawn-products';
-import {isMuralName} from './paper-size';
-import {checkRugSeller} from './rug-cards';
-import { checkPaintSeller, inStoreOnly, sellerFor, needsStockCheck, storeCondition, cartonContents } from './cartons';
+import { inStoreOnly, needsStockCheck, storeCondition } from './cartons';
+import { measuredFinish, orderSeller, purchaseFacts, verifiedPrice } from './purchase-report';
 import type { ShoppingItem } from '@/types/domain';
 import type { RoomDesign } from '@/types/room-designer';
 import { estimateRoomCost, formatPln, unitFor, type CostLine } from './room-cost';
 import { parseProductLink } from './product-link';
-import { stores, type Store } from './store-finishes';
+import type { Store } from './store-finishes';
 import { bestPacks, packOffers, supplyOffers, supplyOffer } from './supply-range';
 import { packName } from './supplies';
 import { pieceCredits } from './piece-credits';
 import { purchaseKey } from './cost-export';
 import { groupDelivery, type DeliveryEstimate } from './designer-delivery';
-import { sinkOffer } from './reviewed-sinks';
-import { cabinetKit, cabinetPackingList, retailBySku } from './retail-cabinets';
+import { cabinetKit, cabinetPackingList } from './retail-cabinets';
 import { deliveryLabel } from './cabinet-delivery';
 
 export function pickRooms(rooms: readonly RoomDesign[], ids: readonly string[]) {
@@ -38,9 +36,12 @@ interface Part {
   quantity: number;
   raw: number;
   projectEdit: boolean;
+  adjusted?: boolean;
 }
 export interface OrderLine {
   pool?: string;
+  finishId?: string;
+  observedPrice?: boolean;
   key: string;
   name: string;
   url?: string;
@@ -241,7 +242,8 @@ function prepare(rooms: readonly RoomDesign[], projectRows: readonly ShoppingIte
         sku: product?.sku,
         price: line.missing || total != null ? undefined : cents(line.unitPricePLN),
         fixedTotal: total != null ? cents(total) : undefined,
-        part: { roomId: room.id, roomName: room.name, lineId: line.id, quantity, raw, projectEdit: edit },
+        part: { roomId: room.id, roomName: room.name, lineId: line.id, quantity, raw, projectEdit: edit,
+          adjusted: edit || consumed > 0 },
       });
     }
   }
@@ -316,8 +318,11 @@ export function buildOrders(
         : 0;
     const { pool, poolSavings } = entries[0];
     if (pool) pooledSavings.set(pool, poolSavings!);
+    const finishId = measuredFinish(source);
     const line: OrderLine = {
       key,
+      finishId: finishId && entries.every(e => measuredFinish(e.source) === finishId) ? finishId : undefined,
+      observedPrice: !!finishId && entries.every(e => !e.part.adjusted && verifiedPrice(e.source)),
       pool,
       store,
       sku,
@@ -339,12 +344,11 @@ export function buildOrders(
     lines.push(line);
     // The marketplace hosts multiple sellers. Their packages cannot be
     // pooled into the chain's own shipment or assumed eligible for pickup.
-    const seller=sellerFor(line.url);
-    const verifySeller = !seller && (retailBySku(store,sku)?.verifySeller || sinkOffer(store,sku)?.verifySeller || checkPaintSeller(store,sku) || checkRugSeller(store,sku,line.name) || (store==='leroymerlin' && (isMuralName(line.name)||/\btapeta\b/i.test(line.name))));
+    const { seller, verifySeller, label } = orderSeller(line);
     const groupKey=JSON.stringify([store,seller,verifySeller]);
     const order: ShopOrder = storesMap.get(groupKey) ?? {
       store,seller,verifySeller,
-      label: store ? stores[store]+(seller?' · '+seller:verifySeller?' · sprawdź sprzedawcę':'') : 'Bez wybranego sklepu',
+      label,
       lines: [],
       subtotal: 0,
       missing: 0,
@@ -450,12 +454,29 @@ export function shoppingText(basket: RoomOrders, settings: OrderSettings) {
           ' · ' +
           (line.amount == null ? 'brak ceny' : asMoney(line.amount))
       );
-      const contents=line.unit==='opak.' && cartonContents(line.url,line.quantity);
-      if(contents) text.push(contents);
+      const facts = purchaseFacts({
+        ...line,
+        observedPLN: line.observedPrice && line.price != null && !line.conflict && !line.entered ? line.price / 100 : undefined,
+      });
+      const detail = [
+        line.price != null && line.quantity !== 1 ? asMoney(line.price) + ' / ' + line.unit : '',
+        facts.date, facts.code,
+      ].filter(Boolean);
+      if (detail.length) text.push(detail.join(' · '));
+      if (facts.contents) text.push(facts.contents);
+      if (facts.history) text.push(facts.history);
       if (line.entered) text.push('Cena wpisana do listy.');
+      if (line.conflict) text.push('Różne ceny tego produktu. Sprawdź każdą pozycję osobno.');
+      if (line.parts.some(p => p.projectEdit)) text.push('Uwzględniono korektę z zakupów remontu.');
+      if (basket.rooms.length > 1) {
+        const rooms = [...new Map(line.parts.map(p => [p.roomId, p.roomName])).values()];
+        text.push((line.sharedTool ? 'Wspólne narzędzie · ' : '') + rooms.join(' · '));
+        if (line.saving > 0) text.push('Osobno ' + quantityText(line.separate) + ' ' +
+          unitFor(line.separate, line.unit) + ' · razem o ' + asMoney(line.saving) + ' mniej.');
+      }
       const condition = storeCondition(line.url);
       if (condition) text.push(condition+'.');
-      if (line.url && !isWithdrawn(line.url)) text.push(line.url);
+      if (facts.link) text.push(facts.link);
     }
     const kit = cabinetKit(order.lines.filter(l=>!l.done && l.unit==='szt.'));
     if(kit)text.push(...cabinetPackingList(kit));
@@ -483,14 +504,30 @@ export function shoppingText(basket: RoomOrders, settings: OrderSettings) {
           : 'Dostawa wg cennika · ' + asMoney(order.delivery.grosze)
       );
     if (order.delivery.comparedCheckout!=null) text.push('O '+asMoney(order.delivery.comparedCheckout-order.delivery.grosze!)+' mniej niż przy jednym zamówieniu.');
+    if (order.missing) text.push('Brak ceny w tej grupie · ' + order.missing + ' poz.');
+    if (order.pending > order.missing) {
+      const known = !order.withdrawn && !order.missing && order.delivery.grosze != null;
+      const title = known ? (settings.pickup ? 'Do odbioru' : 'Razem z dostawą') :
+        order.withdrawn ? 'Wartość przed zamianą' : 'Wycenione produkty';
+      text.push(title + ' · ' + asMoney(order.subtotal + (known ? order.delivery.grosze! : 0)));
+    }
   }
-  text.push('', (basket.missing ? 'Produkty z ceną · ' : 'Produkty · ') + asMoney(basket.total));
+  text.push('', 'Pozostałe zakupy · ' + basket.remaining + ' poz.');
+  if (basket.remaining > basket.missing) text.push((basket.missing ? 'Produkty z ceną · ' : 'Produkty · ') + asMoney(basket.total));
+  if (basket.saving > 0) text.push('Wspólny zakup produktów · o ' + asMoney(basket.saving) + ' mniej niż osobno.');
+  const knownShipping = basket.orders.some(o => o.pending && o.delivery.grosze != null);
+  if (!settings.pickup) {
+    if (knownShipping)
+      text.push((basket.unknown ? 'Wycenione dostawy · ' : 'Dostawa · ') + asMoney(basket.shipping));
+    if (basket.unknown) text.push('Grupy bez wyceny dostawy · ' + basket.unknown);
+  }
   if (basket.missing) text.push('Brak ceny dla ' + basket.missing + ' poz.');
   if (settings.pickup) text.push('Odbiór własny. '+pickupNotice(basket)+(basket.unknown?' Wysyłka do potwierdzenia.':''));
   else if (basket.final != null) text.push('Szacunek z dostawą · ' + asMoney(basket.final));
+  else if (basket.remaining === basket.missing && !basket.shipping) text.push('Brak wyceny produktów. Potwierdź kwoty przed zakupem.');
   else
     text.push(
-      'Suma częściowa z rozpoznaną dostawą · ' +
+      (knownShipping ? 'Suma częściowa z wycenioną dostawą · ' : 'Suma częściowa bez dostawy · ') +
         asMoney(basket.total + basket.shipping) +
         '. Sprawdź brakujące kwoty.'
     );

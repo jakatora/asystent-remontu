@@ -6,7 +6,6 @@ import {
   estimateRoomCost,
   formatPln,
   formatPlNumber,
-  unitFor,
   type CostCategory,
   type CostLine,
 } from './room-cost';
@@ -25,8 +24,7 @@ function basinNotes(design:RoomDesign){
 }
 import { kitchenNotes } from './kitchen-elevation';
 import { productName } from './supplies';
-import { stores } from './store-finishes';
-import { sellerFor } from './cartons';
+import { escapeHtml, estimateLine, printReport, printTools, reportAmount, reportStyles } from './estimate-print';
 import { mountLines } from './wall-mount';
 import { WALL_IDS,WALL_LABELS_PL,resolveWallSurface } from './walls';
 import { parseProductLink } from './product-link';
@@ -159,18 +157,13 @@ function packNotes(rows: readonly CostLine[]) {
   return [...notes];
 }
 
-function quoteStore(line: CostLine) {
-  const product = line.url && parseProductLink(line.url);
-  const seller=sellerFor(line.url);
-  return product ? stores[product.store]+(seller?' · '+seller+' · tylko online':'') : '';
-}
-
 export function buildRoomCostSummary(design: RoomDesign): string {
   const cost = estimateRoomCost(design);
   const lines = [
     `Kosztorys: ${design.name}`,
     `Wymiary: ${formatPlNumber(design.lengthM)} × ${formatPlNumber(design.widthM)} × ${formatPlNumber(design.heightM)} m`,
-    `${cost.missingCount ? 'Suma częściowa' : 'Suma'}: ${formatPln(cost.totalPLN)}${cost.missingCount ? ' · Bez ceny: ' + cost.missingCount : ''}`,
+    `${cost.missingCount ? 'Suma częściowa' : 'Suma'}: ${reportAmount(cost)}${cost.missingCount ? ' · Bez ceny: ' + cost.missingCount : ''}`,
+    cost.includeLabor ? 'Produkty ' + reportAmount(cost,true) + ' · robocizna ' + formatPln(cost.laborTotalPLN) + ' · bez dostawy' : 'Bez dostawy i robocizny',
     '',
   ];
   const zones = wallNotes(design);
@@ -201,12 +194,7 @@ export function buildRoomCostSummary(design: RoomDesign): string {
     lines.push(
       `${categoryLabel(category)}: ${rows.every((l) => l.missing) ? 'Brak ceny' : formatPln(cost.byCategory[category])}`
     );
-    for (const line of rows) {
-      const unit = unitFor(line.quantity,line.unit);
-      lines.push(
-        `- ${line.name}: ${formatPlNumber(line.quantity, Number.isInteger(line.quantity) ? 0 : 2)} ${unit}${line.owned ? ' · 0,00 zł' : line.missing ? ' · Brak ceny' : ` × ${formatPln(line.unitPricePLN)} = ${formatPln(line.totalPLN)}`}${quoteStore(line) ? ' · ' + quoteStore(line) : ''}${line.url ? ' · ' + line.url : ''}`
-      );
-    }
+    for (const line of rows) lines.push(...estimateLine(line));
   }
   for (const [label, note] of packNotes(cost.lines)) lines.push('', label, note);
   lines.push('', 'Ceny orientacyjne. Sprawdź aktualną cenę w sklepie przed zakupem.');
@@ -216,32 +204,12 @@ export function buildRoomCostSummary(design: RoomDesign): string {
 export function buildRoomCostHtml(design: RoomDesign, imageUri?: string | null): string {
   const cost = estimateRoomCost(design);
   const zones = wallNotes(design);
-  const sections = ORDER.map((category) => {
-    const rows = cost.lines.filter((line) => line.category === category);
-    if (rows.length === 0) return '';
-    const body = rows
-      .map((line) => {
-        const unit = unitFor(line.quantity,line.unit);
-        return `<tr><td>${escapeHtml(line.name)}${quoteStore(line) ? '<br><small>'+escapeHtml(quoteStore(line))+'</small>' : ''}${line.url?.startsWith('https://') ? `<br><a href="${escapeHtml(line.url)}">Karta produktu</a>` : ''}</td><td>${formatPlNumber(line.quantity, Number.isInteger(line.quantity) ? 0 : 2)} ${escapeHtml(unit)}</td><td>${line.missing || line.owned ? '—' : formatPln(line.unitPricePLN)}</td><td>${line.missing ? 'Brak ceny' : formatPln(line.totalPLN)}</td></tr>`;
-      })
-      .join('');
-    return `<h2>${categoryLabel(category)} · ${rows.every((l) => l.missing) ? 'Brak ceny' : formatPln(cost.byCategory[category])}</h2><table><colgroup><col class="pozycja"><col class="ilosc"><col class="cena"><col class="wartosc"></colgroup><thead><tr><th>Pozycja</th><th>Ilość</th><th>Cena jedn.</th><th>Wartość</th></tr></thead><tbody>${body}</tbody></table>`;
-  }).join('');
-  const image = imageUri ? `<img src="${escapeHtml(imageUri)}" alt="Widok pomieszczenia" />` : '';
+  const { sections, budget, shopping } = printReport(cost, ORDER);
+  const image = imageUri && /^data:image\/(?:png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(imageUri)
+    ? `<img src="${escapeHtml(imageUri)}" alt="Widok pomieszczenia" />` : '';
+  const dimensions = escapeHtml(design.name) + ' · ' + formatPlNumber(design.lengthM) + ' × ' + formatPlNumber(design.widthM) + ' × ' + formatPlNumber(design.heightM) + ' m';
   return `<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kosztorys ${escapeHtml(design.name)}</title><style>
-    body{font-family:Arial,sans-serif;color:#0f172a;margin:24px;max-width:960px}
-    img{display:block;width:100%;height:auto;border-radius:12px;margin:12px 0}
-    table{width:100%;border-collapse:collapse;margin-bottom:16px;table-layout:fixed}
-    col.pozycja{width:46%} col.ilosc,col.cena,col.wartosc{width:18%}
-    th:nth-child(1),td:nth-child(1){width:46%}
-    th:nth-child(2),td:nth-child(2),th:nth-child(3),td:nth-child(3),th:nth-child(4),td:nth-child(4){width:18%}
-    th,td{border-bottom:1px solid #e2e8f0;text-align:left;padding:6px 4px;font-size:14px}
-    h1{font-size:24px} h2{font-size:16px;margin:18px 0 6px}
-    .usage{font-size:14px;line-height:1.55;overflow-wrap:anywhere;break-inside:avoid}
-    .total{font-size:20px;font-weight:700;margin-top:16px}
-    button{background:#C2410C;color:white;border:0;border-radius:8px;padding:10px 14px;font-size:15px}
-    tr{break-inside:avoid}td{overflow-wrap:anywhere}a{color:#9a3412}
-    @media(max-width:500px){body{margin:12px}th,td{font-size:13px;padding:7px 3px}}
+    ${reportStyles}
     .wall-zone{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid #e2e8f0;break-inside:avoid}
     .wall-zone svg{width:148px;height:108px;flex-shrink:0}
     .wall-zone p{font-size:14px;line-height:1.45;margin:4px 0;overflow-wrap:anywhere}
@@ -256,12 +224,12 @@ export function buildRoomCostHtml(design: RoomDesign, imageUri?: string | null):
     .tile-key{color:#475569}
     .cut-size{display:inline-block;border:1px solid #e2e8f0;border-radius:6px;margin:2px 6px 2px 0;padding:5px 8px;font-size:14px;max-width:100%}
     @media screen and (max-width:520px){.wall-zone{flex-direction:column;gap:8px}}
-    @media print{img{max-height:320px;object-fit:contain}svg{print-color-adjust:exact}}
-    @media print{button,.no-print{display:none !important}}
   </style></head><body>
-    <button class="no-print" onclick="window.print()">Drukuj / PDF</button>
+    ${printTools}
+    <main class="cost-view">
     <h1>Kosztorys pomieszczenia</h1>
-    <p>${escapeHtml(design.name)} · ${formatPlNumber(design.lengthM)} × ${formatPlNumber(design.widthM)} × ${formatPlNumber(design.heightM)} m</p>
+    <p class="caption">${dimensions}</p>
+    ${budget}
     ${image}
     ${
       zones.length
@@ -281,7 +249,7 @@ export function buildRoomCostHtml(design: RoomDesign, imageUri?: string | null):
         : ''
     }
     ${sections}
-    <p class="total">${cost.missingCount ? 'Suma częściowa (bez ceny ' + cost.missingCount + ')' : 'Razem'}: ${formatPln(cost.totalPLN)}</p>
+    <p class="total"><span>${cost.missingCount ? 'Suma częściowa' : 'Razem'}</span><span>${reportAmount(cost)}</span></p>
     <p>Ceny orientacyjne. Sprawdź aktualną cenę w sklepie przed zakupem.</p>
     ${packNotes(cost.lines).map(([label,note])=>'<p class="usage"><strong>'+escapeHtml(label)+'</strong><br>'+escapeHtml(note)+'</p>').join('')}
     ${muralNotes(design).map(({parts,diagram})=>'<section class="wall-zone">'+diagram+'<div><h2>Fototapeta</h2><p>'+parts.map(escapeHtml).join('<br>')+'</p></div></section>').join('')}
@@ -295,11 +263,14 @@ export function buildRoomCostHtml(design: RoomDesign, imageUri?: string | null):
     ${printJoinery(design)}
     ${printMounts(design)}
     ${printLayouts(design)}
+    </main>
+    <section class="list-view">
+      <h1>Lista do sklepu</h1>
+      <p class="caption">${dimensions}</p>
+      ${shopping}
+      <p class="caption">Ceny i dostępność potwierdź przed zakupem.</p>
+    </section>
   </body></html>`;
-}
-
-function escapeHtml(value: string): string {
-  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 // A slot on a plan is reusable. A paid-for cabinet must not discharge

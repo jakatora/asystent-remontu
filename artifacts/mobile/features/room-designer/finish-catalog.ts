@@ -34,6 +34,8 @@ export interface FinishProduct {
   readonly packageM2: number;
   readonly piecesPerPack?: number;
   readonly tileEan?: string;
+  /** Product code printed by the merchant, independent of the card's URL. */
+  readonly tileArticle?: string;
   readonly packagePricePLN?: number;
   readonly pricePerM2?: number;
   readonly priceKind: PriceKind;
