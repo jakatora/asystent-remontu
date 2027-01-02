@@ -98,7 +98,15 @@ describe('Cost estimate and shopping sheet', () => {
     ]) {
       expect(copy).toContain('Oferta wycofana');
       expect(copy).not.toContain(getFinishProduct(id)!.sourceUrl);
-      expect(copy).not.toMatch(/class="barcode"|Drożej|Taniej/);
+      expect(copy).not.toMatch(/EAN 5063022022509|Drożej|Taniej/);
+      // The active silicone still has a barcode. The retired tile must not.
+      if (copy.includes('<article>')) {
+        const rows = copy.match(/<article>[\s\S]*?<\/article>/g)!;
+        const oldRow = rows.find((row) => row.includes('5063022022509'));
+        expect(oldRow).toContain('Oferta wycofana');
+        expect(oldRow).not.toContain('class="barcode"');
+        expect(rows.find((row) => row.includes('EAN 5411183157064'))).toContain('class="barcode"');
+      }
       expect(copy).toContain('56,00 zł');
     }
   });

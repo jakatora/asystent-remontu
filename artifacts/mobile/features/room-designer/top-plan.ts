@@ -1,14 +1,19 @@
 import * as THREE from 'three';
 import { itemAabb } from './geometry';
-import { itemBaseYM, isCeilingKind } from './placement';
+import { itemBaseYM, isCeilingKind, kitchenCounterVariant } from './placement';
 import { openingStart, roomShapeOf, wallSegments } from './room-shape';
-import { TOP_PLAN_CUT_M } from './camera';
+import { TOP_PLAN_CUT_M, topOrthoHalfExtents, topPlanContentShift } from './camera';
 import type { CameraPresetId, RoomDesign, WallId } from '@/types/room-designer';
 
 const WALL_T = 0.1;
 const CUT_FILL = '#334155';
 const DIM = '#1E293B';
 const INNER = WALL_T / 2;
+const LABEL_WORLD_H = 0.2;
+/** Sprite quad is taller than the Inter glyphs because the canvas is padded. 24 px keeps the drawn text at least 12 px. */
+const LABEL_MIN_PX = 24;
+const STROKE_MIN_PX = 2;
+const DIM_STROKE_M = 0.012;
 
 const labelCache = new Map<string, THREE.Texture>();
 
@@ -119,9 +124,17 @@ function labelSprite(text: string, x: number, z: number): THREE.Sprite {
   sprite.scale.set(width, height, 1);
   sprite.position.set(x, 0.08, z);
   sprite.renderOrder = 6;
-  sprite.name = 'top-plan-dimension';
+  sprite.name = nameForLabel(text);
   sprite.userData.label = text;
+  sprite.userData.baseHeight = height;
+  sprite.userData.baseWidth = width;
+  sprite.userData.baseX = x;
+  sprite.userData.baseZ = z;
   return sprite;
+}
+
+function nameForLabel(text: string): string {
+  return text === 'LOD' ? 'top-plan-fridge-label' : 'top-plan-dimension';
 }
 
 function stroke(
@@ -144,6 +157,7 @@ function stroke(
   mesh.rotation.y = -Math.atan2(dz, dx);
   mesh.name = name;
   mesh.renderOrder = 5;
+  mesh.userData.baseStroke = width;
   return mesh;
 }
 
@@ -203,6 +217,112 @@ function lightSymbol(x: number, z: number): THREE.Group {
   bar(0.16, 0.012);
   bar(0.012, 0.16);
   return group;
+}
+
+function insetInsideWall(design: RoomDesign, x: number, z: number, radius: number): { x: number; z: number } {
+  const pad = INNER + radius + 0.04;
+  return {
+    x: Math.min(design.lengthM - pad, Math.max(pad, x)),
+    z: Math.min(design.widthM - pad, Math.max(pad, z)),
+  };
+}
+
+function planFill(
+  width: number,
+  depth: number,
+  x: number,
+  z: number,
+  color: string,
+  name: string
+): THREE.Mesh {
+  const mesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(Math.max(width, 0.04), Math.max(depth, 0.04)),
+    new THREE.MeshBasicMaterial({ color, depthTest: false })
+  );
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.set(x, 0.076, z);
+  mesh.name = name;
+  mesh.renderOrder = 3;
+  return mesh;
+}
+
+function planOutline(width: number, depth: number, x: number, z: number, name: string): THREE.Group {
+  const group = new THREE.Group();
+  group.name = name;
+  const hw = width / 2;
+  const hd = depth / 2;
+  group.add(stroke(x - hw, z - hd, x + hw, z - hd, CUT_FILL, 0.018, `${name}-edge`));
+  group.add(stroke(x + hw, z - hd, x + hw, z + hd, CUT_FILL, 0.018, `${name}-edge`));
+  group.add(stroke(x + hw, z + hd, x - hw, z + hd, CUT_FILL, 0.018, `${name}-edge`));
+  group.add(stroke(x - hw, z + hd, x - hw, z - hd, CUT_FILL, 0.018, `${name}-edge`));
+  return group;
+}
+
+function addCounterPlan(drawing: THREE.Group, design: RoomDesign, item: RoomDesign['items'][number]): void {
+  const box = itemAabb(item);
+  const width = box.maxX - box.minX;
+  const depth = box.maxY - box.minY;
+  drawing.add(planFill(width, depth, item.x, item.y, '#E7E5E4', 'top-plan-counter'));
+  drawing.add(planOutline(width, depth, item.x, item.y, 'top-plan-counter-outline'));
+  const cook = item.kind === 'kitchen-counter' && kitchenCounterVariant(item, design.items) === 'cook';
+  if (item.kind !== 'sink' && !cook) return;
+  const rad = (item.rotationDeg * Math.PI) / 180;
+  const local = (lx: number, lz: number) => ({
+    x: item.x + lx * Math.cos(rad) + lz * Math.sin(rad),
+    z: item.y - lx * Math.sin(rad) + lz * Math.cos(rad),
+  });
+  const sink = local(item.kind === 'sink' ? 0 : -item.widthM * 0.28, 0.02);
+  drawing.add(planFill(Math.min(item.widthM * 0.26, 0.52), Math.min(item.depthM * 0.4, 0.36), sink.x, sink.z, '#94A3B8', 'top-plan-sink'));
+  if (!cook) return;
+  const hob = local(0.08, 0.01);
+  drawing.add(planFill(item.widthM * 0.3, item.depthM * 0.46, hob.x, hob.z, '#0F172A', 'top-plan-hob'));
+  for (const [hx, hz] of [
+    [-0.07, -0.08],
+    [0.07, -0.08],
+    [-0.07, 0.08],
+    [0.07, 0.08],
+  ] as const) {
+    const burner = local(0.08 + hx, 0.01 + hz);
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(0.035, 0.05, 16),
+      new THREE.MeshBasicMaterial({ color: '#1E293B', side: THREE.DoubleSide, depthTest: false })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(burner.x, 0.078, burner.z);
+    ring.name = 'top-plan-burner';
+    ring.renderOrder = 4;
+    drawing.add(ring);
+  }
+}
+
+function addFridgePlan(drawing: THREE.Group, item: RoomDesign['items'][number]): void {
+  const box = itemAabb(item);
+  const width = box.maxX - box.minX;
+  const depth = box.maxY - box.minY;
+  drawing.add(planFill(width, depth, item.x, item.y, '#F8FAFC', 'top-plan-fridge'));
+  drawing.add(planOutline(width, depth, item.x, item.y, 'top-plan-fridge-outline'));
+  const rad = (item.rotationDeg * Math.PI) / 180;
+  const frontX = item.x + Math.sin(rad) * (item.depthM / 2);
+  const frontZ = item.y + Math.cos(rad) * (item.depthM / 2);
+  const hingeX = frontX - Math.cos(rad) * (item.widthM / 2);
+  const hingeZ = frontZ + Math.sin(rad) * (item.widthM / 2);
+  const radius = Math.min(item.widthM, 0.55);
+  let prevX = hingeX + Math.sin(rad) * radius;
+  let prevZ = hingeZ + Math.cos(rad) * radius;
+  for (let i = 1; i <= 10; i++) {
+    const t = (i / 10) * (Math.PI / 2);
+    const nextX = hingeX + Math.sin(rad + t) * radius;
+    const nextZ = hingeZ + Math.cos(rad + t) * radius;
+    drawing.add(stroke(prevX, prevZ, nextX, nextZ, '#64748B', 0.012, 'top-plan-fridge-swing'));
+    prevX = nextX;
+    prevZ = nextZ;
+  }
+  drawing.add(stroke(hingeX, hingeZ, hingeX + Math.sin(rad) * radius, hingeZ + Math.cos(rad) * radius, '#334155', 0.016, 'top-plan-fridge-leaf'));
+  const label = labelSprite('LOD', item.x, item.y);
+  label.scale.set(label.scale.x * 0.7, label.scale.y * 0.7, 1);
+  label.userData.baseHeight = label.scale.y;
+  label.userData.baseWidth = label.scale.x;
+  drawing.add(label);
 }
 
 function installSymbol(kind: 'outlet' | 'light-switch' | 'wall-light-point', x: number, z: number): THREE.Group {
@@ -286,7 +406,9 @@ function addDimension(
     drawing.add(stroke(ax - tick, az, ax + tick, az, DIM, 0.012, 'top-plan-dim-tick'));
     drawing.add(stroke(bx - tick, bz, bx + tick, bz, DIM, 0.012, 'top-plan-dim-tick'));
   }
-  drawing.add(labelSprite(text, labelX, labelZ));
+  const label = labelSprite(text, labelX, labelZ);
+  label.userData.planSide = Math.abs(bx - ax) >= Math.abs(bz - az) ? 'south' : 'east';
+  drawing.add(label);
 }
 
 function roomClipPlanes(design: RoomDesign): THREE.Plane[] {
@@ -349,26 +471,15 @@ export function addTopPlanDrawing(group: THREE.Group, design: RoomDesign, camera
       const box = itemAabb(item);
       drawing.add(dashedRect(box.maxX - box.minX, box.maxY - box.minY, item.x, item.y));
     }
-    if (item.kind === 'fridge') {
-      const box = itemAabb(item);
-      const footprint = new THREE.Mesh(
-        new THREE.PlaneGeometry(box.maxX - box.minX, box.maxY - box.minY),
-        new THREE.MeshBasicMaterial({ color: '#E2E8F0', depthTest: false })
-      );
-      footprint.rotation.x = -Math.PI / 2;
-      footprint.position.set(item.x, 0.075, item.y);
-      footprint.name = 'top-plan-fridge';
-      footprint.renderOrder = 3;
-      drawing.add(footprint);
-      const outline = dashedRect(box.maxX - box.minX, box.maxY - box.minY, item.x, item.y);
-      outline.name = 'top-plan-fridge-outline';
-      drawing.add(outline);
+    if (item.kind === 'kitchen-counter' || item.kind === 'sink') addCounterPlan(drawing, design, item);
+    if (item.kind === 'fridge') addFridgePlan(drawing, item);
+    if (isCeilingKind(item.kind)) {
+      const point = insetInsideWall(design, item.x, item.y, 0.09);
+      drawing.add(lightSymbol(point.x, point.z));
     }
-    if (isCeilingKind(item.kind)) drawing.add(lightSymbol(item.x, item.y));
     if (item.kind === 'outlet' || item.kind === 'light-switch' || item.kind === 'wall-light-point') {
-      const x = Math.min(design.lengthM - INNER - 0.06, Math.max(INNER + 0.06, item.x));
-      const z = Math.min(design.widthM - INNER - 0.06, Math.max(INNER + 0.06, item.y));
-      drawing.add(installSymbol(item.kind, x, z));
+      const point = insetInsideWall(design, item.x, item.y, 0.05);
+      drawing.add(installSymbol(item.kind, point.x, point.z));
     }
   }
 
@@ -402,6 +513,8 @@ export function applyTopPlanDrawing(root: THREE.Object3D, design: RoomDesign, pr
   const top = preset === 'top';
   const drawing = root.getObjectByName('top-plan-drawing');
   if (drawing) drawing.visible = top;
+  applyTopPlanShadows(root, top);
+  applyTopPlanJoints(root, design, top);
 
   const planes = top && roomShapeOf(design) === 'rect' ? roomClipPlanes(design) : null;
   for (const item of design.items) {
@@ -434,6 +547,8 @@ export function applyTopPlanDrawing(root: THREE.Object3D, design: RoomDesign, pr
       item.kind === 'wall-cabinet' ||
       item.kind === 'range-hood' ||
       item.kind === 'fridge' ||
+      item.kind === 'kitchen-counter' ||
+      item.kind === 'sink' ||
       item.kind === 'outlet' ||
       item.kind === 'light-switch' ||
       item.kind === 'wall-light-point'
@@ -443,6 +558,114 @@ export function applyTopPlanDrawing(root: THREE.Object3D, design: RoomDesign, pr
     }
     if (itemBaseYM(item, design.heightM) >= TOP_PLAN_CUT_M - 0.02) node.visible = false;
   }
+
+  applyTopPlanShadows(root, true);
+  applyTopPlanJoints(root, design, true);
+}
+
+/**
+ * 60 cm floor tiles are boxes with a gap. From straight above, the shaded sides of
+ * those boxes read as rules through the chairs, which sit on the 1,80 m and 2,40 m joints.
+ * The top plan hides the tile boxes and paints the floor with the room colour.
+ */
+function applyTopPlanJoints(root: THREE.Object3D, design: RoomDesign, top: boolean): void {
+  const tiles = root.getObjectByName('floor-tiles');
+  if (tiles) tiles.visible = !top;
+  const floor = root.getObjectByName('floor') as THREE.Mesh | undefined;
+  if (!floor || Array.isArray(floor.material)) return;
+  const material = floor.material as THREE.MeshStandardMaterial;
+  if (!material.color) return;
+  if (top) {
+    if (floor.userData.jointBeforeTop === undefined) floor.userData.jointBeforeTop = material.color.getHex();
+    material.color.set(design.floorColor || '#D6D3D1');
+  } else if (floor.userData.jointBeforeTop !== undefined) {
+    material.color.setHex(Number(floor.userData.jointBeforeTop));
+  }
+}
+
+function applyTopPlanShadows(root: THREE.Object3D, top: boolean): void {
+  root.traverse((obj) => {
+    const light = obj as THREE.Light;
+    if (!light.isLight) return;
+    if (top) {
+      if (light.userData.castShadowBeforeTop === undefined) light.userData.castShadowBeforeTop = light.castShadow;
+      light.castShadow = false;
+    } else if (light.userData.castShadowBeforeTop !== undefined) {
+      light.castShadow = Boolean(light.userData.castShadowBeforeTop);
+    }
+  });
+  root.traverse((obj) => {
+    const mesh = obj as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    if (mesh.name.startsWith('floor') || mesh.name === 'ground' || mesh.userData.floor) {
+      if (top) {
+        if (mesh.userData.receiveShadowBeforeTop === undefined) mesh.userData.receiveShadowBeforeTop = mesh.receiveShadow;
+        mesh.receiveShadow = false;
+      } else if (mesh.userData.receiveShadowBeforeTop !== undefined) {
+        mesh.receiveShadow = Boolean(mesh.userData.receiveShadowBeforeTop);
+      }
+    }
+  });
+}
+
+/** Grow the top frame when a short canvas needs larger dimension labels. */
+export function topPlanFrame(
+  design: Pick<RoomDesign, 'lengthM' | 'widthM'>,
+  aspect: number,
+  zoom: number,
+  canvasHeight: number
+): { halfW: number; halfH: number } {
+  let frame = topOrthoHalfExtents(design, aspect, zoom);
+  let pad = 0;
+  const shiftX = topPlanContentShift(design).x;
+  for (let i = 0; i < 8; i++) {
+    const ppm = canvasHeight / Math.max(0.001, 2 * frame.halfH);
+    const labelH = Math.max(LABEL_WORLD_H, LABEL_MIN_PX / Math.max(ppm, 1));
+    const labelW = labelH * 3.4;
+    const dim = 0.05 + 0.24;
+    // fitTopPlanMarks shifts the east label out by half the extra width, so the right edge is the full scaled width.
+    const labelRight = design.lengthM + dim + 0.1 + labelW;
+    const cameraRight = design.lengthM / 2 + shiftX + frame.halfW;
+    const overflow = labelRight + 0.08 - cameraRight;
+    if (overflow <= 0.002) return frame;
+    pad += overflow + 0.04;
+    const next = topOrthoHalfExtents(design, aspect, zoom, pad);
+    if (Math.abs(next.halfW - frame.halfW) < 0.002 && Math.abs(next.halfH - frame.halfH) < 0.002) return next;
+    frame = next;
+  }
+  return frame;
+}
+
+/** Keep dimension glyphs at least 12 CSS px and strokes readable on a narrow canvas. */
+export function fitTopPlanMarks(root: THREE.Object3D, canvasHeight: number, halfH: number): void {
+  const drawing = root.getObjectByName('top-plan-drawing');
+  if (!drawing?.visible) return;
+  const ppm = canvasHeight / Math.max(0.001, 2 * halfH);
+  const labelH = Math.max(LABEL_WORLD_H, LABEL_MIN_PX / Math.max(ppm, 1));
+  const strokeW = Math.max(DIM_STROKE_M, STROKE_MIN_PX / Math.max(ppm, 1));
+  drawing.traverse((obj) => {
+    if (obj.name === 'top-plan-dimension' || obj.name === 'top-plan-fridge-label') {
+      const sprite = obj as THREE.Sprite;
+      const baseH = Number(sprite.userData.baseHeight) || LABEL_WORLD_H;
+      const baseW = Number(sprite.userData.baseWidth) || baseH * 3.2;
+      const scale = labelH / LABEL_WORLD_H;
+      sprite.scale.set(baseW * scale, baseH * scale, 1);
+      const baseX = Number(sprite.userData.baseX);
+      const baseZ = Number(sprite.userData.baseZ);
+      if (Number.isFinite(baseX) && Number.isFinite(baseZ)) {
+        sprite.position.x = baseX;
+        sprite.position.z = baseZ;
+        // Keep the larger glyphs outside the dimension line instead of growing back over it.
+        if (sprite.userData.planSide === 'east') sprite.position.x = baseX + (sprite.scale.x - baseW) / 2;
+        if (sprite.userData.planSide === 'south') sprite.position.z = baseZ + (sprite.scale.y - baseH) / 2;
+      }
+    }
+    if (obj.name === 'top-plan-dim-line' || obj.name === 'top-plan-dim-tick') {
+      const mesh = obj as THREE.Mesh;
+      const base = Number(mesh.userData.baseStroke) || DIM_STROKE_M;
+      mesh.scale.z = strokeW / base;
+    }
+  });
 }
 
 export function topPlanClipPlane(): THREE.Plane {

@@ -27,10 +27,16 @@ const parity = [
 const right = odd.map((bits) => bits.replace(/[01]/g, (b) => (b === '1' ? '0' : '1')));
 const even = right.map((bits) => Array.from(bits).reverse().join(''));
 
+export function validGtin(code?: string): code is string {
+  if (!code || !/^(?:\d{8}|\d{12,14})$/.test(code) || /^0+$/.test(code)) return false;
+  let sum = 0;
+  for (let i = code.length - 1, weight = 1; i >= 0; i--, weight = 4 - weight) sum += Number(code[i]) * weight;
+  return sum % 10 === 0;
+}
+
 export function barcodeSvg(ean?: string) {
-  if (!ean || !/^\d{13}$/.test(ean) || /^0+$/.test(ean)) return '';
+  if (!validGtin(ean) || ean.length !== 13) return '';
   const digits = Array.from(ean, Number);
-  if (digits.reduce((sum, n, i) => sum + n * (i % 2 ? 3 : 1), 0) % 10) return '';
   const left = digits
     .slice(1, 7)
     .map((n, i) => (parity[digits[0]][i] === 'L' ? odd : even)[n])

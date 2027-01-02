@@ -13,8 +13,8 @@ import {
   pickItemFromScene,
   updateWallCutaway,
 } from '@/features/room-designer/three-builder';
-import { cameraForPreset, roomFov, topOrthoHalfExtents, topPlanContentShift } from '@/features/room-designer/camera';
-import { topPlanClipPlane } from '@/features/room-designer/top-plan';
+import { cameraForPreset, roomFov, topPlanContentShift } from '@/features/room-designer/camera';
+import { fitTopPlanMarks, topPlanClipPlane, topPlanFrame } from '@/features/room-designer/top-plan';
 import {
   clampMountBase,
   draggedPosition,
@@ -147,7 +147,7 @@ export function RoomView3D({
       const base = cameraForPreset('top', designRef.current);
       const baseRadius = Math.hypot(base.position[0] - base.target[0], base.position[1] - base.target[1], base.position[2] - base.target[2]);
       const zoom = Math.max(0.45, baseRadius / Math.max(radius, 0.2));
-      const { halfW, halfH } = topOrthoHalfExtents(designRef.current, camera.aspect, zoom);
+      const { halfW, halfH } = topPlanFrame(designRef.current, camera.aspect, zoom, canvas.clientHeight || 280);
       topCamera.left = -halfW;
       topCamera.right = halfW;
       topCamera.top = halfH;
@@ -158,6 +158,7 @@ export function RoomView3D({
       topCamera.lookAt(target[0] + shift.x, 0, target[2] + shift.z);
       topCamera.updateProjectionMatrix();
       renderer.clippingPlanes = preset === 'top' ? [topClip] : [];
+      renderer.shadowMap.enabled = preset !== 'top';
     };
     let root = buildThreeRoom(designRef.current, presetRef.current);
     fitTexturesToRenderer(root, renderer);
@@ -254,6 +255,7 @@ export function RoomView3D({
       const fov = cam.detail ? detailFov(cam.fov, camera.aspect) : roomFov(cam.fov, camera.aspect, presetRef.current, current);
       syncCameras(cam.position, cam.target, fov, presetRef.current, Math.hypot(cam.position[0] - cam.target[0], cam.position[1] - cam.target[1], cam.position[2] - cam.target[2]));
       updateWallCutaway(root, current, cam.position, presetRef.current, cam.detail ? selectedRef.current : null);
+      if (presetRef.current === 'top') fitTopPlanMarks(root, canvas.clientHeight || 280, topCamera.top);
       applyPreviewLift(root, previewLift.current?.id ?? null, previewLift.current?.baseM ?? null);
       const collidingNow = collidingIds(current.items, current.heightM);
       highlightSelectedItem(root, cam.detail ? null : selectedRef.current, collidingNow);

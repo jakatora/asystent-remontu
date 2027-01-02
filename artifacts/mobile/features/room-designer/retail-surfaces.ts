@@ -2,6 +2,7 @@ import { finishFacts, finishProperties } from './finish-properties';
 import {CEILING_PAINTS} from '@/data/designer-ceiling-paints';
 import {PAPER_ROLLS} from '@/data/designer-murals';
 import type { ColorFamily, FinishProduct } from './finish-catalog';
+import { MATCHED_SURFACES } from '@/data/designer-pack-labels';
 import { SURFACE_FACTS } from '@/data/designer-surfaces';
 import { parseProductLink } from './product-link';
 import { stores, type Store } from './store-finishes';
@@ -14,6 +15,7 @@ type Base = {
   image?: string;
   colour?: string;
   detail?: string;
+  finish?: string;
   fetchedAt: string;
   currency: 'PLN';
   value?: number;
@@ -80,7 +82,7 @@ function toSurface(f: SurfaceFact, original?: FinishProduct): FinishProduct {
       name: f.name,
       colour: f.colour,
       pattern: f.kind === 'wall-panel' ? f.detail : undefined,
-      finish: finishFacts(f)?.finish ?? (nature ? 'mat' : undefined),
+      finish: finishFacts(f)?.finish ?? f.finish ?? (nature ? 'mat' : undefined),
     }),
     dryOnly: true,
     searchKeywords: [f.sku, f.colour, f.detail].filter(Boolean).join(' '),
@@ -154,6 +156,7 @@ function toSurface(f: SurfaceFact, original?: FinishProduct): FinishProduct {
     tileWM: f.widthMm / 1000,
     tileHM: f.lengthMm / 1000,
     packageM2: f.pack,
+    piecesPerPack: f.count,
     pricePerM2: f.priceM2,
     soldByPiece: f.soldByPiece,
     wasteRatio: /jodeł/.test(pattern) ? 0.15 : 0.1,
@@ -165,7 +168,7 @@ function key(url: string) {
   return ref ? ref.store + ':' + ref.sku : url;
 }
 export function retailSurfaces(base: readonly FinishProduct[]): FinishProduct[] {
-  const facts = new Map([...SURFACE_FACTS,...PAPER_ROLLS,...CEILING_PAINTS].map((f) => [key(f.sourceUrl), f]));
+  const facts = new Map([...MATCHED_SURFACES,...SURFACE_FACTS,...PAPER_ROLLS,...CEILING_PAINTS].map((f) => [key(f.sourceUrl), f]));
   const existing = base.map((row) => {
     const id = key(row.sourceUrl),
       f = facts.get(id);

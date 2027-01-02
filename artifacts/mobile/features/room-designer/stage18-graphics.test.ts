@@ -42,7 +42,8 @@ describe('stage 18 top plan', () => {
     const counter = kitchen.items.find((item) => item.kind === 'kitchen-counter')!;
     const cabinet = kitchen.items.find((item) => item.kind === 'wall-cabinet')!;
     const hood = kitchen.items.find((item) => item.kind === 'range-hood')!;
-    expect(root.getObjectByName(`item-${counter.id}`)?.visible).toBe(true);
+    expect(root.getObjectByName(`item-${counter.id}`)?.visible).toBe(false);
+    expect(root.getObjectByName('top-plan-counter')).toBeTruthy();
     expect(root.getObjectByName(`item-${cabinet.id}`)?.visible).toBe(false);
     expect(root.getObjectByName(`item-${hood.id}`)?.visible).toBe(false);
     expect(root.getObjectByName('top-plan-upper')).toBeTruthy();

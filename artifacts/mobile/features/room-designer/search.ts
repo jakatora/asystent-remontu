@@ -141,13 +141,20 @@ const forms: Record<string, string> = {
   polki: 'polka',
   blaty: 'blat',
 };
+// A copied EAN-13 or the three groups printed under the bars. Recognize only
+// standalone labels so that dimensions and product names keep their meaning.
+function parseEanQuery(input: string) {
+  const match = input.trim().match(/^(?:(?:ean|gtin)(?:-?13)?[ :\t]*)?(\d)\s*(\d{6})\s*(\d{6})$/i);
+  return match?.slice(1).join('');
+}
+
 export function searchTerms(value: string) {
   return termsForIndex(value, false);
 }
 // The first production index kept some Polish inflections and units intact.
 export function termsForIndex(value: string, original: boolean) {
   const aliases = original ? originalForms : forms;
-  let clean = value
+  let clean = (parseEanQuery(value) ?? value)
     .toLowerCase()
     .replace(/ł/g, 'l')
     .normalize('NFD')

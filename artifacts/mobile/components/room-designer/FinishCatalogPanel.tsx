@@ -15,6 +15,7 @@ import { CompareFinishes } from './CompareFinishes';
 import { DeliveryOptions, useDestination } from './DeliveryDestination';
 import { FinishShippingLine } from './FinishShipment';
 import { sortFinishDelivery } from '@/features/room-designer/finish-delivery';
+import { PackAlternative } from './PackAlternative';
 import { TileSubstitutes } from './TileSubstitutes';
 import { TilePackPrice } from './TilePackPrice';
 import { canPriceTilePack, surfaceRate, tilePriceReference } from '@/features/room-designer/tile-pack-price';
@@ -575,6 +576,9 @@ export function FinishCatalogPanel({
               {cartonContents(selected.sourceUrl,qty.packages)}
             </Txt>
           )}
+          {selected.packEan && !selected.otherEan && (
+            <Txt testID="pack-code" selectable style={{ fontSize: 13, color: Colors.text }}>EAN {selected.packEan}</Txt>
+          )}
           {selected.formatNote && (
             <Txt style={{ fontSize: 12, color: '#92400E', lineHeight: 17 }}>{selected.formatNote}</Txt>
           )}
@@ -585,7 +589,7 @@ export function FinishCatalogPanel({
             {design.priceOverrides?.[selected.id] != null
               ? ' · Twoja cena'
               : selected.fetchedAt && qty.totalPLN != null
-                ? ' · ' + formatPlDate(selected.fetchedAt)
+                ? (selected.priceKind === 'orientacyjna' ? ' · Szacunek · ' : ' · ') + formatPlDate(selected.fetchedAt)
                 : ''}
           </Txt>
           {design.priceOverrides?.[selected.id] == null && (
@@ -595,6 +599,17 @@ export function FinishCatalogPanel({
             <Action id="enter-pack-price"
               label={qty.unitPricePLN == null ? 'Wpisz cenę paczki' : 'Zmień cenę · ' + formatPln(qty.unitPricePLN) + ' / opak.'}
               press={() => setEditingPack({ product: selected, quantity: qty, inRoom: true })}/>
+          )}
+          {selected.packEan && !selected.otherEan && (
+            <PackAlternative
+              key={[target, accentWall, selected.id].join(':')}
+              design={design}
+              product={selected}
+              delivery={delivery}
+              target={target}
+              wall={accentWall}
+              onPick={(item) => { onPick(item); toTop(); }}
+            />
           )}
           {tileSizeOf(selected) && (qty.totalPLN == null || isWithdrawn(selected.sourceUrl)) && (
             <TileSubstitutes

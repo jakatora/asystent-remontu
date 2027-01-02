@@ -14,8 +14,8 @@ import {
   pickItemFromScene,
   updateWallCutaway,
 } from '@/features/room-designer/three-builder';
-import { cameraForPreset, roomFov, topOrthoHalfExtents, topPlanContentShift } from '@/features/room-designer/camera';
-import { topPlanClipPlane } from '@/features/room-designer/top-plan';
+import { cameraForPreset, roomFov, topPlanContentShift } from '@/features/room-designer/camera';
+import { fitTopPlanMarks, topPlanClipPlane, topPlanFrame } from '@/features/room-designer/top-plan';
 import {
   clampMountBase,
   draggedPosition,
@@ -408,7 +408,12 @@ export function RoomView3D({
           const base = cameraForPreset('top', designRef.current);
           const baseRadius = Math.hypot(base.position[0] - base.target[0], base.position[1] - base.target[1], base.position[2] - base.target[2]);
           const radius = Math.hypot(position[0] - target[0], position[1] - target[1], position[2] - target[2]);
-          const { halfW, halfH } = topOrthoHalfExtents(designRef.current, aspect, Math.max(0.45, baseRadius / Math.max(radius, 0.2)));
+          const { halfW, halfH } = topPlanFrame(
+            designRef.current,
+            aspect,
+            Math.max(0.45, baseRadius / Math.max(radius, 0.2)),
+            Math.max(1, sizeRef.current.height)
+          );
           current.topCamera.left = -halfW;
           current.topCamera.right = halfW;
           current.topCamera.top = halfH;
@@ -420,11 +425,16 @@ export function RoomView3D({
           current.topCamera.updateProjectionMatrix();
           current.camera = activePreset === 'top' ? current.topCamera : current.perspective;
           current.renderer.clippingPlanes = activePreset === 'top' ? [topClip] : [];
+          current.renderer.shadowMap.enabled = activePreset !== 'top';
         };
 
         const tick = () => {
           const current = stateRef.current;
           if (!current || !alive.current) return;
+          const viewH = Math.max(1, sizeRef.current.height);
+          const bufferW = current.gl.drawingBufferWidth;
+          const bufferH = current.gl.drawingBufferHeight;
+          if (bufferW > 0 && bufferH > 0) current.renderer.setSize(bufferW, bufferH, false);
           const designNow = designRef.current;
           const nextKey = JSON.stringify({
             id: designNow.id,
@@ -480,6 +490,7 @@ export function RoomView3D({
             [current.camera.position.x, current.camera.position.y, current.camera.position.z],
             presetRef.current, orbitRef.current.detail ? selectedRef.current : null
           );
+          if (presetRef.current === 'top') fitTopPlanMarks(current.root, viewH, current.topCamera.top);
           applyPreviewLift(current.root, previewLift.current?.id ?? null, previewLift.current?.baseM ?? null);
           highlightSelectedItem(
             current.root,

@@ -497,13 +497,15 @@ export function topPlanContentShift(design: Pick<RoomDesign, 'lengthM' | 'widthM
 export function topOrthoHalfExtents(
   design: Pick<RoomDesign, 'lengthM' | 'widthM'>,
   aspect: number,
-  zoom = 1
+  zoom = 1,
+  padM = 0
 ): { halfW: number; halfH: number } {
   const safeAspect = Math.max(0.2, aspect);
   const safeZoom = Math.max(0.35, zoom);
   const content = topPlanContentHalf(design);
-  let halfW = content.halfW / TOP_PLAN_FILL / safeZoom;
-  let halfH = content.halfH / TOP_PLAN_FILL / safeZoom;
+  const pad = Math.max(0, padM);
+  let halfW = (content.halfW + pad) / TOP_PLAN_FILL / safeZoom;
+  let halfH = (content.halfH + pad) / TOP_PLAN_FILL / safeZoom;
   if (halfW / halfH > safeAspect) halfH = halfW / safeAspect;
   else halfW = halfH * safeAspect;
   return { halfW, halfH };

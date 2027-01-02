@@ -23,6 +23,8 @@ if (command === 'pack') {
   const { MK_TILES, MK_PARTIAL } = await import('../artifacts/mobile/data/designer-merkury-tiles.ts');
   const { RETAIL_TILES } = await import('../artifacts/mobile/data/designer-finishes.ts');
   const { MURALS,PAPER_ROLLS } = await import('../artifacts/mobile/data/designer-murals.ts');
+  const { HANDLES } = await import('../artifacts/mobile/data/designer-handles.ts');
+  const { WORKTOPS } = await import('../artifacts/mobile/data/designer-worktops.ts');
   const { SURFACE_FACTS } = await import('../artifacts/mobile/data/designer-surfaces.ts');
   const { CARTONS } = await import('../artifacts/mobile/data/designer-cartons.ts');
   const { KITCHEN_TAPS } = await import('../artifacts/mobile/data/designer-taps.ts');
@@ -41,6 +43,8 @@ if (command === 'pack') {
   const links = JSON.parse(
     readFileSync(new URL('../artifacts/mobile/data/designer-links.json', import.meta.url), 'utf8')
   );
+  const { PACK_LABELS } = await import('../artifacts/mobile/data/designer-pack-labels.ts');
+  const reviewed = new Map(PACK_LABELS.map(p => [p.sourceUrl, p]));
   const all = new Map();
   const identity = (ref) => ref.store + ':' + ref.sku;
   const withdrawn = new Set([...WITHDRAWN,...CAST_RETIRED,...rugs.retired].map((url) => identity(parseProductLink(url))));
@@ -52,7 +56,10 @@ if (command === 'pack') {
     const { name } = item;
     let image = item.image || prev?.image || null;
     if (image && (!image.startsWith('https://') || !host.test(new URL(image).hostname))) image = null;
-    const terms = productTerms([name, ref.sku, item.ean || prev?.ean].join(' '));
+    const label = reviewed.get(ref.url);
+    // Both codes are search terms on a shared listing, neither identifies it uniquely.
+    const ean = label ? (label.other ? undefined : label.ean) : item.ean || prev?.ean;
+    const terms = productTerms([name, ref.sku, ean, label?.ean, label?.other, item.article].join(' '));
     if (terms.includes('plytka') && isTileTitle(name)) terms.push('finishcandidate');
     all.set(identity(ref), {
       store: ref.store,
@@ -60,7 +67,7 @@ if (command === 'pack') {
       name,
       url: ref.url,
       image,
-      ean: item.ean || prev?.ean,
+      ean,
       words: terms.map((t) => t.replaceAll('.', 'd')).join(' '),
     });
   }
@@ -95,6 +102,10 @@ if (command === 'pack') {
     ...BED_PARTS,
   ])
     add(item.sourceUrl, item);
+  for (const item of [...HANDLES, ...WORKTOPS]) {
+    const ean = item.store === 'bricomarche' ? item.article : item.store === 'castorama' ? item.sku : undefined;
+    add(item.sourceUrl, { ...item, ean });
+  }
   // The original, hand-checked finishes are part of the app catalogue too.
   // Resolve its Expo aliases only in the local pack step. The standalone
   // server-side merge must continue to work with just Node and the bundle.

@@ -60,7 +60,7 @@ module.exports = async function transfer(page, shot) {
     assert.match(await el('measure-result').innerText(), /6 opak.*1037,34/);
     await check('ready');
     await click('measure-apply');
-    await page.getByText(/Podłoga · 7,04 m² · 6 opak.*1037,34 zł/).waitFor({ timeout: 8000 });
+    await page.getByTestId('selected-surface-quantity').filter({ hasText: /Podłoga · 7,04 m² · 6 opak.*1037,34\s+zł/ }).waitFor({ timeout: 8000 });
     await check('cost');
     await page.keyboard.press('Control+z');
     await tap('Zakupy');

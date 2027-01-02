@@ -1,3 +1,4 @@
+import { validGtin } from './product-barcode';
 import { reviewedTiles, withdrawnTiles } from './tile-offers';
 import type { ColorFamily, FinishProduct } from './finish-catalog';
 import { finishFacts, finishProperties } from './finish-properties';
@@ -92,9 +93,7 @@ function appearance(fact: TileFact) {
 // can match a barcode explicitly listed in another retailer's specification.
 function tileEan(fact: TileFact) {
   const code = fact.ean ?? (fact.store === 'castorama' ? fact.sku : undefined);
-  if (!code || !/^\d{13}$/.test(code) || /^0+$/.test(code)) return;
-  const sum = Array.from(code).reduce((n, d, i) => n + Number(d) * (i % 2 ? 3 : 1), 0);
-  return sum % 10 === 0 ? code : undefined;
+  return validGtin(code) && code.length === 13 ? code : undefined;
 }
 
 function asTile(fact: TileFact, previous?: FinishProduct): FinishProduct {
