@@ -1,5 +1,6 @@
 import { isWithdrawn } from './withdrawn-products';
 import { currentSinkOffer, sinkOffers, sinkOffer } from './reviewed-sinks';
+import { cabinetCurrent, cabinetOffers } from './reviewed-cabinets';
 import { checkTapIds, shopOnlyTapIds, tapOffers, currentTapOffer } from './reviewed-bath-taps';
 import { LM_HOME_DELIVERY } from '@/data/designer-lm-delivery';
 import { reviewedTiles, storeOnlyTiles } from './tile-offers';
@@ -87,6 +88,7 @@ export function sellerFor(url?: string) {
 const market = new Map<string, { article?: string; unitsPerCarton?: number; perPiecePLN?: number }>(
   [...MK_TILES, ...MK_PARTIAL].map((c) => ['store:merkurymarket:' + c.sku, c])
 );
+for (const c of cabinetOffers.values()) market.set('store:merkurymarket:' + c.sku, c);
 const toConfirm = new Set(MK_CHECK.map((url) => parseProductLink(url)!.sku));
 export function marketInfo(key?: string) {
   if (!key) return;
@@ -152,6 +154,9 @@ export function homeDeliveryFrom(url: string, seller: string | undefined, now: n
 }
 export function storeCondition(url?: string, now = Date.now()) {
   const condition = productCondition(url);
+  const cabinet = url && cabinetOffers.get(url);
+  if(cabinet && cabinetCurrent(cabinet,now) && !condition)
+    return (cabinet.onRequest ? 'Na zamówienie' : 'Realizacja') + ' · do ' + cabinet.leadDays + ' dni roboczych';
   const sink = url && sinkOffers.get(url);
   if (sink && sink.store === 'merkurymarket' && sink.leadDays && currentSinkOffer(sink, now) && !condition)
     return (sink.onRequest ? 'Na zamówienie' : 'Realizacja') + ' · do ' + sink.leadDays + ' dni roboczych';

@@ -49,13 +49,22 @@ describe('Sinks in the plan, shop and kitchen orders', () => {
     expect(list.length).toBe(231);
     expect(list[0].c).toBe(compact);
     expect(list[0].set).toEqual({ fixed: 76700, shipping: 4500, total: 94100, split: false });
-    expect(list.find((o) => o.c === go)?.set).toEqual({
+    expect(list.find((o) => o.c === go)?.set).toMatchObject({
       fixed: 76700,
-      shipping: 17400,
-      total: 146000,
-      split: true,
+      shipping: 12900,
+      total: 141500,
+      split: false,
+      label: 'Wycena koszyka z 02.01.2027',
     });
-    expect(rankedSinkSets(selectSinks({ ...options, destination: warsaw }))).toEqual([]);
+    const nationwide = rankedSinkSets(selectSinks({ ...options, destination: warsaw }));
+    expect(nationwide).toHaveLength(231);
+    expect(nationwide[0].c).toBe(compact);
+    expect(nationwide[0].set).toMatchObject({ total: 101999, shipping: 12399, saving: 501, split: true });
+    for (const o of nationwide) {
+      expect(o.set?.total).toBe(
+        previewSinkOrder(draft, base.item.id, { ...spec(o.c), side: o.side }, warsaw)?.total
+      );
+    }
     const selected = rankedSinkSets(selectSinks({ ...options, tapKey: sinkKey(mixer) }));
     expect(selected.every((o) => !o.c.tap)).toBe(true);
     expect(selected.find((o) => o.c === pico)?.set?.fixed).toBe(108600);
@@ -211,15 +220,15 @@ describe('Sinks in the plan, shop and kitchen orders', () => {
     const preview = previewSinkOrder(draft, base.item.id, spec(go), cracow)!;
     expect(preview).toMatchObject({
       subtotal: 128600,
-      shipping: 17400,
-      total: 146000,
-      split: { sink: 12900, rest: 4500 },
+      shipping: 12900,
+      total: 141500,
+      split: undefined,
     });
     const placed = { ...draft, ...fitSink(draft, base.item.id, spec(go)) };
     const basket = buildOrders([placed], settings, [], [], now);
     expect(basket.orders.find((o) => o.store === 'merkurymarket')?.delivery.split).toEqual(preview.split);
-    expect(shoppingText(basket, settings)).toContain('Dwa zamówienia');
-    expect(previewSinkOrder(draft, base.item.id, spec(go), warsaw)?.total).toBeUndefined();
+    expect(shoppingText(basket, settings)).toContain('Wycena koszyka');
+    expect(previewSinkOrder(draft, base.item.id, spec(go), warsaw)?.total).toBe(141500);
     expect(previewSinkOrder(draft, base.item.id, spec(pico), cracow)).toMatchObject({
       subtotal: 106500,
       shipping: 4500,
@@ -227,7 +236,7 @@ describe('Sinks in the plan, shop and kitchen orders', () => {
     });
     const lines = [
       { sku: go.sku, amount: 51900, unit: 'szt.', quantity: 1 },
-      { sku: '238042', unit: 'szt.', amount: 170000, quantity: 1 },
+      { sku: '238043', unit: 'szt.', amount: 170000, quantity: 1 },
     ];
     expect(groupDelivery('merkurymarket', 221900, false, cracow, lines, now).grosze).toBe(17400);
   });

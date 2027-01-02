@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FIXTURE_DELIVERY } from '@/data/designer-fixture-delivery';
+import { marketCabinet } from './reviewed-cabinets';
 import { roomFixtures, incompleteFixtures } from './all-fixtures';
 import { createPlacedItem, createRoomDesign } from './factory';
 import { groupDelivery, tariffChecked } from './designer-delivery';
@@ -42,18 +43,27 @@ describe('Comparing individual furnishings and shipping in the designer', () => 
     expect(FIXTURE_DELIVERY.length).toBeGreaterThan(400);
     expect(new Set(FIXTURE_DELIVERY.map((p) => p.sku)).size).toBe(FIXTURE_DELIVERY.length);
     for (const p of FIXTURE_DELIVERY) {
+      const current = marketCabinet(p.sku);
       expect(bySku.get(p.sku)).toMatchObject({
         sourceUrl: p.sourceUrl,
         store: p.store,
         currency: 'PLN',
-        value: p.value,
-        fetchedAt: tariffChecked,
+        value: current?.value ?? p.value,
+        fetchedAt: current?.fetchedAt ?? tariffChecked,
       });
       expect(p.fetchedAt).toBe(tariffChecked);
       expect(isWithdrawn(p.sourceUrl)).toBe(false);
       expect(bySku.get(p.sku)?.kitUnit).toBeUndefined();
       expect([99, 169, 119]).toContain(p.bulkyPLN ?? p.singlePLN);
-      expect(quoteModel(bySku.get(p.sku)!, p.value, destination).shipping).toBe(p.bulkyPLN ?? p.singlePLN);
+      if (current) {
+        expect(current.sourceUrl).toBe(p.sourceUrl);
+        const updated = { ...destination, now: Date.parse(current.fetchedAt + 'T10:00:00+01:00') };
+        expect(quoteModel(bySku.get(p.sku)!, current.value, updated).shipping).toBe(
+          Math.min(current.bulkyPLN ?? Infinity, current.singlePLN ?? Infinity)
+        );
+        expect(quoteModel(bySku.get(p.sku)!, p.value, destination).shipping).toBeUndefined();
+      } else
+        expect(quoteModel(bySku.get(p.sku)!, p.value, destination).shipping).toBe(p.bulkyPLN ?? p.singlePLN);
     }
   });
 

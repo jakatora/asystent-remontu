@@ -1,6 +1,8 @@
 import { HEAT_CARDS } from '@/data/designer-radiators';
 import { currentTapOffer, marketTap } from './reviewed-bath-taps';
 import { currentSinkOffer, sinkOffer } from './reviewed-sinks';
+import { marketCabinet, cabinetCurrent } from './reviewed-cabinets';
+import { nationalCabinets, preferShipping, separateMixer } from './cabinet-delivery';
 import { sharedTapCourier, type TapParcel } from './tap-parcel';
 import { FIXTURE_DELIVERY } from '@/data/designer-fixture-delivery';
 import { BED_MANUAL, BED_MODELS, BED_PARTS } from '@/data/designer-bedroom';
@@ -44,6 +46,10 @@ export type DeliveryEstimate = {
   grosze?: number;
   combined?: TapParcel;
   split?: { sink: number; rest: number };
+  orders?: number;
+  checkoutAt?: string;
+  comparedCheckout?: number;
+  mixerFee?: number;
   courierSaving?: number;
   area?: string;
   reason:
@@ -162,6 +168,19 @@ export function groupDelivery(
   }
   let local = estimateDelivery(store, subtotal, missing, postcode, area, pickup, now);
   if (pickup || store !== 'merkurymarket' || !zone || !pending.length) return local;
+  const cabinets = pending.filter((l) => marketCabinet(l.sku));
+  if (cabinets.length) {
+    if (!tariffValid(now) || cabinets.some((l) => !cabinetCurrent(marketCabinet(l.sku)!, now)))
+      return { reason: 'expired' };
+    if (missing || !Number.isSafeInteger(subtotal) || subtotal <= 0) return { reason: 'missing' };
+    if (cabinets.some((l) => l.unit !== 'szt.' || !Number.isSafeInteger(l.quantity) || l.quantity < 1))
+      return { reason: 'unknown' };
+    if (
+      cabinets.some((l) => !marketCabinet(l.sku)!.regional) ||
+      !(servedCities.has(zone) || regions.has(zone) || zone === 'Zamość')
+    )
+      local = { reason: 'unknown' };
+  }
   const sinks = pending.flatMap((line) => {
     const offer = sinkOffer(store, line.sku);
     return offer ? [{ line, offer }] : [];
@@ -189,7 +208,25 @@ export function groupDelivery(
     )
       local = { reason: 'unknown' };
     const { line, offer } = sinks[0];
+    if (cabinets.length) local = preferShipping(local, nationalCabinets(pending, subtotal, now));
     if (sinks.length === 1 && line.quantity === 1) {
+      // The sink may already be included in a verified cabinet checkout.
+      // Compare sending just the mixer separately before splitting off the sink.
+      if (cabinets.length && cabinets.length + 2 === pending.length) {
+        const mixer = pending.find((p) => p !== line && !marketCabinet(p.sku));
+        const mixerFee = mixer && separateMixer(mixer, now);
+        if (mixerFee && mixer?.amount != null && mixer.amount > 0 && mixer.amount < subtotal) {
+          const rest = nationalCabinets([...cabinets, line], subtotal - mixer.amount, now);
+          if (rest?.checkoutAt && rest.grosze != null) {
+            local = preferShipping(local, {
+              reason: 'courier',
+              grosze: rest.grosze + mixerFee,
+              orders: 2,
+              mixerFee,
+            });
+          }
+        }
+      }
       const bulky = (offer.bulkyPLN ?? Infinity) < offer.singlePLN!;
       const sink = Math.round((bulky ? offer.bulkyPLN! : offer.singlePLN!) * 100);
       if (pending.length === 1 && sink < (local.grosze ?? Infinity))
@@ -207,8 +244,32 @@ export function groupDelivery(
         const remaining = pending.filter((p) => p !== line);
         const second = groupDelivery(store, subtotal - line.amount, false, settings, remaining, now);
         const rest = second.grosze;
-        if (rest != null && !second.combined && sink + rest < (local.grosze ?? Infinity))
-          return { reason: 'courier', grosze: sink + rest, split: { sink, rest } };
+        if (rest != null && !second.combined)
+          return preferShipping(local, {
+            reason: 'courier',
+            grosze: sink + rest,
+            split: { sink, rest },
+            orders: 1 + (second.orders ?? 1),
+            ...(second.mixerFee ? { mixerFee: second.mixerFee } : {}),
+          });
+      }
+    }
+  }
+  if (cabinets.length && !sinks.length) {
+    local = preferShipping(local, nationalCabinets(pending, subtotal, now));
+    if (cabinets.length === pending.length) return local;
+    if (cabinets.length + 1 === pending.length) {
+      const other = pending.find((l) => !marketCabinet(l.sku))!;
+      const mixerFee = separateMixer(other, now);
+      if (mixerFee && other.amount != null && other.amount > 0 && other.amount < subtotal) {
+        const second = groupDelivery(store, subtotal - other.amount, false, settings, cabinets, now);
+        if (second.grosze != null)
+          return preferShipping(local, {
+            reason: 'courier',
+            grosze: second.grosze + mixerFee,
+            orders: (second.orders ?? 1) + 1,
+            mixerFee,
+          });
       }
     }
   }
@@ -234,7 +295,10 @@ export function groupDelivery(
     (servedCities.has(zone) ||
       regions.has(zone) ||
       (zone === 'Zamość' &&
-        cards.every((c, i) => c?.zamosc || sinkOffer(store, pending[i].sku)?.regional))) &&
+        cards.every(
+          (c, i) =>
+            c?.zamosc || sinkOffer(store, pending[i].sku)?.regional || marketCabinet(pending[i].sku)?.regional
+        ))) &&
     cards.every((c) => !c || (c.regional && c.fetchedAt === tariffChecked))
   )
     return local;

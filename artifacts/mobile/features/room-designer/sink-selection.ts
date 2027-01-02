@@ -1,5 +1,6 @@
 import type { RoomDesign } from '@/types/room-designer';
 import { groupDelivery, type Destination } from './designer-delivery';
+import { deliveryLabel } from './cabinet-delivery';
 import type { SinkBase } from './sink-bases';
 import { tapClearance } from './tap-fit';
 import { kitchenTap } from './tap-products';
@@ -87,7 +88,14 @@ export function selectSinks({
     const lines = [...parcels, { sku: c.sku, unit: c.kit ? 'kpl.' : 'szt.', quantity: 1, amount }];
     const fee = groupDelivery(c.store, fixed + amount, false, destination, lines, destination.now);
     if (fee.grosze == null) return;
-    return { total: fixed + amount + fee.grosze, shipping: fee.grosze, fixed, split: !!fee.split };
+    return {
+      total: fixed + amount + fee.grosze,
+      shipping: fee.grosze,
+      fixed,
+      split: !!fee.split,
+      label: deliveryLabel(fee),
+      saving: fee.comparedCheckout == null ? undefined : fee.comparedCheckout - fee.grosze,
+    };
   }
   return searchSinks(query, store)
     .filter((c) => (!withTap || c.tap === true) && (!withSiphon || c.siphon === true))

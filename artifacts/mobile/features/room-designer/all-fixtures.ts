@@ -1,4 +1,4 @@
-import { FIXTURES } from '@/data/designer-models';
+import { reviewedFixtures as FIXTURES } from './reviewed-cabinets';
 import { PARTIAL_FIXTURES } from '@/data/designer-partial-models';
 import { HEAT_CARDS } from '@/data/designer-radiators';
 import { BED_MODELS } from '@/data/designer-bedroom';

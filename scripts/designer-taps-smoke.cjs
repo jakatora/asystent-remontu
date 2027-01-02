@@ -37,6 +37,27 @@ module.exports = async function taps(page, shot) {
     await click('sink-plan');
     await check('new');
     await click('sink-base-set-238042-0');
+    if (process.env.QA_TAPS_BASKET === '1') {
+      await el('sink-search').fill('1000240');
+      await click('sink-pick-226113');
+      await click('tap-open');
+      await click('tap-ship');
+      await el('tap-zip').fill('00002');
+      await el('tap-search').fill('1204637');
+      await click('tap-pick-131764');
+      await focus('tap-order', 'separate-mixer');
+      const detail = await el('tap-order').innerText();
+      assert.match(detail, /1417,99/);
+      assert.match(detail, /Pozostałe produkty · 129,00/);
+      assert.match(detail, /Bateria · 14,99/);
+      await click('tap-order-expand');
+      await focus('tap-order-lines', 'checkout-lines');
+      const lines = await el('tap-order-lines').innerText();
+      assert.match(lines, /Kongo/);
+      assert.match(lines, /Pico/i);
+      assert.match(lines, /2 szt\. · 538,00/);
+      return;
+    }
     await el('sink-search').fill('95484807');
     await click('sink-pick-95484807');
     await click('tap-open');

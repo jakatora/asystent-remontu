@@ -182,6 +182,17 @@ Przykład z 2027-01-01. Trzy szafki Valorous o szerokości 80 cm każda kosztowa
 
 Blat na rysunku jest poglądowy. Koszt blatu, jego wycięcia, montażu i dostawy trzeba uwzględnić osobno. Sprawdź szablon wycięcia, luzy, miejsce na syfon i baterię oraz otwieranie okna. Brak podanej minimalnej szerokości szafki oznacza konieczność sprawdzenia jej u producenta. Model narożny można dopisać do zakupów, ale nie osadzić w prostym rzędzie.
 
+### Ile kosztują szafki z dostawą
+
+W **Zestawach** i **Szafkach** włącz **Z dostawą** i wpisz kod pocztowy. Kod jest wspólny dla projektu. Najpierw porównujemy wykorzystanie długości ściany, a przy tej samej długości koszt z dostawą wśród wycenionych propozycji. Wyszukiwarka przyjmuje też kod sklepu. W zakładce **Rząd** zobaczysz, ile zapłacisz po zamianie szafki. Rzeczy już posiadane pomijamy. Do ceny dolicz osobno blat, wyposażenie i montaż.
+
+Przykłady z 2027-01-02 dla Merkury Market
+
+- [Valorous D80 pod zlew](https://www.merkurymarket.pl/produkt/szafka-kuchenna-valorous-d80-2d-zlew-czarnywotan,238042.html) ma kod 7327940. Jedna sztuka z wysyłką kosztuje 243,99 zł. Z dwiema [szafkami D80 2D1S](https://www.merkurymarket.pl/produkt/szafka-kuchenna-valorous-d80-2d1s-czarnywotan,238043.html) tworzy rząd 240 cm za 767 zł. Pod kod 00-002 wspólna przesyłka kosztowała 99 zł, razem **866 zł**. Dla 30-001 szacunek lokalny to **812 zł**.
+- Trzy [szafki Langen D80](https://www.merkurymarket.pl/produkt/szafka-kuchenna-langen-d80-dab-artisan,156121.html) kosztowały razem 867 zł. Pod kod 00-002 sklep wycenił jeden koszyk z dostawą na 966 zł. Przy trzech zamówieniach po 14,99 zł za wysyłkę wychodzi **911,97 zł**. Dla 30-001 samochód sklepu kosztuje 45 zł, więc rozdzielenie zakupów daje już tylko 3 gr oszczędności.
+
+Kwoty za oddzielne zamówienia są szacunkowe. Przed zakupem sprawdź warunki dostawy w sklepie. W **Zakupach** aplikacja ponownie liczy koszt z innymi produktami od tego samego sprzedawcy.
+
 ### Ile kosztuje zlew z szafkami i dostawą
 
 1. Wybierz szafkę albo rząd szafek pod zlew. Filtry **Z baterią** i **Z syfonem** sprawdzają zawartość zestawu. Oznaczenie „kpl.” samo w sobie nie oznacza, że w cenę wliczono baterię.
@@ -190,7 +201,9 @@ Blat na rysunku jest poglądowy. Koszt blatu, jego wycięcia, montażu i dostawy
 
 **Przykład z 2027-01-02 dla kodu 30-001.** Przy rzędzie trzech szafek Valorous za 767 zł najtańszym z 231 dopasowanych zestawów z wyceną był [zlew N-140 z syfonem](https://www.merkurymarket.pl/produkt/zlewozmywak-stalowy-jednokomorowy-n-140-1k-435760-wpuszczanysyfon,31495.html) za 129 zł. Z dostawą za 45 zł koszt całości wyniósł **941 zł**. Bateria, blat i montaż są osobno.
 
-Przy [Go-Max z baterią i syfonem](https://www.merkurymarket.pl/produkt/zlew-go-max-bezowy-77x44x17-5-bateria-syfon,140666.html) za 519 zł sklep podawał tylko kuriera za 129 zł. Aplikacja proponuje dwa osobne zamówienia, z dostawą szafek za 45 zł. Razem to **1 460 zł**. Przed zakupem sprawdź w sklepie, czy wspólna przesyłka byłaby tańsza. Brak stawki dla szafek pozostawia wycenę zestawu otwartą.
+Pod kod 00-002 te same szafki z N-140 kosztowały w jednym koszyku 1 025 zł. Osobna wysyłka zlewu za 24,99 zł i szafek za 99 zł obniża szacunek do **1 019,99 zł**. Różnica wynosi 5,01 zł.
+
+Przy [Go-Max z baterią i syfonem](https://www.merkurymarket.pl/produkt/zlew-go-max-bezowy-77x44x17-5-bateria-syfon,140666.html) za 519 zł sklep potwierdził kuriera za 129 zł dla całego zestawu. Wspólne zamówienie to **1 415 zł**, o 45 zł mniej niż dwa osobne zamówienia dla 30-001.
 
 ## Baterie kuchenne
 
@@ -732,6 +745,16 @@ Dane z 2027-01-01 obejmują 467 kart serii Sycylia, Langen, Linea, Bono i Garden
 
 Sprzeczne oznaczenia sposobu montażu produktów 156076 i 62400 wykluczają je z gotowych brył. Karty 162285, 238044 i 238047 pozostają do ręcznego uzupełnienia szerokości. Model 227794 w sklepie opisano jako kolumnowy przy wysokości 82 cm, dlatego nie wstawiamy go automatycznie. Ceny i zdjęcia dotyczą konkretnej karty na dzień odczytu. Dostępność magazynową sprawdź w sklepie.
 
+### Weryfikacja dostawy szafek kuchennych
+
+2027-01-02 sprawdzono 535 kart Merkury Market powiązanych z modelami kuchennymi. Na 532 kartach są stawki krajowe i lokalne. Przy modelach 157100, 62378 i 62383 znaleziono jedynie odbiór. Dla pozostałych 81 modeli z trzech innych sieci brakuje porównywalnej stawki w tym widoku.
+
+W [koszyku Merkury Market](https://www.merkurymarket.pl/koszyk/) odczytano 14 wycen dla 10 składów zamówienia. Są to sumy brutto z transportem, przy zwykłym przelewie, bez zatwierdzania zamówień. Wspólna opłata jest stosowana wyłącznie przy zgodności kodów, ilości, jednostek i cen. Zmiana zawartości albo ceny wymaga ponownego obliczenia. [Ogólny cennik](https://www.merkurymarket.pl/koszty-dostawy/) nie wystarcza do wyznaczenia jednej stawki dla dowolnej kombinacji. Ważność danych o przewozie wynosi maksymalnie 30 dni.
+
+1. Zapisz listę identyfikatorów modeli w JSON i pobierz karty poleceniem `node scripts/designer-merkury.mjs KATALOG 535 BAZA.sqlite --delivery KODY.json`. Użyj nowego katalogu dla każdej aktualizacji.
+2. Dla sprawdzonych zestawów zapisz tablicę obserwacji w `KOSZYKI.json`. Każdy wpis zawiera `store`, `sourceUrl`, `currency`, `fetchedAt`, pary kodu i liczby sztuk w `items`, wybraną opcję transportu w `chosen` oraz tekst od pierwszego produktu do kwoty z VAT w `lines`. Pomiń identyfikatory sesji i dane osobowe.
+3. Uruchom `node scripts/designer-cabinet-offers.mjs KATALOG KOSZYKI.json`. Import sprawdza także wymiary, kod handlowy, dostępność oraz kwoty poszczególnych pozycji. Do aplikacji trafiają wyłącznie dane ofert i wyniki porównania. Ponów testy importu i koszyka po każdej aktualizacji.
+
 ### Zlewozmywaki do projektowania
 
 W danych z 2027-01-02 są 264 zlewozmywaki ze zdjęciem i wymiarami, w tym 235 z minimalną szerokością szafki i 255 z ceną. W 23 zestawach potwierdzono baterię, w 256 syfon. Sześć kompletów ma jednostkę „kpl.”. Cztery modele narożne można dodać do zakupów. 24 karty pokrywają się z wcześniejszym zestawem wyposażenia o niepełnych wymiarach.
@@ -1036,7 +1059,9 @@ Ustawienie `QA_FURNITURE=1` dla testu przeglądarkowego włącza scenariusz kuch
 - Scenariusz `QA_BR_TILES=1` sprawdza przeniesienie płytek ze sklepu na pojedynczą ścianę i podłogę, dwa formaty w tej samej ofercie, brak ceny, ponowną edycję i wydruk.
 - Scenariusz `QA_TAPS=1` sprawdza cztery sklepy, wysokość, zasięg, zmianę szafki, zestaw ze zlewem, zapis, koszyk, podgląd 2D i 3D oraz wydruk.
 - Scenariusz `QA_SINK=1` sprawdza wybór szafek pod zlew, głębokość blatu, podparcie ociekacza, zmianę sklepu, obie drogi wyboru modelu, ponowne otwarcie projektu i wydruk. Z `QA_SINK_SINGLE=1` sprawdza też brak podparcia obok pojedynczej szafki.
-- Scenariusz `QA_SINK=1` z `QA_SINK_DELIVERY=1` porównuje zlew i zestaw z szafkami dla 30-001. Po zmianie na 00-002 sprawdza, czy brak stawki dla szafek pozostaje widoczny. Obejmuje dwie osobne dostawy, wyposażenie zestawu, zmianę ceny za sztukę i komplet oraz zapis własnej ceny po ponownym otwarciu.
+- Scenariusz `QA_SINK=1` z `QA_SINK_DELIVERY=1` porównuje zlew i zestaw z szafkami dla 30-001 oraz 00-002. Sprawdza wspólną i oddzielną dostawę, brak wyceny przy BW6020, wyposażenie zestawu, zmianę ceny za sztukę i komplet oraz zapis własnej ceny po ponownym otwarciu.
+- Scenariusz `QA_TAPS=1` z `QA_TAPS_BASKET=1` sprawdza zamówienie Valorous ze zlewem Pico 2 i osobną wysyłką baterii Kongo. Dla 00-002 szacunek to **1 417,99 zł**. Scenariusz sprawdza też listę produktów i ich ilości.
+- Scenariusz `QA_ROW=1` z `QA_ROW_DELIVERY=1` porównuje zamówienia Langen i Valorous, zmienia kod, wyszukuje zamiennik po kodzie 7327940 i po ponownym otwarciu sprawdza cenę rzędu i zapamiętany kod.
 - Scenariusz `QA_ROW=1` sprawdza zastąpienie przykładowej zabudowy, zmianę długości, zamianę za szerokiej szafki, przestawienie elementów, kolizję z oknem, widok 3D, ponowną edycję, wydruk, dodanie szafki Bricomarché bez ceny oraz zachowanie własnej ceny po ponownym zapisie.
 - Scenariusz `QA_TILE_SIZE=1` sprawdza zamianę jednostek i kolejności boków, wybór i usunięcie formatu, wymiar z karty, filtr dokładny, brak wyników oraz zapis wybranej płytki.
 - Scenariusz `QA_TILE_SAVINGS=1` sprawdza tańsze wykończenia, współdzielone opakowania, brak tańszych propozycji po zawężeniu wyników, kwotę po zmianie, przywrócenie danych oraz kartę bez ceny. Uruchom też `node --test scripts/designer-lm-review.test.mjs`.
