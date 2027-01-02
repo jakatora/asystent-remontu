@@ -124,7 +124,7 @@ export type EditorAction =
   | { type: 'chooseSupply'; family:SupplyFamily; plan:SupplyPlan; replaceManual?:boolean }
   | { type: 'setGood'; good: RoomGood; replaceId?: string }
   | { type: 'applyTile'; tile: RoomTile; target: 'floor' | 'wall'; wall?: WallId; replaceId?: string }
-  | { type: 'setPriceOverride'; key: string; pricePLN: number }
+  | { type: 'setPriceOverride'; key: string; pricePLN: number | null }
   | { type: 'setIncludeLabor'; enabled: boolean }
   | { type: 'toggleItemOwned'; id: string }
   | { type: 'setFixtureTier'; kind: FurnitureKind; tier: 'budget' | 'standard' | 'premium' }
@@ -763,13 +763,17 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       );
     }
 
-    case 'setPriceOverride':
-      return commit(
-        state,
-        touch(design, {
-          priceOverrides: { ...(design.priceOverrides ?? {}), [action.key]: Math.max(0, action.pricePLN) },
-        })
-      );
+    case 'setPriceOverride': {
+      const prices = { ...design.priceOverrides };
+      if (action.pricePLN === null) {
+        if (prices[action.key] == null) return state;
+        delete prices[action.key];
+      } else {
+        if (!Number.isFinite(action.pricePLN) || action.pricePLN < 0 || prices[action.key] === action.pricePLN) return state;
+        prices[action.key] = action.pricePLN;
+      }
+      return commit(state, touch(design, {priceOverrides: Object.keys(prices).length ? prices : undefined}));
+    }
 
     case 'setIncludeLabor':
       return commit(state, touch(design, { includeLabor: action.enabled }));

@@ -1,4 +1,5 @@
 import { isWithdrawn } from './withdrawn-products';
+import { checkTapIds, shopOnlyTapIds } from './reviewed-bath-taps';
 import { LM_HOME_DELIVERY } from '@/data/designer-lm-delivery';
 import { reviewedTiles, storeOnlyTiles } from './tile-offers';
 import {radiatorFor} from './radiators';
@@ -90,7 +91,7 @@ export function marketInfo(key?: string) {
   const ref = parseProductLink(key);
   if (ref?.store === 'merkurymarket') return market.get('store:merkurymarket:' + ref.sku);
 }
-const stationary = new Set([...CAST_IN_STORE, ...storeOnlyTiles].map((url) => parseProductLink(url)!.sku));
+const stationary = new Set([...shopOnlyTapIds, ...[...CAST_IN_STORE, ...storeOnlyTiles].map((url) => parseProductLink(url)!.sku)]);
 export function cartonContents(url: string | undefined, qty: number) {
   const size = marketInfo(url)?.unitsPerCarton;
   if (!size || !Number.isInteger(qty) || qty < 1) return;
@@ -102,7 +103,7 @@ export function inStoreOnly(url?: string) {
   return !!ref && ref.store === 'castorama' && stationary.has(ref.sku);
 }
 const byKey = new Map(ALL_CARTONS.map((c) => ['store:' + c.store + ':' + c.sku, c]));
-const uncertain = new Set(CAST_CHECK.map((url) => parseProductLink(url)!.sku));
+const uncertain = new Set([...checkTapIds, ...CAST_CHECK.map((url) => parseProductLink(url)!.sku)]);
 export function needsCardStockCheck(ref: { store: Store; sku: string }) {
   return (
     (ref.store === 'merkurymarket' && toConfirm.has(ref.sku)) ||

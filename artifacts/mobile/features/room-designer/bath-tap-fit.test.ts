@@ -1,5 +1,14 @@
 import { describe, it, expect } from 'vitest';
-import { BATH_TAPS } from '@/data/designer-bath-taps';
+import {
+  activeBathTaps as BATH_TAPS,
+  retiredBathTaps,
+  checkTapIds,
+  shopOnlyTapIds,
+} from './reviewed-bath-taps';
+import { BATH_TAPS as imported } from '@/data/designer-bath-taps';
+import { CAST_TAP_PRICES } from '@/data/designer-cast-tap-prices';
+import { isWithdrawn } from './withdrawn-products';
+import { productCondition } from './cartons';
 import { createPlacedItem, createRoomDesign } from './factory';
 import { bathTap, bathTapId, findBathTaps, bathTapPurchase } from './bath-tap-products';
 import { tapFit, readBathTap, mixerGeometry, fitBathTap } from './bath-tap-fit';
@@ -39,6 +48,57 @@ const design = (item: PlacedItem = vanity()): RoomDesign => ({
   openings: [],
 });
 describe('Bathroom mixers', () => {
+  it('uses the observed per-piece price only for the matching SKU and marks restricted delivery', () => {
+    expect(BATH_TAPS.length + retiredBathTaps.length).toBe(imported.length);
+    expect(new Set(CAST_TAP_PRICES.map((t) => t.sku)).size).toBe(CAST_TAP_PRICES.length);
+    expect(CAST_TAP_PRICES.length).toBeGreaterThanOrEqual(128);
+    const cfg = { postcode: '30-001', pickup: false, shareTools: false };
+    for (const t of CAST_TAP_PRICES) {
+      const card = bathTap(bathTapId(t))!;
+      expect(card.sourceUrl).toBe(t.sourceUrl);
+      expect(card.value).toBe(t.value);
+      expect(isWithdrawn(t.sourceUrl)).toBe(t.state === 'retired');
+      expect(shopOnlyTapIds.includes(t.sku)).toBe(t.state === 'shop');
+      expect(checkTapIds.includes(t.sku)).toBe(t.state === 'verify');
+      if (t.state === 'retired') continue;
+      expect(card.value).toBeGreaterThan(0);
+      if(t.image) expect(card.image).toBe(t.image);
+      expect(card.image).toContain('~'+t.sku+'_');
+      expect(card.fetchedAt).toBe(t.fetchedAt);
+      const room = { ...design(), goods: [bathTapPurchase(card)] };
+      const basket = buildOrders([room], cfg);
+      const order = basket.orders.find((o) => o.lines.some((l) => l.sku === t.sku))!;
+      expect(order.lines.find((l) => l.sku === t.sku)?.price).toBe(Math.round(t.value * 100));
+      if (t.state === 'verify') expect(order.delivery.reason).toBe('stock');
+      if (t.state === 'shop') expect(order.delivery.reason).toBe('stationary');
+    }
+    expect(productCondition(bathTap('store:castorama:3663602663652')!.sourceUrl)).toContain('dostępność');
+    expect(bathTap('store:castorama:5059340725277')!.value).toBe(178);
+    expect(bathTap('store:castorama:5059340725147')!.value).toBe(158);
+  });
+  it('reopens a discontinued mixer without offering it to new customers or promising delivery', () => {
+    expect(retiredBathTaps.length).toBeGreaterThan(0);
+    const list = localDepartment('castorama');
+    for (const t of retiredBathTaps) {
+      expect(list.some((x) => x.good.url === t.sourceUrl)).toBe(false);
+      expect(findBathTaps(t.target, t.sku, 'castorama')).toHaveLength(0);
+      expect(bathTap(bathTapId(t))).toBe(t);
+      expect(t.value).toBeUndefined();
+    }
+    const key = 'store:castorama:5905358211069';
+    const old = { key, mount: 'wall', offset: 0, wallCm: 120 } as const;
+    const cabin = { ...createPlacedItem('shower', 1, 1), id: 'legacy' };
+    const r = design({ ...cabin, bathTap: old });
+    const loaded = parseDesign(serializeDesign({ ...r, priceOverrides: { [key]: 100 } }))!;
+    expect(loaded.items[0].bathTap).toEqual(old);
+    expect(fitBathTap(design(cabin), cabin.id, old)).toBeUndefined();
+    expect(fitBathTap(loaded, cabin.id)?.items?.[0].bathTap).toBeUndefined();
+    for (const pickup of [false, true]) {
+      const cart = buildOrders([loaded], { postcode: '30-001', pickup, shareTools: false });
+      expect(cart.orders.some((o) => o.withdrawn)).toBe(true);
+      expect(cart.final).toBeUndefined();
+    }
+  });
   it('exposes the same offer in the department, search, fitting list and manual purchases', () => {
     const products = new Map(localDepartment().map(({ good }) => [good.id, good]));
     expect(BATH_TAPS.length).toBeGreaterThan(350);
@@ -117,7 +177,7 @@ describe('Bathroom mixers', () => {
       missing: false,
     });
     expect(buildRoomCostHtml(loaded)).toContain('Własne wymiary');
-    expect(bathTap(c.key)?.value).toBeUndefined();
+    expect(bathTap(c.key)?.value).toBe(138);
     expect(mixerGeometry(item, wall, c).reach).toBe(0.165);
     const unknown = bathTap('store:merkurymarket:124463')!;
     const preset = {

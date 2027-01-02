@@ -38,6 +38,16 @@ module.exports = async function run(page, shot) {
     await wait(550);
     await tap('Dobierz baterię');
     await check('catalog', 'find-mixer');
+    await el('find-mixer').fill('3663602663652');
+    await check('stock', 'mixer-condition-3663602663652');
+    assert.match(await el('mixer-condition-3663602663652').innerText(), /Potwierdź dostępność/);
+    assert.match(await page.locator('body').innerText(), /218,00 zł/);
+    await el('find-mixer').fill('5904933593057');
+    await wait(450);
+    assert.equal(await el('choose-mixer-5904933593057').count(), 0);
+    await el('find-mixer').fill('3663602665724');
+    await check('new-price', 'choose-mixer-3663602665724');
+    assert.match(await page.locator('body').innerText(), /138,00 zł/);
     await el('find-mixer').fill('czarna bateria Cavally');
     await click('mixer-store-castorama');
     await check('matches', 'choose-mixer-' + c);

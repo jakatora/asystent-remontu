@@ -1,5 +1,5 @@
 import type { PlacedItem, RoomGood } from '@/types/room-designer';
-import { BATH_TAPS } from '@/data/designer-bath-taps';
+import { activeBathTaps, retiredBathTaps } from './reviewed-bath-taps';
 import { matchesTerms, productTerms } from './search';
 import { parseProductLink } from './product-link';
 import { stores, type Store } from './store-finishes';
@@ -28,7 +28,7 @@ export type BathTap = {
   thermostat?: true;
 };
 export const bathTapId = (t: Pick<BathTap, 'store' | 'sku'>) => 'store:' + t.store + ':' + t.sku;
-export const bathTapCards = new Map(BATH_TAPS.map((t) => [bathTapId(t), t]));
+export const bathTapCards = new Map([...activeBathTaps, ...retiredBathTaps].map((t) => [bathTapId(t), t]));
 export const bathTap = (id?: string) => (id ? bathTapCards.get(id) : undefined);
 export const tapTargets = { washbasin: 'Umywalka', bathtub: 'Wanna', shower: 'Prysznic' };
 export const tapSections = {
@@ -97,7 +97,7 @@ export function bathTapTerms(t: BathTap) {
 export function findBathTaps(target: TapTarget, query: string, store?: Store) {
   const link = parseProductLink(query.trim());
   const tokens = productTerms(query);
-  return BATH_TAPS.filter(
+  return activeBathTaps.filter(
     (t) =>
       t.target === target &&
       (!store || t.store === store) &&
