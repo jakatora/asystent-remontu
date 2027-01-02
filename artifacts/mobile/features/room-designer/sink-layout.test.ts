@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { RoomDesign } from '@/types/room-designer';
-import { SINKS } from '@/data/designer-sinks';
+import { activeSinks as SINKS } from './reviewed-sinks';
 import { createRoomDesign } from './factory';
 import { createEditorState, currentDesign, reduceEditor } from './reducer';
 import { parseDesign, serializeDesign } from './serialize';

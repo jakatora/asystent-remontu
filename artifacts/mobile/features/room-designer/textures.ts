@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GROUT, gridOrigin, rowOffset } from './tile-layout';
+import { resolveFinishRender } from './finish-look';
 import type { FloorFinish, WallFinish, TileGrid } from '@/types/room-designer';
 
 export interface FinishVisual {
@@ -14,6 +15,10 @@ export interface FinishVisual {
   readonly surfaceHM?: number;
   readonly roll?: {widthM:number; lengthM:number; repeatCm:number; shiftCm:number};
   readonly searchKeywords?: string;
+  readonly namePl?: string;
+  readonly color?: string;
+  readonly colorFamily?: string;
+  readonly category?: string;
 }
 
 const textureCache = new Map<string, THREE.DataTexture>();
@@ -251,7 +256,7 @@ export function createFloorTexture(
   // to-scale layout of a specific product needs a room-sized texture.
   const canvasW = tiled ? 1024 : 512;
   const canvasH = tiled ? Math.min(1536,Math.max(256, Math.round(1024 * (widthM / Math.max(lengthM, 0.1))))) : 512;
-  const key = cacheKey(['floor', finish, color, lengthM, widthM, visual?.tileWM, visual?.tileHM, visual?.look, visual?.surface, visual?.offset, visual?.tileBandM, gridKey(visual), canvasW, canvasH]);
+  const key = cacheKey(['floor', finish, color, lengthM, widthM, visual?.tileWM, visual?.tileHM, visual?.look, visual?.surface, visual?.namePl, visual?.offset, visual?.tileBandM, gridKey(visual), canvasW, canvasH]);
   const cached = textureCache.get(key);
   if (cached) return cached;
 
@@ -352,7 +357,7 @@ export function createWallTexture(finish: WallFinish, color: string, visual?: Fi
   const canvasW = measured ? 512 : 256;
   // Narrow returns in a niche can be only a few centimetres wide.
   const canvasH = measured ? Math.min(1024,Math.max(128, Math.round(canvasW * (surfaceHM / surfaceWM)))) : 256;
-  const key = cacheKey(['wall', finish, color, surfaceWM, surfaceHM, visual?.tileWM, visual?.tileHM, visual?.look, visual?.surface, visual?.offset, visual?.tileBandM, gridKey(visual), visual?.roll?.repeatCm,visual?.roll?.shiftCm,visual?.roll?.widthM,visual?.roll?visual.searchKeywords:'',canvasW,canvasH]);
+  const key = cacheKey(['wall', finish, color, surfaceWM, surfaceHM, visual?.tileWM, visual?.tileHM, visual?.look, visual?.surface, visual?.namePl, visual?.offset, visual?.tileBandM, gridKey(visual), visual?.roll?.repeatCm,visual?.roll?.shiftCm,visual?.roll?.widthM,visual?.roll?visual.searchKeywords:'',canvasW,canvasH]);
   const cached = textureCache.get(key);
   if (cached) return cached;
 
@@ -431,6 +436,10 @@ export function createWallTexture(finish: WallFinish, color: string, visual?: Fi
     for (let i = 0; i < 260; i++) {
       canvas.fillRect((i * 19) % canvasW, (i * 29) % canvasH, 2, 1, shadeRgb(color, (i % 5) - 2));
     }
+    const paint = resolveFinishRender(visual, color);
+    if (paint.surface === 'satyna' || paint.surface === 'polysk') {
+      canvas.fillRect(0, 0, canvasW, Math.max(8, Math.round(canvasH * 0.18)), 'rgba(255,255,255,0.10)', 18);
+    }
   } else {
     for (let i = 0; i < 400; i++) {
       canvas.fillRect((i * 37) % 256, (i * 53) % 256, 2, 2, shadeRgb(color, (i % 5) - 2));
@@ -477,31 +486,35 @@ function drawSurfaceTiles(
 ): void {
   const pxW = Math.max(4, (visual.tileWM / surfaceWM) * canvasW);
   const pxH = Math.max(4, (visual.tileHM / surfaceHM) * canvasH);
+  const render = resolveFinishRender({ ...visual, color }, color);
   const dark = isDark(color);
-  const wood = visual.look==='drewno';
+  const wood = render.look==='drewno';
   const grid=visual.grid;
   const gap = (grid?.jointMm??0)/1000;
   // A one-pixel joint disappears into the mip chain and bends at grazing angles.
-  const groutPx = gap ? 0 : wood ? .65 : Math.max(2, Math.round(Math.min(canvasW, canvasH) / 220));
+  // Dark faces need a wider joint, otherwise the wall reads as one black panel.
+  const minGroutPx = dark && !wood ? 5 : 2;
+  const groutPx = gap ? 0 : wood ? .65 : Math.max(minGroutPx, Math.round(Math.min(canvasW, canvasH) / 220));
   const bandPx = visual.tileBandM != null ? Math.min(canvasH, (visual.tileBandM / surfaceHM) * canvasH) : canvasH;
-  const gapX = gap * canvasW / surfaceWM, gapY = gap * canvasH / surfaceHM;
+  const gapX = gap ? Math.max(gap * canvasW / surfaceWM, dark && !wood ? 3 : 1) : 0;
+  const gapY = gap ? Math.max(gap * canvasH / surfaceHM, dark && !wood ? 3 : 1) : 0;
   const originX = gridOrigin(canvasW,pxW,gapX,!!grid?.centered);
   const originY = canvasH - bandPx + gridOrigin(bandPx,pxH,gapY,!!grid?.centered);
   canvas.fill(color);
-  canvas.fillRect(0,canvasH-bandPx,canvasW,bandPx,visual.look==='mozaika' ? GROUT[grid?.grout ?? 'grey'].color : grid && gap ? GROUT[grid.grout].color : wood ? shadeRgb(color,-36) : dark ? '#ACB2B7' : shadeRgb(color,-28));
+  canvas.fillRect(0,canvasH-bandPx,canvasW,bandPx,render.look==='mozaika' ? GROUT[grid?.grout ?? 'grey'].color : grid && gap ? GROUT[grid.grout].color : render.grout);
   let row = 0;
   for (let y = originY; y < canvasH; y += pxH+gapY) {
     const shift = -rowOffset(row,visual.offset)*(pxW+gapX);
     let col = 0;
     for (let x = originX; x + shift < canvasW; x += pxW+gapX) {
-      if (visual.look === 'mozaika') {
+      if (render.look === 'mozaika') {
         drawMosaic(canvas,x+shift,y,y+pxH,pxW,pxH,color,visual,col*37+row*83,canvasH-bandPx);
         col++;
         continue;
       }
-      const tone = visual.look === 'marmur'
-          ? tileTone(col, row, color)
-          : tileTone(col, row, color);
+      const tone = wood
+        ? Math.round((smoothTileNoise(col, row) * 2 - 1) * (render.wood === 'walnut' ? 16 : 12))
+        : tileTone(col, row, color);
       const top = Math.max(y, canvasH - bandPx);
       // Round both edges to the same grid and keep thin joints visible even
       // when the texture has fewer pixels than the surface has millimetres.
@@ -516,38 +529,65 @@ function drawSurfaceTiles(
       if (wood) {
         const horizontal=pxW>=pxH;
         const short=Math.min(pxW,pxH);
-        const count=Math.min(22,Math.floor(short/3));
+        const density = render.wood === 'walnut' ? 2.2 : render.wood === 'ash' ? 2.8 : render.wood === 'pine' ? 3.2 : 2.3;
+        const contrast = render.wood === 'walnut' ? 36 : render.wood === 'ash' ? 26 : render.wood === 'pine' ? 22 : 32;
+        const count=Math.max(6, Math.min(22, Math.floor(short / density)));
         if(x+shift<canvasW && x+shift+pxW>0 && y<canvasH && Math.max(pxW,pxH)<canvasW*3){
           for(let k=1;k<=count;k++){
             const phase=k*13+row*27+col*41;
             const u=short*(k+.23*Math.sin(phase))/(count+1);
-            const bend=Math.sin(phase*1.7)*Math.min(3,short*.06);
-            const grain=rgbCss(shadeRgb(color,tone+(k%3===0?8:-9)));
-            if(horizontal) canvas.strokeQuad(x+shift+1,y+u,x+shift+pxW*.45,y+u+bend,x+shift+pxW-1,y+u-bend*.42,grain,1);
-            else canvas.strokeQuad(x+shift+u,y+1,x+shift+u+bend,y+pxH*.45,x+shift+u-bend*.42,y+pxH-1,grain,1);
+            const bend=Math.sin(phase*1.7)*Math.min(4,short*.08);
+            const grain=rgbCss(shadeRgb(color,tone+(k%2===0?contrast:-contrast)));
+            if(horizontal) canvas.strokeQuad(x+shift+1,y+u,x+shift+pxW*.45,y+u+bend,x+shift+pxW-1,y+u-bend*.42,grain,2.2);
+            else canvas.strokeQuad(x+shift+u,y+1,x+shift+u+bend,y+pxH*.45,x+shift+u-bend*.42,y+pxH-1,grain,2.2);
           }
         }
-      } else if (visual.look === 'marmur') {
-        const stroke = dark ? 'rgba(226,232,240,0.45)' : rgbCss(shadeRgb(color, 18));
-        canvas.strokeQuad(x + shift + 4, y + pxH * 0.35, x + shift + pxW * 0.5, y + pxH * 0.2, x + shift + pxW - 4, y + pxH * 0.55, stroke, 1);
+      } else if (render.look === 'marmur') {
+        const stroke = dark ? 'rgba(226,232,240,0.42)' : 'rgba(120,113,108,0.34)';
+        const soft = dark ? 'rgba(203,213,225,0.18)' : 'rgba(168,162,158,0.16)';
+        const drift = ((col * 3 + row * 5) % 5) * 0.04;
+        canvas.strokeCubic(
+          x + shift + 2, y + pxH * (0.18 + drift),
+          x + shift + pxW * 0.32, y + pxH * (0.08 + drift),
+          x + shift + pxW * 0.58, y + pxH * (0.46 - drift),
+          x + shift + pxW - 2, y + pxH * (0.3 + drift),
+          stroke, 1.3
+        );
+        canvas.strokeQuad(x + shift + 3, y + pxH * 0.68, x + shift + pxW * 0.5, y + pxH * 0.58, x + shift + pxW - 3, y + pxH * 0.74, soft, 2);
+      } else if (render.look === 'beton' || render.look === 'kamien') {
+        const speck = render.look === 'beton' ? 70 : 28;
+        for (let i = 0; i < speck; i++) {
+          const px = left + ((col * 17 + row * 11 + i * 13) % Math.max(1, endX - left));
+          const py = startY + ((col * 9 + row * 19 + i * 7) % Math.max(1, endY - startY));
+          const blob = render.look === 'beton' && i % 3 === 0 ? 3 : 2;
+          canvas.fillRect(px, py, blob, blob, shadeRgb(color, tone + ((i % 5) - 2) * (render.look === 'beton' ? 18 : 8)));
+        }
+      }
+      if (dark && render.surface === 'polysk' && endX > left + 4 && endY > startY + 4) {
+        canvas.fillRect(left + 2, startY + 2, Math.max(1, (endX - left) * 0.34), 2, { r: 226, g: 232, b: 240 }, 96);
       }
       col += 1;
     }
     row += 1;
   }
-  if (visual.surface === 'polysk') canvas.fillRect(0, 0, canvasW, canvasH, 'rgba(255,255,255,0.08)', 20);
+  if (render.surface === 'polysk' && !dark) canvas.fillRect(0, 0, canvasW, canvasH, 'rgba(255,255,255,0.06)', 16);
+  else if (render.glazed && render.surface === 'satyna' && !dark) canvas.fillRect(0, 0, canvasW, canvasH, 'rgba(255,255,255,0.04)', 10);
 }
 
 function rgbCss(rgb: { r: number; g: number; b: number }): string {
   return `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
 }
 
-export function floorRoughness(finish: FloorFinish, surface?: string): number {
-  if (surface === 'polysk') return 0.12;
-  if (surface === 'struktura') return 0.55;
-  if (finish === 'tiles') return 0.28;
+export function floorRoughness(finish: FloorFinish, surface?: string, product?: FinishVisual): number {
+  if (product) return resolveFinishRender({ ...product, surface: product.surface || surface }).roughness;
+  if (surface === 'polysk') return 0.1;
+  if (surface === 'satyna') return 0.26;
+  if (surface === 'struktura') return 0.7;
+  if (surface === 'mat') return 0.62;
+  if (finish === 'tiles') return 0.42;
   if (finish === 'concrete') return 0.92;
   if (finish === 'carpet') return 0.98;
+  if (finish === 'oak-panels' || finish === 'parquet') return 0.52;
   return 0.58;
 }
 

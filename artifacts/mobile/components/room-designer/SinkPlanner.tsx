@@ -12,10 +12,17 @@ import {
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { TapPicker, TapSummary } from './TapPicker';
-import { useDestination } from './DeliveryDestination';
+import { KitchenOrder, TapPicker, TapSummary } from './TapPicker';
+import { DeliveryOptions, useDestination } from './DeliveryDestination';
+import { SinkOfferDetails } from './SinkOfferDetails';
+import {
+  listedSinkPrice,
+  rankedSinkSets,
+  selectSinks,
+  sinkQuote,
+} from '@/features/room-designer/sink-selection';
 import { parseTapPrice, tapPrice } from '@/features/room-designer/kitchen-tap-selection';
-import { previewKitchenTapOrder } from '@/features/room-designer/tap-order-preview';
+import { previewKitchenTapOrder, previewSinkOrder } from '@/features/room-designer/tap-order-preview';
 import { kitchenTap } from '@/features/room-designer/tap-products';
 import { tapClearance } from '@/features/room-designer/tap-fit';
 import { SinkSymbol } from './SinkSymbol';
@@ -33,7 +40,6 @@ import {
   sinkDims,
   sinkNumber,
   sinkExtras,
-  searchSinks,
   type SinkCard,
 } from '@/features/room-designer/sink-products';
 import { sinkFit, sinkSupport, type FittedSink } from '@/features/room-designer/sink-layout';
@@ -130,6 +136,7 @@ export function SinkPlanner({ design, request, close, save }: Props) {
   );
   const [browsingTaps, showTaps] = useState(false);
   const [unit, setUnit] = useState('');
+  const [sinkUnit, setSinkUnit] = useState('');
   const delivery = useDestination();
   const [side, setSide] = useState<Side>(origin?.item.fittedSink?.side ?? 'right');
   const [input, edit] = useState(depthFor(origin));
@@ -137,6 +144,8 @@ export function SinkPlanner({ design, request, close, save }: Props) {
   const [query, search] = useState('');
   const [store, setStore] = useState<Store>();
   const [priced, onlyPrice] = useState(false);
+  const [withTap, includeTap] = useState(false);
+  const [withSiphon, includeSiphon] = useState(false);
   const [limit, filter] = useState(true);
   const [page, show] = useState(12);
   const insets = useSafeAreaInsets();
@@ -146,27 +155,60 @@ export function SinkPlanner({ design, request, close, save }: Props) {
   const room = useMemo(() => base?.room ?? design, [design, base]);
   const support = useMemo(() => base && sinkSupport(room, base.item), [room, base]);
   const fit = base && picked ? sinkFit(room, base.item, picked, depth, side, support) : undefined;
+  const owned = (c: SinkCard) => room.ownedItemIds?.includes(sinkKey(c));
+  const sinkPrice = picked && !owned(picked) ? parseTapPrice(sinkUnit) : undefined;
   const price = (c: SinkCard) =>
-    design.priceOverrides?.[sinkKey(c)] ?? design.goods?.find((g) => g.id === sinkKey(c))?.price ?? c.value;
-  const owned = (c: SinkCard) => design.ownedItemIds?.includes(sinkKey(c));
-  const options = useMemo(() => {
-    if (!base || picked || pickBase) return [];
-    return searchSinks(query, store)
-      .map((c) => {
-        const a = sinkFit(room, base.item, c, depth, 'right', support);
-        const b = a.extra && c.drainer && !a.valid ? sinkFit(room, base.item, c, depth, 'left', support) : a;
-        const value = price(c);
-        return { c, info: b, side: b === a ? ('right' as const) : ('left' as const), value };
-      })
-      .filter((v) => (!limit || v.info.valid) && (!priced || v.value != null))
-      .sort(
-        (a, b) =>
-          Number(b.info.valid) - Number(a.info.valid) ||
-          Number(!!b.c.minCm) - Number(!!a.c.minCm) ||
-          (a.value ?? Infinity) - (b.value ?? Infinity) ||
-          a.c.name.localeCompare(b.c.name, 'pl')
-      );
-  }, [room, base, picked, pickBase, query, store, limit, depth, support, priced, design]);
+    c === picked && Number.isFinite(sinkPrice) ? sinkPrice : listedSinkPrice(room, c);
+  const [includeCabinets, compareSet] = useState(false);
+  const tap = kitchenTap(tapKey);
+  const tapHeightMm =
+    tap && !tap.heightMm && /^\d{1,2}([,.]\d)?$/.test(tapHeight.trim())
+      ? Math.round(Number(tapHeight.replace(',', '.')) * 10)
+      : undefined;
+  const tapDraft = tap ? { tapKey, ...(tapHeightMm ? { tapHeightMm } : {}) } : {};
+  const ownPrice = tap && tapKey && !design.ownedItemIds?.includes(tapKey) ? parseTapPrice(unit) : undefined;
+  const singles = useMemo(() => {
+    if (!base || picked || pickBase || !support) return [];
+    return selectSinks({
+      room,
+      base: base.item,
+      depth,
+      support,
+      query,
+      store,
+      fitting: limit,
+      priced,
+      withTap,
+      withSiphon,
+      destination: delivery.destination,
+      cabinets: base.cabinets,
+      tapKey,
+      tapHeightMm,
+      manualTap: ownPrice,
+    });
+  }, [
+    room,
+    base,
+    picked,
+    pickBase,
+    query,
+    store,
+    limit,
+    depth,
+    support,
+    priced,
+    withTap,
+    withSiphon,
+    delivery.destination,
+    tapKey,
+    tapHeightMm,
+    ownPrice,
+  ]);
+  const setsWithDelivery = useMemo(() => rankedSinkSets(singles), [singles]);
+  // A filter or postcode with no full quotes must not silently switch the
+  // user from a set total to the much lower price of just the sink.
+  const comparing = includeCabinets && delivery.active && !!base?.cabinets?.length;
+  const options = comparing ? setsWithDelivery : singles;
   // Only a new selection travels to a different cabinet. Fittings already on
   // the plan remain on their own base and must not be added a second time.
   const saved = base?.item.fittedSink;
@@ -176,10 +218,12 @@ export function SinkPlanner({ design, request, close, save }: Props) {
     setPickBase(false);
     top();
     if (b.key === base?.key) return;
+    compareSet(false);
     setBase(b);
     edit(depthFor(b));
     setSide(b.item.fittedSink?.side ?? 'right');
     if (!pendingSink) {
+      setSinkUnit('');
       select(b.item.fittedSink?.shopKey);
       search('');
     }
@@ -190,6 +234,7 @@ export function SinkPlanner({ design, request, close, save }: Props) {
     if (!pendingTap || (tapKey === b.item.fittedSink?.tapKey && !tapHeight)) editHeight(oldHeight(b));
   };
   const changeCard = () => {
+    setSinkUnit('');
     select(undefined);
     top();
   };
@@ -240,7 +285,7 @@ export function SinkPlanner({ design, request, close, save }: Props) {
       />
     </View>
   );
-  const data = (c: SinkCard) => (
+  const data = (c: SinkCard, quote?: ReturnType<typeof sinkQuote>) => (
     <>
       <View style={s.row}>
         <Picture id={'sink-pic-' + c.sku} uri={c.image} title={c.name} />
@@ -265,12 +310,25 @@ export function SinkPlanner({ design, request, close, save }: Props) {
       </View>
       {price(c) != null && !owned(c) && (
         <Txt style={s.small}>
-          {design.priceOverrides?.[sinkKey(c)] != null || price(c) !== c.value
+          {room.priceOverrides?.[sinkKey(c)] != null ||
+          price(c) !== c.value ||
+          (c === picked && sinkPrice != null)
             ? 'Twoja cena'
             : 'Cena z dnia ' + c.fetchedAt.split('-').reverse().join('.')}
         </Txt>
       )}
       {!!sinkExtras(c) && <Txt style={s.small}>{sinkExtras(c)}</Txt>}
+      {!owned(c) && (
+        <SinkOfferDetails
+          card={c}
+          quote={quote}
+          observed={
+            room.priceOverrides?.[sinkKey(c)] == null &&
+            price(c) === c.value &&
+            !(c === picked && sinkPrice != null)
+          }
+        />
+      )}
     </>
   );
   const topInput = (
@@ -287,20 +345,15 @@ export function SinkPlanner({ design, request, close, save }: Props) {
     </View>
   );
   const item = base?.item;
-  const tap = kitchenTap(tapKey);
-  const tapHeightMm =
-    tap && !tap.heightMm && /^\d{1,2}([,.]\d)?$/.test(tapHeight.trim())
-      ? Math.round(Number(tapHeight.replace(',', '.')) * 10)
-      : undefined;
-  const tapDraft = tap ? { tapKey, ...(tapHeightMm ? { tapHeightMm } : {}) } : {};
   const tapResult =
     base && picked && tap ? tapClearance(room, base.item, picked, depth, side, tapDraft) : undefined;
-  const ownPrice = tap && tapKey && !design.ownedItemIds?.includes(tapKey) ? parseTapPrice(unit) : undefined;
-  const badPrice = Number.isNaN(ownPrice);
+  const badPrice = Number.isNaN(ownPrice) || Number.isNaN(sinkPrice);
   const issue =
     fit?.problem ??
     tapResult?.problem ??
-    (badPrice ? 'Podaj cenę większą od zera, np. 79,90 zł.' : undefined);
+    (badPrice
+      ? 'Sprawdź cenę ' + (Number.isNaN(sinkPrice) ? 'zlewu' : 'baterii') + ', np. 79,90 zł.'
+      : undefined);
   const extra = tap ? (ownPrice ?? tapPrice(design, tap)) : 0;
   const order =
     !browsingTaps && !pickBase && !issue && tap && picked && item && delivery.destination
@@ -309,7 +362,20 @@ export function SinkPlanner({ design, request, close, save }: Props) {
           item.id,
           { shopKey: sinkKey(picked), topDepthCm: depth, side, ...tapDraft },
           ownPrice,
-          delivery.destination
+          delivery.destination,
+          sinkPrice
+        )
+      : undefined;
+  const sharedOrder = order?.lines.some((line) => line.store === picked?.store && line.sku === picked?.sku);
+  const sinkOrder =
+    !browsingTaps && !pickBase && !issue && !sharedOrder && picked && item && delivery.destination
+      ? previewSinkOrder(
+          room,
+          item.id,
+          { shopKey: sinkKey(picked), topDepthCm: depth, side, ...tapDraft },
+          delivery.destination,
+          sinkPrice,
+          ownPrice
         )
       : undefined;
   const subtotal =
@@ -486,7 +552,36 @@ export function SinkPlanner({ design, request, close, save }: Props) {
                   remove={() => chooseTap()}
                 />
                 <View style={s.card}>
-                  {data(picked)}
+                  {data(
+                    picked,
+                    sharedOrder || sinkOrder || issue
+                      ? undefined
+                      : sinkQuote(picked, price(picked), delivery.destination, owned(picked))
+                  )}
+                  {!owned(picked) && (
+                    <View style={s.row}>
+                      <Txt style={[s.small, s.grow]}>
+                        Twoja cena zlewu {picked.kit ? '(zł/kpl.)' : '(zł/szt.)'}
+                        {'\n'}Opcjonalnie
+                      </Txt>
+                      <TextInput
+                        testID="sink-unit"
+                        accessibilityLabel="Twoja cena zlewu w złotych"
+                        value={sinkUnit}
+                        onChangeText={setSinkUnit}
+                        keyboardType="decimal-pad"
+                        style={[s.input, { width: 106 }]}
+                        placeholderTextColor={C.textSecondary}
+                        placeholder={
+                          listedSinkPrice(room, picked)?.toFixed(2).replace('.', ',') ?? 'Brak ceny'
+                        }
+                      />
+                    </View>
+                  )}
+                  {sinkOrder && delivery.destination && (
+                    <KitchenOrder order={sinkOrder} postcode={delivery.destination.postcode} prefix="sink" />
+                  )}
+                  {!owned(picked) && <DeliveryOptions form={delivery} prefix="sink" />}
                   {topInput}
                   {fit.extra > 0 && picked.drainer && (
                     <View style={s.wrap}>
@@ -612,27 +707,126 @@ export function SinkPlanner({ design, request, close, save }: Props) {
                     active={priced}
                     press={() => onlyPrice(!priced)}
                   />
+                  <Action
+                    id="sink-with-tap"
+                    label="Z baterią"
+                    active={withTap}
+                    press={() => {
+                      includeTap(!withTap);
+                      show(12);
+                    }}
+                  />
+                  <Action
+                    id="sink-with-siphon"
+                    label="Z syfonem"
+                    active={withSiphon}
+                    press={() => {
+                      includeSiphon(!withSiphon);
+                      show(12);
+                    }}
+                  />
                 </View>
+                <DeliveryOptions form={delivery} prefix="sink" />
+                {(comparing || setsWithDelivery.length > 0) && (
+                  <View style={s.wrap}>
+                    <Action
+                      id="sink-singles"
+                      label="Sam zlew"
+                      active={!comparing}
+                      press={() => {
+                        compareSet(false);
+                        show(12);
+                      }}
+                    />
+                    <Action
+                      id="sink-sets"
+                      label={base.description ? 'Z szafkami' : 'Z szafką'}
+                      active={comparing}
+                      press={() => {
+                        compareSet(true);
+                        show(12);
+                      }}
+                    />
+                  </View>
+                )}
                 <Txt style={s.small} testID="sink-count">
-                  Wyniki · {options.length}. Najpierw modele z podanym minimum szafki, od najtańszych.
+                  {comparing && !options.length
+                    ? 'Brak pełnej wyceny zestawu dla tych ustawień.'
+                    : comparing
+                      ? 'Zestawy z wyceną · ' +
+                        options.length +
+                        '. Od najtańszego w Merkury Market. Cena obejmuje zlew, ' +
+                        (base.description ? 'rząd szafek' : 'szafkę') +
+                        (tap ? ' i wybraną baterię' : '') +
+                        ' oraz dostawę. Bez blatu i montażu.'
+                      : 'Wyniki · ' +
+                        options.length +
+                        '. ' +
+                        (delivery.destination
+                          ? 'Z wyceną dostawy · ' +
+                            options.filter((o) => o.quote?.deliveredTotal != null).length +
+                            (options.length > 1
+                              ? '. Najpierw dopasowane zlewy od najtańszych z dostawą, bez szafki.'
+                              : '.')
+                          : 'Najpierw modele z podanym minimum szafki, od najtańszych.')}
                 </Txt>
-                {!options.length && (
+                {comparing && !options.length && (
+                  <View style={s.card} testID="sink-no-sets">
+                    <Txt style={s.name}>
+                      {delivery.destination
+                        ? 'Zmień filtry lub sprawdź sam zlew. Do porównania zestawów potrzebujemy cen wszystkich produktów i dostawy.'
+                        : 'Uzupełnij kod i wybierz miejscowość, aby porównać zestawy.'}
+                    </Txt>
+                    <Action
+                      id="sink-show-singles"
+                      label="Pokaż same zlewy"
+                      press={() => {
+                        compareSet(false);
+                        show(12);
+                      }}
+                    />
+                  </View>
+                )}
+                {!comparing && !options.length && (
                   <View style={s.card}>
                     <Txt style={s.name}>Brak modeli dla tych ustawień</Txt>
                     <Action
-                      label="Pokaż również niedopasowane"
+                      label="Wyczyść filtry i pokaż wszystkie"
                       press={() => {
                         filter(false);
                         onlyPrice(false);
+                        includeTap(false);
+                        includeSiphon(false);
+                        show(12);
                         setStore(undefined);
                         search('');
                       }}
                     />
                   </View>
                 )}
-                {options.slice(0, page).map(({ c, info, side: which }) => (
-                  <View key={sinkKey(c)} style={s.card}>
-                    {data(c)}
+                {options.slice(0, page).map(({ c, info, side: which, quote, set }) => (
+                  <View key={sinkKey(c)} style={s.card} testID={'sink-card-' + c.sku}>
+                    {data(c, comparing ? undefined : quote)}
+                    {comparing && set && (
+                      <View testID={'sink-set-' + c.sku} style={{ gap: 4 }}>
+                        <Txt style={s.small}>
+                          {base.description ? 'Szafki' : 'Szafka'}
+                          {tap ? ' i bateria' : ''} · {formatPln(set.fixed / 100)}
+                        </Txt>
+                        <Txt style={s.small}>
+                          Dostawa · {delivery.postcode} · {formatPln(set.shipping / 100)}
+                        </Txt>
+                        {!!set.label && <Txt style={s.small}>{set.label}</Txt>}
+                        {!!set.saving && (
+                          <Txt style={s.good}>
+                            O {formatPln(set.saving / 100)} mniej niż w jednym zamówieniu
+                          </Txt>
+                        )}
+                        <Txt w="bold" style={[s.price, { color: C.primaryDark }]}>
+                          Zestaw z dostawą · {formatPln(set.total / 100)}
+                        </Txt>
+                      </View>
+                    )}
                     {!!info.problem && <Txt style={s.bad}>{info.problem}</Txt>}
                     <Action
                       id={'sink-pick-' + c.sku}
@@ -659,7 +853,7 @@ export function SinkPlanner({ design, request, close, save }: Props) {
                 <Txt testID="sink-total" w="semibold" style={s.name}>
                   {base.description ? 'Rząd i zlew' : base.create ? 'Szafka i zlew' : 'Zlew'}
                   {tap ? ' + bateria' : ''} · {subtotal == null ? 'brak pełnej ceny' : formatPln(subtotal)}
-                  {tap && delivery.destination && subtotal != null ? ' bez dostawy' : ''}
+                  {delivery.destination && subtotal != null ? ' bez dostawy' : ''}
                 </Txt>
               )}
               <TouchableOpacity
@@ -674,6 +868,7 @@ export function SinkPlanner({ design, request, close, save }: Props) {
                     id: base.item.id,
                     create: base.create,
                     tapPrice: ownPrice,
+                    sinkPrice,
                     spec: { shopKey: sinkKey(picked), topDepthCm: depth, side, ...tapDraft },
                   })
                 }

@@ -250,6 +250,68 @@ export function TapPicker({
   );
 }
 
+export function KitchenOrder({
+  order,
+  postcode,
+  prefix,
+}: {
+  order: NonNullable<ReturnType<typeof previewKitchenTapOrder>>;
+  postcode: string;
+  prefix: 'tap' | 'sink';
+}) {
+  return (
+    <View
+      testID={prefix + '-order'}
+      style={{ backgroundColor: C.primaryBg, borderRadius: 10, gap: 4, padding: 10 }}
+    >
+      <Txt style={s.main} w="semibold">
+        Zakupy do pomieszczenia · {order.shop}
+      </Txt>
+      <Txt style={s.small}>
+        {order.missing ? 'Produkty z ceną' : 'Produkty'} · {formatPln(order.subtotal / 100)}
+      </Txt>
+      {order.total != null && order.shipping != null ? (
+        <>
+          <Txt style={s.small}>
+            Dostawa do {postcode} · {formatPln(order.shipping / 100)}
+          </Txt>
+          <Txt style={[s.main, { color: C.primaryDark }]} w="bold">
+            Razem z dostawą · {formatPln(order.total / 100)}
+          </Txt>
+        </>
+      ) : (
+        <Txt style={s.small}>
+          {order.missing
+            ? 'Uzupełnij brakujące ceny w zakupach.'
+            : 'Dostawa całego zamówienia do potwierdzenia.'}
+        </Txt>
+      )}
+      {!!order.saving && (
+        <Txt style={s.small}>Wspólna paczka obniża koszt o {formatPln(order.saving / 100)}.</Txt>
+      )}
+      {order.split && (
+        <Txt style={s.small}>
+          Wysyłka zlewu · {formatPln(order.split.sink / 100)}. Pozostałe produkty ·{' '}
+          {formatPln(order.split.rest / 100)}.
+        </Txt>
+      )}
+      {!order.split && order.mixerFee != null && order.shipping != null && (
+        <Txt style={s.small}>
+          Pozostałe produkty · {formatPln((order.shipping - order.mixerFee) / 100)}. Bateria ·{' '}
+          {formatPln(order.mixerFee / 100)}.
+        </Txt>
+      )}
+      {order.comparedCheckout != null && order.shipping != null && (
+        <Txt style={s.main} w="semibold">
+          Oszczędzasz {formatPln((order.comparedCheckout - order.shipping) / 100)} względem jednego
+          zamówienia.
+        </Txt>
+      )}
+      <TapOrderItems lines={order.lines} prefix={prefix} />
+    </View>
+  );
+}
+
 type SummaryProps = {
   design: RoomDesign;
   result: ReturnType<typeof tapClearance>;
@@ -293,7 +355,9 @@ export function TapSummary({
       </Txt>
       {included && (
         <Txt testID="tap-included" style={s.small}>
-          Bateria w cenie zestawu. Nie doliczamy drugiej.
+          {tap
+            ? 'Bateria jest w cenie zestawu. Masz też wybraną osobną baterię.'
+            : 'Bateria w cenie zestawu. Nie doliczamy drugiej.'}
         </Txt>
       )}
       {tap && result && (
@@ -321,37 +385,7 @@ export function TapSummary({
             </View>
           )}
           {order && destination && (
-            <View
-              testID="tap-order"
-              style={{ backgroundColor: C.primaryBg, borderRadius: 10, gap: 4, padding: 10 }}
-            >
-              <Txt style={s.main} w="semibold">
-                Zakupy do pomieszczenia · {order.shop}
-              </Txt>
-              <Txt style={s.small}>
-                {order.missing ? 'Produkty z ceną' : 'Produkty'} · {formatPln(order.subtotal / 100)}
-              </Txt>
-              {order.total != null && order.shipping != null ? (
-                <>
-                  <Txt style={s.small}>
-                    Dostawa do {destination.postcode} · {formatPln(order.shipping / 100)}
-                  </Txt>
-                  <Txt style={[s.main, { color: C.primaryDark }]} w="bold">
-                    Razem z dostawą · {formatPln(order.total / 100)}
-                  </Txt>
-                </>
-              ) : (
-                <Txt style={s.small}>
-                  {order.missing
-                    ? 'Uzupełnij brakujące ceny w zakupach.'
-                    : 'Dostawa całego zamówienia do potwierdzenia.'}
-                </Txt>
-              )}
-              {!!order.saving && (
-                <Txt style={s.small}>Wspólna paczka obniża koszt o {formatPln(order.saving / 100)}.</Txt>
-              )}
-              <TapOrderItems lines={order.lines} />
-            </View>
+            <KitchenOrder order={order} postcode={destination.postcode} prefix="tap" />
           )}
           {!tap.heightMm && !included && (
             <>

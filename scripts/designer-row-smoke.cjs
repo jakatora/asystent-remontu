@@ -36,6 +36,56 @@ module.exports = async function row(page, shot) {
     await click('kitchen-plan');
     await check('start');
     await click('row-edit-0');
+    if (process.env.QA_ROW_DELIVERY === '1') {
+      const has = async (id, pattern) => {
+        await page.waitForFunction(
+          ([key, re]) =>
+            new RegExp(re, 'i').test(
+              document.querySelector('[data-testid="' + key + '"]')?.textContent ?? ''
+            ),
+          [id, pattern.source],
+          { timeout: 8000 }
+        );
+      };
+      await click('row-ship');
+      await el('row-zip').fill('00002');
+      await el('row-search').fill('156121');
+      await has('row-delivery-0', /911,97/);
+      await has('row-delivery-0', /54,03/);
+      await focus('row-delivery-0', 'separate');
+      await el('row-zip').fill('30001');
+      await has('row-delivery-0', /0,03 zł taniej/);
+      await el('row-zip').fill('00002');
+      await el('row-search').fill('Valorous');
+      await has('row-delivery-0', /906,00/);
+      await focus('row-delivery-0', 'national');
+      await click('row-suggest-0');
+      await has('row-total-delivered', /906,00/);
+      await focus('row-total-delivered', 'detail');
+      await el('row-zip').fill('30001');
+      await has('row-total-delivered', /852,00/);
+      await focus('row-total-delivered', 'local');
+      await click('row-swap-0');
+      await el('row-search').fill('7327940');
+      await has('cabinet-delivery-238042', /243,99/);
+      await focus('row-pick-238042', 'code');
+      await click('row-pick-238042');
+      await has('row-total-delivered', /812,00/);
+      await el('row-zip').fill('00002');
+      await has('row-total-delivered', /866,00/);
+      await focus('row-total-delivered', 'base');
+      await click('row-save');
+      await wait(1100);
+      await page.reload();
+      await open();
+      await click('row-edit-0');
+      await has('row-total-delivered', /866,00/);
+      assert.equal(await el('row-zip').inputValue(), '00-002');
+      await focus('row-total-delivered', 'restored');
+      await click('row-no-ship');
+      assert.equal(await el('row-total-delivered').count(), 0);
+      return;
+    }
     await check('suggestions');
     await el('row-search').fill('Brick');
     await focus('row-suggest-0', 'brick');

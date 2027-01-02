@@ -12,6 +12,8 @@ import { packName } from './supplies';
 import { pieceCredits } from './piece-credits';
 import { purchaseKey } from './cost-export';
 import { groupDelivery, type DeliveryEstimate } from './designer-delivery';
+import { sinkOffer } from './reviewed-sinks';
+import { deliveryLabel } from './cabinet-delivery';
 
 export function pickRooms(rooms: readonly RoomDesign[], ids: readonly string[]) {
   const unique = new Map<string, RoomDesign>();
@@ -337,7 +339,7 @@ export function buildOrders(
     // The marketplace hosts multiple sellers. Their packages cannot be
     // pooled into the chain's own shipment or assumed eligible for pickup.
     const seller=sellerFor(line.url);
-    const verifySeller = !seller && (checkPaintSeller(store,sku) || checkRugSeller(store,sku,line.name) || (store==='leroymerlin' && (isMuralName(line.name)||/\btapeta\b/i.test(line.name))));
+    const verifySeller = !seller && (sinkOffer(store,sku)?.verifySeller || checkPaintSeller(store,sku) || checkRugSeller(store,sku,line.name) || (store==='leroymerlin' && (isMuralName(line.name)||/\btapeta\b/i.test(line.name))));
     const groupKey=JSON.stringify([store,seller,verifySeller]);
     const order: ShopOrder = storesMap.get(groupKey) ?? {
       store,seller,verifySeller,
@@ -390,6 +392,8 @@ export function buildOrders(
           ? {reason:'stock'}
           : groupDelivery(order.store,order.subtotal,order.missing>0,settings,pending,now,order.seller);
     if (order.delivery.combined) order.label += ' · 1 paczka (szacunek)';
+    const deliveryNote=deliveryLabel(order.delivery);
+    if(deliveryNote) order.label+=' · '+deliveryNote;
     if (order.delivery.grosze == null) unknown++;
     else shipping += order.delivery.grosze;
   }
@@ -457,6 +461,10 @@ export function shoppingText(basket: RoomOrders, settings: OrderSettings) {
       if (order.delivery.courierSaving) text.push('O ' + asMoney(order.delivery.courierSaving) +
         ' mniej niż przy osobnej wysyłce każdej sztuki.');
     }
+    else if(order.delivery.split) text.push((order.delivery.orders===2?'Dwa zamówienia. ':'')+'Dostawa zlewu · '+asMoney(order.delivery.split.sink)+
+      ', pozostałych produktów · '+asMoney(order.delivery.split.rest)+'. Łącznie · '+asMoney(order.delivery.grosze!));
+    else if(order.delivery.mixerFee) text.push('Dostawa baterii · '+asMoney(order.delivery.mixerFee)+
+      ', pozostałych produktów · '+asMoney(order.delivery.grosze!-order.delivery.mixerFee)+'. Łącznie · '+asMoney(order.delivery.grosze!));
     else if(order.delivery.reason==='free') text.push('Darmowa dostawa wg oferty · '+asMoney(0));
     else if(order.delivery.reason==='bulky') text.push('Kurier wielkogabarytowy · '+asMoney(order.delivery.grosze!));
     else if(order.seller) text.push('Tylko online. Sprawdź koszt wysyłki u sprzedawcy.');
@@ -466,6 +474,7 @@ export function shoppingText(basket: RoomOrders, settings: OrderSettings) {
           ? 'Dostawa do potwierdzenia'
           : 'Dostawa wg cennika · ' + asMoney(order.delivery.grosze)
       );
+    if (order.delivery.comparedCheckout!=null) text.push('O '+asMoney(order.delivery.comparedCheckout-order.delivery.grosze!)+' mniej niż przy jednym zamówieniu.');
   }
   text.push('', (basket.missing ? 'Produkty z ceną · ' : 'Produkty · ') + asMoney(basket.total));
   if (basket.missing) text.push('Brak ceny dla ' + basket.missing + ' poz.');

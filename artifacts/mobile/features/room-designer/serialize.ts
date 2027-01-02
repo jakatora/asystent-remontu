@@ -88,7 +88,7 @@ function parseItem(raw: unknown): PlacedItem | null {
     id: asString(item.id, `itm_${Math.random().toString(36).slice(2, 10)}`),
     kind: furnitureKind,
     model,
-    fittedSink: model && furnitureKind==='kitchen-counter' && sinkBaseKind(model.name) ? restoreSink(item.fittedSink) : undefined,
+    fittedSink: model && furnitureKind==='kitchen-counter' && sinkBaseKind(model.name) ? restoreSink(item.fittedSink, true) : undefined,
     kitchenRow: model ? readKitchenRow(item.kitchenRow) : undefined,
     name: asString(item.name, getCatalogItem(furnitureKind).namePl),
     x: asNumber(item.x, 1),

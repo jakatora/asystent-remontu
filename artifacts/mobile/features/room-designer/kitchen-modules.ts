@@ -1,6 +1,6 @@
 import { sinkBaseKind } from './sink-products';
 import type { FixtureCard } from './fixture-products';
-import { FIXTURES } from '@/data/designer-models';
+import { reviewedFixtures as FIXTURES, cabinetOffers } from './reviewed-cabinets';
 import type { Store } from './store-finishes';
 import { productTerms, matchesTerms } from './search';
 import { shopQuery } from './products';
@@ -52,6 +52,7 @@ const searchable = cabinetModules.map((c) => ({
     [
       c.name,
       c.sku,
+      cabinetOffers.get(c.sourceUrl)?.article,
       seriesName(c),
       c.cabinet==='lower' && sinkBaseKind(c.name) ? 'pod zlew zlewozmywak' : '',
       c.colour,

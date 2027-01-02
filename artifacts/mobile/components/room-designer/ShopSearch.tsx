@@ -60,6 +60,8 @@ import {
 } from '@/features/room-designer/product-facts';
 import { formatPln, formatPlDate } from '@/features/room-designer/room-cost';
 import { tapOffers, tapReference } from '@/features/room-designer/reviewed-bath-taps';
+import { sinkOffers } from '@/features/room-designer/reviewed-sinks';
+import { cabinetOffers } from '@/features/room-designer/reviewed-cabinets';
 import { kitchenTap } from '@/features/room-designer/tap-products';
 
 export const endpoint =
@@ -518,9 +520,9 @@ function toolIdentity(good: RoomGood) {
   }
 }
 
-export function PriceChange({ bed, tapUrl }: { bed?: BedModel | BedPart; tapUrl?: string }) {
-  const tap = tapUrl ? tapOffers.get(tapUrl) : undefined;
-  const offer = tap ?? bed;
+export function PriceChange({ bed, tapUrl, sinkUrl, cabinetUrl }: { bed?: BedModel | BedPart; tapUrl?: string; sinkUrl?: string; cabinetUrl?: string }) {
+  const observed = tapUrl ? tapOffers.get(tapUrl) : sinkUrl ? sinkOffers.get(sinkUrl) : cabinetUrl ? cabinetOffers.get(cabinetUrl) : undefined;
+  const offer = observed ?? bed;
   if (!offer?.priorValue || !offer.value || offer.priorValue === offer.value) return null;
   const delta = Math.round(offer.value*100) - Math.round(offer.priorValue*100);
   return (
@@ -528,7 +530,7 @@ export function PriceChange({ bed, tapUrl }: { bed?: BedModel | BedPart; tapUrl?
       {delta > 0 ? 'Podrożało o ' : 'Staniało o '}
       {formatPln(Math.abs(delta)/100)}
       {'\n'}Wcześniej {formatPln(offer.priorValue)}
-      {tap?.priorAt ? ' (' + formatPlDate(tap.priorAt) + ')' : ''}
+      {observed?.priorAt ? ' (' + formatPlDate(observed.priorAt) + ')' : ''}
     </Txt>
   );
 }
@@ -582,7 +584,8 @@ export function GoodsCard({
   const shown = saved ?? fromShop ?? good;
   const price = design.priceOverrides?.[good.id] ?? shown.price;
   const tapRef = price == null && shown.url ? tapReference(shown.url) : undefined;
-  const article = market?.article ?? kitchenTap(good.id)?.article;
+  const sink = good.url ? sinkOffers.get(good.url) : undefined;
+  const article = market?.article ?? kitchenTap(good.id)?.article ?? sink?.article;
   const code = barcode(shown.url);
   const match = roomComparison(design, shown);
   const alternative =
@@ -666,6 +669,8 @@ export function GoodsCard({
             </Txt>
           )}
           {!refresh && <PriceChange bed={bedModels.get(good.id)??partByKey(good.id)}
+            sinkUrl={sink && price === sink.value && shown.unit === sink.unit ? good.url : undefined}
+            cabinetUrl={good.url && price === cabinetOffers.get(good.url)?.value && shown.unit === 'szt.' ? good.url : undefined}
             tapUrl={good.url && shown.unit === 'szt.' && price === tapOffers.get(good.url)?.value ? good.url : undefined}/>}
           {manualBedroom.has(good.id)&&<Txt style={small}>Sprawdź wymiary w sklepie. Brakuje danych do automatycznego doboru.</Txt>}
           {code && <Txt style={small}>EAN {code}</Txt>}

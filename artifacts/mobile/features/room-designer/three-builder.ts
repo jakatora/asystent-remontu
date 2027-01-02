@@ -13,6 +13,7 @@ import {matchingCard} from './store-furniture';
 import { lightPreview } from './lamp-data';
 import { openingProduct,productTone } from './opening-products';
 import { createFloorTexture, createWallTexture, floorRoughness } from './textures';
+import { resolveFinishRender } from './finish-look';
 import { GROUT, layoutTiles, orientedTileSize } from './tile-layout';
 import { wallFaces } from './wall-zones';
 import { mainSegment, outlineBounds, type WallSegment } from './room-shape';
@@ -20,7 +21,7 @@ import { buildFurnitureModel } from './furniture-models';
 import { rugFabricTexture, sharedLightPoolTexture } from './fabric-textures';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { openingStart, pointInPolygon, roomOutline, roomShapeOf, wallSegments } from './room-shape';
-import type { FinishProduct } from './finish-catalog';
+import { resolveWallMaterial, type FinishProduct } from './finish-catalog';
 import type { TileDirection } from '@/types/room-designer';
 
 function floorMatClearMap(floor: THREE.Mesh, grout: string): void {
@@ -61,7 +62,8 @@ function addFloorTiles(group: THREE.Group, design: RoomDesign, product: FinishPr
   const merged = mergeGeometries(pieces, false);
   pieces.forEach((geometry) => geometry.dispose());
   if (!merged) return;
-  const material = mat('#FFFFFF', { map, roughness: floorRoughness('tiles', product.surface) });
+  const finishLook = resolveFinishRender(product);
+  const material = mat('#FFFFFF', { map, roughness: finishLook.roughness, metalness: finishLook.metalness, envMapIntensity: finishLook.envMapIntensity });
   if (surface) material.userData.tilePhoto = surface;
   const floorTiles = new THREE.Mesh(merged, material);
   floorTiles.name = 'floor-tiles';
@@ -475,17 +477,17 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
     case 'tv-stand': {
       const evening = design.lightingMood === 'evening';
       const satin = {
-        roughness: 0.36,
-        metalness: 0.12,
-        emissive: evening ? '#6B7280' : '#000000',
-        emissiveIntensity: evening ? 0.42 : 0,
+        roughness: 0.38,
+        metalness: 0.16,
+        emissive: evening ? '#1C1917' : '#000000',
+        emissiveIntensity: evening ? 0.16 : 0,
       };
-      root.add(box(w, h * 0.7, d, '#8B939E', 0, h * 0.35, 0, satin));
-      root.add(box(w * 0.98, 0.018, d * 0.98, '#E5E7EB', 0, h * 0.7, 0, { roughness: 0.26, metalness: 0.18, emissive: evening ? '#9CA3AF' : '#000000', emissiveIntensity: evening ? 0.25 : 0 }));
-      root.add(box(w * 0.42, h * 0.42, 0.012, '#C4CAD3', -w * 0.24, h * 0.36, d / 2 + 0.004, satin));
-      root.add(box(w * 0.42, h * 0.42, 0.012, '#C4CAD3', w * 0.24, h * 0.36, d / 2 + 0.004, satin));
-      root.add(box(0.05, 0.012, 0.012, '#F3F4F6', -w * 0.08, h * 0.36, d / 2 + 0.014, { roughness: 0.3, metalness: 0.3 }));
-      root.add(box(0.05, 0.012, 0.012, '#F3F4F6', w * 0.4, h * 0.36, d / 2 + 0.014, { roughness: 0.3, metalness: 0.3 }));
+      root.add(box(w, h * 0.7, d, '#2C3138', 0, h * 0.35, 0, satin));
+      root.add(box(w * 0.98, 0.018, d * 0.98, '#3F4650', 0, h * 0.7, 0, { roughness: 0.32, metalness: 0.18, emissive: evening ? '#292524' : '#000000', emissiveIntensity: evening ? 0.12 : 0 }));
+      root.add(box(w * 0.42, h * 0.42, 0.012, '#252A31', -w * 0.24, h * 0.36, d / 2 + 0.004, satin));
+      root.add(box(w * 0.42, h * 0.42, 0.012, '#252A31', w * 0.24, h * 0.36, d / 2 + 0.004, satin));
+      root.add(box(0.05, 0.012, 0.012, '#A8A29E', -w * 0.08, h * 0.36, d / 2 + 0.014, { roughness: 0.3, metalness: 0.35 }));
+      root.add(box(0.05, 0.012, 0.012, '#A8A29E', w * 0.4, h * 0.36, d / 2 + 0.014, { roughness: 0.3, metalness: 0.35 }));
       break;
     }
     case 'shelf': {
@@ -789,25 +791,26 @@ function addFurniture(group: THREE.Group, item: PlacedItem, roomHeight: number, 
     }
     case 'wall-tv': {
       const evening = design.lightingMood === 'evening';
-      const satin = {
-        roughness: 0.32,
-        metalness: 0.16,
-        emissive: evening ? '#9CA3AF' : '#000000',
-        emissiveIntensity: evening ? 0.38 : 0,
+      const bezel = {
+        roughness: 0.34,
+        metalness: 0.22,
+        emissive: evening ? '#111827' : '#000000',
+        emissiveIntensity: evening ? 0.08 : 0,
       };
-      root.add(box(w, h, d, '#A8B0BA', 0, h / 2, 0, satin));
-      root.add(box(w * 0.98, 0.014, d * 0.7, '#F3F4F6', 0, h - 0.012, 0, { roughness: 0.24, metalness: 0.22, emissive: evening ? '#D1D5DB' : '#000000', emissiveIntensity: evening ? 0.3 : 0 }));
-      root.add(box(0.014, h * 0.96, d * 0.7, '#F3F4F6', -w / 2 + 0.01, h / 2, 0, { roughness: 0.24, metalness: 0.22 }));
-      root.add(box(0.014, h * 0.96, d * 0.7, '#F3F4F6', w / 2 - 0.01, h / 2, 0, { roughness: 0.24, metalness: 0.22 }));
-      const screen = box(w * 0.88, h * 0.8, 0.012, '#8B95A3', 0, h / 2, d / 2 + 0.004, {
-        emissive: '#6B7280',
-        emissiveIntensity: evening ? 0.45 : 0.18,
-        roughness: 0.22,
-        metalness: 0.08,
+      root.add(box(w, h, d, '#111318', 0, h / 2, 0, bezel));
+      root.add(box(w * 0.98, 0.014, d * 0.7, '#1F2937', 0, h - 0.012, 0, { roughness: 0.28, metalness: 0.28 }));
+      root.add(box(0.014, h * 0.96, d * 0.7, '#1F2937', -w / 2 + 0.01, h / 2, 0, { roughness: 0.28, metalness: 0.28 }));
+      root.add(box(0.014, h * 0.96, d * 0.7, '#1F2937', w / 2 - 0.01, h / 2, 0, { roughness: 0.28, metalness: 0.28 }));
+      const screen = box(w * 0.88, h * 0.8, 0.012, '#05070A', 0, h / 2, d / 2 + 0.004, {
+        emissive: '#0B1220',
+        emissiveIntensity: evening ? 0.1 : 0.03,
+        roughness: 0.06,
+        metalness: 0.48,
+        envMapIntensity: 1.2,
       });
       screen.name = 'tv-screen';
       root.add(screen);
-      root.add(box(0.18, 0.03, 0.04, '#4B5563', 0, 0.04, -d * 0.1, satin));
+      root.add(box(0.18, 0.03, 0.04, '#1F2937', 0, 0.04, -d * 0.1, bezel));
       break;
     }
     case 'mirror': {
@@ -953,7 +956,13 @@ function wallGroup(design:RoomDesign,segment:WallSegment,name:string){
     const {width,height,product,finish,color}=face;
     const visual=product?{...product,...orientedVisual(product,design.wallTileDirection),
       offset:design.wallTileOffset,grid:finish==='tiles'?design.wallTileGrid:undefined,surfaceWM:width,surfaceHM:height}:undefined;
-    const material=mat('#FFFFFF',{roughness:product?.surface==='polysk'?.12:finish==='tiles'?.35:finish==='slats'?.55:.82, side: THREE.DoubleSide});
+    const finishLook = product ? resolveFinishRender(product) : undefined;
+    const material=mat('#FFFFFF',{
+      roughness: finishLook?.roughness ?? (finish==='tiles'?.42:finish==='slats'?.55:finish==='paint'?.9:.82),
+      metalness: finishLook?.metalness ?? 0.03,
+      envMapIntensity: finishLook?.envMapIntensity ?? 0.28,
+      side: THREE.DoubleSide,
+    });
     material.map=createWallTexture(finish,color,visual);
     // Leave wall faces on the true corner. A depth offset opened a hairline that showed the evening background.
     if (design.lightingMood === 'evening') {
@@ -1223,7 +1232,12 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
     new THREE.PlaneGeometry(design.lengthM, design.widthM),
     (() => {
       // The texture already contains the colour. A second tint would darken wood and wallpaper.
-      const floorMat = mat('#FFFFFF', { roughness: floorRoughness(design.floorFinish, floorProduct?.surface) });
+      const floorLook = floorProduct ? resolveFinishRender(floorProduct) : undefined;
+      const floorMat = mat('#FFFFFF', {
+        roughness: floorLook?.roughness ?? floorRoughness(design.floorFinish, floorProduct?.surface),
+        metalness: floorLook?.metalness ?? 0.04,
+        envMapIntensity: floorLook?.envMapIntensity ?? 0.4,
+      });
       if (floorMap) floorMat.map = floorMap;
       if(floorProduct&&design.floorFinish==='tiles') floorMat.userData.tilePhoto=tileSurface(design,floorProduct,'floor',mapWidth,mapHeight);
       floorMat.side = THREE.DoubleSide;
@@ -1392,6 +1406,8 @@ export function lightingBackground(mood: RoomDesign['lightingMood']): string {
 
 function wallShade(design: RoomDesign, wall: WallId, visible: boolean): THREE.Mesh {
   const alongX = wall === 'north' || wall === 'south';
+  const product = resolveWallMaterial(design, wall);
+  const dark = product ? resolveFinishRender(product).dark : false;
   // Inset from the corners so two AO planes do not z-fight into a dashed seam.
   const width = (alongX ? design.lengthM : design.widthM) - 0.12;
   const geometry = new THREE.PlaneGeometry(width, design.heightM - 0.04, 1, 8);
@@ -1414,9 +1430,11 @@ function wallShade(design: RoomDesign, wall: WallId, visible: boolean): THREE.Me
   const mesh = new THREE.Mesh(
     geometry,
     new THREE.MeshBasicMaterial({
+      // The light overlay keeps pale walls soft. On a dark tile it reads as a grey wash.
+      color: dark ? '#111418' : '#FFFFFF',
       vertexColors: true,
       transparent: true,
-      opacity: 0.58,
+      opacity: dark ? 0.16 : 0.58,
       depthWrite: false,
       side: THREE.DoubleSide,
     })

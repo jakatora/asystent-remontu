@@ -12,7 +12,7 @@ import { SHOWER_TRAYS } from '@/data/designer-trays';
 import { BATH_MANUAL } from '@/data/designer-bath-manual';
 import { ALL_CARTONS, cartonFor, marketInfo, productCondition } from './cartons';
 import { tapCards, kitchenTap, tapTerms } from './tap-products';
-import { SINKS } from '@/data/designer-sinks';
+import { activeSinks as SINKS } from './reviewed-sinks';
 import { sinkProduct, sinkTerms, sinkKey } from './sink-products';
 import { OPENING_MODELS } from '@/data/designer-openings';
 import { INSTALLATION_CARDS } from '@/data/designer-supplies';
@@ -126,6 +126,7 @@ for (const p of tapCards.values()) {
 for (const p of SINKS) {
   cards[p.sourceUrl]={...cards[p.sourceUrl],name:p.name,image:p.image};
   if (p.value!=null) observations.set(p.sourceUrl,{value:p.value,unit:p.kit?'kpl.':'szt.',fetchedAt:p.fetchedAt});
+  else observations.delete(p.sourceUrl);
 }
 for (const p of OPENING_MODELS) {
   const prior=cards[p.sourceUrl];

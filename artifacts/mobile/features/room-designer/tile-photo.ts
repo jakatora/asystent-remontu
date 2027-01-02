@@ -21,6 +21,13 @@ export type TryTile = {
   offset: TileOffset;
 };
 
+function darkTile(hex: string) {
+  const value = hex.replace('#', '');
+  const n = parseInt(value.length === 3 ? value.split('').map((c) => c + c).join('') : value, 16);
+  if (!Number.isFinite(n)) return false;
+  return (((n >> 16) & 255) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 < 90;
+}
+
 function framing(product: FinishProduct) {
   const record = TILE_PHOTOS.get(product.id);
   return record && product.image === record[0] ? record[3] : undefined;
@@ -88,7 +95,10 @@ export function tileSurface(
   const grid = side === 'floor' ? d.floorTileGrid : d.wallTileGrid;
   const offset = side === 'floor' ? d.floorTileOffset : d.wallTileOffset;
   const { w, h } = orientedTileSize(p, direction);
-  const gap = (grid?.jointMm ?? 0) / 1000,
+  // A zero joint still needs a visible line, otherwise a dark photo reads as one flat panel.
+  // An explicit joint from the layout stays as chosen. Only the default zero joint is widened.
+  const requested = (grid?.jointMm ?? 0) / 1000;
+  const gap = requested > 0 ? requested : darkTile(p.color) ? 0.008 : 0.002,
     dx = w + gap,
     dy = h + gap;
   const base = checkedPhoto(p);
@@ -106,7 +116,7 @@ export function tileSurface(
     nativeRatio: base ? (base.turn === 1 ? p.tileHM / p.tileWM : p.tileWM / p.tileHM) : undefined,
     zoom: photo.zoom,
     turn: (photo.turn + (direction === 'wpoprzek' ? 1 : 0)) % 4,
-    grout: GROUT[grid?.grout ?? 'grey'].color,
+    grout: darkTile(p.color) && (grid?.grout ?? 'grey') === 'grey' ? '#C5CDD4' : GROUT[grid?.grout ?? 'grey'].color,
     offset,
     width,
     height,
@@ -143,8 +153,10 @@ export function tilePeriod(s: TileSurface, img: Pixels) {
     height = s.n * rowH;
   const data = new Uint8Array(width * height * 4);
   const { cx, cy, u, v } = crop(s, img.width / img.height);
-  const faceW = s.w === s.dx ? width : Math.min(width - 1, Math.round((width * s.w) / s.dx));
-  const faceH = s.h === s.dy ? rowH : Math.min(rowH - 1, Math.round((rowH * s.h) / s.dy));
+  const darkGrout = s.grout.toUpperCase() === '#C5CDD4';
+  const minGroutPx = darkGrout ? 7 : 1;
+  const faceW = s.w === s.dx ? width : Math.min(width - minGroutPx, Math.round((width * s.w) / s.dx));
+  const faceH = s.h === s.dy ? rowH : Math.min(rowH - minGroutPx, Math.round((rowH * s.h) / s.dy));
   const tint = parseInt(s.grout.slice(1), 16);
   for (let y = 0; y < height; y++) {
     const shift = Math.round(rowOffset(Math.floor(y / rowH), s.offset) * width),
