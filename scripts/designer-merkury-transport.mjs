@@ -13,11 +13,15 @@ export function deliveryLines(html, text) {
 export function marketTapObservation(html, product) {
   return marketCheckout(html, product, 'szt');
 }
+export function marketCabinetObservation(html, product) {
+  if (!/^Szafka /i.test(product.name)) return;
+  return marketCheckout(html, product, 'szt', true);
+}
 export function marketSinkObservation(html, product) {
   if (!/^Zlew(?:ozmywak)? /i.test(product.name)) return;
   return marketCheckout(html, product, product.price?.endsWith(' / kpl') ? 'kpl' : 'szt');
 }
-function marketCheckout(html, product, saleUnit) {
+function marketCheckout(html, product, saleUnit, allowUnquoted = false) {
   const { sku, url, name, article, price, observed, currentTotal, cart, disabled, delivery, offers } =
     product;
   if (
@@ -70,13 +74,19 @@ function marketCheckout(html, product, saleUnit) {
     !large.length &&
     delivery.includes('na terenie miasta: Kraków, powyżej 2000 zł dostawa GRATIS! - 45 zł') &&
     delivery.includes('na terenie woj. małopolskiego - 99 zł');
-  if (normal.length > 1 || (!normal.length && large.length !== 1 && !regional)) return;
+  const unquoted =
+    allowUnquoted &&
+    !delivery.length &&
+    /<li>Odbiór osobisty:/i.test(html) &&
+    !/dostawa na terenie Polski|na terenie miasta:|na terenie woj\./i.test(html);
+  if (normal.length > 1 || (!normal.length && large.length !== 1 && !regional && !unquoted)) return;
   const result = {
     ...base,
     cart: '[Button: do koszyka]',
     total: currentTotal + ' ZŁ',
     time: times.length ? 'Czas realizacji: ' + times[0][1].trim() : null,
-    shipping: regional ? null : '* ' + (normal[0] ?? large[0]),
+    shipping: regional || unquoted ? null : '* ' + (normal[0] ?? large[0]),
+    ...(unquoted ? { unquoted: true } : {}),
     ...(regional ? { regional: true } : {}),
   };
   const boxes = [...html.matchAll(/<div class="opakowanie">\s*([\s\S]{1,640}?)<\/div>/gi)];

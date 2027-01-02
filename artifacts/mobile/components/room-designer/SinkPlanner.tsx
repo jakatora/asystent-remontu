@@ -814,9 +814,14 @@ export function SinkPlanner({ design, request, close, save }: Props) {
                           {tap ? ' i bateria' : ''} · {formatPln(set.fixed / 100)}
                         </Txt>
                         <Txt style={s.small}>
-                          {set.split ? 'Dwie dostawy' : 'Dostawa'} · {delivery.postcode} ·{' '}
-                          {formatPln(set.shipping / 100)}
+                          Dostawa · {delivery.postcode} · {formatPln(set.shipping / 100)}
                         </Txt>
+                        {!!set.label && <Txt style={s.small}>{set.label}</Txt>}
+                        {!!set.saving && (
+                          <Txt style={s.good}>
+                            O {formatPln(set.saving / 100)} mniej niż w jednym zamówieniu
+                          </Txt>
+                        )}
                         <Txt w="bold" style={[s.price, { color: C.primaryDark }]}>
                           Zestaw z dostawą · {formatPln(set.total / 100)}
                         </Txt>

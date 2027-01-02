@@ -40,6 +40,9 @@ const local = [
       ' zł dostawa GRATIS! - 45 zł'
   ),
 ];
+export function hasLocalTransport(delivery) {
+  return local.every((s) => delivery.includes(s));
+}
 function market(c, row, p) {
   const x = row.sinkOffer;
   assert.equal(row.url, c.sourceUrl);
@@ -85,7 +88,7 @@ function market(c, row, p) {
     article: row.article,
     singlePLN: decimal(courier[1]),
     ...(bulky.length ? { bulkyPLN: 99 } : {}),
-    regional: local.every((s) => row.delivery.includes(s)),
+    regional: hasLocalTransport(row.delivery),
     leadDays: Number(days[1]),
     onRequest: x.status.endsWith('na zamówienie'),
   };

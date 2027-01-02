@@ -38,7 +38,11 @@ import { kitchenElevation } from '@/features/room-designer/kitchen-elevation';
 import { cmText, mountSegments } from '@/features/room-designer/wall-mount';
 import { formatPln } from '@/features/room-designer/room-cost';
 import { stores, type Store } from '@/features/room-designer/store-finishes';
-import { Action, Picture } from './ShopSearch';
+import { Action, Picture, PriceChange } from './ShopSearch';
+import { DeliveryOptions, useDestination } from './DeliveryDestination';
+import { cabinetOffers } from '@/features/room-designer/reviewed-cabinets';
+import { storeCondition } from '@/features/room-designer/cartons';
+import { kitchenDelivery, priceCabinets } from '@/features/room-designer/kitchen-delivery';
 
 type Props = { design: RoomDesign; dispatch: (a: EditorAction) => void; done: () => void };
 const money = (n: number) => formatPln(n / 100);
@@ -323,6 +327,54 @@ export function KitchenPlanner({ design, dispatch, done }: Props) {
     </>
   );
 }
+function CabinetQuote({
+  id,
+  quote,
+  single = false,
+}: {
+  id: string;
+  quote: ReturnType<typeof kitchenDelivery>;
+  single?: boolean;
+}) {
+  return (
+    <View style={{ gap: 3 }} testID={id}>
+      {quote ? (
+        <>
+          <Txt style={s.small}>
+            Dostawa · {quote.postcode} · {money(quote.delivery)}
+          </Txt>
+          {!!quote.label && <Txt style={s.small}>{quote.label}</Txt>}
+          <Txt w="bold" style={[s.name, { color: C.primaryDark }]}>
+            {single ? 'Szafka z dostawą' : 'Szafki z dostawą'} · {money(quote.total)}
+          </Txt>
+          {quote.jointTotal != null && (
+            <Txt style={s.small}>
+              Jedno zamówienie z dostawą · {money(quote.jointTotal)}. Osobno o{' '}
+              {money(quote.jointTotal - quote.total)} taniej.
+            </Txt>
+          )}
+        </>
+      ) : (
+        <Txt style={s.small}>Koszt dostawy do potwierdzenia</Txt>
+      )}
+    </View>
+  );
+}
+
+function CabinetFacts({ url, manual = false }: { url: string; manual?: boolean }) {
+  const c = cabinetOffers.get(url);
+  if (!c) return null;
+  const note = storeCondition(url);
+  return (
+    <>
+      <Txt style={s.small}>
+        Kod sklepu {c.article}
+        {note ? ' · ' + note : ''}
+      </Txt>
+      {!manual && <PriceChange cabinetUrl={url} />}
+    </>
+  );
+}
 function Builder({
   design,
   initial,
@@ -338,6 +390,8 @@ function Builder({
   const [query, search] = useState('');
   const [page, show] = useState(8);
   const [swap, replace] = useState<number>();
+  const delivery = useDestination();
+  const { destination } = delivery;
   const scroller = useRef<ScrollView>(null);
   const plan = useMemo(() => kitchenPreview(design, draft), [design, draft]);
   const segments = useMemo(() => mountSegments(design), [design]);
@@ -346,6 +400,11 @@ function Builder({
     [design, draft.level, draft.bottom, draft.edit]
   );
   const cards = useMemo(() => modulesFor(draft.level, query, shop), [draft.level, query, shop]);
+  const priced = useMemo(
+    () => priceCabinets(cards, mode === 'add' ? destination : undefined),
+    [cards, mode, destination]
+  );
+  const chosen = plan.valid && !plan.conflicts.length ? kitchenDelivery(plan.units, destination) : undefined;
   const list = useMemo(() => modulesFor(draft.level), [draft.level]);
   const [limit, filter] = useState(true);
   const room = plan.valid
@@ -366,14 +425,20 @@ function Builder({
                 ...o,
                 parts,
                 cents: preview.cost,
+                quote: kitchenDelivery(preview.units, destination),
                 adjusted: preview.units.some((u) => u.owned || u.manual != null),
               },
             ]
           : [];
       })
-      .sort((a, b) => b.width - a.width || a.cents - b.cents);
-  }, [plan, mode, cards, design, draft, initial]);
-  const available = limit ? cards.filter((c) => c.widthCm <= room * 100 + 0.0001) : cards;
+      .sort(
+        (a, b) =>
+          b.width - a.width ||
+          (a.quote?.total ?? Infinity) - (b.quote?.total ?? Infinity) ||
+          a.cents - b.cents
+      );
+  }, [plan, mode, cards, design, draft, initial, destination]);
+  const available = limit ? priced.sorted.filter((c) => c.widthCm <= room * 100 + 0.0001) : priced.sorted;
   const tabs: [Tab, string][] = [
     ['suggest', 'Zestawy'],
     ['add', 'Szafki'],
@@ -409,7 +474,9 @@ function Builder({
   const { height } = useWindowDimensions();
   const compact = height < 710;
   const transfer = plan.valid ? plan.units.filter((u) => u.fromList).length : 0;
-  const sinkRemoved = plan.valid && design.items.some(i=>i.fittedSink && initial.edit.includes(i.id) && !plan.kept.has(i.id));
+  const sinkRemoved =
+    plan.valid &&
+    design.items.some((i) => i.fittedSink && initial.edit.includes(i.id) && !plan.kept.has(i.id));
   const removed = plan.valid ? initial.parts.filter((p) => p.id && !plan.kept.has(p.id)).length : 0;
   return (
     <>
@@ -519,6 +586,15 @@ function Builder({
         {mode === 'order' && (
           <>
             {plan.valid && <Elevation p={plan} />}
+            <DeliveryOptions form={delivery} prefix="row" />
+            {destination && plan.valid && !plan.conflicts.length && plan.units.some((u) => !u.owned) && (
+              <View style={s.card}>
+                <CabinetQuote id="row-total-delivered" quote={chosen} />
+                <Txt style={s.small}>
+                  Tylko szafki tego rzędu. Wspólny koszt z innymi produktami sprawdzisz w zakupach.
+                </Txt>
+              </View>
+            )}
             <Txt style={s.small}>
               Widok od frontu · od lewej do prawej. Pomarańczowa linia wyznacza wybrany odcinek. Kolory są
               poglądowe.
@@ -573,6 +649,7 @@ function Builder({
                       {problem}
                     </Txt>
                   )}
+                  {!owned && <CabinetFacts url={c.sourceUrl} manual={manual != null} />}
                   <View style={s.wrap}>
                     {i > 0 && (
                       <Arrow
@@ -614,7 +691,11 @@ function Builder({
             {!!draft.edit.length && !initial.parts.length && (
               <Txt style={s.small}>Zastąpisz element poglądowy. Blat i AGD dobierz osobno.</Txt>
             )}
-            {sinkRemoved && <Txt style={s.warning}>Usunięcie szafki usunie też przypisany zlew z projektu i kosztorysu.</Txt>}
+            {sinkRemoved && (
+              <Txt style={s.warning}>
+                Usunięcie szafki usunie też przypisany zlew z projektu i kosztorysu.
+              </Txt>
+            )}
             {removed > 0 && (
               <Txt style={s.warning}>
                 Po zapisaniu z pierwotnego rzędu zniknie {removed} szt. Zmianę można cofnąć.
@@ -630,8 +711,9 @@ function Builder({
           <>
             {mode === 'suggest' ? (
               <Txt style={s.small}>
-                Zestawy jednej serii porządkujemy według wykorzystanej szerokości, potem ceny. Szafki pod zlew
-                i AGD wybierz osobno.
+                Najpierw najlepiej wypełnione odcinki, potem{' '}
+                {destination ? 'najniższy koszt z dostawą wśród wycenionych propozycji' : 'najniższa cena'}.
+                Szafki pod zlew i AGD wybierz osobno.
               </Txt>
             ) : (
               <Txt w="semibold" style={s.name}>
@@ -646,7 +728,7 @@ function Builder({
                 search(text);
                 show(8);
               }}
-              placeholder="Seria, kolor lub szerokość"
+              placeholder="Seria, kod, kolor lub szerokość"
               placeholderTextColor={C.textMuted}
               accessibilityLabel="Wyszukaj szafki"
             />
@@ -673,6 +755,7 @@ function Builder({
                 />
               ))}
             </View>
+            <DeliveryOptions form={delivery} prefix="row" />
             {mode === 'suggest' ? (
               <>
                 {options.slice(0, page).map((o, i) => {
@@ -705,6 +788,7 @@ function Builder({
                           ? ' · wolne ' + cmText(plan.span - o.width) + ' cm'
                           : ' · cały odcinek'}
                       </Txt>
+                      {destination && <CabinetQuote id={'row-delivery-' + i} quote={o.quote} />}
                       <Action
                         id={'row-suggest-' + i}
                         label="Przejrzyj zestaw"
@@ -769,6 +853,14 @@ function Builder({
                         <Txt style={s.link}>Produkt ↗</Txt>
                       </TouchableOpacity>
                     </View>
+                    <CabinetFacts url={c.sourceUrl} />
+                    {destination && (
+                      <CabinetQuote
+                        id={'cabinet-delivery-' + c.sku}
+                        quote={priced.quotes.get(c.sourceUrl)}
+                        single
+                      />
+                    )}
                     <Action
                       id={'row-pick-' + c.sku}
                       label={swap == null ? 'Dodaj do rzędu' : 'Wstaw zamiast wybranej'}
@@ -803,7 +895,9 @@ function Builder({
                 <Txt w="bold" testID="row-price" style={s.name}>
                   {plan.missing && plan.missing === plan.units.length
                     ? 'Brak ceny · ' + plan.missing
-                    : money(plan.cost) + (plan.missing ? ' + brak cen · ' + plan.missing : '')}
+                    : money(plan.cost) +
+                      (plan.missing ? ' + brak cen · ' + plan.missing : '') +
+                      (destination ? ' bez dostawy' : '')}
                 </Txt>
               )}
             </View>
@@ -837,7 +931,9 @@ function Builder({
             </Txt>
           </TouchableOpacity>
         ) : (
-          <Txt style={s.small}>Ceny szafek bez transportu i montażu.</Txt>
+          <Txt style={s.small}>
+            {destination ? 'Cena z dostawą nie obejmuje montażu.' : 'Ceny szafek bez transportu i montażu.'}
+          </Txt>
         )}
       </View>
     </>

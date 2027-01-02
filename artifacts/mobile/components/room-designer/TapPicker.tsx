@@ -295,6 +295,18 @@ export function KitchenOrder({
           {formatPln(order.split.rest / 100)}.
         </Txt>
       )}
+      {!order.split && order.mixerFee != null && order.shipping != null && (
+        <Txt style={s.small}>
+          Pozostałe produkty · {formatPln((order.shipping - order.mixerFee) / 100)}. Bateria ·{' '}
+          {formatPln(order.mixerFee / 100)}.
+        </Txt>
+      )}
+      {order.comparedCheckout != null && order.shipping != null && (
+        <Txt style={s.main} w="semibold">
+          Oszczędzasz {formatPln((order.comparedCheckout - order.shipping) / 100)} względem jednego
+          zamówienia.
+        </Txt>
+      )}
       <TapOrderItems lines={order.lines} prefix={prefix} />
     </View>
   );

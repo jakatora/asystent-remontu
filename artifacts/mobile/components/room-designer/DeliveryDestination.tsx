@@ -176,9 +176,11 @@ export function DeliveryOptions({
               ? 'Do czasu wyboru miejsca pokazujemy ceny produktów.'
               : !tariffValid(destination.now)
                 ? 'Cennik dostawy wymaga aktualizacji.'
-                : 'Szacunek bez wniesienia · ' +
-                  formatPlDate(tariffChecked) +
-                  '. W zakupach przeliczymy dostawę dla całego zamówienia.'}
+                : zone === 'inne'
+                  ? 'W zakupach przeliczymy dostawę bez wniesienia dla całego zamówienia.'
+                  : 'Taryfa lokalna z ' +
+                    formatPlDate(tariffChecked) +
+                    '. W zakupach przeliczymy dostawę bez wniesienia dla całego zamówienia.'}
           </Txt>
           {error && <Txt style={small}>Nie udało się zapamiętać kodu na urządzeniu.</Txt>}
         </>

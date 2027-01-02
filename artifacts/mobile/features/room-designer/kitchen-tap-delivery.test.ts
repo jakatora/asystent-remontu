@@ -153,7 +153,12 @@ describe('Kitchen mixer catalogue and destination-aware shopping', () => {
     expect(p.lines).toHaveLength(3);
     expect(p.lines.every((line) => line.store === 'merkurymarket' && !line.done)).toBe(true);
     expect(p.lines.reduce((sum, line) => sum + line.amount!, 0)).toBe(p.subtotal);
-    expect(previewKitchenTapOrder(base.room!, base.item.id, choice, undefined, dest)?.total).toBeUndefined();
+    expect(previewKitchenTapOrder(base.room!, base.item.id, choice, undefined, dest)).toMatchObject({
+      shipping: 11399,
+      mixerFee: 1499,
+      comparedCheckout: 11900,
+      total: 108999,
+    });
     expect(previewKitchenTapOrder(base.room!, base.item.id, choice, 199.99, city)?.total).toBe(101199);
     expect(serializeDesign(base.room!)).toBe(before);
     const saved = restore(currentDesign(fit(sinkKey(kongo))));

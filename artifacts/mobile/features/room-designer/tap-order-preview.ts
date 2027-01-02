@@ -80,6 +80,8 @@ function previewOrder(
       carton: order.delivery.combined,
       saving: order.delivery.courierSaving,
       split: order.delivery.split,
+      mixerFee: order.delivery.mixerFee,
+      comparedCheckout: order.delivery.comparedCheckout,
     };
   }
 }

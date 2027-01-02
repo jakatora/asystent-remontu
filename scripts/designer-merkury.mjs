@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { DatabaseSync } from 'node:sqlite';
-import { deliveryLines, marketTapObservation, marketSinkObservation } from './designer-merkury-transport.mjs';
+import { deliveryLines, marketTapObservation, marketSinkObservation, marketCabinetObservation } from './designer-merkury-transport.mjs';
 const out = process.argv[2];
 if (!out) throw Error('Specify a snapshot directory');
 mkdirSync(out, { recursive: true });
@@ -297,6 +297,9 @@ for (const [, sku, , url, image] of targets) {
     }
     if (process.argv[5] === '--delivery' && /^Zlew(?:ozmywak)? /i.test(name)) {
       data.sinkOffer = marketSinkObservation(s, data);
+    }
+    if (process.argv[5] === '--delivery' && /^Szafka /i.test(name)) {
+      data.cabinetOffer = marketCabinetObservation(s, data);
     }
     writeFileSync(file, JSON.stringify(data), { flag: 'wx' });
     console.log(count, sku, Object.keys(details).length, price?.slice(0, 95));

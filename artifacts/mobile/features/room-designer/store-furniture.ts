@@ -1,4 +1,5 @@
 import { heatTerms } from './radiators';
+import { cabinetOffers } from './reviewed-cabinets';
 import {bedTerms} from './bed-products';
 import { bathSearch } from './shower-trays';
 import { RUG_CARDS, rugTerms } from './rug-cards';
@@ -67,7 +68,7 @@ const index = cards.map((card) => {
         : '';
   return {
     card,
-    tokens: productTerms([card.name, label, variants,heatTerms(card.sourceUrl),rugTerms(card), bathSearch(card), basinTerms(card), card.kind==='bed'?bedTerms(card.sourceUrl):'',card.colour, card.series, card.sku,lightKeywords(card.light)].join(' ')),
+    tokens: productTerms([card.name, label, variants,heatTerms(card.sourceUrl),rugTerms(card), bathSearch(card), basinTerms(card), card.kind==='bed'?bedTerms(card.sourceUrl):'',card.colour, card.series, card.sku,cabinetOffers.get(card.sourceUrl)?.article,lightKeywords(card.light)].join(' ')),
   };
 });
 export function sizeLimits(fields: readonly string[]) {
