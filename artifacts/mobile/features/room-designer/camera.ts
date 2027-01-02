@@ -92,7 +92,7 @@ export function cameraForPreset(
   switch (preset) {
     case 'top':
       return {
-        position: [cx, span * 1.8, cz + 0.01],
+        position: [cx, span * 1.8, cz],
         target: [cx, 0, cz],
         fov: 40,
       };
@@ -464,6 +464,26 @@ export function sphericalToCartesian(
     target[1] + radius * Math.cos(clampedPhi),
     target[2] + radius * Math.sin(clampedPhi) * Math.cos(theta),
   ];
+}
+
+/** Architectural cut height for the top plan. Furniture and walls above this stay out of the drawing. */
+export const TOP_PLAN_CUT_M = 1.2;
+/** Extra plan margin so dimension labels sit outside the walls. */
+export const TOP_PLAN_MARGIN_M = 1.28;
+
+/** Orthographic half-extents that fit the room plus a small margin, matching the canvas aspect. */
+export function topOrthoHalfExtents(
+  design: Pick<RoomDesign, 'lengthM' | 'widthM'>,
+  aspect: number,
+  zoom = 1
+): { halfW: number; halfH: number } {
+  const safeAspect = Math.max(0.2, aspect);
+  const safeZoom = Math.max(0.35, zoom);
+  let halfW = (design.lengthM / 2 + TOP_PLAN_MARGIN_M) / safeZoom;
+  let halfH = (design.widthM / 2 + TOP_PLAN_MARGIN_M) / safeZoom;
+  if (halfW / halfH > safeAspect) halfH = halfW / safeAspect;
+  else halfW = halfH * safeAspect;
+  return { halfW, halfH };
 }
 
 export function cartesianToSpherical(

@@ -14,7 +14,8 @@ import {
   pickItemFromScene,
   updateWallCutaway,
 } from '@/features/room-designer/three-builder';
-import { cameraForPreset, roomFov } from '@/features/room-designer/camera';
+import { cameraForPreset, roomFov, topOrthoHalfExtents } from '@/features/room-designer/camera';
+import { topPlanClipPlane } from '@/features/room-designer/top-plan';
 import {
   clampMountBase,
   draggedPosition,
@@ -147,7 +148,9 @@ export function RoomView3D({
   const stateRef = useRef<{
     renderer: THREE.WebGLRenderer;
     scene: THREE.Scene;
-    camera: THREE.PerspectiveCamera;
+    camera: THREE.Camera;
+    perspective: THREE.PerspectiveCamera;
+    topCamera: THREE.OrthographicCamera;
     root: THREE.Group;
     gl: ExpoWebGLRenderingContext;
     frame: number;
@@ -358,12 +361,15 @@ export function RoomView3D({
         renderer.setClearColor(lightingBackground(designRef.current.lightingMood), 1);
         const scene = new THREE.Scene();
         applyRoomEnvironment(renderer, scene, true);
-        const camera = new THREE.PerspectiveCamera(
+        const perspective = new THREE.PerspectiveCamera(
           42,
           gl.drawingBufferWidth / Math.max(gl.drawingBufferHeight, 1),
           0.08,
           80
         );
+        const topCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.08, 80);
+        const topClip = topPlanClipPlane();
+        renderer.localClippingEnabled = true;
         const root = buildThreeRoom(designRef.current, presetRef.current);
         fitTexturesToRenderer(root, renderer);
         scene.add(root);
@@ -372,7 +378,9 @@ export function RoomView3D({
         stateRef.current = {
           renderer,
           scene,
-          camera,
+          camera: perspective,
+          perspective,
+          topCamera,
           root,
           gl,
           frame: 0,
@@ -382,20 +390,35 @@ export function RoomView3D({
         const applyCamera = (preset?: CameraPresetId) => {
           const current = stateRef.current;
           if (!current) return;
-          if (preset) {
-            const pose = cameraForPreset(preset, designRef.current);
-            current.camera.fov = pose.fov;
-            current.camera.position.set(pose.position[0], pose.position[1], pose.position[2]);
-            current.camera.lookAt(pose.target[0], pose.target[1], pose.target[2]);
-          } else {
-            const cam = orbitRef.current;
-            current.camera.fov = cam.fov;
-            current.camera.position.set(cam.position[0], cam.position[1], cam.position[2]);
-            current.camera.lookAt(cam.target[0], cam.target[1], cam.target[2]);
-          }
-          current.camera.aspect = sizeRef.current.width / Math.max(sizeRef.current.height, 1);
-          current.camera.fov = !preset && orbitRef.current.detail ? detailFov(current.camera.fov, current.camera.aspect) : roomFov(current.camera.fov, current.camera.aspect, preset ?? presetRef.current, designRef.current);
-          current.camera.updateProjectionMatrix();
+          const activePreset = preset ?? presetRef.current;
+          const pose = preset ? cameraForPreset(preset, designRef.current) : null;
+          const cam = orbitRef.current;
+          const position = pose ? pose.position : cam.position;
+          const target = pose ? pose.target : cam.target;
+          const aspect = sizeRef.current.width / Math.max(sizeRef.current.height, 1);
+          current.perspective.aspect = aspect;
+          current.perspective.fov = pose
+            ? pose.fov
+            : cam.fov;
+          current.perspective.fov = !preset && cam.detail ? detailFov(current.perspective.fov, aspect) : roomFov(current.perspective.fov, aspect, activePreset, designRef.current);
+          current.perspective.position.set(position[0], position[1], position[2]);
+          current.perspective.up.set(0, 1, 0);
+          current.perspective.lookAt(target[0], target[1], target[2]);
+          current.perspective.updateProjectionMatrix();
+          const base = cameraForPreset('top', designRef.current);
+          const baseRadius = Math.hypot(base.position[0] - base.target[0], base.position[1] - base.target[1], base.position[2] - base.target[2]);
+          const radius = Math.hypot(position[0] - target[0], position[1] - target[1], position[2] - target[2]);
+          const { halfW, halfH } = topOrthoHalfExtents(designRef.current, aspect, Math.max(0.45, baseRadius / Math.max(radius, 0.2)));
+          current.topCamera.left = -halfW;
+          current.topCamera.right = halfW;
+          current.topCamera.top = halfH;
+          current.topCamera.bottom = -halfH;
+          current.topCamera.position.set(target[0], Math.max(position[1], 6), target[2]);
+          current.topCamera.up.set(0, 0, -1);
+          current.topCamera.lookAt(target[0], 0, target[2]);
+          current.topCamera.updateProjectionMatrix();
+          current.camera = activePreset === 'top' ? current.topCamera : current.perspective;
+          current.renderer.clippingPlanes = activePreset === 'top' ? [topClip] : [];
         };
 
         const tick = () => {
@@ -449,9 +472,6 @@ export function RoomView3D({
             loadMuralPhotos(current.root, () => fitTexturesToRenderer(current.root, current.renderer));
             loadTilePhotos(current.root, () => fitTexturesToRenderer(current.root, current.renderer));
             current.builtKey = nextKey;
-          }
-          if (current.gl.drawingBufferWidth > 0 && current.gl.drawingBufferHeight > 0) {
-            current.camera.aspect = current.gl.drawingBufferWidth / current.gl.drawingBufferHeight;
           }
           applyCamera();
           updateWallCutaway(

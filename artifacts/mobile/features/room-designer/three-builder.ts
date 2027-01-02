@@ -21,6 +21,7 @@ import { buildFurnitureModel } from './furniture-models';
 import { rugFabricTexture, sharedLightPoolTexture } from './fabric-textures';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { openingStart, pointInPolygon, roomOutline, roomShapeOf, wallSegments } from './room-shape';
+import { addTopPlanDrawing, applyTopPlanDrawing } from './top-plan';
 import { resolveWallMaterial, type FinishProduct } from './finish-catalog';
 import type { TileDirection } from '@/types/room-designer';
 
@@ -1460,9 +1461,11 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
   addLighting(group, design);
   addWindowFalloff(group, design);
   addTopPlanMarks(group, design, cameraPreset);
+  addTopPlanDrawing(group, design, cameraPreset);
   applyCutawayLights(group, design, hidden);
   applyCeilingVisibility(group, cameraPreset);
   applyTopPlanMarks(group, cameraPreset);
+  applyTopPlanDrawing(group, design, cameraPreset);
   return group;
 }
 
@@ -1526,7 +1529,7 @@ function addTopPlanMarks(group: THREE.Group, design: RoomDesign, cameraPreset: C
       prevX = nextX;
       prevZ = nextZ;
     }
-    stroke(hx, hz, hx + (swing.along ? 0 : swing.dx * swing.r), hz + (swing.along ? swing.dy * swing.r : 0), '#92400E', 0.022);
+    stroke(hx, hz, hx + (swing.along ? 0 : swing.dx * swing.r), hz + (swing.along ? swing.dy * swing.r : 0), '#7C2D12', 0.028);
   }
   group.add(marks);
 }
@@ -1973,6 +1976,7 @@ export function updateWallCutaway(
   applyCutawayLights(root, design, hidden);
   applyCeilingVisibility(root, cameraPreset);
   applyTopPlanMarks(root, cameraPreset);
+  applyTopPlanDrawing(root, design, cameraPreset);
   if (detailId) {
     const focus=design.items.find(i=>i.id===detailId);
     if(focus)hideDetailBlockers(root,design,cameraPosition,focus);

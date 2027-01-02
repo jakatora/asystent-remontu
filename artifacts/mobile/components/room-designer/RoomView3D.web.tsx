@@ -13,7 +13,8 @@ import {
   pickItemFromScene,
   updateWallCutaway,
 } from '@/features/room-designer/three-builder';
-import { cameraForPreset, roomFov } from '@/features/room-designer/camera';
+import { cameraForPreset, roomFov, topOrthoHalfExtents } from '@/features/room-designer/camera';
+import { topPlanClipPlane } from '@/features/room-designer/top-plan';
 import {
   clampMountBase,
   draggedPosition,
@@ -127,6 +128,36 @@ export function RoomView3D({
     scene.background = new THREE.Color('#D6DEE8');
     applyRoomEnvironment(renderer, scene, compact);
     const camera = new THREE.PerspectiveCamera(42, 1, 0.08, 80);
+    const topCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.08, 80);
+    const viewCamera = () => (presetRef.current === 'top' ? topCamera : camera);
+    renderer.localClippingEnabled = true;
+    const topClip = topPlanClipPlane();
+    const syncCameras = (
+      position: readonly [number, number, number],
+      target: readonly [number, number, number],
+      fov: number,
+      preset: CameraPresetId,
+      radius: number
+    ) => {
+      camera.fov = fov;
+      camera.position.set(position[0], position[1], position[2]);
+      camera.up.set(0, 1, 0);
+      camera.lookAt(target[0], target[1], target[2]);
+      camera.updateProjectionMatrix();
+      const base = cameraForPreset('top', designRef.current);
+      const baseRadius = Math.hypot(base.position[0] - base.target[0], base.position[1] - base.target[1], base.position[2] - base.target[2]);
+      const zoom = Math.max(0.45, baseRadius / Math.max(radius, 0.2));
+      const { halfW, halfH } = topOrthoHalfExtents(designRef.current, camera.aspect, zoom);
+      topCamera.left = -halfW;
+      topCamera.right = halfW;
+      topCamera.top = halfH;
+      topCamera.bottom = -halfH;
+      topCamera.position.set(target[0], Math.max(position[1], 6), target[2]);
+      topCamera.up.set(0, 0, -1);
+      topCamera.lookAt(target[0], 0, target[2]);
+      topCamera.updateProjectionMatrix();
+      renderer.clippingPlanes = preset === 'top' ? [topClip] : [];
+    };
     let root = buildThreeRoom(designRef.current, presetRef.current);
     fitTexturesToRenderer(root, renderer);
     scene.add(root);
@@ -220,10 +251,8 @@ export function RoomView3D({
         builtKey = nextKey;
       }
       const cam = orbitRef.current;
-      camera.fov = cam.detail ? detailFov(cam.fov, camera.aspect) : roomFov(cam.fov, camera.aspect, presetRef.current, current);
-      camera.position.set(cam.position[0], cam.position[1], cam.position[2]);
-      camera.lookAt(cam.target[0], cam.target[1], cam.target[2]);
-      camera.updateProjectionMatrix();
+      const fov = cam.detail ? detailFov(cam.fov, camera.aspect) : roomFov(cam.fov, camera.aspect, presetRef.current, current);
+      syncCameras(cam.position, cam.target, fov, presetRef.current, Math.hypot(cam.position[0] - cam.target[0], cam.position[1] - cam.target[1], cam.position[2] - cam.target[2]));
       updateWallCutaway(root, current, cam.position, presetRef.current, cam.detail ? selectedRef.current : null);
       applyPreviewLift(root, previewLift.current?.id ?? null, previewLift.current?.baseM ?? null);
       const collidingNow = collidingIds(current.items, current.heightM);
@@ -234,7 +263,7 @@ export function RoomView3D({
       renderer.setClearColor(bg, 1);
       scene.background = new THREE.Color(bg);
       const frameStarted = performance.now();
-      renderer.render(scene, camera);
+      renderer.render(scene, viewCamera());
       canvas.dataset.frameMs = (performance.now() - frameStarted).toFixed(2);
       canvas.dataset.drawCalls = String(renderer.info.render.calls);
       canvas.dataset.triangles = String(renderer.info.render.triangles);
@@ -254,17 +283,15 @@ export function RoomView3D({
       resize();
       if (options?.preset) {
         const pose = cameraForPreset(options.preset, designRef.current);
-        camera.fov = roomFov(pose.fov, camera.aspect, options.preset, designRef.current);
-        camera.position.set(pose.position[0], pose.position[1], pose.position[2]);
-        camera.lookAt(pose.target[0], pose.target[1], pose.target[2]);
-        camera.updateProjectionMatrix();
+        const radius = Math.hypot(pose.position[0] - pose.target[0], pose.position[1] - pose.target[1], pose.position[2] - pose.target[2]);
+        syncCameras(pose.position, pose.target, roomFov(pose.fov, camera.aspect, options.preset, designRef.current), options.preset, radius);
         updateWallCutaway(root, designRef.current, pose.position, options.preset);
       }
       lastPose = '';
       return renderWebRoomStill({
         renderer,
         scene,
-        camera,
+        camera: viewCamera(),
         root,
         width: canvas.clientWidth || 320,
         height: canvas.clientHeight || 280,
@@ -280,7 +307,7 @@ export function RoomView3D({
     const applyItemDrag = (itemId: string, event: PointerEvent, state: DragState, recordHistory: boolean) => {
       const ndc = ndcFromEvent(event);
       const item = designRef.current.items.find((entry) => entry.id === itemId);
-      const point = dragPointForItem(camera, ndc.x, ndc.y, item, designRef.current);
+      const point = dragPointForItem(viewCamera(), ndc.x, ndc.y, item, designRef.current);
       if (!point || !item) return;
       const next = draggedPosition(point, { x: state.offsetX, y: state.offsetY });
       // Height joins the same move only when the item can actually change mount height.
@@ -297,9 +324,9 @@ export function RoomView3D({
     };
     const onPointerDown = (event: PointerEvent) => {
       const ndc = ndcFromEvent(event);
-      const hitId = pickItemFromScene(root, camera, ndc.x, ndc.y, designRef.current);
+      const hitId = pickItemFromScene(root, viewCamera(), ndc.x, ndc.y, designRef.current);
       const item = hitId ? designRef.current.items.find((entry) => entry.id === hitId) : undefined;
-      const point = dragPointForItem(camera, ndc.x, ndc.y, item, designRef.current);
+      const point = dragPointForItem(viewCamera(), ndc.x, ndc.y, item, designRef.current);
       const offset = item && point ? grabOffset(item, point) : { x: 0, y: 0 };
       const base = item ? itemBaseYM(item, designRef.current.heightM) : 0;
       drag.current = {
@@ -379,7 +406,7 @@ export function RoomView3D({
         return;
       }
       const ndc = ndcFromEvent(event);
-      onSelectRef.current(pickItemFromScene(root, camera, ndc.x, ndc.y, designRef.current));
+      onSelectRef.current(pickItemFromScene(root, viewCamera(), ndc.x, ndc.y, designRef.current));
     };
     const onPointerUp = (event: PointerEvent) => finishDrag(event);
     const onPointerCancel = () => {

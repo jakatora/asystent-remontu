@@ -86,22 +86,31 @@ export function useOrbitCamera(
   const live = useRef({ theta, phi, radius, target, fov });
   live.current = { theta, phi, radius, target, fov };
   const frame = useRef(0);
+  const poseRef = useRef(pose);
+  const sphericalRef = useRef(spherical);
+  const reducedRef = useRef(reducedMotion);
+  poseRef.current = pose;
+  sphericalRef.current = spherical;
+  reducedRef.current = reducedMotion;
 
   const snapToPose = useCallback(() => {
-    setTheta(spherical.theta);
-    setPhi(spherical.phi);
-    setRadius(spherical.radius);
-    setTarget([...pose.target]);
-    setFov(pose.fov);
+    const nextPose = poseRef.current;
+    const nextSpherical = sphericalRef.current;
+    setTheta(nextSpherical.theta);
+    setPhi(nextSpherical.phi);
+    setRadius(nextSpherical.radius);
+    setTarget([...nextPose.target]);
+    setFov(nextPose.fov);
     setAnimating(false);
-  }, [pose, spherical]);
+  }, []);
 
   useEffect(() => {
     if (lastPreset.current === poseKey) return;
     lastPreset.current = poseKey;
     if (frame.current) cancelAnimationFrame(frame.current);
+    const destination = poseRef.current;
     const dragging = Boolean(draggingRef?.current);
-    if (reducedMotion || dragging) {
+    if (reducedRef.current || dragging) {
       snapToPose();
       return;
     }
@@ -118,14 +127,14 @@ export function useOrbitCamera(
         return;
       }
       const t = easeInOut((now - started) / CAMERA_TRANSITION_MS);
-      const nextTarget = lerpVec3(from.target, pose.target, t);
-      const nextPosition = lerpVec3(fromPosition, pose.position, t);
+      const nextTarget = lerpVec3(from.target, destination.target, t);
+      const nextPosition = lerpVec3(fromPosition, destination.position, t);
       const next = cartesianToSpherical(nextPosition, nextTarget, 0.12);
       setTheta(next.theta);
       setPhi(next.phi);
       setRadius(next.radius);
       setTarget(nextTarget);
-      setFov(lerp(from.fov, pose.fov, t));
+      setFov(lerp(from.fov, destination.fov, t));
       if (t < 1) frame.current = requestAnimationFrame(tick);
       else {
         frame.current = 0;
@@ -136,7 +145,9 @@ export function useOrbitCamera(
     return () => {
       if (frame.current) cancelAnimationFrame(frame.current);
     };
-  }, [poseKey, pose, spherical, reducedMotion, draggingRef, snapToPose]);
+    // A phone canvas resize changes the pose object without changing the preset.
+    // Restarting from that render cancelled the flight and left the top plan half zoomed.
+  }, [poseKey, draggingRef, snapToPose]);
 
   const allowUp = animating || (preset === 'ceiling' && !detail);
   const maxPhi = animating
@@ -161,9 +172,14 @@ export function useOrbitCamera(
 
   const orbit = useCallback((dx: number, dy: number) => {
     stopAnimation();
+    // Top plan stays straight down. A drag on empty floor pans instead of tilting the walls.
+    if (preset === 'top' && !detail) {
+      setTarget((value) => [value[0] - dx * 0.01, value[1], value[2] - dy * 0.01]);
+      return;
+    }
     setTheta((value) => value - dx * 0.008);
     setPhi((value) => Math.min(maxPhi, Math.max(0.08, value + dy * 0.008)));
-  }, [maxPhi]);
+  }, [detail, maxPhi, preset]);
 
   const zoom = useCallback(
     (delta: number) => {
