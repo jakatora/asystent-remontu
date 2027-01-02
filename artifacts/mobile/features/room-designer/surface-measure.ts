@@ -1,3 +1,4 @@
+import { slatQuantity, slatLabel } from './slat-panels';
 import { muralLayout } from './mural-layout';
 import type { RoomDesign, RoomGood, WallId } from '@/types/room-designer';
 import { parseProductLink } from './product-link';
@@ -27,8 +28,8 @@ export function samePack(good: RoomGood, product: FinishProduct) {
     !!ref &&
     good.id === 'store:' + ref.store + ':' + ref.sku &&
     good.unit === saleUnit(product) &&
-    (product.canLiters && good.packM2 == null
-      ? true // Can size is part of the retailer SKU, not a coverage figure in m².
+    ((product.canLiters || product.wallFinish === 'slats') && good.packM2 == null
+      ? true // A can or a single vertical panel has its own retailer SKU.
       : typeof good.packM2 === 'number' && Math.abs(good.packM2 - product.packageM2) <= 0.0001)
   );
 }
@@ -161,6 +162,7 @@ export function quantityOnSurfaces(
   sides: readonly WallId[]
 ): FinishQuantity {
   const override = priceForFinish(design, product);
+  if (product.wallFinish === 'slats') return slatQuantity(design, product, areaM2, sides, override);
   if (!product.roll) return quantityForFinish(product, areaM2, override);
   const { widthM, lengthM, repeatCm, shiftCm } = product.roll;
   const strips = wallSegments(design)
@@ -189,6 +191,7 @@ export function quantityOnSurfaces(
 }
 
 export function usageLabel(qty: FinishQuantity) {
+  if (qty.slats) return slatLabel(qty.slats);
   if (qty.strips != null) {
     const count = qty.strips;
     const noun =

@@ -4,6 +4,7 @@ import {
   filterFinishCatalog,
   FINISH_CATALOG,
   getFinishProduct,
+  isBrickTile,
   resolveWallMaterial,
   type FinishProduct,
   type FinishQuantity,
@@ -14,6 +15,39 @@ import { storeFor, type Store } from './store-finishes';
 import { isWithdrawn } from './withdrawn-products';
 import { resolveWallSurface } from './walls';
 import { zoneSettings } from './wall-zones';
+
+export type WallOption = 'paint' | 'slats' | 'brick';
+const wallKind = (p: FinishProduct) => (isBrickTile(p) ? 'brick' : p.wallFinish);
+function switchable(finish: string | undefined): finish is WallOption {
+  return finish === 'paint' || finish === 'slats' || finish === 'brick';
+}
+
+// Preserve the current tab for ambiguous names and partial codes. A complete
+// store number or EAN can refer to a different finish than the starter room.
+export function wallOptionForQuery(query: string, store?: Store): WallOption | undefined {
+  if (/lamel/i.test(query)) return 'slats';
+  if (/ceg[łli]|brick/i.test(query)) return 'brick';
+  if (/farb/i.test(query)) return 'paint';
+  const code = query.trim();
+  if (!/^\d{4,14}$/.test(code)) return;
+  const kinds = new Set<WallOption>();
+  for (const p of FINISH_CATALOG) {
+    if (
+      !(
+        p.id.endsWith(':' + code) ||
+        p.tileArticle === code ||
+        p.packEan === code ||
+        p.tileEan === code ||
+        p.otherEan === code
+      )
+    )
+      continue;
+    if (store && storeFor(p.sourceUrl) !== store) continue;
+    const kind = wallKind(p);
+    if (switchable(kind)) kinds.add(kind);
+  }
+  return kinds.size === 1 ? [...kinds][0] : undefined;
+}
 
 type Area = ReturnType<typeof finishAreas>[number];
 export type GapChoice = { lineId: string } & ({ materialId: string } | { pricePLN: number });
@@ -58,18 +92,32 @@ export function gapSurface(d: RoomDesign, line: CostLine) {
   }
   const floor = target.floor > 0;
   const side = floor ? ('floor' as const) : ('wall' as const);
+  // Switch only a plain set of walls. A backsplash, mural or accent can
+  // have independent dimensions and assignments that must be preserved.
+  const canChange =
+    !floor &&
+    d.roomType !== 'lazienka' &&
+    switchable(target.finish) &&
+    !backdrop.length &&
+    walls.length === 4 &&
+    !d.wallMaterialId &&
+    !d.wallTileHeightM &&
+    ![d.wallTileZones, d.murals, d.wallOverrides, d.wallMaterialOverrides].some(
+      (value) => Object.keys(value ?? {}).length
+    );
   const blocked =
     conflict || (floor && !!d.floorMaterialId)
       ? 'Zapisany produkt wymaga sprawdzenia w Materiałach.'
       : tones.size > 1
         ? 'Ściany mają różne kolory. Dobierz dla nich produkty osobno w Materiałach.'
-        : !FINISH_CATALOG.some((p) => allowed(d, { side, target }, p))
+        : !FINISH_CATALOG.some((p) => allowed(d, { side, target, canChange }, p))
           ? 'Brak pasującego produktu z ceną w katalogu. Możesz wpisać własną stawkę.'
           : undefined;
   const existing = new Map(groups.filter((g) => g.product).map((g) => [g.product!.id, g]));
   return {
     target,
     side,
+    canChange,
     scope: finishScope(target) + (backdrop.length ? ' · poza płytkami' : ''),
     existing,
     area: target.floor + target.wall,
@@ -91,10 +139,11 @@ const priced = new Set(
 );
 function allowed(
   d: RoomDesign,
-  s: { side: 'floor' | 'wall'; target: Area; blocked?: string },
+  s: { side: 'floor' | 'wall'; target: Area; canChange: boolean; blocked?: string },
   p: FinishProduct
 ) {
-  if (s.side === 'wall' && p.wallFinish !== s.target.finish) return false;
+  if (s.side === 'wall' && p.wallFinish !== s.target.finish && !(s.canChange && switchable(wallKind(p))))
+    return false;
   // Non-tile products need explicit wet-room suitability (legacy cards may omit it).
   const unconfirmed = p.wallFinish !== 'tiles' && p.floorFinish !== 'tiles' && p.dryOnly !== false;
   if (
@@ -140,13 +189,15 @@ export function gapProducts(
   s: Surface,
   query: string,
   store?: Store,
-  floor?: 'tiles' | 'oak-panels'
+  floor?: 'tiles' | 'oak-panels',
+  wall?: WallOption
 ) {
   if (s.blocked) return [];
   const found: GapProduct[] = [];
   const items = filterFinishCatalog({ roomType: d.roomType, appliesTo: s.side, query, store });
   for (const p of items) {
     if (s.side === 'floor' && floor && p.floorFinish !== floor) continue;
+    if (s.canChange && wallKind(p) !== (wall ?? s.target.finish)) continue;
     if (!allowed(d, s, p)) continue;
     const result = measure(d, s, p);
     if (result) found.push(result);
@@ -170,6 +221,7 @@ function install(d: RoomDesign, s: Surface, p: FinishProduct): RoomDesign {
       next.wallMaterialOverrides = { ...next.wallMaterialOverrides, [w]: p.id };
     } else {
       next.wallMaterialId = p.id;
+      next.wallFinish = p.wallFinish!;
       next.wallColor = p.color;
     }
   }

@@ -583,7 +583,7 @@ export function FinishCatalogPanel({
             <Txt style={{ fontSize: 12, color: '#92400E', lineHeight: 17 }}>{selected.formatNote}</Txt>
           )}
           <Txt style={{ fontSize: 12, color: Colors.textSecondary }}>
-            {selected.roll ? usageLabel(qty) : 'Zapas ' + Math.round(selected.wasteRatio * 100) + '%'}
+            {selected.roll || qty.slats ? usageLabel(qty) : 'Zapas ' + Math.round(selected.wasteRatio * 100) + '%'}
             {qty.liters ? ' · ' + formatPlNumber(qty.liters) + ' l · warstwy: ' + selected.coats : ''} ·{' '}
             {storeLabel(selected.sourceUrl) ?? 'Własny wybór'}
             {design.priceOverrides?.[selected.id] != null
@@ -1034,7 +1034,7 @@ export function FinishCatalogPanel({
                     </Txt>
                     <Txt style={{ fontSize: 12, color: Colors.textSecondary }}>
                       {storeLabel(item.sourceUrl) ?? 'Wzór'} ·{' '}
-                      {item.roll
+                      {item.roll || offer.slats
                         ? item.formatLabel
                         : item.canLiters
                           ? String(item.canLiters).replace('.', ',') +
@@ -1096,6 +1096,12 @@ export function FinishCatalogPanel({
                           Po zmianie · {change.combinedPacks} {saleUnit(item)} za {formatPln(change.combinedCostPLN).replace(/ zł$/, '\u00a0zł')}
                         </Txt>}
                       </View>
+                    )}
+                    {offer.slats && (
+                      <Txt testID={'slats-' + item.id}
+                        style={{ fontSize: 13, lineHeight: 18, color: offer.slats.insertMm || offer.slats.fullRows > 1 ? '#92400E' : Colors.textSecondary }}>
+                        {usageLabel(offer)}
+                      </Txt>
                     )}
                     {(offer.strips != null || offer.liters != null) && (
                       <Txt style={{ fontSize: 12, color: Colors.textSecondary }}>

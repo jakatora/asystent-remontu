@@ -90,11 +90,11 @@ Zestawienie działów z 2027-01-02, po odjęciu powtórzeń w obrębie sklepu or
 
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
-| Castorama | 2 614 | 2 351 | 2 479 | 0 |
-| Leroy Merlin | 5 150 | 4 854 | 5 139 | 313 |
-| Merkury Market | 13 677 | 13 642 | 13 673 | 0 |
+| Castorama | 2 643 | 2 380 | 2 508 | 0 |
+| Leroy Merlin | 5 157 | 4 861 | 5 146 | 313 |
+| Merkury Market | 13 706 | 13 671 | 13 702 | 0 |
 | Bricomarché | 3 015 | 1 384 | 2 830 | 0 |
-| Łącznie | 24 456 | 22 231 | 24 121 | 313 |
+| Łącznie | 24 521 | 22 296 | 24 186 | 313 |
 
 W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 313 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
@@ -434,19 +434,32 @@ Wybór produktu zmienia wygląd powierzchni. Własna cena zachowuje projekt. Prz
 
 Scenariusze `QA_ESTIMATE=lazienka` i `QA_ESTIMATE=pokoj` sprawdzają oba sposoby wyceny, dostawę, anulowanie, zastosowanie, cofnięcie, ponowienie i zgodność kwot po ponownym otwarciu projektu.
 
+### Lamele i płytki imitujące cegłę
+
+W pokoju z jednakowymi ścianami bez wybranego produktu naciśnij **Wszystkie ściany**. Możesz przejść między **Farbami**, **Lamelami** i **Cegiełkami**. Wpisz „czarne lamele”, „lamele dębowe”, „cegiełka” lub numer produktu, np. 98733932. Dla jednej ściany użyj **Materiały → Ściany** i wybierz kierunek. Szybka zmiana rodzaju wykończenia omija łazienki, osobne kolory ścian, fototapety i strefy płytek.
+
+W katalogu są 72 panele lamelowe z ceną za sztukę i zdjęciem. Wśród nich znajdziesz [dąb na filcu z Leroy Merlin](https://www.leroymerlin.pl/produkty/panele-scienne-3d-lamel-na-filcu-slim-270x30-cm-dab-6-lameli-98733932.html), [czarny panel z Castoramy](https://www.castorama.pl/panel-lamelowy-scienny-na-filcu-mdf-40-x-260-cm-czarny/5906295190073_CAPL.prd), [Stegu Linea Slim z Bricomarché](https://www.bricomarche.pl/lamele-scienne-stegu-linea-slim-265-x-15-cm-granatowo-czarny) i [czarny mat z Merkury Market](https://www.merkurymarket.pl/produkt/panel-lamelowy-3d-mdfhdf-czarny-mat-41x190x2750,150634.html). Źródła i daty odczytu zapisano w `designer-slat-panels.ts`. Ceny i dostępność mogą się zmienić.
+
+- Do pokoju o wymiarach 380 × 320 cm i wysokości 270 cm potrzeba 48 paneli o wymiarach 30 × 270 cm (13 + 11 + 13 + 11). Obmiar zaokrągla każdy odcinek osobno, również przy wnękach. Nie odejmuje okien i drzwi ani nie dodaje kolejnych 10% zapasu.
+- Gdy panel jest za krótki, aplikacja pokazuje konieczność łączenia, długość docinek i liczbę dodatkowych paneli. Na cięcie przyjmuje 3 mm. Przed zakupem sprawdź szerokość krycia i dopuszczalność łączenia u producenta.
+- **Cegiełki** obejmują 31 płytek dekoracyjnych, w tym [Loft Brick Chili](https://www.merkurymarket.pl/produkt/plytka-ceglopodobna-loft-brick-chili-245658,9963.html). Wybór przypisuje płytkę i przelicza całe opakowania. Nie ma tu cegły do murowania.
+- W obu przypadkach koszty mocowania pozostają osobną pozycją bez ceny. Po sprawdzeniu sposobu montażu wpisz koszt materiałów za m² ściany po odjęciu otworów. Wpisz 0, jeśli masz już komplet. Nie doliczamy automatycznie typowego kleju i fugi do ceramiki ani stawki za układanie glazury. Robociznę dla tych okładzin wyceń osobno.
+
+Do testów użyj `QA_SLATS=1` z `QA_ESTIMATE=pokoj` dla całego pomieszczenia lub z `QA_SAMPLES=1` dla porównania na jednej ścianie.
+
 ### Pokrycie wyceny powierzchni na 2027-01-02
 
 | Sklep | Produkty z obmiarem | Wycenione i sprawdzone w projekcie | Z adresem zdjęcia wśród wycenionych |
 |---|---:|---:|---:|
-| Castorama | 739 | 728 | 723 |
-| Leroy Merlin | 3 104 | 3 103 | 3 092 |
-| Merkury Market | 1 231 | 1 230 | 1 229 |
-| Bricomarché | 161 | 5 | 5 |
-| **Razem** | **5 235** | **5 066** | **5 049** |
+| Castorama | 771 | 760 | 755 |
+| Leroy Merlin | 3 111 | 3 110 | 3 099 |
+| Merkury Market | 1 260 | 1 259 | 1 258 |
+| Bricomarché | 165 | 9 | 9 |
+| **Razem** | **5 307** | **5 138** | **5 121** |
 
-Zestawienie obejmuje lokalny katalog wykończeń. W Bricomarché 156 produktów z obmiarem nadal wymaga potwierdzenia ceny. W katalogu brakuje wycen dla lameli i cegły. Dla łazienki osobno sprawdzamy przeznaczenie produktu. Jeśli brakuje odpowiedniej oferty, można podać własną stawkę.
+Zestawienie obejmuje lokalny katalog wykończeń. W Bricomarché 156 produktów z obmiarem nadal wymaga potwierdzenia ceny. Do łazienki nadal brakuje m.in. sprawdzonych lameli i tapet. Jeśli brakuje odpowiedniej oferty, można podać własną stawkę.
 
-W katalogu `artifacts/mobile` polecenie `pnpm exec tsx --tsconfig tsconfig.json scripts/check-designer-estimate.ts` porównuje ilości, ceny i karty produktów przed zapisem i po otwarciu projektu. Test objął 9 915 kombinacji produktu, powierzchni i rodzaju pomieszczenia. Działa na zapisanych danych. Bieżące stany magazynowe, działanie linków do zdjęć i pełny asortyment sklepów wymagają oddzielnej weryfikacji.
+W katalogu `artifacts/mobile` polecenie `pnpm exec tsx --tsconfig tsconfig.json scripts/check-designer-estimate.ts` porównuje ilości, ceny i karty produktów przed zapisem i po otwarciu projektu. Test objął 10 018 kombinacji produktu, powierzchni i rodzaju pomieszczenia. Osobno sprawdzono 1 080 wariantów obmiaru lameli i kwot w koszyku dla pięciu wysokości i trzech kształtów pomieszczeń. Test działa na zapisanych danych. Bieżące stany magazynowe, działanie linków do zdjęć i pełny asortyment sklepów wymagają oddzielnej weryfikacji.
 
 ## Porównanie koszyków w jednym pomieszczeniu
 
@@ -535,7 +548,7 @@ Każdy rekord dotyczy karty jednego sklepu. Różne sklepy mogą oferować ten s
 
 | Zestaw | Pozycje | Z ceną | Z adresem zdjęcia |
 | --- | ---: | ---: | ---: |
-| Wykończenia po połączeniu danych według karty | 5 235 | 5 066 | 5 218 |
+| Wykończenia po połączeniu danych według karty | 5 307 | 5 138 | 5 290 |
 | Fototapety w kompletach | 181 | 180 | 181 |
 | Płytki z częściowymi danymi o jednostce zakupu | 1 055 | 800 | 1 055 |
 | Wyposażenie z trzema wymiarami, 24 typy | 3 161 | 3 019 | 3 129 |
@@ -1027,7 +1040,7 @@ W 28 kartach Leroy Merlin pola szerokości i głębokości dotyczą misy. Znaczn
 
 ### Źródła wzorów i wykończeń
 
-Stan z 2027-01-02. W katalogu 5 235 wykończeń z obmiarem są też 74 tapety. Poniższe liczby dotyczą trzech pozostałych grup.
+Stan z 2027-01-02. W katalogu 5 307 wykończeń z obmiarem są też 74 tapety i 72 panele lamelowe. Poniższe liczby dotyczą trzech pozostałych grup.
 
 | Grupa | Dane do wyboru | Luki |
 | --- | --- | --- |

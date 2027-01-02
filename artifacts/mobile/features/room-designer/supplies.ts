@@ -5,7 +5,7 @@ import { packPicture, supplySets, type PackSet } from './supply-range';
 import { stores, type Store } from './store-finishes';
 import type { SupplyFamily } from '@/types/room-designer';
 import { computeRoomAreas } from './geometry';
-import { resolveFloorMaterial, resolveWallMaterial } from './finish-catalog';
+import { resolveFloorMaterial, resolveWallMaterial, isBrickTile } from './finish-catalog';
 import { finishAreas } from './surface-measure';
 import { DEFAULT_DEPTH_MM, groutKg, groutOffers } from './grout';
 import type { TileGrid, RoomDesign } from '@/types/room-designer';
@@ -128,7 +128,7 @@ export function estimateSupplies(design: RoomDesign): SupplyLine[] {
         groups.set(grid.grout, entry);
       };
       if (tiledFloor) addGrout(floor, design.floorTileGrid);
-      if (product?.wallFinish === 'tiles' || (!product && finish === 'tiles'))
+      if (!isBrickTile(product) && (product?.wallFinish === 'tiles' || (!product && finish === 'tiles')))
         addGrout(wall, design.wallTileGrid);
     }
     for (const [color, { kg, details }] of groups) {
@@ -288,7 +288,8 @@ export function supplyAreas(design: RoomDesign): {
 
 export function tiledWallProductAreaM2(design: RoomDesign): number {
   const sum = finishAreas(design)
-    .filter((g) => g.product?.wallFinish === 'tiles' || (!g.product && g.finish === 'tiles'))
+    // Decorative brick has no confirmed ceramic adhesive or joint system.
+    .filter((g) => !isBrickTile(g.product) && (g.product?.wallFinish === 'tiles' || (!g.product && g.finish === 'tiles')))
     .reduce((n, g) => n + g.wall, 0);
   return Math.round(sum * 100) / 100;
 }

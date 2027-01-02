@@ -8,6 +8,7 @@ import { withRetailTiles, priorTileVersions } from './retail-tiles';
 import { BRICO_ARCHIVED } from '@/data/designer-brico-review';
 import { labelFinish, reviewFinish } from './pack-labels';
 import { retailSurfaces } from './retail-surfaces';
+import { SLAT_PANELS, type SlatPlan } from './slat-panels';
 import { EXTRA_FINISH_CATALOG } from './finish-catalog-extra';
 
 export type FinishCategory = 'plytki-podlogowe' | 'plytki-scienne' | 'podlogi' | 'farby' | 'panele-scienne' | 'tapety';
@@ -629,7 +630,7 @@ const BUILT_IN = withRetailTiles([
   ...BASE_FINISH_CATALOG,
   ...EXTRA_FINISH_CATALOG,
 ]);
-const reviewed = retailSurfaces(BUILT_IN).map(labelFinish).map(reviewFinish);
+const reviewed = retailSurfaces([...BUILT_IN, ...SLAT_PANELS]).map(labelFinish).map(reviewFinish);
 export const FINISH_CATALOG: readonly FinishProduct[] = reviewed.filter((p) => !BRICO_ARCHIVED.has(p.sourceUrl));
 
 const BY_ID = new Map([...priorTileVersions(), ...reviewed].map((item) => [item.id, item]));
@@ -662,6 +663,14 @@ function matchesCategory(item: FinishProduct, category: FinishCategory): boolean
   if (category === 'plytki-scienne' && item.appliesTo === 'both' && item.category === 'plytki-podlogowe') return true;
   if (category === 'plytki-podlogowe' && item.appliesTo === 'both' && item.category === 'plytki-scienne') return true;
   return false;
+}
+
+export function brickKeywords(p?: FinishProduct) {
+  return p && isBrickTile(p) ? 'cegła cegiełka cegiełki brick ' + p.id.split(':').pop() : '';
+}
+
+export function isBrickTile(p?: FinishProduct) {
+  return p?.wallFinish === 'tiles' && /^Płytka cegłopodobna/i.test(p.namePl);
 }
 
 const INDEXED_TERMS = new Map<FinishProduct, string[]>();
@@ -698,6 +707,7 @@ export function filterFinishCatalog(filter: FinishFilter = {}): FinishProduct[] 
       item.colorFamily,
       storeLabel(item.sourceUrl),
       tile ? 'płytka' : '',
+      brickKeywords(item),
       item.appliesTo !== 'floor' ? 'ścienna' : '',
       item.appliesTo !== 'wall' ? 'podłogowa' : '',
       item.notesPl.match(/\d{7,14}/g)?.join(' '),
@@ -732,6 +742,7 @@ export function interleaveByColor(items: readonly FinishProduct[]): FinishProduc
 }
 
 export interface FinishQuantity {
+  readonly slats?: SlatPlan;
   readonly packDemand:number;
   readonly areaM2: number;
   readonly withWasteM2: number;

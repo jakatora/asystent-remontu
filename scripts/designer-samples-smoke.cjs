@@ -22,6 +22,41 @@ module.exports = async function samples(page, shot) {
     await page.waitForTimeout(300);
     await tap('Pomiń');
     await click('designer-banner');
+    if (process.env.QA_SLATS === '1') {
+      await click('start-pokoj');
+      await click('designer-create-submit');
+      await tap('Materiały');
+      await tap('Ściany');
+      await tap('Północ');
+      const key = 'finish:store:leroymerlin:98733932';
+      const other = 'finish:store:castorama:5906295190073';
+      const capture = async (id, name) => {
+        const node = el(id).first();
+        await node.waitFor({ timeout: 8000 });
+        await node.evaluate((n) => n.scrollIntoView({ block: 'center' }));
+        await shot(name);
+        assert.ok(await node.evaluate((n) => n.scrollWidth <= n.clientWidth + 1), name);
+      };
+      await input.fill('98733932');
+      await capture('slats-' + key, 'slat-card');
+      assert.match(await el('slats-' + key).innerText(), /Pasy pionowe · 13/);
+      await choose(key);
+      await capture('compare-budget', 'one-sample');
+      await click('compare-more');
+      await input.fill('5906295190073');
+      await capture('slats-' + other, 'cut-card');
+      await choose(other);
+      await capture('compare-budget', 'joint-sample');
+      assert.match(await modal.innerText(), /łączenie na wysokości/);
+      await click('sample-0');
+      await click('compare-apply');
+      await capture('selected-surface-quantity', 'selected');
+      assert.match(await el('selected-surface-quantity').innerText(), /13 szt/);
+      await tap('Zakupy');
+      await click('cost-group-sciany');
+      await capture('cost-line-wall-' + key, 'north');
+      return;
+    }
     await click('start-lazienka');
     await click('designer-create-submit');
     await tap('Materiały');

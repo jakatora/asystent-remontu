@@ -1,3 +1,4 @@
+import { usageLabel } from '@/features/room-designer/surface-measure';
 import React, { useMemo, useState } from 'react';
 import { Modal, View, ScrollView, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { Feather } from '@expo/vector-icons';
@@ -320,7 +321,9 @@ export function CompareFinishes({
           </Txt>
           <Txt style={small}>
             {formatPlNumber(qty.areaM2)} m² ·{' '}
-            {qty.strips != null
+            {qty.slats
+              ? product.formatLabel
+              : qty.strips != null
               ? qty.strips + ' pasów'
               : 'zapas ' + Math.round(product.wasteRatio * 100) + '%'}{' '}
             · {qty.packages} {saleUnit(product)} na wybraną powierzchnię
@@ -331,6 +334,7 @@ export function CompareFinishes({
           </Txt>
         </View>
       </View>
+      {qty.slats && <Txt style={small}>{usageLabel(qty)}</Txt>}
       {!manual && line && (
         <TilePriceChange url={product.sourceUrl} price={line.unitPricePLN} unit={line.unit} packages={line.quantity} />
       )}

@@ -15,7 +15,7 @@ import { getLaborRate } from '@/data/prices/labor-rates';
 import { fixtureMissing } from './fixture-products';
 import { storeLabel } from './store-finishes';
 import { computeRoomAreas } from './geometry';
-import { saleUnit, resolveFloorMaterial } from './finish-catalog';
+import { saleUnit, resolveFloorMaterial, isBrickTile } from './finish-catalog';
 import { getFixturePrice, tierPrice } from './fixture-prices';
 import { basinCard, basinDetails } from './basin';
 import { estimateSupplies, type SupplyLine } from './supplies';
@@ -100,6 +100,24 @@ export function estimateRoomCost(design: RoomDesign): RoomCostEstimate {
       },
       note: usageLabel(qty) + " · " + product.notesPl,
     });
+    // Neither the slat fastening method nor the joint system for decorative
+    // brick can be inferred from nominal sizes. Keep a separate allowance
+    // for the specific product and let the owner price it per net m².
+    if (wall > 0 && (product.wallFinish === 'slats' || isBrickTile(product))) {
+      const key = 'wall-mount-' + product.id;
+      const price = overrides[key];
+      const quantity = round2(wall);
+      const slats = product.wallFinish === 'slats';
+      lines.push({
+        id: key, editableKey: key, category: 'wykonczenie',
+        name: (slats ? 'Mocowanie lameli' : 'Materiały do montażu cegiełek') + ' · ' + product.namePl,
+        quantity, unit: 'm²', priceUnit: 'zł/m²', unitPricePLN: price ?? 0,
+        totalPLN: round2(quantity * (price ?? 0)), missing: price == null,
+        priceKind: price == null ? 'sprawdz' : 'orientacyjna',
+        note: (slats ? 'Sprawdź, czy potrzebujesz kleju lub uchwytów.' : 'Sprawdź rodzaj kleju i sposób spoinowania u producenta.') +
+          ' Podaj koszt materiałów na m² ściany po odjęciu otworów. Robociznę wyceń osobno.',
+      });
+    }
     if (product.look === 'mozaika') {
       const area = (design.floorTileGrid?.mosaicRates?.[product.id] ? 0 : floor)
         + (design.wallTileGrid?.mosaicRates?.[product.id] ? 0 : wall);
@@ -308,7 +326,7 @@ function laborLines(design: RoomDesign, floorM2: number): CostLine[] {
     ['paint', 'paint-walls'],
   ] as const) {
     const area = finishAreas(design)
-      .filter((g) => g.finish === finish)
+      .filter((g) => g.finish === finish && !isBrickTile(g.product))
       .reduce((sum, g) => sum + g.wall + (g.ceiling ?? 0), 0);
     const rate = getLaborRate(key, 'average');
     if (area > 0 && rate)

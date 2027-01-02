@@ -9,7 +9,9 @@ import {
   gapProducts,
   gapSurface,
   parseGapPrice,
+  wallOptionForQuery,
   type GapChoice,
+  type WallOption,
 } from '@/features/room-designer/estimate-gaps';
 import {
   formatPlDate,
@@ -186,7 +188,12 @@ export function EstimateGaps({ design, initialLine, dispatch, close }: Props) {
             {cash(delta)}
           </Txt>
         ))}
-        <Txt style={s.small}>Ceny orientacyjne bez dostawy. Uwzględniamy też materiały montażowe.</Txt>
+        <Txt style={s.small}>
+          Ceny orientacyjne bez dostawy.{' '}
+          {cost.lines.some((l) => l.id.startsWith('wall-mount-'))
+            ? 'Robociznę przy lamelach lub cegiełkach wyceń osobno.'
+            : 'Uwzględniamy też materiały montażowe.'}
+        </Txt>
       </View>
       {missing.map((line) => {
         const surface = gapSurface(plan.design, line);
@@ -256,6 +263,7 @@ export function EstimateGaps({ design, initialLine, dispatch, close }: Props) {
               <Txt w="bold" style={s.name}>
                 {cash(line.totalPLN)}
               </Txt>
+              {product?.wallFinish === 'slats' && <Txt style={s.small}>{line.note}</Txt>}
               {!!productCondition(line.url) && <Txt style={s.warning}>{productCondition(line.url)}</Txt>}
             </View>
           ))}
@@ -315,7 +323,7 @@ function Picker({
         )}
       </View>
       <Txt w="bold" style={s.name}>
-        {title(line, surface)}
+        {surface?.canChange && !manual ? surface.scope : title(line, surface)}
         {surface ? ' · ' + area(surface) : ''}
       </Txt>
       {error && (
@@ -347,6 +355,9 @@ function Rate({ design, line, add }: { design: RoomDesign; line: CostLine; add: 
       <Txt w="semibold" style={s.name}>
         Twoja cena ({line.priceUnit})
       </Txt>
+      {line.id.startsWith('wall-mount-') && (
+        <Txt style={s.small}>{line.note} Jeśli masz już potrzebne materiały, wpisz 0.</Txt>
+      )}
       <TextInput
         testID="estimate-price"
         value={input}
@@ -398,14 +409,16 @@ function Catalog({
   const [limit, more] = useState(5);
   const finish = surface.target.finish;
   const isFloor = surface.side === 'floor';
+  const [wall, setWall] = useState<WallOption>();
+  const effective = surface.canChange ? (wall ?? (finish as WallOption)) : undefined;
   const [floor, change] = useState<'tiles' | 'oak-panels' | 'all'>();
   const filter =
     isFloor && design.roomType === 'lazienka'
       ? 'tiles'
       : (floor ?? (!query.trim() && (finish === 'tiles' || finish === 'oak-panels') ? finish : 'all'));
   const rows = useMemo(
-    () => gapProducts(design, surface, query, store, filter === 'all' ? undefined : filter),
-    [design, surface, query, store, filter]
+    () => gapProducts(design, surface, query, store, filter === 'all' ? undefined : filter, effective),
+    [design, surface, query, store, filter, effective]
   );
   const address = form.destination;
   const shipping = useMemo(() => (address ? sortFinishDelivery(rows, address) : undefined), [rows, address]);
@@ -416,23 +429,56 @@ function Catalog({
         testID="estimate-search"
         value={query}
         onChangeText={(q) => {
+          if (surface.canChange) {
+            const option = wallOptionForQuery(q, store);
+            if (option) setWall(option);
+          }
           search(q);
           more(5);
         }}
         placeholder={
-          isFloor && filter === 'oak-panels'
-            ? 'Np. panele dąb'
-            : isFloor || finish === 'tiles'
-              ? 'Np. czarna płytka'
-              : finish === 'paint'
-                ? 'Np. biała farba'
-                : 'Nazwa produktu'
+          effective === 'slats' || (!effective && finish === 'slats')
+            ? 'Np. czarne lamele'
+            : effective === 'brick'
+              ? 'Np. cegiełka'
+              : isFloor && filter === 'oak-panels'
+                ? 'Np. panele dąb'
+                : isFloor || finish === 'tiles'
+                  ? 'Np. czarna płytka'
+                  : finish === 'paint'
+                    ? 'Np. biała farba'
+                    : 'Nazwa produktu'
         }
         placeholderTextColor={C.textSecondary}
         style={s.input}
         accessibilityLabel="Szukaj produktu"
         autoCorrect={false}
       />
+      {surface.canChange && (
+        <View style={s.wrap}>
+          {(['paint', 'slats', 'brick'] as const).map((f) => (
+            <Action
+              key={f}
+              id={'estimate-wall-' + f}
+              label={f === 'paint' ? 'Farby' : f === 'slats' ? 'Lamele' : 'Cegiełki'}
+              active={effective === f}
+              press={() => {
+                setWall(f);
+                search('');
+                more(5);
+              }}
+            />
+          ))}
+        </View>
+      )}
+      {(effective === 'slats' || (!effective && finish === 'slats')) && (
+        <Txt style={s.small}>Koszt mocowania lameli podasz osobno w podsumowaniu.</Txt>
+      )}
+      {effective === 'brick' && (
+        <Txt style={s.small}>
+          Płytki imitujące cegłę. Materiały do montażu wycenisz osobno w podsumowaniu.
+        </Txt>
+      )}
       {isFloor && design.roomType !== 'lazienka' && (
         <View style={s.wrap}>
           {(['all', 'tiles', 'oak-panels'] as const).map((f) => (
@@ -516,7 +562,11 @@ function Catalog({
                     </Txt>
                   </View>
                 </View>
-                <Txt style={s.small}>{usageLabel(qty)}</Txt>
+                <Txt
+                  style={qty.slats && (qty.slats.insertMm || qty.slats.fullRows > 1) ? s.warning : s.small}
+                >
+                  {usageLabel(qty)}
+                </Txt>
                 <Txt style={s.text}>
                   {qty.packages} {saleUnit(p)} × {cash(qty.unitPricePLN!)}
                 </Txt>

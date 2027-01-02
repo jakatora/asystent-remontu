@@ -158,11 +158,11 @@ const pairs = new Map<string, string[]>();
 for (const m of muralCards.values()) cards[m.sourceUrl]={...cards[m.sourceUrl],name:m.name,image:m.image};
 for (const p of RUG_CARDS) cards[p.sourceUrl]={...cards[p.sourceUrl],name:p.name,image:p.image,ean:p.rug?.ean??cards[p.sourceUrl]?.ean};
 for (const p of FINISH_CATALOG) {
-  if (!p.packEan) continue;
+  if (!p.packEan && p.wallFinish !== 'slats') continue;
   const prior = cards[p.sourceUrl];
   cards[p.sourceUrl] = {
     ...prior, name: p.namePl, image: p.image ?? prior?.image,
-    ean: p.otherEan ? undefined : p.packEan,
+    ean: p.otherEan ? undefined : p.packEan ?? prior?.ean,
   };
 }
 for (const [url, card] of Object.entries(cards)) {
@@ -281,10 +281,11 @@ export function supplementalHits(query: string, store?: Store) {
     for (const p of FINISH_CATALOG) add(p.sourceUrl, p.namePl, p.image);
     for (const m of models.values()) add(m.sourceUrl, m.name, m.image);
     cached = Array.from(indexed.values(), (hit) => {
+      const finish = finishes.get(hit.url);
       const opening=openingProduct('store:'+hit.store+':'+hit.sku);
       return {
         hit,
-        terms: kitchenTap(sinkKey(hit)) ? tapTerms(kitchenTap(sinkKey(hit))!) : sinkProduct(sinkKey(hit)) ? sinkTerms(sinkProduct(sinkKey(hit))!) : opening?openingTerms(opening):productTerms([hit.name,heatTerms(hit.url),models.get(hit.url)?.kind==='bed'||bedParts.has(sinkKey(hit))?bedTerms(hit.url):'',rugTerms(models.get(hit.url)),models.get(hit.url)?.colour, hit.sku, marketInfo(sinkKey(hit))?.article, barcode(hit.url), finishes.get(hit.url)?.packEan, finishes.get(hit.url)?.otherEan, handleTerms(handleByUrl(hit.url)), worktopTerms(worktopByUrl(hit.url)), cabinetKeywords(hit.url), deviceAliases(hit.name)].join(' ')),
+        terms: kitchenTap(sinkKey(hit)) ? tapTerms(kitchenTap(sinkKey(hit))!) : sinkProduct(sinkKey(hit)) ? sinkTerms(sinkProduct(sinkKey(hit))!) : opening?openingTerms(opening):productTerms([hit.name,heatTerms(hit.url),models.get(hit.url)?.kind==='bed'||bedParts.has(sinkKey(hit))?bedTerms(hit.url):'',rugTerms(models.get(hit.url)),models.get(hit.url)?.colour, hit.sku, marketInfo(sinkKey(hit))?.article, barcode(hit.url), finish?.packEan, finish?.otherEan, finish?.wallFinish === 'slats' ? finish.searchKeywords : '', handleTerms(handleByUrl(hit.url)), worktopTerms(worktopByUrl(hit.url)), cabinetKeywords(hit.url), deviceAliases(hit.name)].join(' ')),
       };
     });
     for (const { hit, terms } of cached) {

@@ -7,6 +7,7 @@ module.exports = async function estimate(page, shot, room) {
   const click = (id) => el(id).click({ timeout: 8000 });
   const read = async (id) => (await el(id).innerText({ timeout: 8000 })).replace(/\s+/g, ' ');
   const bath = room === 'lazienka';
+  const slats = !bath && process.env.QA_SLATS === '1';
   const floor = 'legacy-podloga-' + (bath ? 'tiles' : 'oak-panels');
   const paint = 'legacy-sciany-paint';
   async function frame(id, name) {
@@ -89,12 +90,45 @@ module.exports = async function estimate(page, shot, room) {
     await click('gap-' + paint);
     await el('estimate-zip').waitFor({ timeout: 8000 });
     assert.equal(await el('estimate-zip').inputValue(), '30-001');
+    if (bath) assert.equal(await el('estimate-wall-slats').count(), 0);
     await click('estimate-no-ship');
+    if (slats) {
+      await el('estimate-search').fill('98733932');
+      assert.match(await read('estimate-row-0'), /Pasy pionowe/);
+      await click('estimate-wall-brick');
+      await el('estimate-search').fill('loft brick chili');
+      await frame('estimate-row-0', 'brick');
+      assert.match(await read('estimate-row-0'), /Płytka cegłopodobna/);
+      await click('estimate-pick-0');
+      await frame('estimate-summary', 'brick-summary');
+      assert.match(await page.locator('body').innerText(), /Materiały do montażu cegiełek/);
+      assert.doesNotMatch(await page.locator('body').innerText(), /Klej Atlas/);
+      await click('estimate-undo');
+      await click('gap-' + paint);
+      await el('estimate-search').fill('czarne lamele');
+      await frame('estimate-row-0', 'black');
+      assert.match(await read('estimate-row-0'), /Pasy pionowe/);
+      await click('estimate-wall-slats');
+      await click('estimate-filter');
+      await click('estimate-store-bricomarche');
+      await frame('estimate-row-0', 'joint');
+      assert.match(await read('estimate-row-0'), /łączenie na wysokości/);
+      await el('estimate-search').fill('98733932');
+    }
     await click('estimate-filter');
     await click('estimate-store-leroymerlin');
-    await frame('estimate-row-0', 'paint');
+    await frame('estimate-row-0', slats ? 'panel' : 'paint');
+    if (slats) assert.match(await read('estimate-row-0'), /48 szt\. × 72,99 zł/);
     console.log('wall', await read('estimate-row-0'));
     await click('estimate-pick-0');
+    if (slats) {
+      await frame('estimate-change-' + paint, 'slats-summary');
+      assert.match(await read('estimate-summary'), /bez ceny 1 poz/);
+      await click('gap-wall-mount-finish:store:leroymerlin:98733932');
+      await el('estimate-price').fill('4,20');
+      await frame('estimate-add-price', 'mount');
+      await click('estimate-add-price');
+    }
     await frame('estimate-summary', 'complete');
     const after = await read('estimate-summary');
     console.log(after);
@@ -135,7 +169,12 @@ module.exports = async function estimate(page, shot, room) {
     await shot('floor');
     await click('cost-group-sciany');
     await frame('cost-group-sciany', 'wall');
-    if (!bath) await frame('cost-line-wall-finish:store:leroymerlin:82648374', 'swatch');
+    if (slats) {
+      const sku = 'cost-line-wall-finish:store:leroymerlin:98733932';
+      await click(sku);
+      await frame(sku, 'expanded');
+      assert.match(await read(sku), /48 szt/);
+    } else if (!bath) await frame('cost-line-wall-finish:store:leroymerlin:82648374', 'swatch');
     await click('room-orders');
     await page.locator('[data-testid^="mark-"]').first().waitFor({ timeout: 11000 });
     await shot('orders');

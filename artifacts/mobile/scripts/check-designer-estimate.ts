@@ -4,7 +4,11 @@ import { strict as assert } from 'node:assert';
 import type { RoomDesign, WallFinish } from '@/types/room-designer';
 import { createRoomDesign } from '@/features/room-designer/factory';
 import { fillEstimate, gapProducts, gapSurface } from '@/features/room-designer/estimate-gaps';
-import { FINISH_CATALOG } from '@/features/room-designer/finish-catalog';
+import { SLAT_CARDS } from '@/data/designer-slat-panels';
+import { buildOrders } from '@/features/room-designer/room-orders';
+import { wallSegments } from '@/features/room-designer/room-shape';
+import { quoteSelection } from '@/features/room-designer/surface-measure';
+import { FINISH_CATALOG, getFinishProduct } from '@/features/room-designer/finish-catalog';
 import { estimateRoomCost } from '@/features/room-designer/room-cost';
 import { parseDesign, serializeDesign } from '@/features/room-designer/serialize';
 import { stores, storeFor } from '@/features/room-designer/store-finishes';
@@ -68,3 +72,54 @@ console.table(
   })
 );
 console.log('Sprawdzone produkty', tested.size, '· warianty pomieszczeń i powierzchni', combinations);
+
+// Independent check against each retailer's width and length. Count cuts
+// iteratively so a change to the closed-form formula cannot validate itself.
+let count = 0;
+for (const c of SLAT_CARDS) {
+  const p = getFinishProduct('finish:store:' + c.store + ':' + c.sku)!;
+  for (const shape of ['rect', 'l', 'niche'] as const) {
+    for (const heightM of [2.4, 2.65, 2.7, 2.8, 3.2]) {
+      const d = createRoomDesign({
+        roomType: 'pokoj',
+        heightM,
+        lengthM: 4.27,
+        widthM: 3.88,
+        shape,
+        withStarterLayout: true,
+      });
+      const runs = wallSegments(d);
+      const columns = runs.reduce(
+        (a, r) => a + Math.ceil(Math.round(Math.hypot(r.x2 - r.x1, r.y2 - r.y1) * 1e6) / 1000 / c.widthMm),
+        0
+      );
+      let pieces = columns,
+        remainder = Math.round(d.heightM * 1000) - c.lengthMm;
+      if (remainder > 0) {
+        let per = 1;
+        while (per * 3 + (per + 1) * remainder <= c.lengthMm) per++;
+        pieces += Math.ceil(columns / per);
+      }
+      const q = quoteSelection(d, 'wall', 'all', [p], false)[0].qty;
+      const estimate = parseDesign(
+        serializeDesign({ ...d, wallFinish: 'slats', wallMaterialId: p.id, wallColor: p.color })
+      )!;
+      const cost = estimateRoomCost(estimate);
+      assert.equal(estimate.wallMaterialId, p.id);
+      const line = cost.lines.find((l) => l.url === p.sourceUrl)!;
+      assert.equal(q.packages, pieces, p.id);
+      assert.equal(line.quantity, pieces, p.id);
+      assert.equal(line.totalPLN, (Math.round(c.value * 100) * pieces) / 100, p.id);
+      assert(cost.lines.find((l) => l.id === 'wall-mount-' + p.id)?.missing, p.id);
+      const cart = buildOrders([estimate], { pickup: false, postcode: '30-001', shareTools: false });
+      assert.equal(cart.lines.filter((l) => l.url === p.sourceUrl).length, 1, p.id);
+      assert.equal(
+        cart.lines.find((l) => l.url === p.sourceUrl)?.amount,
+        Math.round(c.value * 100) * pieces,
+        p.id
+      );
+      count++;
+    }
+  }
+}
+console.log('Warianty wysokości i kształtu z lamelami', count);

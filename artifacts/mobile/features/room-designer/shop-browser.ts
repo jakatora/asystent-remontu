@@ -19,7 +19,7 @@ import { openingProduct, openingTerms } from './opening-products';
 import { RUG_CARDS,rugTerms } from './rug-cards';
 import { roomFixtures as FIXTURES, incompleteFixtures } from './all-fixtures';
 import { basinTerms } from './basin';
-import { FINISH_CATALOG, type FinishProduct } from './finish-catalog';
+import { FINISH_CATALOG, brickKeywords, type FinishProduct } from './finish-catalog';
 import { deviceAliases } from './electric-kind';
 import { asShopGood, isWithdrawn, linkedCards, installationCards } from './local-shop';
 import { parseProductLink } from './product-link';
@@ -222,6 +222,7 @@ function cardTerms(entry: Entry) {
           tileDetails(good.id)?.series,
           tileDetails(good.id)?.onlineSeller,
           finish?.searchKeywords,
+          brickKeywords(finish),
           finish?.tileEan,
           finish?.formatLabel,
           model?.series,
