@@ -6,6 +6,9 @@ import { Colors } from '@/constants/colors';
 import type { RoomDesign, WallId } from '@/types/room-designer';
 import { saleUnit, type FinishProduct } from '@/features/room-designer/finish-catalog';
 import { compareFinishes } from '@/features/room-designer/compare-finishes';
+import { compareSampleOrders } from '@/features/room-designer/finish-delivery';
+import { DeliveryOptions, type DestinationForm } from './DeliveryDestination';
+import { FinishShippingLine, SampleBudget } from './FinishShipment';
 import { SAMPLE_LIMIT, type SampleTarget } from '@/features/room-designer/samples';
 import { formatPlDate, formatPln, formatPlNumber } from '@/features/room-designer/room-cost';
 import { storeLabel } from '@/features/room-designer/store-finishes';
@@ -25,6 +28,7 @@ export function CompareFinishes({
   target,
   wall,
   initialId,
+  delivery,
   close,
   remove,
   apply,
@@ -35,6 +39,7 @@ export function CompareFinishes({
   target: SampleTarget;
   wall: WallId | 'all';
   initialId: string;
+  delivery: DestinationForm;
   close: () => void;
   remove: (id: string) => void;
   apply: (f: FinishProduct) => void;
@@ -42,6 +47,10 @@ export function CompareFinishes({
   replace: (id: string) => void;
 }) {
   const choices = useMemo(() => compareFinishes(design, target, wall), [design, target, wall]);
+  const orders = useMemo(
+    () => (delivery.destination ? compareSampleOrders(choices, delivery.destination) : undefined),
+    [choices, delivery.destination]
+  );
   const [active, select] = useState(initialId);
   const [before, toggle] = useState(false);
   const [flat, showFlat] = useState(target === 'wall' && wall !== 'all');
@@ -108,7 +117,10 @@ export function CompareFinishes({
   const { product, qty, manual, budget, delta, line, prior, preview, covered } = current;
   const destination =
     target === 'floor' ? 'Podłoga' : wall === 'all' ? 'Wszystkie ściany' : 'Ściana · ' + WALL_LABELS_PL[wall];
-  const hasGap = choices.some((o) => o.extra != null && o.extra > 0);
+  const order = orders?.[choices.indexOf(current)];
+  const hasGap = delivery.active
+    ? orders?.some((o) => o.extra != null && o.extra > 0)
+    : choices.some((o) => o.extra != null && o.extra > 0);
   const shown = before ? design : preview;
   const tiled = resolveWallSurface(shown, side).finish === 'tiles';
   const choose = (id: string) => {
@@ -117,7 +129,7 @@ export function CompareFinishes({
     scroll.current?.scrollTo({ y: 0, animated: false });
   };
   const view = (
-    <View style={{ gap: 7, flex: wide ? 1 : undefined }}>
+    <View style={{ gap: 7 }}>
       <View style={{ ...row, justifyContent: 'space-between', flexWrap: 'wrap' }}>
         <Txt w="semibold" style={title}>
           {destination}
@@ -188,8 +200,11 @@ export function CompareFinishes({
     </View>
   );
   const picker = (
-    <View style={{ gap: 9, flex: wide ? 1 : undefined }}>
+    <View style={{ gap: 9 }}>
+      <DeliveryOptions form={delivery} prefix="sample" />
       {choices.map((choice, i) => {
+        const shipment = orders?.[i]?.shipment;
+        const extra = delivery.active ? orders?.[i]?.extra : choice.extra;
         const p = choice.product,
           picked = choice === current;
         return (
@@ -241,12 +256,17 @@ export function CompareFinishes({
                     ' ' +
                     saleUnit(p) +
                     ' · ' +
-                    (choice.priced ? formatPln(choice.line!.totalPLN) : 'Brak ceny')
+                    (choice.priced ? formatPln(choice.line!.totalPLN).replace(' ', '\u00a0') : 'Brak ceny')
                   : 'Bez powierzchni'}
               </Txt>
-              {choice.extra != null && hasGap && (
-                <Txt w="semibold" style={{ ...small, color: choice.extra ? Colors.textSecondary : green }}>
-                  {choice.extra ? 'Więcej o ' + formatPln(choice.extra) : 'Najniższy koszt w porównaniu'}
+              {shipment && <FinishShippingLine fee={shipment} id={'sample-fee-' + i} separate />}
+              {extra != null && hasGap && (
+                <Txt w="semibold" style={{ ...small, color: extra ? Colors.textSecondary : green }}>
+                  {extra
+                    ? 'Więcej o ' + formatPln(delivery.active ? extra / 100 : extra)
+                    : delivery.active
+                      ? 'Najniższy koszt pokoju z dostawą'
+                      : 'Najniższy koszt w porównaniu'}
                 </Txt>
               )}
             </View>
@@ -259,16 +279,23 @@ export function CompareFinishes({
         );
       })}
       <Txt style={small}>
-        Przy każdej próbce widać ilość i koszt tego produktu w całym pokoju. Wspólne paczki liczymy razem.
+        {orders
+          ? 'Przy próbce widać koszt zamówienia samego materiału na cały pokój. Niżej sprawdzisz wspólną dostawę z innymi zakupami.'
+          : 'Przy każdej próbce widać ilość i koszt tego produktu w całym pokoju. Wspólne paczki liczymy razem.'}
       </Txt>
       {budget.missing > 0 && hasGap && (
         <Txt style={small}>
           Różnica obejmuje pozycje z ceną. Te same pozycje bez ceny występują w każdym wariancie.
         </Txt>
       )}
-      {choices.length > 1 && current.extra == null && (
+      {choices.length > 1 && !delivery.active && current.extra == null && (
         <Txt testID="compare-incomplete" style={{ ...small, color: '#8C3D0C' }}>
           Brakuje cen lub powierzchni do porównania. Nie wskazujemy najtańszego wariantu.
+        </Txt>
+      )}
+      {choices.length > 1 && order && order.extra == null && (
+        <Txt testID="compare-incomplete" style={{ ...small, color: '#8C3D0C' }}>
+          Brakuje danych do porównania kosztu pokoju z dostawą. Sprawdź szczegóły poniżej.
         </Txt>
       )}
       <View style={{ ...row, alignItems: 'flex-start', paddingVertical: 6 }}>
@@ -297,26 +324,30 @@ export function CompareFinishes({
           </Txt>
         </View>
       </View>
-      <View
-        testID="compare-budget"
-        style={{ padding: 12, borderRadius: 12, backgroundColor: '#F1F5F9', gap: 4 }}
-      >
-        <Txt w="semibold" style={small}>
-          {budget.missing ? 'Suma częściowa' : 'Koszt pokoju'} po zmianie
-        </Txt>
-        <Txt w="bold" style={{ ...title, fontSize: 21, lineHeight: 26 }}>
-          {formatPln(budget.cents / 100)}
-        </Txt>
-        {delta != null && (
-          <Txt w="semibold" style={{ ...small, color: delta < 0 ? green : Colors.text }}>
-            {delta === 0
-              ? 'Bez zmiany kosztu'
-              : (delta > 0 ? 'Więcej o ' : 'Mniej o ') + formatPln(Math.abs(delta)) + ' względem projektu'}
+      {order ? (
+        <SampleBudget order={order} />
+      ) : (
+        <View
+          testID="compare-budget"
+          style={{ padding: 12, borderRadius: 12, backgroundColor: '#F1F5F9', gap: 4 }}
+        >
+          <Txt w="semibold" style={small}>
+            {budget.missing ? 'Suma częściowa' : 'Koszt pokoju'} po zmianie
           </Txt>
-        )}
-        {budget.missing > 0 && <Txt style={small}>Pozycje bez ceny · {budget.missing}</Txt>}
-        <Txt style={small}>Materiały i wyposażenie bez robocizny i dostawy. Ceny mogą się zmienić.</Txt>
-      </View>
+          <Txt w="bold" style={{ ...title, fontSize: 21, lineHeight: 26 }}>
+            {formatPln(budget.cents / 100)}
+          </Txt>
+          {delta != null && (
+            <Txt w="semibold" style={{ ...small, color: delta < 0 ? green : Colors.text }}>
+              {delta === 0
+                ? 'Bez zmiany kosztu'
+                : (delta > 0 ? 'Więcej o ' : 'Mniej o ') + formatPln(Math.abs(delta)) + ' względem projektu'}
+            </Txt>
+          )}
+          {budget.missing > 0 && <Txt style={small}>Pozycje bez ceny · {budget.missing}</Txt>}
+          <Txt style={small}>Materiały i wyposażenie bez robocizny i dostawy. Ceny mogą się zmienić.</Txt>
+        </View>
+      )}
       {prior && (
         <Txt style={small}>
           Obmiar zastąpi wpis z listy zakupów ({prior.quantity} {prior.unit}).
@@ -376,14 +407,31 @@ export function CompareFinishes({
             </Txt>
             <Action id="compare-close" label="Zamknij" press={close} />
           </View>
-          <ScrollView
-            ref={scroll}
-            style={{ flex: 1 }}
-            contentContainerStyle={{ padding: 12, flexDirection: wide ? 'row' : 'column', gap: 12 }}
-          >
-            {view}
-            {picker}
-          </ScrollView>
+          {wide ? (
+            <View style={{ flex: 1, flexDirection: 'row' }}>
+              <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 12 }}>
+                {view}
+              </ScrollView>
+              <ScrollView
+                ref={scroll}
+                keyboardShouldPersistTaps="handled"
+                style={{ flex: 1 }}
+                contentContainerStyle={{ padding: 12 }}
+              >
+                {picker}
+              </ScrollView>
+            </View>
+          ) : (
+            <ScrollView
+              ref={scroll}
+              keyboardShouldPersistTaps="handled"
+              style={{ flex: 1 }}
+              contentContainerStyle={{ padding: 12, gap: 12 }}
+            >
+              {view}
+              {picker}
+            </ScrollView>
+          )}
           <View style={{ gap: 7, padding: 10, borderTopWidth: 1, borderColor: Colors.border }}>
             <Txt numberOfLines={2} style={small} w="semibold" testID="sample-summary">
               {before
@@ -393,7 +441,9 @@ export function CompareFinishes({
                   (!covered
                     ? 'Brak powierzchni'
                     : current.priced && line
-                      ? formatPln(line.totalPLN)
+                      ? order?.shipment?.total != null
+                        ? formatPln(order.shipment.total / 100) + ' z dostawą'
+                        : formatPln(line.totalPLN) + (order ? ' bez dostawy' : '')
                       : 'Brak ceny') +
                   ' · ' +
                   product.namePl}

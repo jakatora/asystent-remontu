@@ -104,19 +104,29 @@ const wrap = {
   flexWrap: 'wrap' as const,
   gap: 8,
 };
-export function DeliveryOptions({ form }: { form: DestinationForm }) {
+export function DeliveryOptions({
+  form,
+  prefix = 'kit',
+  hideMode = false,
+}: {
+  form: DestinationForm;
+  prefix?: string;
+  hideMode?: boolean;
+}) {
   const { active, enable, postcode, edit, zone, zones, choose, error, destination } = form;
   return (
     <View style={{ gap: 9, padding: 12, borderRadius: 14, backgroundColor: C.primaryBg }}>
-      <View style={wrap}>
-        <Action id="kit-ship" label="Z dostawą" active={active} press={() => enable(true)} />
-        <Action id="kit-no-ship" label="Bez dostawy" active={!active} press={() => enable(false)} />
-      </View>
+      {!hideMode && (
+        <View style={wrap}>
+          <Action id={prefix + '-ship'} label="Z dostawą" active={active} press={() => enable(true)} />
+          <Action id={prefix + '-no-ship'} label="Bez dostawy" active={!active} press={() => enable(false)} />
+        </View>
+      )}
       {active && (
         <>
           <View style={wrap}>
             <TextInput
-              testID="kit-zip"
+              testID={prefix + '-zip'}
               accessibilityLabel="Kod pocztowy dostawy"
               value={postcode}
               placeholder="00-000"
@@ -153,7 +163,7 @@ export function DeliveryOptions({ form }: { form: DestinationForm }) {
               {zones.map((z) => (
                 <Action
                   key={z}
-                  id={'kit-area-' + z}
+                  id={prefix + '-area-' + z}
                   label={zoneLabel(z, true)}
                   active={zone === z}
                   press={() => choose(z)}

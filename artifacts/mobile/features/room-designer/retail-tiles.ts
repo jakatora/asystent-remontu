@@ -2,7 +2,7 @@ import { reviewedTiles, withdrawnTiles } from './tile-offers';
 import type { ColorFamily, FinishLook, FinishProduct, FinishSurface } from './finish-catalog';
 import { stores, type Store } from './store-finishes';
 import { parseProductLink } from './product-link';
-import { storeCondition } from './cartons';
+import { productCondition } from './cartons';
 import { CAST_TILES } from '@/data/designer-cast-tiles';
 import { LM_REVIEWED } from '@/data/designer-lm-reviewed';
 import { LM_TILES } from '@/data/designer-lm-offers';
@@ -117,7 +117,7 @@ function asTile(fact: TileFact, previous?: FinishProduct): FinishProduct {
     : title
       ? 'Na planie ' + formatLabel + ' cm z tabeli sklepu. W nazwie ' + title + ' cm. Sprawdź przed cięciem.'
       : undefined;
-  const condition = storeCondition(fact.sourceUrl);
+  const condition = productCondition(fact.sourceUrl);
   const localOnly = condition ? condition + '.' : '';
   const label = [
     localOnly,

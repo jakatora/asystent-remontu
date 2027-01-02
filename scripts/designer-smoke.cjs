@@ -306,6 +306,7 @@ async function scenario(page, shot, destination) {
     else if (process.env.QA_ONLINE === '1') await require('./designer-online-smoke.cjs')(page, shot);
     else if (process.env.QA_OPENINGS === '1') await require('./designer-openings-smoke.cjs')(page, shot);
     else if (process.env.QA_CUTS === '1') await require('./designer-cuts-smoke.cjs')(page, shot);
+    else if (process.env.QA_FINISH_DELIVERY === '1') await require('./designer-finish-delivery-smoke.cjs')(page, shot);
     else if (process.env.QA_SAMPLES === '1') await require('./designer-samples-smoke.cjs')(page, shot);
     else if (process.env.QA_SECTIONS === '1') await require('./designer-sections-smoke.cjs')(page, shot);
     else if (process.env.QA_FIT === '1') await require('./designer-fit-smoke.cjs')(page, shot);

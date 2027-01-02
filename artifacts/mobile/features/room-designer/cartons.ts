@@ -1,4 +1,5 @@
 import { isWithdrawn } from './withdrawn-products';
+import { LM_HOME_DELIVERY } from '@/data/designer-lm-delivery';
 import { reviewedTiles, storeOnlyTiles } from './tile-offers';
 import {radiatorFor} from './radiators';
 import {bedSeller} from './bed-products';
@@ -57,6 +58,11 @@ for (const c of reviewedTiles) {
   if (c.store === 'leroymerlin' && c.onlineSeller) sellers.set(c.sku, c.onlineSeller);
 }
 for(const c of [...MURALS,...PAPER_ROLLS]) sellers.set(c.sku,c.seller);
+// Older catalog entries sometimes lacked the partner's name. A confirmed
+// marketplace seller must stay separate from the chain's own basket.
+for (const offer of LM_HOME_DELIVERY) {
+  if (offer.seller !== 'LEROY MERLIN' && !sellers.get(offer.sku)) sellers.set(offer.sku, offer.seller);
+}
 const unconfirmedPaintSellers=new Set<string>();
 for(const c of CEILING_PAINTS){
   if(c.store!=='leroymerlin')continue;
@@ -108,7 +114,25 @@ export function needsStockCheck(url?: string) {
   const ref = url && parseProductLink(url);
   return !!ref && needsCardStockCheck(ref);
 }
-export function storeCondition(url?: string) {
+// Keep time-sensitive starting rates out of saved product and search metadata.
+const homeRates = new Map(LM_HOME_DELIVERY.map((p) => [p.sourceUrl, p]));
+export function homeDeliveryFrom(url: string, seller: string | undefined, now: number) {
+  const offer = homeRates.get(url);
+  if (!offer || offer.seller !== (seller ?? 'LEROY MERLIN')) return;
+  const age = now - Date.parse(offer.fetchedAt + 'T00:00:00+01:00');
+  return age >= 0 && age < 30 * 86400000 ? offer : undefined;
+}
+export function storeCondition(url?: string, now = Date.now()) {
+  const condition = productCondition(url);
+  if (!url || !homeRates.has(url) || isWithdrawn(url) || inStoreOnly(url) || needsStockCheck(url)) return condition;
+  const from = homeDeliveryFrom(url, sellerFor(url), now);
+  if (!from) return condition;
+  const note = from.value
+    ? 'Wysyłka od ' + from.value.toFixed(2).replace('.', ',') + ' zł'
+    : 'Możliwa bezpłatna wysyłka';
+  return (condition ? condition + '. ' : '') + note + ' wg karty z ' + from.fetchedAt.split('-').reverse().join('.');
+}
+export function productCondition(url?: string) {
   if (isWithdrawn(url)) return 'Oferta wycofana. Wybierz zamiennik w projekcie';
   const seller = sellerFor(url);
   if (seller) return 'Tylko online · ' + seller;
