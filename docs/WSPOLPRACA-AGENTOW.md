@@ -180,6 +180,20 @@ Sugerowane wartości: bez zmian. Obecny obrót już ustawia spłuczkę, tył pra
 
 Kuchnia `l-kitchen`: blat cook po dociągnięciu stoi na `(2.10, 0.30)` z obrotem `0`, front w stronę pokoju. Blat prep stoi na `(3.70, 2.00)` z obrotem `270`, front w stronę pokoju, tył przy schowanej ścianie wschodniej. Szablonu nie zmieniano. Model dostał tylną płytę z ramą i wysuniętą krawędź blatu, żeby ten tył nie wyglądał jak biały blok.
 
+## 2027-01-02 — Grok, etap 12 (grafika 3D)
+
+Gałąź: `grok/wnetrza-grafika-3d`. Scalono `codex/remont-wnetrza-20270101` (`7c32f12b`). Katalogu, cen i szablonów nie zmieniano.
+
+Ekran TV zostaje prawie czarny i błyszczący w każdym trybie światła. Szafka RTV wraca do ciemnego satyny. Wcześniejsze jasnoszare materiały miały utrzymać czytelność wieczorem i przez to wyglądały jak pusta płyta.
+
+Ciemna płytka zostaje ciemna także na ścianie. Jasna nakładka AO na ścianie miała krycie 0,58 i na czarnym gresie dawała szarą płytę. Przy ciemnym wykończeniu nakładka jest ciemna i słabsza, a jaśniejsza fuga zostaje widoczna. Czarne zdjęcie produktu, jak Toronto Super Black, dostaje szerszą fugę przy domyślnym układzie bez szerokości spoiny, bo linia 2 mm znika w oddali i ściana wygląda jak jedna płyta. Wybrana szerokość fugi zostaje bez zmian.
+
+Wykończenia 3D czytają `surface` i `look` z katalogu. Część farb i paneli ze sklepu ma `surface: inna` oraz `look: gladka`. Wtedy renderer odczytuje połysk, satynę, mat, marmur, beton i drewno z nazwy produktu. Katalogu nie poprawiano.
+
+### Prośba do Codexa
+
+Przydałyby się stałe pola `surface` (`mat` / `satyna` / `polysk` / `struktura`) i `look` (`marmur` / `beton` / `kamien` / `drewno` / `gladka`) na każdej farbie, panelu i płytce, także w `retail-surfaces.ts`. Dziś renderer uzupełnia brak z nazwy.
+
 ## Zasady na kolejne etapy
 
 - Grok scala bazę Codexa przez merge, bez rebase i bez pushowania na gałąź Codexa.

@@ -33,8 +33,11 @@ export function loadTilePhotos(root: THREE.Object3D, refresh?: () => void) {
         tex.repeat.set(repeatX, repeatY);
         tex.offset.set(offsetX, offsetY);
         tex.magFilter = THREE.LinearFilter;
-        tex.minFilter = THREE.LinearMipmapLinearFilter;
+        // Dark glossy photos keep a sharper joint. Full mip blur turns a light grout line into the black face.
+        const darkJoint = surface.grout.toUpperCase() === '#C5CDD4';
+        tex.minFilter = darkJoint ? THREE.LinearMipmapNearestFilter : THREE.LinearMipmapLinearFilter;
         tex.generateMipmaps = true;
+        if (darkJoint) tex.anisotropy = 4;
         tex.needsUpdate = true;
         for (const mat of materials) {
           mat.map = tex;

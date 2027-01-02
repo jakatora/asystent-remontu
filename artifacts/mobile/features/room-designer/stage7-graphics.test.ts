@@ -73,20 +73,23 @@ describe('stage 7 graphics', () => {
     expect(pose.position[2]).toBeGreaterThan(2.4);
   });
 
-  it('gives the evening television a readable satin finish', () => {
+  it('keeps the evening television near-black and the stand on a dark satin finish', () => {
     const living = createArrangement('modern-living');
     const root = buildThreeRoom({ ...living, lightingMood: 'evening' }, 'interior');
     const tv = living.items.find((item) => item.kind === 'wall-tv')!;
     const stand = living.items.find((item) => item.kind === 'tv-stand')!;
     const screen = root.getObjectByName(`item-${tv.id}`)?.getObjectByName('tv-screen') as THREE.Mesh;
-    expect((screen.material as THREE.MeshStandardMaterial).emissiveIntensity).toBeGreaterThan(0.3);
+    const screenMaterial = screen.material as THREE.MeshStandardMaterial;
+    expect(screenMaterial.color.getHex()).toBeLessThan(0x202020);
+    expect(screenMaterial.roughness).toBeLessThan(0.12);
+    expect(screenMaterial.metalness).toBeGreaterThan(0.3);
     const standMesh = root.getObjectByName(`item-${stand.id}`)!;
     let satin = false;
     standMesh.traverse((obj) => {
       const mesh = obj as THREE.Mesh;
       if (!mesh.isMesh) return;
       const material = mesh.material as THREE.MeshStandardMaterial;
-      if (material.emissiveIntensity > 0.2 && material.roughness < 0.5) satin = true;
+      if (material.color.getHex() < 0x505050 && material.roughness < 0.5) satin = true;
     });
     expect(satin).toBe(true);
     disposeObject(root);

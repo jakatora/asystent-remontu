@@ -106,6 +106,17 @@ export function textureSwatchDataUrl(texture: THREE.DataTexture, size = 96, aspe
   const fitH = aspect >= 1 ? Math.max(1, Math.round(size / aspect)) : size;
   const padX = Math.floor((size - fitW) / 2);
   const padY = Math.floor((size - fitH) / 2);
+  let cropSum = 0;
+  let cropCount = 0;
+  for (let py = cropY; py < cropY + cropH; py++) {
+    for (let px = cropX; px < cropX + cropW; px++) {
+      const pi = (py * srcW + px) * 4;
+      cropSum += source[pi] + source[pi + 1] + source[pi + 2];
+      cropCount += 1;
+    }
+  }
+  // Light marble keeps dark veins. Dark marble keeps the pale veins and the lighter grout.
+  const keepLightDetail = cropCount > 0 && cropSum / cropCount < 270;
   for (let y = 0; y < size; y++) {
     const row = y * (size * 4 + 1);
     raw[row] = 0;
@@ -121,20 +132,20 @@ export function textureSwatchDataUrl(texture: THREE.DataTexture, size = 96, aspe
         raw[di + 3] = 255;
         continue;
       }
-      // Keep a grout pixel if the source footprint contains one, otherwise take the nearest texel.
+      // Keep a grout or vein pixel if the source footprint contains one, otherwise take the nearest texel.
       const sx = Math.min(srcW - 1, cropX + Math.floor(((localX + 0.5) / fitW) * cropW));
       const x0 = Math.min(srcW - 1, cropX + Math.floor((localX / fitW) * cropW));
       const x1 = Math.min(srcW - 1, cropX + Math.max(0, Math.floor(((localX + 1) / fitW) * cropW) - 1));
       const y0 = Math.min(srcH - 1, cropY + Math.floor(((fitH - localY - 1) / fitH) * cropH));
       const y1 = Math.min(srcH - 1, cropY + Math.max(0, Math.floor(((fitH - localY) / fitH) * cropH) - 1));
       let si = (sy * srcW + sx) * 4;
-      let darkest = source[si] + source[si + 1] + source[si + 2];
+      let extreme = source[si] + source[si + 1] + source[si + 2];
       for (let py = y0; py <= y1; py++) {
         for (let px = x0; px <= x1; px++) {
           const pi = (py * srcW + px) * 4;
           const sum = source[pi] + source[pi + 1] + source[pi + 2];
-          if (sum + 18 < darkest) {
-            darkest = sum;
+          if (keepLightDetail ? sum > extreme + 18 : sum + 18 < extreme) {
+            extreme = sum;
             si = pi;
           }
         }
@@ -183,6 +194,8 @@ export function renderFinishSwatch(request: SwatchRequest): string {
     request.product?.tileWM ?? '',
     request.product?.tileHM ?? '',
     request.product?.look ?? '',
+    request.product?.surface ?? '',
+    request.product?.namePl ?? '',
     size,
   ].join('|');
   const cached = cache.get(key);
