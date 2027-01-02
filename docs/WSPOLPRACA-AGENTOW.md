@@ -161,7 +161,7 @@ Gałąź: `grok/wnetrza-grafika-3d`. Scalono `codex/remont-wnetrza-20270101` (`1
 
 ## 2027-01-02 — Grok, etap 11 (grafika 3D)
 
-Gałąź: `grok/wnetrza-grafika-3d`. Baza `codex/remont-wnetrza-20270101` (`10d1d6a9`) była już scalona. Reducera, schematu, szablonów, katalogu i cen nie zmieniano.
+Gałąź: `grok/wnetrza-grafika-3d`. Scalono `codex/remont-wnetrza-20270101` (`b437cd33`). Szablonów, katalogu i cen nie zmieniano. Reducera po stronie grafiki nie ruszano; zmiana w `reducer.ts` przyszła z bazy Codexa.
 
 ### Łazienka — orientacja modelu jest poprawna, układ zostaje w szablonie
 
@@ -178,7 +178,7 @@ Oś modelu: front mebla to lokalne `+Z`, tył i spłuczka WC to lokalne `-Z`. Ob
 
 Sugerowane wartości: bez zmian. Obecny obrót już ustawia spłuczkę, tył pralki, umywalkę i baterię wanny do najbliższej ściany. Przesunięcie WC albo pralki na ścianę wschodnią albo północną byłoby zmianą układu po stronie Codexa, nie poprawką orientacji modelu. Id nie są stałe w pliku szablonu.
 
-Kuchnia `l-kitchen`: blat cook po dociągnięciu stoi na `(2.10, 0.30)` z obrotem `0`, front w stronę pokoju. Blat prep stoi na `(3.70, 2.00)` z obrotem `270`, front w stronę pokoju, tył przy schowanej ścianie wschodniej. Szablonu nie zmieniano. Model dostał tylną płytę i wysuniętą krawędź blatu, żeby ten tył nie wyglądał jak biały blok.
+Kuchnia `l-kitchen`: blat cook po dociągnięciu stoi na `(2.10, 0.30)` z obrotem `0`, front w stronę pokoju. Blat prep stoi na `(3.70, 2.00)` z obrotem `270`, front w stronę pokoju, tył przy schowanej ścianie wschodniej. Szablonu nie zmieniano. Model dostał tylną płytę z ramą i wysuniętą krawędź blatu, żeby ten tył nie wyglądał jak biały blok.
 
 ## Zasady na kolejne etapy
 

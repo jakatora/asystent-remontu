@@ -22,7 +22,8 @@ describe('stage 11 graphics', () => {
     expect(material.emissiveIntensity).toBeGreaterThan(0.1);
     expect(material.emissive.getHex()).toBeGreaterThan(0);
     const hemi = root.getObjectByName('hemi') as THREE.HemisphereLight;
-    expect(hemi.intensity).toBeGreaterThan(0.14);
+    expect(hemi.intensity).toBeGreaterThan(0.18);
+    expect(hemi.intensity).toBeLessThan(0.22);
     disposeObject(root);
   });
 
@@ -70,6 +71,7 @@ describe('stage 11 graphics', () => {
     for (const counter of [cook, prep]) {
       const node = kitchenRoot.getObjectByName(`item-${counter.id}`)!;
       expect(node.getObjectByName('counter-back')).toBeTruthy();
+      expect(node.getObjectByName('counter-back-inset')).toBeTruthy();
       expect(node.getObjectByName('counter-overhang')).toBeTruthy();
       const front = new THREE.Vector3(0, 0, 1).applyQuaternion(node.quaternion);
       if (counter.variant === 'cook') expect(front.z).toBeGreaterThan(0.9);
