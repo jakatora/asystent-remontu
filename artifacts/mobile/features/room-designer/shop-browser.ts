@@ -21,7 +21,7 @@ import { sinkProduct, sinkTerms, sinkKey } from './sink-products';
 import { openingProduct, openingTerms } from './opening-products';
 import { RUG_CARDS,rugTerms } from './rug-cards';
 import { roomFixtures as FIXTURES, incompleteFixtures } from './all-fixtures';
-import { applianceTerms } from './appliance-products';
+import { applianceTerms, stoveMeasures } from './appliance-products';
 import { basinTerms } from './basin';
 import { FINISH_CATALOG, brickKeywords, type FinishProduct } from './finish-catalog';
 import { deviceAliases } from './electric-kind';
@@ -311,6 +311,7 @@ export function filterDepartment(
   order: boolean
 ) {
   const { tokens, store } = shopQuery(query);
+  const measures = stoveMeasures(query);
   const matchesFinish = finishQuery(tokens, query);
   const counts = new Map<string, number>();
   const items: Entry[] = [];
@@ -321,7 +322,7 @@ export function filterDepartment(
       (priced && entry.good.price == null)
     )
       continue;
-    if (tokens.length && !matchCard(entry, tokens, matchesFinish)) continue;
+    if (tokens.length && (!measures(entry.model) || !matchCard(entry, tokens, matchesFinish))) continue;
     counts.set(entry.section, (counts.get(entry.section) ?? 0) + 1);
     if (!section || section === entry.section) items.push(entry);
   }
@@ -334,6 +335,7 @@ export function filterDepartment(
 
 export function searchLocalGoods(query: string, store?: Store, tools = false) {
   const parsed = shopQuery(query, store);
+  const measures = stoveMeasures(query);
   const matchesFinish = finishQuery(parsed.tokens, query);
   if (!parsed.tokens.length) return [];
   if (parsed.tokens.length === 1 && /^\d{6,14}$/.test(parsed.tokens[0])) {
@@ -352,7 +354,7 @@ export function searchLocalGoods(query: string, store?: Store, tools = false) {
       (tiles && entry.group !== 'tiles')
     )
       continue;
-    if (matchCard(entry, parsed.tokens, matchesFinish)) results.push(entry.good);
+    if (measures(entry.model) && matchCard(entry, parsed.tokens, matchesFinish)) results.push(entry.good);
   }
   return results;
 }

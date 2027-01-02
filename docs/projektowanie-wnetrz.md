@@ -90,11 +90,11 @@ Zestawienie działów z 2027-01-02, po odjęciu powtórzeń w obrębie sklepu or
 
 | Sieć | W działach | Z ceną | Z adresem zdjęcia | Dodatkowe wyniki płytek |
 | --- | ---: | ---: | ---: | ---: |
-| Castorama | 2 675 | 2 412 | 2 540 | 0 |
-| Leroy Merlin | 5 246 | 4 950 | 5 235 | 313 |
+| Castorama | 2 706 | 2 443 | 2 571 | 0 |
+| Leroy Merlin | 5 277 | 4 981 | 5 266 | 313 |
 | Merkury Market | 13 746 | 13 711 | 13 742 | 0 |
 | Bricomarché | 3 016 | 1 385 | 2 831 | 0 |
-| Łącznie | 24 683 | 22 458 | 24 348 | 313 |
+| Łącznie | 24 745 | 22 520 | 24 410 | 313 |
 
 W łazience liczba dostępnych kart jest mniejsza ze względu na wymagania pomieszczeń mokrych. W **Płytki → Więcej płytek** bez filtra ceny są dodatkowe karty z nazwą wskazującą na okładzinę. Dla 313 z nich są dostępne adresy zdjęć. Nazwa nie potwierdza parametrów technicznych. Wybierz **Ustaw parametry**, sprawdź przeznaczenie produktu i uzupełnij dane z opakowania. Zmiana powierzchni zachowuje wprowadzone wymiary. Dla glazury i opisów wyłącznie ściennych pomijamy obmiar podłogi. Wykładziny, naklejki, osprzęt i tapety z motywem mozaiki nie powinny trafiać do tej sekcji. Wyszukiwanie działa również w szerszym indeksie i może zwrócić samą kartę do zakupów.
 
@@ -280,9 +280,19 @@ Leroy Merlin podawał dla tych pralek dostawę od 99 zł. To stawka początkowa.
 
 Dla sześciu modeli Candy sprawdzono wymiary w kartach producenta, np. [EY26SB7-S](https://www.candy-home.com/pl_PL/pralki-ladowane-od-frontu/31020944/ey-26sb7-s/). Dla pralek Bosch [WAN2823GPL](https://media3.bsh-group.com/Documents/specsheet/pl-PL/WAN2823GPL.pdf) i [WAN2405GPL](https://media3.bosch-home.com/Documents/specsheet/pl-PL/WAN2405GPL.pdf) przyjęto większe wymiary z rysunków montażowych. Zamknięta pralka zajmuje 63,3 cm głębokości. Na otwarcie drzwiczek potrzeba łącznie 106,3 cm od tyłu urządzenia.
 
+## Kuchenka wolnostojąca
+
+1. W **Kuchnia → 2D → Meble** otwórz produkty i wpisz „kuchenka indukcyjna 60 cm”. Wyszukiwarka rozróżnia „60 cm” szerokości i „60 l” pojemności piekarnika. Wybierz **Ustaw w pokoju**. W oknie **Zmień model** można też wybrać rodzaj płyty i piekarnika, szerokość 50 lub 60 cm oraz **Tylko bez przesuwania**.
+2. Przy zmniejszeniu obrysu aplikacja ostrzega, że urządzenie może się nie zmieścić. Przycisk **Przywróć** wpisze wymiary producenta. Sprawdź osobno wymagania dotyczące przyłączy, odstępów i otwierania piekarnika.
+3. W początkowym układzie kuchni 3,60 × 3,00 m model 60 cm ogranicza dostęp do szafek. Wybierz **Przesuń zabudowę o 30 cm w lewo**, obejrzyj rzut i zatwierdź przyciskiem **Zastosuj obie zmiany**. Jedno cofnięcie przywraca poprzedni układ. Propozycja dotyczy pojedynczej zabudowy przy północnej ścianie bez wybranego modelu, zlewu i własnej ceny. Model 50 cm w tej kuchni mieści się bez przesuwania szafek.
+
+W zestawieniu z 2027-01-02 jest 46 modeli Amica, Beko i Gorenje. Każdy ma zdjęcie, cenę, EAN oraz wymiary. Na 62 oferty przypada 58 z potwierdzoną pojemnością piekarnika. Dla Bricomarché i Merkury Market w tej części katalogu brakuje zweryfikowanych kuchenek z piekarnikiem. Nie wliczamy samych płyt, sprzętu turystycznego ani ofert ze sprzecznym EAN. Dla artykułów 86909763 i 86909765 przyjęto wymiary producenta.
+
+Przykładowo [Gorenje GEIT6C60XPG](https://pl.gorenje.com/produkty/gotowanie-i-pieczenie/kuchnie/COOKER-FI6A4D-GPK42-GEIT6C60XPG-GOR/p/000000000000741273) kosztowała u ELEKTROHOME [2 498 zł w Castoramie](https://www.castorama.pl/departments/kuchnia-z-p-yt-indukcyjn-gorenje-geit6c60xpg-1szt-/3838782650338_CAPL.prd) i [2 750 zł w Leroy Merlin](https://www.leroymerlin.pl/produkty/kuchnia-z-plyta-indukcyjna-gorenje-geit6c60xpg-71502881.html). Różnica to **252 zł za produkt**. W 31 ofertach Castoramy sprzedawcy podali darmową wysyłkę jednej sztuki. W Leroy Merlin 17 ofert miało stawkę od 99 zł, a 14 informowało o możliwości bezpłatnej wysyłki. Obie stawki minimalne wymagają potwierdzenia dla zamówienia.
+
 ## Ten sam sprzęt w dwóch sklepach
 
-1. W wyborze modelu na planie **2D** wpisz nazwę albo kod EAN. Dla 10 pralek i 9 lodówek można przełączać oferty Leroy Merlin i Castoramy. Sprawdzamy kod producenta, EAN, wymiary i parametry urządzenia.
+1. W wyborze modelu na planie **2D** wpisz nazwę albo kod EAN. Dla 16 kuchenek, 10 pralek i 9 lodówek można przełączać oferty Leroy Merlin i Castoramy. Sprawdzamy kod producenta, EAN, wymiary i parametry urządzenia.
 2. Włącz **Z dostawą** i wpisz kod pocztowy. Jeśli pojawi się kilka miejscowości, wybierz właściwą. Najpierw zobaczysz oferty z wycenioną wysyłką jednej sztuki. Stawki „od” pozostają poza sumą.
 3. W **Zakupy → Porównaj koszyki** sprawdź, czy zmiana sklepu obniży koszt. Aplikacja przelicza wspólne zamówienie u każdego sprzedawcy. Jeśli kilka urządzeń ma darmową wysyłkę tylko przy zakupie jednej sztuki, koszt całej przesyłki wymaga potwierdzenia.
 4. Przejrzyj zmiany przed wyborem **Zastosuj w pokoju**. Zmiana sklepu zachowa położenie, obrót i wymiary urządzenia. Możesz ją cofnąć. Porównanie kilku pokoi służy do sprawdzania cen.

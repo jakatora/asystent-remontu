@@ -1,5 +1,6 @@
 import type { PlacedItem, RoomDesign } from '@/types/room-designer';
 import { alreadyOnList, fixtureMissing, type PartialFixtureCard } from './fixture-products';
+import { applianceSpec } from './appliance-catalog';
 import { itemUnitPrice } from './room-cost';
 
 // Use the same price as the model form. A saved item can have a different price
@@ -26,7 +27,7 @@ export function applianceChange(
 ) {
   if (
     item.kind !== card.kind ||
-    !(card.washer || card.fridge) ||
+    !applianceSpec(card) ||
     price == null ||
     price < 0 ||
     !Number.isFinite(price)

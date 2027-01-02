@@ -28,6 +28,8 @@ import {minAxisCm} from './dimension-limits';
 import {initialMount,mountLayout,type MountDraft} from './wall-mount';
 import { placePurchasedModel, positionCopy, type FurnitureWall } from './fixture-placement';
 import { matchingCard, fixtureLabel, swatch } from './store-furniture';
+import { stoveSpace } from './stove-placement';
+import { isApplianceKind } from './appliance-catalog';
 import { deviceKind, isDevice } from './electric-kind';
 import { restoreModel, alreadyOnList } from './fixture-products';
 import { createOpening, createPlacedItem } from './factory';
@@ -99,7 +101,7 @@ export type EditorAction =
   | { type: 'addItem'; kind: FurnitureKind }
   | { type: 'mountItem'; id:string; mount:MountDraft }
   | { type:'mural'; wall:WallId; from?:WallId; mural?:WallMural; price?:number }
-  | { type: 'bindModel'; id: string; bedding?:PlacedItem['bedding']; rugPosition?: { x:number;y:number;rotationDeg:number;unitPrice?:number }; mount?:MountDraft; draft?:PlacedItem; replaceId?:string; wall?:FurnitureWall; model: NonNullable<PlacedItem['model']>; widthM:number; depthM:number; heightM:number }
+  | { type: 'bindModel'; id: string; shiftCounterIn?: RoomDesign; bedding?:PlacedItem['bedding']; rugPosition?: { x:number;y:number;rotationDeg:number;unitPrice?:number }; mount?:MountDraft; draft?:PlacedItem; replaceId?:string; wall?:FurnitureWall; model: NonNullable<PlacedItem['model']>; widthM:number; depthM:number; heightM:number }
   | { type: 'unbindModel'; id: string }
   | { type: 'selectItem'; id: string | null }
   | { type: 'selectOpening'; id: string | null }
@@ -323,6 +325,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       const priceOverrides = { ...design.priceOverrides };
       delete priceOverrides[current.id];
       let goods = design.goods;
+      let originalItems = design.items;
       let next: PlacedItem = { ...current, model: undefined, bedding:undefined, tubProfile:undefined, fittedSink: undefined, kitchenRow: undefined, bathTap:undefined, showerBase: undefined, heightM:current.showerBase?cabinHeight(current):current.heightM };
       if (action.type === 'bindModel') {
         const { widthM, depthM, heightM } = action;
@@ -334,7 +337,7 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
         if (isDevice(current.kind) && (!action.mount || deviceKind(model.name)!==current.kind)) return state;
         const previous = alreadyOnList(design, model.url);
         if (previous && model.url !== current.model?.url) {
-          if((current.kind==='rug'||current.kind==='washer'||current.kind==='fridge') && (previous.unit!=='szt.'||!Number.isInteger(previous.quantity)||previous.quantity<1))return state;
+          if((current.kind==='rug'||isApplianceKind(current.kind)) && (previous.unit!=='szt.'||!Number.isInteger(previous.quantity)||previous.quantity<1))return state;
           goods = design.goods?.map(g => g.id === previous.id ? { ...g, quantity: g.quantity - 1 } : g)
             .filter(g => g.quantity > 0);
           const manual = current.kind==='rug' && action.rugPosition ? previous.price : priceOverrides[previous.id] ?? previous.price;
@@ -354,7 +357,13 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
         const sleep=current.kind==='bed' ? bedFor(model.url)?.sleep??base.bedding : undefined;
         if (sleep && !bedSizeFits(base,sleep)) return state;
         let placed:PlacedItem|undefined;
-        if(current.kind==='rug'&&action.rugPosition) {
+        if (action.shiftCounterIn) {
+          if (!draft || replaceId !== undefined || action.mount || action.wall !== 'auto' || action.shiftCounterIn !== design) return state;
+          const space = stoveSpace(design, base);
+          if (!space) return state;
+          originalItems = space.room.items;
+          placed = space.placed;
+        } else if(current.kind==='rug'&&action.rugPosition) {
           const {x,y,rotationDeg,unitPrice}=action.rugPosition;
           if(replaceId || !model.rug || ![x,y,rotationDeg].every(Number.isFinite) || (model.rug.shape==='round'&&widthM!==depthM) || heightM>0.1)return state;
           if(unitPrice!=null) {
@@ -372,10 +381,10 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       // Only replace an existing object after the solver confirms the new one fits.
       // One history entry restores the whole room, including manual prices and shopping quantities.
       if (replaceId !== undefined) delete priceOverrides[replaceId];
-      const items = draft && replaceId === undefined ? [...design.items, next] :
+      const items = draft && replaceId === undefined ? [...originalItems, next] :
         design.items.map(i => i.id === (replaceId ?? current.id) ? next : i);
       let ownedItemIds = replaceId === undefined ? design.ownedItemIds : design.ownedItemIds?.filter(id => id !== replaceId);
-      if ((isDevice(next.kind) || next.kind==='bed' || ((next.kind==='rug'||next.kind==='washer'||next.kind==='fridge')&&next.model)) && next.model?.url !== current.model?.url) {
+      if ((isDevice(next.kind) || next.kind==='bed' || ((next.kind==='rug'||isApplianceKind(next.kind))&&next.model)) && next.model?.url !== current.model?.url) {
         const previous = next.model && alreadyOnList(design,next.model.url);
         const owned=new Set(ownedItemIds);
         // Ownership belongs to the unit moved from the shopping list, never a new SKU.

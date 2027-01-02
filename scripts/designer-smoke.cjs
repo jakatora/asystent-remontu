@@ -290,6 +290,7 @@ async function scenario(page, shot, destination) {
     else if(process.env.QA_HEAT==='1') await require('./designer-radiator-smoke.cjs')(page,shot);
     else if(process.env.QA_BEDROOM==='1') await require('./designer-bedroom-smoke.cjs')(page, shot);
     else if(process.env.QA_FRIDGE==='1') await require('./designer-fridge-smoke.cjs')(page,shot);
+    else if(process.env.QA_STOVE==='1') await require('./designer-stove-smoke.cjs')(page,shot);
     else if(process.env.QA_APPLIANCE==='1') await require('./designer-appliance-smoke.cjs')(page,shot);
     else if(process.env.QA_WASHER==='1') await require('./designer-washer-smoke.cjs')(page,shot);
     else if(process.env.QA_MODEL_DELIVERY==='1') await require('./designer-fixture-delivery-smoke.cjs')(page,shot);

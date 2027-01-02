@@ -5,7 +5,7 @@ import {bedTerms} from './bed-products';
 import { bathSearch } from './shower-trays';
 import { RUG_CARDS, rugTerms } from './rug-cards';
 import { roomFixtures as FIXTURES, incompleteFixtures } from './all-fixtures';
-import { applianceTerms } from './appliance-products';
+import { applianceTerms, stoveMeasures } from './appliance-products';
 import { basinTerms } from './basin';
 import type { FixtureCard, PartialFixtureCard } from './fixture-products';
 import { getCatalogItem } from './catalog';
@@ -92,6 +92,7 @@ export function browseFixtures(
   priced = false
 ) {
   const { tokens, store } = shopQuery(query, filter);
+  const measures = stoveMeasures(query);
   const rank = (c: PartialFixtureCard) => {
     const relevant = c.cabinet ? room === 'kuchnia' : getCatalogItem(c.kind).roomTypes.includes(room);
     return (
@@ -107,7 +108,7 @@ export function browseFixtures(
         card.kind !== 'sink' && (!store || store === card.store) &&
         (!kind || kind === card.kind) &&
         (!priced || card.value != null) &&
-        matchesTerms(words, tokens)
+        measures(card) && matchesTerms(words, tokens)
     )
     .map((row) => row.card)
     .sort((a, b) => (priced ? a.value! - b.value! : rank(a) - rank(b)));

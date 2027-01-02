@@ -13,8 +13,7 @@ import { currentSinkOffer, sinkOffers, sinkOffer } from './reviewed-sinks';
 import { cabinetCurrent, cabinetOffers } from './reviewed-cabinets';
 import { checkTapIds, shopOnlyTapIds, tapOffers, currentTapOffer } from './reviewed-bath-taps';
 import { applianceSeller } from './appliance-delivery';
-import { FRIDGES } from '@/data/designer-fridges';
-import { WASHERS } from '@/data/designer-washers';
+import { appliances, applianceSpec } from './appliance-catalog';
 import { LM_HOME_DELIVERY } from '@/data/designer-lm-delivery';
 import { checkCastStock, reviewedTiles, storeOnlyTiles } from './tile-offers';
 import { radiatorBySku } from './radiators';
@@ -153,12 +152,12 @@ export function needsStockCheck(url?: string) {
 }
 // Keep time-sensitive starting rates out of saved product and search metadata.
 const homeRates = new Map(LM_HOME_DELIVERY.map((p) => [p.sourceUrl, p]));
-for (const c of [...WASHERS, ...FRIDGES]) {
-  const minimum = c.kind === 'washer' ? c.washer.fromPLN : c.fridge.fromPLN;
+for (const c of appliances) {
+  const minimum = applianceSpec(c)?.fromPLN;
   if (c.store !== 'leroymerlin' || minimum == null) continue;
   homeRates.set(c.sourceUrl, {
     sourceUrl: c.sourceUrl, store: c.store, sku: c.sku, fetchedAt: c.fetchedAt,
-    seller: 'LEROY MERLIN', value: minimum, currency: 'PLN', mode: 'from',
+    seller: applianceSpec(c)?.seller ?? 'LEROY MERLIN', value: minimum, currency: 'PLN', mode: 'from',
   });
 }
 for (const c of SLAT_CARDS) {

@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { appliances, applianceSpec, otherAppliance, type Appliance } from './appliance-catalog';
 import { compareBaskets } from './basket-comparison';
 import { basketByKey, basketOptions } from './basket-options';
-import { createRoomDesign } from './factory';
+import { createRoomDesign, createPlacedItem } from './factory';
 import { priceModels, quoteModel } from './fixture-delivery';
 import { furnitureMatches } from './fixture-products';
 import { barcode } from './local-shop';
@@ -34,7 +34,12 @@ const kitchen = createRoomDesign({
   withStarterLayout: true,
 });
 const install = (card: Appliance) => {
-  const room = card.kind === 'fridge' ? kitchen : bath;
+  const room =
+    card.kind === 'stove'
+      ? { ...kitchen, items: [createPlacedItem('stove', 1.5, 1.5)] }
+      : card.kind === 'fridge'
+        ? kitchen
+        : bath;
   return {
     ...room,
     items: room.items.map((i) => (i.kind !== card.kind ? i : { ...i, model: candidateForCard(card).model })),
@@ -57,6 +62,7 @@ describe('zakup dokładnie tego samego AGD', () => {
     const pairs = appliances.filter((c) => applianceSpec(c)?.sameModel);
     expect(pairs.filter((c) => c.kind === 'washer')).toHaveLength(20);
     expect(pairs.filter((c) => c.kind === 'fridge')).toHaveLength(18);
+    expect(pairs.filter((c) => c.kind === 'stove')).toHaveLength(32);
     for (const a of pairs) {
       const ean = applianceSpec(a)!.ean!;
       const b = otherAppliance(a)!;

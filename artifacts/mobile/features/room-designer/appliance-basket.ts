@@ -126,7 +126,7 @@ export function applianceChoices(
     }
     const change = {
       name:
-        (from.kind === 'washer' ? 'Pralka ' : 'Lodówka ') +
+        (from.kind === 'washer' ? 'Pralka ' : from.kind === 'stove' ? 'Kuchenka ' : 'Lodówka ') +
         applianceSpec(from)!.sameModel +
         ' · ten sam model',
       code,

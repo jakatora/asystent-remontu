@@ -397,7 +397,7 @@ function quoteGroup(
       // when the seller advertises each device separately with free shipping.
       const dates = pending.map(p=>!p.entered && !p.conflict && !p.outsideOffer &&
         applianceSeller(store,p.sku)===seller && p.amount!=null &&
-        applianceShippingDate(p.url,p.sku,p.amount/p.quantity,now));
+        applianceShippingDate(store,p.url,p.sku,p.amount/p.quantity,now));
       const first=dates[0];
       if(first && dates.every(Boolean)) {
         if(pending.length===1 && pending[0].quantity===1) return {reason:'courier',grosze:0,freeOfferAt:first};

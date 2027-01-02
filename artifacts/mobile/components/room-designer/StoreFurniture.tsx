@@ -1,3 +1,4 @@
+import { storeCondition } from '@/features/room-designer/cartons';
 import { applianceSpec } from '@/features/room-designer/appliance-catalog';
 import { applianceDescription } from '@/features/room-designer/appliance-products';
 import {heatDescription} from '@/features/room-designer/radiators';
@@ -318,7 +319,7 @@ export function StoreFurniture({ form, design, query, onChoose, onQuery }: Brows
               {card.minHeight && !card.maxHeightCm ? ' · wys. min.' : ''}
             </Txt>
             {card.kind==='bed' && !!bedFor(card.sourceUrl) && <Txt style={small}>{bedDescription(bedFor(card.sourceUrl))}</Txt>}
-            {(card.washer || card.fridge) && <Txt style={small}>{applianceDescription(card.sourceUrl)}</Txt>}
+            {applianceSpec(card) && <Txt style={small}>{applianceDescription(card.sourceUrl)}</Txt>}
             {card.heat&&!!heatDescription(card.heat)&&<Txt style={small}>{heatDescription(card.heat)}</Txt>}
             {!!lightLabel(card.light)&&<Txt style={small}>{lightLabel(card.light)}</Txt>}
             {card.table && <Txt style={small}>Po rozłożeniu · {cm(card.table.openCm)} cm</Txt>}
@@ -330,6 +331,9 @@ export function StoreFurniture({ form, design, query, onChoose, onQuery }: Brows
             {model?.destination && !model.owned && (
               model.shipping == null ? <DeliverySummary quote={model}/> :
               <Txt style={small}>{model.ownPrice?'Twoja cena':'Produkt'} {formatPln(model.price).replace(' ', '\u00a0')} + dostawa {formatPln(model.shipping).replace(' ', '\u00a0')}</Txt>
+            )}
+            {card.stove?.fromPLN != null && model?.destination && !model.owned && model.shipping == null && (
+              <Txt style={small}>{storeCondition(card.sourceUrl, form.destination?.now)}</Txt>
             )}
             {card.kind==='bed'&&<PriceChange bed={bedFor(card.sourceUrl)}/>}
             <DeliverySummary quote={quote}/>

@@ -87,7 +87,7 @@ const furniture: Partial<Record<PartialFixtureCard['kind'], Section>> = {
   washer: ['bath', 'Pralki'],
   'towel-radiator': ['bath', 'Grzejniki'],
   mirror: ['bath', 'Lustra'],
-  stove: ['kitchen', 'AGD'],
+  stove: ['kitchen', 'Kuchenki'],
   fridge: ['kitchen', 'AGD'],
   'range-hood': ['kitchen', 'AGD'],
   sink: ['kitchen', 'Zlewy'],

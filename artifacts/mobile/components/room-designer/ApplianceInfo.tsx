@@ -50,7 +50,16 @@ export function ApplianceInfo({
       {card.fridge?.reversible === false && (
         <Txt style={small}>Według sklepu nie można zmienić strony otwierania drzwi.</Txt>
       )}
-      {card.fridge ? (
+      {card.stove ? (
+        <Txt style={small}>
+          {card.stove.hob === 'gas'
+            ? 'Płyta gazowa. '
+            : card.stove.hob === 'induction'
+              ? 'Płyta indukcyjna. '
+              : ''}
+          Sprawdź wymagane przyłącza i odstępy w instrukcji. Zostaw miejsce na otwarcie piekarnika.
+        </Txt>
+      ) : card.fridge ? (
         <Txt style={small}>
           Sprawdź w instrukcji odstępy na wentylację. Zostaw miejsce na otwarcie drzwi i wysunięcie szuflad.
         </Txt>

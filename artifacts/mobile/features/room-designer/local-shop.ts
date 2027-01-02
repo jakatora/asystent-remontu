@@ -1,4 +1,5 @@
 import { cabinetLabels, bricoLabel, storeArticle } from './catalog-references';
+import { applianceTerms, stoveMeasures } from './appliance-products';
 import { applianceSpec, appliances } from './appliance-catalog';
 import { validGtin } from './product-barcode';
 import { matchingPack } from './matching-pack';
@@ -384,7 +385,7 @@ export const supplementalIndex = stagedIndex(function* buildSupplemental() {
   for(const hit of indexed.values()) {
     const finish = finishes.get(hit.url);
     const opening=openingProduct('store:'+hit.store+':'+hit.sku);
-    const terms = kitchenTap(sinkKey(hit)) ? tapTerms(kitchenTap(sinkKey(hit))!) : sinkProduct(sinkKey(hit)) ? sinkTerms(sinkProduct(sinkKey(hit))!) : opening?openingTerms(opening):productTerms([hit.name,brickKeywords(finish),linerioTerms(hit.url),steguTerms(hit.url),heatTerms(hit.url),models.get(hit.url)?.kind==='bed'||bedParts.has(sinkKey(hit))?bedTerms(hit.url):'',rugTerms(models.get(hit.url)),models.get(hit.url)?.colour, hit.sku, marketInfo(sinkKey(hit))?.article, barcode(hit.url), finish?.packEan, finish?.otherEan, finish && (finish.wallFinish === 'slats' || gypsumCard(finish)) ? finish.searchKeywords : '', handleTerms(handleByUrl(hit.url)), worktopTerms(worktopByUrl(hit.url)), cabinetKeywords(hit.url), deviceAliases(hit.name)].join(' '));
+    const terms = kitchenTap(sinkKey(hit)) ? tapTerms(kitchenTap(sinkKey(hit))!) : sinkProduct(sinkKey(hit)) ? sinkTerms(sinkProduct(sinkKey(hit))!) : opening?openingTerms(opening):productTerms([hit.name,brickKeywords(finish),linerioTerms(hit.url),steguTerms(hit.url),heatTerms(hit.url),models.get(hit.url)?.kind==='bed'||bedParts.has(sinkKey(hit))?bedTerms(hit.url):'',rugTerms(models.get(hit.url)),applianceTerms(models.get(hit.url)),models.get(hit.url)?.colour, hit.sku, marketInfo(sinkKey(hit))?.article, barcode(hit.url), finish?.packEan, finish?.otherEan, finish && (finish.wallFinish === 'slats' || gypsumCard(finish)) ? finish.searchKeywords : '', handleTerms(handleByUrl(hit.url)), worktopTerms(worktopByUrl(hit.url)), cabinetKeywords(hit.url), deviceAliases(hit.name)].join(' '));
     const article = storeArticle(hit.url);
     if (article && !terms.includes(article)) terms.push(article);
     rows.push({hit,terms});
@@ -395,6 +396,7 @@ export const supplementalIndex = stagedIndex(function* buildSupplemental() {
 
 export function supplementalHits(query: string, store?: Store) {
   const {tokens:terms,store:shop} = shopQuery(query, store);
+  const measures = stoveMeasures(query);
   if (!terms.length) return [];
   const cached = supplementalIndex.read();
   const tilesOnly = terms.includes('plytka') && isTileTitle(query);
@@ -404,7 +406,7 @@ export function supplementalHits(query: string, store?: Store) {
     (!tilesOnly || !!gypsumCard(finishes.get(hit.url)) || isTileTitle(hit.name));
   for (const { hit, terms: words } of cached) {
     if (found.has(hit.url)) continue;
-    if (!matchesProduct(words, terms, hit.url)) continue;
+    if (!matchesProduct(words, terms, hit.url) || !measures(models.get(hit.url))) continue;
     const candidate = finishes.get(hit.url);
     if (candidate && !matchesGypsumJoint(candidate, query)) continue;
     const code = barcode(hit.url);

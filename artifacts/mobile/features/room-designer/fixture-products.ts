@@ -11,6 +11,7 @@ export type FixtureCard = {
   name: string;
   kind: FurnitureKind;
   colour?: string;
+  stove?: import('@/data/designer-stoves').StoveSpec;
   fridge?: import('@/data/designer-fridges').FridgeSpec;
   washer?: import('@/data/designer-washers').WasherSpec;
   heat?: import('./radiators').HeatSpec;

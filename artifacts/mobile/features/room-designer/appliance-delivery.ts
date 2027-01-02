@@ -1,11 +1,11 @@
 import { appliances, applianceSpec, applianceCurrent } from './appliance-catalog';
 
 const partners = new Map(
-  appliances.filter((c) => c.store === 'castorama' && applianceSpec(c)?.seller).map((c) => [c.sku, c])
+  appliances.filter((c) => applianceSpec(c)?.seller).map((c) => [c.store + ':' + c.sku, c])
 );
 
 function appliancePartner(store?: string, sku?: string) {
-  return store === 'castorama' && sku ? partners.get(sku) : undefined;
+  return store && sku ? partners.get(store + ':' + sku) : undefined;
 }
 
 export function applianceSeller(store?: string, sku?: string) {
@@ -14,12 +14,13 @@ export function applianceSeller(store?: string, sku?: string) {
 
 // A badge on a single listing is not a tariff for this seller's entire basket.
 export function applianceShippingDate(
+  store: string | undefined,
   url: string | undefined,
   sku: string | undefined,
   amount: number | undefined,
   now: number
 ) {
-  const c = appliancePartner('castorama', sku);
+  const c = appliancePartner(store, sku);
   if (!c || !applianceSpec(c)?.freeShipping || c.sourceUrl !== url || amount !== Math.round(c.value * 100))
     return;
   if (applianceCurrent(c, now)) return c.fetchedAt;
@@ -30,8 +31,9 @@ export function applianceShippingNote(
   price?: number | null,
   now = Date.now()
 ) {
-  if (!appliancePartner(card.store, card.sku)) return;
+  if (card.store !== 'castorama' || !appliancePartner(card.store, card.sku)) return;
   const at = applianceShippingDate(
+    card.store,
     card.sourceUrl,
     card.sku,
     price == null ? undefined : Math.round(price * 100),

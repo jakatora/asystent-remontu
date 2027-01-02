@@ -1,9 +1,9 @@
 import { applianceShippingNote } from '@/features/room-designer/appliance-delivery';
-import { applianceSpec } from '@/features/room-designer/appliance-catalog';
+import { applianceSpec, isApplianceKind } from '@/features/room-designer/appliance-catalog';
 import { storeCondition } from '@/features/room-designer/cartons';
 import { applianceOffer, applianceChange } from '@/features/room-designer/appliance-budget';
 import { ApplianceInfo } from './ApplianceInfo';
-import { applianceDescription, applianceFitsHere, washerLoads, fridgeOptions, matchesFridge, type FridgeFilter } from '@/features/room-designer/appliance-products';
+import { applianceDescription, applianceFitsHere, stoveOptions, matchesStove, type StoveFilter, washerLoads, fridgeOptions, matchesFridge, type FridgeFilter } from '@/features/room-designer/appliance-products';
 import {heatDescription, heatSizeValid, radiatorFor} from '@/features/room-designer/radiators';
 import {DeliveryOptions, DeliverySummary, PriceChange, useDestination, type DestinationForm} from './DeliveryDestination';
 import { quoteModel, rankModels, type ModelQuote } from '@/features/room-designer/fixture-delivery';
@@ -47,6 +47,7 @@ import { lightLabel } from '@/features/room-designer/lamp-data';
 import {WallMountPanel} from './WallMountPanel';
 import {canAdjustMount} from '@/features/room-designer/placement';
 import {mountLayout,type MountDraft} from '@/features/room-designer/wall-mount';
+import { stoveSpace } from '@/features/room-designer/stove-placement';
 import { checkFit, dimensionFields } from '@/features/room-designer/model-fit';
 
 import { bathInfo, cabinHeight } from '@/features/room-designer/shower-trays';
@@ -82,7 +83,7 @@ function modelFor(card: PartialFixtureCard): FixtureModel {
 }
 
 export function FixturePicker(props: Props) {
-  if (!props.draft && (props.item.kind === 'washer' || props.item.kind === 'fridge'))
+  if (!props.draft && isApplianceKind(props.item.kind))
     return <AppliancePicker {...props} />;
   return <Picker {...props} />;
 }
@@ -126,12 +127,25 @@ function Picker({ item, design, onClose, dispatch, draft, changeKind, form }: Pr
   const [mw,md,mh]=dimensionFields(item.kind,fields);
   const fullDepth = cardInfo?.washer?.fullDepth ? cardInfo.depthCm : undefined;
   const reducedDepth = fullDepth != null && md != null && md > 0 && md < fullDepth;
+  const deviceSize = cardInfo && applianceSpec(cardInfo) && completeCard(cardInfo)
+    ? [cardInfo.widthCm,cardInfo.depthCm,cardInfo.heightCm] : undefined;
+  const smaller = deviceSize?.some((value,i)=>{
+    const actual = parseDecimal(fields[i] ?? '',0,2000);
+    return actual != null && actual>0 && actual<value;
+  });
   const previewItem=React.useMemo(()=>({...item,model:selection,
     mountM:item.kind==='washbasin'&&(selection?.url!==item.model?.url || selection?.basinType!==item.model?.basinType)?undefined:item.mountM,
   }),[item,selection]);
+  const space = React.useMemo(() =>
+    draft && wall === 'auto' && !replaceId && previewItem.kind === 'stove' && mw && md && mh
+      ? stoveSpace(design, { ...previewItem, widthM: mw / 100, depthM: md / 100, heightM: mh / 100 })
+      : undefined, [draft, wall, replaceId, previewItem, mw, md, mh, design]);
+  const [acceptedSpace, setAcceptedSpace] = useState<typeof space>();
+  const moveCounter = !!space && acceptedSpace === space;
+  const previewDesign = moveCounter ? space.room : design;
   const fit = React.useMemo(
-    () => checkFit(design, previewItem, fields, wall, replaceId, table,mount),
-    [design, previewItem, fields, wall, replaceId, table,mount]
+    () => checkFit(previewDesign, previewItem, fields, wall, replaceId, table,mount),
+    [previewDesign, previewItem, fields, wall, replaceId, table,mount]
   );
   const sized = mw&&md&&mh ? (fit.state==='placed'?fit.placed:
     {...previewItem,widthM:mw/100,depthM:md/100,heightM:mh/100}) : undefined;
@@ -226,9 +240,12 @@ function Picker({ item, design, onClose, dispatch, draft, changeKind, form }: Pr
   const [inPlace, setInPlace] = useState(false);
   const washing = item.kind === 'washer';
   const cooling = item.kind === 'fridge';
-  const appliance = washing || cooling;
+  const cooking = item.kind === 'stove';
+  const appliance = isApplianceKind(item.kind);
+  const [stoveType, setStoveType] = useState<StoveFilter>();
+  const [stoveWidth, setStoveWidth] = useState<number>();
   const [fridgeFilters, setFridgeFilters] = useState<FridgeFilter[]>([]);
-  const filtering = appliance && (loadKg != null || inPlace || fridgeFilters.length > 0);
+  const filtering = appliance && (loadKg != null || inPlace || fridgeFilters.length > 0 || !!stoveType || !!stoveWidth);
   const offers = React.useMemo(() => {
     if (!appliance || selection) return;
     return new Map(furnitureMatches(item.kind, query, store).map((card) =>
@@ -240,10 +257,11 @@ function Picker({ item, design, onClose, dispatch, draft, changeKind, form }: Pr
     if (!offers) return furnitureMatches(item.kind, query, store);
     return [...offers.keys()].filter((card) =>
       (!washing || !loadKg || card.washer?.kg === loadKg) &&
+      (!cooking || matchesStove(card, stoveType, stoveWidth)) &&
       (!cooling || matchesFridge(card, fridgeFilters)) &&
       (!inPlace || applianceFitsHere(design, item, card))
     );
-  }, [selection, offers, query, store, washing, cooling, fridgeFilters, loadKg, inPlace, design, item]);
+  }, [selection, offers, query, store, washing, cooling, cooking, stoveType, stoveWidth, fridgeFilters, loadKg, inPlace, design, item]);
   const ranked = React.useMemo(() => {
     if (!offers) return;
     const quotes = new Map<string, ModelQuote>();
@@ -384,6 +402,7 @@ function Picker({ item, design, onClose, dispatch, draft, changeKind, form }: Pr
       type: 'bindModel',
       draft: draft ? item : undefined,
       bedding:quote?.choice,
+      shiftCounterIn: moveCounter ? design : undefined,
       replaceId,
       wall,
       mount,
@@ -448,7 +467,7 @@ function Picker({ item, design, onClose, dispatch, draft, changeKind, form }: Pr
                     )}
                   </View>
                 </View>
-                {cardInfo && ((washing && cardInfo.washer) || (cooling && cardInfo.fridge)) && (
+                {cardInfo && appliance && applianceSpec(cardInfo) && (
                   <View testID={item.kind + '-summary'} style={{ backgroundColor: Colors.primaryBg, borderRadius: 12, padding: 12, gap: 5 }}>
                     <Txt w="semibold" style={{ ...small, color: Colors.text }}>
                       {applianceDescription(cardInfo.sourceUrl)}{washing ? ' · załadunek od przodu' : ''}
@@ -477,7 +496,8 @@ function Picker({ item, design, onClose, dispatch, draft, changeKind, form }: Pr
                     (fit.state === 'input'
                       ? cardInfo?.bath?.walkIn ? 'Uzupełnij brakujące wymiary w centymetrach.' : 'Sprawdź kartę produktu i uzupełnij trzy wymiary w centymetrach.'
                       : fromStore
-                        ? fullDepth ? 'Na planie zobaczysz uproszczony model.' : 'Wymiary z karty sklepu. Na planie zobaczysz uproszczony model.'
+                        ? cardInfo?.stove ? 'Wymiary producenta. Na planie zobaczysz uproszczony model.'
+                          : fullDepth ? 'Na planie zobaczysz uproszczony model.' : 'Wymiary z karty sklepu. Na planie zobaczysz uproszczony model.'
                         : fullDepth ? 'Sprawdź wpisane wymiary przed ustawieniem na planie.' : draft
                           ? 'Sprawdź wpisane wymiary i typ mebla przed ustawieniem na planie.'
                           : 'Poniżej są wymiary z planu. Porównaj je z kartą produktu.')}
@@ -716,6 +736,18 @@ function Picker({ item, design, onClose, dispatch, draft, changeKind, form }: Pr
                     }} />
                   </View>
                 )}
+                {!reducedDepth && smaller && deviceSize && (
+                  <View testID="appliance-size-warning" style={{gap:6}}>
+                    <Txt w="semibold" style={{...small,color:Colors.text}}>
+                      Podane wymiary są mniejsze niż wymiary urządzenia. Sprawdź, czy się zmieści.
+                    </Txt>
+                    <Action id="appliance-size-restore" label={'Przywróć ' + deviceSize.map(pl).join(' × ') + ' cm'} press={()=>{
+                      setError('');
+                      setFields(prev=>[...deviceSize.map(pl),prev[3]]);
+                      setFromStore(true);
+                    }} />
+                  </View>
+                )}
                 {options.length > 0 && (
                   <View style={{ gap: 6 }}>
                     <Txt w="semibold" style={{ fontSize: 14, color: Colors.text }}>
@@ -818,7 +850,7 @@ function Picker({ item, design, onClose, dispatch, draft, changeKind, form }: Pr
                     )}
                   </View>
                 )}
-                {(!mount||fit.state==='placed')&&(!error || fit.state === 'placed') && <ModelFitPreview design={design} fit={fit} reducedDepth={reducedDepth} />}
+                {(!mount||fit.state==='placed')&&(!error || fit.state === 'placed') && <ModelFitPreview design={previewDesign} fit={fit} reducedDepth={smaller} />}
                 {transferring && (
                   <Txt style={small}>Jedna sztuka z listy zakupów zostanie przypisana do tego elementu.</Txt>
                 )}
@@ -898,12 +930,16 @@ function Picker({ item, design, onClose, dispatch, draft, changeKind, form }: Pr
                     </View>
                     {appliance && (
                       <View style={{ gap: 8 }} testID={item.kind + '-filters'}>
-                        <Txt w="semibold" style={{ ...small, color: Colors.text }}>{washing ? 'Załadunek' : 'Wymiary i funkcje'}</Txt>
+                        <Txt w="semibold" style={{ ...small, color: Colors.text }}>{washing ? 'Załadunek' : cooking ? 'Rodzaj kuchenki' : 'Wymiary i funkcje'}</Txt>
                         <View style={{ ...row, flexWrap: 'wrap' }}>
                           {cooling && fridgeOptions.map(({ id, title }) => (
                             <Action key={id} id={'fridge-' + id} label={title} active={fridgeFilters.includes(id)}
                               press={() => setFridgeFilters((previous) => previous.includes(id)
                                 ? previous.filter((entry) => entry !== id) : [...previous, id])} />
+                          ))}
+                          {cooking && stoveOptions.map(({id,title}) => (
+                            <Action key={id} id={'stove-type-' + id} label={title} active={stoveType === id}
+                              press={() => setStoveType(stoveType === id ? undefined : id)} />
                           ))}
                           {washing && washerLoads.map((kg) => (
                             <Action key={kg} id={'washer-load-' + kg} label={kg + ' kg'} active={loadKg === kg}
@@ -911,15 +947,23 @@ function Picker({ item, design, onClose, dispatch, draft, changeKind, form }: Pr
                           ))}
                         </View>
                         <View style={{ ...row, flexWrap: 'wrap' }}>
+                          {cooking && [50,60].map(width=>(
+                            <Action key={width} id={'stove-width-' + width} label={'Szer. ' + width + ' cm'}
+                              active={stoveWidth === width}
+                              press={() => setStoveWidth(stoveWidth === width ? undefined : width)} />
+                          ))}
                           <Action id={item.kind + '-here'} label="Tylko bez przesuwania" active={inPlace}
                             press={() => setInPlace(!inPlace)} />
                           {filtering && <Action id={item.kind + '-reset'} label="Wyczyść" press={() => {
                             setLoadKg(undefined);
                             setFridgeFilters([]);
+                            setStoveType(undefined);
+                            setStoveWidth(undefined);
                             setInPlace(false);
                           }} />}
                         </View>
                         {inPlace && <Txt style={small}>{washing ? 'Sprawdzamy obrys pralki w obecnym miejscu. Dolicz miejsce na węże i drzwiczki.'
+                          : cooking ? 'Sprawdzamy wymiary kuchenki w obecnym miejscu. Uwzględnij też otwarcie piekarnika.'
                           : 'Sprawdzamy obrys lodówki w obecnym miejscu. Uwzględnij też wentylację i otwarcie drzwi.'}</Txt>}
                       </View>
                     )}
@@ -933,6 +977,7 @@ function Picker({ item, design, onClose, dispatch, draft, changeKind, form }: Pr
                             : 'Dostawa do potwierdzenia. Ceny produktów · ' + ready.length
                           : (appliance ? 'Od najtańszej bez dostawy · ' : 'Z wymiarami · ') + ready.length
                         : cooling ? 'Brak pasujących lodówek. Zmień filtry, sklep lub wpisaną nazwę.'
+                        : cooking ? 'Brak pasujących kuchenek. Zmień filtry, sklep lub wpisaną nazwę.'
                         : washing ? 'Brak pasujących pralek. Zmień filtry, sklep lub wpisaną nazwę.'
                         : 'Wpisz nazwę produktu lub wklej link do karty sklepu.'}
                     </Txt>
@@ -965,7 +1010,7 @@ function Picker({ item, design, onClose, dispatch, draft, changeKind, form }: Pr
                                   : [f.widthCm, f.depthCm, f.heightCm].map(pl).join(' × ')} cm
                                 {f.minHeight ? ' · wys. min.' : ''}
                               </Txt>
-                              {(f.washer || f.fridge) && <Txt style={small}>{applianceDescription(f.sourceUrl)}</Txt>}
+                              {applianceSpec(f) && <Txt style={small}>{applianceDescription(f.sourceUrl)}</Txt>}
                               <Txt w="semibold" style={{ color: Colors.text }}>
                                 {offer?.owned ? 'Masz już ten model' : amount == null ? 'Brak ceny'
                                   : priced?.deliveredTotal != null ? 'Z dostawą · ' + formatPln(priced.deliveredTotal)
@@ -974,7 +1019,7 @@ function Picker({ item, design, onClose, dispatch, draft, changeKind, form }: Pr
                               {!!destination && priced && !priced.owned && (
                                 <Txt testID={'appliance-shipping-' + f.sku} style={small}>
                                   {priced.shipping != null ? 'Dostawa · ' + formatPln(priced.shipping)
-                                    : storeCondition(f.sourceUrl, destination.now)?.includes('Wysyłka od')
+                                    : /Wysyłka od|Możliwa bezpłatna/.test(storeCondition(f.sourceUrl, destination.now) ?? '')
                                       ? storeCondition(f.sourceUrl, destination.now) : 'Koszt dostawy do potwierdzenia'}
                                 </Txt>
                               )}
@@ -1011,6 +1056,19 @@ function Picker({ item, design, onClose, dispatch, draft, changeKind, form }: Pr
           </ScrollView>
           {selection && (
             <View style={{ borderTopWidth: 1, borderColor: Colors.border, padding: 12, gap: 8 }}>
+              {space && (
+                <View style={{gap: 5}}>
+                  <Txt style={{...small, color: Colors.text}} accessibilityLiveRegion="polite" testID="stove-access">
+                    {moveCounter
+                      ? 'Po przesunięciu jest miejsce przed szafkami. Obie zmiany cofniesz razem.'
+                      : 'Kuchenka ogranicza dostęp do szafek.'}
+                  </Txt>
+                  <Action id="stove-space"
+                    label={moveCounter ? 'Cofnij przesunięcie w podglądzie' :
+                      'Przesuń zabudowę o ' + Math.abs(space.deltaCm) + ' cm w ' + (space.deltaCm < 0 ? 'lewo' : 'prawo')}
+                    press={() => setAcceptedSpace(moveCounter ? undefined : space)} />
+                </View>
+              )}
               {change && <Txt testID={item.kind + '-change'} accessibilityLiveRegion="polite" w="semibold" style={{ ...small, color: Colors.text }}>
                 {change.owned ? 'Masz już ten model. ' : ''}
                 {change.delta === 0 ? 'Koszt pokoju bez zmian' : 'Koszt pokoju ' +
@@ -1028,7 +1086,7 @@ function Picker({ item, design, onClose, dispatch, draft, changeKind, form }: Pr
               )}
               <Action
                 active={fit.state === 'placed' && (!manualBasin || !!selection.basinType)}
-                label={reducedDepth ? 'Zastosuj mniejszy obrys' : quote?(replacement?'Zastąp zestawem':'Wstaw cały zestaw'):replacement ? 'Zastąp na planie' : 'Zastosuj na planie'}
+                label={moveCounter ? 'Zastosuj obie zmiany' : smaller ? 'Zastosuj mniejszy obrys' : quote?(replacement?'Zastąp zestawem':'Wstaw cały zestaw'):replacement ? 'Zastąp na planie' : 'Zastosuj na planie'}
                 id="fixture-apply"
                 press={confirm}
               />

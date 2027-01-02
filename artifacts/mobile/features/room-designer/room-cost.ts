@@ -304,7 +304,7 @@ function itemCostLine(item: PlacedItem, design: RoomDesign, overrides: Readonly<
       tiered.priceKind === 'orientacyjna' ? 'orientacyjna' : ref.priceKind,
     editableKey: item.id,
     note: owned ? 'Mam już' : item.model
-      ? [storeLabel(item.model.url), manual ? 'Twoja cena' : item.model.fetchedAt ? formatPlDate(item.model.fetchedAt) : '', missing ? 'Brak ceny' : '',rugMeasurement(item),(item.kind==='washer'||item.kind==='fridge')&&applianceDescription(item.model.url),item.kind==='bed'&&bedDescription(bedFor(item.model.url)),bathInfo(bathFor(item)),basin?.line,basin?.note].filter(Boolean).join(' · ')
+      ? [storeLabel(item.model.url), manual ? 'Twoja cena' : item.model.fetchedAt ? formatPlDate(item.model.fetchedAt) : '', missing ? 'Brak ceny' : '',rugMeasurement(item),applianceDescription(item.model.url),item.kind==='bed'&&bedDescription(bedFor(item.model.url)),bathInfo(bathFor(item)),basin?.line,basin?.note].filter(Boolean).join(' · ')
       : edited ? 'Cena poprawiona przez użytkownika' : tiered.note,
   };
 }
