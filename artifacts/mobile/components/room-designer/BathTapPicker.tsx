@@ -15,7 +15,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors as C } from '@/constants/colors';
 import { Txt } from '@/components/ui/Txt';
 import { Action, Picture } from './ShopSearch';
-import { productCondition } from '@/features/room-designer/cartons';
+import { storeCondition, productCondition } from '@/features/room-designer/cartons';
+import { priceModels, quoteModel } from '@/features/room-designer/fixture-delivery';
+import { tapReference } from '@/features/room-designer/reviewed-bath-taps';
+import { DeliveryOptions, useDestination } from './DeliveryDestination';
 import type { RoomDesign, PlacedItem } from '@/types/room-designer';
 import type { EditorAction } from '@/features/room-designer/reducer';
 import {
@@ -81,6 +84,8 @@ export function BathTapPicker({ design, request, close, save }: Props) {
   const [query, search] = useState('');
   const [store, setStore] = useState<Store>();
   const [priced, filter] = useState(false);
+  const delivery = useDestination();
+  const { destination } = delivery;
   const [count, show] = useState(8);
   const [key, setKey] = useState(request.key ?? initial?.bathTap?.key);
   const tap = bathTap(key);
@@ -109,12 +114,19 @@ export function BathTapPicker({ design, request, close, save }: Props) {
     design.goods?.find((g) => g.id === bathTapId(t))?.price ??
     t.value;
   const onList = design.goods?.some((g) => g.id === key && g.unit === 'szt.' && g.quantity >= 1);
-  const results = useMemo(() => {
-    if (!item || tap) return [];
-    return findBathTaps(item.kind, query, store)
-      .filter((t) => !priced || price(t) != null)
-      .sort((a, b) => (price(a) ?? Infinity) - (price(b) ?? Infinity) || a.name.localeCompare(b.name, 'pl'));
-  }, [design, item, query, store, priced, tap]);
+  const {
+    sorted: results,
+    quotes,
+    complete,
+  } = useMemo(() => {
+    const cards =
+      !item || tap
+        ? []
+        : findBathTaps(item.kind, query, store)
+            .filter((t) => !priced || price(t) != null)
+            .sort((a, b) => a.name.localeCompare(b.name, 'pl'));
+    return priceModels(design, cards, destination, 'sku');
+  }, [design, item, query, store, priced, tap, destination]);
   const choice =
     key && mount
       ? {
@@ -144,28 +156,75 @@ export function BathTapPicker({ design, request, close, save }: Props) {
     setAxis(cm(saved?.wallCm ?? proposedAxis(x)));
     setOffset(saved?.offset ?? 0);
   };
-  const summary = (p: BathTap) => (
-    <View style={s.product}>
-      <Picture uri={p.image} title={p.name} id={'mixer-photo-' + p.sku} />
-      <View style={s.copy}>
-        <Txt w="semibold" style={s.name}>
-          {p.name}
-        </Txt>
-        <Txt style={s.small}>{stores[p.store]}</Txt>
-        {!!productCondition(p.sourceUrl) && (
-          <Txt testID={'mixer-condition-' + p.sku} style={s.warning}>{productCondition(p.sourceUrl)}</Txt>
-        )}
-        <Txt w="bold" style={s.name}>
-          {owned(p) ? 'Mam już' : price(p) != null ? formatPln(price(p)!) : 'Brak ceny'}
-        </Txt>
-        {!owned(p) && price(p) != null && (
-          <Txt style={s.small}>
-            {price(p) === p.value ? 'Cena z ' + formatPlDate(p.fetchedAt) : 'Twoja cena'}
+  const selectedPrice = tap && !priceError ? (ownPrice ?? price(tap)) : undefined;
+  const selectedQuote =
+    tap && selectedPrice != null && !owned(tap) ? quoteModel(tap, selectedPrice, destination) : undefined;
+  const summary = (p: BathTap) => {
+    const value = tap ? selectedPrice : price(p);
+    const q = tap ? selectedQuote : quotes.get(p.sourceUrl);
+    const condition =
+      !owned(p) && (destination || p.store === 'merkurymarket')
+        ? storeCondition(p.sourceUrl, destination?.now)
+        : productCondition(p.sourceUrl);
+    const restriction = productCondition(p.sourceUrl);
+    const ref = !owned(p) && value == null && tapReference(p.sourceUrl, destination?.now);
+    return (
+      <View style={s.product}>
+        <Picture uri={p.image} title={p.name} id={'mixer-photo-' + p.sku} />
+        <View style={s.copy}>
+          <Txt w="semibold" style={s.name}>
+            {p.name}
           </Txt>
-        )}
+          <Txt style={s.small}>{stores[p.store]}</Txt>
+          {!!condition && (
+            <Txt testID={'mixer-condition-' + p.sku} style={restriction ? s.warning : s.small}>
+              {condition}
+            </Txt>
+          )}
+          <Txt w="bold" style={s.name}>
+            {owned(p)
+              ? 'Mam już'
+              : value != null
+                ? formatPln(value)
+                : tap && priceError
+                  ? 'Sprawdź cenę'
+                  : ref
+                    ? 'Brak ceny za sztukę'
+                    : 'Brak ceny'}
+          </Txt>
+          {ref && (
+            <Txt style={s.small} testID={'mixer-reference-' + p.sku}>
+              {ref.state === 'package' ? 'Za opakowanie' : 'Oferta bez podanej jednostki'} ·{' '}
+              {formatPln(ref.referencePLN)} ({formatPlDate(ref.fetchedAt)})
+            </Txt>
+          )}
+          {!owned(p) && value != null && (
+            <Txt style={s.small}>
+              {value === p.value ? 'Cena z ' + formatPlDate(p.fetchedAt) : 'Twoja cena'}
+            </Txt>
+          )}
+          {destination && !owned(p) && value != null && (
+            <View testID={'mixer-delivery-' + p.sku} style={{ gap: 3 }}>
+              {q?.deliveredTotal != null ? (
+                <>
+                  <Txt style={s.small}>
+                    {tap ? destination.postcode + ' · ' : ''}
+                    {q.parcels?.[0]?.fee.reason === 'courier' ? 'Kurier' : 'Dostawa'} ·{' '}
+                    {formatPln(q.shipping!)}
+                  </Txt>
+                  <Txt w="bold" style={[s.name, { color: C.primaryDark }]}>
+                    Z dostawą · {formatPln(q.deliveredTotal)}
+                  </Txt>
+                </>
+              ) : (
+                !restriction && <Txt style={s.small}>Koszt dostawy do potwierdzenia</Txt>
+              )}
+            </View>
+          )}
+        </View>
       </View>
-    </View>
-  );
+    );
+  };
   return (
     <Modal transparent animationType="fade" onRequestClose={close}>
       <KeyboardAvoidingView
@@ -412,6 +471,16 @@ export function BathTapPicker({ design, request, close, save }: Props) {
                                       ? 'Bateria · ' + formatPln(price(tap)!)
                                       : 'Koszt częściowy. Możesz wpisać własną cenę.'}
                               </Txt>
+                              {selectedQuote?.deliveredTotal != null && destination && (
+                                <Txt
+                                  testID="mixer-summary-delivered"
+                                  w="semibold"
+                                  style={[s.name, { color: '#13573B' }]}
+                                >
+                                  Z dostawą do {destination.postcode} ·{' '}
+                                  {formatPln(selectedQuote.deliveredTotal).replace(' ', '\u00a0')}
+                                </Txt>
+                              )}
                               {onList && item.bathTap?.key !== key && (
                                 <Txt style={s.small}>Przeniesiemy jedną sztukę z zakupów na plan.</Txt>
                               )}
@@ -464,6 +533,7 @@ export function BathTapPicker({ design, request, close, save }: Props) {
                           />
                         ))}
                     </View>
+                    <DeliveryOptions form={delivery} prefix="mixer" />
                     <View style={[s.row, { alignItems: 'center', justifyContent: 'space-between' }]}>
                       <Txt w="semibold" style={s.name}>
                         Wyniki · {results.length}
@@ -477,11 +547,19 @@ export function BathTapPicker({ design, request, close, save }: Props) {
                         }}
                       />
                     </View>
-                    <Txt style={s.small}>
-                      {results.length
-                        ? 'Od najtańszej za sztukę, bez dostawy i montażu.'
-                        : 'Brak wyników. Zmień filtr sklepu lub wpisz krótszą nazwę.'}
-                    </Txt>
+                    {results.length !== 1 && (
+                      <Txt style={s.small}>
+                        {results.length
+                          ? destination
+                            ? complete
+                              ? 'Najpierw ceny za 1 szt. z dostawą (' +
+                                complete +
+                                '). Pozostałe według ceny produktu.'
+                              : 'Brak pełnych wycen dostawy. Kolejność według ceny produktu.'
+                            : 'Od najtańszej za sztukę, bez dostawy i montażu.'
+                          : 'Brak wyników. Zmień filtr sklepu lub wpisz krótszą nazwę.'}
+                      </Txt>
+                    )}
                     {results.slice(0, count).map((t) => (
                       <View style={s.card} key={bathTapId(t)}>
                         {summary(t)}

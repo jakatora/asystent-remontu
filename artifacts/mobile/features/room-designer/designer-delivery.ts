@@ -1,4 +1,5 @@
 import { HEAT_CARDS } from '@/data/designer-radiators';
+import { currentTapOffer, marketTap } from './reviewed-bath-taps';
 import { FIXTURE_DELIVERY } from '@/data/designer-fixture-delivery';
 import { BED_MANUAL, BED_MODELS, BED_PARTS } from '@/data/designer-bedroom';
 import type { Store } from './store-finishes';
@@ -156,6 +157,16 @@ export function groupDelivery(
   }
   const local = estimateDelivery(store, subtotal, missing, postcode, area, pickup, now);
   if (pickup || store !== 'merkurymarket' || !zone || !pending.length) return local;
+  // The card quotes a national courier for one piece. Do not extrapolate it
+  // to a combined shipment or silently lose a cheaper local transport option.
+  const tap =
+    complete && pending.length === 1 && pending[0].quantity === 1 ? marketTap(pending[0].sku) : undefined;
+  if (tap?.store === 'merkurymarket' && tap.state === 'cart' && !missing && subtotal > 0) {
+    if (!tariffValid(now)) return { reason: 'expired' };
+    const fee = Math.round(tap.singlePLN * 100);
+    if (currentTapOffer(tap, now) && (fee > 0 || subtotal > 650000) && fee < (local.grosze ?? Infinity))
+      return { reason: 'courier', grosze: fee };
+  }
   const cards = pending.map((p) => rates.get(store + ':' + p.sku));
   if (!cards.some(Boolean)) return local;
   if (!tariffValid(now)) return { reason: 'expired' };
