@@ -22,6 +22,7 @@ for (const row of list) {
     name,
     image,
     ean,
+    article,
     fetchedAt,
     currency,
     heightMm,
@@ -48,6 +49,10 @@ for (const row of list) {
   for (const field of [colour, spout])
     if (field) assert(typeof field === 'string' && field.length <= 80 && !/[<>\n\r]/.test(field));
   if (ean != null) assert.match(ean, /^\d{8,14}$/);
+  if (article != null) {
+    assert.equal(store, 'merkurymarket');
+    assert.match(article, /^\d{7}$/);
+  }
   assert.equal(new URL(image).origin, 'https://' + hosts[store]);
   if (store === 'castorama') assert(image.includes('~' + sku + '_'));
   assert.equal(checked[sourceUrl], image, code);
@@ -58,6 +63,7 @@ for (const row of list) {
     name,
     image,
     ean,
+    article,
     fetchedAt,
     currency,
     value,

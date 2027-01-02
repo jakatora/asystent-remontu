@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors as C } from '@/constants/colors';
 import { Txt } from '@/components/ui/Txt';
 import { Action, Picture, PriceChange } from './ShopSearch';
+import { TapOrderItems } from './TapOrderItems';
 import { storeCondition, productCondition } from '@/features/room-designer/cartons';
 import { priceModels, quoteModel } from '@/features/room-designer/fixture-delivery';
 import { tapReference } from '@/features/room-designer/reviewed-bath-taps';
@@ -538,6 +539,7 @@ export function BathTapPicker({ design, request, close, save }: Props) {
                                 wysyłkę w sklepie.
                               </Txt>
                             )}
+                            <TapOrderItems lines={order.lines} />
                           </View>
                         )}
                         {!!fit?.warnings.length && <Txt style={s.warning}>{fit.warnings.join(' ')}</Txt>}

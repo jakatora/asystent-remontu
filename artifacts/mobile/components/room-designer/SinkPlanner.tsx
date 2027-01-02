@@ -12,7 +12,10 @@ import {
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { TapPicker, TapSummary, tapPrice } from './TapPicker';
+import { TapPicker, TapSummary } from './TapPicker';
+import { useDestination } from './DeliveryDestination';
+import { parseTapPrice, tapPrice } from '@/features/room-designer/kitchen-tap-selection';
+import { previewKitchenTapOrder } from '@/features/room-designer/tap-order-preview';
 import { kitchenTap } from '@/features/room-designer/tap-products';
 import { tapClearance } from '@/features/room-designer/tap-fit';
 import { SinkSymbol } from './SinkSymbol';
@@ -126,6 +129,8 @@ export function SinkPlanner({ design, request, close, save }: Props) {
     request.tapKey && request.tapKey !== origin?.item.fittedSink?.tapKey ? '' : oldHeight(origin)
   );
   const [browsingTaps, showTaps] = useState(false);
+  const [unit, setUnit] = useState('');
+  const delivery = useDestination();
   const [side, setSide] = useState<Side>(origin?.item.fittedSink?.side ?? 'right');
   const [input, edit] = useState(depthFor(origin));
   const depth = parseDecimal(input, 25, 150) ?? 0;
@@ -178,7 +183,10 @@ export function SinkPlanner({ design, request, close, save }: Props) {
       select(b.item.fittedSink?.shopKey);
       search('');
     }
-    if (!pendingTap) setTapKey(b.item.fittedSink?.tapKey);
+    if (!pendingTap) {
+      setTapKey(b.item.fittedSink?.tapKey);
+      setUnit('');
+    }
     if (!pendingTap || (tapKey === b.item.fittedSink?.tapKey && !tapHeight)) editHeight(oldHeight(b));
   };
   const changeCard = () => {
@@ -287,8 +295,23 @@ export function SinkPlanner({ design, request, close, save }: Props) {
   const tapDraft = tap ? { tapKey, ...(tapHeightMm ? { tapHeightMm } : {}) } : {};
   const tapResult =
     base && picked && tap ? tapClearance(room, base.item, picked, depth, side, tapDraft) : undefined;
-  const issue = fit?.problem ?? tapResult?.problem;
-  const extra = tap ? tapPrice(design, tap) : 0;
+  const ownPrice = tap && tapKey && !design.ownedItemIds?.includes(tapKey) ? parseTapPrice(unit) : undefined;
+  const badPrice = Number.isNaN(ownPrice);
+  const issue =
+    fit?.problem ??
+    tapResult?.problem ??
+    (badPrice ? 'Podaj cenę większą od zera, np. 79,90 zł.' : undefined);
+  const extra = tap ? (ownPrice ?? tapPrice(design, tap)) : 0;
+  const order =
+    !browsingTaps && !pickBase && !issue && tap && picked && item && delivery.destination
+      ? previewKitchenTapOrder(
+          room,
+          item.id,
+          { shopKey: sinkKey(picked), topDepthCm: depth, side, ...tapDraft },
+          ownPrice,
+          delivery.destination
+        )
+      : undefined;
   const subtotal =
     base &&
     picked &&
@@ -298,9 +321,11 @@ export function SinkPlanner({ design, request, close, save }: Props) {
       ? (base.create ? (base.price ?? 0) : 0) + (owned(picked) ? 0 : (price(picked) ?? 0)) + extra
       : undefined;
   function chooseTap(id?: string) {
-    const same = id === item?.fittedSink?.tapKey;
+    if (id !== tapKey) {
+      setUnit('');
+      editHeight(id && id === item?.fittedSink?.tapKey ? oldHeight(base) : '');
+    }
     setTapKey(id);
-    editHeight(same ? oldHeight(base) : '');
     showTaps(false);
     top();
   }
@@ -377,7 +402,17 @@ export function SinkPlanner({ design, request, close, save }: Props) {
               </View>
             )}
             {browsingTaps ? (
-              <TapPicker design={design} choose={chooseTap} selected={tapKey} />
+              <TapPicker
+                design={design}
+                choose={chooseTap}
+                selected={tapKey}
+                delivery={delivery}
+                fits={(t) => {
+                  if (!base || !picked || !depth) return false;
+                  const check = tapClearance(room, base.item, picked, depth, side, { tapKey: sinkKey(t) });
+                  return !!check && !check.problem;
+                }}
+              />
             ) : pickBase || !base ? (
               <>
                 {saved && (
@@ -432,6 +467,10 @@ export function SinkPlanner({ design, request, close, save }: Props) {
                 <TapSummary
                   design={design}
                   result={tapResult}
+                  destination={delivery.destination}
+                  order={order}
+                  unit={unit}
+                  setUnit={setUnit}
                   height={tapHeight}
                   edit={editHeight}
                   included={!!picked.tap}
@@ -620,6 +659,7 @@ export function SinkPlanner({ design, request, close, save }: Props) {
                 <Txt testID="sink-total" w="semibold" style={s.name}>
                   {base.description ? 'Rząd i zlew' : base.create ? 'Szafka i zlew' : 'Zlew'}
                   {tap ? ' + bateria' : ''} · {subtotal == null ? 'brak pełnej ceny' : formatPln(subtotal)}
+                  {tap && delivery.destination && subtotal != null ? ' bez dostawy' : ''}
                 </Txt>
               )}
               <TouchableOpacity
@@ -633,13 +673,16 @@ export function SinkPlanner({ design, request, close, save }: Props) {
                     type: 'fitSink',
                     id: base.item.id,
                     create: base.create,
+                    tapPrice: ownPrice,
                     spec: { shopKey: sinkKey(picked), topDepthCm: depth, side, ...tapDraft },
                   })
                 }
               >
                 <Txt w="bold" style={s.white}>
                   {issue
-                    ? 'Sprawdź wymiary'
+                    ? badPrice
+                      ? 'Sprawdź cenę'
+                      : 'Sprawdź wymiary'
                     : base.description
                       ? 'Zastąp zabudowę'
                       : base.create

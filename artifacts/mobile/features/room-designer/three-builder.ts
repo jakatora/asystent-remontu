@@ -1259,8 +1259,8 @@ export function buildThreeRoom(design: RoomDesign, cameraPreset: CameraPresetId 
   }
 
   const surround = new THREE.Mesh(
-    new THREE.CircleGeometry(Math.max(design.lengthM, design.widthM) * 0.78, 48),
-    mat('#D6DEE8', { roughness: 1, transparent: true, opacity: 0.035, depthWrite: false })
+    new THREE.CircleGeometry(Math.max(design.lengthM, design.widthM) * 0.72, 48),
+    mat('#D6DEE8', { roughness: 1, transparent: true, opacity: 0.012, depthWrite: false })
   );
   surround.rotation.x = -Math.PI / 2;
   surround.position.set(design.lengthM / 2, -0.05, design.widthM / 2);
@@ -1563,7 +1563,7 @@ function addLighting(group: THREE.Group, design: RoomDesign): void {
   if (mood === 'evening') {
     // Warm fill so floor planks and furniture stay readable outside the lamp pools.
     // Hemisphere ground stays warm and lighter than the planks, otherwise the near floor crushes to black.
-    const hemi = new THREE.HemisphereLight('#C4844A', '#7A5640', 0.18);
+    const hemi = new THREE.HemisphereLight('#C4844A', '#C4A07A', 0.21);
     hemi.name = 'hemi';
     group.add(hemi);
     const sun = new THREE.DirectionalLight('#FDBA74', 0.012);

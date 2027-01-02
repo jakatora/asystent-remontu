@@ -292,7 +292,7 @@ for (const [, sku, , url, image] of targets) {
         text(s.match(/<h1\b[\s\S]{1,25000}?<div class="cecha">/i)?.[0]) ?? ''
       );
     }
-    if (process.argv[5] === '--delivery' && /^Bateria (?:umywalkowa|wannowa|natryskowa|prysznicowa)\b/i.test(name)) {
+    if (process.argv[5] === '--delivery' && /^Bateria (?:umywalkowa|wannowa|natryskowa|prysznicowa|kuchenna|zlewozmywakowa)\b/i.test(name)) {
       data.tapOffer = marketTapObservation(s, data);
     }
     writeFileSync(file, JSON.stringify(data), { flag: 'wx' });

@@ -414,14 +414,19 @@ export function buildFurnitureModel(item: PlacedItem, variant: 'cook' | 'prep' |
     const top = rounded(w + 0.05, 0.045, d + 0.08, tone.top, 0, h * 0.86, 0.02, 0.01, { roughness: 0.22, metalness: 0.06, envMapIntensity: 0.9 });
     top.name = 'counter-top';
     root.add(top);
-    // The isometric cutaway often sees the back of a wall run. A rear panel and a proud lip keep that face from reading as a blank block.
-    const back = rounded(w * 0.98, h * 0.68, 0.018, shade(tone.body, -22), 0, h * 0.42, -d / 2 - 0.006, 0.004);
+    // The isometric cutaway often sees the back of a wall run. A framed rear panel and a proud lip keep that face from reading as a blank block.
+    const back = rounded(w * 0.98, h * 0.68, 0.02, shade(tone.body, -46), 0, h * 0.42, -d / 2 - 0.008, 0.004);
     back.name = 'counter-back';
     root.add(back);
-    const lip = rounded(w + 0.06, 0.016, 0.028, shade(tone.top, -28), 0, h * 0.828, -d / 2 - 0.028, 0.003, { roughness: 0.3 });
+    const inset = rounded(w * 0.86, h * 0.5, 0.012, shade(tone.body, -18), 0, h * 0.42, -d / 2 - 0.02, 0.003);
+    inset.name = 'counter-back-inset';
+    root.add(inset);
+    root.add(rounded(0.028, h * 0.66, 0.016, shade(tone.body, -58), -w * 0.47, h * 0.42, -d / 2 - 0.016, 0.003));
+    root.add(rounded(0.028, h * 0.66, 0.016, shade(tone.body, -58), w * 0.47, h * 0.42, -d / 2 - 0.016, 0.003));
+    const lip = rounded(w + 0.08, 0.022, 0.046, shade(tone.top, -42), 0, h * 0.832, -d / 2 - 0.036, 0.003, { roughness: 0.28 });
     lip.name = 'counter-overhang';
     root.add(lip);
-    root.add(rounded(w * 0.96, 0.08, 0.02, '#44403C', 0, 0.05, -d / 2 - 0.004, 0.004));
+    root.add(rounded(w * 0.98, 0.09, 0.024, '#3F3A36', 0, 0.048, -d / 2 - 0.01, 0.004));
     const cook = variant === 'cook' && item.kind === 'kitchen-counter';
     const fronts = variant === 'prep' ? 3 : 2;
     for (let i = 0; i < fronts; i++) {

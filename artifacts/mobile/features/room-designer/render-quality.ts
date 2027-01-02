@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 export function environmentLevel(mobile: boolean, evening: boolean) {
-  return evening ? 0.08 : mobile ? 0.28 : 0.4;
+  return evening ? 0.12 : mobile ? 0.28 : 0.4;
 }
 
 export function applyRoomEnvironment(renderer: THREE.WebGLRenderer, scene: THREE.Scene, mobile: boolean): void {
