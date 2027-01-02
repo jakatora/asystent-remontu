@@ -23,11 +23,12 @@ export type TileSheetProps = {
   form: DestinationForm;
   close: () => void;
 };
-export function useTileSearch<S extends string, T extends object>(
+export function useTileSearch<S, T extends object>(
   design: RoomDesign,
   scope: S,
   destination: Destination | undefined,
-  search: (room: RoomDesign, scope: S, address?: Destination) => Generator<T | undefined>
+  search: (room: RoomDesign, scope: S, address?: Destination) => Generator<T | undefined>,
+  enabled = true
 ) {
   // Receipts and the local tariff expire at midnight (+01:00). The
   // minute clock must not dismiss a review while someone is reading it.
@@ -45,6 +46,7 @@ export function useTileSearch<S extends string, T extends object>(
   );
   const [result, save] = useState<{ request: typeof request; answer: T[] }>();
   useEffect(() => {
+    if (!enabled) return;
     let timer: ReturnType<typeof setTimeout>;
     const rows: T[] = [];
     const job = request.search(request.design, request.scope, request.address);
@@ -64,8 +66,8 @@ export function useTileSearch<S extends string, T extends object>(
     }
     timer = setTimeout(batch, 80);
     return () => clearTimeout(timer);
-  }, [request]);
-  return result?.request === request ? result.answer : undefined;
+  }, [request, enabled]);
+  return enabled && result?.request === request ? result.answer : undefined;
 }
 export function TileSheet({
   scroll,

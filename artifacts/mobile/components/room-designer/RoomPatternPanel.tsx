@@ -3,6 +3,7 @@ import { Linking, ScrollView, TextInput, TouchableOpacity, View } from 'react-na
 import { Colors as C } from '@/constants/colors';
 import { Txt } from '@/components/ui/Txt';
 import { castAmount } from '@/features/room-designer/cast-delivery';
+import { PairFilters, PatternPairResults, type PairFiltersState } from './PatternPairResults';
 import { TilePriceChange } from './TilePriceChange';
 import { CastDeliveryHint } from './CastDeliveryHint';
 import { billedArea } from '@/features/room-designer/tile-delivery';
@@ -26,7 +27,9 @@ import { TileSheet, type TileSheetProps, useTileSearch, SearchPending, s } from 
 
 const money = (n: number) => formatPln(n / 100).replace(' ', '\u00a0');
 const green = { color: '#166534' };
-type Anchor = Pick<RoomPattern, 'product' | 'store' | 'manual'> & { pricePLN?: number };
+type Anchor = Pick<RoomPattern, 'product' | 'store' | 'manual'> & {
+  pricePLN?: number;
+};
 const byStore = (p: Pick<RoomPattern, 'store'>) => stores[p.store];
 const bags = (p: RoomPattern) =>
   p.pack.choices.map(({ quantity, offer }) => quantity + ' × ' + offer.size + ' kg').join(' + ');
@@ -253,6 +256,8 @@ function CartonInput({
 }
 
 type ChoiceProps = {
+  updateFloor?: (value?: number) => void;
+  skip?: (id: string) => void;
   pendingFloor: boolean;
   pin: (row: RoomPattern) => void;
   reference?: RoomPattern;
@@ -273,19 +278,40 @@ function PatternOption({
   pin,
   reference,
   pendingFloor,
+  updateFloor,
+  skip,
 }: ChoiceProps) {
   const advice = allowance(row, limit);
   const p = row.product;
   const [details, expand] = useState(false);
   const [confirm, review] = useState(false);
   const [text, change] = useState('');
-  const editable = p.packagePricePLN == null && row.manual == null;
+  const fixed = updateFloor && row.fixed;
+  const needsFloor = !!fixed && fixed.product.packagePricePLN == null && fixed.manual == null;
+  const editable = needsFloor || (p.packagePricePLN == null && row.manual == null);
   return (
     <View testID={'pattern-card-' + index} style={s.box}>
+      {fixed && (
+        <View style={s.row}>
+          <Picture id={'pattern-ground-' + index} title={fixed.product.namePl} uri={fixed.product.image} />
+          <View style={[s.flex, { gap: 3 }]}>
+            <Txt w="semibold" style={s.copy}>
+              Podłoga · {fixed.product.namePl}
+            </Txt>
+            <Txt style={s.hint}>{decimal(fixed.product.packageM2, 4)} m² w opakowaniu</Txt>
+            {fixed.manual == null && fixed.product.packagePricePLN != null && (
+              <Txt style={s.hint}>
+                {formatPln(fixed.product.packagePricePLN)}/opak. · {formatPlDate(fixed.product.fetchedAt)}
+              </Txt>
+            )}
+          </View>
+        </View>
+      )}
       <View style={s.row}>
         <Picture id={'pattern-' + index} title={p.namePl} uri={p.image} />
         <View style={[s.flex, { gap: 3 }]}>
           <Txt w="semibold" style={s.copy}>
+            {fixed ? 'Ściany · ' : ''}
             {p.namePl}
           </Txt>
           <Txt style={s.hint}>{decimal(p.packageM2, 4)} m² w opakowaniu</Txt>
@@ -297,6 +323,9 @@ function PatternOption({
         </View>
       </View>
       <PatternPrice row={row} address={address} index={index} limit={limit} />
+      {fixed && row.estimated && (
+        <Txt style={s.hint}>Ilość kleju jest orientacyjna. Sprawdź zużycie w szczegółach.</Txt>
+      )}
       {reference && <PatternChange row={row} reference={reference} index={index} />}
       {advice && (
         <Txt
@@ -309,22 +338,40 @@ function PatternOption({
       )}
       {editable && (
         <CartonInput
-          id={index}
-          label={row.fixed ? 'Cena za opakowanie płytek na ściany' : 'Znasz cenę za opakowanie?'}
+          id={needsFloor ? 'ground' : index}
+          label={
+            needsFloor
+              ? 'Cena za opakowanie płytek na podłogę'
+              : row.fixed
+                ? 'Cena za opakowanie płytek na ściany'
+                : 'Znasz cenę za opakowanie?'
+          }
           text={text}
           change={(v) => {
             review(false);
             change(v);
           }}
-          accept={updatePrice}
+          accept={needsFloor ? updateFloor! : updatePrice}
         />
+      )}
+      {updateFloor && row.action.floor?.pricePLN != null && (
+        <>
+          <Txt style={s.hint}>Własne ceny zapiszą się tylko po zastosowaniu zestawu.</Txt>
+          <Action
+            id="pattern-clear-ground"
+            label="Usuń cenę podłogi z porównania"
+            press={() => updateFloor()}
+          />
+        </>
       )}
       {row.action.pricePLN != null && (
         <>
-          <Txt style={s.hint}>Ta cena zapisze się tylko po zastosowaniu zestawu.</Txt>
+          {(!updateFloor || row.action.floor?.pricePLN == null) && (
+            <Txt style={s.hint}>Ta cena zapisze się tylko po zastosowaniu zestawu.</Txt>
+          )}
           <Action
             id={'pattern-revert-' + index}
-            label="Usuń cenę z porównania"
+            label={updateFloor ? 'Usuń cenę ścian z porównania' : 'Usuń cenę z porównania'}
             press={() => updatePrice(undefined)}
           />
         </>
@@ -338,6 +385,23 @@ function PatternOption({
         <>
           {row.fixed && <TileBreakdown row={row} index={index} floor />}
           <TileBreakdown row={row} index={index} />
+          {fixed && skip && !confirm && !text.trim() && (
+            <View style={s.summary}>
+              <Txt style={s.copy} w="semibold">
+                Brakuje opakowań w sklepie?
+              </Txt>
+              <Txt style={s.hint}>
+                Pomiń model na obu powierzchniach. Przeliczymy pozostałe zestawy. Możesz go przywrócić w
+                filtrach.
+              </Txt>
+              <Action
+                id="pair-skip-floor"
+                label="Pomiń model z podłogi"
+                press={() => skip(fixed.product.id)}
+              />
+              <Action id="pair-skip-wall" label="Pomiń model ze ścian" press={() => skip(p.id)} />
+            </View>
+          )}
           <Txt style={s.copy}>Klej z zapasem 10% · ok. {decimal(row.kg)} kg</Txt>
           {row.estimated && (
             <Txt style={s.notice}>
@@ -365,6 +429,9 @@ function PatternOption({
       )}
       {!row.fixed && !confirm && !text.trim() && (
         <Action id={'pattern-walls-' + index} label="Dobierz inne płytki na ściany" press={() => pin(row)} />
+      )}
+      {fixed && !confirm && !text.trim() && (
+        <Action id="pair-keep-floor" label="Porównaj inne ściany do tej podłogi" press={() => pin(row)} />
       )}
       {pendingFloor ? (
         <Txt style={s.notice}>Przelicz lub wyczyść wpisaną cenę podłogi przed wyborem zestawu.</Txt>
@@ -406,9 +473,14 @@ export function RoomPatternPanel({
   dispatch,
   close,
   initialFloor,
-}: TileSheetProps & { initialFloor?: Anchor }) {
+  initialPair,
+}: TileSheetProps & { initialFloor?: Anchor; initialPair?: boolean }) {
   const [query, change] = useState(initialFloor ? '' : 'czarna płytka');
   const [store, select] = useState<Store>();
+  type Pair = PairFiltersState;
+  const [pair, setPair] = useState<Pair | undefined>(
+    initialPair ? { floor: query, wall: 'biała płytka' } : undefined
+  );
   const [budget, setBudget] = useState<string>();
   const amount = budget ? enteredCartonPrice(budget) : undefined;
   const limit = amount ? Math.round(amount * 100) : undefined;
@@ -418,15 +490,18 @@ export function RoomPatternPanel({
   const scroll = useRef<ScrollView>(null);
   const resultsTop = useRef(0);
   const size = 5;
-  const [pinned, setPinned] = useState<{ row: Anchor; query: string; store?: Store } | undefined>(
-    initialFloor ? { row: initialFloor, query: '' } : undefined
-  );
+  const [pinned, setPinned] = useState<
+    { row: Anchor; query: string; store?: Store; from?: Pair } | undefined
+  >(initialFloor ? { row: initialFloor, query: '' } : undefined);
   const [floorText, setFloorText] = useState('');
   function priceFloor(value?: number) {
     if (!pinned) return;
     const product = pinned.row.product;
     setPrices((old) => ({ ...old, [product.id]: value }));
-    setPinned({ ...pinned, row: { ...pinned.row, pricePLN: value, manual: value } });
+    setPinned({
+      ...pinned,
+      row: { ...pinned.row, pricePLN: value, manual: value },
+    });
     setFloorText('');
   }
   const anchor = useMemo(
@@ -441,24 +516,26 @@ export function RoomPatternPanel({
     () => (anchor ? (room, text, address) => patternSearch(room, text, address, anchor) : patternSearch),
     [anchor]
   );
-  const rows = useTileSearch(design, query, form.destination, find);
+  const rows = useTileSearch(design, query, form.destination, find, !pair);
   function chooseFloor(row?: RoomPattern) {
     setFloorText('');
     setPinned(
       row
         ? {
             row: {
-              product: row.product,
+              product: row.fixed?.product ?? row.product,
               store: row.store,
-              manual: row.manual,
-              pricePLN: row.action.pricePLN,
+              manual: row.fixed ? row.fixed.manual : row.manual,
+              pricePLN: row.fixed ? row.action.floor?.pricePLN : row.action.pricePLN,
             },
             query,
             store,
+            from: pair,
           }
         : undefined
     );
-    change(row ? '' : (pinned?.query ?? ''));
+    setPair(row ? undefined : pinned?.from);
+    change(row ? (pair?.wall ?? '') : (pinned?.query ?? ''));
     select(row ? undefined : pinned?.store);
     page(0);
     filter(undefined);
@@ -466,13 +543,15 @@ export function RoomPatternPanel({
   }
   const offers = useMemo(
     () =>
-      rows?.map((row) => {
-        const price = prices[row.product.id];
-        return price == null
-          ? row
-          : (previewPattern(design, row.product, form.destination, price, anchor) ?? row);
-      }),
-    [rows, prices, design, form.destination, anchor]
+      rows
+        ?.filter((row) => !pinned?.from?.skipped?.has(row.product.id))
+        .map((row) => {
+          const price = prices[row.product.id];
+          return price == null
+            ? row
+            : (previewPattern(design, row.product, form.destination, price, anchor) ?? row);
+        }),
+    [rows, prices, design, form.destination, anchor, pinned?.from?.skipped]
   );
   const summary = useMemo(() => offers && comparePatterns(offers, store), [offers, store]);
   const storesList = useMemo(
@@ -515,84 +594,113 @@ export function RoomPatternPanel({
     <TileSheet
       prefix="pattern"
       scroll={scroll}
-      title={pinned ? 'Dobierz ściany' : 'Jeden wzór'}
+      title={pair ? 'Dwa wzory' : pinned ? 'Dobierz ściany' : 'Jeden wzór'}
       close={close}
     >
-      {pinned ? (
-        <View testID="pattern-floor" style={s.box}>
-          <View style={s.row}>
-            <Picture id="fixed-floor" title={pinned.row.product.namePl} uri={pinned.row.product.image} />
-            <View style={s.flex}>
-              <Txt w="semibold" style={s.copy}>
-                Podłoga · {byStore(pinned.row)}
-              </Txt>
-              <Txt style={s.copy}>{pinned.row.product.namePl}</Txt>
-              {pinned.row.manual != null && (
-                <Txt style={s.hint}>Cena własna · {formatPln(pinned.row.manual)}/opak.</Txt>
-              )}
-            </View>
-          </View>
-          <Txt style={s.hint}>
-            Każda kwota obejmuje tę podłogę, wszystkie ściany i klej z tego sklepu. Bez fugi i robocizny.
-          </Txt>
-          {pinned.row.product.appliesTo === 'floor' ? (
-            <Txt style={s.hint}>
-              Ten model jest tylko na podłogę.
-              {pinned.row.product.packagePricePLN != null &&
-                pinned.row.manual == null &&
-                ' Cena za opakowanie · ' + formatPln(pinned.row.product.packagePricePLN)}
-            </Txt>
-          ) : reference?.subtotal != null ? (
-            <Txt style={s.copy}>
-              Jeden wzór na obu powierzchniach · {money(reference.subtotal)} bez dostawy
-              {reference.total != null ? ', ' + money(reference.total) + ' z dostawą' : ''}
-            </Txt>
-          ) : null}
-          {pinned.row.product.packagePricePLN == null && pinned.row.manual == null && (
-            <CartonInput
-              id="floor"
-              label="Cena za opakowanie płytek na podłogę"
-              text={floorText}
-              change={setFloorText}
-              accept={priceFloor}
+      {pair ? (
+        <PairFilters
+          filters={pair}
+          change={setPair}
+          back={() => {
+            setPair(undefined);
+            scroll.current?.scrollTo({ y: 0, animated: false });
+          }}
+        />
+      ) : (
+        <>
+          {!pinned && (
+            <Action
+              id="pattern-pairs"
+              label="Porównaj dwa różne wzory"
+              press={() => {
+                setPair({ floor: query, wall: 'biała płytka' });
+                scroll.current?.scrollTo({ y: 0, animated: false });
+              }}
             />
           )}
-          {pinned.row.pricePLN != null && (
-            <>
-              <Txt style={s.hint}>Ta cena zapisze się tylko po zastosowaniu zestawu.</Txt>
+          {pinned ? (
+            <View testID="pattern-floor" style={s.box}>
+              <View style={s.row}>
+                <Picture id="fixed-floor" title={pinned.row.product.namePl} uri={pinned.row.product.image} />
+                <View style={s.flex}>
+                  <Txt w="semibold" style={s.copy}>
+                    Podłoga · {byStore(pinned.row)}
+                  </Txt>
+                  <Txt style={s.copy}>{pinned.row.product.namePl}</Txt>
+                  {pinned.row.manual != null && (
+                    <Txt style={s.hint}>Cena własna · {formatPln(pinned.row.manual)}/opak.</Txt>
+                  )}
+                </View>
+              </View>
+              <Txt style={s.hint}>
+                Każda kwota obejmuje tę podłogę, wszystkie ściany i klej z tego sklepu. Bez fugi i robocizny.
+              </Txt>
+              {pinned.row.product.appliesTo === 'floor' ? (
+                <Txt style={s.hint}>
+                  Ten model jest tylko na podłogę.
+                  {pinned.row.product.packagePricePLN != null &&
+                    pinned.row.manual == null &&
+                    ' Cena za opakowanie · ' + formatPln(pinned.row.product.packagePricePLN)}
+                </Txt>
+              ) : reference?.subtotal != null ? (
+                <Txt style={s.copy}>
+                  Jeden wzór na obu powierzchniach · {money(reference.subtotal)} bez dostawy
+                  {reference.total != null ? ', ' + money(reference.total) + ' z dostawą' : ''}
+                </Txt>
+              ) : null}
+              {pinned.row.product.packagePricePLN == null && pinned.row.manual == null && (
+                <CartonInput
+                  id="floor"
+                  label="Cena za opakowanie płytek na podłogę"
+                  text={floorText}
+                  change={setFloorText}
+                  accept={priceFloor}
+                />
+              )}
+              {pinned.row.pricePLN != null && (
+                <>
+                  <Txt style={s.hint}>Ta cena zapisze się tylko po zastosowaniu zestawu.</Txt>
+                  <Action
+                    id="pattern-revert-floor"
+                    label="Usuń cenę podłogi z porównania"
+                    press={() => priceFloor()}
+                  />
+                </>
+              )}
               <Action
-                id="pattern-revert-floor"
-                label="Usuń cenę podłogi z porównania"
-                press={() => priceFloor()}
+                id="pattern-unpin"
+                label={
+                  pinned.from
+                    ? 'Wróć do dwóch wzorów'
+                    : initialFloor
+                      ? 'Porównaj jeden wzór'
+                      : 'Wróć do jednego wzoru'
+                }
+                press={() => chooseFloor()}
               />
-            </>
+            </View>
+          ) : (
+            <Txt style={s.copy}>
+              Te same płytki na podłogę i ściany oraz klej z tego samego sklepu. Uwzględniamy otwory, zapas i
+              pełne opakowania. Bez fugi i robocizny.
+            </Txt>
           )}
-          <Action
-            id="pattern-unpin"
-            label={initialFloor ? 'Porównaj jeden wzór' : 'Wróć do jednego wzoru'}
-            press={() => chooseFloor()}
-          />
-        </View>
-      ) : (
-        <Txt style={s.copy}>
-          Te same płytki na podłogę i ściany oraz klej z tego samego sklepu. Uwzględniamy otwory, zapas i
-          pełne opakowania. Bez fugi i robocizny.
-        </Txt>
+          <View style={s.row}>
+            <TextInput
+              testID="pattern-query"
+              value={query}
+              onChangeText={search}
+              accessibilityLabel="Wzór, format lub numer"
+              placeholder={pinned ? 'Szukaj płytek na ściany' : 'Wzór, format lub numer'}
+              placeholderTextColor={C.textSecondary}
+              maxLength={120}
+              autoCorrect={false}
+              style={[s.flex, s.input]}
+            />
+            {query.length > 0 && <Action id="pattern-clear" label="Wyczyść" press={() => search('')} />}
+          </View>
+        </>
       )}
-      <View style={s.row}>
-        <TextInput
-          testID="pattern-query"
-          value={query}
-          onChangeText={search}
-          accessibilityLabel="Wzór, format lub numer"
-          placeholder={pinned ? 'Szukaj płytek na ściany' : 'Wzór, format lub numer'}
-          placeholderTextColor={C.textSecondary}
-          maxLength={120}
-          autoCorrect={false}
-          style={[s.flex, s.input]}
-        />
-        {query.length > 0 && <Action id="pattern-clear" label="Wyczyść" press={() => search('')} />}
-      </View>
       <DeliveryOptions form={form} prefix="pattern" />
       {budget === undefined ? (
         <Action
@@ -620,7 +728,7 @@ export function RoomPatternPanel({
             <Action id="pattern-budget-close" label="Usuń limit" press={() => setBudget(undefined)} />
           </View>
           {!!budget.trim() && !limit && <Txt style={s.notice}>Wpisz kwotę większą od zera, np. 2500.</Txt>}
-          {counts && (
+          {!pair && counts && (
             <View style={{ gap: 4 }} testID="pattern-budget-summary" accessibilityLiveRegion="polite">
               <Txt style={s.copy}>W budżecie z dostawą · {counts.confirmed.length}</Txt>
               <Txt style={s.hint}>
@@ -635,7 +743,47 @@ export function RoomPatternPanel({
           )}
         </View>
       )}
-      {!summary || !storesList ? (
+      {pair ? (
+        <PatternPairResults
+          filters={pair}
+          prices={prices}
+          budget={(row) => allowance(row, limit)}
+          design={design}
+          form={form}
+          scroll={scroll}
+          show={(row) => (
+            <PatternOption
+              key={[
+                row.fixed!.product.id,
+                row.product.id,
+                row.fixed!.manual,
+                row.manual,
+                form.postcode,
+                form.area,
+                form.active,
+              ].join('|')}
+              index={0}
+              row={row}
+              address={!!form.destination}
+              limit={limit}
+              pin={chooseFloor}
+              pendingFloor={false}
+              skip={(id) => {
+                const skipped = new Set(pair.skipped);
+                skipped.add(id);
+                setPair({ ...pair, skipped });
+                scroll.current?.scrollTo({ y: 0, animated: false });
+              }}
+              updateFloor={(value) => setPrices((old) => ({ ...old, [row.fixed!.product.id]: value }))}
+              updatePrice={(value) => setPrices((old) => ({ ...old, [row.product.id]: value }))}
+              apply={(p) => {
+                dispatch(p.action);
+                close();
+              }}
+            />
+          )}
+        />
+      ) : !summary || !storesList ? (
         <SearchPending />
       ) : !storesList.length ? (
         <Txt testID="pattern-empty" style={s.copy}>
@@ -754,7 +902,7 @@ export function RoomPatternPanel({
               <Txt style={s.notice}>Dla płytek bez ceny możesz podać cenę z lokalnego sklepu.</Txt>
             )}
           </View>
-          {counts && (
+          {!pair && counts && (
             <View style={s.wrap}>
               {counts.confirmed.length > 0 && counts.confirmed.length < summary.listing.length && (
                 <Action

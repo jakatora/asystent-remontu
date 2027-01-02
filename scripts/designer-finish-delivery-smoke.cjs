@@ -35,6 +35,8 @@ module.exports = async function run(page, shot) {
     await click('designer-banner');
     if (process.env.QA_CAST_DPD)
       return await require('./designer-cast-dpd-smoke.cjs')({ page, shot, tap, click, el, read, check });
+    if (process.env.QA_PATTERN_PAIRS)
+      return await require('./designer-pattern-pairs-smoke.cjs')({ page, tap, click, el, read, check });
     if (process.env.QA_PATTERN_WALL)
       return await require('./designer-pattern-walls-smoke.cjs')({ page, tap, click, el, read, check });
     if (process.env.QA_PATTERN_SHOP)

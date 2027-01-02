@@ -150,20 +150,26 @@ export function previewPattern(
   if (next !== state) return quote(currentDesign(next), product, action, address);
 }
 
-export function* patternSearch(room: RoomDesign, query: string, address?: Destination, floor?: PatternFloor) {
-  if (room.roomType !== 'lazienka' || !canSelectKit(room)) return;
-  const selected = floor ? patternStore(getFinishProduct(floor.materialId), 'floor') : undefined;
-  if (floor && !selected) return;
+export function* patternCards(query: string, target: 'floor' | 'wall') {
   const q = query.trim();
   const number = /^\d{4,14}$/.test(q);
   const cards = filterFinishCatalog({
     roomType: 'lazienka',
-    appliesTo: floor ? 'wall' : 'floor',
+    appliesTo: target,
     query: number ? '' : q,
   });
   for (const p of cards) {
     if (number && ![p.tileEan, p.packEan, p.tileArticle, parseProductLink(p.sourceUrl)?.sku].includes(q))
       continue;
+    yield p;
+  }
+}
+
+export function* patternSearch(room: RoomDesign, query: string, address?: Destination, floor?: PatternFloor) {
+  if (room.roomType !== 'lazienka' || !canSelectKit(room)) return;
+  const selected = floor ? patternStore(getFinishProduct(floor.materialId), 'floor') : undefined;
+  if (floor && !selected) return;
+  for (const p of patternCards(query, floor ? 'wall' : 'floor')) {
     if (p.id === floor?.materialId) continue;
     const chain = patternStore(p, floor ? 'wall' : 'both');
     if (chain && (!selected || selected === chain)) yield previewPattern(room, p, address, undefined, floor);

@@ -80,7 +80,7 @@ export function patternStore(product?: FinishProduct, use: Use = 'both') {
 // manually entered prices) require the dedicated price editor.
 export type PatternFloor = { materialId: string; pricePLN?: number };
 
-function selectable(room: RoomDesign, id: string, price: number | undefined, use: Use) {
+export function selectablePatternStore(room: RoomDesign, id: string, price: number | undefined, use: Use) {
   const product = getFinishProduct(id);
   if (!product || previousPurchase(room, product) || room.tiles?.some((t) => t.id === id)) return;
   if (
@@ -99,18 +99,18 @@ function selectable(room: RoomDesign, id: string, price: number | undefined, use
 export function selectedPatternFloor(room: RoomDesign) {
   const id = room.floorMaterialId;
   if (!id || room.roomType !== 'lazienka' || room.floorFinish !== 'tiles' || !canSelectKit(room)) return;
-  const store = selectable(room, id, undefined, 'floor');
+  const store = selectablePatternStore(room, id, undefined, 'floor');
   const product = getFinishProduct(id);
   if (store && product) return { product, store, manual: room.priceOverrides?.[id] };
 }
 
 export function patternShop(room: RoomDesign, materialId: string, pricePLN?: number, floor?: PatternFloor) {
   if (room.roomType !== 'lazienka' || !canSelectKit(room) || surfaceArea(room, 'all', true) <= 0) return;
-  const chosen = selectable(room, materialId, pricePLN, floor ? 'wall' : 'both');
+  const chosen = selectablePatternStore(room, materialId, pricePLN, floor ? 'wall' : 'both');
   if (!chosen) return;
   if (floor) {
     if (!floor.materialId || floor.materialId === materialId) return;
-    if (selectable(room, floor.materialId, floor.pricePLN, 'floor') !== chosen) return;
+    if (selectablePatternStore(room, floor.materialId, floor.pricePLN, 'floor') !== chosen) return;
   }
   return chosen;
 }

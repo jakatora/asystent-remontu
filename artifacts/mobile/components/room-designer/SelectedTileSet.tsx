@@ -38,7 +38,7 @@ function CurrentSet({ design, product, dispatch }: AppliedProps) {
   const form = useDestination();
   const { destination } = form;
   const [pairs, show] = React.useState(false);
-  const [pattern, compare] = React.useState<'single' | 'floor'>();
+  const [pattern, compare] = React.useState<'single' | 'floor' | 'pair'>();
   const existing = useMemo(() => selectedPatternFloor(design), [design]);
   const kit = useMemo(
     () => (product ? roomTileKit(design, product, destination) : undefined),
@@ -53,6 +53,7 @@ function CurrentSet({ design, product, dispatch }: AppliedProps) {
       <>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           <Action id="pattern-open" label="Jeden wzór · 4 sklepy" press={() => compare('single')} />
+          <Action id="pattern-duo-open" label="Dwa wzory · 4 sklepy" press={() => compare('pair')} />
           {existing && (
             <Action id="pattern-existing" label="Dobierz ściany do podłogi" press={() => compare('floor')} />
           )}
@@ -68,6 +69,7 @@ function CurrentSet({ design, product, dispatch }: AppliedProps) {
             form={form}
             design={design}
             dispatch={dispatch}
+            initialPair={pattern === 'pair'}
             initialFloor={pattern === 'floor' ? existing : undefined}
             close={() => compare(undefined)}
           />

@@ -1,5 +1,5 @@
 import type { RoomDesign } from '@/types/room-designer';
-import { isDecorativeTile } from './finish-catalog';
+import { isDecorativeTile, type FinishProduct } from './finish-catalog';
 import { finishAreas } from './surface-measure';
 
 // source: https://www.atlas.com.pl/produkt/atlas-plus/ (Zużycie, 2027-01-01)
@@ -40,6 +40,14 @@ export function adhesiveRates(w: number, h: number, floor: boolean) {
     fallback: !size,
   };
 }
+export function adhesiveFor(product: FinishProduct | undefined, floor: boolean) {
+  return product?.look === 'mozaika'
+    ? adhesiveRates(0, 0, floor)
+    : adhesiveRates(product?.tileWM ?? 0, product?.tileHM ?? 0, floor);
+}
+
+export const withAdhesiveReserve = (kg: number) => kg * 1.1;
+
 export function adhesiveNeed(d: RoomDesign, custom = d.supplyPlans?.adhesive?.kgPerM2) {
   const parts: {
     label: string;
@@ -53,7 +61,7 @@ export function adhesiveNeed(d: RoomDesign, custom = d.supplyPlans?.adhesive?.kg
     function add(area: number, isFloor: boolean) {
       if (area <= 0) return;
       const mosaic = product?.look === 'mozaika';
-      const r = mosaic ? adhesiveRates(0,0,isFloor) : adhesiveRates(product?.tileWM ?? 0, product?.tileHM ?? 0, isFloor);
+      const r = adhesiveFor(product, isFloor);
       parts.push({
         label: (isFloor ? 'Podłoga' : 'Ściany') + ' · ' + (mosaic ? 'mozaika' : r.size),
         area,
@@ -66,7 +74,7 @@ export function adhesiveNeed(d: RoomDesign, custom = d.supplyPlans?.adhesive?.kg
     if (d.floorFinish === 'tiles' || product?.floorFinish === 'tiles') add(floor, true);
     if (!isDecorativeTile(product) && (product?.wallFinish === 'tiles' || (!product && finish === 'tiles'))) add(wall, false);
   }
-  const kg = parts.reduce((sum, p) => sum + p.area * p.rate, 0) * 1.1;
+  const kg = withAdhesiveReserve(parts.reduce((sum, p) => sum + p.area * p.rate, 0));
   const note =
     parts
       .map(
